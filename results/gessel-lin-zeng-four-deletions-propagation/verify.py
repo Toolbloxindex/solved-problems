@@ -2,7 +2,7 @@
 
 from fractions import Fraction as F
 from functools import cache
-from math import factorial, isqrt
+from math import isqrt
 
 
 SCALE = 2**56
@@ -219,8 +219,8 @@ def check_chebyshev_specialization():
 
 
 def verify_budgets():
-    rank_exponent = 1300000
-    m = 1700
+    rank_exponent = 130000
+    m = 1600
     assert 1-F(1, 8)+F(1, 2*m) <= F(31, 32)**2
     assert F(1, 128)-F(1, 2*m) >= F(177, 2048)**2
     assert 1-F(31, 32)**2 < F(1, 16)
@@ -228,55 +228,149 @@ def verify_budgets():
     assert F(1, 128)-F(1, 2**15) >= F(1, 256)
     central = F(17, 18)*m*F(7, 10000)
     leakage = F(2*(2**16+2**2), m*m)
-    assert central-leakage-F(1, 128) > 1
-    assert 15 + (4*m-2)*18 + (2*m-2)*4 + (m*m).bit_length() + 7 < rank_exponent
-    print("compact degree", 4*m-2, "contribution", central, "leakage", leakage)
+    compact_score = central-leakage-F(1, 1024)
+    assert compact_score > F(2011,2000)
+    assert 15 + (4*m-2)*18 + (2*m-2)*4 + (m*m).bit_length() + 10 < rank_exponent
+    print("compact degree", 4*m-2, "score margin floor ppm",
+          (10**6*(compact_score-1)).__floor__())
 
     assert F(69, 100) < LOG2.lo and LOG2.hi < F(7, 10)
     assert 4/(12*F(69, 100)) < F(99, 200)
     assert F(3, 128)*(PI.lo/2-F(2, 32)) > F(69, 2048)
     assert 4/(11*F(69, 100))-F(69, 2048) < F(99, 200)
     assert (11*F(69, 100))**4/27 > 1
-    for power, multiplier in ((25, 3500), (20, 1000)):
-        l = power*F(69, 100)
-        assert 2*(1-8/l)*l**4/27 > multiplier
-    m = 61440
-    # e^{-y} is enclosed via a finite lower sum for e^y.
-    for y, power, multiplier in ((F(149, 10), 26, 3500),
-                                 (F(21), 25, 1000),
-                                 (F(100), 20, F(1, 50))):
-        assert 2*(m+1)*sqrt_bracket(F(1, 2**power+1)).lo > y
-        exp_lower = sum(y**j/factorial(j) for j in range(48))
-        assert 3*F(17, 8)*(1+y)/exp_lower + F(1, 2**40) < multiplier*F(1, 2**power)
+    l = 17*LOG2.lo
+    assert l > 8 and 2*l**3*(l-8)/27 > 400
+    m = 6144
     assert 14 + 21*m + 40 < rank_exponent
-    print("quadratic exterior degree", m)
+    for power, root_bound, margin_multiplier in (
+        (19, 725, F(400)),
+        (17, 363, F(1, 50)),
+    ):
+        lo = F(1, root_bound)
+        u = F(1, 2**power)
+        assert lo**2 < u/(1+u)
+        rho = (1-lo)/(1+lo)
+        tail = F(17, 8)*(1+2*(m+1)*lo)*power_upper(rho, m+1)
+        error = 3*tail + F(1, 2**40)
+        assert error < margin_multiplier*u
+        print("quadratic join", u, "error/margin upper ppm",
+              (10**6*error/(margin_multiplier*u)).__ceil__())
 
-    m = 2048
-    assert F(1, 128) < F(1, 32)
-    # rho=(1-lambda)/(1+lambda), and lambda>=1/sqrt(2049).
-    assert 2*m*sqrt_bracket(F(1, 2049)).lo > 64
-    assert (1+F(1, 8))*sum(F(64)**j/factorial(j) for j in range(48))**-1 < F(1, 2**64)
-    # Quartic Lipschitz bound for R and a truncation with |J_m|<=2.
+    m = 512
+    assert F(1,128) < F(1,32)
+    assert F(1,46)**2 < F(1,2049)
+    assert F(9,8)*power_upper(F(45,47),m+1) < F(1,2**30)
     assert 2 + 10*2 + 72*2**2 + 64*2**3 < 1024
     norm = sum(abs(c)*3**j for j,c in enumerate((0,2,5,-24,16)))
     assert norm < 2**11 and 24 + 21*4*m + 40 < rank_exponent
-    assert F(3*1024, 2**64) + F(1, 2**40) < F(2, 25*2048)
-    print("quartic exterior degree", 4*m)
-
-    a0 = 890000
-    assert rank_exponent*LOG2.lo > a0
-    b0 = log_bracket(F(17000000*a0)) + 2
-    assert b0.hi < 33 and F(40, a0-33) < F(1, 1000)
-    assert F(a0+7, a0) < 7
-    assert 8*2**21 + 10 + F(2,a0) < 17000000
-    assert F(8, 2**13) + F(72, a0*a0) < F(1, 1000)
-    assert a0**3//6 > 2**13
+    assert F(3*1024, 2**30) + F(1, 2**40) < F(2, 25*2048)
     assert (7*LOG2.lo)**4/27 > 1
+    print("quartic exterior degree", 4*m)
     check_chebyshev_specialization()
-    print("rank n >= 2^1300000, inner guard uses log n >= 890000")
+
+
+def power_upper(base, exponent):
+    """Binary powering of a nonnegative rational with upward rounding."""
+    unit = 2**64
+
+    def round_up(value):
+        return F((unit*value).__ceil__(), unit)
+
+    out = F(1)
+    base = round_up(base)
+    while exponent:
+        if exponent % 2:
+            out = round_up(out*base)
+        exponent //= 2
+        base = round_up(base*base)
+    return out
+
+
+def verify_inner():
+    a0 = 89000
+    n0 = F(a0**3,6)
+    v0 = 2**21*a0
+    cap = F(1,724)
+    ell = F(329,50)
+    assert 130000*LOG2.lo > a0 > 24
+    assert cap**2 > F(1,2**19)
+    assert n0**2 > 2**19 * 10**6
+    assert F(19,2)*LOG2.lo-F(1,1000) > ell
+    assert 8*cap+F(66,a0*a0) < F(3,250)
+    assert (1+1/n0)**4 < 2 and (1+F(3,250))**4 < 2
+    assert 6*(F(1,8)+cap)**2 < F(1,4)
+    assert cap/4 < F(1,2) and n0 > 4
+    assert 2*(1+F(3,250))**4 < 4
+    assert F(16,3)*(1+F(3,250))**4 < 12
+    assert 10*2*LOG2.lo > 10 and 8*2*LOG2.lo > 10
+    assert n0**8 > 200000
+    assert (1+F(1,24))**2 < 4
+
+    assert 8*2**21+10+F(2,a0) < 17000000
+    assert 1+2**21*a0 < 17000000*a0
+    b0 = log_bracket(F(17000000*a0)).hi + 2
+    assert F(1,a0) < 1
+    assert (b0+7)/(a0-b0) < F(1,1000)
+    assert 1+F(7,a0) < 7
+    assert F(17000000*24,a0**3) < F(1,1000)
+    assert 5+7*5**2+6*5**3+5**4 < 7**4
+
+    lower_cut, lower_ref = F(39,25), F(313,200)
+    upper_cut, upper_ref = F(159,100), F(79,50)
+    assert F(v0,8) > 101 and lower_ref*cap < F(1,128)
+    assert upper_cut*cap < F(1,128)
+    # Keep the exact rational correction as a function of t=z/n. Its
+    # derivative numerator is nu-1+2*eps, so use t at its upper endpoint.
+    eps, nu = 1/n0, F(56,v0)
+    assert nu - 1 + 2*eps < 0
+    t = lower_ref*cap
+    correction = (1+t-eps)/(1+2*t+nu)
+    lower = (PI.lo*correction/(2*lower_ref))**2
+    spacing = 1+1/(upper_ref*v0-1)
+    upper = (PI.hi*spacing/2)**2*(1/upper_ref+cap)**2+(1+eps)*cap**2
+    fallback = 6*(129*cap)**2
+    ql, qr = F(401,400), F(199,200)
+    assert lower > ql and max(upper,fallback) < qr
+    assert ql**2/(1-1/ql) < 404
+    assert qr**-2/(1-qr) < 203
+    assert 2**21*(lower_ref-lower_cut)*(ql-1)/ql > 26
+    assert 2**21*(upper_cut-upper_ref)*(1-qr) > 100
+    assert n0**6 > 404
+    print("directional ratios at least", (lower*10**6).__floor__(),
+          "and at most", (max(upper,fallback)*10**6).__ceil__(), "ppm")
+    print("upper bound outside saddle range ppm", (fallback*10**6).__ceil__())
+
+    R_lower, R_upper = F(1241,1250), F(509,500)
+    assert 2/PI.hi*(lower_cut-F(2,v0)) > R_lower
+    assert 2/PI.lo*(upper_cut+F(7,v0)+2*upper_cut**2*cap) < R_upper
+    mark_prefactor = F(5011,5000)
+    assert 1+upper_cut*cap < mark_prefactor
+    lower_loss = R_upper-1+F(5,2)/(R_lower*v0)
+    upper_loss = (1-R_lower)/R_lower+upper_cut*cap+F(1,v0)
+    upper_loss += (R_upper*cap)**2/2+1/(R_lower*v0)
+    assert lower_loss < F(19,1000) and upper_loss < F(1,100)
+    low, high = F(988,1000), F(1016,1000)
+    for lower, upper in (
+        (F(999,1000)**4,F(1001,1000)**8),
+        ((1-F(19,1000)/ell)**4,mark_prefactor**4*(1+F(1,100)/ell)**4),
+    ):
+        assert lower*(1-F(1,10000)) > low
+        assert upper+F(1,10000) < high
+    assert 1+F(1,2**19) < F(1001,1000)
+    assert log_bracket(F(3,2)).hi/2 < F(203,1000)
+    secant = F(1001,1000)*high/low*(1+F(203,1000)/ell)**4
+    assert secant < F(7,6)
+    half_envelope = F(1001,1000)*high/low*(1+LOG2.hi/(2*ell))**4
+    half_floor = F(1001,1000)*high/low*(1+LOG2.lo/(2*ell))**4
+    assert half_floor > F(5,4)
+    print("rank n >= 2^130000, inner guard uses log n >= 89000")
+    print("two-thirds secant upper ppm", (secant*10**6).__ceil__())
+    print("half-step envelope exceeds 5/4, ppm", (half_envelope*10**6).__ceil__())
 
 
 if __name__ == "__main__":
     verify_intervals()
     verify_budgets()
+    verify_inner()
     print("PASS")
