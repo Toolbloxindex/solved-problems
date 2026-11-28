@@ -2,7 +2,7 @@
 
 from fractions import Fraction as F
 from functools import cache
-from math import isqrt
+from math import comb, isqrt
 
 
 SCALE = 2**56
@@ -183,117 +183,24 @@ def verify_intervals():
         assert F(lo, 10**6) < guard.lo <= guard.hi < F(hi, 10**6)
         assert transform.lo > 1
         print("quartic endpoint", u, "in ppm", (lo, hi))
-    for low, left, weighted in ((F(1, 4), F(1, 256), False),
-                                (F(7, 10000), F(177, 2048), True)):
-        count, (value, a, b) = cover(left, F(31, 32), low,
+    for low, left, right, weighted in (
+        (F(1,4), F(1,256), F(255,256), False),
+        (F(3,4000), F(181,2048), F(31,32), True),
+        (F(53,100000), F(5,64), F(31,32), True),
+    ):
+        count, (value, a, b) = cover(left, right, low,
                                     lambda a,b: density(a,b,weighted), 20)
         print("density weighted", weighted, "cells", count, "minimum floor ppb",
               int(value*10**9), "on", a, b)
 
 
-def check_chebyshev_specialization():
-    # For rational rho, lambda and u are rational and R has a simple rational form.
-    rho = F(7, 8)
-    lam = (1-rho)/(1+rho)
-    u = (1-rho)**2/(4*rho)
-    assert lam**2 == u/(1+u)
-    m = 6
-    for s in (F(0), F(3, 4), F(1)):
-        x = 2*s-1
-        t = [F(1), x]
-        for _ in range(m):
-            t.append(2*x*t[-1]-t[-2])
-        den = 1-2*rho*x+rho*rho
-        r = u/(1-s+u)
-        assert r == lam*(1-rho*rho)/den
-        # Independently sum the k-weighted geometric series by differentiating in rho.
-        ksum = rho*(x*(1+rho*rho)-2*rho)/den**2
-        rhs = -2*lam**2*r - 8*lam**2*ksum
-        assert 2*r-4*r*r == rhs
-        truncated = -2*lam**3 - sum(
-            2*lam*rho**k*(2*lam**2+4*k*lam)*t[k] for k in range(1,m+1))
-        tail = (1+lam)*rho**(m+1)*(2*lam**2+4*lam*(m+1)+2*(1-lam))
-        assert abs(rhs-truncated) <= tail
-        if s == 1:
-            assert rhs-truncated == -tail
-
-
-def verify_budgets():
-    rank_exponent = 130000
-    m = 1600
-    assert 1-F(1, 8)+F(1, 2*m) <= F(31, 32)**2
-    assert F(1, 128)-F(1, 2*m) >= F(177, 2048)**2
-    assert 1-F(31, 32)**2 < F(1, 16)
-    assert F(1, 256)**2 <= F(1, 2**15)
-    assert F(1, 128)-F(1, 2**15) >= F(1, 256)
-    central = F(17, 18)*m*F(7, 10000)
-    leakage = F(2*(2**16+2**2), m*m)
-    compact_score = central-leakage-F(1, 1024)
-    assert compact_score > F(2011,2000)
-    assert 15 + (4*m-2)*18 + (2*m-2)*4 + (m*m).bit_length() + 10 < rank_exponent
-    print("compact degree", 4*m-2, "score margin floor ppm",
-          (10**6*(compact_score-1)).__floor__())
-
-    assert F(69, 100) < LOG2.lo and LOG2.hi < F(7, 10)
-    assert 4/(12*F(69, 100)) < F(99, 200)
-    assert F(3, 128)*(PI.lo/2-F(2, 32)) > F(69, 2048)
-    assert 4/(11*F(69, 100))-F(69, 2048) < F(99, 200)
-    assert (11*F(69, 100))**4/27 > 1
-    l = 17*LOG2.lo
-    assert l > 8 and 2*l**3*(l-8)/27 > 400
-    m = 6144
-    assert 14 + 21*m + 40 < rank_exponent
-    for power, root_bound, margin_multiplier in (
-        (19, 725, F(400)),
-        (17, 363, F(1, 50)),
-    ):
-        lo = F(1, root_bound)
-        u = F(1, 2**power)
-        assert lo**2 < u/(1+u)
-        rho = (1-lo)/(1+lo)
-        tail = F(17, 8)*(1+2*(m+1)*lo)*power_upper(rho, m+1)
-        error = 3*tail + F(1, 2**40)
-        assert error < margin_multiplier*u
-        print("quadratic join", u, "error/margin upper ppm",
-              (10**6*error/(margin_multiplier*u)).__ceil__())
-
-    m = 512
-    assert F(1,128) < F(1,32)
-    assert F(1,46)**2 < F(1,2049)
-    assert F(9,8)*power_upper(F(45,47),m+1) < F(1,2**30)
-    assert 2 + 10*2 + 72*2**2 + 64*2**3 < 1024
-    norm = sum(abs(c)*3**j for j,c in enumerate((0,2,5,-24,16)))
-    assert norm < 2**11 and 24 + 21*4*m + 40 < rank_exponent
-    assert F(3*1024, 2**30) + F(1, 2**40) < F(2, 25*2048)
-    assert (7*LOG2.lo)**4/27 > 1
-    print("quartic exterior degree", 4*m)
-    check_chebyshev_specialization()
-
-
-def power_upper(base, exponent):
-    """Binary powering of a nonnegative rational with upward rounding."""
-    unit = 2**64
-
-    def round_up(value):
-        return F((unit*value).__ceil__(), unit)
-
-    out = F(1)
-    base = round_up(base)
-    while exponent:
-        if exponent % 2:
-            out = round_up(out*base)
-        exponent //= 2
-        base = round_up(base*base)
-    return out
-
-
 def verify_inner():
-    a0 = 89000
+    a0 = 3100
     n0 = F(a0**3,6)
     v0 = 2**21*a0
     cap = F(1,724)
     ell = F(329,50)
-    assert 130000*LOG2.lo > a0 > 24
+    assert 4600*LOG2.lo > a0 > 24
     assert cap**2 > F(1,2**19)
     assert n0**2 > 2**19 * 10**6
     assert F(19,2)*LOG2.lo-F(1,1000) > ell
@@ -310,10 +217,15 @@ def verify_inner():
     assert 8*2**21+10+F(2,a0) < 17000000
     assert 1+2**21*a0 < 17000000*a0
     b0 = log_bracket(F(17000000*a0)).hi + 2
-    assert F(1,a0) < 1
-    assert (b0+7)/(a0-b0) < F(1,1000)
-    assert 1+F(7,a0) < 7
-    assert F(17000000*24,a0**3) < F(1,1000)
+    assert b0 < 28 and a0-28 > 3000
+    loss, discarded = F(114,10000), F(1,10000)
+    assert F(35,a0-28) < loss and 1+F(7,a0) < 7
+    assert F(17000000*120,a0**4) < discarded
+    assert 1+F(5,4)*2**21*a0 < 17000000*a0
+    assert F(3,2) < F(5,4)**2
+    small_low, small_high = F(954,1000), F(1048,1000)
+    assert (1-loss)**4*(1-discarded) > small_low
+    assert (1+loss)**4*(1+discarded)**4+discarded < small_high
     assert 5+7*5**2+6*5**3+5**4 < 7**4
 
     lower_cut, lower_ref = F(39,25), F(313,200)
@@ -351,26 +263,72 @@ def verify_inner():
     upper_loss += (R_upper*cap)**2/2+1/(R_lower*v0)
     assert lower_loss < F(19,1000) and upper_loss < F(1,100)
     low, high = F(988,1000), F(1016,1000)
-    for lower, upper in (
-        (F(999,1000)**4,F(1001,1000)**8),
-        ((1-F(19,1000)/ell)**4,mark_prefactor**4*(1+F(1,100)/ell)**4),
-    ):
-        assert lower*(1-F(1,10000)) > low
-        assert upper+F(1,10000) < high
+    assert (1-F(19,1000)/ell)**4*(1-discarded) > low
+    assert mark_prefactor**4*(1+F(1,100)/ell)**4+discarded < high
+    assert small_low < low and high < small_high
     assert 1+F(1,2**19) < F(1001,1000)
     assert log_bracket(F(3,2)).hi/2 < F(203,1000)
     secant = F(1001,1000)*high/low*(1+F(203,1000)/ell)**4
-    assert secant < F(7,6)
-    half_envelope = F(1001,1000)*high/low*(1+LOG2.hi/(2*ell))**4
-    half_floor = F(1001,1000)*high/low*(1+LOG2.lo/(2*ell))**4
-    assert half_floor > F(5,4)
-    print("rank n >= 2^130000, inner guard uses log n >= 89000")
-    print("two-thirds secant upper ppm", (secant*10**6).__ceil__())
-    print("half-step envelope exceeds 5/4, ppm", (half_envelope*10**6).__ceil__())
+    mixed = F(1001,1000)*small_high/small_low*(1+F(203,3000000))**4
+    assert max(secant,mixed) < F(7,6)
+    global_envelope = F(1001,1000)*small_high/small_low*(1+F(203,6580))**4
+    assert global_envelope > F(7,6)
+    print("rank n >= 2^4600, inner guard uses log n >= 3100")
+    print("inner secant ceilings ppm, one small window and both large:",
+          (mixed*10**6).__ceil__(), (secant*10**6).__ceil__())
+
+
+def verify_transfer():
+    assert 8*LOG2.hi < 6
+    assert 15*LOG2.lo > PI.hi and 6*LOG2.lo > max(4,PI.hi)
+    assert F(255,256)**2/(1-F(255,256)**2) > 64
+    assert F(255,256)*(F(1,2)+LOG2.lo) > 1
+    assert F(12,256) < 2*(1-F(1,256**2-1))
+    assert F(7,5)**2/(6*6**2) < F(1,100)
+    assert F(27,50) < (F(3,4)*F(99,100))**2
+    assert F(99,100)*F(7,5) > F(4,3)
+
+    m = 570
+    assert F(1,128)>F(181,2048)**2
+    assert F(1,128)-F(1,640)>F(5,64)**2
+    assert F(7,8)+F(1,m)<F(31,32)**2
+    assert m < 640 and 1-F(1,m*m)>F(4,9) and PI.lo>3
+    def area(x):
+        return sum(F((-1)**k*comb(4,k),6**k*(2*k+1))*x**(2*k+1) for k in range(5))
+
+    def lower_sum(x):
+        step = x/128
+        return step*sum((1-(j*step)**2/6)**4 for j in range(1,129))
+
+    scale = F(16,9)
+    weighted = lambda integrator: scale*m*(F(3,4000)*integrator(F(1))
+                                         +F(53,100000)*integrator(F(m,640)))
+    compact = weighted(area)
+    n = 2**4600
+    degree = 4*m-2
+    numerator = scale*2**32*(degree+1)**3*4*m*m*15**(2*m-2)
+    assert numerator < 2**4533
+    assert numerator/n < F(1,1024)
+    assert compact-F(1,1024) > F(10169,10000)
+    assert weighted(lower_sum)-F(1,1024) > F(101,100)
+    print("compact degree",degree,"post-transfer margin floor ppm",
+          (10**6*(compact-1-F(1,1024))).__floor__())
+
+    assert 47*4*5*6<2**13
+    exterior = F(2**45*(2**19+1)**3,n)
+    assert exterior < min(F(2,25*2**11), F(1,50*2**19))
+    assert F(69,100) < LOG2.lo
+    assert 4/(12*F(69,100)) < F(99,200)
+    assert F(3,128)*(PI.lo/2-F(2,32)) > F(69,2048)
+    assert 4/(11*F(69,100))-F(69,2048) < F(99,200)
+    assert (7*LOG2.lo)**4/27>1
+    assert 24+106+108+62==300
+    assert F(4,64)+F(3*300,2*8192)<F(1,4)
+    assert 8192*64**3+12<2**32
 
 
 if __name__ == "__main__":
     verify_intervals()
-    verify_budgets()
+    verify_transfer()
     verify_inner()
     print("PASS")
