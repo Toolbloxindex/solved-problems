@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.68.0 | [The order-two recurrence and Pochhammer formula for OEIS A181198](results/a181198-order-two/README.md) · Proves the conjectured order-two recurrence for every positive width and the Pochhammer formula for every width at least two. | Computer-assisted proof |
 | v1.65.0 | [D-finiteness of OEIS A181198](results/a181198-d-finite/README.md) · Proves that the four-row array counts A181198 satisfy a nonzero polynomial-coefficient recurrence. The conjectured order-two recurrence and Pochhammer formula remain open. | Written proof |
 | v1.64.0 | [The central part of the symmetric divisor-sum diagram for OEIS A377654](results/a377654-central-divisor-sum/README.md) · Proves both A377654 conjectures at every positive index, with strict central minimality and termwise equality to the squares of A244579. | Written proof · separate AI mathematical review |
 | v1.60.0 | [No uniform exponent bound for small roots modulo prime powers](results/small-roots-prime-powers/README.md) · For each integer k ≥ 2, the fixed polynomial (X² + 1)ᵏ has infinitely many prime-power moduli with least absolute root of logarithmic exponent at least k. | Lean-verified counterexample · independent AI source review and pinned replay |
