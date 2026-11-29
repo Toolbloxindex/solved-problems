@@ -8,12 +8,29 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath);
+const githubMarkdown = unified().use(remarkParse).use(remarkGfm);
 
 function check(name, source) {
+  // GitHub processes Markdown emphasis and links before finding inline equations.
+  const textRanges = [];
+  function collectText(node) {
+    if (node.type === "text") textRanges.push(node.position);
+    node.children?.forEach(collectText);
+  }
+  collectText(githubMarkdown.parse(source));
   function visit(node) {
     if (node.type === "math" || node.type === "inlineMath" || (node.type === "code" && node.lang === "math")) {
+      let formula = node.value;
+      if (node.type === "inlineMath") {
+        if (formula.startsWith("`") && formula.endsWith("`")) {
+          formula = formula.slice(1, -1);
+        } else if (!textRanges.some(({ start, end }) =>
+          start.offset <= node.position.start.offset && end.offset >= node.position.end.offset)) {
+          throw new Error(name + ":" + node.position.start.line + ": use $`...`$ around this equation so GitHub Markdown preserves it intact");
+        }
+      }
       try {
-        katex.renderToString(node.value, { displayMode: node.type !== "inlineMath", throwOnError: true, strict: "ignore" });
+        katex.renderToString(formula, { displayMode: node.type !== "inlineMath", throwOnError: true, strict: "ignore" });
       } catch (error) {
         throw new Error(name + ":" + node.position.start.line + ": " + error.message);
       }
@@ -31,8 +48,13 @@ async function checkDirectory(directory) {
   }
 }
 
-if (process.argv.length > 2) {
-  for (const dir of process.argv.slice(2)) await checkDirectory(dir);
-} else {
-  for (const [name, source] of Object.entries(JSON.parse(await text(process.stdin)))) check(name, source);
+try {
+  if (process.argv.length > 2) {
+    for (const dir of process.argv.slice(2)) await checkDirectory(dir);
+  } else {
+    for (const [name, source] of Object.entries(JSON.parse(await text(process.stdin)))) check(name, source);
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
 }
