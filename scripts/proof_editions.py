@@ -116,6 +116,8 @@ def check(filename, text):
 def process(update):
     save = write if update else check
     releases = json.loads((ROOT / "portfolio.json").read_text(encoding="utf-8"))
+    published = json.loads((ROOT / ARCHIVE / "formatting.json").read_text(encoding="utf-8"))
+    reader_sources = {(entry["version"], entry["source"]) for entry in published}
     editions = []
     for release in releases:
         version, result = release["version"], release["result"]
@@ -133,6 +135,8 @@ def process(update):
             if not filename.endswith(".md"):
                 continue
             original = tagged_file(version, filename)
+            if (version, filename) not in reader_sources and digest(original) not in TYPESETTING:
+                continue
             source = original.decode("utf-8")
             formatted = render(typeset(source))
             if formatted != source:
@@ -140,14 +144,16 @@ def process(update):
         if documents:
             editions.append((version, result, documents))
 
-    # Some current result notes have later editorial updates compared with their tag.
-    for filename in git("ls-files", "--", "results").decode().splitlines():
-        if not filename.endswith(".md"):
-            continue
-        source = (ROOT / filename).read_text(encoding="utf-8")
-        formatted = render(typeset(source))
-        if formatted != source:
-            save(filename, formatted)
+    # The Markdown checker validates current results directly. The reader archive
+    # only tracks editions with an existing reader copy or a recorded typesetting edit.
+    if update:
+        for filename in git("ls-files", "--", "results").decode().splitlines():
+            if not filename.endswith(".md"):
+                continue
+            source = (ROOT / filename).read_text(encoding="utf-8")
+            corrected = typeset(source)
+            if corrected != source:
+                save(filename, render(corrected))
 
     records = []
     index = [
