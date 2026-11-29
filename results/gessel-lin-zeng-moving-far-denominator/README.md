@@ -6,7 +6,7 @@ Ma and Wang reduce the four-deletion real-rootedness case to a comparison involv
 
 ## What this settles
 
-For compact roots \(t\) of \(A_{n,0}\), the insertion denominator \(D_t\) from \(H_n\) satisfies \((1-t)D_t/n^2\to1\) along every sequence with \(1-t\to0\) and \(n\sqrt{1-t}\to\infty\), while the signed four-deletion comparison remains open.
+For compact roots $t$ of $A_{n,0}$, the insertion denominator $D_t$ from $H_n$ satisfies $(1-t)D_t/n^2\to1$ along every sequence with $1-t\to0$ and $n\sqrt{1-t}\to\infty$, while the signed four-deletion comparison remains open.
 
 ## Why it matters
 

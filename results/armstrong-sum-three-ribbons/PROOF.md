@@ -11,40 +11,53 @@ Write $P_w=\{(x,y,z):0\le x\le y\le z\le w\}$, with the coordinatewise order and
 For the inner box $P_w$, the desired path length is $w+3$. Put $[j]=1+q+\cdots+q^{j-1}$ and $S_a=[a-1][a-2]/([2][3])$. The Gaussian rank polynomial of $P_w$ is $[w+3]S_{w+3}$. Thus the start counts of a length-$(w+3)$ partition must be the coefficients of $S_{w+3}$. The prescribed starts are the highest available $y$ on $x=0$ in each rank, in the required number. The prescribed ends are their images under $\rho_w(x,y,z)=(w-z,w-y,w-x)$.
 
 The two-layer step takes $m=n-4$ to $n\equiv2\pmod 6$, $n\ge14$. At $n=14$ the old starts and ends are both prescribed. For $n\ge20$ all old ends are prescribed and the old starts are prescribed except for
-\[
+
+```math
 (0,m-2,m-2)\longmapsto(0,m-3,m-1).
-\]
+```
+
 Translate each path by $(2,2,2)$ and extend it backwards by two $x$-steps and forwards by two $z$-steps. These paths are disjoint because their translated core is covered exactly once and the extra points come from distinct starts and ends on opposite sides. They have $n+3$ vertices. The remaining task is to cover the exterior of the core with the attachment points removed. This shell is independent of how the old starts are paired with the old ends. The required target ends are prescribed and the required target starts differ from prescribed starts only by the fresh swap
-\[
+
+```math
 (0,n-1,n-1)\longmapsto(0,n-2,n).
-\]
+```
 
 ## Shell rows and exchanges
 
 Put $n=3k+2$, with $k$ even. Sort the shell into the outer and inner layers $d=\min(x,n-z)=0,1$. At fixed rank $r$ and layer $d$, the ordinate $y$ determines the point as
-\[
+
+```math
 (\max(d,r-y-(n-d)),\ y,\ \min(n-d,r-y-d)).
-\]
+```
+
 Before removing the attachment points, the ordinate interval is
-\[
+
+```math
 [\max(d,\lceil(r-n+d)/2\rceil),\ \min(n-d,\lfloor(r-d)/2\rfloor)].
-\]
+```
+
 A canonical low attachment from an old start at rank $s$ removes one of the highest ordinates at rank $r=s+4+d$. Indeed $s\le2m-2$ on the support of the old start polynomial, so the highest old ordinate is $\lfloor s/2\rfloor$, and it is translated by two. The high attachments remove the lowest ordinates by reflection, which uses the canonical start set because the old ends are prescribed. At the inherited swap, the low ordinate removed at rank $2n-8+d$ is $n-5$ instead of $n-4$. The rank is unique in either layer, and the old coefficient there is one by reciprocity at degree two.
 
 The residual birth polynomial is
-\[
+
+```math
 S_{n+3}-q^4 S_{n-1}=(1+q^2)[2n-1]/[3].
-\]
+```
+
 Multiplying by $(1-q^2)(1-q^3)$ gives the numerator difference $(1-q^4)(1-q^{2n-1})$. Thus there is one shell birth at each rank in $\{3i,3i+2:0\le i\le2k\}$ and the corresponding death is $n+2$ ranks later. Without either swap the incoming old starts are a top segment of the target prescribed starts. They leave one new start at each shell birth. For the inherited swap, the target coefficient at $2n-8$ is two, by reciprocity from degree six. The two solutions of $2u+3v=6$ give the two highest choices on the face. Thus either old attachment ordinate is prescribed there, and the highest shell start is the restored point. The final fresh swap chooses the next ordinate down on the outer row, where $(0,n-2,n)$ is available. Required shell deaths are the reflections of the canonical shell births.
 
 Here is the row arithmetic used in the construction. Let $p(s)$ count solutions to $2u+3v=s$ in nonnegative integers, with $p(s)=0$ for $s<0$. For $s\ge0$, $p(s)=\lfloor(s+2)/2\rfloor-\lfloor(s+2)/3\rfloor$, by the six residues. With $v=r-d$, the canonical top cutoff subtracts
-\[
+
+```math
 p(v-4)-p(v-n-2)-p(v-n-1)+p(v-2n+1)
-\]
+```
+
 from the upper end of the original layer interval. This follows from the two numerator factors of $S_{n-1}$. The bottom cutoff is its reflection about rank $3n$ and ordinate $n/2$. In particular, for $n\le v\le2n-2$, the remaining upper end is
-\[
+
+```math
 1+\lfloor(v-2)/3\rfloor+\lfloor(v-n+2)/3\rfloor,
-\]
+```
+
 by $p(x-2)+p(x-1)=\lfloor(x+2)/3\rfloor$ for $x\ge0$. At a canonical birth $r=n+3j+i$ with $i=0,1$, this outer upper end is $k+1+2j+i>r-n$. It is on $x=0$ and cannot be deleted by a high attachment at $z=n$. Earlier births are below rank $n$. Canonical deaths are therefore at the lowest outer ordinates. The changed outer attachment is at rank $2n-8$, where there is no death.
 
 When a path stays in a layer, it can keep $y$ or increase it by one. Either move is a literal unit step if the two ordinates belong to the appropriate rows, by the displayed inverse. An outward crossing is a $z$-step at fixed $y\le r-n$, and an inward crossing is an $x$-step at fixed $y>r-n$. Once crossing edges, births and deaths have been reserved, the increasing bijection between the remaining ordinates in each layer is the only possible same-layer matching. In the regular transitions below it exists with the following explicit description. If both outer intervals after deleting endpoints are $[L,U]$, and the inner intervals are $[L,U-1]$ and $[L+1,U]$, then no crossing fixes outer ordinates and increments all inner ordinates. With outward ordinate $u$ and inward ordinate $v$, any $L\le u\le r-n<v\le U$ works. The outer ordinates increase by one precisely on $[u,v)$ after removing the crossing source. The inner ordinates increase by one precisely below $u$ or at least $v$ after removing the crossing source. This describes the increasing matching on the remaining positions. In list indices $p=u-L$, $q=v-L$, remove item $p$ from the inner list and insert it as item $p$ in the outer list after removing the inward item $q$. Insert the inward item at index $q-1$ in the inner list after the outward deletion. Indices in these lists start at zero.
@@ -63,10 +76,12 @@ These are obtained by substituting the four ranks in the cutoff formula. The $b+
 ## Labels and initial moves for $k\ge10$
 
 Use the birth ranks as labels. Write
-\[
- A_i=3i\ (0\le i\le k),\quad B_i=3i+2\ (0\le i<k),\quad
+
+```math
+A_i=3i\ (0\le i\le k),\quad B_i=3i+2\ (0\le i<k),\quad
  C_i=n+3i\ (0\le i\le k),\quad D_i=n+3i+1\ (0\le i<k).
-\]
+```
+
 For $r\le n-1$ the two ordinate intervals are $[0,\lfloor(r+1)/3\rfloor]$ and $[1,\lfloor r/3\rfloor]$, from the same cutoff with the reflected cutoff zero. Give label $A_i$ outer ordinate $i$. Give label $B_i$ ordinate $i+1$, outer at birth and inner thereafter. These moves fill every row and each step is either the single inward $x$-step at birth or a $z$-step at constant ordinate. At rank $n-1$ the lists are $A_0,\ldots,A_k$ and $B_0,\ldots,B_{k-1}$. The canonical shell reflects in the two faces. The inherited and fresh changes are outside the suffix. Reflect the initial construction, reverse each path, and map labels by $b\mapsto2n-2-b$ to obtain the suffix from rank $2n+1$ onwards. Its lists at $2n+1$ are $C_0,\ldots,C_k$ and $D_0,\ldots,D_{k-1}$.
 
 On the step into rank $n$ keep the old ordinates and append $C_0$ in the outer list. From $n$ to $n+1$ send $A_2$ inward at ordinate 2 and append $D_0$ outside. The outer rows before endpoint removal are $[0,k+1]$ and $[1,k+2]$, and the inner rows are $[1,k]$ and $[1,k+1]$. The same-layer increasing matching moves the first two outer ordinates up by one, and moves up by one every old inner ordinate at least 2. The inner list becomes $B_0,A_2,B_1,\ldots,B_{k-1}$. From $n+1$ to $n+2$ increase every inner ordinate by one and keep the outer ordinates fixed. End $A_0$ at the outer minimum at $n+2$, then append $C_1$ at $n+3$ with no crossing. The inner interval is unchanged on this last step. These initial rows follow from the cutoff formula, giving outer rows $[1,k+2]$ at $n+1,n+2$ and inner rows $[1,k+1]$, $[2,k+2]$, $[2,k+2]$ at $n+1,n+2,n+3$.
@@ -80,9 +95,10 @@ Use the following first two regular blocks. Unlisted steps have no crossing.
 | $j=2$ | $1$ | $A_2$ | $D_2$ |
 
 For the three pairs the outgoing indices $p$ are $0,1,0$ after the required death deletion. The incoming indices $q$ are $k,k+1,k+1$, respectively. The outgoing slots insert the labels in increasing order outside. In block 1, $B_0$ ends after phase 0 and $A_1$ after phase 1. In block 2, $B_1$ is already outside to end after phase 0, and $A_2$ ends immediately after its outward move. In the inner list, $D_0$ was inserted just before $B_{k-1}$, and $D_1,D_2$ were appended. At the start of block 3 the outer list is increasing and the inner list is
-\[
- B_2,\ldots,B_{k-2},D_0,B_{k-1},D_1,D_2.
-\]
+
+```math
+B_2,\ldots,B_{k-2},D_0,B_{k-1},D_1,D_2.
+```
 
 ## Regular blocks from $j=3$ through $j=k-4$
 
@@ -114,9 +130,11 @@ The remaining transitions have source rank $r=2n+h$ with $-11\le h\le0$. Use the
 | $0$ | | |
 
 At the start of the table the temporary labels still inside are $C_{k-7}$ and $C_{k-5}$. The $D$ labels born so far are inside except $D_{k-6}$ and $D_{k-4}$. The inner order is
-\[
- B_{k-4},B_{k-3},B_{k-2},D_0,B_{k-1},D_1,\ldots,D_{k-7},C_{k-7},D_{k-5},C_{k-5}.
-\]
+
+```math
+B_{k-4},B_{k-3},B_{k-2},D_0,B_{k-1},D_1,\ldots,D_{k-7},C_{k-7},D_{k-5},C_{k-5}.
+```
+
 Here $k=10$ also fits the formula because $D_2$ entered at the start. Use the ordinary phase-0 exchange at $-11$, putting $D_{k-4}$ just below $C_{k-5}$. The ordinary phase-1 removal rule with $s=k-7$ still works at $-10$ because the choice at $-11$ changes only labels above the paired insertion indices. This sends out $C_{k-7}$ and inserts $D_{k-6}$ between $D_{k-7}$ and $D_{k-5}$. The usual early endpoints $B_{k-4}$ and $A_{k-3}$ end at ranks $2n-10,2n-9$. After the step at $-9$ the inner list starts with $B_{k-3},B_{k-2},D_0,B_{k-1}$ and then has $D_1,\ldots,D_{k-4},C_{k-5}$. The outer list is increasing.
 
 For clarity the last rows from $-8$ onward, calculated using the same top and bottom cutoffs, are as follows.
@@ -147,9 +165,11 @@ Each rank is covered once, and each continuing label traverses a unit step. The 
 The three remaining two-layer widths $n=14,20,26$ are supplied by the explicit shell paths in `bases.json`. The same file gives inner partitions at $a=5,7,11,13$, with both endpoint sets prescribed at $a=13$. The exact checker enumerates the sorted triples and checks every listed step, vertex multiplicity, length and required endpoint in these finite cases. The general-width schedule above is a mathematical argument independent of the sample computations. [Base paths](bases.json) · [Exact checker](verify.py)
 
 For the needed one-layer step, let its target inner width be $N=6t+4$ and its source width $N-2$. The published prescribed-to-prescribed construction translates by $(1,1,1)$ and attaches one $x$-step before and one $z$-step after each old path. In that construction the shell path with label $j=4t+1$, born at rank $3j=2N-5$, begins
-\[
+
+```math
 (0,N-3,N-2),\quad(0,N-3,N-1),\quad(0,N-2,N-1).
-\]
+```
+
 This follows directly from its displayed ordinate formula. The late swap at the source changes the occupied lower attachment from $(0,N-2,N-2)$ to $(0,N-3,N-1)$. Replace the middle vertex of the displayed shell segment by $(0,N-2,N-2)$. The two unit moves change from $z,y$ to $y,z$, the shell ports now match the stretched cover, and the shell endpoints are unchanged. The sole start difference in the new cover is therefore $(0,N-2,N-2)\mapsto(0,N-3,N-1)$, with every end prescribed. This is exactly the carried hypothesis for the next two-layer step. [Published one-layer construction](https://github.com/Toolbloxindex/solved-problems/tree/bf8c8966c9ea45d96dc846472e3b31fdf81b1c83/results/armstrong-one-layer-ribbons)
 
 Starting at $a=13$, the two-layer extension goes from $a\equiv1\pmod6$ to $a+4$ and the patched one-layer extension goes from $a\equiv5\pmod6$ to $a+2$. The starts and ends match at each step as proved above. This yields an inner partition for every $a\ge13$ with $\gcd(a,6)=1$, and the other three eligible sizes have their direct certificates. The largest-column face $z=a-2$ of the source triple box is partitioned by the uniform odd sum-two construction, since it is the two-index box of width $a-2$. Together with the inner partition this proves the sum-three cut. Finally, put $M=(a-1)^2$. Weight-coordinate complement by $a-1$ reverses the tilted order and sends the slice at 3 to the slice at $M-3$. These are singleton slices of Conjecture 10.2 because $2,3$ and $M-4,M-3$ are consecutive coprime cuts when $\gcd(a,6)=1$. Complement and reverse the chains to obtain the reflected partition. [Published odd sum-two construction](https://github.com/Toolbloxindex/solved-problems/tree/v1.13.0/results/armstrong-odd-two-ribbons)

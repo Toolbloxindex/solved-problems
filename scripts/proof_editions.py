@@ -1,0 +1,158 @@
+"""Format GitHub reader editions and verify their original tagged review inputs."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+from urllib.parse import urljoin
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = Path("proof-editions")
+REPOSITORY = "https://github.com/Toolbloxindex/solved-problems"
+DELIMITERS = re.compile(
+    r"(?P<code>`+)[\s\S]*?(?P=code)|~~~[\s\S]*?~~~"
+    r"|\\\((?P<inline>[\s\S]*?)\\\)|\\\[(?P<display>[\s\S]*?)\\\]"
+)
+LINK = re.compile(r"(?<=\]\()([A-Za-z0-9_./-]+\.(?:md|lean|json|txt|py)(?:#[^\s)]+)?)(?=\))")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def tagged_file(version, filename):
+    return git("show", f"{version}:{filename}")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def render(source):
+    def substitute(match):
+        if match["inline"] is not None:
+            return "$" + match["inline"].strip() + "$"
+        if match["display"] is not None:
+            before = source[max(0, match.start() - 2):match.start()]
+            after = source[match.end():match.end() + 2]
+            leading = "\n" if before and not before.endswith("\n\n") else ""
+            trailing = "\n" if after and not after.startswith("\n\n") else ""
+            if before and not before.endswith("\n"):
+                leading += "\n"
+            if after and not after.startswith("\n"):
+                trailing += "\n"
+            # Restore the missing escape in the published \!left(...\right) typo.
+            formula = match["display"].strip().replace(r"\!left(", r"\!\left(")
+            return f"{leading}```math\n{formula}\n```{trailing}"
+        return match[0]
+
+    formatted = DELIMITERS.sub(substitute, source)
+    if formatted == source:
+        return source
+    # A single trailing space has no Markdown hard-break meaning.
+    return re.sub(r"(?m)(?<![ \t]) $", "", formatted)
+
+
+def archive_links(text, version, filename, copied_names):
+    source_url = f"{REPOSITORY}/blob/{version}/{filename}"
+
+    def resolve(match):
+        href = match[0]
+        if href.startswith("#") or href.split("#", 1)[0].removeprefix("./") in copied_names:
+            return href
+        return urljoin(source_url, href)
+
+    return LINK.sub(resolve, text)
+
+
+def write(filename, text):
+    path = ROOT / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def check(filename, text):
+    path = ROOT / filename
+    if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        raise ValueError(f"Formatting differs from the pinned source: {filename}")
+
+
+def process(update):
+    save = write if update else check
+    releases = json.loads((ROOT / "portfolio.json").read_text(encoding="utf-8"))
+    editions = []
+    for release in releases:
+        version, result = release["version"], release["result"]
+        directory = f"results/{result}"
+        paths = git("ls-tree", "-r", "--name-only", version, "--", directory).decode().splitlines()
+        verification = f"{directory}/WrittenVerification.json"
+        if verification in paths:
+            reviewed = json.loads(tagged_file(version, verification)).get("reviewed_sha256", {})
+            for name, expected in reviewed.items():
+                if digest(tagged_file(version, f"{directory}/{name}")) != expected:
+                    raise ValueError(f"Review digest mismatch: {version}/{directory}/{name}")
+
+        documents = []
+        for filename in paths:
+            if not filename.endswith(".md"):
+                continue
+            original = tagged_file(version, filename)
+            source = original.decode("utf-8")
+            formatted = render(source)
+            if formatted != source:
+                documents.append((filename, original, formatted))
+        if documents:
+            editions.append((version, result, documents))
+
+    # Keep the current GitHub paths readable alongside the versioned reader archive.
+    current = {}
+    for _, _, documents in editions:
+        for filename, original, formatted in documents:
+            path = ROOT / filename
+            if path.is_file() and path.read_text(encoding="utf-8") in (original.decode("utf-8"), formatted):
+                current[filename] = formatted
+    for filename, formatted in current.items():
+        save(filename, formatted)
+
+    records = []
+    index = [
+        "# Proofs with rendered mathematics",
+        "",
+        "These reader editions format the mathematics in the original release documents.",
+        "The linked release source contains the exact bytes used for verification.",
+        "Run `python3 scripts/proof_editions.py --check` after fetching the release tags",
+        "to compare the reader editions to their pinned sources and check the recorded review hashes.",
+        "",
+        "| Edition | Result | Reader editions | Original release |",
+        "| --- | --- | --- | --- |",
+    ]
+    for version, result, documents in reversed(editions):
+        copy_names = {PurePosixPath(filename).name for filename, _, _ in documents}
+        links = []
+        for filename, original, formatted in documents:
+            name = PurePosixPath(filename).name
+            href = f"{version}/{result}/{name}"
+            reader_path = (ARCHIVE / href).as_posix()
+            save(reader_path, archive_links(formatted, version, filename, copy_names))
+            links.append(f"[{name}]({href})")
+            records.append({
+                "version": version,
+                "source": filename,
+                "sha256": digest(original),
+                "reader": reader_path,
+            })
+        original = f"{REPOSITORY}/tree/{version}/results/{result}"
+        index.append(f"| {version} | {result} | {' · '.join(links)} | [Tagged sources]({original}) |")
+
+    save(ARCHIVE / "README.md", "\n".join(index) + "\n")
+    save(ARCHIVE / "formatting.json", json.dumps(records, indent=2) + "\n")
+    print(f"Checked {len(releases)} releases and {len(records)} rendered documents across {len(editions)} editions.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Verify existing reader editions without writing files")
+    process(update=not parser.parse_args().check)

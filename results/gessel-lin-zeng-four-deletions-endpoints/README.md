@@ -6,7 +6,7 @@ Gessel, Lin and Zeng ask whether the descent polynomial obtained by summing equa
 
 ## What this settles
 
-For some absolute constants \(c_1,c_2>0\) and every sufficiently large \(n=k-2\), the equal-weight partner in Ma–Wang's four-deletion comparison has a simple negative zero in each of the first \(\lfloor c_1\sqrt{n/\log n}\rfloor\) pivot gaps counted from zero and the first \(\lfloor c_2\log n\rfloor\) counted from the most negative root, with the middle gaps still open.
+For some absolute constants $c_1,c_2>0$ and every sufficiently large $n=k-2$, the equal-weight partner in Ma–Wang's four-deletion comparison has a simple negative zero in each of the first $\lfloor c_1\sqrt{n/\log n}\rfloor$ pivot gaps counted from zero and the first $\lfloor c_2\log n\rfloor$ counted from the most negative root, with the middle gaps still open.
 
 ## Why it matters
 

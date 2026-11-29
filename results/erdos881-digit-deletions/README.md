@@ -2,13 +2,13 @@
 
 ## In brief
 
-An asymptotic additive basis of order \(h\) lets us write every sufficiently large integer as a sum of \(h\) members, allowing repetition. Erdős asked whether a basis that loses this property after every infinite deletion always has an infinite deletion that allows sums of \(h+1\) members. Here we study the family whose numbers have only zeros and ones in base \(h+1\). [Erdős Problem 881](https://www.erdosproblems.com/881)
+An asymptotic additive basis of order $h$ lets us write every sufficiently large integer as a sum of $h$ members, allowing repetition. Erdős asked whether a basis that loses this property after every infinite deletion always has an infinite deletion that allows sums of $h+1$ members. Here we study the family whose numbers have only zeros and ones in base $h+1$. [Erdős Problem 881](https://www.erdosproblems.com/881)
 
-In base four, delete every number that has a one at each of four selected positions. To write a target as a sum of four survivors, reserve one of the four positions for a zero in each summand. Every target digit is at most three, so it fits into the remaining summands at its position. With just three selected positions, targets ending in a sufficiently long string of threes force a deleted summand. Reserving whole residue classes of positions also gives an infinite deletion for every original order \(h\ge2\).
+In base four, delete every number that has a one at each of four selected positions. To write a target as a sum of four survivors, reserve one of the four positions for a zero in each summand. Every target digit is at most three, so it fits into the remaining summands at its position. With just three selected positions, targets ending in a sufficiently long string of threes force a deleted summand. Reserving whole residue classes of positions also gives an infinite deletion for every original order $h\ge2$.
 
 ## What this settles
 
-For each \(h\ge2\), the binary-digit basis in base \(h+1\) satisfies the infinite-deletion conclusion of Erdős 881, with the general question still open, and for each \(b\ge2\) deleting all numbers with ones at every selected digit position leaves an order-\(b\) asymptotic basis exactly when at least \(b\) positions are selected.
+For each $h\ge2$, the binary-digit basis in base $h+1$ satisfies the infinite-deletion conclusion of Erdős 881, with the general question still open, and for each $b\ge2$ deleting all numbers with ones at every selected digit position leaves an order-$b$ asymptotic basis exactly when at least $b$ positions are selected.
 
 ## Why it matters
 
