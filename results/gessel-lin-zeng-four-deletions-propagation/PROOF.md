@@ -99,15 +99,15 @@ The mass at order zero agrees exactly.
 
 ## Positivity of the limiting measure
 
-For $`0<s<1`$ write $`v=\sqrt{1-s}`$, $`L=\log((1-v^2)/v^2)`$, $`A=1-v\operatorname{atanh}v`$, $`b=\pi v/2`$. The earlier boundary formula is
+For $`0<s<1`$ write $`v=\sqrt{1-s}`$, $`L=\log((1-v^2)/v^2)`$, $`A=1-v\mathop{\mathrm{atanh}}\nolimits v`$, $`b=\pi v/2`$. The earlier boundary formula is
 
 ```math
 G_4(s+\mathrm i0)=\frac{(L-\mathrm i\pi)^4}{27(A-\mathrm i b)^3}.
 ```
 
-The convergence to these boundary values is locally uniform, so Cauchy inversion identifies the entire interior measure with the continuous density $`\sigma_4=-\operatorname{Im}G_4/\pi`$. We prove this density positive, including the ranges outside the earlier compact collar.
+The convergence to these boundary values is locally uniform, so Cauchy inversion identifies the entire interior measure with the continuous density $`\sigma_4=-\mathop{\mathrm{Im}}\nolimits G_4/\pi`$. We prove this density positive, including the ranges outside the earlier compact collar.
 
-For $`0<v\le1/256`$ one has $`A>0`$, $`L>\pi`$ and $`vL\le12/256<2A`$, using $`\log 256<6`$, monotonicity of $`v\log(1/v)`$ there and $`\operatorname{atanh}v\le v/(1-v^2)`$. Set $`\alpha=\arctan(\pi/L)`$ and $`\beta=\arctan(b/A)`$. Then $`0<\beta\le\alpha<\pi/4`$, so the phase $`-4\alpha+3\beta`$ is strictly between $`-\pi`$ and zero.
+For $`0<v\le1/256`$ one has $`A>0`$, $`L>\pi`$ and $`vL\le12/256<2A`$, using $`\log 256<6`$, monotonicity of $`v\log(1/v)`$ there and $`\mathop{\mathrm{atanh}}\nolimits v\le v/(1-v^2)`$. Set $`\alpha=\arctan(\pi/L)`$ and $`\beta=\arctan(b/A)`$. Then $`0<\beta\le\alpha<\pi/4`$, so the phase $`-4\alpha+3\beta`$ is strictly between $`-\pi`$ and zero.
 
 For $`255/256\le v<1`$ put $`l=-L`$ and $`a=-A`$. Here $`l>6\log2>4>\pi`$ and
 

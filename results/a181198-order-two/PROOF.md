@@ -50,13 +50,13 @@ Q_m(z)=(1+z)^m\int_0^1 t^{m+1}(1+zt)^m\,dt .
 Both are polynomials of degree $`2m`$. Write $`w_m(s)=(2m+2+s)!(2m+3-s)!/s`$. Then the second-row saturation count of Vera López et al. gives
 
 ```math
-U_m=S_m\operatorname{Cat}_{m+1}^2+\sum_{s=1}^{2m}
+U_m=S_m\mathop{\mathrm{Cat}}\nolimits_{m+1}^2+\sum_{s=1}^{2m}
  w_m(s)\big((s+2m+2)p_{m,s}-(s+2m+4)q_{m,s}\big). \tag{1}
 ```
 
 At width $`n\ge2`$, horizontal and down-left edges imply all the vertical comparisons, using the upper right neighbor internally and the lower left neighbor at the right edge. Horizontal and vertical edges imply down-right comparisons. Shifting successive rows right by one gives the parallelogramic digraph of Vera López et al. Their Corollary 3.6 and Theorem 3.8(3) give the Catalan square plus $`\sum_{0\le d<c\le m} F(n,n-1,c,d)F(n-d,n-c)`$, with $`F`$ the strict shifted hook product and zero parts omitted.
 
-To see the cut directly, look just before cell $`(2,n)`$ is added in increasing label order. The first row is full and the second has length $`n-1`$. In the remaining rows the down-left comparisons force lengths $`c\le n-2`$ and $`d<c`$ if $`c>0`$, with $`d=0`$ if $`c=0`$. Each such row prefix is an order ideal with all predecessors of $`(2,n)`$. Shifted row coordinates identify its extensions with the tableaux counted by $`F(n,n-1,c,d)`$. After adding the cell, rotate the complement by $`180^\circ`$ and reverse its labels. This yields the two rows of lengths $`n-d,n-c`$, whose orders can be chosen independently of the prefix. At $`c=d=0`$ those rows are full. The lower right cell is then forced last, so removing it gives another copy of the strict shape $`(n,n-1)`$. Its hook product is $`\operatorname{Cat}_{n-1}`$. For strict positive parts the product is
+To see the cut directly, look just before cell $`(2,n)`$ is added in increasing label order. The first row is full and the second has length $`n-1`$. In the remaining rows the down-left comparisons force lengths $`c\le n-2`$ and $`d<c`$ if $`c>0`$, with $`d=0`$ if $`c=0`$. Each such row prefix is an order ideal with all predecessors of $`(2,n)`$. Shifted row coordinates identify its extensions with the tableaux counted by $`F(n,n-1,c,d)`$. After adding the cell, rotate the complement by $`180^\circ`$ and reverse its labels. This yields the two rows of lengths $`n-d,n-c`$, whose orders can be chosen independently of the prefix. At $`c=d=0`$ those rows are full. The lower right cell is then forced last, so removing it gives another copy of the strict shape $`(n,n-1)`$. Its hook product is $`\mathop{\mathrm{Cat}}\nolimits_{n-1}`$. For strict positive parts the product is
 
 ```math
 F(\lambda)=\frac{(\sum_i\lambda_i)!}{\prod_i\lambda_i!}

@@ -20,6 +20,8 @@ DELIMITERS = re.compile(
     r"|(?<![\\$])\$(?![$\s])(?P<dollar_inline>(?:\\.|[^\\$\r\n])+?)(?<!\s)\$(?!\$)"
 )
 LINK = re.compile(r"(?<=\]\()([A-Za-z0-9_./-]+\.(?:md|lean|json|txt|py)(?:#[^\s)]+)?)(?=\))")
+MATH_FENCE = re.compile(r"(?:`{3,}|~{3,})math[ \t]*(?:\r?\n)")
+OPERATOR = re.compile(r"(?<!\\)\\operatorname(\*)?\{([A-Za-z]+)\}")
 
 
 def git(*args):
@@ -34,14 +36,25 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def github_formula(formula):
+    def replace_operator(match):
+        limits = r"\displaylimits" if match[1] else r"\nolimits"
+        separator = " " if match.string[match.end():match.end() + 1].isalpha() else ""
+        return rf"\mathop{{\mathrm{{{match[2]}}}}}{limits}{separator}"
+
+    return OPERATOR.sub(replace_operator, formula)
+
+
 def render(source):
     def substitute(match):
+        if match["dollars"] or match[0].startswith("$`") or MATH_FENCE.match(match[0]):
+            return github_formula(match[0])
         if match["inline"] is not None:
-            return "$`" + match["inline"].strip() + "`$"
+            return "$`" + github_formula(match["inline"].strip()) + "`$"
         if match["dollar_inline"] is not None:
-            formula = match["dollar_inline"]
+            formula = github_formula(match["dollar_inline"])
             # Protect TeX from Markdown emphasis, links and strikethrough.
-            if any(character in formula for character in "_*[]~"):
+            if formula != match["dollar_inline"] or any(character in formula for character in "_*[]~"):
                 return "$`" + formula + "`$"
         if match["display"] is not None:
             before = source[max(0, match.start() - 2):match.start()]
@@ -53,7 +66,7 @@ def render(source):
             if after and not after.startswith("\n"):
                 trailing += "\n"
             # Restore the missing escape in the published \!left(...\right) typo.
-            formula = match["display"].strip().replace(r"\!left(", r"\!\left(")
+            formula = github_formula(match["display"].strip()).replace(r"\!left(", r"\!\left(")
             return f"{leading}```math\n{formula}\n```{trailing}"
         return match[0]
 
@@ -115,15 +128,14 @@ def process(update):
         if documents:
             editions.append((version, result, documents))
 
-    # Keep the current GitHub paths readable alongside the versioned reader archive.
-    current = {}
-    for _, _, documents in editions:
-        for filename, original, formatted in documents:
-            path = ROOT / filename
-            if path.is_file() and path.read_text(encoding="utf-8") in (original.decode("utf-8"), formatted):
-                current[filename] = formatted
-    for filename, formatted in current.items():
-        save(filename, formatted)
+    # Some current result notes have later editorial updates compared with their tag.
+    for filename in git("ls-files", "--", "results").decode().splitlines():
+        if not filename.endswith(".md"):
+            continue
+        source = (ROOT / filename).read_text(encoding="utf-8")
+        formatted = render(source)
+        if formatted != source:
+            save(filename, formatted)
 
     records = []
     index = [

@@ -57,7 +57,7 @@ S_n=\frac{(n!)^5}{2}
  \left(\mathcal D_2(R_1)+\mathcal D_2(R_2)-\frac{\mathcal D_2(R_0)}{n!}\right).
 ```
 
-Set $`g_n=a_{3,n}/M_3(n)`$, $`d_n=(4n-1)/(4n-2)`$ and $`k_n=1/[8(2n-1)^2]`$. Since $`a_{2,n}=\operatorname{Cat}_{n-1}`$, the winding identity gives $`a_{5,n}/M_5(n)=S_n-d_ng_n+k_n`$. The index $`n-1`$ on the Catalan number is essential. Using $`t_3(n)g_{n+1}+g_n=J(n)`$, the remaining identity for $`n\ge2`$ becomes
+Set $`g_n=a_{3,n}/M_3(n)`$, $`d_n=(4n-1)/(4n-2)`$ and $`k_n=1/[8(2n-1)^2]`$. Since $`a_{2,n}=\mathop{\mathrm{Cat}}\nolimits_{n-1}`$, the winding identity gives $`a_{5,n}/M_5(n)=S_n-d_ng_n+k_n`$. The index $`n-1`$ on the Catalan number is essential. Using $`t_3(n)g_{n+1}+g_n=J(n)`$, the remaining identity for $`n\ge2`$ becomes
 
 ```math
 \begin{aligned}

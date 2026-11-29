@@ -14,14 +14,14 @@ D_L p=(1+Lx)p+x(1-x)p'.
 
 The two unbarred copies of the maximum label must be adjacent, so remove them and then its barred letter if present. Conversely, inserting the barred letter first and the adjacent pair second preserves all earlier pair conditions. Thus at each label $`j`$ apply $`D_L`$ and advance the length by 2 if $`j\in S`$. Otherwise apply $`D_L`$, then $`D_{L+1}`$, and advance the length by 3. Start with $`1`$ at length $`0`$.
 
-For the equal-weight sum, write $`p_{k,i}(n)=[u^i]\operatorname{JS}(n+k,n;u)`$. The source gives
+For the equal-weight sum, write $`p_{k,i}(n)=[u^i]\mathop{\mathrm{JS}}\nolimits(n+k,n;u)`$. The source gives
 
 ```math
 xA_{k,i}(x)=(1-x)^{3k-i+1}\sum_{n\ge0}p_{k,i}(n)x^n,\qquad
  A_{k,i}=\sum_{|S|=i}A_{k,S}.
 ```
 
-The factor $`x`$ accounts for their final descent. The Jacobi–Stirling recurrence gives $`\operatorname{JS}(n+k,n;u)=h_k(j(j+u):1\le j\le n)`$, where $`h_k`$ is complete homogeneous. Adding a last variable $`v=n(n+u)`$ updates $`h_r`$ to the old $`h_r`$ plus $`v`$ times the new $`h_{r-1}`$. The checker extracts coefficients through $`u^4`$ and applies the binomial convolution. It also sums the gap recurrence over every four-deletion set and compares the two vectors. [Gessel–Lin–Zeng, equations (2.6), (2.10) and Theorem 2](https://arxiv.org/pdf/1201.0622)
+The factor $`x`$ accounts for their final descent. The Jacobi–Stirling recurrence gives $`\mathop{\mathrm{JS}}\nolimits(n+k,n;u)=h_k(j(j+u):1\le j\le n)`$, where $`h_k`$ is complete homogeneous. Adding a last variable $`v=n(n+u)`$ updates $`h_r`$ to the old $`h_r`$ plus $`v`$ times the new $`h_{r-1}`$. The checker extracts coefficients through $`u^4`$ and applies the binomial convolution. It also sums the gap recurrence over every four-deletion set and compares the two vectors. [Gessel–Lin–Zeng, equations (2.6), (2.10) and Theorem 2](https://arxiv.org/pdf/1201.0622)
 
 ## Exact arithmetic and conclusion
 

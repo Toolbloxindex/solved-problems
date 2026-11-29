@@ -23,7 +23,7 @@ The limiting signed measure $`\mu_4`$ on $`[0,1]`$ has mass 1, variation at most
 \tag{1}
 ```
 
-For any polynomial $`Q`$ of degree $`d`$, the integral error is thus at most $`2^{13+18d}\|Q\|_1/n`$, where the norm sums absolute monomial coefficients. The earlier near-zero test gives $`S_n(t)>1`$ for $`0<t\le1/8`$ at $`n\ge2^{334}`$. On the interior of $`[0,1]`$ the signed density is $`\sigma_4=-\operatorname{Im}G_4(s+\mathrm i0)/\pi`$. With $`v=\sqrt{1-s}`$, $`L=\log((1-v^2)/v^2)`$, $`A=1-v\operatorname{atanh}v`$ and $`b=\pi v/2`$, the boundary value is $`(L-\mathrm i\pi)^4/[27(A-\mathrm ib)^3]`$.
+For any polynomial $`Q`$ of degree $`d`$, the integral error is thus at most $`2^{13+18d}\|Q\|_1/n`$, where the norm sums absolute monomial coefficients. The earlier near-zero test gives $`S_n(t)>1`$ for $`0<t\le1/8`$ at $`n\ge2^{334}`$. On the interior of $`[0,1]`$ the signed density is $`\sigma_4=-\mathop{\mathrm{Im}}\nolimits G_4(s+\mathrm i0)/\pi`$. With $`v=\sqrt{1-s}`$, $`L=\log((1-v^2)/v^2)`$, $`A=1-v\mathop{\mathrm{atanh}}\nolimits v`$ and $`b=\pi v/2`$, the boundary value is $`(L-\mathrm i\pi)^4/[27(A-\mathrm ib)^3]`$.
 
 ## Quartic limiting inequality
 
@@ -57,7 +57,7 @@ R=\lambda\left(1+2\sum_{k\ge1}\rho^k T_k(X)\right).
 \tag{3}
 ```
 
-Indeed the right side sums to $`\lambda(1-\rho^2)/(1-2\rho X+\rho^2)`$, which equals $`R`$. Here $`T_k`$ is the Chebyshev polynomial of the first kind. The truncation $`J_m`$ has uniform tail bounded by $`(1+\lambda)\rho^{m+1}`$, since $`|T_k(X)|\le1`$ and $`2\lambda/(1-\rho)=1+\lambda`$. Also $`\rho\le e^{-2\lambda}`$ by $`\operatorname{atanh}\lambda\ge\lambda`$. The recurrence gives $`\|T_k(2s-1)\|_1\le7^k`$ from $`\|2s-1\|_1=3`$.
+Indeed the right side sums to $`\lambda(1-\rho^2)/(1-2\rho X+\rho^2)`$, which equals $`R`$. Here $`T_k`$ is the Chebyshev polynomial of the first kind. The truncation $`J_m`$ has uniform tail bounded by $`(1+\lambda)\rho^{m+1}`$, since $`|T_k(X)|\le1`$ and $`2\lambda/(1-\rho)=1+\lambda`$. Also $`\rho\le e^{-2\lambda}`$ by $`\mathop{\mathrm{atanh}}\nolimits\lambda\ge\lambda`$. The recurrence gives $`\|T_k(2s-1)\|_1\le7^k`$ from $`\|2s-1\|_1=3`$.
 
 On $`2^{-11}\le u\le1/128`$ use $`m=2048`$. Here $`\lambda\le1/8`$ and $`2m\lambda>64`$, so the tail is less than $`2^{-64}`$ by a finite lower sum for $`e^{64}`$. The absolute sum of the Chebyshev weights of $`J_m`$ is at most 3. Thus $`J(J_m)`$ has degree at most $`4m=8192`$ and norm less than $`2^{11}7^{4m}`$, by the coefficients of $`J`$. On $`[-2,2]`$ the absolute derivative of $`J`$ is below 1024, and $`R,J_m`$ take values there. By (1) and the variation bounds, the integral error from $`\mu_4(J(R))`$ to $`\mu_n(J(R))`$ is at most
 

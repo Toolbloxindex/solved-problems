@@ -90,13 +90,13 @@ For a quantitative bound put $`E_{i,j}=16^{i-1}(2^{18})^j`$. Subtract the fixed 
 
 ## Density and the near-zero and compact ranges
 
-The Cauchy transform $`G_4(z)=z^{-1}F_4(1/z)`$ is the fourth power of the uniform law's transform divided by the cube of the beta law's transform. The latter has no zeros off $`[0,1]`$, as its imaginary part for nonreal $`z`$ is strictly of opposite sign to $`\operatorname{Im}z`$, and its sign is constant on each real exterior interval. In the upper boundary value at $`s\in(0,1)`$, put $`v=\sqrt{1-s}`$, $`L=\log((1-v^2)/v^2)`$, and $`A=1-v\operatorname{atanh}v`$. Integrating the uniform transform and substituting $`s=1-v^2`$ in the beta transform gives
+The Cauchy transform $`G_4(z)=z^{-1}F_4(1/z)`$ is the fourth power of the uniform law's transform divided by the cube of the beta law's transform. The latter has no zeros off $`[0,1]`$, as its imaginary part for nonreal $`z`$ is strictly of opposite sign to $`\mathop{\mathrm{Im}}\nolimits z`$, and its sign is constant on each real exterior interval. In the upper boundary value at $`s\in(0,1)`$, put $`v=\sqrt{1-s}`$, $`L=\log((1-v^2)/v^2)`$, and $`A=1-v\mathop{\mathrm{atanh}}\nolimits v`$. Integrating the uniform transform and substituting $`s=1-v^2`$ in the beta transform gives
 
 ```math
 G_4(s+\mathrm i0)=\frac{(L-\mathrm i\pi)^4}{27(A-\mathrm i\pi v/2)^3}.
 ```
 
-In the beta integral, the principal value of $`\int_0^1 r^2/(r^2-v^2)\,dr`$ is $`1-v\,\operatorname{atanh}v`$ by partial fractions. The boundary values are locally uniform, by subtracting the smooth densities at the integration pole on compact subintervals. Cauchy inversion therefore gives the density $`\sigma_4(s)=-\operatorname{Im}G_4(s+\mathrm i0)/\pi`$ on the interior. Any endpoint masses are covered by the variation bound. Rational interval arithmetic in $`\texttt{verify.py}`$ gives
+In the beta integral, the principal value of $`\int_0^1 r^2/(r^2-v^2)\,dr`$ is $`1-v\,\mathop{\mathrm{atanh}}\nolimits v`$ by partial fractions. The boundary values are locally uniform, by subtracting the smooth densities at the integration pole on compact subintervals. Cauchy inversion therefore gives the density $`\sigma_4(s)=-\mathop{\mathrm{Im}}\nolimits G_4(s+\mathrm i0)/\pi`$ on the interior. Any endpoint masses are covered by the variation bound. Rational interval arithmetic in $`\texttt{verify.py}`$ gives
 
 ```math
 \sigma_4(s)\ge\tfrac14\quad(1/256\le v\le31/32),\qquad
@@ -104,7 +104,7 @@ In the beta integral, the principal value of $`\int_0^1 r^2/(r^2-v^2)\,dr`$ is $
 \tag{3}
 ```
 
-The checker divides these two closed ranges into contiguous rational cells. Both $`L`$ and $`A`$ decrease, so endpoint log brackets suffice. The log bounds use dyadic scaling and the series for $`2\operatorname{atanh}`$ with an upper geometric remainder. The $`\pi`$ bounds use Machin's identity and the alternating arctangent series. The checker multiplies the fourth power by the conjugate beta denominator cubed using rational interval operations and bounds its modulus separately. The first range contains $`1/16\le s\le 1-2^{-15}`$.
+The checker divides these two closed ranges into contiguous rational cells. Both $`L`$ and $`A`$ decrease, so endpoint log brackets suffice. The log bounds use dyadic scaling and the series for $`2\mathop{\mathrm{atanh}}\nolimits`$ with an upper geometric remainder. The $`\pi`$ bounds use Machin's identity and the alternating arctangent series. The checker multiplies the fourth power by the conjugate beta denominator cubed using rational interval operations and bounds its modulus separately. The first range contains $`1/16\le s\le 1-2^{-15}`$.
 
 For $`0<t\le1/8`$, the elementary bound $`8(1-s)^7|t-s|\le1`$ follows from $`|t-s|\le\max(s,1/8)`$ and $`8s(1-s)^7\le1`$ by the binomial theorem. The score is therefore at least $`64\mu_n((1-s)^{16})`$. Replacing $`s`$ by $`1-s`$ in the uniform and beta integral gives complementary moment series $`C^4/\widetilde Y^3`$, with $`[w^j]\widetilde Y=3/(2j+3)`$. The exact order-16 computation gives $`64\mu_4((1-s)^{16})>1.002`$. Equation (1) bounds the finite error by $`2^{19}(1+2^{18})^{16}/n<2^{323}/n`$, sufficient at $`n\ge2^{334}`$.
 

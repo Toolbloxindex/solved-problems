@@ -45,7 +45,7 @@ The positive real saddle is $`v_*`$. By Stirling in a closed right sector, the r
 Fix a closed right sector strictly inside $`|\arg r|<\pi/2`$, $`0\le h\le h_0`$ with $`h_0`$ small, and $`|y|\le1/4`$. A separate derivation of the Euler estimate uses
 
 ```math
-z=\operatorname{sgn}(v-v_*)\sqrt{\chi-f_h(v)} .
+z=\mathop{\mathrm{sgn}}\nolimits(v-v_*)\sqrt{\chi-f_h(v)} .
 ```
 
 On a neighborhood of $`v_*`$ this coordinate and its inverse have uniformly bounded derivatives of each fixed order, by the nondegenerate Hessian and compactness in $`\sqrt h`$. Use a symmetric fixed $`z`$-interval inside that neighborhood. The exact residual amplitude before the change of variables is

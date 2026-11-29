@@ -2,7 +2,7 @@
 
 ## Exact claim
 
-For real $`u<0`$, set $`A_k(x;u)=(1-x)^{3k+1}\sum_{n\ge0}\operatorname{JS}(n+k,n;u)x^n`$ for each integer $`k\ge1`$, using the second-kind triangle with weight $`n(n+u)`$ at column $`n`$. All $`A_k`$ split over $`\mathbb R`$ exactly when $`u\ge\ell`$, where $`\ell\in(-121/100,-6/5)`$ is the negative cutoff defined by the rank-two discriminant. For every $`k\ge1`$, $`A_k(x;-1)=x^2B_k(x)`$, with $`B_k`$ split and $`B_k(0)>0`$. This includes the collision parameter and quantifies simultaneously over positive ranks. [Lin–Zeng (1.2), (2.1), (2.2), (2.6)](https://arxiv.org/html/1309.4237v2#S2)
+For real $`u<0`$, set $`A_k(x;u)=(1-x)^{3k+1}\sum_{n\ge0}\mathop{\mathrm{JS}}\nolimits(n+k,n;u)x^n`$ for each integer $`k\ge1`$, using the second-kind triangle with weight $`n(n+u)`$ at column $`n`$. All $`A_k`$ split over $`\mathbb R`$ exactly when $`u\ge\ell`$, where $`\ell\in(-121/100,-6/5)`$ is the negative cutoff defined by the rank-two discriminant. For every $`k\ge1`$, $`A_k(x;-1)=x^2B_k(x)`$, with $`B_k`$ split and $`B_k(0)>0`$. This includes the collision parameter and quantifies simultaneously over positive ranks. [Lin–Zeng (1.2), (2.1), (2.2), (2.6)](https://arxiv.org/html/1309.4237v2#S2)
 
 The declarations use $`m=k-1`$. The recurrence definition starts at the all-ones main diagonal and sums the differences $`f_k(n)-f_k(n-1)=n(n+u)f_{k-1}(n)`$ with $`f_k(0)=0`$. Equality in the power-series ring determines the source polynomial uniquely because the polynomial embedding is injective. Splitting includes repeated roots. A cofactor with positive constant term excludes a third origin factor.
 
