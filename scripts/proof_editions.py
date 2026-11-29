@@ -22,6 +22,7 @@ DELIMITERS = re.compile(
 LINK = re.compile(r"(?<=\]\()([A-Za-z0-9_./-]+\.(?:md|lean|json|txt|py)(?:#[^\s)]+)?)(?=\))")
 MATH_FENCE = re.compile(r"(?:`{3,}|~{3,})math[ \t]*(?:\r?\n)")
 OPERATOR = re.compile(r"(?<!\\)\\operatorname(\*)?\{([A-Za-z]+)\}")
+TYPESETTING = json.loads(Path(__file__).with_name("proof-typesetting.json").read_text(encoding="utf-8"))
 
 
 def git(*args):
@@ -34,6 +35,17 @@ def tagged_file(version, filename):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def typeset(source):
+    edits = TYPESETTING.get(digest(source.encode("utf-8")), ())
+    if isinstance(edits, str):
+        edits = TYPESETTING[edits]
+    for old, new in edits:
+        if source.count(old) != 1:
+            raise ValueError("Typesetting edit no longer matches its source")
+        source = source.replace(old, new)
+    return source
 
 
 def github_formula(formula):
@@ -122,7 +134,7 @@ def process(update):
                 continue
             original = tagged_file(version, filename)
             source = original.decode("utf-8")
-            formatted = render(source)
+            formatted = render(typeset(source))
             if formatted != source:
                 documents.append((filename, original, formatted))
         if documents:
@@ -133,7 +145,7 @@ def process(update):
         if not filename.endswith(".md"):
             continue
         source = (ROOT / filename).read_text(encoding="utf-8")
-        formatted = render(source)
+        formatted = render(typeset(source))
         if formatted != source:
             save(filename, formatted)
 
@@ -156,14 +168,19 @@ def process(update):
             name = PurePosixPath(filename).name
             href = f"{version}/{result}/{name}"
             reader_path = (ARCHIVE / href).as_posix()
-            save(reader_path, archive_links(formatted, version, filename, copy_names))
+            reader_text = archive_links(formatted, version, filename, copy_names)
+            save(reader_path, reader_text)
             links.append(f"[{name}]({href})")
-            records.append({
+            record = {
                 "version": version,
                 "source": filename,
                 "sha256": digest(original),
                 "reader": reader_path,
-            })
+            }
+            if record["sha256"] in TYPESETTING:
+                record["typeset"] = True
+                record["reader_sha256"] = digest(reader_text.encode("utf-8"))
+            records.append(record)
         original = f"{REPOSITORY}/tree/{version}/results/{result}"
         index.append(f"| {version} | {result} | {' · '.join(links)} | [Tagged sources]({original}) |")
 

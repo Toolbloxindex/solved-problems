@@ -18,7 +18,7 @@ The divisor gaps that count the parts of the diagram at the root also determine 
 
 Hartmut F. W. Höft recorded the two conjectures in 2024 with checks through $10^8$. The proof uses the source width and area formulas, the earlier divisor-gap criterion for A244579, and the pairing of divisor intervals. Höft's earlier work gives the general connection between areas and groups of divisors. [A377654](https://oeis.org/A377654/internal) · [A244579](https://oeis.org/A244579/internal) · [Area formulas](https://oeis.org/A384149/a384149.pdf)
 
-The written argument in `PROOF.md` proves the all-index claims. `python3 replay.py 10000` checks the source formulas against the divisor-gap criterion for the first 10,000 positive roots.
+The written argument in `PROOF.md` proves the all-index claims. The [Python checker from the written edition](https://github.com/Toolbloxindex/solved-problems/blob/v1.64.0/results/a377654-central-divisor-sum/replay.py) checks the source formulas against the divisor-gap criterion for the first 10,000 positive roots. Run `python3 replay.py 10000` after downloading that script.
 
 ## Lean formalization
 

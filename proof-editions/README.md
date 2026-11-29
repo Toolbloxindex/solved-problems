@@ -7,9 +7,11 @@ to compare the reader editions to their pinned sources and check the recorded re
 
 | Edition | Result | Reader editions | Original release |
 | --- | --- | --- | --- |
+| v1.67.0 | a377654-central-divisor-sum | [PROOF.md](v1.67.0/a377654-central-divisor-sum/PROOF.md) · [README.md](v1.67.0/a377654-central-divisor-sum/README.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.67.0/results/a377654-central-divisor-sum) |
 | v1.69.0 | a181199-two-winding-reduction | [PROOF.md](v1.69.0/a181199-two-winding-reduction/PROOF.md) · [REVIEW.md](v1.69.0/a181199-two-winding-reduction/REVIEW.md) · [SOURCE-OPERATOR.md](v1.69.0/a181199-two-winding-reduction/SOURCE-OPERATOR.md) · [WINDING-FORMULA.md](v1.69.0/a181199-two-winding-reduction/WINDING-FORMULA.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.69.0/results/a181199-two-winding-reduction) |
 | v1.68.0 | a181198-order-two | [PROOF.md](v1.68.0/a181198-order-two/PROOF.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.68.0/results/a181198-order-two) |
 | v1.65.0 | a181198-d-finite | [PROOF.md](v1.65.0/a181198-d-finite/PROOF.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.65.0/results/a181198-d-finite) |
+| v1.64.0 | a377654-central-divisor-sum | [PROOF.md](v1.64.0/a377654-central-divisor-sum/PROOF.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.64.0/results/a377654-central-divisor-sum) |
 | v1.59.0 | kneser-approximate-colourings | [PROOF.md](v1.59.0/kneser-approximate-colourings/PROOF.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.59.0/results/kneser-approximate-colourings) |
 | v1.60.0 | small-roots-prime-powers | [PROOF.md](v1.60.0/small-roots-prime-powers/PROOF.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.60.0/results/small-roots-prime-powers) |
 | v1.58.0 | bacher-subtractive-euclid-maximal-triple | [PROOF.md](v1.58.0/bacher-subtractive-euclid-maximal-triple/PROOF.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.58.0/results/bacher-subtractive-euclid-maximal-triple) |
@@ -41,3 +43,5 @@ to compare the reader editions to their pinned sources and check the recorded re
 | v1.4.0 | type-b-q-stirling-coefficients | [README.md](v1.4.0/type-b-q-stirling-coefficients/README.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.4.0/results/type-b-q-stirling-coefficients) |
 | v1.3.0 | sagan-swanson-column-one | [README.md](v1.3.0/sagan-swanson-column-one/README.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.3.0/results/sagan-swanson-column-one) |
 | v1.2.0 | graffiti-pc-392b-two-domination | [README.md](v1.2.0/graffiti-pc-392b-two-domination/README.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.2.0/results/graffiti-pc-392b-two-domination) |
+| v1.1.0 | wowii-138 | [README.md](v1.1.0/wowii-138/README.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.1.0/results/wowii-138) |
+| v1.0.0 | first-column | [README.md](v1.0.0/first-column/README.md) | [Tagged sources](https://github.com/Toolbloxindex/solved-problems/tree/v1.0.0/results/first-column) |

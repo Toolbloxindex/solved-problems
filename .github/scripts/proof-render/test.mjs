@@ -18,3 +18,9 @@ const blocked = spawnSync(process.execPath, [checker], {
 });
 assert.equal(blocked.status, 1);
 assert.match(blocked.stderr, /GitHub rejects the math command/);
+const plain = spawnSync(process.execPath, [checker], {
+  input: JSON.stringify({ "PROOF.md": "Fix n>0 with n=2ᵛq. Let T_R≤n<T_{R+1}.\n\n    F(d) − F(2d) = (m²/d + d)/2 > m.\n\nFor 1≤k≤R, F(k)=⌈(n+1)/k−(k+1)/2⌉." }),
+  encoding: "utf8",
+});
+assert.equal(plain.status, 1);
+assert.match(plain.stderr, /typeset the proof's formulas/);

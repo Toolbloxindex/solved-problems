@@ -20,8 +20,17 @@ function check(name, source) {
     node.children?.forEach(collectText);
   }
   collectText(githubMarkdown.parse(source));
+  let formulas = 0;
+  let firstPlainMath;
+  let plainSymbols = 0;
   function visit(node) {
+    if (node.type === "text" || (node.type === "code" && !node.lang)) {
+      const symbols = node.value.match(/[²³⁴⁵⁶⁷⁸⁹⁺₀-₉≤≥≡↦⌈⌉]/g)?.length ?? 0;
+      if (symbols) firstPlainMath ??= node.position.start.line;
+      plainSymbols += symbols;
+    }
     if (node.type === "math" || node.type === "inlineMath" || (node.type === "code" && node.lang === "math")) {
+      formulas++;
       let formula = node.value;
       if (node.type === "inlineMath") {
         if (formula.startsWith("`") && formula.endsWith("`")) {
@@ -44,6 +53,9 @@ function check(name, source) {
     node.children?.forEach(visit);
   }
   visit(parser.parse(source));
+  if (/(^|[/\\])(?:PROOF|README)\.md$/.test(name) && formulas === 0 && plainSymbols >= 6) {
+    throw new Error(name + ":" + firstPlainMath + ": typeset the proof's formulas with inline or display math");
+  }
 }
 
 async function checkDirectory(directory) {
