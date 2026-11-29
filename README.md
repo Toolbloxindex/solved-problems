@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.69.0 | [Three-row and two-index reductions for the five-row recurrence](results/a181199-two-winding-reduction/README.md) · Reduces the A181199 conjecture for all positive widths to a mixed first-order identity and gives a two-index formula for the actual counts at widths at least two. | Computer-assisted proof |
 | v1.68.0 | [The order-two recurrence and Pochhammer formula for OEIS A181198](results/a181198-order-two/README.md) · Proves the conjectured order-two recurrence for every positive width and the Pochhammer formula for every width at least two. | Computer-assisted proof |
 | v1.65.0 | [D-finiteness of OEIS A181198](results/a181198-d-finite/README.md) · Proves that the four-row array counts A181198 satisfy a nonzero polynomial-coefficient recurrence. The conjectured order-two recurrence and Pochhammer formula remain open. | Written proof |
 | v1.64.0 | [The central part of the symmetric divisor-sum diagram for OEIS A377654](results/a377654-central-divisor-sum/README.md) · Proves both A377654 conjectures at every positive index, with strict central minimality and termwise equality to the squares of A244579. | Written proof · separate AI mathematical review |
