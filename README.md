@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.60.0 | [No uniform exponent bound for small roots modulo prime powers](results/small-roots-prime-powers/README.md) · For each integer k ≥ 2, the fixed polynomial (X² + 1)ᵏ has infinitely many prime-power moduli with least absolute root of logarithmic exponent at least k. | Lean-verified counterexample · independent AI source review and pinned replay |
 | v1.58.0 | [A maximal triple in Bacher's subtractive Euclid game](results/bacher-subtractive-euclid-maximal-triple/README.md) · Proves eventual periodicity of admissible one-element extensions for every finite seed and certifies that the losing seed {1,6,8} has no extension. | Computer-assisted proof · separate AI mathematical review |
 | v1.49.0 | [Equal-length ribbons in Armstrong’s sum-three slices](results/armstrong-sum-three-ribbons/README.md) · Proves Armstrong’s Conjecture 10.2 for the singleton cuts 3 and (a−1)²−3 for every integer a≥5 coprime to six, using a uniform two-layer construction and finite base certificates. | Computer-assisted proof · separate AI mathematical review |
 | v1.48.0 | [A ribbon extension that preserves prescribed endpoints](results/armstrong-one-layer-ribbons/README.md) · Extends prescribed inner-box ribbon partitions from 6t+5 to 6t+7, preserving both endpoint sets and giving a conditional result for Armstrong’s sum-three slice. | Written proof · separate AI mathematical review |
