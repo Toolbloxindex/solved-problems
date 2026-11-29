@@ -1,21 +1,19 @@
-# Eventual interlacing for four Jacobi–Stirling deletions
+# An explicit starting rank for four Jacobi–Stirling deletions
 
 ## In brief
 
-Jacobi–Stirling descent polynomials count words under a restriction on repeated letters. Ma and Wang asked whether, after summing over all choices of four deleted barred letters with equal weight, a related polynomial has a zero between every pair of consecutive zeros of the undeleted polynomial.
-
-The proof checks signs at the zeros of the undeleted polynomial. Near zero it uses two leading Fourier terms. In the interior it bounds a residue at a nearby pole, and at the most negative end it compares two evaluations of an exterior transform. Any sequence of failed signs would have a subsequence in one of these three regions. The comparison holds for all sufficiently large ranks, which gives real-rootedness for four deletions in that range. The proof gives no explicit starting rank.
+Delete four barred letters from a Jacobi–Stirling multiset and count allowed words by their internal descents, giving each deletion set the same weight. Ma and Wang reduced real-rootedness in this family to a comparison with an undeleted polynomial. The proof checks the sign of the comparison polynomial at each undeleted zero, where alternating signs force a zero in each gap. It gives an explicit starting rank for this comparison. Smaller ranks require separate arguments.
 
 ## What this settles
 
-For equal weights and internal descents, $`D_{3k-7}A_{k-1,4}`$ strictly interlaces $`A_{k-2,0}`$ for all sufficiently large $`k`$, so $`A_{k,4}`$ is real-rooted in that range, with the starting rank and remaining finite cases unresolved.
+The strict equal-weight Ma–Wang four-deletion comparison holds for every integer $`k\ge8\cdot2^{2^{1007}}+2`$, and the proof leaves ranks below that threshold to separate arguments.
 
 ## Why it matters
 
-Substantial advance
+Focused contribution
 
-The proof extends the earlier endpoint windows and conditional propagation to every root at sufficiently large ranks without an assumption at the preceding rank.
+The earlier proof showed that the comparison eventually holds, and this proof gives a numerical rank from which it holds uniformly.
 
-## References
+## Sources
 
-[Ma–Wang, Corollary 2 and Remark 1](https://arxiv.org/html/2610.03111v1#S4) · [Gessel–Lin–Zeng, Conjecture 15](https://arxiv.org/html/1201.0622v2#S5) · [Earlier conditional propagation](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
+[Pinned earlier eventual proof](https://github.com/Toolbloxindex/solved-problems/blob/5d04edae9038e7cac580dfcfd1cde32b66e4e7a0/results/gessel-lin-zeng-eventual-four-deletion-comparison/PROOF.md) · [Public signed moments and density](https://github.com/Toolbloxindex/solved-problems/blob/203354874d2548828031806577a67fbb399f1811/results/gessel-lin-zeng-four-deletions-propagation/PROOF.md)

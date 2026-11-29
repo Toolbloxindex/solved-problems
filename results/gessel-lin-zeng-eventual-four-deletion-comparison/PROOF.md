@@ -1,259 +1,525 @@
-# Eventual strict interlacing for four Jacobi–Stirling deletions
+# An explicit starting rank for four Jacobi–Stirling deletions
 
-## Statement and reduction
+## Source statement
 
-Use the reduced polynomials $`A_{k,i}`$ of Ma–Wang. For every set of $`i`$ distinct barred labels deleted from the order-$`k`$ alphabet, enumerate the admissible Jacobi–Stirling words by descents between successive letters, and sum the polynomials with coefficient one on every deletion set. Here admissible means that all letters between the two unbarred occurrences of $`j`$ exceed $`j`$ in the order $`\bar1<1<\bar2<2<\cdots<\bar k<k`$. Define $`D_L f=(1+Lx)f+x(1-x)f'`$.
+Let $`A_{k,i}`$ be the descent polynomial counting internal descents of Jacobi–Stirling permutations of the multiset $`\{\bar 1,1,1,\ldots,\bar k,k,k\}`$ with $`i`$ distinct barred labels deleted, summed with equal weights over the deletion sets. Use $`\bar 1<1<\bar 2<2<\cdots`$ and require every entry between the two unbarred copies of $`j`$ to exceed $`j`$. Set $`D_L=(1+Lx)+x(1-x)\partial_x`$.
 
-**Theorem.** There is an integer $`K\ge5`$ such that, for every $`k\ge K`$, $`D_{3k-7}A_{k-1,4}`$ has one simple negative zero in each consecutive gap of $`A_{k-2,0}`$. Consequently the reduced $`A_{k,4}`$ has only simple negative zeros for $`k\ge K`$. This is the eventual four-deletion case of Conjecture 15. The original numerator adds a simple zero at the origin. [Ma–Wang, Corollary 2 and Remark 1](https://arxiv.org/html/2610.03111v1#S4) · [Gessel–Lin–Zeng, Conjecture 15](https://arxiv.org/html/1201.0622v2#S5)
+**Theorem under review.** For every integer $`n\ge8\cdot2^{2^{1007}}`$, with $`k=n+2`$, the zeros of $`D_{3k-7}A_{k-1,4}`$ strictly interlace the zeros of $`A_{k-2,0}`$. In particular the reduced $`A_{k,4}`$ has only simple negative zeros throughout this range. The Gessel–Lin–Zeng numerator includes one additional zero at the origin.
 
-Put $`n=k-2`$, $`M=3n-3`$, and write
+The comparison is the sufficient condition in Remark 1 of Ma–Wang. Their recurrence writes $`A_{k,4}=D_{3k-6}(D_{3k-7}A_{k-1,4}+A_{k-1,3})`$, and both summands inside the outer operator have the same strict sign pattern at the zeros of $`A_{k-2,0}`$ by the comparison and Ma–Wang's three-deletion theorem. The outer insertion preserves simple negative zeros. [Ma–Wang, Remark 1](https://arxiv.org/html/2610.03111v1#S4) · [Gessel–Lin–Zeng, Conjecture 15](https://arxiv.org/html/1201.0622v2#S5)
 
-```math
-\begin{aligned}
- q&=D_M A_{n-1,0},& P&=D_{M+1}q=A_{n,0},\\
- p_3&=D_M A_{n,3},&p_4&=D_MD_{M-1}A_{n,4},\\
- p&=p_3+p_4=A_{n+1,4},&B&=D_{M+2}p.
- \end{aligned}
-```
+## Proof organization and dependencies
 
-The identities hold for $`n\ge4`$ by the undeleted insertion recurrence and Remark 1. The degrees are $`2n-1`$ for $`P`$, $`2n-2`$ for $`q,B`$, and $`2n-3`$ for $`p,p_3,p_4`$. The leading coefficients are positive. The undeleted interlacing $`q\prec P`$ follows from successive insertions. For a degree-$`d`$ polynomial $`W`$, its compact form is $`Q(t)=(1-t)^dW(t/(t-1))`$. The chain rule sends insertion $`D_L`$ to $`T_\kappa Q=(1-\kappa t)Q+t(1-t)Q'`$, with $`\kappa=L+1-d`$. In the undeleted chain the first step at order $`r`$ inserts the unbarred pair using $`L=3r-3`$, and the second inserts the barred letter using $`L=3r-2`$. Starting from $`Q_0=1`$ (with the identity at $`L=0`$ skipped) gives $`\kappa=\lfloor(d+1)/2\rfloor+2`$. The ratio $`T_\kappa Q/Q`$ decreases strictly between successive poles, with one zero in each gap including the two outer gaps bounded by $`0,1`$. Indeed the partial fractions have positive residues $`s(1-s)`$, its derivative is $`-d-\kappa-\sum_s s(1-s)/(t-s)^2`$, and the endpoint values are $`1,1-\kappa`$. This proves strict insertion interlacing and simplicity from $`Q_0=1`$.
+Use the source reduction, the exact shifted residue arrays, the comparator inversion and the density formulas in the [earlier eventual proof](https://github.com/Toolbloxindex/solved-problems/blob/5d04edae9038e7cac580dfcfd1cde32b66e4e7a0/results/gessel-lin-zeng-eventual-four-deletion-comparison/PROOF.md), published in v1.40.0. The companion [fixed collar](FIXED-COLLAR.md) and [moving near-zero](MOVING-NEAR-ZERO.md) give the exact analytic representations and normalization. The estimates below supply fixed constants in those arguments and cover the literal pivot ranges. Take $`m=2^{1003}`$, $`N=2^{16m}`$ and $`n\ge8N`$. The central strip uses the two-parity deficit iteration, the exterior strip uses the same-rank residue support and signed score transfer, and the near-zero strip uses both the adjacent-coefficient comparison and the Fourier estimate. The [assembly](#assembled-starting-rank) gives the inclusive joins and degree transfer.
 
-For each original root $`a`$ of $`q`$, put $`s=-a/(1-a)`$ and
+The previous threshold-free result and the public fourth density and cubic moment theorem are mathematical dependencies. The finite replays in the private handoff test source identities and scalar bounds. The infinite-rank conclusion uses the analytic proof below. [Published moment and density proof](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
 
-```math
-A=\frac{p(1)}{q(1)},\qquad
- \nu(s)=\frac{p(a)}{A(1-a)q'(a)},\qquad
- S_n(t)=\sum_s\nu(s)\frac{(1-s)^2}{(t-s)^2}.
-```
+## Quantifying the compact deficit
 
-The coefficient of $`x^{-1}`$ in $`p/[(1-x)q]`$ vanishes, so $`\sum_s\nu(s)=1`$. Differentiating its partial fractions gives $`S_n(t)-1=G[p](x)/(Aq(x)^2)`$ for $`G[p]=(1-x)(pq'-p'q)-pq`$. The product rule gives $`qB-pP=-xG[p]`$. Hence at a zero $`x=\alpha`$ of $`P`$,
+Fix compact collars $`I\Subset J\Subset(0,1)`$. Keep the strict cutoff $`f`$ of the alternate compact proof, supported in the interior of $`J`$, with $`h-f\rho\ge\eta>0`$ on $`J`$. Suppose $`D_t\le Bd^2`$ and the row numerators of both positive kernels are at least $`b>0`$ on nearby pairs in $`J`$. Absorb the carry factor into $`b`$, since it is at least $`1/2`$ at large degrees. Let $`R/d`$ bound the full row error when applying the scaled carry to $`f-M`$, for $`0\le M\le\|f\|_\infty`$. This uses the first two centered moments and is independent of the shell width.
+
+For $`t`$ in the support of $`f`$, take a piecewise linear cutoff $`\chi_t`$ supported on $`[t+\delta,t+2\delta]`$, equal to one on its middle third, and of Lipschitz constant $`3/\delta`$. Let $`\xi_d`$ and $`\zeta_d`$ denote the shifted and empirical measures. If
 
 ```math
-\frac{B(\alpha)}{(-\alpha)P'(\alpha)}
- = A\frac{q(\alpha)}{P'(\alpha)}(S_n(t)-1).
+\left|\int\chi_t\,d(\xi_d-h\,ds)\right|
+ +\left|\int\chi_t f\,d(\zeta_d-\rho\,ds)\right|\le\eta\delta/6,
 ```
 
-Strict undeleted interlacing and the positive leading coefficients make $`q(\alpha)/P'(\alpha)>0`$. This calculation permits signed $`\nu`$.
+then the shell test of $`d\alpha-f+M_d\ge0`$ has mass at least $`d\eta\delta/6`$, because its extra $`M_d`$ term is nonnegative. Each kernel entry on the shell is at least $`b/(4B\delta^2d^2)`$. The resulting gain is at least $`b\eta/(24B\delta d)`$. Taking $`\delta\le b\eta/[24B(R+1)]`$, and small enough to keep the shell within $`J`$, gives $`M_{d+1}\le(M_d-1/d)_+`$ at every degree where the inputs hold.
 
-## Far endpoint
+## Polynomial approximation on the shell
 
-Write $`\nu_i`$ for the same construction using $`p_i`$ and its own normalization. To compute the source values at $`1`$, put $`f_{r,i}(m)=[a^i]h_r(j(j+a):1\le j\le m)`$. In the power-sum expression for $`h_r`$, a product with $`b`$ power-sum factors has $`m`$-degree at most $`2r+b-i`$ after extraction. Only the term with $`b=r`$ attains $`3r-i`$. Its leading coefficient is $`3^{-(r-i)}2^{-i}/[(r-i)!\,i!]`$, from the degree-three unmarked and degree-two marked power sums. Thus $`A_{r,i}(1)=(3r-i)!/[3^{r-i}2^i(r-i)!\,i!]`$ by the diagonal generating function. Since $`D_L W(1)=(L+1)W(1)`$, this gives
+For Lipschitz $`g:[0,1]\to\mathbb R`$, set $`F(\theta)=g((1+\cos\theta)/2)`$. On the circle with arc distance, $`F`$ is even and has Lipschitz constant at most $`\mathop{\mathrm{Lip}}\nolimits(g)/2`$. Convolve it with the normalized positive even trigonometric polynomial
 
 ```math
-A=\frac{3(n-1)(n-2)(3n-1)}{128},\qquad
- \nu=(1-\beta)\nu_4+\beta\nu_3,\quad\beta=\frac8{3n-1}.
+K_m(\theta)=\left|\sum_{j=0}^{m-1} e^{ij\theta}\right|^4
+ =\left(\frac{\sin(m\theta/2)}{\sin(\theta/2)}\right)^4.
 ```
 
-The third profile is positive by Corollary 2 and a common insertion, whose kernel is the positive relative-shift-one array derived in the compact argument below. The fixed-collar theorem gives $`\nu_4(s)>5/(4n^2)`$ for every pole in $`1-s\le\delta`$ at all sufficiently large ranks, with a fixed $`\delta>0`$. The unconditional signed transport gives $`\|\nu_4\|_{\rm TV}\le2`$, so the negative part of the aggregate has bounded mass and is supported in $`1-s\ge\delta`$. These two inputs concern the same rank as $`P`$. [Reviewed fixed-collar theorem](FIXED-COLLAR.md)
+The mean of $`K_m`$ equals $`m^2+2\sum_{j=1}^{m-1}j^2=(2m^3+m)/3`$. On $`0<\theta\le\pi`$, $`K_m(\theta)\le\min(m^4,(\pi/\theta)^4)`$. Separate the first absolute moment at $`\pi/m`$. The two integrals, with measure $`d\theta/\pi`$, are each at most $`\pi m^2/2`$. After normalization the first absolute moment is at most $`3\pi/(2m)`$. The convoluted polynomial therefore differs from $`F`$ by at most $`3\mathop{\mathrm{Lip}}\nolimits(g)/m`$.
 
-Let $`G(z)=\sum_s\nu(s)/(z-s)`$. Substituting $`x=z/(z-1)`$ into the partial fractions used above gives $`-p(x)/(Aq(x))=\sum_s (1-s)\nu(s)/(z-s)-1=(1-z)G(z)`$. The reflected positive series, detailed below, give for every sequence $`n\to\infty,\ u\to0`$
+The convolution is even and has trigonometric degree at most $`2m-2`$. Substituting $`\cos(k\theta)=T_k(2s-1)`$ gives a polynomial $`Q_m(s)`$ approximating $`g`$ to the same accuracy. Positivity and unit mass of the normalized kernel bound the convolution's supremum by $`\|g\|_\infty`$. Its constant cosine coefficient is bounded by $`\|g\|_\infty`$ and each higher one by $`2\|g\|_\infty`$. The recurrence $`T_{k+1}(2s-1)=2(2s-1)T_k(2s-1)-T_{k-1}(2s-1)`$ gives monomial coefficient norm at most $`7^k`$. Hence
 
 ```math
-G(1+u)\sim\frac{16}{27}\left(\log\frac{n}{1+n\sqrt{u/(1+u)}}\right)^4,
- \qquad G(1+u/2)\sim G(1+u).
+\|g-Q_m\|_\infty\le3\mathop{\mathrm{Lip}}\nolimits(g)/m,
+ \qquad \|Q_m\|_1< 3\,7^{2m}\|g\|_\infty.
 ```
 
-The score estimate uses only these two widths. With $`x=(1-s)/u`$ the exact identity is
+## Substitution at both parities
+
+Apply this to the two literal shell functions $`\chi_t`$ and $`\chi_t f`$ from the pinned proof. Each has supremum at most one, their Lipschitz constants sum to less than $`2^{463}`$, and each signed difference measure has variation at most eight. With $`m=2^{1003}`$ the combined uniform approximation charge is less than $`24\cdot2^{463}/m=3\cdot2^{-537}`$.
+
+The moment tests now require orders through $`2m-2`$. Set $`N=2^{16m}=2^{2^{1007}}`$. At $`d\ge N`$, the two moment charges sum to less than
 
 ```math
-\frac{2x-1}{(x-1)^2}-\left(\frac8{x+1}-\frac6{x+1/2}\right)
- =\frac{16x^2-13x+3}{2(x-1)^2(x+1)(x+1/2)} .
+6\cdot7^{2m}\,2^{37}(2m)^3/\sqrt N
+ \ <\ 2^{3052-2m}\ <\ 2^{-537}.
 ```
 
-The numerator is positive, with discriminant $`-23`$. On the negative support the right side is $`O_\delta(u^2)`$. Integrating against the signed measure and using its mass one therefore yields
+The total is below $`2^{-535}<2^{-532}/6=\eta\delta/6`$. This preserves the same decrement of $`1/d`$ at both parities and the same three doubled blocks from $`N`$ to $`8N`$.
+
+## Explicit inputs on a fixed central band
+
+Use $`J_0=[2^{-15},1-2^{-15}]`$ for comparator transfer, $`J_1=[2^{-14},1-2^{-14}]`$ for the old-root collar, and $`J_2=[2^{-13},1-2^{-13}]`$ for output poles. With the saved comparator bound at $`d\ge2^{90}`$, the phase gaps on $`J_1`$ lie between $`1/(2d)`$ and $`2/d`$. On $`J_0`$, $`2^{-18}<\Phi'<2^{38}`$ and $`|\Phi''|<2^{80}`$ follow by differentiating $`\Phi'=1/(t(1-t)^{3/2}(y^2+\pi^2))`$ and using $`|y|<400`$. Thus old coordinate gaps on $`J_1`$ are at least $`2^{-39}/d`$.
+
+For a new pole in $`J_2`$, use the nearest old pole in phase and a symmetric phase interval of radius $`2^{-34}`$ within $`J_1`$. The nearest phase distance is at most $`2/d`$; the other phase distances are at least $`1/(4d)`$. For the paired labels at index distance $`m`$, the two scaled distances differ from $`m,-m`$ by at most five, by the grid representation. For $`m\ge10`$ this gives paired reciprocals bounded by $`40/m^2`$. There are at most 12 unpaired labels at the phase ends. Converting a scaled phase reciprocal to a scaled coordinate reciprocal incurs a per-term error at most $`2^{98}/d`$, by the bound $`\sup|\Phi''|/(2d\inf\Phi')`$. Roots outside the phase interval are at coordinate distance at least $`2^{-72}`$. These bounds and the normalized pivot equation bound the remaining nearest reciprocal by $`2^{102}`$ in normalized units. In particular the nearest coordinate distance is at least $`2^{-102}/d`$, since the other local distances have the phase-gap bound. The upper bound on the nearest phase distance gives a coordinate distance at most $`2^{19}/d`$. Summing the squared reciprocals of the local poles on both sides using the spacing $`2^{-39}/d`$, and bounding the distant terms directly, gives the coarse estimates $`2^{-70}d^2\le D_t\le2^{210}d^2`$. The comparator and pivot bounds apply to both parities.
+
+For moments through order $`m`$, the published aggregate error is $`2^{32}(m+1)^3/n`$. Replacing the aggregate by the fourth array costs at most $`3\cdot8/(3n-1)`$ per moment by variation. The full-rank shifted moments use differences of adjacent fourth moments and $`2/3`$ times an empirical moment one order higher. At a half rank, use the $`K^1`$ column displacement bound $`1/\sqrt{C_1}`$, shifted input mass at most $`8/3`$, and the Lipschitz constant $`m`$ of $`s^m`$. The two positive injections and renormalization change each moment by at most $`100/d`$. Thus $`2^{37}(m+2)^3/\sqrt d`$ is a common error allowance for the shifted and empirical arrays in both parities at these degrees. This supplies fixed-band inputs for the shell estimate. It still leaves the cutoff profile constants and its fit to the endpoint ranges to quantify. [Published moment rate](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
+
+
+An independent normalization of both parities follows by expanding $`1-s=(1-t)+(t-s)`$ in $`K^1`$. With $`S_1=(\kappa t-1)/(t(1-t))`$ and $`D_t=t(1-t)S_2+B_t`$, its zeroth moment is $`1+(tS_1-B_t)/D_t=1-1/(tD_t)`$; its first centered moment is $`-[t(1-t)S_1+td]/D_t=(1-Ct)/D_t`$. In $`K^0`$ the constant numerator gives the other displayed triple directly. Both carry factors differ from one by at most $`100/d`$, using $`d_{
+m new}=d+1`$, $`C_i\ge d`$, and $`\beta_0\le8/d`$. Positivity of the shifted profile bounds its mass by $`2+2/3`$. Strict interlacing of the old and new pole lists gives empirical moment change at most $`1/(d+1)`$, by summing the bounds of each new gap for the increasing test $`s^j`$. The shifted test instead uses the column displacement of $`K^1`$, at cost at most $`(8/3)j/\sqrt{C_1}`$ before the explicit injection and normalization errors. This verifies the separate parity transfers.
+
+## One explicit profile and degree on a smaller band
+
+Use the shell collar $`J=[1/128,1-2^{-13}]`$, cutoff support $`[1/64,1-2^{-12}]`$, and plateau $`I=[1/32,1-2^{-11}]`$. All lie within the saved central geometry. The full $`v=\sqrt{1-s}`$ range on $`J`$ lies in the published enclosure $`[1/256,255/256]`$, so $`\sigma_4\ge1/4`$. The simpler profile
 
 ```math
-S_n(1-u)-1\ge u\bigl(8G(1+u)-6G(1+u/2)\bigr)-O_\delta(u^2)
- =(2-o(1))uG(1+u)>0.
+f(s)=\zeta(s)\bigl((2/3)s+2^{-54}\bigr)
 ```
 
-It applies at every moving far sequence of final pivots, since the intermediate and final poles are disjoint.
+has $`h-f\rho\ge2^{-72}`$ throughout $`J`$, using $`\rho=\Phi'\in(2^{-18},2^{38})`$ and $`1-s\ge2^{-13}`$. On each ramp of $`\zeta`$, use $`10x^3-15x^4+6x^5`$ in the affine ramp coordinate, with reversal on the right. The ramps have length at least $`2^{-12}`$, and $`\|f\|_\infty\le1`$, $`\|f'\|_\infty\le2^{14}`$, $`\|f''\|_\infty\le2^{31}`$ follow from the polynomial's derivative bounds $`2,60`$. This uses a constant slack instead of differentiating $`\sigma_4/\rho`$.
 
-### Reflected series and concentration
+For $`d\ge2^{90}`$, the saved central-band constants permit $`B=2^{210}`$ and $`b=2^{-28}`$ in the shell argument. Each row numerator before carry is at least $`t(1-s)`$ for shift one or $`t(1-t)`$ for shift zero, both at least $`2^{-26}`$ on $`J`$. The two exact row triples and $`D_t\ge 2^{-70}d^2`$ bound mass error by $`2^{102}/d`$, first centered moment by $`2^{73}/d`$ and second by $`2^{72}/d`$. The carry factors differ from one by at most $`100/d`$ and are at most two. Taylor's formula with the displayed derivatives gives $`R=2^{140}`$ with room. Take $`\delta=2^{-460}`$, $`m=2^{1003}`$, and $`N=2^{16m}`$ as above. The test errors give the decrement at all degrees $`d\ge N`$, and three doubled blocks give a zero deficit from $`8N`$.
 
-Put $`y=u/(1+u)`$, $`N=n-1+m`$, and write $`W^*(y)=y^{\deg W}W(1/y)`$. For the reflection, the complete homogeneous recurrence is
+At the plateau poles this yields $`(2n-2)(1-s)\nu_{4,n}(s)\ge2^{-54}`$. At every final pivot in $`[1/16,1-2^{-10}]`$, the nearest pole lies in the plateau at distance at most $`2^{19}/d`$. Its contribution is at least $`d\,2^{-104}`$; all other plateau contributions are nonnegative. The exterior of the plateau costs at most $`2^{23}`$ by the separation $`2^{-11}`$ and aggregate variation at most two. Thus the coarse candidate central sign holds for old degree $`d\ge8N`$. The endpoint sections complete the threshold.
+
+## Endpoint overlap audit
+
+The central rank budget has room: the polynomial test errors fit the required budget, and the last score dominates its exterior charge once $`d>2^{127}`$, far below $`8N`$. The nearest-pole distance bound puts the selected pole inside the plateau, and the complement is separated by at least $`2^{-11}`$. This audit applies only to the fixed band.
+
+The first far-support constant is a proved saddle width $`\epsilon\ge1/\sqrt{2047}`$. With this width the collar covers $`1-s\le2^{-11}`$, meeting the positive plateau. The aggregate negative support would then lie at $`s<1/32`$ and thus be separated from the far end by $`31/32`$. This overlap concerns support of the residue measure, before proving the exterior score at final pivots.
+
+The leading saddle sign itself reaches that width. At its real critical point set $`x=w/n`$, $`\ell=\log(1/x)`$. Then $`2c_R=(1+x^2)^{-1/2}`$, $`L_R=2\mathop{\mathrm{arsinh}}\nolimits x`$, and the transfer phase is $`3\vartheta`$, where
 
 ```math
-h_r(m)-h_r(m-1)=m(m+a)h_{r-1}(m)
+\vartheta=\arctan\frac{\pi x}{2\sqrt{1+x^2}-2x\mathop{\mathrm{arsinh}}\nolimits x}.
 ```
 
-for the labels $`j(j+a)`$ and polynomial continuation in $`m`$. The initial values are $`h_0=1`$ and $`h_r(0)=0`$ for $`r>0`$. Backward summation gives $`h_r(-J)=(-1)^re_r(j(j-a):1\le j<J)`$, by assigning the largest entry in each elementary symmetric term. Consequently $`f_{r,i}(-J)=(-1)^{r+i}[a^i]e_r(j(j+a):1\le j<J)`$.
+For $`0<x\le1/32`$ the denominator is at least $`2-2x^2`$, giving $`\vartheta\le2x`$. Also $`x\ell<1/8`$ and $`\ell>3`$. The negative phase magnitude of $`T_+(\ell-i\pi/2)^4`$ is therefore between $`\pi/(2\ell)`$ and $`2\pi/3`$, using $`\arctan z\ge z/2`$ for $`0\le z\le1`$. Its sine is bounded below by a constant times $`1/\ell`$, and $`|T_+|`$ is bounded below on this whole band by the explicit formula. This gives the required leading sign at a width larger than $`1/\sqrt{2047}`$. The first unassigned constant in the collar proof is the uniform connector and omitted-tail bound at a width at least $`1/\sqrt{2047}`$, followed by the fixed-width exterior-score control.
 
-If $`xW(x)/(1-x)^D=\sum_{m\ge0}f(m)x^m`$, with $`\deg W\le D-2`$, expanding each monomial and reflecting its binomial coefficient gives
+The last exterior argument cannot be made uniform up to $`u=2^{-10}`$ by directly treating its moving-regime error as small. As a scaling check, the model $`\ell(u)=\tfrac12\log((1+u)/u)`$ gives $`(\ell(u/2)/\ell(u))^4`$ about $`1.46>4/3`$ there, so the proof's $`8G_u-6G_{u/2}`$ test already loses its sign in that model. This is a failure of that extrapolation, not a literal counterexample. The near end likewise needs a uniform Fourier estimate beginning at the fixed value $`h=1/15`$ for the current band, or a quantitatively wider compact region joined at a smaller $`h`$.
+
+## Exponential tail budget at the overlap width
+
+For the beta saddle of the fixed-collar input, retain $`R\in[1/4,3/4]`$ and $`U/n\in[1,3]`$. Put $`x=w/n`$ with real centers $`1/(\sqrt n\log n)\le x_0\le1/\sqrt{2047}<1/45`$ and fixed $`w`$-disk radius. On the positive real $`U`$ axis, retain the real-part estimate for the cosine: $`c_R|L_R|\le1`$. With bounded marker, $`\Re a\le x_0c_R U+O(1+U/n)`$ and $`|\Im a|\le O(1+U/n)`$, since $`a`$ differs from $`xc_RU`$ by $`O(1)`$. The $`O(1)`$ error in the cosine bound contributes only fixed powers of $`R^{-1},(1-R)^{-1}`$; the disk perturbation contributes $`O(U/n)`$ using $`c_R|L_R|\le1`$. Reflection and the gamma ratio in a right sector therefore give a real-axis majorant with exponential factor $`e^{U/32}`$ at sufficiently large rank, times fixed powers of $`U,U^{-1},R^{-1},(1-R)^{-1}`$. For bounded $`a`$, the reciprocal-gamma product is bounded directly. The estimate uses the imaginary part of the sine argument on the positive axis.
+
+For the gamma tails $`U/n<1`$ or $`U/n>3`$, the tilted normalized exponent is $`2+2\log(r/2)-31r/32`$ with $`r=U/n`$. It is increasing to $`64/31`$ and decreasing thereafter, and both endpoint values are below $`-1/20`$. For the beta tails at any $`U`$, the tilted gamma normalization costs $`(32/31)^{2n}`$ to exponential order, and $`4R(1-R)\le3/4`$ costs $`(3/4)^n`$. The combined rate is below $`-1/10`$. Fixed powers are absorbed as polynomial factors by shifting the gamma or beta shapes a bounded amount.
+
+For the connectors take the straight segment $`U=rnq`$, $`r=1,3`$, where $`q=1-s+s/\lambda_\sigma`$, $`0\le s\le1`$. Uniformly on the retained beta interval, $`\Re\lambda_\sigma\ge31/32`$ at sufficiently large rank. Thus $`|q|\le32/31`$ and $`\Re(\lambda_\sigma q)\ge31/32`$. Relative to the real gamma endpoint rate the cost is at most $`2\log(32/31)+r/32`$ per $`n`$. The high-end rate is
 
 ```math
-\sum_{J\ge1}(-1)^{D-1} f(-J)y^J
- = \frac{y^{D-1-\deg W}W^*(y)}{(1-y)^D}.
+2+2\log(3/2)-3+2\log(32/31)+3/32<-1/40
 ```
 
-Indeed the coefficient of $`W`$ at degree $`l`$ contributes $`\binom{m+D-2-l}{D-1}`$, whose signed value at $`-J`$ is $`\binom{J+l}{D-1}`$. Insertion by $`D_{D-1}`$ multiplies the source coefficient by $`m`$ and raises the denominator exponent by one, from applying $`x\partial_x`$ to the series. For $`q,p_3,p_4`$, respectively, the corresponding polynomials $`f(m)`$ are $`m f_{n-1,0}(m),m f_{n,3}(m),m^2 f_{n,4}(m)`$. Their reflection signs cancel and their first reflected indices are $`n,n+1,n+1`$. All three reflected source series have the common denominator $`(1-y)^{3n-1}`$. Set $`E_m(N)=e_m(h^{-2}:1\le h\le N)`$. By the backward source identity, the coefficients of $`q^*/(1-y)^{3n-1}`$ are $`b_m=(n+m)(N!)^2E_m(N)`$. In $`p_i^*/(1-y)^{3n-1}`$ the corresponding coefficient is $`(n+1+m)^{i-2}((N+1)!)^2E_m(N+1)\mathbb E e_i(h^{-1}:h\notin J)`$, where $`J`$ is a size-$`m`$ subset of $`[N+1]`$ with weight proportional to $`\prod_{h\in J}h^{-2}`$. To see the weights, factor the product of all squared labels from each subset of $`n`$ occupied labels. Each hole contributes $`h^{-2}`$ and each marked occupied label contributes $`h^{-1}`$. The insertion operators multiply their series coefficients by the reflected indices. [Earlier reflection result](https://github.com/Toolbloxindex/solved-problems/tree/v1.20.0/results/gessel-lin-zeng-four-deletions-endpoints)
+and the low-end rate has larger negative margin. After rotating, extending the leading integral from $`u/n\in[1,3]`$ to the full ray costs the ordinary gamma endpoint rates times the common $`|\lambda_\sigma|^{-(2b-1)}`$. Here $`|\lambda_\sigma|^{-2}\le(32/31)^2`$, which has enough margin at either gamma endpoint. At the real beta saddle $`\Re F_\sigma\ge-(1+\pi^2/4)x_0^2>-1/256`$, because $`\log(1-4h_*^2)=-\log(1+x_0^2)`$ and $`|\lambda_\sigma|^2\le1+\pi^2x_0^2/4`$. The fixed $`w`$-disks cost a bounded factor in these exponents. Thus the omitted regions and connectors have an exponential gap relative to the retained saddle throughout the width needed for support overlap. This checks the exponential-rate step. Explicit finite rank constants for the local Cauchy remainder and the smaller-ordinal appendix are still needed.
 
-Let $`m`$ have probability proportional to $`b_my^m`$. Dividing the numerator coefficients by $`b_m n(n+1)^{i-2}`$ gives $`R_{i,m}`$, the marked expectation times
+## Local reflected ratio and beta remainder
+
+For the marked comparison use radius $`1/(2\ell)`$ in the marker, which keeps $`|y|\le1/3`$ and costs $`16\ell^4`$ at fourth extraction. After reflection write $`z=a-y/2`$. A direct beta-integral check of the gamma ratio is
 
 ```math
-(1+m/n)(1+m/(n+1))^{i-2} E_m(N+1)/E_m(N).
+\frac{\Gamma(z)}{\Gamma(z+1+y)}
+ =\frac1{\Gamma(1+y)}\int_0^\infty e^{-zt}t^y
+            \left(\frac{1-e^{-t}}t\right)^y\,dt .
 ```
 
-The degree difference gives $`G(1+u)=n(n+1)\mathbb E[R_{3,m}+(n+1)R_{4,m}]/[A(1+u)]`$. This uses the exterior ratio $`p(1+1/u)/(uAq(1+1/u))`$, and thus does not require residue positivity.
+On $`t>0`$, $`0\le\log(t/(1-e^{-t}))\le t`$. Replacing the last factor by one therefore gives absolute error at most $`|y|\Gamma(2+\Re y)/[|\Gamma(1+y)|(\Re z-1/3)^{2+\Re y}]`$. For $`\Re z\ge |z|/2,\ |z|\ge4`$, this is at most $`64|z^{-1-y}|/|z|`$, using $`|\Gamma(1+y)|>1/2`$ from the convergent log-gamma series on this disk, and $`\Gamma(2+\Re y)\le3`$. This proves the local ratio without an unspecified Stirling remainder. On the real $`U`$ axis the same bound gives only polynomial cost for large $`a`$; bounded $`a`$ is handled by the entire reciprocal-gamma product. The sine then costs $`e^{\pi|\Im a|+O(1)}`$, consistent with the tail majorant since $`|\Im a|=O(1+U/n)`$ on a fixed $`w`$-disk.
 
-For distinct labels, $`e_j/e_{j-1}\le5/j^2`$, by summing over a distinguished entry above $`\lfloor j/2\rfloor`$ and using the tail of $`\sum h^{-2}`$. On a full label interval of length at least $`2j`$ the ratio is at least $`1/(4j^2)`$, by excluding the $`j-1`$ smallest labels in the extension sum. At $`j=m,N=n-1+m`$ the same extension sum gives at least $`n/(mN^2)`$. In particular $`E_m(N+1)/E_m(N)\le1+m/n`$ always and is $`1+O(m^2/n^2)`$ for $`m=o(n)`$.
+For the local beta integral on $`[-1/4,1/4]`$, expand at the real critical point $`h_0=h_*(x_0)`$. Write $`g(h)=f_\sigma(h,x_0)`$, and put the factor $`\exp(n(f_\sigma(h,x)-g(h)))`$ in its amplitude, where $`|w-w_0|\le1`$. On the complex $`1/16`$-neighborhood of this real interval one has $`|h|\le5/16,\ |L_R|<3,\ |c_R|<1,\ |\lambda_\sigma-1|<1/4,\ |f_\sigma|<2`$, and $`|\partial_x f_\sigma|<20`$ for $`|x|\le1/40`$. The unperturbed prefactor $`c_R^{-1}(1-4h^2)^{d-1}\lambda_\sigma^{1-2d}`$, $`d=0,1`$, has modulus at most eight there. Thus the perturbed amplitude is at most $`2^{32}`$, has first derivative at most $`2^{36}`$ on the real interval, and has modulus at least $`2^{-31}`$ at $`h_0`$. The direct phase derivative formula gives $`\Re(g(h)-g(h_0))\le-(h-h_0)^2`$; the same bound holds for its quadratic Taylor term. Cauchy's derivative bound gives a cubic remainder of magnitude at most $`2^{14}|h-h_0|^3`$. Interpolating between the two exponents bounds the exponential error integral by $`2^{46}n\int |h-h_0|^3e^{-n(h-h_0)^2}dh=2^{46}/n`$ in units of $`|e^{ng(h_0)}|`$. The amplitude error is at most $`2^{36}/n`$ in the same units. Extending the quadratic to the full real line costs exponentially less. Its leading modulus is at least $`2^{-32}|e^{ng(h_0)}|/\sqrt n`$, using $`|g''(h_0)|<12`$. This gives a coarse relative error $`2^{82}/\sqrt n`$ before the Euler factors, for the reflected leading beta integrals on the fixed disk. It does not yet bound the smaller-ordinal appendix or the full rank of the comparison.
 
-If $`H_J=\sum_{h\notin J}1/h`$, then $`0\le H_J-\sum_{m<h\le n+m}1/h\le\sum_{h\le m,h\notin J}1/h`$. For $`m>0`$, condition on any specified distinct labels being absent from $`J`$. For a new label $`h`$, its absence-to-presence odds in the remaining product law are $`h^2 e_m/e_{m-1}\le5h^2/m^2`$, with the symmetric functions taken over the other available labels. An impossible conditioning event contributes zero to a joint absence probability. For $`m=0`$ there is no excess. Grouping distinct labels in each fixed moment of this excess and using $`\sum_{h\le m}5h/m^2\le5`$ bounds every fixed moment uniformly. The repeated-index terms in $`H_J^i`$ cost at most $`\binom i2(\sum_h h^{-2})H_J^{i-2}`$. Thus with $`\ell_m=\log((n+m)/(m+1))`$,
-$`\mathbb E e_i=(\ell_m^i+O_i((1+\ell_m)^{i-1}))/i!`$. The complement always has $`n`$ labels, so globally $`R_{i,m}\le (1+m/n)^i(1+\log n)^i/i!`$.
+## Euler and marker error propagation
 
-Put $`v=n\sqrt y`$. The ratio of successive weights $`b_my^m`$ is
+Freeze the real saddle $`h_0=h_*(w_0/n)`$ on the unit $`w`$-disk. In each separated mode the leading term has the form
 
 ```math
-(n+m+1)(n+m)y
- \left(E_{m+1}(N)/E_m(N)+(n+m)^{-2}\right).
+A(w,y)=w^{-1}p(h_0,w/n)\exp(n f_\sigma(h_0,w/n))
+                   (n/w)^y e^{-\sigma i\pi y/2}
 ```
 
-The upper bound $`6(v/(m+1)+\sqrt y)^2`$ is below $`1/4`$ for $`m+1\ge8v`$ when $`y`$ is small. The lower bound $`v^2/[4(m+1)^2]`$ is at least four for $`m+1\le v/4=o(n)`$. Comparison to an individual retained term makes the upper tail beyond $`\lceil8v\rceil+\lceil10\log n\rceil`$ and, when $`v>64\log n`$, the lower tail below $`v/8`$, both $`O(n^{-10})`$ even with the factor $`(1+m/n)^4`$. The upper cutoff is $`o(n)`$ along every sequence $`u\to0`$. On the retained set, $`\ell_m=\ell+O(1)`$ if $`v>64\log n`$, with $`\ell=\log(n/(1+v))`$; otherwise both equal $`\log n+O(\log\log n)`$. Since $`\ell\to\infty`$, it follows that $`\mathbb E R_{i,m}\sim\ell^i/i!`$. The exact value of $`A`$ gives the stated $`16/27`$, and halving $`u`$ changes $`\ell`$ by at most $`\frac12\log2`$.
-
-## Compact interior
-
-### Exact shift and normalization
-
-Let $`Q`$ be the degree-$`d`$ compact undeleted polynomial and let $`s,t`$ denote old and new poles. Put $`C=d+\kappa`$ and $`D_t=C+\sum_s s(1-s)/(t-s)^2`$. At a new pole $`(T_\kappa Q)'(t)/Q(t)=-D_t`$. Acting on the residue basis $`-Q(z)/(z-s)`$, a companion insertion with relative shift $`j`$ has kernel $`t[(1-t)+j(t-s)]/[(t-s)^2D_t]`$. The ratio of leading coefficients gives unnormalized column sum $`(C+j-1)/C`$. In particular normalized positive kernels for shifts one and zero are
+times a factor constant on the disk. Here $`p=c_R^{-1}(1-4h_0^2)^{d-1}\lambda_\sigma^{1-2d}`$, $`d=0,1`$, and the quadratic determinant is evaluated at the real center. Write $`E_b=1+(w/2b)\partial_w`$. For $`q_b=1+(w/2b)(\log A)'`$, the exact formulas are
 
 ```math
-K^1_{t,s}=\frac{t(1-s)}{(t-s)^2D_t},\qquad
- K^0_{t,s}=\frac{C}{C-1}\frac{t(1-t)}{(t-s)^2D_t}.
+E_b A=q_b A,\qquad E_b^2 A=(q_b^2+(w/2b)q_b')A.
 ```
 
-Write $`\lambda(s)=(1-s)\nu(s)`$ for the complementary-weighted residue and $`\alpha(s)=\lambda(s)+s/a`$ for the shifted array with offset denominator $`a`$.
+On the saved disks $`|\partial_x^2 f_\sigma|\le 2\cdot 7^2/(3/4)^2<256`$. At the center, $`q_b=\lambda_\sigma^{-1}+O(1/n)`$, by $`1+x_0\partial_x f_\sigma/2=\lambda_\sigma^{-1}`$. The terms from $`w^{-1}(n/w)^y`$ contribute $`-(1+y)/(2b)`$ exactly, and $`q_b'=O(1/n)`$ follows by differentiating the other factors. Thus neither Euler operation introduces a factor growing with $`w_0`$ into the relative error. The two shape constants contribute the additional ratio $`1-1/(2n)`$, as in the reviewed collar proof.
 
-The fourth residue family advances one rank by relative unshifted shifts two and one. Indeed the literal denominator is $`D_M D_{M-2}q_{n-1}`$, and its fourth companion is $`D_M D_{M-1}(p_{3,n-1}+p_{4,n-1})`$. The first normalized input is therefore the old fourth profile with share $`1-\beta_0`$ plus the old third profile with share $`\beta_0=8/(3n-4)`$. The successive dimensions are $`d_0=2n-4,d_1=2n-3,d_2=2n-2`$, and $`C_1=3n-4,C_2=3n-2,\kappa_2=n+1`$.
+For an analytic error $`r(w,y)`$ bounded on the unit disk by $`\varepsilon`$ times the center saddle scale, its center derivatives of order $`j\le3`$ cost at most $`j!\varepsilon`$ in those units. Since $`w_0/b\le1/40`$ at the retained centers, both Euler errors and the one additional derivative needed for the denominator cost at most $`8\varepsilon`$. The reflected gamma ratio on the retained ray supplies an $`O(1/w_0)`$ term. To convert the beta remainder to center units costs at most $`e^{20}`$ and bounded prefactor ratios by the disk estimates. A conservative local error allowance, after the Euler operations but before the fourth marker cost, is $`2^{128}(n^{-1/2}+1/w_0)`$. This allowance concerns the retained terms. The previously bounded exponential tails still carry unspecified polynomial prefactors.
 
-For the first stage, multiply the shift-two kernel by $`(1-t)/(1-s)`$. The elementary identity
+Here is a sufficient final error budget. In a common positive normalization at a literal root, suppose the scaled denominator value and its derivative have errors at most $`e|Z|`$, and the scaled numerator has error at most $`e|Z|\ell^4/E`$. In these units their main terms are $`\Im Z`$, $`\partial_w\Im Z`$ and $`\Im(ZC)`$, respectively. At the root $`|\Im Z|\le e|Z|`$. From the phase estimate above, $`-\Im C\ge \ell^3/(96E)`$, using $`|T_+|\ge1/2`$, and $`|C|\le\ell^4/E`$ for $`\ell\ge\log45`$ on this band. The leading denominator phase derivative exceeds two for large $`n`$, as its exponent contributes $`2c_R\pi/|\lambda_+|^2`$. Its real logarithmic derivative has magnitude below 32 for large $`n`$. Thus $`e\ell\le2^{-12}`$ suffices to give the sign of the numerator opposite to the sign of the denominator's $`w`$-derivative. The conversion $`dz/dw=-2w`$ gives positive residue. Fourth-marker Cauchy extraction on $`1/(2\ell)`$ multiplies the retained allowance in this budget by at most 16.
+
+For the local contribution alone, $`e\ell\le2^{133}(\log n)^2/\sqrt n<2^{-12}`$ at $`n\ge2^{512}`$, using $`w_0\ge\sqrt n/\log n`$; the upper bound decreases there. A finite rank for the whole saddle side still needs an explicit polynomial prefactor for the exponentially small omitted regions, and the smaller-ordinal appendix still needs its own bound.
+
+## Polynomial tail factors
+
+The reflected product on the unit $`w`$-disks and marker disk $`|y|\le1/3`$, before Euler or marker extraction, admits the coarse real-axis majorant
 
 ```math
-\frac{(1-t)(2(1-s)-(1-t))}{1-s}
-  =(1-s)-\frac{(t-s)^2}{1-s}
+2^{930}(1+U+U^{-1})[R(1-R)]^{-3}e^{U/32},\qquad n\ge2^{512}.
 ```
 
-gives $`\lambda_1=C_1(K^1\lambda_{\rm in}-t/D_t)/(C_1+1)`$ because the unshifted input has mass one. The row identity $`K^1s=t-C_1t/D_t`$ absorbs the subtraction when the input and output offsets have denominators $`C_1,C_1+1`$. For the second stage, multiplication by the same complementary ratio gives $`\lambda_2=(C_2-1)K^0\lambda_1/C_2`$, and $`(C_2-1)K^0s/C_2=t-(\kappa_2-1)t/[(1-t)D_t]`$. Thus at $`n\ge5`$ the shifted profiles satisfy the exact identities
+For $`|v|\ge8`$, the local gamma-ratio bound gives bounded polynomial cost since $`\Re z\ge |z|/2`$, $`|z|\ge4`$, and $`\Re(1+y)>0`$. The sine contributes $`e^{\pi|\Im a|+O(1)}`$. For $`|v|\le8`$, the reciprocal gamma factors $`1/\Gamma(1+z)`$ have $`|z|\le9`$. In their convergent product the first 18 factors cost at most $`(10e^9)^{18}`$ each, and the remaining logarithmic sum has absolute value at most $`81/18`$ for each product. Thus the two reciprocal factors together cost less than $`2^{700}`$. The branch can be chosen with $`\Re a\ge0`$ and $`|a-v|\le2`$. The cosine then costs at most $`e^{(x_0+1/n)U} e^{2|L_R|}`$, using $`c_R|L_R|\le1`$. The disk imaginary part in the sine adds at most $`\pi U/(2n)`$ to the exponent. For $`n\ge1024`$, $`1/45+(1+\pi/2)/n<1/32`$. The factor $`(XY)^{y/2}`$ is bounded by a constant times $`(1+U+U^{-1})[R(1-R)]^{-1/3}`$, giving the asserted powers.
+
+Absorb $`[R(1-R)]^{-3}`$ by shifting both beta shapes from $`b`$ to $`b-3`$. Its normalization ratio is at most $`2^{12}`$ for $`b\ge6`$, using the six numerator factors $`2b-j`$ and the six denominator factors $`b-j`$. The $`U`$ powers shift the gamma shape by $`0,\pm1`$ with total normalization cost at most $`4n`$. For the high gamma tail use Markov tilt $`29/96`$ in addition to the existing $`1/32`$, leaving rate $`2/3`$. For the low tail use the negative tilt $`33/32`$, leaving rate 2. This independently gives the gamma exponents in the previous budget. For the beta tail, $`\int_0^1[4R(1-R)]^{b-4}\,dR\ge1/(4b)`$ by integrating about $`1/2`$ over width $`1/(2b)`$. Hence the shifted beta tail has mass at most $`4b(3/4)^{b-4}`$. These estimates bound the union of omitted real-axis portions by $`2^{960}n^3e^{-n/20}`$.
+
+On the connectors the large-argument gamma bound applies throughout. After the two signs are separated, the exponential part is exactly $`e^{-\lambda_\sigma U}`$. The connector length is at most $`n`$; from $`1/\Gamma(2b)`$ and the factor $`U^{2b-1}`$ one gets at most $`2^8n^3`$ times the endpoint exponential bound, using $`k!\ge(k/e)^k`$ and $`|q|\le32/31`$. The remaining original integrand contributes at most $`2^{12}n^2`$, from the bounded marker powers and the ratio bound. The central beta integral has mass at most one. Extending the rotated leading ray uses the unshifted gamma tails with the factor $`|\lambda_\sigma|^{-(2b-1)}`$; its cost is also bounded by $`2^{30}n^6 e^{-n/40}`$ in the original normalized units by the same Chernoff calculation. The center saddle modulus is at least $`2^{-40}n^{-2}e^{-n/256}`$ using its leading beta prefactor and $`w_0\le n`$. Together these give the coarse relative omitted-region allowance $`2^{1100}n^{12}e^{-n/60}`$ on the unit disks. Including the Euler and marker factors in the residue budget and multiplying by $`\ell\le\log n`$ is negligible at $`n\ge2^{512}`$, since $`e^{-n/60}\le(1800/n)^{30}`$. This completes a candidate positive saddle-side sign on the retained $`w`$-range. The small-ordinal appendix and the final-pivot exterior score at fixed width remain separate.
+
+### Normalization audit
+
+For integer $`b\ge6`$, the beta shift ratio is
 
 ```math
-\begin{aligned}
- \alpha_1&=\frac{C_1}{C_1+1}K^1
- \left((1-\beta_0)\alpha_0+\beta_0(1-s)\nu_{3,n-1}
-                 +\frac{6s}{(3n-4)(3n-6)}\right),\\
- \alpha_2&=\frac{C_2-1}{C_2}K^0\alpha_1+
-             \frac{(\kappa_2-1)t}{(3n-3)(1-t)D_t}.
- \end{aligned}
+\frac{B(b-3,b-3)}{B(b,b)}
+   =8\prod_{j=1}^3\frac{2b-(2j-1)}{b-j}.
 ```
 
-Here the old full-rank denominator is $`3n-6`$ and the two subsequent denominators are $`3n-3`$. The surplus uses $`1/C_1-(1-\beta_0)/(3n-6)=6/[(3n-4)(3n-6)]`$. At rank four the whole input is the positive third profile, so the first shifted step initializes positivity. Both stages preserve it. For the degree-scaled values the lower carry factors are $`(d_1/d_0)(1-\beta_0)C_1/(C_1+1)`$ and $`(d_2/d_1)(C_2-1)/C_2`$, both $`1+O(n^{-1})`$. As a separate check in the original polynomial variable, both normalized offset transitions match exact source vectors at ranks 5, 6, 10, and 18.
+Each factor decreases with $`b`$, so the maximum is $`462/5<2^{12}`$. An independent moment derivation uses $`R(1-R)=W/4`$ with $`W`$ beta distributed with parameters $`(b,1/2)`$, obtained by pushing the two halves of the density through $`W=4R(1-R)`$. Its inverse third moment gives the same product. For gamma shape $`2b`$, weighting by $`U^j`$, $`j=-1,0,1`$, gives shape $`2b+j`$ and factors $`1/(2b-1),1,2b`$, respectively. Their sum is bounded by $`4n`$ for $`b=n,n+1`$ and $`n\ge2`$. The two tilts give the exponents $`33/32-2\log2`$ and $`2\log(3/2)-87/96`$, with bounded factors from the shape shifts.
 
-### Compact pole spacing
-
-For $`b=2,5/2`$ let $`P_d^b`$ be the comparison chain with insertion parameter $`d/2+b`$, starting at 1. The pivot equation decreases in the output coordinate. At fixed output coordinate its derivatives in each input pole are positive and its derivative in the insertion parameter is negative. Ordered input-root lists can be joined by linear interpolation, along which all gaps remain strict. Implicit differentiation thus brackets the actual roots, in order, between the lower chain $`b=5/2`$ and the upper chain $`b=2`$.
-
-The same-degree chains alternate lower, upper, next lower. Indeed the inductive ratio of upper to lower is $`R(t)=c-\sum_s \gamma_s/(t-s)`$ with $`\gamma_s>0`$, using the empty sum at degree zero. If $`Q`$ is the lower polynomial, then at a new lower root
+For the connector with $`U=rnq`$, write $`k=2b-1=2n\pm1`$. Its length is below $`n`$ because $`|q-1|\le (32/31)(1/45+1/n)(1+\pi/2)`$. Applying $`\log t\le t-1`$ to $`2n/k`$ gives
 
 ```math
-\frac{T_{\kappa-\Delta}(RQ)(t)}{tQ(t)}
- =(1-t)R'(t)+\Delta R(t)
- =\Delta R(1)+\sum_s\frac{\gamma_s(1-t)}{(t-s)^2}
-                \left(1-\Delta\frac{t-s}{1-s}\right)>0,
- \qquad \Delta=1/2.
+\frac{(rn|q|)^k}{k!}\le
+ (r|q|/2)^{2n}(r|q|/2)^{k-2n}e^{2n}.
 ```
 
-The lower derivative divided by $`Q(t)`$ is negative, so the next ratio again has negative residues. It tends to a positive leading ratio and is positive at $`1`$, giving the same alternating order.
+The same bound on $`|q-1|`$ gives $`|q|\ge9/10`$. At $`r=1,3`$ the factor with exponent $`k-2n`$ is below 3. Including $`e^{-rn\Re(\lambda_\sigma q)}`$ gives $`3n e^{n[2+2\log(r/2)+2\log(32/31)-31r/32]}`$ before the marker and gamma-ratio amplitudes. This verifies the saved $`2^8n^3`$ connector prefactor with slack. The candidate $`2^{512}`$ saddle-side budget is unchanged.
 
-Put $`v=\sqrt{1-t}`$, $`u=1/v`$, $`y=2u+\log((u-1)/(u+1))`$, and $`\Phi(t)=\frac12+\pi^{-1}\arctan(y/\pi)`$. Multiplying each insertion by the next power of $`v`$ cancels its degree term and gives $`\partial_y+v(1-bt)`$. Since $`d\log(tv^{2b-2})/dy=v(1-bt)`$, the chain is conjugate to ordinary derivatives:
+## Small-ordinal sign budget
+
+An exact unsmeared comparison avoids the digamma and cotangent remainders. On $`|w-j|=1/4`$, use the unmarked finite product $`P=P_n(-w^2,0)`$ and its normalized fourth marker $`M=[u^4]P_n(-w^2,u)/E`$. The quotient is $`e_4(g_h)/E`$, with $`g_h=h/(h^2-w^2)`$. Since $`g_j`$ has $`w`$-residue $`-1/2`$, the $`z`$-residue at $`-j^2`$ is exactly
 
 ```math
-tv^{2b-2}v^d P_d^b(t)=\partial_y^d h_b(y),
- \qquad h_b(y)=(u^2-1)u^{-2b}.
+\frac{j\,e_3(g_h(j):h\ne j)}{E}.
 ```
 
-The inverse $`u(y)`$ of the real branch $`u>1`$ is analytic in the plane slit along the two vertical rays outward from $`\pm i\pi`$. To see this, take the ratio $`(u-1)/(u+1)`$ with argument in $`(0,\pi)`$ on the upper-right $`u`$-quadrant. There $`\Im y'(u)=\Im(2+2/(u^2-1))<0`$, so integration along a segment proves injectivity. The positive real boundary above $`u=1`$ maps onto the real line, the rest of the positive real boundary onto the ray left from $`i\pi`$, and the imaginary boundary onto the ray up from $`i\pi`$. The latter has height $`\pi+2(b'-\arctan b')`$ at $`u=ib'`$. No further finite boundary values occur, since near $`1`$ the real part tends to $`-\infty`$, and at infinity $`y=2u+O(1/u)`$. The local inverse extends through each smooth boundary point apart from the corner, so injectivity excludes these boundary images from the open image. The corner is excluded by openness. The image is relatively closed and open in the component above the real line adjacent to it, giving the inverse there. Conjugation gives the lower component. Along the left boundary $`\Im y=\pi,\ \Re y<0`$ the inverse is real and lies in $`(0,1)`$. Schwarz reflection gives the $`2\pi i`$ translate of the inverse on the central left strip, and repeating these translates gives the asserted slit domain. There is no inverse zero inside it.
+Partial fractions give $`p_1=\sum_{h\ne j}g_h(j)=(H_{n-j}+H_{n+j})/2-H_j+1/(4j)`$. For $`L=\log n\ge16`$ and $`1\le j\le \sqrt n/L+1`$, the integral bound $`p_1\ge\log((n-j+1)/(j+1))`$ gives $`p_1\ge L/3`$ and $`p_1\ge6`$ (use $`j+1\le\sqrt n/2`$ and $`n-j+1\ge n/2`$, giving $`p_1\ge L/2`$). Also $`|g_h(j)|\le1/|h-j|`$, so $`p_2\le4,\ |p_3|\le4`$. Newton's identity gives $`e_3\ge(p_1^3-12p_1-8)/6\ge p_1^3/12`$. With $`E\le(2L)^4/24`$ this proves the positive floor $`j/(216L)`$.
 
-At $`y_+=i\pi`$ the upper inverse satisfies $`y-y_+=-2u^3/3+O(u^5)`$. From below, $`u`$ has argument tending to $`\pi/6`$ on the downward imaginary approach. With $`p_b=2b/3`$, the local power term is $`-(3/2)^{-p_b}e^{-i\pi p_b}(y-y_+)^{-p_b}`$, with remainder $`O(|y-y_+|^{-p_b+2/3})`$. The lower term is its conjugate. For centers on any fixed real compact interval put $`R=|y-i\pi|`$. Along either outgoing cut a distance $`r`$ from its tip the radius is $`\sqrt{R^2+2\pi r+r^2}`$. This exceeds $`R+cr`$ locally, uniformly in the centers. Subtract the two power terms and use a Cauchy contour of radius $`R+\eta`$ with the cuts indented at radius $`1/d`$, where $`\eta>0`$ is fixed small enough that the cut portions are within the local expansions. The two small circles and the two pairs of slit sides contribute $`O(R^{-d}d^{p_b-5/3})`$, by integrating $`r^{-p_b+2/3}e^{-c'dr}`$ along the sides. Outer arcs are exponentially smaller. Adding the exact binomial coefficients of the two terms yields
+An explicit transfer criterion uses only these circles. The infinite sine factor has modulus at least $`1/2`$ there, by $`\sin^2(\pi a)+\sinh^2(\pi b)`$ on $`a^2+b^2=1/16`$ and $`|\sin(\pi a)|\ge2\sqrt2|a|`$. The removed product tail has modulus at most $`e^{|w|^2/n}\le e`$. Thus $`|P|\ge1/(32j)`$. The weights satisfy $`\sum_h |g_h|\le 4+(8/3)H_n\le5L`$: use $`g_h=\tfrac12[(h-w)^{-1}+(h+w)^{-1}]`$ and bound each non-nearest term by the corresponding inverse distance to the integer, enlarged by $`4/3`$. Also $`24E\ge H_n^4-12H_n^2\ge L^4/2`$ by the union bound on repeated pairs in the fourth power. Hence $`|M/P|<2^{11}`$. If each of the two literal raw functions differs from its finite-product counterpart by at most $`\varepsilon/j`$ on the circle, where $`\varepsilon\le2^{-26}/L`$, Rouché gives one simple local pole and the quotient differs by at most $`64(1+2^{11})\varepsilon`$. Multiplying by $`-2w`$ and integrating gives a residue error less than $`2^{17}j\varepsilon\le j/(512L)`$. This suffices for positivity. Nested counting circles still have to cover all literal poles through the saddle boundary. The check left for this route is a numerical constant in the gamma-smearing and moving-cutoff errors, in the same raw normalization as the reviewed appendix.
+
+For the nested count on $`|w|=j+1/2`$, $`|\sin(\pi w)|\ge1/2`$ as well. If $`|\Im w|\ge1/4`$, use the hyperbolic sine. Otherwise $`\bigl||\Re w|-(j+1/2)\bigr|\le1/8`$ by the difference of squares. The same product estimate gives $`|P|\ge 1/[32(j+1)]`$ there, including $`j=0`$. Thus an unmarked raw error below $`1/[32(j+1)]`$ suffices for the count.
+
+The signed moments in the gamma-smearing estimate are explicit. Log-convexity at $`b`$ and $`b+1/2`$ gives $`b-1/2\le\Gamma(b+1/2)^2/\Gamma(b)^2\le b`$. For $`S=\sqrt{X_bY_b}/n`$, $`b=n,n+1`$, this yields $`|\mathbb E_b(S-1)|\le1/n`$ and $`\mathbb E_b(S-1)^2\le 1/n+1/n^2`$. A uniform product-derivative bound on the fixed gamma box and its complement is the remaining smearing input.
+
+### Effective gamma smearing
+
+Write $`s=j+1`$, $`L=\log n`$, $`j\le\sqrt n/L+1`$. For either normalized finite product $`F=P,M`$ on the local circles, and for $`F=P`$ on the counting circles, the following estimate also holds with the scalar Euler operators included:
 
 ```math
-\frac{\partial_y^d h_b(y)}{d!}
- =-\frac{2(3/2)^{-p_b}(p_b)_d}{d!R^{d+p_b}}
-  \left(\cos(\pi(d+p_b)\Phi(t))+O(d^{-2/3})\right).
+\left|(1+(w/2b)\partial_w)^e\,\mathbb E_b F(wS)-F(w)\right|
+ \le 2^{40}\frac{s}{n}e^{\pi|\Im w|},
+ \qquad n\ge e^{64},\quad b=n,n+1,\ e=1,2.
 ```
 
-The phase follows from $`\arg(-y+i\pi)=\pi\Phi(t)`$.
+Here the operator exponent denotes composition. To see this, on $`X,Y\in[n/2,2n]`$ take $`v=w(1+\theta(S-1))`$, $`0\le\theta\le1`$, and use disks of radius $`1/8`$ about $`v`$. On those disks $`|v|\le3s`$ and $`\max(1,|v|)\ge s/8`$; the inverse sine-product tail is bounded by $`e^2`$ from $`\sum_{h>n}h^{-2}\le1/n`$ and $`|v|^2/n\le36/L^2`$. Thus $`|P|\le 2^7 e^{\pi|\Im v|}/s`$, including the small circle $`j=0`$ by the removable sine quotient.
 
-On a fixed compact collar, each grid point $`(j+1/2)/(d+p_b)`$ in phase has a comparator zero within $`O(d^{-5/3})`$ by a sign change, and every comparator zero there is that close to a grid point. Two zeros in the same window would force an intervening degree-$`(d-1)`$ zero, impossible since the two nearest previous grid points are at distances $`q_*/(d-1+p_b),(1-q_*)/(d-1+p_b)`$ for the present grid point $`q_*`$. With $`p_b=5/3,4/3`$ the same-label lower and upper grids alternate, since their difference in grid units is $`\Phi/3+o(1)`$. The exact chain alternation pairs their ordinals. Thus the actual ordered roots $`s_j`$, indexed locally by consecutive grid labels, have $`(d+5/3)\Phi(s_j)=j+1/2+\epsilon_j`$ with $`-o(1)\le\epsilon_j\le1/3+o(1)`$. The old gaps are bounded above and below by constants times $`d^{-1}`$ on the collar. This comparison remains valid above phase $`3/4`$. Exact rational grid checks near phase 0.9 at degrees 100, 1,000, and 10,000 confirm both same-degree and previous-degree margins.
+For the local marked estimate choose the nearest positive integer $`k`$ to $`\Re v`$, taking $`1`$ if necessary. Then $`\Re v\ge1/4`$, $`k\ge s/8`$, and $`k\le \Re v+1`$. The divided product $`P/(1-v^2/k^2)`$ is at most $`2^8 e^{\pi|\Im v|}`$, by integrating $`\pi\cos(\pi u)`$ from $`k`$ to $`v`$ and bounding $`k^2/(|v||v+k|)\le 5`$. For the other labels, $`\sum_{h\ne k}|h/(h^2-v^2)|\le 3H_n`$ by the partial fractions and distances to the nearest integer. The two marker terms are $`P e_4(g_{h\ne k})`$ and $`k^{-1}[P/(1-v^2/k^2)]e_3(g_{h\ne k})`$, both divided by $`E`$. Using $`24E\ge H_n^4/2`$ gives $`|M|\le2^{17}e^{\pi|\Im v|}/s`$. Cauchy gives $`|F^{(r)}(v)|\le 2^{26} e^{\pi|\Im v|}/s`$ for $`0\le r\le2`$.
 
-For a new pole $`t`$ in a smaller compact interval its closest old pole $`s_0`$ has distance $`O(d^{-1})`$. Every other old pole is at least $`c/(2d)`$ away. In a symmetric fixed phase interval about $`t`$, pair old labels at equal index distance $`m`$ from $`s_0`$. Their two scaled phase distances are $`\pm m+O(1)`$, so their scaled reciprocals sum to $`O(m^{-2})`$ for all sufficiently large $`m`$. Only boundedly many labels near the two ends of the phase interval remain unmatched, with scaled reciprocals $`O(d^{-1})`$. Replacing a phase reciprocal by the coordinate reciprocal multiplies by $`\Phi'(t)`$ and incurs $`O(d^{-1})`$ per summand by Taylor expansion of the inverse phase. There are at most $`d`$ errors. Outside the phase interval the coordinate separation is fixed, and the nearby unpaired terms other than $`s_0`$ are bounded by old-root spacing. Hence $`d^{-1}\sum_{s\ne s_0}(t-s)^{-1}=O(1)`$. The entire normalized sum is $`d^{-1}((\kappa-1)/(1-t)-1/t)=O(1)`$ by the pivot equation. Its remaining term gives $`|t-s_0|\gg d^{-1}`$. The closest term in $`D_t`$ gives $`D_t\gg d^2`$, while the local sum is $`O(d^2\sum_{m\ge1}m^{-2})`$ by spacing and the exterior is $`O(d)`$. Therefore $`D_t\asymp d^2`$ uniformly on all fixed compact intervals.
+Let $`Z=(|X-n|+|Y-n|)/n`$; the geometric mean lies between the two inputs, so $`|S-1|\le Z`$ globally. The centered gamma fourth moment is $`3b^2+6b`$, and $`b-n\in\{0,1\}`$ gives $`\mathbb E Z^4\le2^{10}/n^2`$. For $`a=\pi|\Im w|\le4s`$, $`\mathbb E e^{2aZ}\le 4e^{2(t+bt^2)}`$, $`t=2a/n`$, by applying the signed gamma moment formula to each absolute deviation and using $`-\log(1\pm t)\pm t\le t^2`$ for $`0\le t\le1/2`$. Since $`s\le 2\sqrt n/L`$, this bound is below $`2^8`$. Cauchy–Schwarz yields $`\mathbb E[Z^2e^{aZ}]\le2^9/n`$. Taylor's formula now bounds the quadratic term by $`2^{35}(s/n)e^{a}`$, and the signed first moment contributes at most $`2^{26}e^a/n`$.
 
-### Weak densities from the literal moment recurrences
+For the box complement use the crude $`|F(wS)|\le e^{\pi |w|S}`$, even for $`M`$ by choosing its four marked labels first and majorizing the remaining product. Since $`S\le(X+Y)/(2n)`$, Cauchy–Schwarz with $`\pi|w|/(2n)\le1/128`$ gives complement expectation at most $`2^3e^{-n/32}`$. Indeed the one-variable Chernoff exponents on the two tails are at most $`n/2-b\log2`$ and $`-n+b\log2`$, so the box-complement probability is at most $`4e^{-n/8}`$; the squared product majorant costs at most $`(1-1/64)^{-2b}`$. The same exception bound with a polynomial prefactor suffices for the constant and linear Taylor terms, by the signed and quadratic moment bounds. To include Euler, bound the first two derivatives of the expectation by Cauchy on a $`w`$-disk of radius $`1/32`$ using the same box estimates for $`F`$ and the complement exponential bound. These cost at most $`2^{32}e^a/s`$ in total, so the coefficients $`w/(2b)`$ and its square fit the stated bound.
 
-First, the shift-two column may be signed. In its negative range put $`a=1-s`$, $`v=1-t`$, so $`a<v/2`$. Its negative magnitude before normalization is at most $`t/[(1-t)D_t]`$ since $`(v-2a)/(v-a)^2\le1/v`$. From the positive partial fractions of $`-Q/T_\kappa Q`$ at $`1`$ and infinity, $`\sum_t((1-t)D_t)^{-1}=1/(\kappa-1)`$ and $`\sum_t D_t^{-1}=1/C`$. Thus the normalized negative column mass is at most $`(d+1)/[(C+1)(\kappa-1)]`$. At the first fourth stage this is $`b_n=(2n-3)/(3(n-1)^2)`$. The absolute column norm is at most $`1+2b_n`$, and the second unshifted stage preserves mass and positivity of its kernel. By induction the fourth variation is at most two, because $`(1+2b_n)(2-\beta_0)\le2`$, and the base input at $`n=4`$ is the positive third array.
+On a local circle the ratio to $`1/j`$ is at most $`2^{44}/L^2`$, using $`s\le2\sqrt n/L`$. This is below half the saved $`2^{-26}/L`$ budget once $`L\ge2^{72}`$. On a counting circle the finite-product lower bound strengthens to $`e^{\pi|\Im w|}/[2^8(j+1)]`$ by the same sine estimate, so the exponential in the smearing estimate cancels. This leaves the moving cutoff as a separate error in both comparisons.
 
-For $`w=1/z`$ let $`H_d(w)=Q_{d+1}(z)/[-C_dzQ_d(z)]`$, $`C_d=d+\kappa_d=cd+O(1)`$, $`c=3/2`$. If $`s_{d,j}`$ are the old power sums with $`s_{d,0}=d`$, logarithmic differentiation and the reversed monic product give
+### Effective moving-cutoff truncation
+
+Use $`L\ge2^{72}`$, $`K=\lfloor n^{3/5}\rfloor`$, $`p=\lceil128\sqrt n/L\rceil`$, and $`\sqrt R=\sqrt n/L+4`$. Write $`a_m=\pi^{2m}/(2m+1)!`$. For the auxiliary extra-label product at coefficient index $`m`$, take $`|x|=\rho_m=1/[32(m+1)^{3/2}]`$ and $`|u|=1/H_n`$. For the base factors the coefficient of $`z^{m-a}`$ is bounded by $`e a_{m-a}`$, since marking multiplies the unmarked coefficient majorant by at most $`\prod_h(1+|u|/h)\le e`$. The extra reciprocals have modulus at most $`2\rho_m`$, and $`a_{m-a}/a_m\le9^a(m+1)^{2a}`$. Hence the auxiliary norm, after normalized fourth extraction or with $`u=0`$, is at most
 
 ```math
-[w^j]H_d=(s_{d,j}-s_{d,j-1}-{\bf1}_{j=1})/C_d,\quad
- s_{d+1,j}-s_{d,j}=-j[w^j]\log H_d \qquad(j\ge1).
+48e a_m(1+36(m+1)^2\rho_m^2+2\rho_m)^{m+1}\le 2^9 a_m.
 ```
 
-For $`s_{d,j}/d`$ the diagonal contraction is $`1-(1+jd/C_d)/(d+1)`$ with forcing depending only on smaller $`j`$. Thus induction gives a limit moment $`\mu_j`$ with error $`O_j(d^{-1})`$. In detail, lower-order errors and $`C_d-cd=O(1)`$ give a forcing error $`O_j(d^{-2})`$ in one update after subtracting the limit. The contraction constant strictly exceeds $`1`$ for $`j\ge1`$, so a sufficiently large multiple of $`1/d`$ bounds the error by induction.
+The unmarked $`m=0,\delta=-1`$ term is constant, so the same bound applies there. Keep $`k<p`$ in the auxiliary Taylor series and evaluate at $`x=1/n`$.
 
-With $`V(w)=\sum_{j\ge0}\mu_j w^j`$, $`\mu_0=1`$, the two identities give $`cH=c-1+(1-w)V`$ and $`V-1=-wH'/H`$. The latter also follows by averaging the logarithmic increments over $`d`$. Set $`Y=1/H`$; it satisfies $`w(1-w)Y'+(c-w)Y=c,\ Y(0)=1`$. Its coefficients $`y_j=j y_{j-1}/(c+j)`$ are precisely those of $`Y(w)=\int_0^1 c(1-s)^{c-1}/(1-ws)\,ds`$. The limiting pole Cauchy transform is $`z^{-1}V(1/z)=[c/Y(1/z)-(c-1)]/(z-1)`$.
+For $`m\le K`$, $`(n\rho_m)^{-1}\le n^{-1/12}`$, and rising and Euler factors together are at most $`e^{2n^{1/5}}`$ for $`b=n,n+1`$, $`e\le2`$. Thus the sum of Taylor remainders on $`|z|\le R`$ is at most $`2^{10}\exp(2n^{1/5}+\pi\sqrt R-pL/12)`$, below $`e^{-5\sqrt n}`$. For $`K<m\le2n`$, the retained formal coefficients lose at most $`2^9p e^{pL}`$ relative to $`a_m`$ by Cauchy since $`(n\rho_m)^{-1}\le n`$. The literal coefficients on this range lose at most $`2^9`$ by the harmonic sum for at most $`3n`$ labels. Here $`(b)_m^2n^{-2m}(1+m/b)^e\le 4^{2m+2}`$ and $`a_mR^m\le(64R/m^2)^m`$. This gives a sum below $`e^{-KL/20}`$, using $`64R/m^2\le n^{-1/6}`$, $`p\le K/100`$, and absorbing the fixed exponential and the number of terms. The formal coefficients vanish past $`2n`$, since $`p<n`$ and the extra $`z`$-degree at order $`k`$ is at most $`k/2`$. For literal $`m>2n`$, combining the same factorial estimate with $`(1+(m+1)/n)^{2m+2}`$ and $`48(1+m/n)^4`$ for normalized markers gives the geometric bound $`(2^{20}R/n^2)^m`$. In particular the truncation error uses less than $`1/[2^{28}(j+1)L]`$ on both types of circles.
 
-For a normalized companion moment series $`F`$ the kernel formula, or product differentiation of the ratio $`-U/Q`$, gives the exact one-stage update for relative shift $`j`$
+For the retained sum the relevant scales are $`ps/n`$ and $`\sqrt p\,s^{3/2}/n`$, with $`s=j+1`$ for either circle. They are at most $`258/L^2`$ and $`33/L^2`$, using $`p\le129\sqrt n/L`$, $`s\le2\sqrt n/L`$. The two scale checks use the factorial regrouping in the reviewed appendix. The remaining audit is to replace the implicit constants there by one explicit exponential-in-$`k`$ bound, including the shifted gamma shapes and the Euler factors, and then sum the retained corrections together with the already bounded smearing error.
+
+For a candidate retained-order constant, the coefficient of $`z^a u^d x^k`$ in one logarithm block has binomial cost at most $`2^{2k}`$. In the power-sum formula on $`|t|=1/4`$, $`|e^t-1|\ge|t|/2`$, giving coefficient bound $`16^{v+1}v!/r!`$ for $`v=k-2a-d`$, including $`r=0`$ after cancellation of the constant numerator. The product over blocks costs at most $`2^{4k}\prod v_h!/r_h!`$. Count ordered compositions of $`k`$ by $`2^k`$, local triples and powers by $`\prod (k_h+1)^4\le2^{4k}`$, and use the reviewed factorial regrouping. For the shifted gamma law the bound $`\log[(b)_a^2/n^{2a}]\le(a^2+2a)/n`$ gives prefactor at most two. The fixed-box and product estimates above extend to all markers of degree $`q\le4`$ with normalization by $`H_n^q`$. The shifted exponential moment only adds $`2t(a+1)`$ in the exponent, with $`t\le16/(\sqrt n L)`$ and $`a<p/2`$. The Chernoff complement still has exponent at most $`-n/8`$. Cauchy's circle $`|\eta|=1/(64s)`$ in $`z\mapsto ze^\eta`$ gives $`r!(64s)^r`$, and the explicit shift costs $`(2s)^{2a}`$. Taking a further $`w`$-disk shrink of radius $`1/64`$ for the two Euler factors fits the common allowance $`2^{32}e^{\pi|\Im w|}/s`$. The final fourth normalization $`H_n^4/E\le48`$ also fits this common allowance. These estimates give the candidate bound
 
 ```math
-F_{\rm new}=\frac{C_d}{C_d+j-1}
- \left(F+\frac{-w(1-w)F'+(j-1+w)F}{C_d H_d(w)}\right).
+\frac{2^{32} e^{\pi|\Im w|}}{s}\sum_{1\le k<p}
+ \left[\left(\frac{2^{32}ks}{n}\right)^k+
+ \left(\frac{2^{32}\sqrt k\,s^{3/2}}{n}\right)^k\right].
 ```
 
-The first three families have shifts $`(0,0),(1,0),(1,1)`$ and fresh fractions $`2/(3n-1),4/(3n-2),2/(n-1)`$, respectively, by source insertion and the diagonal values at one. The fourth has shifts $`(2,1)`$ and fraction $`8/(3n-4)`$. For family one the fresh series is $`H_d^{-1}`$, as its input is the previous pivot over the next one. For families two through four the fresh series belongs to the preceding deletion family at rank $`n-1`$. The exact placement of the first two mixtures between stages affects only $`O_j(n^{-2})`$ in a fixed coefficient, since the mixtures and each stage change it by $`O_j(n^{-1})`$. The preceding pole estimate gives $`H_d^{-1}=Y+O_j(d^{-1})`$ coefficientwise. Expanding the update gives the following first-order numerator at rank $`n`$, divided by $`cn`$, with an $`O_j(n^{-2})`$ remainder through order $`j`$:
+The successive ratios are at most $`e2^{32}ps/n`$ and $`\sqrt e\,2^{32}\sqrt p\,s^{3/2}/n`$, both below $`1/2`$. Hence the retained correction allowance is $`2^{66}s^{1/2}e^{\pi|\Im w|}/n`$. At $`L\ge2^{72}`$, this and the truncated tail fit the remaining half of the local residue budget, since $`L s^{3/2}/n\le3e^{-L/4}/\sqrt L`$. They also fit the counting-circle bound. This reduces the small-ordinal join to an audit of the retained-order constants and conversion to the required compact residue floor.
+
+### Retained-order audit and compact conversion
+
+The normalization of the marker in the retained sum can be bounded before counting blocks. If the extra terms use $`d`$ marks and the base uses $`q=4-d`$, bounding the base coefficient in units of $`H_n^q`$ leaves the factor $`H_n^q/E\le48`$ for $`0\le q\le4`$. There is no further factor growing with $`n`$. In the product estimate for $`q\ge1`$, the divided-factor term contributes at most $`k^{-1}2^8 e^{\pi|\Im v|}3^{q-1}/[(q-1)!H_n]`$, where here $`k`$ denotes the nearest label. The undivided term contributes at most $`2^7e^{\pi|\Im v|}3^q/(s\,q!)`$. Both fit the common $`2^{17}e^{\pi|\Im v|}/s`$ bound. The shape shift costs at most two in the rising-factor prefactor and the expected exponential is bounded by $`2^8`$, including the shift. The radius losses of $`1/64`$ in $`w`$ and $`1/(64s)`$ in the logarithmic variable keep the same product bounds with slack. For the Euler terms, Cauchy on the former disk costs $`64^r r!`$ for $`r\le2`$, and the exact coefficients of the first and second derivatives in the squared Euler operator are $`2u_b+u_b/(2b)`$ and $`u_b^2`$, where $`u_b=w/(2b)`$. Their total amplification, including the zeroth term, is below two. These factors fit $`2^{32}`$ in the common analytic units.
+
+For the per-order constant, the four costs are bounded by $`2^{2k}`$ from the logarithm block binomials, $`2^{4k}`$ from the power-sum constants, $`2^{5k}`$ from the ordered compositions and coefficient choices, and $`2^{8k}`$ from $`64^r 2^{2a}`$ using $`r\le k-a`$. The factorial inequality follows by applying multinomial monotonicity to the vectors $`(r_h)`$ and $`(v_h+1)`$, since each $`r_h\le v_h+1`$. Thus the per-order $`2^{32k}`$ allowance has slack. After taking the larger of the two endpoint bounds for $`a\in[0,k/2]`$, the saved geometric sum applies. For a finite check of the normalization, the first unmarked extra-label block is $`(m+\delta)zx^2`$, giving $`z(D+1+\delta)`$ on the base product before applying the gamma operator. In particular the $`+1`$ is required because the literal index is the shifted coefficient index.
+
+Take the counting cap $`j=\lceil\sqrt n/L\rceil`$; all literal poles with $`w\le\sqrt n/L`$ occur on the local circles indexed through that cap by the nested count. For each such pole the $`z`$-residue after both perturbations is at least $`j/(512L)`$, where $`j`$ now denotes its ordinal, since $`1/216-1/512>1/512`$. To change coordinates, write the quotient as $`cV(z)/(AtQ(z))`$ with $`t=n^2/(n^2-z)`$. The identity $`z-z_j=n^2(t-t_j)/(t t_j)`$ gives the compact residue $`c\,\mathop{\mathrm{Res}}\nolimits_{z_j}(V/Q)/[A(n^2+w_j^2)]`$ directly, agreeing with the derivative computation. Here $`c/A\ge14E`$, $`E\ge L^4/48`$, and $`n^2/(n^2+w_j^2)\ge1/2`$. Thus $`n^2\nu_{4,n}(t_j)\ge jL^3/4096>5/4`$ at $`L\ge2^{72}`$. This supplies the small-ordinal floor in the quantitative shell. The final-pivot exterior score is still required.
+
+The same compact floor follows provisionally on the saddle side from its saved error budget. At a literal zero, the centered numerator modulus is at least $`|Z|\ell^3/(128E)`$: its pure imaginary marker term has coefficient at least $`1/96`$ in these units, while the residual real phase and numerator error cost at most $`2e\ell\le2^{-11}`$. The unmarked derivative in the common units has modulus at most $`64|Z|`$ by the saved logarithmic modulus bound and $`|\partial_x f_\sigma|<20`$, allowing the disk-scale prefactor derivatives. The sign and $`dz/dw=-2w`$ thus give $`V/Q'\ge w\ell^3/(4096E)`$. On $`w\le n/\sqrt{2047}`$, the compact multiplier in units of $`n^2`$ is at least $`7E`$. For $`w\ge\sqrt n/L`$ and $`L\ge2^{72}`$, the resulting floor exceeds $`5/4`$. In the retained-order product estimate above, the enlarged $`w`$-disks give $`\Re v\ge1/5`$ at the smallest marked label; this still gives $`k^2/(|v||v+k|)\le5`$.
+
+## Signed exterior join
+
+Use the literal aggregate signed residue measure $`\nu`$, of mass one and variation at most two, with its negative part supported on $`s<1/32`$ after the collar and plateau bounds. Use $`G(z)=\int(z-s)^{-1}d\nu(s)`$ and the limiting transform
 
 ```math
--Yw(1-w)F_{i,n-1}'+B_iF_{i,n-1}
-       +i(F^{\rm fresh}_{i,n}-F_{i,n-1}),\quad
- B_i=\left(1-\tfrac{i-1}{2}\right)(1-Y)+wY .
+G_4(1+v)=\frac{L(v)^4}{27D(v)^3},\qquad
+ L(v)=\log(1+1/v),\qquad D(v)=1-\sqrt v\arctan(1/\sqrt v).
 ```
 
-The bounded signed variation just proved makes this expansion valid also for family four. The order-$`j`$ diagonal is $`1-(j+i)/(cn)`$; the other terms use lower orders and the preceding family. Induction first on $`i`$ then on $`j`$, using $`(j+i)/c>1`$ for $`j\ge1`$, gives convergence with $`O_j(n^{-1})`$ errors. The constant coefficient is one. For the limits the equation is $`Yw(1-w)F_i'+(i-B_i)F_i=iF_{i-1}`$, $`F_0=Y`$. Multiplying by the integrating factor gives $`(w^iY^{i-1}F_i)'=i w^{i-1}Y^{i-2}F_{i-1}/(1-w)`$. Integration yields $`F_i=[-\log(1-w)/w]^i/Y^{i-1}`$. Polynomial approximation on the compact support, using uniformly bounded variation for the signed family, gives weak convergence.
+The only moment input is the existing cubic estimate $`2^{32}(j+1)^3/n`$ for the signed aggregate. The innermost reflected-law argument for $`u\le 2^{-316}`$ remains in use. [Cubic moments and limiting law](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
 
-The beta integral has no zero for $`z\notin[0,1]`$: $`Y(1/z)`$ has an imaginary part strictly opposite in sign to $`\Im z`$ for nonreal $`z`$, and is positive on the exterior real intervals. For $`0<s<1`$, put $`v=\sqrt{1-s}`$, $`L=\log(s/(1-s))`$, $`A_*=1-v\mathop{\mathrm{atanh}}\nolimits v`$. The upper boundary has $`Y(1/z)=3s(A_*-i\pi v/2)`$ at $`z=s+i0`$, from the substitution $`\sqrt{1-t}`$ in the beta integral and its principal value. The logarithm factor is $`s(L-i\pi)`$. The pole density is $`\rho(s)=[s v^3(y^2+\pi^2)]^{-1}=\Phi'(s)`$, using $`A_*=v y/2`$ and $`dy/ds=1/(sv^3)`$. The fourth density is
+### Minorant at a shifted exterior point
+
+Take $`a=(29/32)^2=841/1024`$, $`c=1+a`$, let $`x=(1-s)/u,\ y=x-1`$, and set
 
 ```math
-\sigma_4(s)=-\frac1\pi\Im\frac{(L-i\pi)^4}{27(A_*-i\pi v/2)^3}.
+\psi_u(s)=\frac{2}{x+a}-\frac{c^2}{(x+a)^2}.
 ```
 
-The boundary limits are locally uniform, so inversion leaves no singular interior part. At $`z\downarrow1`$, $`Y(1)=3`$; at $`z=-\tau\to0^-`$ one has $`Y(1/z)\gg\tau\log(1/\tau)`$, by restricting the integral to $`0<t<1/2`$. Multiplication by the distance to the endpoint shows that neither law has an atom there. Strict positivity of the displayed $`\sigma_4`$ on $`(0,1)`$ is the earlier reviewed boundary-density theorem, using phase estimates at the ends and the rational enclosure of its middle band. [Reviewed positivity and finite enclosure](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
-
-### Carrying the weak limit through the two parities
-
-Let $`\rho`$ and $`\sigma_4`$ be the undeleted empirical and signed fourth limiting densities, respectively. The full-rank shifted arrays converge weakly to $`h(s)\,ds`$, where $`h=(1-s)\sigma_4+(2/3)s\rho`$, using $`d_2/(3n-3)=2/3`$. Their masses are bounded. In the first stage the injections have total mass $`O(n^{-1})`$. A column of $`K^1`$ has second displacement moment $`(1-s)\sum_t t/D_t\le 1/C_1`$, since $`\sum_t1/D_t=1/C_1`$ by partial fractions of $`-Q/T_\kappa Q`$ at infinity. Column mass one and Cauchy–Schwarz bound the change of a fixed Lipschitz test by $`O(n^{-1/2})`$ for bounded positive input mass. This gives the identical intermediate weak limit. The empirical law at the intermediate degree has the same limit by strict interlacing.
-
-Write $`B_t=(\kappa t^2+1-2t)/[t(1-t)]`$. At a new pole the pivot equation gives $`S_1=\sum_s(t-s)^{-1}=(\kappa t-1)/[t(1-t)]`$. Expanding $`s(1-s)`$ about $`t`$ gives $`D_t=t(1-t)S_2+B_t`$, where $`S_2=\sum_s(t-s)^{-2}`$. Therefore, for the row moments with weights $`1,s-t,(s-t)^2`$, the two triples are
+The difference between the score kernel minus one and $`\psi_u`$ is exactly
 
 ```math
-\left(1-\frac1{tD_t},\,\frac{1-Ct}{D_t},\,\frac{t\sum_s(1-s)}{D_t}\right),
- \qquad
- \frac{C}{C-1}\left(1-\frac{B_t}{D_t},\,\frac{1-\kappa t}{D_t},\,
-                          \frac{d\,t(1-t)}{D_t}\right).
+\frac{x^2}{(x-1)^2}-1-\psi_u(s)
+ =\frac{((c+1)y+c)^2}{y^2(y+c)^2}.
 ```
 
-Compact spacing thus gives row mass $`1+O(d^{-1})`$ and first and second centered moments $`O(d^{-1})`$ locally uniformly. Choose a smooth nonnegative compactly supported function $`f\le h/\rho`$. Define $`M_d=\max_s(f(s)-d\alpha(s))_+`$. For any $`\epsilon>0`$ put $`m=\max(M_d,\epsilon)`$. The old vector $`d\alpha-f+m`$ is nonnegative. Its image restricted by a smooth cutoff equal to one on the middle third of $`\delta<s-t<2\delta`$ contributes at least $`c\epsilon/(\delta d)`$ at every $`t\in\mathop{\mathrm{supp}}\nolimits f`$, for sufficiently large $`d`$ at fixed $`\delta`$. Indeed after factoring out $`d/D_t`$ the shell kernel tests the weak difference with limiting density $`h-f\rho+m\rho\ge m\rho`$. Convergence is uniform over these translates and bounded $`m`$ by a finite net in the uniform norm. The local row error on $`f-m`$, including the carry factor, is $`O(d^{-1})`$ independently of $`\delta`$. Thus for suitably small fixed $`\delta`$ the deficit at the next degree decreases to at most $`\max(0,\max(M_d,\epsilon)-d^{-1})`$. Outside the support the deficit is zero. Divergence of the harmonic sum implies eventual $`M_d\le\epsilon`$. This works at both parities. Taking a cutoff equal to $`h/\rho`$ on the desired fixed compact interval and canceling the Euler offset gives
+This follows by clearing the two squared denominators and collecting the quadratic in $`y`$. All literal final pivots are disjoint from the intermediate poles. On the negative support and $`u\le 2^{-10}`$, $`x\ge 992`$, hence $`c+1+c/y<4`$ and $`x+a\ge x`$. The cost of the remainder against the negative part is at most $`32(32/31)^2u^2<40u^2`$.
+
+### Uniform limiting margin
+
+Write $`v=au`$, $`p=\sqrt v`$, $`\theta=\arctan(1/p)`$, and $`Q=\theta-p/(1+p^2)`$. Then the negative log slope is
 
 ```math
-(2n-2)\nu_{4,n}(s)\ge \sigma_4(s)/\rho(s)-o(1)
+\eta(v)=-vG_4'(1+v)/G_4(1+v)
+ =\frac{4}{(1+v)L(v)}-\frac{3pQ}{2D(v)}.
 ```
 
-there. Strict interior positivity of $`\sigma_4`$ makes this a positive lower bound. For final pivots in a smaller compact interval, one nearest pole now contributes $`\gg n`$ to the aggregate score. The remaining collar terms are nonnegative, while the complement costs $`O(1)`$ by fixed separation and bounded variation.
+It is increasing on $`0<v\le 2^{-10}`$. The derivative of the first term is $`4(1-vL)/[v(1+v)^2L^2]>7/(2vL^2)`$. Here $`vL`$ is increasing since $`L>1/(1+v)`$, and $`vL\le \log(1025)/1024<1/100`$. With derivatives in $`p`$, $`D'=-Q`$, $`Q'=-2/(1+p^2)^2<0`$, $`0<Q<2`$, and $`D\ge 15/16`$. The $`v`$-derivative of the subtracted term is therefore bounded above by
 
-## Zero endpoint
+```math
+\frac{3}{4p}\left(\frac{2}{15/16}+\frac{4p}{(15/16)^2}\right)<\frac{2}{p}.
+```
 
-Use the reviewed moving near-zero theorem for the same reduced polynomials $`P_n=A_{n,0}`$ and $`B_n=D_{3n-1}A_{n+1,4}`$. Its hypothesis is a sequence of negative roots $`\alpha_n`$ of $`P_n`$, along ranks tending to infinity, with $`\alpha_n\to0`$. Its conclusion is eventual positivity of $`B_n(\alpha_n)/[(-\alpha_n)P_n'(\alpha_n)\binom{n+1}4]`$. The theorem uses the theta window at the smallest ordinals and the centered marked Poisson estimate at the remaining moving roots. Since $`\binom{n+1}4>0`$ at the ranks in question, it gives precisely the required pivot sign for any sequence with $`t\to0`$. [Reviewed near-zero theorem](MOVING-NEAR-ZERO.md)
+Finally $`pL^2`$ increases because its derivative in $`p`$ is $`L(L-4/(1+p^2))>0`$, and $`pL^2\le 49/32`$. This makes the first derivative larger than the second throughout the range.
 
-## Conclusion
+At $`v_*=a/1024`$, $`p_*=29/1024`$. Use $`L(v_*)>10\log2+2\log(32/29)>6931/1000+12/61`$, $`\theta>157/100-p_*`$, and $`Q>157/100-2p_*`$. The log bound follows from the positive series for $`\log((1+t)/(1-t))`$, and the angle bound from $`\pi>3.14`$ and $`\arctan p<p`$. Since $`D<1-p_*(157/100-p_*)`$ there, substitution gives
 
-Suppose the pivot sign fails at arbitrarily large ranks. Pick strictly increasing ranks and one root with nonpositive quotient at each. The compact root coordinates have a convergent subsequence in $`[0,1]`$. If the limit is zero, apply the reviewed near-zero theorem. If it is one, use the signed exterior score. For an interior limit, choose a fixed compact interval about it and a larger compact collar for the intermediate poles, and apply the compact score bound. Each case gives eventual strict positivity in that subsequence, a contradiction. Hence a single rank threshold works at all roots.
+```math
+\eta(v_*) <
+ \frac{4}{(1+v_*)(6931/1000+12/61)}
+ -\frac{3p_*(157/100-2p_*)}{2(1-p_*(157/100-p_*))}
+ < \frac{2a}{(1+a)^2}-\frac{1}{1000}.
+```
 
-In increasing order, the $`2n-1`$ simple roots of $`P_n`$ have alternating derivative signs, and $`B_n`$ has the same signs there. It has one zero in each intervening gap. These $`2n-2`$ distinct negative zeros exhaust its degree and are simple. This proves the claimed comparison for $`k=n+2`$ sufficiently large. In Remark 1, $`A_{k-1,3}`$ has the same degree and positive leading coefficient as the comparison partner and strictly interlaces the same undeleted polynomial by Corollary 2. Their sum therefore again strictly interlaces it. Insertion $`D_{3k-6}`$ then yields simple negative roots of $`A_{k,4}`$, and the original numerator has in addition its simple zero at zero. The proof gives an existential rank threshold.
+Both comparisons after substituting $`p_*`$ are rational. The limiting test thus has integral
 
-The earlier conditional propagation theorem requires interlacing at a preceding rank. The argument here uses only the source third interlacing and the established endpoint and density results. In particular the same-rank far sign charges only the separated negative support, and the compact lower bound comes from a positive shifted array before payment of its offset. Neither argument imports the preceding fourth comparison. [Earlier conditional propagation](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
+```math
+2uG_4(1+v)+c^2u^2G_4'(1+v)
+ =\frac{c^2}{a}uG_4(1+v)\left(\frac{2a}{c^2}-\eta(v)\right)
+ >\frac{4\cdot 7^4}{27000}u>\frac{u}{3}
+```
+
+because $`L(v)\ge L(v_*)>7`$, $`D\le1`$, and $`c^2/a>4`$.
+
+### Transfer at the stated rank
+
+For $`2^{-316}\le u\le2^{-10}`$, write $`v=au`$, $`r'=v/(v+1-s)`$, and $`b=v/(1+v)>u/2`$. Then $`\psi_u=2r'/a-c^2(r')^2/a^2`$. For $`r=1,2`$,
+
+```math
+(r')^r=b^r\sum_{j\ge0}\binom{j+r-1}{j}(1-b)^js^j.
+```
+
+Multiply the binomial coefficient by $`(j+r)(j+r+1)(j+r+2)\ge(j+1)^3`$ and sum by the binomial theorem. The cubic moment estimate therefore bounds the integral difference by $`2^{32}(r)_3b^{-3}/n`$. The coefficients of $`\psi_u`$ satisfy $`2/a<3`$ and $`c^2/a^2<5`$, so its integral error is below $`2^{43}u^{-3}/n\le 2^{991}/n`$. This is below $`u/1000`$ already at $`n\ge2^{1317}`$. Therefore at each literal pivot in the entire middle exterior interval,
+
+```math
+S_n(1-u)-1 > u(1/3-1/1000-40/1024)>0.
+```
+
+The left endpoint meets the reflected-law estimate, and the right endpoint meets the central estimate at $`1-t=2^{-10}`$.
+
+### Inner exterior band
+
+For $`r=u/(u+1-s)`$, the score kernel minus one exceeds $`2r-4r^2`$ by $`r^2(3-4r)^2/(1-2r)^2`$. Its contribution against the negative part costs at most $`24u^2`$, by $`r\le32u/31`$, $`1-2r>99/100`$, and variation at most two.
+
+For $`0<u\le2^{-316}`$, set $`a=1/16`$ and use the saved reflected-law secant bound $`G(1+au)/G(1+u)<47/32-1/100`$. The sharper slack follows directly from the saved rational product $`(1001/1000)(31/25)(200/181)(1+3/208)^4`$. The literal series also gives $`G(1+u)>1`$, using the fourth coefficient multiplier $`n(n+1)^2/[A(1+u)]>1`$ and the lower marked expectation with $`\ell>104`$. Pointwise, the difference between the divided secant and $`-uG'`$ has kernel $`(1-a)u^2/[(d+u)^2(d+au)]`$. Its negative charge is at most $`3u^2`$. Consequently $`-uG'(1+u)\le(1/2-1/100)G(1+u)+3u^2`$. Inserting this in the quadratic comparison gives $`S_n(1-u)-1\ge uG(1+u)/25-12u^3-24u^2>0`$. This calculation uses the literal positive series only for the secant and its magnitude. The sign transfer uses the location of the negative support. [Reflected-law envelopes](REFLECTED-ENVELOPES.md)
+
+## Near-zero fixed-width Fourier join
+
+The existing Fourier computation discarded a linear marker term because $`\Lambda\to\infty`$. Keep it for $`0<t\le1/16`$, where $`h=t/(1-t)\le1/15`$. With the notation of the reviewed near-zero proof, set
+
+```math
+b_h=1-\log2+\chi/2,\qquad U=2n+1/2,\qquad
+ R_*(r)=\frac{n^4}{24\binom{n+1}{4}}\,\frac{H}{r}
+                   (1+b_h r/n)^4 .
+```
+
+The extra $`1-\log2+\chi/2`$ comes, respectively, from the $`r`$ in the exponent of $`(1+y/r)^{n+r}`$, the gamma quotient, and the Euler integral at its real saddle. On the existing marker circle the product before extraction is $`Hr^3\exp((n/r+b_h)y)(1+O(r_0^{-1}))`$, since $`(n+|r|)|y/r|^2=O(1/n)`$ there. Thus the normalized multiplier error is now $`O(r_0^{-2})`$, with derivative $`O(r_0^{-3})`$ on nested fractional saddle disks, also for fixed $`\Lambda`$. This removes the centered $`O(1/(n\Lambda))`$ loss at the fixed-width join.
+
+The first-mode sign has a uniform algebraic margin. Put $`x=\Lambda-i\pi`$, $`r_+=U/x`$, and $`c=b_h U/n`$. Because $`0\le\chi\le h`$, $`\Lambda\ge\log15-2+2\log2-1/15>2`$ and $`0<c<3/4`$ for $`n\ge4`$. Up to its positive factor $`Hn^4/[24U\binom{n+1}4]`$, the multiplier at $`r_+`$ is
+
+```math
+x(1+c/x)^4=x+4c+6c^2/x+4c^3/x^2+c^4/x^3.
+```
+
+The last three terms have total modulus at most $`6(3/4)^2/3+4(3/4)^3/9+(3/4)^4/27<3/2`$ by $`|x|\ge\pi>3`$. Therefore the imaginary part keeps the negative sign with magnitude exceeding $`\pi/2`$ in these units. Centering at the real saddle subtracts a real value. The derivative's main multiplier remains $`-Hr`$, with imaginary part $`-H\pi U/(\Lambda^2+\pi^2)`$. The same first-mode argument can now reach the central join without passing through a separate fixed compact interval. Its effective sector, error constants and theta overlap still need to be recorded.
+
+An independent expression for the imaginary correction is obtained by writing $`1/x=(\Lambda+i\pi)/(\Lambda^2+\pi^2)`$. Dividing the imaginary part by $`\pi`$ gives $`-1+6c^2/D+8c^3\Lambda/D^2+c^4(3\Lambda^2-\pi^2)/D^3`$, $`D=\Lambda^2+\pi^2`$. It agrees with the expansion above and gives the original leading constant at $`c=0`$. [Reviewed marked transform](MOVING-NEAR-ZERO.md)
+
+### Centered first-mode bounds
+
+For $`\Lambda\ge2`$ all the rotation rays and the segment from $`r_0=U/\Lambda`$ to $`r_+=U/(\Lambda-i\pi)`$ admit fixed fractional disks in $`\Re r\ge |r|/4`$. Indeed the steepest ray used for higher modes has $`\tan\theta=2\pi/\Lambda\le\pi`$, and $`\cos\theta=(1+\tan^2\theta)^{-1/2}>3/10`$. Disks of radius $`|r|/64`$ stay in the claimed sector. On the segment $`|r|\ge r_0/4`$, by taking the real part at either endpoint. The saved improved marker error $`E=R-R_*`$ therefore contributes at most $`64C\pi/(\Lambda r_0^2)=64C\pi\Lambda/U^2`$ to the centered saddle value if the sector derivative bound is $`|E'|\le C/|r|^3`$. This bound does not require $`\Lambda`$ to grow.
+
+One can remove the mean absolute displacement loss for the leading marked term. On the first rotated ray write $`r=r_+T`$ with $`T`$ distributed as $`\Gamma(U,\text{rate }U)`$; after the common gamma integral has been factored out this is an ordinary positive expectation. The exact moments are
+
+```math
+\mathbb E(T^{-1},1,T,T^2,T^3)
+ =\left(\frac U{U-1},1,1,1+U^{-1},1+3U^{-1}+2U^{-2}\right).
+```
+
+The five terms in $`R_*(r_+T)`$ are multiples of those five monomials. Since $`|b_h r_+/n|\le3/8`$, the mean of $`R_*(r_+T)-R_*(r_+)`$ is bounded by $`32/(U|r_+|)`$. The linear derivative multiplier $`-Hr`$ has zero mean displacement exactly. On $`1/2\le T\le3/2`$, the extra contribution from the error in the common amplitude $`A(r)/H^{-1/2}-1`$ is at most a constant times $`C/(|r_+|^2\sqrt U)`$ for the marker and $`C/\sqrt U`$ for the derivative, by the mean-value bound on each monomial and $`\mathbb E|T-1|\le U^{-1/2}`$. The centered error $`E(r_+T)-E(r_+)`$ costs the same marker scale on this interval by the sector derivative bound. The derivative multiplier error $`S+Hr=O(1)`$ only needs a uniform absolute bound because $`\Im r_+`$ grows at least as a multiple of $`\log n`$ at the top Fourier boundary. Thus, given one effective sector constant and the gamma tails, the marker errors to compare with $`1/U`$ have scales $`\Lambda/U^2`$ and $`\Lambda^2/U^{5/2}`$. The exact moment calculation and the earlier displacement calculation are independent checks on the effect of gamma fluctuation.
+
+The first omitted frequency has an explicit exponential gap. For $`a=\pi^2/\Lambda^2\le5/2`$, the squared decay-rate ratio is
+
+```math
+\frac{(1+6a)^2}{(1+4a)(1+a)}=1+\frac{7a+32a^2}{1+5a+4a^2}\ge1+a.
+```
+
+Using $`\log(1+a)\ge a/(1+a)`$ gives $`\log(D_{3\pi}/|\Lambda-i\pi|)>1/\Lambda^2`$. Hence fixed polynomial tail losses are absorbable with a fixed Fourier cutoff $`2 B^{-1}\sqrt{n/\log n}`$ once $`B`$ is chosen from their degree. The literal theta overlap at $`j=\lfloor2B\sqrt{n\log n}\rfloor`$ is still a factor of two inside this cutoff by the saved top-term ratio. The published theta theorem quantifies every fixed $`B`$ asymptotically. Its proof gives no explicit rank for this overlap or for its sign through that ordinal. A fully effective starting rank still needs the sector constant, global polynomial prefactors and a numerical theta estimate.
+
+### Explicit Euler and higher-mode bounds
+
+On $`0\le h\le1/15`$ take $`t=v-v_*`$, $`|t|\le1/4`$; then $`|v|\le1/2`$. Write $`\chi-f_h(v)=t^2q(t)`$, with $`q(t)=\int_0^1(1-a)(-f_h''(v_*+at))\,da`$. Differentiating the two logarithms gives $`2\le q\le5`$, $`|q'|\le11,\ |q''|\le32,\ |q'''|\le154`$. Thus the Gaussian coordinate $`z=t\sqrt q`$ has $`z'\ge 2/\sqrt5>4/5`$ by the formula $`z'=-f_h'(v)/(2z)`$, and $`|z''|\le128,\ |z'''|\le1024`$ by differentiation. Its inverse derivatives through order three cost at most $`2^{20}`$, using the exact inverse derivative formulas. The symmetric interval $`|z|\le1/4`$ fits inside this coordinate chart. For $`s=|r|\ge16`$, $`|y|\le1/4`$, the residual amplitude and its first two derivatives in $`v`$ are bounded by $`2^{10}`$ there, by Cauchy on radius $`1/8`$ in $`v`$ and $`|r(\sqrt{1+y/r}-1)|\le|y|`$. Composing with the inverse and its Jacobian bounds the second derivative in $`z`$ by $`2^{35}`$, including the additional amplitude $`v`$ for the insertion. The linear term integrates to zero on the symmetric interval. The quadratic term costs at most $`2^{39}s^{-3/2}`$ in the integrated amplitude after removing $`e^{\chi r}`$, since $`\Re r\ge s/4`$. Outside the chart the exponential penalty is at least $`e^{-s/64}`$ and the integral of the endpoint majorant $`e(1-v^2)^{-3/4}`$ is below $`2^5`$. The Gaussian extension tail has the same exponential bound up to a factor $`2^5`$. For both tails $`e^{-s/64}\le 2\cdot 64^2/s^2`$ suffices.
+
+For the gamma prefactors, Euler summation gives the Stirling logarithmic remainder bounded by $`1/(12|z|)+(1/12)\int_0^\infty |z+t|^{-2}\,dt`$. For $`\Re z\ge|z|/4`$ this is $`<1/|z|`$. At $`s\ge16`$ the bounded shifts in the Euler gamma prefactor cost at most $`2^8/s`$ in the logarithm by the expansion of $`\log(1+\delta/r)`$. The saddle amplitude differs from its leading value by at most $`2^8/s`$ in relative units by rationalizing the square root. These estimates give a common loose additive error $`2^{50}/s`$ in the expansion of $`e^{-\chi r}K(r,y)`$ and the moment with amplitude $`v`$, on $`s\ge 2^{16}`$. In particular division by the unmarked amplitude is permitted for $`s\ge2^{60}`$. This also gives $`|h\partial_hK/K-r(H-1)|\le2^{54}`$ in that range.
+
+For a global Fourier majorant, the unmarked prefactor before $`K`$ is $`2r^{2n+2r}e^{-Lr}/\Gamma(2r+1)`$. For $`s\ge1`$ apply the logarithmic remainder at $`2r`$ and the displayed Euler integral. The latter is at most a constant times $`e^{\chi\Re r}`$, by the global Gaussian upper bound $`f_h(v)-\chi\le-2(v-v_*)^2`$ and the split of the endpoint factor at $`|v|=1/2`$. Insertion costs at most a constant times $`1+s`$ by differentiating the integral. The two gamma ratios in the marked multiplier have bounded product, by Stirling at $`r+1,2r+1`$ with bounded shifts and cancellation of $`s^{\Re y}`$. For $`s\le1`$, use gamma recurrence and the reciprocal gamma product on $`|z|\le4`$ after shifting arguments to $`1+z`$; the elementary product bound $`2^{128}`$ per reciprocal factor also covers this disk. Any gamma factor in a numerator has real part in $`[1/2,5]`$ after recurrence and is bounded by the real Euler integral. In both ranges choose $`|y|=s/[64(n+s)]`$, for which $`|(1+y/r)^{n+r}|<2`$. Fourth extraction and binomial normalization cost at most $`2^{35}(s^{-1}+n^{-1})^4`$. These estimates yield the coarse common majorant for the three centered raw integrands
+
+```math
+2^{2048}(1+n)(s^{-2}+1+s^3)\,s^{U-1}e^{-\Lambda\Re r}.
+```
+
+For the small-radius powers, the unmarked prefactor gives $`s^{2n}`$ and the marked rank and insertion give three more powers of $`s`$ before the fourth extraction. The bound is only used with the centers $`r_0\ge2^{60}`$; multiplying by either centering value costs at most $`2^{60}(1+n)`$, included in the displayed constant and its single $`1+n`$ factor.
+
+On the common higher-mode ray the three shifted gamma integrals have shapes $`U-2,U,U+3`$. After dividing by $`\Gamma(U)|\Lambda-i\pi|^{-U}`$ their extra factors at $`3\pi`$ and the arithmetic-sum factor together cost at most $`2^{16}n^6`$ for $`2\le\Lambda\le\sqrt n`$: use $`D_{3\pi}\le16\Lambda`$, the exact gamma recurrences, and $`D_{3\pi}/\sin\theta=(\Lambda^2+6\pi^2)/(2\pi)`$. Taking $`B=16`$ gives $`U/\Lambda^2\ge128\log n`$ at the upper boundary. The saved gap $`e^{-U/\Lambda^2}`$ then absorbs the polynomial prefactors with room. This fixes the Fourier cutoff from the omitted-mode side. The scalar margin still needs the normalized local fourth-marker constant and an effective theta proof through $`j=\lfloor32\sqrt{n\log n}\rfloor`$.
+
+### Effective first-mode sign at $`B=16`$
+
+Use $`L_n=\log n\ge2^{140}`$, $`2\le\Lambda\le\sqrt{n/L_n}/8`$, and the same sectors as above. The larger log threshold here fits within the central rank budget. On fractional disks about the saddle segment and about $`r_+T`$ for $`1/2\le T\le3/2`$, the radii $`s=|r|`$ lie between $`r_0/8`$ and $`2n`$. For the pointwise extraction use $`|y|=s/(64n)`$. This is below $`1/4`$, and $`|y/r|\le1/(64n)`$. The logarithm remainder in $`(1+y/r)^{n+r}`$, after extracting $`\exp((n/r+1)y)`$, is bounded by $`(n+s)/(64^2 n^2)\le1/s`$. The gamma ratios after extracting $`2^{-y}`$ cost relative error $`2^{12}/s`$ by the same shifted Stirling estimate. The marked Euler and insertion estimates give
+
+```math
+\frac{rK(r,y)+h\partial_hK(r,y)}{K(r,0)}
+ = Hr\,e^{y\chi/2}+O(2^{56}),
+```
+
+with absolute error, including the error from $`\sqrt{r(r+y)}-r`$. Combining the terms gives an error below $`2^{62}s^2`$ in the pre-extraction multiplier $`Hr^3e^{(n/r+b_h)y}`$. Here the retained exponential has modulus at most two on the chosen circle. Cauchy's fourth extraction and $`\binom{n+1}4\ge n^4/64`$ cost at most $`2^{30}/s^4`$. Thus $`|R-R_*|\le2^{92}/s^2`$. After a fractional shrink, Cauchy in $`r`$ yields $`|(R-R_*)'|\le2^{100}/s^3`$.
+
+For gamma mass outside $`1/2\le T\le3/2`$ the saved global majorant introduces the three shape shifts $`-2,0,3`$ and costs at most $`2^{2070}n^7`$ times the unshifted gamma baseline. Tilting by $`+1/4`$ in the unit-rate variable above $`3U/2`$ and by $`-1`$ below $`U/2`$ gives a bound $`2^{2070}n^7 e^{-U/40}`$, enlarging the constant for the shifts. The rational multipliers extended over this tail have only the same shifted moments. The higher-frequency bound with $`U/\Lambda^2\ge128L_n`$ makes the relative omitted sum below $`n^{-8}`$. Both bounds apply to the centered partner and derivative, as well as to the pivot.
+
+In the units $`M_*=|\Gamma(U)(\Lambda-i\pi)^{-U}|H^{-1/2}`$, the centered first-mode marker error is bounded by
+
+```math
+2^{120}(\Lambda/U^2+\Lambda^2/U^{5/2})+n^{-8},
+```
+
+using the exact gamma moments for $`R_*`$, the derivative bound for the centered remainder, and $`|A/H^{-1/2}-1|\le 2^{52}/s`$. The latter amplitude error times the centered displacement is bounded using $`\mathbb E|T-1|\le U^{-1/2}`$; the constant multiplier is integrated against the actual pivot mode $`I`$. For the derivative the linear gamma expectation cancels the main displacement, and the bounded insertion error together with the amplitude covariance costs at most $`2^{120}`$ in the same units. At a literal root the higher modes imply $`|\Re I|\le M_* n^{-8}`$, while the gamma expectation of $`A/H^{-1/2}`$ gives $`|I|\ge M_*/2`$. The real parts of the centered multipliers are bounded by $`8n`$, so their terms against $`\Re I`$ are negligible. The marker error is less than $`1/(16U)`$, compared with imaginary margin $`>\pi/(2U)`$. The derivative error is below $`(\Im r_+)/16`$, since $`\Im r_+=\pi U/(\Lambda^2+\pi^2)> 64 L_n`$ at this rank on the whole band. Hence the real conjugate pair in each of the two centered sums has the sign of $`\Im I`$. This gives the candidate effective positivity for the literal pivot wherever the $`B=16`$ Fourier condition holds. The finite-rank theta bound and pole-location join remain.
+
+### Theta product loss and literal overlap criterion
+
+Use $`L_n=\log n`$, $`\sqrt n/16\le j\le\lfloor32\sqrt{nL_n}\rfloor`$, and $`\lambda=2n/j^2`$, so $`1/(512L_n)\le\lambda\le512`$. On the full closed counting annulus $`|\Re\zeta|\le\lambda/2`$, $`\zeta=\log u`$, each of the three product factors of $`L_\lambda(u)`$ is bounded below in modulus by the corresponding half-shifted factor $`1-e^{-\lambda(\ell-1/2)}`$. The following sum gives a lower bound without a power of $`\lambda`$:
+
+```math
+-\sum_{\ell\ge1}\log(1-e^{-\lambda(\ell-1/2)})
+ =\sum_{k\ge1}\frac1{2k\sinh(k\lambda/2)}
+ \le\frac{\pi^2}{6\lambda}.
+```
+
+Thus $`|L_\lambda(u)|\ge e^{-\pi^2/(2\lambda)}>n^{-2560}`$, including the disk about $`u=1`$ used for pole location. This estimate also checks the exponent in the earlier integral comparison by using the independent geometric sum.
+
+In the wider strip $`|\Re\zeta|\le3\lambda/4`$, an integral comparison bounds $`|\partial_\zeta\log L_\lambda(e^\zeta)|`$ by
+
+```math
+\frac8\lambda+\frac2\lambda\log(1+4/\lambda).
+```
+
+Indeed the two geometric logarithmic derivatives are bounded by $`2\sum_{\ell\ge1}(e^{\lambda(\ell-3/4)}-1)^{-1}`$. Set $`\delta=\min(1,\lambda)/[128(1+\log(1+4/\lambda))]`$. Disks of radius $`\delta`$ about the counting circles or the annular center have product ratio less than two. On the counting circles $`|1-u|\ge1-e^{-\lambda/2}`$ and $`|u|/|1-u|\le1+2/\lambda`$, so the factor $`1-u`$ costs at most two on these disks. On $`|\zeta|\le\delta`$ use that factor directly. Cauchy therefore gives relative derivative bounds with factorial $`k!`$ and radius loss $`\delta^{-k}`$. The location circle $`|\zeta|=\delta`$ has $`|1-u|\ge\delta/2`$. The saved coefficient expansion can use $`M=3000`$: absolute error $`n^{-3000}`$ times an explicit fixed log power will be more than sufficient for the product loss, while its finite polynomial corrections must be bounded in these relative derivative norms.
+
+The independent literal join needs only $`|u_*-1|\le1/4`$ at $`j=\lfloor32\sqrt{nL_n}\rfloor`$. For the source coefficients $`p_m=T_m\Pr(K\le n)`$, $`m=j,j+1`$, the tilt $`1/(4m)`$ gives $`\mathbb E e^{K/(4m)}\le e\sqrt m`$: the tilted means are at most twice the untilted means, whose sum is at most $`mH_{m-1}`$. Hence $`T_m/2\le p_m\le T_m`$ at the saved rank. Combining the exact top-ratio formula with $`h=(p_j/p_{j+1})u_*`$ gives $`\Lambda(h)\le2n/j+4`$. For $`j\ge31\sqrt{nL_n}`$ this is less than $`\sqrt{n/L_n}/8`$, the effective Fourier cutoff, once $`\sqrt{n/L_n}\ge 128`$. The ratio also gives $`h<1/15`$. Thus the overlap follows immediately from the stated location circle, with no need for a higher-order location expansion. The remaining work is to bound the actual theta coefficient errors against the explicit product loss and to verify the two-term sign for the lower ordinals.
+
+### Literal pivot expansion from adjacent ratios
+
+There is a direct route to the pivot part of the order-3000 expansion that avoids a high-order Stirling remainder. For $`T_m=2m^{2n+2m}/(2m)!`$, define its exact adjacent log ratio
+
+```math
+g(z)=(2n+2z+1)\log(1+1/z)-\log(1+1/(2z))-\log4 .
+```
+
+Then, with signed summation also for negative $`k`$,
+
+```math
+\log\bigl((T_{j+k}/T_j)(T_j/T_{j+1})^k\bigr)
+ =\sum_{\ell=0}^{k-1}(g(j+\ell)-g(j)).
+```
+
+On $`|z-j|\le j/2`$, $`|g(z)|\le 32 n/j`$. Differentiation on the positive axis gives $`|g'(j)+2n/j^2|\le(2n+8j)/j^3`$. Taylor-expand $`g(j+\ell)`$ through degree $`D=6020`$, and sum its nonconstant terms as polynomials in $`k`$. Remove $`-\lambda k(k-1)/2`$. The resulting polynomial $`P(k)`$ has degree at most $`D+1`$ and coefficient $`\ell^1`$ norm at most $`2^{2^{20}} n^{-1/2}`$ for $`j\ge\sqrt n/16`$. For the power-sum norm, use $`(e^{kt}-1)/(e^t-1)`$ on $`|t|=1/4`$: the coefficient of $`k^r`$ in the degree-$`a`$ power sum is bounded by $`16^{a+1}a!/r!`$. For $`a\ge2`$ the Taylor coefficient of $`g`$ costs $`(32n/j)(2/j)^a`$; for $`a=1`$ use the displayed derivative correction. These prove the stated loose norm.
+
+Put $`K=\lceil L_n^2\rceil`$. On $`|k|\le K`$, the summed Taylor remainder is at most $`64(n/j)(K+1)(2(K+1)/j)^{D+1}`$. The normalized top-label corrections in the exact $`p_m`$ add at most $`n^{-10000}`$ in this log, by the tilt bound and $`m\le64\sqrt{nL_n}+2`$. At $`L_n\ge2^{140}`$ both errors together are below $`n^{-3006}`$. Also $`|P(k)|\le n^{-1/2+1/20000}`$ there, by the norm and degree bounds. Let $`V=\sum_{a=0}^D P^a/a!`$. Its coefficient norm difference from one is at most $`n^{-1/3}`$, its degree is below $`2^{26}`$, and the literal pivot coefficient differs from the theta coefficient times $`V(k)`$ by a relative error below $`n^{-3005}`$ on this cutoff. In particular the adjacent terms at $`k=0,1`$ remain exact in the auxiliary polynomial.
+
+For the central tail $`K<|k|`$, $`j/2\le j+k\le2j`$, the secant-subtracted $`2n\log m`$ is bounded above by $`-\lambda k(k-1)/12`$ using its second derivative on $`[j/2,2j+1]`$. The remaining exact adjacent log ratios are bounded in absolute value by four and cost at most $`8|k|`$. The tilt term $`p_j/p_{j+1}`$ adds at most $`|k|`$ in this bound, and the annulus contributes $`\lambda|k|/2`$. Outside the central interval the same adjacent power-ratio monotonicity gives outward geometric decay, with ratio at most $`e^{-n/(16j)}`$ starting from the boundary. This applies to the $`p_m`$ terms by using their top-label upper bound and the exact tilt only at $`j,j+1`$. These estimates give a total literal pivot tail below $`n^{-3005}`$ even with one factor $`|k|`$, since $`K^2/L_n\ge L_n^3`$. The theta-polynomial tail has the stronger Gaussian bound from $`\Theta`$, with extra factor at most $`2(1+|k|)^{2^{26}+1}`$.
+
+The resulting pivot and negative derivative errors after summation are below $`n^{-3000}`$ on the counting annulus, in addition to the explicit differential correction $`(V-1)(\partial_\zeta)\Theta`$ and its derivative. The latter costs at most $`32n^{-1/3}(2^{26}+1)!\delta^{-2^{26}-1}`$ in the relative product units of the previous checkpoint. This is below $`n^{-1/4}`$ at $`L_n\ge2^{140}`$, since $`\delta^{-1}\le 2^{20}L_n^2`$ there. The absolute error divided by the product, including the location-circle loss $`\delta/2`$, is also below $`n^{-1/4}`$. Thus these pivot estimates give the counting and location condition for the literal overlap in the theta range. The partner sign still needs explicit bounds for $`W`$ and its literal tails.
+
+### Effective marked theta expansion
+
+For $`1\le p\le4`$ apply Euler–Maclaurin through order $`3020`$ to $`f_p(x)=(x/(1+x))^p`$ on the lattice $`r/m,\ 1\le r<m`$. It gives a Laurent polynomial $`S_p(m)`$ beginning with $`m\int_0^1f_p`$ and ending at power $`m^{-6039}`$. On the complex $`1/4`$-neighborhood of $`[0,1]`$, $`|f_p|\le16`$. Thus the derivative bound $`16a!4^a`$ and the periodic Bernoulli bound $`\|B_{6040}\|_\infty/6040!\le1`$ give error at most $`2^{2^{20}}m^{-6039}`$. They also give coefficient norm $`\le2^{2^{20}}`$ for each Laurent polynomial. The complete homogeneous functions of excess orders at most four are the coefficients of $`\exp(\sum_{p=1}^4 S_p(z)t^p/p)`$ truncated at degree four; denote them $`H_\ell(z)`$. This gives $`|H_\ell(z)|\le (2^{2^{22}}j)^\ell`$ on $`|z-j|\le j/2`$. Replacing the exact sums by these Laurent polynomials costs at most $`2^{2^{24}}j^{-6035}`$ in the scaled marked ratio on $`|m-j|\le K`$, allowing $`j^2`$ and three further power-sum factors.
+
+The discarded geometric-label terms are bounded using $`K_{\rm geom}^\ell{\bf1}_{K_{\rm geom}>n}\le\ell!(8m)^\ell e^{-n/(8m)}e^{K_{\rm geom}/(4m)}`$, where $`K_{\rm geom}`$ is the total occupancy. The saved tilted mean estimate gives $`\mathbb E e^{K_{\rm geom}/(4m)}\le e\sqrt m`$. Combining with the lost weight per excess mark, at most $`m`$, and the pivot tail gives error below $`n^{-10000}`$ after scaling and centering throughout this window.
+
+Set $`b_\ell=\binom{N-\ell}{4-\ell}/\binom N4`$ and $`\mathcal R(z)=z^{-1}\sum_{\ell=0}^4 b_\ell H_\ell(z)`$. Here $`b_\ell\le (8/n)^\ell`$ and $`H_0=1`$. Let $`W(k)`$ be the Taylor polynomial through degree $`D=6020`$ of $`j^2(\mathcal R(j+k)-\mathcal R(j))`$. The order-zero excess term $`j^2((j+k)^{-1}-j^{-1})`$ has linear coefficient $`-1`$ and higher coefficient norm at most $`2/j`$. For the positive excess terms the supremum of $`j^2(\mathcal R(z)-1/z)`$ on the half-radius disk is at most $`2^{2^{24}}j^2/n`$, since $`j/n`$ is small. Cauchy on this disk bounds the nonconstant coefficient norm by $`2^{2^{25}}j/n`$. These norms give $`\|W+k\|_1\le n^{-1/3}`$ at $`L_n\ge2^{140}`$. The Taylor error is bounded by $`2^{2^{26}}j(2K/j)^{6021}`$, below $`n^{-3006}`$, and the Laurent and occupancy errors fit the same bound. Hence the scaled literal centered multiplier has approximation $`W(k)`$ on $`|k|\le K`$ with error below $`n^{-3005}`$.
+
+Globally the untruncated marked upper majorant divided by $`T_m`$ is at most $`m^{-1}(1+8m/n)^4`$. This follows from $`h_\ell(f)\le m^\ell`$ and $`b_\ell\le(8/n)^\ell`$. The centered term adds $`R_j\le2/j`$. After scaling by $`j^2`$ the resulting tails fit the earlier Gaussian and outward geometric bounds with an extra factor $`2^{16}j^2(1+m)^4`$. The central polynomial prefactor is bounded by $`n^8`$, and the factor $`(1+m)^4`$ increases by at most 16 per outward step. The tail sum stays below $`n^{-3004}`$. On the cutoff, $`W`$ is bounded by a polynomial in $`L_n`$ of fixed degree, so multiplication by the pivot coefficient error still gives total absolute error below $`n^{-3000}`$ on the counting annulus. The comparison $`VW`$ has degree below $`2^{26}`$ and $`\|VW+k\|_1\le4n^{-1/3}`$. The same relative derivative estimate as for the pivot makes the differential correction smaller than $`n^{-1/4}`$ in product units.
+
+At the real literal root $`u_*`$ the pivot equation and these relative estimates give $`|1-u_*|\le2n^{-1/4}`$. All factors of $`L_\lambda(u_*)`$ are positive by the annular location. The reference derivative $`-\partial_\zeta\Theta=u_*L_\lambda-(1-u_*)\partial_\zeta L_\lambda`$ divided by $`L_\lambda`$ exceeds $`3/4`$, using the explicit logarithmic derivative bound. The actual scaled centered partner and negative derivative each differ from that reference by less than $`L_\lambda/4`$. Their quotient is therefore positive throughout $`\sqrt n/16\le j\le\lfloor32\sqrt{nL_n}\rfloor`$ in this quantitative assembly. The effective two-term sign below $`\sqrt n/16`$ remains to be checked.
+
+### Effective two-term window
+
+For $`1\le j<\sqrt n/16`$ work on $`1/2\le |u|\le2`$ in the adjacent normalization of the theta proof. The successive absolute top-label ratios toward either outer tail are at most $`\tau=e^{-110}`$. On the upper side, for the first step beyond $`j+1`$ the power factor is $`(1-1/(j+1)^2)^{2n}\le e^{-128}`$, using $`j+1\le2j`$; all later power ratios decrease. On the lower side the first backward power factor is $`(1-1/j^2)^{2n}`$, and subsequent ratios are smaller. The lower tail is empty for $`j=1`$. In both estimates the top-label $`Z`$ ratios cost at most $`e^8`$ after normalization, the probability correction in $`p_j/p_{j+1}`$ costs at most two, and the annulus factor costs at most two. On either side, at distance $`a\ge1`$ from the nearer adjacent index $`j`$ or $`j+1`$, the top-label majorant of the normalized term is therefore at most $`4\tau^a`$, allowing also the top-label normalization at the adjacent term itself.
+
+For $`1\le m\le2j+2`$ the occupancy representation yields
+
+```math
+0\le R_m-1/m\le 4/n .
+```
+
+The lower bound uses the zero-excess term with $`\Pr(K_{\rm geom}\le n+1)\ge\Pr(K_{\rm geom}\le n)`$. For the upper bound use $`b_1=4/(n+1)`$, $`h_1\le m/2`$, $`b_\ell\le(8/n)^\ell`$, $`h_\ell\le(m/2)^\ell`$, and the denominator loss $`\Pr(K_{\rm geom}>n)<n^{-10000}`$. The upper bound includes $`m=1`$, where $`R_1=1`$ exactly. Thus the adjacent mark difference satisfies $`j^2(R_j-R_{j+1})\ge1/2-1/64`$. In the comparable range $`j/2\le m\le2j+2`$, the centered multiplier satisfies $`j^2|R_m-R_j|\le2|m-j|+1/64`$. In the lower outer range use $`R_m\le1/m+4/n`$ and $`j\le2a`$. In the upper outer range $`m>2j+2`$, use the global untruncated partner bound $`m^{-1}(1+8m/n)^4`$ in top-label units and $`j\le a,\ m\le2a+1`$. Together the scaled marked tails are bounded by $`2^{21}\sum_{a\ge1}(1+a)^6\tau^a<1/16`$, using $`1+a\le2^a`$. The unmarked and negative derivative tails are smaller by the same argument.
+
+The equations on the two circles are the Laurent version of Rouché with $`1-u`$, whose modulus there is at least $`1/2`$. Restoring the removed monomial gives $`j-1,j`$ roots inside the two circles, respectively. Their unique intervening root is real and corresponds to $`1/2<u_*<2`$, since the original pivot has only negative real roots. There the scaled centered mark is $`u_* j^2(R_j-R_{j+1})`$ plus an error less than $`1/16`$, and the negative derivative is $`u_*`$ plus an error less than $`1/16`$. Both are positive. This supplies the missing lower-ordinal window, including the fixed ordinals.
+
+## Assembled starting rank
+
+Take $`m=2^{1003}`$, $`N=2^{16m}`$ from the central shell, and $`n\ge8N`$; this implies $`d=2n-2\ge8N`$ and $`L_n\ge2^{140}`$. The near-zero signs use the two-term and theta windows through $`\lfloor32\sqrt{nL_n}\rfloor`$ and the fixed-width Fourier range for the remaining $`t\le1/16`$. The compact and signed exterior signs meet at $`t=1-2^{-10}`$. Subject to audit of all quantitative constants and the source degree transfer, the assembly gives an explicit rank for the equal-weight strict Ma–Wang comparison without preceding-rank interlacing. This is a candidate written bound accompanying the already reviewed existential result.
+
+### Assembly audit
+
+At $`n\ge8N`$, $`d=2n-2\ge8N`$ and $`L_n\ge2^{140}`$. The plateau $`I=[1/32,1-2^{-11}]`$ and the $`w/n\le1/\sqrt{2047}`$ saddle collar meet exactly at $`s=1-2^{-11}`$ under $`s=(1+(w/n)^2)^{-1}`$. The small-ordinal count and saddle estimates apply to the same $`p_4,q`$ at rank $`n`$, including equality at $`w=\sqrt n/L_n`$. With the positive third array and $`1-\beta\ge1/2`$, this makes the aggregate nonnegative on $`[1/32,1)`$. The aggregate negative mass is at most two by its variation. For $`t\in[1/16,1-2^{-10}]`$, the separation from the plateau complement is at least $`2^{-11}`$; inside the plateau the nearest pole is within $`2^{19}/d`$, by the saved geometry. Its individual score is at least $`d\,2^{-55-11-38}=d\,2^{-104}`$. The negative score is bounded by $`2^{23}`$. Hence $`d>2^{127}`$ gives strict $`S_n(t)>1`$. The exterior argument uses the same separated negative support and ends at $`1-t=2^{-10}`$, whereas the direct near-zero argument ends at $`t=1/16`$. Both joins are inclusive.
+
+The cubic moment estimate is in the local v1.26.0 packet. Its moment proof uses inverse-series monotonicity for the positive empirical pivot law and total variation at most two for the signed fourth arrays. The preceding-rank hypothesis in that packet is needed for the separate transfer using positivity of the finite aggregate, so the present signed score must keep its negative-support charges. The cubic estimate itself and the signed variation premise have the same rank and source normalization as the assembly. [Pinned packet](https://github.com/Toolbloxindex/solved-problems/tree/v1.26.0/results/gessel-lin-zeng-four-deletions-propagation)
+
+The product rule gives $`qB-pP=-x[(1-x)(pq'-p'q)-pq]`$ because $`B=D_{M+2}p`$ and $`P=D_{M+1}q`$. At the ordered simple roots $`\alpha_1<\cdots<\alpha_{2n-1}`$ of $`P`$, the strict undeleted insertion chain puts one root of $`q`$ after $`\alpha_i`$ in each remaining gap. Hence $`\mathop{\mathrm{sgn}}\nolimits q(\alpha_i)=(-1)^{2n-1-i}=\mathop{\mathrm{sgn}}\nolimits P'(\alpha_i)`$. The positive pivot quotients give the same alternating signs for $`B`$. The $`2n-2`$ distinct negative roots thereby forced exhaust $`\deg B`$. Direct convolution from the source homogeneous polynomials gives $`(\deg P,\deg B,\deg p,\deg q)=(7,6,5,6),(9,8,7,8),(15,14,13,14)`$ at $`n=4,5,8`$, and exactly matches both insertion identities. This finite control checks the source indices independently of reversed coefficients. Since $`k=n+2`$, the candidate source threshold is $`k\ge8\cdot2^{2^{1007}}+2`$.
+
+This audit checks the assembly and source transfer. The compact comparator and shell estimates still warrant an independent quantitative check at the exact intervals used above.
+
+### Compact pole and two-parity shell audit
+
+Use the transferred comparator windows with scaled half-width $`2^{-20}`$. The same-label upper and lower grids differ in the lower scale by $`\Phi/3`$, while the preceding lower-degree windows straddle the next lower window by $`\Phi`$ and $`1-\Phi`$ in that scale, up to the two window errors. The margin $`1/401`$ on $`J_0`$ absorbs those errors, including for phases above $`3/4`$. Exact comparator ordering then transfers consecutive local labels and offsets in $`[-2^{-20},1/3+2^{-20}]`$. Thus consecutive old phase gaps are between $`1/(2d)`$ and $`2/d`$. The phase margin between $`J_2`$ and the boundary of $`J_1`$ is at least $`2^{-32}`$, so the symmetric phase cut of radius $`2^{-34}`$ stays inside the old-root collar. The bounds $`\Phi'<2^{38}`$ and $`|\Phi''|<2^{80}`$ follow directly from $`\Phi'=Y'/R`$, $`R=Y^2+\pi^2`$, $`Y'=1/[t(1-t)^{3/2}]`$, and $`2|Y|/R^2\le2/\pi^3`$.
+
+The nearest old root in phase has distance at most half a phase gap, giving coordinate distance at most $`2^{19}/d`$. In the phase cut, after omitting that root, paired reciprocal terms at label distance $`a\ge10`$ cost $`40/a^2`$ in scaled phase units, since their denominators differ from $`a,-a`$ by at most five. The finite head and at most twelve boundary labels use the other-root distance $`1/(4d)`$. Replacing each phase reciprocal by its coordinate version costs at most $`\sup|\Phi''|/(2d\inf\Phi')`$, by subtracting the first-order Taylor formula for $`\Phi`$. The entire cut cost is below $`2^{100}`$ in normalized coordinate units, allowing the main phase pair sum times $`2^{38}`$. Roots beyond the cut contribute at most $`2^{72}`$ in those units, and the normalized pivot equation contributes less than $`2^{16}`$. This gives $`|t-s_0|\ge2^{-102}/d`$ for the nearest phase pole. The other poles have the stated phase gap from $`t`$, so all denominators in $`D_t`$ obey the same lower bound. The one nearest term gives $`D_t\ge2^{-70}d^2`$; summing the remaining inverse squares by old-root spacing and adding $`C`$ gives $`D_t\le2^{210}d^2`$.
+
+For the first parity write $`t(1-s)=t(1-t)-t(s-t)`$. The three row sums follow from $`S_1=(\kappa t-1)/[t(1-t)]`$ and $`D_t=t(1-t)S_2+B_t`$, with $`B_t-tS_1=1/t`$. The second parity uses the constant numerator $`C t(1-t)/(C-1)`$. Applying each row to $`f-M_d`$ and using the exact carry factor gives the saved error $`R/d`$ with $`R=2^{140}`$. The nonnegative old remainder $`d\alpha-f+M_d`$ contributes at least $`b\eta/(24B\delta d)>2^{145}/d`$ on the shell, since $`b=2^{-28}`$, $`\eta=2^{-72}`$, $`B=2^{210}`$, and $`\delta=2^{-460}`$. This proves the decrement $`(M_d-1/d)_+`$ at either parity after the weak-test estimates. Outside the support, $`f=0`$ and shifted positivity suffices. Three doubled blocks of the harmonic sum exceed the initial deficit $`M_N\le1`$, so $`8N`$ works. The slope and budget checks are independent of the asymptotic shell limit.
+
+The exact beta-gamma identity also reaches the specified saddle collar by analytic continuation. For each real center $`w_0\in(0,n/\sqrt{2047}]`$ take a disk of radius $`\min(w_0/8,1)`$. On these disks $`v=wc_RU/n`$ stays in the same right sector used for the real-axis tail majorant. The bound $`2^{930}(1+U+U^{-1})[R(1-R)]^{-3}e^{U/32}`$ applies without a lower bound on $`w_0`$: its two cases are $`|v|\ge8`$ and $`|v|\le8`$. It is integrable against the fixed gamma and beta laws. The symmetric gamma product is analytic in $`w,y`$ across coinciding roots, and these disks form a connected neighborhood of the positive segment. The literal reversed functions are analytic there as well, since the only possible denominator zeros in $`w`$ are $`\pm in`$. On disks near zero the coefficient argument in the reviewed appendix gives the identity. Hence the identity theorem extends it along the segment, and Cauchy differentiation carries the Euler operators and the marker coefficient on smaller disks. In the retained saddle band the full radius-one disks remain available.
+
+### Literal Poisson identity at the fixed-width edge
+
+The hypergeometric reordering converges on an explicit bidisk containing the join. For integer $`r\ge1`$, $`|y|\le1/4`$, the marked gamma ratio $`\Gamma(r+1+y)/\Gamma(2r+1+y)`$ is the reciprocal of $`\prod_{\ell=1}^r(r+\ell+y)`$. The product modulus is at least $`3/4`$ of its value at zero, using $`\prod(1-a_\ell)\ge1-\sum a_\ell`$. After division by $`\Gamma(r)`$, the top summand prefactor is thus bounded by $`C_N r^{2N}(e^2/4)^r`$ at fixed source index $`N`$, using $`(2r)!\ge(2r/e)^{2r}`$ and $`|1+y/r|^{N+r-1}\le e^{(N+r)/(4r)}`$. For the absolute sum in the hypergeometric index, $`|2r+1+y+\ell|\ge2r`$ and $`|\lambda_r|\le r(r+1/4)`$ give majorant $`\exp(r|x|)`$. Applying the insertion in the sum multiplies each term by $`r+a`$, where $`a=m-r`$, at a cost at most $`r(1+|x|)`$ in this exponential majorant. On $`|x|\le1/12`$, the combined geometric ratio is at most $`(e^2/4)(1/12)e^{1/12}<1/3`$. This justifies the literal identity, its insertion, and fourth extraction at $`x=-1/15`$ directly. The exact identity $`\Lambda\ge\log60-2-1/15>2`$ follows from $`\log60=6\log2+\log(15/16)`$, $`\log2\ge 2(1/3+1/81)`$, and $`\log(15/16)\ge-1/15`$.
+
+For all three raw functions, extend by zero to the negative real axis and periodize with period two. The large-radius sector majorant and the small-radius powers make the periodization and its first derivative converge uniformly on a period, with integrable second derivative. Consequently the Fourier coefficients are absolutely summable, by two integrations by parts. Subtracting the periodized values at zero and one yields exactly the odd-frequency sum of the half-line integrals $`\int_0^\infty f(r)e^{i\omega r}\,dr`$; changing the sign convention only swaps conjugate modes. In the derivative summand $`-h\partial_h`$, no derivative of the common exterior factor survives at a literal zero. On the joining arcs, the global sector majorant bounds each raw integrand by a fixed power of $`s`$ times $`e^{-\Lambda\Re r-\omega\Im r}`$, so the outer arcs vanish for $`\omega>0`$ in the upper sector. The inner arcs vanish by the small-radius powers even after centering.
+
+The arithmetic tail estimate follows directly from integrating the decreasing function of $`D_\omega`$ for each shape $`U+j`$, $`j=-2,0,3`$. For $`2\le\Lambda\le\sqrt n`$, the negative shape shift costs $`D_{3\pi}^2/[(U-1)(U-2)]\le256/n`$, and the positive shift costs at most $`(3n)^3`$, using $`D_{3\pi}\ge2`$. The factor $`1+D_{3\pi}/[2\pi\sin\theta(U+j-1)]`$ is below two at the saved ranks by $`D_{3\pi}/\sin\theta=(\Lambda^2+6\pi^2)/(2\pi)`$. These checks reproduce the coarser $`2^{16}n^6`$ allowance, also at the fixed-width edge. This audit supplies an explicit domain for the literal identity in the quantitative assembly.
