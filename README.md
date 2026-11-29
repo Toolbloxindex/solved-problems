@@ -27,3 +27,7 @@ Recurring triples allow infinite deletion at every order and give positive-densi
 Nathanson and Sárközy proved positive-density deletion preserving order \(h\) when the lower asymptotic density exceeds \(1/h\). Lee proved the infinite-deletion conclusion for arbitrary exact order-two asymptotic bases. Here a fixed gap with infinitely many triples works at any order, with a density conclusion when the original basis is dense. [Nathanson–Sárközy](https://www.theoryofnumbers.com/melnathanson/pdfs/nath1989-67.pdf) · [Lee's proof](https://github.com/BruceLoveLee000/erdos-lean-proofs/blob/80247e42e2e54148667da9bd5cfe6ff62e633569/ErdosProofs/Erdos881/PROOF.md)
 
 [PROOF.md](PROOF.md) gives the construction and the written density argument. The declarations `ProgressionDeletion.deletion_of_centers` and `ProgressionDeletion.basis_after_balanced_deletion` replay in Lean 4.37.0-rc1 with standard axioms. An independent Codex research session checked the written density step and set conventions and replayed the Lean source. [REVIEW.md](REVIEW.md) · [Lean source](Solution.lean)
+
+## Comparator scope
+
+Comparator checks the two named theorem statements. The Challenge spells out unboundedness, exact representation, and the basis condition with concrete definitions.
