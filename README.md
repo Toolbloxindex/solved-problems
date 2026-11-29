@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.65.0 | [D-finiteness of OEIS A181198](results/a181198-d-finite/README.md) · Proves that the four-row array counts A181198 satisfy a nonzero polynomial-coefficient recurrence. The conjectured order-two recurrence and Pochhammer formula remain open. | Written proof |
 | v1.64.0 | [The central part of the symmetric divisor-sum diagram for OEIS A377654](results/a377654-central-divisor-sum/README.md) · Proves both A377654 conjectures at every positive index, with strict central minimality and termwise equality to the squares of A244579. | Written proof · separate AI mathematical review |
 | v1.60.0 | [No uniform exponent bound for small roots modulo prime powers](results/small-roots-prime-powers/README.md) · For each integer k ≥ 2, the fixed polynomial (X² + 1)ᵏ has infinitely many prime-power moduli with least absolute root of logarithmic exponent at least k. | Lean-verified counterexample · independent AI source review and pinned replay |
 | v1.59.0 | [A positive monochromatic edge fraction in Kneser graphs](results/kneser-approximate-colourings/README.md) · Five-colourings of KG(4k,k) have monochromatic fraction at least 1/70 for positive even k, sharp at k=2. Every fixed palette has a uniform positive bound for large k. | Written proof · separate AI mathematical review |
