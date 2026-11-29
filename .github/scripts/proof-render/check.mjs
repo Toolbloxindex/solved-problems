@@ -9,6 +9,8 @@ import { unified } from "unified";
 
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath);
 const githubMarkdown = unified().use(remarkParse).use(remarkGfm);
+// GitHub's math-renderer rejects these commands before its MathJax conversion.
+const unsupported = /\\(?:DeclareMathOperator|DeclarePairedDelimiters|renewtagform|newtagform|colorbox|fcolorbox|hphantom|vphantom|phantom|operatorname|Newextarrow|definecolor|mathchoice|unicode|mmlToken)/;
 
 function check(name, source) {
   // GitHub processes Markdown emphasis and links before finding inline equations.
@@ -28,6 +30,10 @@ function check(name, source) {
           start.offset <= node.position.start.offset && end.offset >= node.position.end.offset)) {
           throw new Error(name + ":" + node.position.start.line + ": use $`...`$ around this equation so GitHub Markdown preserves it intact");
         }
+      }
+      const rejected = formula.match(unsupported);
+      if (rejected) {
+        throw new Error(name + ":" + node.position.start.line + ": GitHub rejects the math command " + rejected[0]);
       }
       try {
         katex.renderToString(formula, { displayMode: node.type !== "inlineMath", throwOnError: true, strict: "ignore" });

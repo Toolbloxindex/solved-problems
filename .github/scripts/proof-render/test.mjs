@@ -13,3 +13,8 @@ for (const [wrap, expected] of [[x => "$" + x + "$", 1], [x => "$`" + x + "`$", 
   assert.equal(run.status, expected, run.stderr);
   if (expected === 1) assert.match(run.stderr, /GitHub Markdown/);
 }
+const blocked = spawnSync(process.execPath, [checker], {
+  input: JSON.stringify({ "PROOF.md": "$\\operatorname{Cat}(n)$" }), encoding: "utf8",
+});
+assert.equal(blocked.status, 1);
+assert.match(blocked.stderr, /GitHub rejects the math command/);
