@@ -6,11 +6,11 @@ Gessel, Lin and Zeng asked whether the polynomials that count Jacobi–Stirling 
 
 The proof follows a positive finite measure obtained from the preceding interlacing comparison. A cubic bound on the moment error makes it possible to compare this measure with its limit at much smaller ranks. The proof also shows that the limiting measure is positive throughout its support, so a lower bound from two short intervals around a test point suffices for the middle range.
 
-For every rank $n\ge2^{4600}$, strict interlacing at rank $n-1$ implies strict interlacing at rank $n$. The comparison at the predecessor of this threshold remains open.
+For every rank $`n\ge2^{4600}`$, strict interlacing at rank $`n-1`$ implies strict interlacing at rank $`n`$. The comparison at the predecessor of this threshold remains open.
 
 ## What this settles
 
-For Ma–Wang’s equal-weight four-deletion comparison, strict interlacing at rank $n-1$ implies strict interlacing at every integer rank $n\ge2^{4600}$, with the comparison at the threshold’s predecessor still open.
+For Ma–Wang’s equal-weight four-deletion comparison, strict interlacing at rank $`n-1`$ implies strict interlacing at every integer rank $`n\ge2^{4600}`$, with the comparison at the threshold’s predecessor still open.
 
 ## Why it matters
 

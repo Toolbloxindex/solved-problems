@@ -6,7 +6,7 @@ Add the angles whose tangents are the integers from 1 to n, then take the tangen
 
 ## Statement and proof
 
-Write $A_n+iB_n=\prod_{k=1}^n(1+ik)$. The count used in the Lean theorem is exactly the number of indices $5\le n\le N$ at which $A_n$ divides $B_n$. The real coordinate is nonzero in the integrality argument, and the slope is the tangent of the sum of angles. The final theorem bounds this count by $O((\log N)^{3/4})$ as $N$ tends to infinity.
+Write $`A_n+iB_n=\prod_{k=1}^n(1+ik)`$. The count used in the Lean theorem is exactly the number of indices $5\le n\le N$ at which $`A_n`$ divides $`B_n`$. The real coordinate is nonzero in the integrality argument, and the slope is the tangent of the sum of angles. The final theorem bounds this count by $O((\log N)^{3/4})$ as $N$ tends to infinity.
 
 The arithmetic argument gives a large absolute integer slope at any sufficiently late exceptional index. This confines the angle to a very short interval near a tangent pole. Determinant comparisons at translated pole labels restrict how many such indices can coexist. The counting inequality bounds the fourth power of their number by a constant times the cube of the logarithm. Taking fourth roots gives the stated exponent. [Final counting theorem](IntegralAsymptotic.lean) · [Arithmetic and analytic bridge](IntegralCount.lean)
 

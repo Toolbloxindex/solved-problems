@@ -27,19 +27,19 @@ Every term is nonnegative by the ratio inequality. Write D = 2n−2. When 2 ≤ 
 
 ## First-kind column one and the second diagonal
 
-Let $a_d$ be the coefficient of $q^d$ in the unsigned first-kind polynomial $c_B[r+1,1]$, extended by zero outside its support. For every $r\ge0$, integer $d$, and integer stride $s\ge0$, we prove
+Let $`a_d`$ be the coefficient of $q^d$ in the unsigned first-kind polynomial $`c_B[r+1,1]`$, extended by zero outside its support. For every $r\ge0$, integer $d$, and integer stride $s\ge0$, we prove
 
 $$a_{d-s}\le a_{d+s}\quad\Longrightarrow\quad a_{d-s}a_{d+s}\le a_d^2.$$
 
-Setting $s=2$ gives the parity inequality of Sagan and Swanson in this range. The same column is unimodal, with a peak between $T_r$ and $T_{r+1}$ inclusive, where $T_r=r(r-1)/2$. The stride-two inequality holds whenever $d\le T_r$ or $d+1<T_{r+1}$, without comparing the coefficients first.
+Setting $s=2$ gives the parity inequality of Sagan and Swanson in this range. The same column is unimodal, with a peak between $`T_r`$ and $`T_{r+1}`$ inclusive, where $`T_r=r(r-1)/2`$. The stride-two inequality holds whenever $`d\le T_r`$ or $`d+1<T_{r+1}`$, without comparing the coefficients first.
 
 The accompanying recurrence proofs also give positive coefficients throughout the support for both type B families and the stride-two inequality in both families on the entire second diagonal $k=n-2$, for $n\ge2$. These results leave the unrestricted parity conjecture open.
 
 ### Proof of the rising-side inequality
 
-Write $W_i=1+q+\cdots+q^{2i}$. The first-kind column is the sum of the products obtained by omitting one factor from $W_0\cdots W_r$. Each product is symmetric about its own center. The centers range from $T_r$ to $T_{r+1}$. Sliding a window changes the sum by the entering coefficient minus the leaving coefficient. Applied to the omitted products, this gives increasing and decreasing outer portions and arithmetic concavity through the central band.
+Write $`W_i=1+q+\cdots+q^{2i}`$. The first-kind column is the sum of the products obtained by omitting one factor from $`W_0\cdots W_r`$. Each product is symmetric about its own center. The centers range from $`T_r`$ to $`T_{r+1}`$. Sliding a window changes the sum by the entering coefficient minus the leaving coefficient. Applied to the omitted products, this gives increasing and decreasing outer portions and arithmetic concavity through the central band.
 
-For the stride inequality, compare two omitted products at a time. After factoring out their common windows, each remaining factor is a single window. For nonnegative weights the tilted difference $A f(x+s)-B f(x)$ of the two-window mixture cannot change from negative back to positive when $0\le A\le B$. Sliding-window summation preserves this sign property. At the target degree choose $A=a_{d-s}+a_d$ and $B=a_d+a_{d+s}$. The hypothesis gives the required ordering. The weighted two-term comparisons then combine by balancing positive and negative summands at this tilt. Expanding the resulting inequality yields the theorem. On the falling side this choice can reverse the ordering, which is why the argument gives a one-sided conclusion.
+For the stride inequality, compare two omitted products at a time. After factoring out their common windows, each remaining factor is a single window. For nonnegative weights the tilted difference $A f(x+s)-B f(x)$ of the two-window mixture cannot change from negative back to positive when $0\le A\le B$. Sliding-window summation preserves this sign property. At the target degree choose $`A=a_{d-s}+a_d`$ and $`B=a_d+a_{d+s}`$. The hypothesis gives the required ordering. The weighted two-term comparisons then combine by balancing positive and negative summands at this tilt. Expanding the resulting inequality yields the theorem. On the falling side this choice can reverse the ordering, which is why the argument gives a one-sided conclusion.
 
 ## Formal statements
 

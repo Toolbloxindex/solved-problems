@@ -6,7 +6,7 @@ Gessel, Lin and Zeng ask whether counting descents after deleting barred labels 
 
 ## What this settles
 
-For Ma–Wang’s equal-weight four-deletion comparison, strict interlacing at rank $n-1$ implies strict interlacing at rank $n$ for every integer $n\ge 2^{2^{23}}$, with the comparison at the threshold’s predecessor still open.
+For Ma–Wang’s equal-weight four-deletion comparison, strict interlacing at rank $`n-1`$ implies strict interlacing at rank $`n`$ for every integer $`n\ge 2^{2^{23}}`$, with the comparison at the threshold’s predecessor still open.
 
 ## Why it matters
 

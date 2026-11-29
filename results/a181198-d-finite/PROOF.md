@@ -1,6 +1,6 @@
 # D-finiteness of the four-row tableau sequence A181198
 
-Let $a(n)$ count the $4\times n$ arrays filled bijectively with $1,\ldots,4n$ whose rows, columns and both families of downward diagonals increase. Then $a(n)$ satisfies a nonzero linear recurrence over $\mathbb Q[n]$, and its ordinary generating function is D-finite. The order and coefficients of Koutschan’s proposed recurrence and his Pochhammer identity are separate assertions. [OEIS A181198](https://oeis.org/A181198) · [Kauers and Koutschan, §6.4](https://cs.uwaterloo.ca/journals/JIS/VOL26/Koutschan/kout4.pdf)
+Let $a(n)$ count the $4\times n$ arrays filled bijectively with $1,\ldots,4n$ whose rows, columns and both families of downward diagonals increase. Then $a(n)$ satisfies a nonzero linear recurrence over $`\mathbb Q[n]`$, and its ordinary generating function is D-finite. The order and coefficients of Koutschan’s proposed recurrence and his Pochhammer identity are separate assertions. [OEIS A181198](https://oeis.org/A181198) · [Kauers and Koutschan, §6.4](https://cs.uwaterloo.ca/journals/JIS/VOL26/Koutschan/kout4.pdf)
 
 For $n\ge2$, put $N=n-2$ and $s=c+d$. The second-row sum of Vera López, Martínez, Vera Pérez, Vera Pérez and Basova (Corollary 3.6 and Theorem 3.8(3)) gives
 $$a(n)=\left(\frac{(2n-2)!}{n!(n-1)!}\right)^2+\frac{1}{n!(n-1)!(2n-1)}\sum_{0\le d<c\le N}\frac{(c-d)^2}{s}H(n,c,d),$$

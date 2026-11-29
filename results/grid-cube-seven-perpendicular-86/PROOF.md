@@ -1,6 +1,6 @@
 # An upper bound for seven-cube caps with three full perpendicular layers
 
-Let $S\subseteq\{0,1,\ldots,6\}^{3}$ have no three distinct points on a real affine line. If for every $a\in\{0,1,2\}$ there exists $h_a\in\{0,\ldots,6\}$ for which $\lvert\{p\in S:p_a=h_a\}\rvert=14$, then $\lvert S\rvert\le 86$.
+Let $S\subseteq\{0,1,\ldots,6\}^{3}$ have no three distinct points on a real affine line. If for every $a\in\{0,1,2\}$ there exists $`h_a\in\{0,\ldots,6\}`$ for which $`\lvert\{p\in S:p_a=h_a\}\rvert=14`$, then $\lvert S\rvert\le 86$.
 
 The proof consists of the following reduction and the exact finite replay in [verify.py](verify.py) with [forest.json](forest.json).
 
@@ -22,7 +22,7 @@ Start with an upper bound of 14 per layer. If the exact domain at the current bo
 
 ## Coverage at the remaining roots
 
-For each root still live, the certificate names a further layer $j$, perpendicular to some axis $a$, and lists branches giving the exact mask in that layer. Let $b_i$ be the seven current layer bounds in direction $a$. A size-87 cap would give layer $j$ a population in the interval
+For each root still live, the certificate names a further layer $j$, perpendicular to some axis $a$, and lists branches giving the exact mask in that layer. Let $`b_i`$ be the seven current layer bounds in direction $a$. A size-87 cap would give layer $j$ a population in the interval
 
 $$\max\bigl(0,87-\textstyle\sum_{i\ne j}b_i\bigr)\ \le\ k\ \le\ b_j.$$
 

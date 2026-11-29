@@ -14,7 +14,10 @@ ARCHIVE = Path("proof-editions")
 REPOSITORY = "https://github.com/Toolbloxindex/solved-problems"
 DELIMITERS = re.compile(
     r"(?P<code>`+)[\s\S]*?(?P=code)|~~~[\s\S]*?~~~"
+    r"|\$`[\s\S]*?`\$"
+    r"|(?P<dollars>\${2,})(?!\$)[\s\S]*?(?P=dollars)(?!\$)"
     r"|\\\((?P<inline>[\s\S]*?)\\\)|\\\[(?P<display>[\s\S]*?)\\\]"
+    r"|(?<![\\$])\$(?![$\s])(?P<dollar_inline>(?:\\.|[^\\$\r\n])+?)(?<!\s)\$(?!\$)"
 )
 LINK = re.compile(r"(?<=\]\()([A-Za-z0-9_./-]+\.(?:md|lean|json|txt|py)(?:#[^\s)]+)?)(?=\))")
 
@@ -34,7 +37,12 @@ def digest(data):
 def render(source):
     def substitute(match):
         if match["inline"] is not None:
-            return "$" + match["inline"].strip() + "$"
+            return "$`" + match["inline"].strip() + "`$"
+        if match["dollar_inline"] is not None:
+            formula = match["dollar_inline"]
+            # Protect TeX from Markdown emphasis, links and strikethrough.
+            if any(character in formula for character in "_*[]~"):
+                return "$`" + formula + "`$"
         if match["display"] is not None:
             before = source[max(0, match.start() - 2):match.start()]
             after = source[match.end():match.end() + 2]

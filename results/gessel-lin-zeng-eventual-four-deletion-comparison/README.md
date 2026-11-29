@@ -8,7 +8,7 @@ The proof checks signs at the zeros of the undeleted polynomial. Near zero it us
 
 ## What this settles
 
-For equal weights and internal descents, $D_{3k-7}A_{k-1,4}$ strictly interlaces $A_{k-2,0}$ for all sufficiently large $k$, so $A_{k,4}$ is real-rooted in that range, with the starting rank and remaining finite cases unresolved.
+For equal weights and internal descents, $`D_{3k-7}A_{k-1,4}`$ strictly interlaces $`A_{k-2,0}`$ for all sufficiently large $`k`$, so $`A_{k,4}`$ is real-rooted in that range, with the starting rank and remaining finite cases unresolved.
 
 ## Why it matters
 
