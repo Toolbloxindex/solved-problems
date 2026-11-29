@@ -7,6 +7,7 @@ on:
       - release-notes/*.md
       - .github/workflows/publish.yml
       - .github/scripts/check_proof_math.py
+      - .github/scripts/proof-render/**
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Check proof and release-note Markdown
         run: python3 .github/scripts/check_proof_math.py results release-notes
+      - name: Install the proof renderer
+        run: npm ci --prefix .github/scripts/proof-render --ignore-scripts --no-audit --no-fund
       - name: Publish entries that match their tagged manifest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,17 +37,26 @@ jobs:
           fetch_manifest() {
             gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/publications.json?ref=$1"
           }
+          link_reader() {
+            local address="https://www.tomdco.com/proofs/$tag/$slug"
+            if ! grep -Fq "$address" notes.md; then
+              printf '\n\n[Read the formatted proof](%s)\n' "$address" >> notes.md
+            fi
+          }
           fetch_manifest "$REVISION" > manifest.json
           jq -c '.[]' manifest.json | while IFS= read -r record; do
             tag=$(jq -r .version <<< "$record")
             slug=$(jq -r .result <<< "$record")
             [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$slug" =~ ^[a-z0-9-]+$ ]]
-            if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
-              if gh api -H 'Accept: application/vnd.github.raw+json' "repos/$REPO/contents/release-notes/$tag.md?ref=$REVISION" > notes.md; then
-                gh release view "$tag" --repo "$REPO" --json body | jq -j '.body' > current.md
-                if ! cmp -s current.md notes.md; then
-                  gh release edit "$tag" --repo "$REPO" --notes-file notes.md
-                fi
+            if gh release view "$tag" --repo "$REPO" --json body > release.json 2>/dev/null; then
+              jq -j '.body' release.json > current.md
+              cp "current.md" notes.md
+              if [[ -f "release-notes/$tag.md" ]]; then
+                cp "release-notes/$tag.md" notes.md
+              fi
+              link_reader
+              if ! cmp -s current.md notes.md; then
+                gh release edit "$tag" --repo "$REPO" --notes-file notes.md
               fi
               continue
             fi
@@ -53,8 +65,13 @@ jobs:
             checked=$(mktemp -d)
             git archive "$tag" "results/$slug" | tar -x -C "$checked"
             python3 .github/scripts/check_proof_math.py "$checked/results/$slug"
+            node .github/scripts/proof-render/check.mjs "$checked/results/$slug"
             jq -r '.summary, "", .verification' <<< "$record" > notes.md
             echo >> notes.md
             echo "[Read the proof](https://github.com/$REPO/tree/$tag/results/$slug)" >> notes.md
+            if [[ -f "release-notes/$tag.md" ]]; then
+              cp "release-notes/$tag.md" notes.md
+            fi
+            link_reader
             gh release create "$tag" --repo "$REPO" --verify-tag --title "$(jq -r .title <<< "$record")" --notes-file notes.md
           done
