@@ -6,6 +6,7 @@ on:
       - publications.json
       - release-notes/*.md
       - .github/workflows/publish.yml
+      - .github/scripts/check_proof_math.py
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check proof and release-note Markdown
+        run: python3 .github/scripts/check_proof_math.py results release-notes
       - name: Publish entries that match their tagged manifest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,6 +49,10 @@ jobs:
               continue
             fi
             fetch_manifest "$tag" | jq -e --argjson record "$record" 'index($record) != null' >/dev/null
+            git fetch --depth=1 origin "refs/tags/$tag:refs/tags/$tag"
+            checked=$(mktemp -d)
+            git archive "$tag" "results/$slug" | tar -x -C "$checked"
+            python3 .github/scripts/check_proof_math.py "$checked/results/$slug"
             jq -r '.summary, "", .verification' <<< "$record" > notes.md
             echo >> notes.md
             echo "[Read the proof](https://github.com/$REPO/tree/$tag/results/$slug)" >> notes.md
