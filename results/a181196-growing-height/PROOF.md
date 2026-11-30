@@ -1,190 +1,173 @@
-# The logarithmic proportion of Hardin's tableaux throughout sublinear height
+# The multiplicative correction for Hardin’s tableaux
 
-Let $T(r,n)$ be the number of fillings of an $r$ by $n$ rectangle with each of $1,\ldots,rn$ used once and strict increase to the right, down, down-left and down-right whenever both cells exist. Let $H(r,n)$ be the count with only rightward and downward comparisons. Set $R(r,n)=4^{\binom r2}T(r,n)/H(r,n)$. [Hardin's array, OEIS A181196](https://oeis.org/A181196/internal)
+Let $T(r,n)$ count fillings of an $r$ by $n$ rectangle by $1,\ldots,rn$, each used once, that increase to the right, down, down-left and down-right whenever both cells exist. Let $H(r,n)$ be the count with only rightward and downward comparisons. Put $R(r,n)=4^{\binom r2}T(r,n)/H(r,n)$. All logarithms are natural. [Hardin’s array, OEIS A181196](https://oeis.org/A181196/internal)
 
-**Theorem.** For every sequence of positive integer heights $r=r(n)$ with $n\to\infty$, $r\to\infty$ and $r/n\to0$, one has
+For every sequence of positive integers $r=r(n)$ with $n\to\infty$ and $r/\sqrt n\to c\in[0,\infty)$,
 
 $$
-\log R(r,n)\sim\frac{r^3}{4n}.
+R(r,n)\exp\left(-\frac{r^3-r}{4n}\right)\longrightarrow e^{-c^4/32}.
 $$
 
-Here and below the logarithm is natural. The height sequence may be nonmonotone.
+There are also absolute constants $C,\eta>0$ such that for all sufficiently large $n$ and $1\le r\le\eta n$,
 
-## The cut and its strict contribution
+$$
+\left|\log R(r,n)-\frac{r^3-r}{4n}\right|\le C\frac{r^4}{n^2}.
+$$
 
-Cut a restricted tableau at an independently chosen rank with law $\mathrm{Bin}(rn,1/2)$. Give every tableau total weight one across the cuts. The lengths of the filled portions of the rows decrease weakly, with ties only at zero or $n$. In fact an adjacent tie at a length $0<u<n$ would require the upper row's cell in column $u+1$ to precede the included lower cell in column $u$.
+The preceding work gives the leading logarithmic equivalent on the growing sublinear range. The absolute error and the multiplicative constant require finer estimates. [Earlier published proof](https://github.com/Toolbloxindex/solved-problems/blob/ba0e18361457fc26ec034db64c70dc8655a96577/results/a181196-growing-height/PROOF.md)
 
-For a strict cut let $`x_1>\cdots>x_r`$ be the lengths. Shifting row $i$ right by $i-1$ makes the prefix a straight shifted diagram, in which ordinary shifted row and column comparisons capture the original constraints. Indeed, a lower cell in original column $j$ has a predecessor in the upper row at column $j+1$ by strictness, so the shifted comparisons imply the original vertical comparison to column $j$. The downward-right comparisons follow from the horizontal and vertical ones. Conversely, every strict length tuple in the rectangle is an order ideal because each included lower cell has all its predecessors in the upper row. Any linear extension of the prefix can therefore be followed by any linear extension of the complementary suffix. Reflecting the suffix by $180^\circ$ and reversing its labels gives the strict lengths $`n-x_r,\ldots,n-x_1`$. Write $`\Delta(x)=\prod_{i<j}(x_i-x_j)`$ and $c=\binom r2$. The two shifted hook formulas and the binomial rank weight give the cut weight
+## A strict cut and the boundary rows
+
+Cut each restricted tableau at an independent rank with law $\mathrm{Bin}(rn,1/2)$ and give it total weight one. The cut row lengths decrease weakly, and any adjacent tie consists of two zeros or two lengths equal to $n$. Adding a cell in a lower row requires the cells immediately above it and above it to its right, wherever present. Conversely, enforcing these conditions and the row order at every addition suffices for all four directions. Before a cut with distinct lengths $`x_1>\cdots>x_r`$, the prefixes have strictly decreasing positive lengths. They form chains of straight shifted diagrams. Rotating the unfilled cells gives the same rule for the decreasing complement lengths $`n-x_r,\ldots,n-x_1`$. The shifted hook formula for the two pieces gives the following weighted count after cancellation of the rank factorials, where $\Delta(x)$ is the Vandermonde product.
 
 $$
 \frac{(rn)!}{2^{rn}(n!)^r}
-\frac{\Delta(x)^2\prod_i \binom{n}{x_i}}{\prod_{i<j}(x_i+x_j)(2n-x_i-x_j)}.
+\frac{\Delta(x)^2\prod_i\binom n{x_i}}
+     {\prod_{i<j}(x_i+x_j)(2n-x_i-x_j)}.
 $$
 
-A zero part contributes factors equal to one in the shifted hook formula. This decomposition and its ratio to the ordinary cut are detailed in the preceding edition. [Shifted decomposition, Vera López et al., Theorem 3.9](https://doi.org/10.1016/j.laa.2017.05.027) · [Preceding edition](https://github.com/Toolbloxindex/solved-problems/tree/v1.73.0/results/a181196-growing-height)
-
-Take $m=n-r+1$. An ordinary rectangle with $r$ rows and width $m$ cut at a $\mathrm{Bin}(rm,1/2)$ rank has shifted coordinates $`x_i=\mu_i+r-i`$ for its weakly decreasing row lengths $`\mu_i`$. These coordinates range over all $r$-subsets of $\{0,\ldots,n\}$ in decreasing order. The ordinary dimension formula for the prefix and reversed complement gives the weight
+For an ordinary rectangle of width $m=n-r+1\ge0$, a cut with law $\mathrm{Bin}(rm,1/2)$ has lengths $`x_i-r+i`$. This bijects its cut shapes with the distinct site subsets of $0,\ldots,n$. The ordinary dimension formula gives the same Vandermonde and binomial factors with scalar $(rm)!/(2^{rm}(n!)^r)$ and no pair denominator. Write $\mathbb E$ for the resulting probability law on subsets and $`y_i=x_i-n/2`$. The ordinary cut rank minus $rm/2$ equals $`p_1=\sum_i y_i`$. Let $S(r,n)$ be the strict contribution to $R(r,n)$. The ordinary hook formula then gives
 
 $$
-\frac{(rm)!}{2^{rm}(n!)^r}\Delta(x)^2\prod_i\binom{n}{x_i}.
+\begin{aligned}
+S(r,n)&=P_r\,\mathbb E F,\\
+P_r&=\prod_{i=0}^{r-1}\prod_{j=0}^{r-2}(1+(i-j)/n),\\
+F&=\prod_{i<j}\left(1-(y_i+y_j)^2/n^2\right)^{-1}.
+\end{aligned}
 $$
 
-These weights sum to $H(r,m)$. Their normalized law is the symmetric Krawtchouk ensemble, denoted here by $`\mathbb P_*`$. Put $`y_i=x_i-n/2`$. For $`y=(y_1,\ldots,y_r)`$ define
+Here $`4^{\binom r2}2^{rm-rn}=1`$, and $`(x_i+x_j)(2n-x_i-x_j)=n^2-(y_i+y_j)^2`$ accounts for the powers of $n$ in the prefactor. [Shifted strip and hook formulas](https://arxiv.org/abs/1506.07256) · [2017 cut decomposition](https://doi.org/10.1016/j.laa.2017.05.027) · [Ordinary binomialized rectangle](https://arxiv.org/abs/2111.12426)
+
+A tied cut forces the top row to be full or the bottom row to be empty. For each fixed restricted tableau on the remaining rectangle, there are at most $\binom jn$ ways to insert the removed row’s labels when they all lie in the first $j$ labels. Averaging over the cut gives $2^{-n}\binom{rn}n$, since $\binom{rn}j\binom jn=\binom{rn}n\binom{rn-n}{j-n}$. For an empty row use the suffix. The ordinary hook formula gives
 
 $$
-F(y)=\prod_{i<j}\left(1-\frac{(y_i+y_j)^2}{n^2}\right)^{-1},\qquad
-P_r(t)=\prod_{i=0}^{r-1}\prod_{j=0}^{r-2}(1+(i-j)t).
+0\le R(r,n)-S(r,n)\le\beta_r R(r-1,n),\qquad
+\beta_r=2^{1-n}4^{r-1}\binom{n+r-1}{r-1}.
 $$
 
-For $1\le r\le n$ the normalized strict contribution and the full ratio are
+The coefficients increase in $r$. For small fixed $\eta>0$ there is a fixed $b>0$ with $`\beta_r\le e^{-bn}`$ uniformly for $2\le r\le\eta n$. This follows from $\binom Nk\le(eN/k)^k$ and $u\log(e(1+u)/u)\to0$ as $u\downarrow0$.
+
+## Quadratic moments and the uniform logarithmic bound
+
+Let $J$ be multiplication by $y=x-n/2$ in the orthonormal polynomial basis for $2^{-n}\binom nx$. It has diagonal zero and edge $`a_j=\sqrt{j(n+1-j)}/2`$ between degrees $j-1$ and $j$. To obtain the recurrence, take the sum of all products of $j$ distinct independent symmetric signs, normalized by $\sqrt{\binom nj}$. Multiplication by half their sum changes the degree by one. Each product of degree $j+1$ has $j+1$ preimages and each of degree $j-1$ has $n-j+1$. Products of different subsets are orthogonal, and the sums are functions of the number of positive signs.
+
+Write $`p_k=\sum_i y_i^k`$. On the exterior power of degree $r$, the statistic $`p_2`$ is represented by the sum of the one-coordinate operators $`J^2`$. Its moments are matrix elements at the unit wedge of degrees $0,\ldots,r-1$. The squared position coordinates of that wedge give the Vandermonde-weighted law. Order wedge degrees by parity and then by degree within each parity. The off-diagonal moves for $`J^2`$ jump by two, so they have positive exterior sign. Replacing each $`a_j`$ by the Gaussian Hermite edge $\sqrt{nj}/2$ weakly increases all nonnegative matrix entries and allows extra paths. Each moment uses only finitely many paths. In the Gaussian ensemble the radial integral with density proportional to $`\Delta(y)^2\exp(-2p_2/n)`$ gives $`p_2\stackrel{d}{=}(n/4)\chi^2_{r^2}`$. The $r^2$ degrees of freedom come from the dimension $r$ and the degree $r(r-1)$ of the squared Vandermonde. Hence for all integers $k\ge0$,
 
 $$
-A(r,n)=P_r(1/n)\mathbb E_*F,\qquad
-R(r,n)=A(r,n)+4^{\binom r2}E_{\rm bad}(r,n)/H(r,n),
+\mathbb E p_2^k\le (n/4)^k\prod_{h=0}^{k-1}(r^2+2h).
 $$
 
-where $`E_{\rm bad}`$ is the total weight of tied cuts. To see the prefactor, divide the two cut weights and apply $`H(r,n)=(rn)!\prod_{i=0}^{r-1}i!/(n+i)!`$. The resulting ratio of factorials is $`\prod_i (n+i)!/(m+i)!`$, divided by $n^{2c}$ by the normalization of the pair factors. Also $`p_1=\sum_i y_i`$ is the ordinary cut rank minus $rm/2$.
-
-## Weighted quadratic moments
-
-For a function $g$ on the sites, the product expectation is the Gram determinant
+Summing the nonnegative terms gives $`\mathbb E e^{t p_2}\le (1-nt/2)^{-r^2/2}`$ for $0\le t<2/n$. The trace for $`p_2`$ and the rank law for $`p_1`$ give
 
 $$
-\mathbb E_*\prod_i g(y_i)=\det\nolimits_P(Pg(J)P).
+\mathbb E p_2=\sum_{i=0}^{r-1}(a_i^2+a_{i+1}^2)
+=\frac{nr^2}{4}-\frac{r(r-1)(2r-1)}{12},
+\qquad \mathbb E p_1^2=\frac{rm}{4}.
 $$
 
-Here $J$ is multiplication by $y=x-n/2$ in the orthonormal polynomial basis for $`w(x)=2^{-n}\binom nx`$, $P$ projects onto the first $r$ degrees, and the determinant is on the range of $P$. To obtain the identity, multiply each row of the first $r$ orthonormal columns by the square root of the binomial weight. The squared minors are proportional to $`\Delta(x)^2\prod_iw(x_i)`$, with total one. Multiplying by $g$ at the chosen sites and summing is Cauchy–Binet. The one-site mean identity is $`\mathbb E_*\sum_i g(y_i)=\mathrm{tr}(Pg(J)P)`$.
-
-The normalized elementary symmetric monomials in $n$ independent fair signs form this basis. Multiplying by half the sign sum adds or removes one sign, so the matrix $J$ has zero diagonal and edge square $`a_k^2=k(n+1-k)/4`$ between degrees $k-1$ and $k$. Use zero for the missing edges. Let $`p_2=\sum_i y_i^2`$ and put
+For $r\ge2$ put $`U=(r-2)p_2/n^2`$ and $`V=p_1^2/n^2`$. Expanding squares gives $`U+V=\sum_{i<j}(y_i+y_j)^2/n^2`$. Fix $A\ge8$ and put $`L=A\sqrt{nr}`$. Shrink $\eta$ so that $L<n/4$. For a pair with both absolute coordinates at most $L$, its log factor is at most $1+C_0r/n$ times its quadratic term, for a fixed $`C_0`$. If the larger absolute coordinate is between $L$ and $n/4$, use $`-\log(1-z)-z=O(z^2)`$ on $0\le z\le1/4$ to charge the excess to a site attaining the larger value. If the pair touches an extreme site with $|y|>n/4$, charge the entire log factor to the extreme sites. At distinct sites $x,z$ the reciprocal is at most $n/|x-z|$, since $x+z$ and $2n-x-z$ are both at least $|x-z|$ and one is at least $n$. Each positive distance occurs at most twice, so the product of factors touching one site is at most $(2n)^{r-1}/(r-1)!$. Thus
 
 $$
-U=(r-2)p_2/n^2,\qquad V=p_1^2/n^2,\qquad
-U+V=\sum_{i<j}(y_i+y_j)^2/n^2
+U+V\le\log F\le (1+C_0 r/n)(U+V)+\sum_i g(y_i),
 $$
 
-for $r\ge2$. Taking the trace of $J^2$ over the first $r$ degrees gives
+where $g$ is zero on $|y|\le L$, $`C_1 r y^4/n^4`$ on $L<|y|\le n/4$ for a fixed $`C_1`$, and $`D_r=\log((2n)^{r-1}/(r-1)!)`$ outside.
+
+Let $\rho(x)$ denote the occupation probability, $v=y^2/n$, and $P$ the projection onto the first $r$ polynomial degrees. By the one-point formula for the squared-determinant law, the expected sum of $`y_i^{2k}`$ is $`\mathrm{tr}(P J^{2k}P)`$. A path starting below $r$ uses edges indexed at most $r+2k$, so the trace is at most $`r[n(r+2k)]^k`$, by bounding the edges and counting at most $2^{2k}$ paths per starting point. For $u\ge\max(32,16r)$ set $`k=\lfloor u/16\rfloor`$. Then $r+2k\le3u/16$ and $k\ge u/32$. Markov’s inequality gives
 
 $$
-\mathbb E_*p_2=\frac{r^2n}{4}-\frac{r(r-1)(2r-1)}{12}.
+\sum_{v\ge u}\rho(x)\le r e^{-au},\qquad a=\log(16/3)/32.
 $$
 
-In particular $`\mathbb E_*U\sim r^3/(4n)`$ when $r\to\infty$ and $r=o(n)$. The sign representation of the centered binomial rank gives $`\mathbb P_*(|p_1|>u)\le 2\exp(-2u^2/(rm))`$ by exponential Markov and $\cosh z\le e^{z^2/2}$. Integration yields for each fixed $t>0$
+For $q=1,2$ and a sufficiently small common $\eta$, the middle sites obey $`3qg(y)\le av/2`$. Thus $`e^{3qg(y)}-1\le 3q C_1(r/n^2)v^2 e^{av/2}`$ there. The tail bound above $`u_0=A^2r`$ gives an $O(r)$ bound on the occupation sum weighted by $`v^2e^{av/2}`$. Its boundary term is bounded by $`r u_0^2e^{-au_0/2}`$ and the derivative term by the integral of $`r(2u+au^2/2)e^{-au/2}`$. On extreme sites the occupation sum is at most $`r e^{-an/16}`$ and $`3qD_r\le an/32`$ after decreasing $\eta$, since $`D_r\le(r-1)\log(2en/(r-1))`$. By Cauchy–Binet the expectation of a product of one-site weights equals the determinant of multiplication by the weight compressed to $P$. The weight $`e^{3qg}`$ gives the identity plus a positive semidefinite compression. Applying $\log(1+z)\le z$ to its eigenvalues gives
 
 $$
-\mathbb E_*e^{tV}\le 1+\frac{2t}{2n^2/(rm)-t}=1+O_t(r/n)
+\log\mathbb E\exp\left(3q\sum_i g(y_i)\right)
+\le\sum_x\rho(x)(e^{3qg(y)}-1)=O(r^2/n^2).
 $$
 
-when $r=o(n)$.
-
-We next prove that for every fixed $t>0$ and growing $r=o(n)$,
+The cut rank gives $`\mathbb E e^{h p_1}=\cosh(h/2)^{rm}\le e^{rmh^2/8}`$. Substitute $`h=\sqrt{2t}Z/n`$ for an independent standard normal $Z$ and integrate to obtain $`\mathbb E e^{tV}\le(1-trm/(2n^2))^{-1/2}`$ when $0\le trm/(2n^2)<1$. Apply Hölder with three equal exponents to the upper bound on $`F^q`$. With $t=3q(1+C_0r/n)$ the quadratic and rank-square estimates give
 
 $$
-\log\mathbb E_* e^{tU}\sim \frac{t r^3}{4n}.
+\begin{aligned}
+\tfrac13\log\mathbb E e^{tU}
+&\le -\tfrac{r^2}{6}\log(1-t(r-2)/(2n))
+= q\frac{(r-2)r^2}{4n}+O(r^4/n^2),\\
+\tfrac13\log\mathbb E e^{tV}
+&\le -\tfrac16\log(1-trm/(2n^2))
+= q\frac{r}{4n}+O(r^2/n^2).
+\end{aligned}
 $$
 
-Write $a=t(r-2)/n^2$ and fix $\epsilon>0$. Let $d=r+\lfloor\epsilon r\rfloor$ and let $`J_d`$ be the first $d$ rows and columns of $J$. Eventually $d\le n+1$. For $0\le k\le d-r$ the first $r$-by-$r$ blocks of $J^{2k}$ and $`J_d^{2k}`$ agree. A path between two degree indices at most $r-1$ needs at least $k+1$ steps on each side of its maximum to reach degree $r+k$, hence cannot do so in $2k$ steps. Comparing the convergent series on the range of $P$ gives the positive semidefinite order bound
+These expansions are uniform on $2\le r\le\eta n$. Jensen and $`\log F\ge U+V`$ give the matching first-order lower bound for $q=1$ from the exact means. The prefactor satisfies
 
 $$
-P e^{a J^2}P\ \le\ P e^{a J_d^2}P + D,\qquad
-D=\sum_{k>d-r}\frac{a^k}{k!} P J^{2k}P.
+\log P_r=\frac{\binom r2}{n}-\frac{r(r-1)(r^2-r+1)}{12n^2}+O(r^5/n^3).
 $$
 
-The omitted terms from the truncated matrix's series are positive semidefinite. The positive matrix $`P e^{a J_d^2}P`$ is at least the identity on the range of $P$. For positive $M\ge I$ and $D\ge0$ one has $\log\det(M+D)\le\log\det M+\mathrm{tr}D$, by conjugating with the inverse square root of $M$ and using $\log(1+u)\le u$. The eigenvalues of the compression of $`e^{aJ_d^2}`$ are bounded above by its largest $r$ eigenvalues by the min-max principle. All its eigenvalues are at least one. Thus
+The sum of the offsets $i-j$ is $\binom r2$. Their sum of squares equals $r(r-1)(r^2-r+1)/6$, and the sum of absolute cubes is $O(r^5)$. It follows that $`\log S(r,n)=(r^3-r)/(4n)+O(r^4/n^2)`$. By iteration $`R(r,n)\le\max_{1\le s\le r}S(s,n)/(1-\beta_r)`$. The upper estimate $(s^3-s)/(4n)+Cs^4/n^2$ increases in $s$. Together with $`R(r,n)\ge S(r,n)`$, $S(1,n)=R(1,n)=1$ and exponential smallness of $\beta_r$, this proves the uniform claim. In particular the limit at $c=0$ follows even for bounded or nonmonotone heights.
+
+## The centered quadratic statistic
+
+Suppose $r\to\infty$ and $r/n\to0$. We show that $`X=(p_2-\mathbb E p_2)/(nr)`$ converges in distribution to a centered normal with variance $1/8$. The proof uses the two parity classes in the exterior matrix. [General recurrence-matrix fluctuation theorem](https://arxiv.org/abs/1309.6224) · [Young lattice commutation relation](https://math.mit.edu/~rstan/pubs/pubfiles/77.pdf)
+
+Within one parity write its ordered occupied degrees as $`\epsilon+2j_1,\ldots,\epsilon+2j_s`$, where $`0\le j_1<\cdots<j_s`$. The numbers $`j_i-(i-1)`$ are nonnegative and weakly increasing. Read them backwards to form a partition. The initial wedge corresponds to a pair of empty partitions. Each double jump adds or removes one box from one of the partitions. For a fixed moment order $k$, walks starting at this pair use only partitions with at most $k$ boxes in total. Both finite parity classes contain all those states for large $r$ and $n/r$, since their initial occupations and the room beyond their last occupied degrees both diverge.
+
+The matrix of the centered statistic has off-diagonal entries $`a_{j+1}a_{j+2}/(nr)`$ for a jump from degree $j$ to $j+2$. Every participating jump starts within a bounded distance of $r$, with a bound depending on $k$, since only the last $k+1$ particles in each parity can contribute to a change. Each such entry tends to $1/4$. The diagonal equals the change from the initial wedge in the sum of $`a_j^2+a_{j+1}^2`$, divided by $nr$. Each box changes one degree by two, and hence this sum by $O(n)$, so the centered diagonal is $O(k/r)$. Every fixed moment therefore tends to the empty-state moment of $(A+B)/4$, where $A$ adds one box to either partition and $B$ removes one box.
+
+On one Young lattice, removing after adding minus adding after removing is the identity. The off-diagonal terms cancel via union and intersection of the two diagrams. The diagonal difference is the number of addable corners minus removable corners, which is one. Across the two partitions the operators commute, so $BA-AB=2I$. For the empty pair $e$ one has $Be=0$. In formal power series,
 
 $$
-\log\det\nolimits_P(P e^{a J_d^2}P)\le a\,\mathrm{tr} J_d^2\le\frac{a n d^2}{4}.
+e^{t(A+B)/4}e=e^{t^2/16}e^{tA/4}e.
 $$
 
-For the error, a degree walk of length $2k$ starting and ending at the same degree below $r$ uses edges with index at most $r+2k$. Each edge is crossed in pairs, and its square is at most $n(r+2k)/4$. Counting at most $4^k$ step sequences gives
+Indeed, differentiating the right-hand side and using $`Be^{tA/4}e=(t/2)e^{tA/4}e`$ gives $(A+B)/4$ times that series, with initial value $e$. Its empty-state coefficient is $`e^{t^2/16}`$. This is the moment generating series of $N(0,1/8)$. Since the normal law is determined by its moments, the moment convergence proves the distributional limit.
+
+## The four constant terms
+
+Assume $r/\sqrt n\to c>0$. For any fixed positive integer $j$, Cauchy–Binet with the site weight $`e^{t y^j}`$ gives the mean trace and the variance,
 
 $$
-\mathrm{tr}(PJ^{2k}P)\le r[n(r+2k)]^k.
+\mathbb E p_j=\mathrm{tr}(P J^jP),\qquad
+\mathrm{Var}(p_j)=\|(I-P)J^jP\|_{\mathrm{HS}}^2=O_j((nr)^j).
 $$
 
-Using $k!\ge(k/e)^k$ and $k>\epsilon r$ for every term in $D$, we get, with a constant $`C_{\epsilon,t}`$ independent of $n,r$,
+For the bound, only the last $j$ degrees below $r$ can cross the projection in $j$ steps. Each corresponding path has length $j$, stays within $O(j)$ of $r$, and uses edges $`O_j(\sqrt{nr})`$. The fourth-power trace sums the following terms for $i=0,\ldots,r-1$, with absent edges zero.
 
 $$
-\mathrm{tr}D\le r\sum_{k>d-r}
-  \left(\frac{e t(r-2)(r+2k)}{nk}\right)^k
-\le r\sum_{k>d-r}(C_{\epsilon,t}r/n)^k
-=O_{\epsilon,t}(r^3/n^2).
+(a_i^2+a_{i+1}^2)^2+a_{i-1}^2a_i^2+a_{i+1}^2a_{i+2}^2.
 $$
 
-The last estimate holds once $d-r+1\ge2$ and $`C_{\epsilon,t}r/n\le1/2`$. The determinant bound gives a limiting upper coefficient $(1+\epsilon)^2$ times $t/4$ at scale $r^3/n$. Letting $\epsilon$ decrease to zero and using Jensen for the lower bound proves the quadratic moment equivalent. For any fixed $r\ge2$ the same calculation gives $`\log\mathbb E_*e^{tU}=O_{r,t}(1/n)`$ by bounding the geometric sum starting at one.
+Substituting the edge values gives leading sum $`(6/16)n^2\sum_{i<r}i^2`$ and error $`O(n^2r^2+nr^4)`$. The mean and variance estimates give convergence in probability of $`p_2/(nr^2)`$ to $1/4$ and $`p_4/(n^2r^3)`$ to $1/8$.
 
-## The reciprocal product
-
-For two distinct integer sites $x,z$ the pair factor is $G(x,z)=n^2/((x+z)(2n-x-z))$. Both factors in the denominator are at least $|x-z|$ and at least one is at least $n$, so $G(x,z)\le n/|x-z|$. At most two sites are at any positive integer distance from a given site. For each chosen site, multiplication of all reciprocal factors incident to that site is therefore at most $(2n)^{r-1}/(r-1)!$. Put
+With probability tending to one all absolute coordinates are at most $`A\sqrt{nr}`$ by the one-point tail bound. On that event the terms beyond the quartic ones in $\log F$ have total size $`O(r^5/n^3)=o(1)`$ by summing the cubic remainder in the squared pair sums divided by $n^2$. The quartic sum is
 
 $$
-D_r=\log\frac{(2n)^{r-1}}{(r-1)!}\le(r-1)\log\frac{2en}{r-1}=o(n)
+\sum_{i<j}(y_i+y_j)^4=(r-8)p_4+4p_1p_3+3p_2^2.
 $$
 
-when $r=o(n)$. Fix $0<\delta\le1/4$, let $K$ count the sites with $|y|>\delta n$, and put $`b_\delta=(1-4\delta^2)^{-1}`$. Every pair touching such a site is charged by $`D_r K`$, since its logarithmic factor is nonnegative. For the other pairs $`|y_i+y_j|\le2\delta n`$ and $`-\log(1-s)\le b_\delta s`$ for $0\le s\le4\delta^2$. Hence on the entire ensemble
+The rank variance gives $`p_1=O_{\mathbb P}(\sqrt{nr})`$ and on the same event $`|p_3|\le r A^3(nr)^{3/2}`$. Thus the mixed term divided by $n^4$ tends to zero in probability. Also $V\to0$ in probability. The fourth moment and the square of the quadratic statistic give
 
 $$
-0\le\log F\le b_\delta(U+V)+D_r K.
+\log F-U-V\longrightarrow\tfrac12(1/8+3/16)c^4=5c^4/32
 $$
 
-The mean number of far sites is exponentially small. In the trace bound for $`\mathbb E_*\sum_i y_i^{2k}`$, take $`k=\lfloor\delta^2 n/16\rfloor`$. Eventually $r\le\delta^2n/16$, and $`n(r+2k)/(\delta n)^2\le3/16`$. Consequently $`\mathbb E_*K\le r(3/16)^k=e^{-\Omega_\delta(n)}`$.
-
-Apply Cauchy–Schwarz to the bound for $F$, using the rank-square estimate for the factor $`\mathbb E_* e^{2b_\delta V}`$. In the other factor the Gram representation gives
+in probability. The preceding normal limit gives $`U-\mathbb E U=(r(r-2)/n)X\Rightarrow N(0,c^4/8)`$. The bound for $q=2$ gives a uniform upper bound on $`\log\mathbb E F^2-2\mathbb E U`$. Thus $`F\exp(-\mathbb E U)`$ is bounded in $L^2$ and is uniformly integrable. Taking the expectation of the limiting exponential and using the normal moment generating function gives
 
 $$
-\mathbb E_* e^{2b_\delta U+2D_r K}=\det\nolimits_P(M+B),\qquad M=P e^{aJ^2}P,\qquad a=2b_\delta(r-2)/n^2.
+\log\mathbb E F=\mathbb E U+\frac{5c^4}{32}+\frac{c^4}{16}+o(1).
 $$
 
-Here $B$ is the compression of the nonnegative site multiplier $`e^{a y^2}(e^{2D_r}-1)\mathbf 1_{\{|y|>\delta n\}}`$. Since $`a y^2\le b_\delta r/2`$ and $`D_r=o(n)`$, one has
+The exact quadratic mean contributes $`\mathbb E U=(r-2)r^2/(4n)-c^4/6+o(1)`$. The prefactor contributes $`\log P_r=\binom r2/n-c^4/12+o(1)`$. Their leading terms differ from $(r^3-r)/(4n)$ by $-r/(4n)=o(1)$. The constant contributions sum to
 
 $$
-\mathrm{tr} B\le e^{b_\delta r/2+2D_r}\mathbb E_* K=e^{-\Omega_\delta(n)}.
+\left(-\frac16-\frac1{12}+\frac5{32}+\frac1{16}\right)c^4=-\frac{c^4}{32}.
 $$
 
-The log determinant increase is at most this trace because $M\ge I$. The quadratic moment result now gives
+Finally $`\log R(r-1,n)=O(\sqrt n)`$ by the proved uniform bound. Thus $`\beta_r R(r-1,n)`$ tends to zero exponentially. The strict contribution is bounded below by $`P_r`$, whose logarithm is bounded at this scale. Hence $`\log R-\log S\to0`$. This proves the limit for $c>0$ and completes the proof.
 
-$$
-\limsup_{n\to\infty}\frac{4n}{r^3}\log\mathbb E_*F\le b_\delta.
-$$
+## Exact finite controls
 
-Here the logarithm of the rank-square expectation has size $`O_\delta(r/n)=o(r^3/n)`$. Sending $\delta$ to zero gives the upper coefficient one. The lower coefficient follows from Jensen and $\log F\ge U+V$. Finally,
+For an even-sized subset of sites, Schur’s Pfaffian identity converts the two factors with entries $(y-x)/(x+y)$ and $(y-x)/(2n-x-y)$ into the respective products over the unordered pairs of distinct sites. Multiplying multiplies the two Vandermondes, and putting $\sqrt{\binom nx}$ on the row and column of each site in both matrices puts one factor of $\binom nx$ in the product of the two Pfaffians. If $A,B$ are the resulting skew matrices, the polynomial of paired minors, with the size-$2k$ minors weighted by $t^k$, is the square root of $\det(I-tAB)$ with constant term one. Indeed it is the block Pfaffian with diagonal blocks $sA,-sB$ and off-diagonal blocks $I,-I$, divided by its sign at $s=0$, with $t=s^2$. Expanding the paired minors or squaring that block Pfaffian gives the two descriptions. The program uses integer scales and a simultaneous diagonal similarity to implement the trace calculation. [Okada, Schur’s identity and Lemma 3.1](https://arxiv.org/pdf/1706.01029)
 
-$$
-\log P_r(1/n)=\frac{\binom r2}{n}+O(r^4/n^2)=o(r^3/n)
-$$
-
-for growing $r=o(n)$, by summing the linear terms and bounding the quadratic remainders. We have shown $`\log A(r,n)\sim r^3/(4n)`$ for growing sublinear height. For fixed $r\ge2$ the same upper bounds give $`\log A(r,n)=O_r(1/n)`$ since the quadratic and rank-square bounds are $`O_r(1/n)`$, the far-site error is exponentially small, and the prefactor has logarithm $`O_r(1/n)`$. The lower bound for fixed height follows from $F\ge1$ and the prefactor bound. For $r=1$, $A(1,n)=R(1,n)=1$.
-
-## Tied cuts
-
-There is a recursion that pays for just one row at a time. In a tied cut the last row is empty or the first row is full. Delete the last row in the first case. The remaining entries, renumbered in order, give a restricted $(r-1)$ by $n$ tableau. A deleted last row can be reconstructed from the set of its $n$ label positions, by placing the labels in increasing order. Counting all possible interleavings of that row with the other entries is an upper bound. For any fixed tableau of the smaller rectangle, among the $\binom{rn}{n}$ interleavings, the total cut weight for which none of the designated positions belongs to the prefix is $2^{-n}\binom{rn}{n}$. Indeed, if the designated positions are uniformly chosen and independent of the binomial rank, their disjointness from the initial interval of length $k$ has the same probability as their disjointness from a uniformly random $k$-subset. Mixing these subsets with the binomial rank gives independent inclusion with probability $1/2$. Reflection and label reversal give the same bound when the first row is full. Thus
-
-$$
-E_{\rm bad}(r,n)\le 2^{1-n}\binom{rn}{n}T(r-1,n).
-$$
-
-Deletion leaves all original comparisons within the smaller rectangle. The ordinary hook formula gives
-
-$$
-\binom{rn}{n}\frac{H(r-1,n)}{H(r,n)}
-=\binom{n+r-1}{r-1}.
-$$
-
-Accordingly, for $2\le s\le r$, with $\beta(s,n)=2^{1-n}4^{s-1}\binom{n+s-1}{s-1}$, the exact decomposition implies
-
-$$
-R(s,n)\le A(s,n)+\beta(s,n)R(s-1,n).
-$$
-
-The coefficients increase with $s$, and for $r=o(n)$ one has $\log\beta(r,n)\le -n\log 2+o(n)$ by the bound $\binom Nk\le(eN/k)^k$. Iterating, using $R(1,n)=A(1,n)=1$, gives
-
-$$
-A(r,n)\le R(r,n)\le\frac{\max_{1\le s\le r}A(s,n)}{1-\beta(r,n)}.
-$$
-
-The logarithm of the maximum is at most $(1+o(1))r^3/(4n)$. To see this, choose maximizing heights $s=s(n)$. Along any subsequence one may pass to a further subsequence with a fixed $s$, or with $s\to\infty$. In the first case the logarithm is $O_s(1/n)=o(r^3/n)$. In the second $s=o(n)$ and the strict-cut equivalent gives the assertion using $s\le r$. The denominator contributes $o(r^3/n)$ to the logarithm, even when $r^3/n$ tends to zero. The strict contribution supplies the matching lower bound and proves the theorem.
-
-## Prior results and reproducibility
-
-The preceding edition gave the cubic-width limit and the logarithmic equivalent for growing $r$ with $r^2\log n=o(n)$, together with the lower bound for all growing $r=o(n)$. The estimate here supplies the matching upper bound throughout that last range. Hardin's array gives exact counts and reports empirical recurrences in several fixed widths. The shifted enumeration and the Krawtchouk cut law used here are prior work. Chan's asymptotic treats a fixed periodic pattern, and Dal Zovo's independent 2026 preprint gives a different finite counting representation of the solid strips through open TASEP. The proof above uses distance multiplicities, a finite leading block of the quadratic multiplication matrix and one-row deletion for tied cuts. [Preceding edition](https://github.com/Toolbloxindex/solved-problems/tree/v1.73.0/results/a181196-growing-height) · [Ordinary ensemble](https://arxiv.org/abs/2111.12426) · [2019 ensemble moments](https://arxiv.org/abs/1907.12884) · [Chan](https://arxiv.org/abs/1803.05594) · [Dal Zovo](https://arxiv.org/html/2605.29520v1)
-
-The companion Python program checks literal small tableaux, the interleaving weight and the two-end factors, as well as the finite matrix identities. These are exact reproducibility checks. The asymptotic theorem is proved by the written argument.
+For an odd-sized site subset adjoin a last site whose entry against each original site is one in both matrices before weight and scale. Schur’s product then applies by sending the extra variable to infinity. For the reflected matrix, reflecting $x$ to $n-x$ reverses the numerator. Negating that skew matrix and changing the sign at the auxiliary row and column gives the stated border. If the physical subset has size $2k-1$, the two sign changes multiply the Pfaffian by $(-1)^{k+1}$, which equals the sign from reversing all physical pair numerators. The difference between the two minor-sum coefficients with and without the border selects exactly the subsets containing the added site. The companion checks both parities against a direct subset sum and a dynamic program on the original four-direction poset. The scale checks use rounded logarithms of exact strict contributions. The proof above supplies the asymptotic control of tied cuts and the limiting law. [Finite checks](critical_checks.py)
