@@ -10,13 +10,11 @@ This standard applies to every result entry in `portfolio.json` (repo `Toolbloxi
 | `importance_reason` | One sentence giving the evidence for the tier: source, age of the question, attention, citations. |
 | `status_before` | `open_problem`, `conjecture`, `known_result`, `exercise` |
 | `source` | `oeis`, `mathoverflow`, `arxiv`, `erdos`, `literature`, `original`, `other`. Also requires `source_url`. |
-| `priority` | `first_known`, `independent`, `superseded_on_lefttosolve` |
-| `recognition` | A list drawn from `lefttosolve_credited`, `pr_merged`, `author_acknowledged`, `doi`. It may be empty. |
+| `precedence` | `first_known`, `independent`, `superseded` (see §4) |
 | `result_type` | `proof_of_conjecture`, `disproof_counterexample`, `construction`, `bound`, `exact_values`, `correction`, `new_proof_of_known`, `formalization_of_known` |
 | `scope` | `full`, `partial`, `supporting` |
 | `assurance` | `lean_full`, `lean_partial`, `exact_computation`, `written_reviewed`, `written_only` (see §5) |
 | `subject_area` / `subject` | An MSC parent area and a subfield (see §6). |
-| `difficulty` | Keep the existing scale. |
 | `title` | Must state **exactly** what was proved. Nothing broader. |
 
 ## 2. Importance tiers
@@ -50,7 +48,7 @@ Apply the rules from the top down. The first tier whose rule holds is the tier.
   - the title describes the proved statement;
   - the tier is at most **C**;
   - add a `claim_note` explaining the difference.
-- When another solver was first, set `priority = independent` or `superseded_on_lefttosolve`. The tier stays the same, but the entry must not suggest priority.
+- When another solver was first, set `precedence = independent` or `superseded`. The tier stays the same, but the entry must not suggest it came first.
 - Never describe a result as "new", a "breakthrough" or a "substantial advance" unless it is tier A or B and the evidence is stated in `importance_reason`.
 
 ## 3. Status before
@@ -60,11 +58,13 @@ Apply the rules from the top down. The first tier whose rule holds is the tier.
 - `known_result`: already proved in the literature, or answered on MathOverflow (accepted or high-scoring correct answer).
 - `exercise`: textbook or warm-up level.
 
-## 4. Priority
+## 4. Precedence
+
+Displayed as "Precedence", with the labels "First known", "Independent" and "Superseded".
 
 - `first_known`: to the best of our checks, no earlier solution exists.
 - `independent`: someone else solved it earlier or concurrently, and we found this afterwards.
-- `superseded_on_lefttosolve`: another solver's LeftToSolve PR was filed or merged first.
+- `superseded`: another solver's solution was submitted or accepted before ours. Never name the platform in the label.
 
 ## 5. Assurance ladder
 
@@ -114,16 +114,16 @@ Mapping from the old values:
 - Importance;
 - Status before;
 - Source;
-- Priority;
-- Recognition;
+- Precedence;
 - Result type;
 - Scope;
 - Assurance;
 - Subject, grouped by MSC parent;
-- Difficulty;
 - the free-text search.
 
-**Sort:** Importance (A→D), then date (newest first). This is the default. Users can also sort by date or by difficulty.
+**Sort:** Importance (A→D), then date (newest first). This is the default. Users can also sort by date.
+
+**Not shown anywhere on the page:** difficulty and recognition.
 
 **Pagination:**
 - Results per page: 10, 15 or 20 (default 15).
@@ -139,7 +139,7 @@ Mapping from the old values:
 ## 9. Publisher checklist (each new entry)
 
 1. Fill every field in §1. Choose the tier with §2 and the adjustment rules, and write `importance_reason` with concrete evidence.
-2. Check the literature, MathOverflow answers and LeftToSolve for prior solutions. Set `status_before` and `priority` honestly.
+2. Check the literature, MathOverflow answers and LeftToSolve for prior solutions. Set `status_before` and `precedence` honestly.
 3. Make sure the title and summary claim exactly what was verified. Add `claim_note` if the formal statement is narrower than the source claim.
 4. State that the work is AI-assisted. Never overclaim.
 5. Validate the JSON against these enums before committing. Pull the latest version first, so concurrent edits are not overwritten.

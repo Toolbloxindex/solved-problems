@@ -4,14 +4,47 @@
 import argparse
 import json
 import re
+import sys
 from datetime import date
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = {"array": list, "integer": int, "object": dict, "string": str}
 KEYWORDS = {"$schema", "title", "type", "enum", "required", "properties",
             "pattern", "minItems", "uniqueItems", "items", "minimum", "maximum"}
+
+
+def normalize_legacy_entries(rows):
+    changed = 0
+    for row in rows if isinstance(rows, list) else ():
+        if not isinstance(row, dict):
+            continue
+        if "priority" not in row and "recognition" not in row and row.get("precedence") != "superseded_on_lefttosolve":
+            continue
+        if "priority" in row:
+            row.setdefault("precedence", row.pop("priority"))
+        if row.get("precedence") == "superseded_on_lefttosolve":
+            row["precedence"] = "superseded"
+        row.pop("recognition", None)
+        changed += 1
+    return changed
+
+
+def write_manifest(path, rows):
+    mode = path.stat().st_mode
+    temporary_path = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as temporary:
+            temporary_path = Path(temporary.name)
+            json.dump(rows, temporary, ensure_ascii=False, indent=2)
+            temporary.write("\n")
+        temporary_path.chmod(mode)
+        temporary_path.replace(path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def schema_errors(value, schema, location):
@@ -64,8 +97,6 @@ def integrity_errors(rows):
             yield f"{location}: tier A requires the full resolution of an open problem or conjecture"
         if status == "known_result" and tier != "D":
             yield f"{location}: known results must use tier D"
-        if ("doi" in row["recognition"]) != bool(row.get("doi")):
-            yield f"{location}: DOI recognition and DOI field must agree"
 
 
 def main():
@@ -73,11 +104,16 @@ def main():
     parser.add_argument("manifest", type=Path, nargs="?", default=ROOT / "portfolio.json")
     args = parser.parse_args()
     try:
-        rows = json.loads(args.manifest.read_text(encoding="utf-8"))
+        manifest = args.manifest.resolve()
+        rows = json.loads(manifest.read_text(encoding="utf-8"))
         schema = json.loads((ROOT / "docs/portfolio.schema.json").read_text(encoding="utf-8"))
+        changed = normalize_legacy_entries(rows)
         errors = list(schema_errors(rows, schema, "portfolio"))
         if not errors:
             errors = list(integrity_errors(rows))
+        if not errors and changed:
+            write_manifest(manifest, rows)
+            print(f"Warning: normalized legacy categorization in {changed} entries in {args.manifest}", file=sys.stderr)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
     if errors:
