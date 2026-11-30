@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.73.0 | [A growing-height limit for Hardin’s rectangular tableaux](results/a181196-growing-height/README.md) · Proves the cubic-width limit and the wider logarithmic estimate for Hardin’s rectangular tableaux, including Kotešovec’s conjectured five-row leading term. | Written proof · Independent AI mathematical review |
 | v1.72.0 | [The order-two recurrence and Pochhammer formula for OEIS A181198](results/a181198-order-two/README.md) · Lean verifies the four-row filling recurrence for every positive width and the closed formula from width two. | Lean-verified proof · independent source review and pinned replay |
 | v1.70.0 | [The order-three recurrence for the five-row rectangle](results/a181199-two-winding-reduction/README.md) · Proves the exact OEIS A181199 recurrence and Kauers and Koutschan's Conjecture 19 for the actual five-row filling counts at every positive width. | Computer-assisted proof |
 | v1.69.0 | [Three-row and two-index reductions for the five-row recurrence](https://github.com/Toolbloxindex/solved-problems/blob/v1.69.0/results/a181199-two-winding-reduction/README.md) · Reduces the A181199 conjecture for all positive widths to a mixed first-order identity and gives a two-index formula for the actual counts at widths at least two. | Computer-assisted proof |
