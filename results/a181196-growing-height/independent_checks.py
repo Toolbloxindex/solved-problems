@@ -1,4 +1,4 @@
-"""Exact spot checks of the written proof; no project libraries required."""
+"""Exact small-instance checks for the written sublinear-height bound."""
 
 from collections import Counter
 from fractions import Fraction
@@ -7,184 +7,193 @@ from itertools import combinations
 from math import comb, factorial, prod
 
 
-def cut_counts(r, n, shifted):
-    predecessors = []
-    for i in range(r):
-        for j in range(n):
-            coordinates = [(i, j - 1), (i - 1, j)]
-            if shifted:
-                coordinates.extend([(i - 1, j - 1), (i - 1, j + 1)])
-            predecessors.append(sum(1 << (a * n + b) for a, b in coordinates
-                                    if 0 <= a < r and 0 <= b < n))
-    full = (1 << (r * n)) - 1
+def pair_factor(width, x, z):
+    return Fraction(width**2, (x + z) * (2 * width - x - z))
 
-    def successors(mask):
-        for cell, needs in enumerate(predecessors):
-            bit = 1 << cell
-            if not mask & bit and mask & needs == needs:
-                yield mask | bit
+
+def endpoint_control():
+    words = []
+    for top in combinations(range(1, 7), 3):
+        bottom = sorted(set(range(1, 7)).difference(top))
+        if all(a < b for a, b in zip(top, bottom)):
+            words.append((top, bottom))
+    assert len(words) == 5
+    assert sorted(bottom[0] for _, bottom in words) == [2, 2, 3, 3, 4]
+    empty = sum(comb(6, k) for _, bottom in words for k in range(bottom[0]))
+    full = sum(comb(6, k) for top, _ in words for k in range(top[-1], 7))
+    mass = Fraction(empty, len(words) * 2**6)
+    assert empty == full == 100
+    assert mass == Fraction(5, 16)
+    strict_lattice = Fraction(sum(comb(3, j) for j in range(2)), 2**3)
+    smaller_width = Fraction(sum(comb(2, j) for j in range(2)), 2**2)
+    assert strict_lattice == Fraction(1, 2)
+    assert smaller_width == Fraction(3, 4)
+    both = sum(comb(6, k) for top, bottom in words for k in range(top[-1], bottom[0]))
+    assert Fraction(both, len(words) * 2**6) == Fraction(1, 16)
+    restricted_count = sum(all(a < b for a, b in zip(top[1:], bottom)) for top, bottom in words)
+    assert Fraction(restricted_count, len(words)) == Fraction(2, 5)
+    return mass
+
+
+def literal_cut_counts(rows, width, diagonals):
+    """Count prefix and suffix extensions from the four cell directions."""
+    start = (0,) * rows
+    end = (width,) * rows
+    directions = ((0, -1), (-1, 0), (-1, -1), (-1, 1)) if diagonals else (
+        (0, -1), (-1, 0)
+    )
 
     @cache
-    def suffixes(mask):
-        if mask == full:
+    def successors(shape):
+        result = []
+        for i, j in enumerate(shape):
+            if j == width:
+                continue
+            predecessors = ((i + di, j + dj) for di, dj in directions)
+            inside = ((a, b) for a, b in predecessors if 0 <= a < rows and 0 <= b < width)
+            if all(shape[a] > b for a, b in inside):
+                result.append(shape[:i] + (j + 1,) + shape[i + 1:])
+        return result
+
+    @cache
+    def suffix(shape):
+        if shape == end:
             return 1
-        return sum(suffixes(new) for new in successors(mask))
+        return sum(suffix(child) for child in successors(shape))
 
-    total = suffixes(0)
-    front = {0: 1}
-    cuts = {}
-    for k in range(r * n + 1):
-        next_front = Counter()
-        for mask, prefix in front.items():
-            lengths = tuple(((mask >> (i * n)) & ((1 << n) - 1)).bit_count()
-                            for i in range(r))
-            assert lengths not in cuts
-            cuts[lengths] = Fraction(comb(r * n, k) * prefix * suffixes(mask), 2 ** (r * n))
-            for new in successors(mask):
-                next_front[new] += prefix
-        front = next_front
-    assert sum(cuts.values()) == total
-    return total, cuts
+    weighted = Counter()
+    prefix = {start: 1}
+    for k in range(rows * width + 1):
+        next_prefix = Counter()
+        for shape, count in prefix.items():
+            weighted[shape] = count * suffix(shape) * Fraction(comb(rows * width, k), 2 ** (rows * width))
+            for child in successors(shape):
+                next_prefix[child] += count
+        prefix = next_prefix
+    assert sum(weighted.values()) == suffix(start)
+    return suffix(start), weighted
 
 
-def weight(n, sites):
-    return prod(comb(n, x) for x in sites) * prod((a - b)**2 for a, b in combinations(sites, 2))
+def interleaving_controls():
+    checked = 0
+    for r in range(2, 5):
+        for n in range(r, 8):
+            t, restricted = literal_cut_counts(r, n, True)
+            h, _ = literal_cut_counts(r, n, False)
+            ts, _ = literal_cut_counts(r - 1, n, True)
+            hs, _ = literal_cut_counts(r - 1, n, False)
+            rn = r * n
+            tied = 0
+            for shape, weight in restricted.items():
+                if len(set(shape)) < r:
+                    assert shape[-1] == 0 or shape[0] == n
+                    tied += weight
+            disjoint = sum(comb(rn, k) * comb(rn - k, n) for k in range(rn + 1))
+            assert disjoint == 2 ** (rn - n) * comb(rn, n)
+            assert tied <= Fraction(2 * disjoint, 2**rn) * ts
+            assert Fraction(comb(rn, n) * hs, h) == comb(n + r - 1, r - 1)
+            beta = Fraction(2 * 4**(r-1) * comb(n + r - 1, r - 1), 2**n)
+            strict = Fraction((t - tied) * 4**comb(r, 2), h)
+            ratio = Fraction(t * 4**comb(r, 2), h)
+            assert strict <= ratio <= strict + beta * Fraction(ts * 4**comb(r-1, 2), hs)
+            ensemble_total = 0
+            ensemble_weighted = 0
+            for sites in combinations(range(n + 1), r):
+                pairs = tuple(combinations(sites, 2))
+                weight = prod(comb(n, x) for x in sites) * prod((x-z)**2 for x, z in pairs)
+                ensemble_total += weight
+                ensemble_weighted += weight * prod(pair_factor(n, x, z) for x, z in pairs)
+            prefactor = prod(Fraction(n + i - j, n) for i in range(r) for j in range(r - 1))
+            assert strict == prefactor * ensemble_weighted / ensemble_total
+            checked += 1
+    return checked
 
 
-def inverse_product(n, sites):
-    return prod(Fraction(n**2, (a + b) * (2 * n - a - b))
-                for a, b in combinations(sites, 2))
+def outlier_controls():
+    n = 64
+    sites = (0, 1, 2, 62, 63, 64)
+    left = sites[:3]
+    right = sites[3:]
+    same = [pair_factor(n, x, z) for end in (left, right) for x, z in combinations(end, 2)]
+    opposite = [pair_factor(n, x, z) for x in left for z in right]
+    assert len(same) == 6 and len(opposite) == 9
+    assert same.count(Fraction(4096, 127)) == 2
+    assert max(opposite) == Fraction(1024, 1023)
+    assert prod(same + opposite) <= n**15
+    single = (0, 31, 32, 33)
+    assert sum(abs(2*x - n) > n//2 for x in single) == 1
+    assert prod(pair_factor(n, x, z) for x, z in combinations(single, 2)) > 1
+
+    checked = 0
+    for n in range(4, 14):
+        for r in range(2, min(6, n + 1)):
+            masses = Counter()
+            largest_incident_product = Fraction((2*n)**(r-1), factorial(r-1))
+            for sites in combinations(range(n + 1), r):
+                pairs = list(combinations(sites, 2))
+                mass = prod(comb(n, x) for x in sites) * prod((x-z)**2 for x, z in pairs)
+                far = tuple(x for x in sites if abs(2*x-n)*2 > n)
+                k = len(far)
+                masses[k] += mass
+                factors = {pair: pair_factor(n, *pair) for pair in pairs}
+                assert prod(factors.values()) <= Fraction(16, 7)**(len(pairs)-comb(k, 2)) * n**comb(k, 2)
+                for x in sites:
+                    incident = prod(factor for pair, factor in factors.items() if x in pair)
+                    assert incident <= largest_incident_product
+                marked = prod(factor for pair, factor in factors.items() if any(x in far for x in pair))
+                assert marked <= largest_incident_product**k
+            mu = Fraction(sum(k*mass for k, mass in masses.items()), sum(masses.values()))
+            for rest in combinations(range(n+1), r-1):
+                weights = {
+                    x: comb(n, x)*prod((x-z)**2 for z in rest)
+                    for x in range(n+1)
+                }
+                far_weight = sum(w for x, w in weights.items() if abs(2*x-n)*2 > n)
+                assert Fraction(far_weight, sum(weights.values())) <= mu
+            checked += 1
+    return checked, prod(same + opposite)
 
 
-def check_cut(r, n):
-    ordinary, _ = cut_counts(r, n, False)
-    smaller, smaller_cuts = cut_counts(r, n - r + 1, False)
-    shifted, shifted_cuts = cut_counts(r, n, True)
-    c = comb(r, 2)
-    strict = {x: count for x, count in shifted_cuts.items() if len(set(x)) == r}
-    exceptional = sum(shifted_cuts.values()) - sum(strict.values())
-    assert exceptional > 0
-    assert exceptional <= Fraction(2 * r * (2 * r - 1)**(r * n), 2**(r * n))
-    expectation = 0
-    assert len(strict) == len(smaller_cuts) == comb(n + 1, r)
-    for mu, cut in smaller_cuts.items():
-        sites = tuple(x + r - 1 - i for i, x in enumerate(mu))
-        w = weight(n, sites)
-        m = n - r + 1
-        assert cut == Fraction(factorial(r * m) * w, 2**(r * m) * factorial(n)**r)
-        f = inverse_product(n, sites)
-        assert strict[sites] == Fraction(factorial(r * n) * w, 2**(r * n) * factorial(n)**r * n**(2 * c)) * f
-        expectation += cut * f / smaller
-    prefactor = prod(Fraction(n + i - j, n) for i in range(r) for j in range(r - 1))
-    assert 4**c * Fraction(shifted - exceptional, ordinary) == prefactor * expectation
-    return shifted, ordinary, exceptional
+def matrix_controls():
+    """Use the unnormalized elementary symmetric basis and 2J over the integers."""
+    def apply_square(vector, degrees, n):
+        def apply(vector):
+            target = [0] * degrees
+            for i, value in enumerate(vector):
+                if i + 1 < degrees:
+                    target[i + 1] += (i + 1) * value
+                if i:
+                    target[i - 1] += (n + 1 - i) * value
+            return target
+
+        return apply(apply(vector))
+
+    checked = 0
+    for n in range(5, 17):
+        for r in range(2, 6):
+            for d in range(r, min(r+3, n+1)):
+                gap = d - r
+                full = [[int(i == j) for i in range(n+1)] for j in range(r)]
+                cut = [vector[:d] for vector in full]
+                for k in range(1, gap + 2):
+                    full = [apply_square(vector, n+1, n) for vector in full]
+                    cut = [apply_square(vector, d, n) for vector in cut]
+                    assert sum(full[j][j] for j in range(r)) <= r * (4*n*(r+2*k))**k
+                    if k <= gap:
+                        assert [v[:r] for v in full] == [v[:r] for v in cut]
+                    else:
+                        # At first leakage there is one path out and back, from degree r-1.
+                        edge_product = prod(i*(n+1-i) for i in range(r, d+1))
+                        assert sum(full[j][j]-cut[j][j] for j in range(r)) == edge_product
+                checked += 1
+    return checked
 
 
-def edge_squared(n, k):
-    return Fraction(k * (n + 1 - k), 4)
-
-
-def krawtchouk(n, k, x):
-    return sum((-1)**(k-j) * comb(x, j) * comb(n-x, k-j)
-               for j in range(max(0, k - n + x), min(k, x) + 1))
-
-
-def determinant(matrix):
-    matrix = [list(map(Fraction, row)) for row in matrix]
-    value = 1
-    for i, row in enumerate(matrix):
-        pivot = row[i]
-        assert pivot > 0
-        value *= pivot
-        for other in matrix[i + 1:]:
-            multiple = other[i] / pivot
-            for j in range(i + 1, len(row)):
-                other[j] -= multiple * row[j]
-    return value
-
-
-def check_ensemble(r, n):
-    mass_by_shift = Counter()
-    mass = first = second = 0
-    tilted_mass = 0
-    clip_squared = max(1, n // 3)**2
-    multipliers = [1 + Fraction(min((2 * x - n)**2, clip_squared), n**2) for x in range(n+1)]
-    for sites in combinations(range(n + 1), r):
-        w = weight(n, sites)
-        sum_squares = sum((2 * x - n)**2 for x in sites)
-        mass += w
-        first += w * sum_squares
-        second += w * sum_squares**2
-        mass_by_shift[sum(sites) - comb(r, 2)] += w
-        tilted_mass += w * prod(multipliers[x] for x in sites)
-    b = r * (n - r + 1)
-    assert set(mass_by_shift) == set(range(b + 1))
-    assert all(Fraction(mass_by_shift[k], mass) == Fraction(comb(b, k), 2**b) for k in range(b + 1))
-    mean = Fraction(first, 4 * mass)
-    variance = Fraction(second, 16 * mass) - mean**2
-    lower = edge_squared(n, r) * edge_squared(n, r-1)
-    upper = edge_squared(n, r) * edge_squared(n, r+1)
-    assert mean == Fraction(r*r*n, 4) - Fraction(r * (r-1) * (2*r-1), 12)
-    assert variance == lower + upper
-    assert variance != lower and variance != upper
-
-    polys = [[krawtchouk(n, k, x) for x in range(n+1)] for k in range(r)]
-    # Change basis without square roots. Rows are divided by the known squared norms.
-    matrix = [[sum(Fraction(comb(n, x) * u[x] * v[x], 2**n * comb(n, i)) * multipliers[x]
-                   for x in range(n+1)) for v in polys] for i, u in enumerate(polys)]
-    observed = Fraction(tilted_mass, mass)
-    assert observed == determinant(matrix)
-    assert 1 <= observed <= prod(matrix[i][i] for i in range(r))
-    return lower, upper
-
-
-def check_endpoints():
-    for n in (8, 17, 64, 257):
-        # Swap near-empty and near-full, and allow them simultaneously.
-        for pair in [(0, 1), (n-1, n), (0, 2), (n-2, n), (0, n), (1, n-1)]:
-            f = inverse_product(n, pair)
-            top = Fraction(n*n, 2*n-1)
-            assert f <= top <= n
-            assert (f == top) == (sum(pair) in (1, 2*n-1))
-        both = (0, 1, n-1, n)
-        assert inverse_product(n, both) == (Fraction(n*n, 2*n-1)**2
-                                            * Fraction(n*n, n*n-1)**2)
-
-    # The clipped integrand is an upper bound only after restricting to the good event.
-    n, sites, cutoff = 64, (0, 1, 63, 64), 16
-    p1 = sum(Fraction(2*x-n, 2) for x in sites)
-    clipped_u = Fraction((len(sites)-2) * sum(min(Fraction((2*x-n)**2, 4), cutoff**2)
-                                             for x in sites), n*n)
-    assert p1 == 0 and clipped_u == Fraction(1, 2)
-    assert inverse_product(n, sites) > 1000
-    print(f'Endpoint witness r=4 n=64 sites={sites}: F={inverse_product(n, sites)}, clipped U={clipped_u}, V=0.')
-
-
-def main():
-    source_controls = {(2, 6): 42, (3, 4): 29, (3, 6): 3532, (4, 4): 169,
-                       (4, 5): 6392, (5, 3): 16, (5, 4): 985, (6, 4): 5741}
-    cases = [(r, n) for r in range(2, 7) for n in range(max(1, r-1), 9)]
-    for r, n in cases:
-        t, h, bad = check_cut(r, n)
-        if (r, n) in source_controls:
-            assert t == source_controls[r, n]
-        if r == 2:
-            assert Fraction(t, h) == Fraction(n+1, 2 * (2*n-1))
-        if (r, n) == (2, 8):
-            assert bad == Fraction(429, 32768)
-    # Thin published checks are independent of the smaller-rectangle bijection.
-    for (r, n), count in source_controls.items():
-        assert cut_counts(r, n, True)[0] == count
-    print(f'{len(cases)} literal poset tests compared every cut weight, exceptional mass and total normalization.')
-    for r in range(2, 7):
-        for n in range(r+1, r+5):
-            lower, upper = check_ensemble(r, n)
-            if (r, n) == (4, 8):
-                print(f'At r=4 n=8 the p2 variance has contributions {lower} and {upper}; centered rank variance is 5.')
-    print('20 ensembles: full binomial rank law, both variance terms and clipped weighted Gram determinants.')
-    check_endpoints()
-    print('PASS')
-
-
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    print(f"Two-row width-three ordinary endpoint mass: {endpoint_control()} (joint mass 1/16).")
+    print(f"{interleaving_controls()} literal rectangles pass the strict-cut identity and tied-cut recursion.")
+    ensembles, witness = outlier_controls()
+    print(f"{ensembles} ensembles pass both pair bounds and all conditional single-site tests.")
+    print(f"Width 64 with three sites at each end gives product {witness}.")
+    print(f"{matrix_controls()} truncations pass block matching and the first leaking-walk test.")
+    print("PASS")
