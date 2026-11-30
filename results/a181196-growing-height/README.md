@@ -1,23 +1,27 @@
-# Hardin’s tableaux at square-root height
+# Hardin’s tableaux at positive aspect ratio
 
 ## In brief
 
-R. H. Hardin counted rectangular fillings that increase to the right, down and along both downward diagonals. Comparing these with ordinary tableaux gives a proportion with a known leading exponential term. This proof determines the factor left after that term is removed when the height is at most a constant times the square root of the width. For example, at height $r=\lfloor\sqrt n\rfloor$, the residual factor tends to $e^{-1/32}$, about $0.9692$. The proof cuts the tableau at a random rank and calculates how the fluctuations of the cut shape change the count. The multiplicative asymptotic at faster-growing heights remains open here. [Hardin’s array](https://oeis.org/A181196/internal)
+Hardin’s array counts rectangular fillings that increase along rows, columns and both downward diagonals. What happens when the number of rows grows in proportion to the width? For example, in rectangles eight times as wide as they are tall, the logarithm of the count relative to ordinary tableaux has a definite limit after the prescribed normalization, and the row lengths exposed halfway through a random filling have a predictable distribution.
+
+The proof divides a tableau at a half-rank. When the row lengths there are distinct, two shifted hook formulas give the cut’s exact weight. Those weights lead to a variational problem with a density cap, and deleting an empty or full edge row bounds the contribution from repeated lengths. A polynomial change of variables around the semicircle gives the quartic coefficient $-1/32$ as the limiting aspect tends to zero.
 
 ## What this settles
 
-For Hardin’s four-direction tableaux of positive integer height $r$ and width $n$, the ratio to ordinary tableaux multiplied by $4^{\binom r2}\exp(-(r^3-r)/(4n))$ tends to $e^{-c^4/32}$ whenever $n\to\infty$ and $r/\sqrt n\to c\in[0,\infty)$, with multiplicative asymptotics at faster-growing heights and the source’s fixed-width recurrence questions outside this result.
+For Hardin’s four-direction tableaux with $n\to\infty$ and $r/n\to\rho\in(0,1/8]$, this proves the normalized logarithmic count limit, identifies the unique limiting empirical row-length measure at either the binomial or deterministic half-rank, and gives quartic coefficient $-1/32$ after the positive-aspect limit, with larger aspect ratios and the general exact count outside the result.
 
 ## Why it matters
 
 Substantial advance
 
-The proof identifies the multiplicative factor that the earlier logarithmic asymptotic leaves undetermined at square-root height.
+The preceding square-root result describes narrower growing rectangles, while this theorem determines the leading count and the typical halfway profile for a fixed positive range of proportions.
 
-## Prior work
+## Source and prior work
 
-The preceding work gives the leading logarithm at every growing sublinear height. Sun and Vera López and collaborators developed the earlier shifted-tableau enumeration and rank decomposition. Chan gives asymptotics for fixed periodic patterns. Dal Zovo’s independent preprint counts the same solid strips with open exclusion-process walks. The Krawtchouk law for an ordinary binomialized rectangle and the general recurrence-matrix fluctuation theorem supply prior ensemble results. [Earlier published edition](https://github.com/Toolbloxindex/solved-problems/tree/ba0e18361457fc26ec034db64c70dc8655a96577/results/a181196-growing-height) · [Sun](https://arxiv.org/abs/1506.07256) · [Vera López and collaborators](https://doi.org/10.1016/j.laa.2017.05.027) · [Chan](https://arxiv.org/abs/1803.05594) · [Dal Zovo](https://arxiv.org/html/2605.29520v1) · [Ordinary ensemble](https://arxiv.org/abs/2111.12426) · [Breuer and Duits](https://arxiv.org/abs/1309.6224)
+Hardin published the array in 2010. Sun and Vera López and collaborators established shifted-strip formulas, and the latter authors gave the reflected decomposition used for the cut. Chan treats fixed periodic patterns, and Dal Zovo gives an open-exclusion enumeration of the same finite strips. The preceding edition proves a multiplicative correction at square-root height and a uniform logarithmic bound at small aspect ratio. [Hardin](https://oeis.org/A181196/internal) · [Sun](https://arxiv.org/abs/1506.07256) · [Vera López et al.](https://doi.org/10.1016/j.laa.2017.05.027) · [Chan](https://arxiv.org/abs/1803.05594) · [Dal Zovo](https://arxiv.org/html/2605.29520v1) · [Square-root edition](https://www.tomdco.com/proofs/v1.75.0/a181196-growing-height)
+
+Related limit theorems treat ordinary skew shapes, shifted staircase shapes and shifted straight shapes attached to strict partitions. The full equal-row strip here has extending right endpoints in its shifted coordinates. [Morales, Pak and Tassy](https://www.math.ucla.edu/~pak/papers/exdi.pdf) · [Linusson, Potka and Sulzgruber](https://arxiv.org/abs/1804.01795) · [Matsumoto and Śniady](https://doi.org/10.1007/s00029-020-0535-2)
 
 ## Proof and reproduction
 
-The written proof also bounds the absolute logarithmic error by a constant times $r^4/n^2$ uniformly for sufficiently small $r/n$. Run `python3 -I critical_checks.py` in this edition’s directory using Python 3.9 or later. It checks both parities against direct subset and cell-poset counts and prints rounded logarithms of exact rational strict-cut contributions along three square-root scales, followed by `PASS`. The proof and the finite checks were developed with AI assistance. [Written proof](PROOF.md) · [Finite checks](critical_checks.py) · [Replay](independent-replay.txt)
+The argument is a written proof prepared with AI assistance. It includes the strict-cut weight, a relative error estimate for all remaining cuts, the capped continuum variational problem, and the asymptotic transport calculation. The companion program uses only the Python standard library. Run `python3 independent_checks.py` to reproduce the finite arithmetic and cell-poset comparisons. [Proof](PROOF.md) · [Companion program](independent_checks.py) · [Replay output](independent-replay.txt)
