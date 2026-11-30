@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.90.0 | [The ordered Bell number identity for OEIS A089677](results/a089677-ordered-bell-identity/README.md) · An independent Lean derivation verifies the ordered Bell number identity listed in OEIS A089677 for every nonnegative index. | Lean-verified proof · pinned replay and axiom audit |
 | v1.89.0 | [Descent of flatness for toric monoid inclusions](results/mo-254047/README.md) · A Lean proof verifies that algebra flatness over a nonzero commutative ring descends to monoid flatness for dual lattice monoids of nested sharp rational polyhedral cones. | Lean-verified proof · pinned replay and axiom audit |
 | v1.88.0 | [A nonuniform size bound for existential Diophantine encodings](results/mo-405671/README.md) · The literal existential size question has a constant bound by classical case analysis on whether the input program accepts any integer. | Lean-verified proof · pinned replay and axiom audit |
 | v1.87.0 | [The zero input in a p-adic lacunary transcendence question](results/mo-258314/README.md) · The zero input gives a Lean-checked counterexample to the literal universal transcendence claim for a p-adic lacunary series. | Lean-verified proof · pinned replay and axiom audit |
