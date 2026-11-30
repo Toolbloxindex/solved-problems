@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.89.0 | [Descent of flatness for toric monoid inclusions](results/mo-254047/README.md) · A Lean proof verifies that algebra flatness over a nonzero commutative ring descends to monoid flatness for dual lattice monoids of nested sharp rational polyhedral cones. | Lean-verified proof · pinned replay and axiom audit |
 | v1.88.0 | [A nonuniform size bound for existential Diophantine encodings](results/mo-405671/README.md) · The literal existential size question has a constant bound by classical case analysis on whether the input program accepts any integer. | Lean-verified proof · pinned replay and axiom audit |
 | v1.82.1 | [The principal coefficient for repeated-cell strip tableaux](results/dal-zovo-repeated-tableaux/README.md) · Lean verifies the rectangular hook product for the dominant pole of Dal Zovo’s fixed-strip word counts. Earlier skew-tableau formulas enumerate the same words. | Lean-verified proof · pinned replay and axiom audit |
 | v1.81.0 | [A Stirling coefficient formula for OEIS A196837](results/oeis-a196837/README.md) · An independent Lean derivation verifies Wolfdieter Lang's signed Stirling number formula for the numerator coefficients in OEIS A196837. | Lean-verified proof · pinned replay and axiom audit |
