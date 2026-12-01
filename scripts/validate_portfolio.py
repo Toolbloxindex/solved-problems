@@ -8,6 +8,7 @@ import sys
 from datetime import date
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.parse import quote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,26 +100,62 @@ def integrity_errors(rows):
             yield f"{location}: known results must use tier D"
 
 
+def formalization_errors(rows):
+    seen = set()
+    for row in rows:
+        key = row["id"]
+        if key in seen:
+            yield f"{key}: duplicate formalization id"
+        seen.add(key)
+        try:
+            date.fromisoformat(row["date"])
+        except ValueError:
+            yield f"{key}: invalid calendar date"
+        expected = f"https://github.com/Toolbloxindex/solved-problems/blob/main/formalizations/{quote(key)}/statement.lean"
+        if row["lean_file"] != expected:
+            yield f"{key}: Lean file must use the entry id"
+        if row["proof_status"] != "none" and "result_url" not in row:
+            yield f"{key}: proved and disproved entries require a result link"
+        for field in ("source_url", "result_url"):
+            if field not in row:
+                continue
+            try:
+                link = urlsplit(row[field])
+                if link.hostname and not link.username and not link.password:
+                    continue
+            except ValueError:
+                pass
+            yield f"{key}: invalid {field}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("manifest", type=Path, nargs="?", default=ROOT / "portfolio.json")
+    parser.add_argument("manifest", type=Path, nargs="?")
+    parser.add_argument("--formalizations", action="store_true", help="validate the formalizations feed")
     args = parser.parse_args()
-    try:
-        manifest = args.manifest.resolve()
-        rows = json.loads(manifest.read_text(encoding="utf-8"))
-        schema = json.loads((ROOT / "docs/portfolio.schema.json").read_text(encoding="utf-8"))
-        changed = normalize_legacy_entries(rows)
-        errors = list(schema_errors(rows, schema, "portfolio"))
-        if not errors:
-            errors = list(integrity_errors(rows))
-        if not errors and changed:
-            write_manifest(manifest, rows)
-            print(f"Warning: normalized legacy categorization in {changed} entries in {args.manifest}", file=sys.stderr)
-    except (OSError, ValueError) as error:
-        parser.exit(1, f"{error}\n")
-    if errors:
-        parser.exit(1, "\n".join(errors) + "\n")
-    print(f"Validated {len(rows)} portfolio entries")
+    default_checks = [(ROOT / "portfolio.json", "portfolio"), (ROOT / "formalizations.json", "formalizations")]
+    if args.manifest or args.formalizations:
+        path = args.manifest or ROOT / "formalizations.json"
+        kind = "formalizations" if args.formalizations or path.name == "formalizations.json" else "portfolio"
+        default_checks = [(path, kind)]
+    for path, kind in default_checks:
+        try:
+            manifest = path.resolve()
+            rows = json.loads(manifest.read_text(encoding="utf-8"))
+            schema = json.loads((ROOT / "docs" / f"{kind}.schema.json").read_text(encoding="utf-8"))
+            changed = normalize_legacy_entries(rows) if kind == "portfolio" else 0
+            errors = list(schema_errors(rows, schema, kind))
+            if not errors:
+                integrity = formalization_errors if kind == "formalizations" else integrity_errors
+                errors = list(integrity(rows))
+            if not errors and changed:
+                write_manifest(manifest, rows)
+                print(f"Warning: normalized legacy categorization in {changed} entries in {path}", file=sys.stderr)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"{error}\n")
+        if errors:
+            parser.exit(1, "\n".join(errors) + "\n")
+        print(f"Validated {len(rows)} {kind} entries")
 
 
 if __name__ == "__main__":

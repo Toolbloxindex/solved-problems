@@ -136,7 +136,38 @@ Mapping from the old values:
 
 **Removed:** "Significance (our assessment)", "Lean status", "Verification method" (merged into Assurance), and the generic result type "Proof".
 
-## 9. Publisher checklist (each new entry)
+## 9. Formalizations (statement-only Lean work)
+
+A formalization is a faithful Lean statement of a problem, with no proof. It covers open questions from MathOverflow, OEIS and arXiv, as well as named problems. It is listed as its own kind, so it never mixes with proved results.
+
+**When to publish:**
+- only after the statement has been accepted into the public problem catalogue, **or** after another formalization of the same problem was accepted first (`superseded`);
+- never while our submission is still pending, because publishing early lets others copy it.
+
+**Feed:** each formalization is one entry in `formalizations.json` in `Toolbloxindex/solved-problems`, with the Lean file under `formalizations/<id>/statement.lean`. It never goes into `portfolio.json`.
+
+**Required fields:**
+
+| Field | Allowed values |
+|---|---|
+| `id`, `title`, `date` | `title` names the problem, not a result, for example "Formal statement: …". |
+| `source`, `source_url` | Same values as §1. |
+| `problem_status` | `open_problem`, `conjecture`, `known_result`. This is the status of the underlying question. |
+| `importance_tier` | `A`–`D`, applied to the **underlying problem** with the §2 rules. Most catalogue questions are `C`. |
+| `importance_reason` | One sentence of evidence. |
+| `subject_area` / `subject` | As in §6. |
+| `fidelity` | Always `independently_reviewed`. Only statements that passed the checker **and** the independent fidelity review are published. |
+| `acceptance` | `accepted` or `superseded`. |
+| `proof_status` | `none`, `proved` or `disproved`. If ours becomes `proved` or `disproved`, link the result entry. |
+| `lean_file` | Link to the Lean file. |
+| `conventions` | One line listing the modelling choices taken from the docstring. |
+
+**Page:** tomdco.com/proofs gains a top-level **Kind** switch, "Results | Formalizations", with Results as the default.
+- Formalizations use the same pagination (10/15/20) and the filters Importance, Problem status, Source, Subject and Proof status.
+- Card line: `Tier · Subject · Problem status · Proof status`.
+- Never claim a formalization solves anything. The text says "formal statement".
+
+## 10. Publisher checklist (each new entry)
 
 1. Fill every field in §1. Choose the tier with §2 and the adjustment rules, and write `importance_reason` with concrete evidence.
 2. Check the literature, MathOverflow answers and LeftToSolve for prior solutions. Set `status_before` and `precedence` honestly.
