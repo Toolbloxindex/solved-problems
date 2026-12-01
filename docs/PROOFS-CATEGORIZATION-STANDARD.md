@@ -138,11 +138,11 @@ Mapping from the old values:
 
 ## 9. Formalizations (statement-only Lean work)
 
-A formalization is a faithful Lean statement of a problem, with no proof. It covers open questions from MathOverflow, OEIS and arXiv, as well as named problems. It is listed as its own kind, so it never mixes with proved results.
+A formalization is a faithful Lean statement of a problem, with no proof. It covers open questions from MathOverflow, OEIS and arXiv, as well as named problems. Formalizations lists statements we authored, including the statements in our proved or disproved Lane B pairs. Lane A proofs use statements written by others and appear only in Results.
 
 **When to publish:**
 - only after the statement has been accepted into the public problem catalogue, **or** after another formalization of the same problem was accepted first (`superseded`);
-- never while our submission is still pending, because publishing early lets others copy it.
+- wait for any pending statement submission to resolve. Exclude statements marked `statement_suspect` or quarantined.
 
 **Feed:** each formalization is one entry in `formalizations.json` in `Toolbloxindex/solved-problems`, with the Lean file under `formalizations/<id>/statement.lean`. It never goes into `portfolio.json`.
 
@@ -158,7 +158,9 @@ A formalization is a faithful Lean statement of a problem, with no proof. It cov
 | `subject_area` / `subject` | As in §6. |
 | `fidelity` | Always `independently_reviewed`. Only statements that passed the checker **and** the independent fidelity review are published. |
 | `acceptance` | `accepted` or `superseded`. |
-| `proof_status` | `none`, `proved` or `disproved`. If ours becomes `proved` or `disproved`, link the result entry. |
+| `authored_by_us` | Always `true`. |
+| `proof_status` | `none`, `proved` or `disproved`. |
+| `result_url` | Required for `proved` and `disproved`. Links to the corresponding result entry. |
 | `lean_file` | Link to the Lean file. |
 | `conventions` | One line listing the modelling choices taken from the docstring. |
 
