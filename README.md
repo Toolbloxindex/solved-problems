@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.91.0 | [A zero-factor counterexample to division of singular cochains](results/mo-195056/README.md) · The zero left factor on a one-point space refutes the proposed division rule for singular cochains in degree one. | Lean-verified proof · pinned replay and axiom audit |
 | v1.90.0 | [The alternating binomial transform with ordered Bell zeroth term set to zero](results/a089677-ordered-bell-identity/README.md) · Lean verifies Jovovic’s formula `(A000670(n) − (−1)ⁿ)/2` for every `n ≥ 0`. The separate Erdős–Moser conjecture remains open. | Lean-verified proof · pinned replay and axiom audit |
 | v1.89.0 | [Descent of flatness for toric monoid inclusions](results/mo-254047/README.md) · A Lean proof verifies that algebra flatness over a nonzero commutative ring descends to monoid flatness for dual lattice monoids of nested sharp rational polyhedral cones. | Lean-verified proof · pinned replay and axiom audit |
 | v1.88.0 | [A nonuniform size bound for existential Diophantine encodings](results/mo-405671/README.md) · The literal existential size question has a constant bound by classical case analysis on whether the input program accepts any integer. | Lean-verified proof · pinned replay and axiom audit |
