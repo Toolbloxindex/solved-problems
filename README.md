@@ -16,6 +16,7 @@ python3 results/songsuwan-node-kayles-counterexample/verify.py
 
 | Release | Problem and result | Verification |
 | --- | --- | --- |
+| v1.101.0 | [The based path space of an interval admits no CW structure](results/mo-137614/README.md) · The mapping path space of the cellular map from a point to an endpoint of the interval admits no CW structure compatible with its compact-open topology. | Lean-verified proof · pinned replay and axiom audit |
 | v1.100.0 | [Strong-dual irreducibility forces closed-subspace irreducibility over the p-adics](results/mo-290399/README.md) · For a continuous Lie algebra action over the p-adics on the stated Hausdorff locally convex space, topological irreducibility of its strong dual implies topological irreducibility of the original action. | Lean-verified proof · pinned replay and axiom audit |
 | v1.99.0 | [No surjection from real-line homeomorphisms onto the stated additive targets](results/mo-346482/README.md) · In dimension one, the homeomorphism group with the compact-open topology admits no continuous surjective homomorphism onto either target specified in MathOverflow 346482. | Lean-verified proof · pinned replay and axiom audit |
 | v1.98.0 | [Weak convergence of divergence-free fields need not give a strongly convergent subsequence](results/mo-242028/README.md) · On the unbounded plane, a weakly convergent sequence in the solenoidal Sobolev space can have no subsequence converging strongly in the divergence-free square-integrable space to its weak limit. | Lean-verified proof · pinned replay and axiom audit |
