@@ -14,7 +14,8 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = {"array": list, "integer": int, "object": dict, "string": str}
 KEYWORDS = {"$schema", "title", "type", "enum", "required", "properties",
-            "pattern", "minItems", "uniqueItems", "items", "minimum", "maximum"}
+            "pattern", "minItems", "uniqueItems", "items", "minimum", "maximum",
+            "const", "if", "then"}
 
 
 def normalize_legacy_entries(rows):
@@ -58,6 +59,12 @@ def schema_errors(value, schema, location):
         return
     if "enum" in schema and not any(type(value) is type(item) and value == item for item in schema["enum"]):
         yield f"{location}: expected one of {schema['enum']}, got {value!r}"
+    if "const" in schema:
+        expected_value = schema["const"]
+        if type(value) is not type(expected_value) or value != expected_value:
+            yield f"{location}: expected {expected_value!r}"
+    if "if" in schema and not list(schema_errors(value, schema["if"], location)):
+        yield from schema_errors(value, schema.get("then", {}), location)
     if "pattern" in schema and not re.search(schema["pattern"], value):
         yield f"{location}: value does not match {schema['pattern']}"
     if "minimum" in schema and value < schema["minimum"]:
@@ -111,11 +118,10 @@ def formalization_errors(rows):
             date.fromisoformat(row["date"])
         except ValueError:
             yield f"{key}: invalid calendar date"
-        expected = f"https://github.com/Toolbloxindex/solved-problems/blob/main/formalizations/{quote(key)}/statement.lean"
-        if row["lean_file"] != expected:
-            yield f"{key}: Lean file must use the entry id"
-        if row["proof_status"] != "none" and "result_url" not in row:
-            yield f"{key}: proved and disproved entries require a result link"
+        lean_path = urlsplit(row["lean_file"]).path.removeprefix("/Toolbloxindex/solved-problems/blob/main/")
+        section = lean_path.split("/", 1)[0]
+        if section in {"formalizations", "proofs"} and not lean_path.startswith(f"{section}/{quote(key)}/"):
+            yield f"{key}: archived Lean file must use the entry id"
         for field in ("source_url", "result_url"):
             if field not in row:
                 continue

@@ -136,15 +136,15 @@ Mapping from the old values:
 
 **Removed:** "Significance (our assessment)", "Lean status", "Verification method" (merged into Assurance), and the generic result type "Proof".
 
-## 9. Formalizations (statement-only Lean work)
+## 9. Formalizations
 
-A formalization is a faithful Lean statement of a problem, with no proof. It covers open questions from MathOverflow, OEIS and arXiv, as well as named problems. Formalizations lists statements we authored, including the statements in our proved or disproved Lane B pairs. Lane A proofs use statements written by others and appear only in Results.
+A formalization is a faithful Lean statement of a problem. The feed covers statements we authored, including those in published releases with full proofs, disproofs or partial results. The Results feed records what the proof establishes.
 
 **When to publish:**
-- only after the statement has been accepted into the public problem catalogue, **or** after another formalization of the same problem was accepted first (`superseded`);
+- publish after acceptance into the LeftToSolve catalogue, after a competing formalization was accepted first (`superseded`), or after we publish an independently reviewed Lean result outside the catalogue (`published`);
 - wait for any pending statement submission to resolve. Exclude statements marked `statement_suspect` or quarantined.
 
-**Feed:** each formalization is one entry in `formalizations.json` in `Toolbloxindex/solved-problems`, with the Lean file under `formalizations/<id>/statement.lean`. It never goes into `portfolio.json`.
+**Feed:** each formalization is one entry in `formalizations.json` in `Toolbloxindex/solved-problems`, with a link to the public Lean statement. New statement-only releases use `formalizations/<id>/statement.lean`. Backfills link to the existing Lean source in `results/` or `proofs/` and the corresponding result page.
 
 **Required fields:**
 
@@ -157,12 +157,12 @@ A formalization is a faithful Lean statement of a problem, with no proof. It cov
 | `importance_reason` | One sentence of evidence. |
 | `subject_area` / `subject` | As in §6. |
 | `fidelity` | Always `independently_reviewed`. Only statements that passed the checker **and** the independent fidelity review are published. |
-| `acceptance` | `accepted` or `superseded`. |
+| `acceptance` | `accepted` for catalogue entries, `superseded` when a competing formalization was accepted first, or `published` for a release outside the catalogue. |
 | `authored_by_us` | Always `true`. |
-| `proof_status` | `none`, `proved` or `disproved`. |
-| `result_url` | Required for `proved` and `disproved`. Links to the corresponding result entry. |
+| `proof_status` | `none`, `proved`, `disproved` or `partial`. Use `partial` when the result verifies only part of the underlying problem. |
+| `result_url` | Required for `proved`, `disproved` and `partial`. Links to the corresponding result entry. |
 | `lean_file` | Link to the Lean file. |
-| `conventions` | One line listing the modelling choices taken from the docstring. |
+| `conventions` | One line listing the modelling choices documented in the Lean source or release notes. |
 
 **Page:** tomdco.com/proofs gains a top-level **Kind** switch, "Results | Formalizations", with Results as the default.
 - Formalizations use the same pagination (10/15/20) and the filters Importance, Problem status, Source, Subject and Proof status.
