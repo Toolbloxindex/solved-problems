@@ -18,4 +18,4 @@ I reviewed the exact submitted proof and checker as the second research session.
 
 ## Verdict
 
-Passed for the two rank-31 weighted counterexamples. The strictly positive construction is proved by the exact written certificate. The separate pinned Lean development covers the two-term witness through the insertion recurrence, including the source factor of x. This proof gives an obstruction to extending the arbitrary-weight theorem to four deletions. The all-rank equal-weight question remains open.
+Passed for the two rank-31 weighted counterexamples. The strictly positive construction is proved by the exact written certificate. The separate pinned Lean development covers the two-term witness through the insertion recurrence, including the source factor of x. This proof gives an obstruction to extending the arbitrary-weight theorem to four deletions. The all-rank equal-weight problem remains open.

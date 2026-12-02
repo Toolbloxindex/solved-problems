@@ -2,7 +2,7 @@
 
 ## In brief
 
-The second-kind Jacobi–Stirling numbers form a triangular array that depends on a real parameter $`u`$. Each diagonal has a generating function whose numerator is a polynomial. The question is how far below zero $`u`$ can go while every one of those polynomials still has only real zeros.
+The second-kind Jacobi–Stirling numbers form a triangular array that depends on a real parameter $`u`$. Each diagonal has a generating function whose numerator is a polynomial. The problem is how far below zero $`u`$ can go while every one of those polynomials still has only real zeros.
 
 At $`u=-6/5`$, all the diagonal numerators have real zeros. Apart from the factor $`x`$, the second numerator has three negative zeros, one in each of the intervals cut out by $`-2,-1,-1/20,0`$. The odd diagonals each have one positive zero. The proof uses the first three generating-series coefficients to control where two negative zeros appear at each odd-to-even step.
 
@@ -16,7 +16,7 @@ For every real $`u<0`$, all second-kind Jacobi–Stirling diagonal numerators of
 
 Substantial advance
 
-The result extends Lin and Zeng's nonpositive-root range to the exact negative cutoff for real zeros and shows that the second diagonal decides the question for the whole family.
+The result extends Lin and Zeng's nonpositive-root range to the exact negative cutoff for real zeros and shows that the second diagonal decides the problem for the whole family.
 
 ## Source and scope
 

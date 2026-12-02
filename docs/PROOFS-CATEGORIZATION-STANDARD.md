@@ -7,7 +7,7 @@ This standard applies to every result entry in `portfolio.json` (repo `Toolbloxi
 | Field | Allowed values |
 |---|---|
 | `importance_tier` | `A`, `B`, `C`, `D` (see §2) |
-| `importance_reason` | One sentence giving the evidence for the tier: source, age of the question, attention, citations. |
+| `importance_reason` | One sentence giving the evidence for the tier: source, age of the problem, attention, citations. |
 | `status_before` | `open_problem`, `conjecture`, `known_result`, `exercise` |
 | `source` | `oeis`, `mathoverflow`, `arxiv`, `erdos`, `literature`, `original`, `other`. Also requires `source_url`. |
 | `precedence` | `first_known`, `independent`, `superseded` (see §4) |
@@ -25,16 +25,16 @@ Apply the rules from the top down. The first tier whose rule holds is the tier.
   - an Erdős problem with a number;
   - a named conjecture;
   - a conjecture stated in a published paper and cited by at least 10 later works;
-  - a MathOverflow question that stayed unanswered for at least 2 years, with a score of at least 25 or at least 10k views.
+  - a MathOverflow problem that stayed unanswered for at least 2 years, with at least 25 post points or 10,000 views.
 
   Both conditions are required: `status_before ∈ {open_problem, conjecture}` and `scope = full`.
 - **B, Notable.** The result does one of the following:
-  - settles an open question or conjecture posed in a paper or by a named author;
+  - settles an open problem or conjecture posed in a paper or by a named author;
   - improves a published bound;
-  - answers a MathOverflow question that stayed unanswered for at least 1 year with a score of at least 5;
+  - solves a MathOverflow problem that stayed unanswered for at least 1 year with at least 5 post points;
   - gives the full solution of a nontrivial family that the source left open.
 - **C, Focused.** The result is narrow:
-  - a catalogue-level claim, such as an OEIS formula, a recurrence, a g.f. or term conjecture, or a small MathOverflow question;
+  - a catalogue-level claim, such as an OEIS formula, a recurrence, a g.f. or term conjecture, or a small MathOverflow problem;
   - a special case of a larger open problem;
   - a correction of a stated claim;
   - exact values for a finite range.
@@ -50,6 +50,11 @@ Apply the rules from the top down. The first tier whose rule holds is the tier.
   - add a `claim_note` explaining the difference.
 - When another solver was first, set `precedence = independent` or `superseded`. The tier stays the same, but the entry must not suggest it came first.
 - Never describe a result as "new", a "breakthrough" or a "substantial advance" unless it is tier A or B and the evidence is stated in `importance_reason`.
+
+Keep post points and vote counts out of published entries. Refer to the source as a
+problem. When reporting how long a problem had no posted answer by the audit,
+use the source creation date and audit date to count calendar years, months, and
+days. Keep the existing day count where a date is unavailable.
 
 ## 3. Status before
 
@@ -152,8 +157,8 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 |---|---|
 | `id`, `title`, `date` | `title` names the problem, not a result, for example "Formal statement: …". |
 | `source`, `source_url` | Same values as §1. |
-| `problem_status` | `open_problem`, `conjecture`, `known_result`. This is the status of the underlying question. |
-| `importance_tier` | `A`–`D`, applied to the **underlying problem** with the §2 rules. Most catalogue questions are `C`. |
+| `problem_status` | `open_problem`, `conjecture`, `known_result`. This is the status of the underlying problem. |
+| `importance_tier` | `A`–`D`, applied to the **underlying problem** with the §2 rules. Most catalogue problems are `C`. |
 | `importance_reason` | One sentence of evidence. |
 | `subject_area` / `subject` | As in §6. |
 | `fidelity` | Always `independently_reviewed`. Only statements that passed the checker **and** the independent fidelity review are published. |

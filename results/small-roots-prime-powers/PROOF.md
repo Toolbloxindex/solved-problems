@@ -12,4 +12,4 @@ $$
 
 The modulus exceeds $B$, giving infinitely many distinct moduli for this fixed polynomial.
 
-For any proposed finite upper bound $C$, take an integer $`k>\max(1,C)`$ and fix $`f_k`$ before choosing any modulus. Infinitely many of its moduli have ratio strictly greater than $C$. Taking $k=3$ already refutes the proposed bound of 2. The argument uses repeated factors, as permitted in the original question. [Source](https://mathoverflow.net/questions/202423/small-polynomial-roots-modulo-prime-powers)
+For any proposed finite upper bound $C$, take an integer $`k>\max(1,C)`$ and fix $`f_k`$ before choosing any modulus. Infinitely many of its moduli have ratio strictly greater than $C$. Taking $k=3$ already refutes the proposed bound of 2. The argument uses repeated factors, as permitted in the original problem. [Source](https://mathoverflow.net/questions/202423/small-polynomial-roots-modulo-prime-powers)

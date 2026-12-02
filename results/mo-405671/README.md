@@ -2,7 +2,7 @@
 
 ## In brief
 
-If the only requirement is that some equation have an integer solution exactly when a program accepts an integer, two fixed equations suffice. Classical case analysis selects the equation. Constructing it effectively from the program is a different question addressed by prior work.
+If the only requirement is that some equation have an integer solution exactly when a program accepts an integer, two fixed equations suffice. Classical case analysis selects the equation. Constructing it effectively from the program is a different problem addressed by prior work.
 
 ## What this settles
 
@@ -12,7 +12,7 @@ For the literal existential formulation, each program has an equisatisfiable Dio
 
 Focused contribution
 
-The proof isolates the role of an effective translation in the intended question about equation size.
+The proof isolates the role of an effective translation in the intended problem about equation size.
 
 ## Prior work and attribution
 

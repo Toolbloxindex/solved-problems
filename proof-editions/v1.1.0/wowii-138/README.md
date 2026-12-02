@@ -4,7 +4,7 @@ AI-assisted research note, 26 November 2026.
 
 **Result.** There is a tree whose longest induced path has 17 vertices, although Conjecture 138 of *Written on the Wall II* requires at least 18. The same construction gives infinitely many counterexamples.
 
-## The published question
+## The published problem
 
 Graffiti.pc Conjecture 138, announced on 12 July 2005, proposes the following inequality for every simple connected graph G.
 

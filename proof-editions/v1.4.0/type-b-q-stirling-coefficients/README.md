@@ -2,7 +2,7 @@
 
 Tomás Correia · November 2026 · Technical note with Lean proofs
 
-A combined technical note on seven Lean-verified results. Strict adjacent log-concavity in second-kind column one begins at rank six for ranks at least two. The note also proves a rising-side inequality in first-kind column one and parity log-concavity on the second diagonal of both families. The full all-column question remains open.
+A combined technical note on seven Lean-verified results. Strict adjacent log-concavity in second-kind column one begins at rank six for ranks at least two. The note also proves a rising-side inequality in first-kind column one and parity log-concavity on the second diagonal of both families. The full all-column problem remains open.
 
 ## Second-kind column one
 
@@ -83,7 +83,7 @@ Bruce E. Sagan and Joshua P. Swanson formulated Conjecture 7.5 in *q-Stirling nu
 
 ## Relationship to prior work
 
-Sagan and Swanson, q-Stirling numbers in type B (doi:10.1016/j.ejc.2023.103899), give the recurrences in Definition 1.5, symmetric-function formulas in Theorem 2.1, and the parity question in Conjecture 7.5. Their Theorem 7.2 and Corollary 7.3 compare polynomials across columns. The inequalities here compare coefficients within a fixed polynomial. Bottom-heaviness (Conjecture 7.6) compares reflected degrees, and asymptotic normality (Conjecture 7.8) describes a limiting distribution. This note consolidates the project’s proofs from GitHub releases v1.0.0 and v1.3.0 and makes no claim of discovery priority. The two earlier releases contain the original arguments. The independently run Comparator preflight checked a module-format port of all seven statements.
+Sagan and Swanson, q-Stirling numbers in type B (doi:10.1016/j.ejc.2023.103899), give the recurrences in Definition 1.5, symmetric-function formulas in Theorem 2.1, and the parity problem in Conjecture 7.5. Their Theorem 7.2 and Corollary 7.3 compare polynomials across columns. The inequalities here compare coefficients within a fixed polynomial. Bottom-heaviness (Conjecture 7.6) compares reflected degrees, and asymptotic normality (Conjecture 7.8) describes a limiting distribution. This note consolidates the project’s proofs from GitHub releases v1.0.0 and v1.3.0 and makes no claim of discovery priority. The two earlier releases contain the original arguments. The independently run Comparator preflight checked a module-format port of all seven statements.
 
 - [Second-kind proof and finite replay](https://github.com/Toolbloxindex/solved-problems/tree/v1.0.0/results/first-column)
 - [Rising-side, support and diagonal proofs](https://github.com/Toolbloxindex/solved-problems/tree/v1.3.0/results/sagan-swanson-column-one)

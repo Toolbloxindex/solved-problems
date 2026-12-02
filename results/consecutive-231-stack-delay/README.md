@@ -12,7 +12,7 @@ The Lean declaration constructs a permutation of 1 through n and excludes member
 
 ## Scope and prior work
 
-Seidel and Sun ask about the maximal transient length. Kai Yi gives a uniform lower bound of n − 1 and asks whether the maximum divided by n diverges. The bound here leaves that growth question open. Priority beyond the cited comparison remains undetermined. [Seidel and Sun, Question 4.3](https://arxiv.org/abs/2308.05868) · [Yi, Section 4](https://arxiv.org/abs/2604.18626)
+Seidel and Sun ask about the maximal transient length. Kai Yi gives a uniform lower bound of n − 1 and asks whether the maximum divided by n diverges. The bound here leaves that growth problem open. Priority beyond the cited comparison remains undetermined. [Seidel and Sun, item 4.3](https://arxiv.org/abs/2308.05868) · [Yi, Section 4](https://arxiv.org/abs/2604.18626)
 
 ## Reproduce
 

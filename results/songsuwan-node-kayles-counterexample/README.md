@@ -8,7 +8,7 @@ $$
 g(B_{4j+5})=8,\qquad g(B_{4j+7})=9.
 $$
 
-The endpoint-rooted path has branching vector $(1,1,1,1)$. Taking $j=N$ contradicts period two after any proposed onset $N$. The host contains cycles, so the tree-only question in Conjecture 1 remains open. [Source statement, §4](https://arxiv.org/html/2512.24221v2#S4)
+The endpoint-rooted path has branching vector $(1,1,1,1)$. Taking $j=N$ contradicts period two after any proposed onset $N$. The host contains cycles, so the tree-only problem in Conjecture 1 remains open. [Source statement, §4](https://arxiv.org/html/2512.24221v2#S4)
 
 ## Literal host and its option sets
 

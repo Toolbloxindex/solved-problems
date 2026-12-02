@@ -16,7 +16,7 @@ The counterexample shows that primaryness and homogeneity together still allow t
 
 ## Prior work and attribution
 
-Serge the Toaster posed the question on [MathOverflow](https://mathoverflow.net/questions/422730/jacobian-ideal-as-primary-idea) and clarified in the comments that the Jacobian ideal includes the polynomial and its first partials. The proof below treats that definition in the analytic germ ring. The public edition makes no priority claim.
+Serge the Toaster posed the problem on [MathOverflow](https://mathoverflow.net/questions/422730/jacobian-ideal-as-primary-idea) and clarified in the comments that the Jacobian ideal includes the polynomial and its first partials. The proof below treats that definition in the analytic germ ring. The public edition makes no priority claim.
 
 The Toolbloxindex factory prepared this Lean development with GPT-6.2 Sol assistance. The release uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 

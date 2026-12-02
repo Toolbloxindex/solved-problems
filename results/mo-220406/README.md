@@ -12,7 +12,7 @@ For the real line, the presheaf of smooth families of real-valued functions is n
 
 Focused contribution
 
-The example gives a negative answer to the universal ind-representability question.
+The example gives a negative answer to the universal ind-representability problem.
 
 ## Prior work and attribution
 

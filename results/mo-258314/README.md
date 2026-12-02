@@ -1,8 +1,8 @@
-# The zero input in a p-adic lacunary transcendence question
+# The zero input in a p-adic lacunary transcendence problem
 
 ## In brief
 
-The source asks whether the sum of $a^{2^n}$ is transcendental for algebraic $a$ of $p$-adic norm less than one. The stated range includes $a=0$. At zero the sum is algebraic, and the question for nonzero arguments remains open in this edition.
+The source asks whether the sum of $a^{2^n}$ is transcendental for algebraic $a$ of $p$-adic norm less than one. The stated range includes $a=0$. At zero the sum is algebraic, and the problem for nonzero arguments remains open in this edition.
 
 ## What this settles
 
@@ -12,7 +12,7 @@ The choice $p=2$ and $a=0$ refutes the universal claim as stated, and the nonzer
 
 Focused contribution
 
-The formal counterexample identifies the missing nonzero hypothesis in the stated transcendence question.
+The formal counterexample identifies the missing nonzero hypothesis in the stated transcendence problem.
 
 ## Prior work and attribution
 

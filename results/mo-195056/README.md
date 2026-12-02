@@ -16,7 +16,7 @@ The formal check identifies the zero-factor exception and separates it from the 
 
 ## Prior work and attribution
 
-Ali Taghavi posed the question, and Alex Degtyarev identified the zero-factor obstruction in the [original discussion](https://mathoverflow.net/questions/195056). The author then asked about an additional nonvanishing condition.
+Ali Taghavi posed the problem, and Alex Degtyarev identified the zero-factor obstruction in the [original discussion](https://mathoverflow.net/questions/195056). The author then asked about an additional nonvanishing condition.
 
 The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 

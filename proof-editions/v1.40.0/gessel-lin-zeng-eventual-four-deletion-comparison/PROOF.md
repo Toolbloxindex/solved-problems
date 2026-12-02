@@ -248,7 +248,7 @@ there. Strict interior positivity of $`\sigma_4`$ makes this a positive lower bo
 
 ## Zero endpoint
 
-Use the reviewed moving near-zero theorem for the same reduced polynomials $`P_n=A_{n,0}`$ and $`B_n=D_{3n-1}A_{n+1,4}`$. Its hypothesis is a sequence of negative roots $`\alpha_n`$ of $`P_n`$, along ranks tending to infinity, with $`\alpha_n\to0`$. Its conclusion is eventual positivity of $`B_n(\alpha_n)/[(-\alpha_n)P_n'(\alpha_n)\binom{n+1}4]`$. The theorem uses the theta window at the smallest ordinals and the centered marked Poisson estimate at the remaining moving roots. Since $`\binom{n+1}4>0`$ at the ranks in question, it gives precisely the required pivot sign for any sequence with $`t\to0`$. [Reviewed near-zero theorem](MOVING-NEAR-ZERO.md)
+Use the reviewed moving near-zero theorem for the same reduced polynomials $`P_n=A_{n,0}`$ and $`B_n=D_{3n-1}A_{n+1,4}`$. Its hypothesis is a sequence of negative roots $`\alpha_n`$ of $`P_n`$, along ranks tending to infinity, with $`\alpha_n\to0`$. Its conclusion is eventual positivity of $`B_n(\alpha_n)/[(-\alpha_n)P_n'(\alpha_n)\binom{n+1}4]`$. The theorem uses the theta window at the smallest ordinals and the centered marked Poisson estimate at the remaining moving roots. Since $`\binom{n+1}4>0`$ at the ranks under consideration, it gives precisely the required pivot sign for any sequence with $`t\to0`$. [Reviewed near-zero theorem](MOVING-NEAR-ZERO.md)
 
 ## Conclusion
 

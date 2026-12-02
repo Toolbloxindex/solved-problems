@@ -2,7 +2,7 @@
 
 ## In brief
 
-The Jacobi–Stirling numbers form a triangular array controlled by a parameter $`u`$. Each fixed diagonal has a generating series with a polynomial numerator. Lin and Zeng studied when the zeros are all nonpositive. Here the question is when every numerator has real zeros, allowing either sign.
+The Jacobi–Stirling numbers form a triangular array controlled by a parameter $`u`$. Each fixed diagonal has a generating series with a polynomial numerator. Lin and Zeng studied when the zeros are all nonpositive. Here the problem is when every numerator has real zeros, allowing either sign.
 
 The first diagonal already has a positive zero when $`u>1`$. At $`u=2`$ the second numerator still has only real zeros. As the parameter increases beyond $`2`$, two positive zeros meet at $`\rho`$ and then become a nonreal pair. The second diagonal determines the exact threshold. Below and at that threshold, a weighted derivative argument accounts for every zero on the two real intervals outside $`[0,1]`$ at each later step.
 
@@ -16,7 +16,7 @@ For every nonnegative real parameter $`u`$, all second-kind Jacobi–Stirling di
 
 Substantial advance
 
-This extends the known range for real zeros beyond the nonpositive-root range of Lin and Zeng and shows that checking the first two diagonals completely decides the all-diagonal question for nonnegative parameters.
+This extends the known range for real zeros beyond the nonpositive-root range of Lin and Zeng and shows that checking the first two diagonals completely decides the all-diagonal problem for nonnegative parameters.
 
 ## Prior work and scope
 

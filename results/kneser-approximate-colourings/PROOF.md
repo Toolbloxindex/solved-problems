@@ -1,6 +1,6 @@
 # Approximate colourings of the Kneser graph
 
-For $k\ge1$ let $`G_k=KG(4k,k)`$ have as vertices the $k$-subsets of a $4k$-element ground set, with an edge between disjoint subsets. The source asks whether for every fixed $\varepsilon>0$, every sufficiently large $k$ admits a five-colouring with at most an $\varepsilon$ fraction of monochromatic edges. It also asks the corresponding question for other fixed palette sizes. [Original MathOverflow question](https://mathoverflow.net/questions/471291)
+For $k\ge1$ let $`G_k=KG(4k,k)`$ have as vertices the $k$-subsets of a $4k$-element ground set, with an edge between disjoint subsets. The source asks whether for every fixed $\varepsilon>0$, every sufficiently large $k$ admits a five-colouring with at most an $\varepsilon$ fraction of monochromatic edges. It also asks the corresponding problem for other fixed palette sizes. [Original MathOverflow problem](https://mathoverflow.net/questions/471291)
 
 **Theorem.** Every five-colouring of $`G_k`$ for positive even $k$ has at least $1/70$ of its edges monochromatic, and equality is attained at $k=2$. For every fixed palette size $q\ge1$ there is a positive lower bound depending only on $q$ that applies to every sufficiently large $k$.
 
@@ -24,7 +24,7 @@ For $q=1$, every edge is monochromatic. For $q\ge2$ put $r=q-1$ and let $H=KG(3r
 
 For any $q$-colouring of $`G_k`$, composing the permuted homomorphism with the colouring gives at least one monochromatic edge of $H$ for every permutation. Each individual edge of $H$ has a uniform image among the edges of $`G_k`$. The same expectation argument gives $p\ge 1/|E(H)|$. This refutes the approximate-colouring statement for each fixed number of colours. [Lovász's Kneser theorem](https://doi.org/10.1016/0097-3165(78)90022-5)
 
-Using $KG(10,3)$ for five colours gives $p\ge1/2100$ for every $k\ge10$, since its chromatic number is six and $10\lceil k/3\rceil\le4k$ in that range. The question also describes a separate application involving orientations on four-cliques. Its existence question remains open in this work.
+Using $KG(10,3)$ for five colours gives $p\ge1/2100$ for every $k\ge10$, since its chromatic number is six and $10\lceil k/3\rceil\le4k$ in that range. The problem also describes a separate application involving orientations on four-cliques. Its existence problem remains open in this work.
 
 ## Prior work
 

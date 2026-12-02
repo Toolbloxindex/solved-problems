@@ -16,7 +16,7 @@ The example shows where the choice of topology in the mapping-cylinder construct
 
 ## Prior work and attribution
 
-Jeff Strom asked the question on [MathOverflow](https://mathoverflow.net/questions/49533). [Strøm’s construction](https://ncatlab.org/nlab/files/Strom_HomotopyCategory.pdf) modifies the topology to obtain a fibration. [Melikhov’s uniform construction](https://arxiv.org/abs/1106.3249), also mentioned in the source, uses a different topology.
+Jeff Strom asked the problem on [MathOverflow](https://mathoverflow.net/questions/49533). [Strøm’s construction](https://ncatlab.org/nlab/files/Strom_HomotopyCategory.pdf) modifies the topology to obtain a fibration. [Melikhov’s uniform construction](https://arxiv.org/abs/1106.3249), also mentioned in the source, uses a different topology.
 
 The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 

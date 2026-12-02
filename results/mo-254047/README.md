@@ -16,7 +16,7 @@ This Lean formalization verifies the toric case using the coefficient argument f
 
 ## Prior work and attribution
 
-[Fred Rohrer posed the toric question on MathOverflow](https://mathoverflow.net/questions/254047/descent-of-flatness-from-algebras-to-monoids-ii) and Benjamin Steinberg pointed out the common-translate intersection criterion in the comments. Arthur Ogus’s [Lectures on Logarithmic Algebraic Geometry](https://doi.org/10.1017/9781316941614), Proposition 4.3.7, gives the flatness criterion and the underlying coefficient argument for integral monoid actions. Base change to a residue field and the single-field argument give the descent step in this setting.
+[Fred Rohrer posed the toric problem on MathOverflow](https://mathoverflow.net/questions/254047/descent-of-flatness-from-algebras-to-monoids-ii) and Benjamin Steinberg pointed out the common-translate intersection criterion in the comments. Arthur Ogus’s [Lectures on Logarithmic Algebraic Geometry](https://doi.org/10.1017/9781316941614), Proposition 4.3.7, gives the flatness criterion and the underlying coefficient argument for integral monoid actions. Base change to a residue field and the single-field argument give the descent step in this setting.
 
 The Toolbloxindex factory prepared this Lean development with GPT-6.2 Sol assistance. The release uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 

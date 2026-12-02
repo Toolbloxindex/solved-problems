@@ -133,6 +133,8 @@ def process(update):
     reader_sources = {(entry["version"], entry["source"]) for entry in published}
     editions = []
     for release in releases:
+        if release.get("commitment"):
+            continue
         version, result = release["version"], release["result"]
         directory = f"results/{result}"
         paths = git("ls-tree", "-r", "--name-only", version, "--", directory).decode().splitlines()

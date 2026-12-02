@@ -2,7 +2,7 @@
 
 ## In brief
 
-Roland Bacher asks whether an infinite set of positive integers can make the second player win from every nonempty finite subset. Each move subtracts a smaller entry from a larger one, removing one entry when the two are equal. For example, from $\{1,1\}$ there is exactly one move, so the first player wins. We find that all seven nonempty subsets of $\{1,6,8\}$ are second-player wins, and every choice of a fourth number spoils that property. For a fixed seed, a finite collection of outcome tables eventually repeats, which makes the extension test exact. The existence of a suitable infinite set remains open. [Bacher's question](https://mathoverflow.net/questions/401753/a-game-based-on-the-euclidean-algorithm)
+Roland Bacher asks whether an infinite set of positive integers can make the second player win from every nonempty finite subset. Each move subtracts a smaller entry from a larger one, removing one entry when the two are equal. For example, from $\{1,1\}$ there is exactly one move, so the first player wins. We find that all seven nonempty subsets of $\{1,6,8\}$ are second-player wins, and every choice of a fourth number spoils that property. For a fixed seed, a finite collection of outcome tables eventually repeats, which makes the extension test exact. The existence of a suitable infinite set remains open. [Bacher's problem](https://mathoverflow.net/questions/401753/a-game-based-on-the-euclidean-algorithm)
 
 ## What this settles
 

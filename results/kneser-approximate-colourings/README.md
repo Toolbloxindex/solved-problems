@@ -2,7 +2,7 @@
 
 ## In brief
 
-In the Kneser graph $KG(4k,k)$, the vertices are $k$-element sets and two are adjacent when they are disjoint. The question asks whether five colours can make the fraction of edges with matching endpoint colours arbitrarily small as $k$ grows. When $k$ is even, split the ground set into eight equal blocks and consider the vertices formed by unions of two blocks. Every five-colouring of that smaller graph leaves at least three monochromatic edges. Averaging those edges over all permutations gives a lower bound of $1/70$. An extension of the argument answers the question in the negative for any fixed number of colours. The separate four-clique orientation application remains open here.
+In the Kneser graph $KG(4k,k)$, the vertices are $k$-element sets and two are adjacent when they are disjoint. The problem asks whether five colours can make the fraction of edges with matching endpoint colours arbitrarily small as $k$ grows. When $k$ is even, split the ground set into eight equal blocks and consider the vertices formed by unions of two blocks. Every five-colouring of that smaller graph leaves at least three monochromatic edges. Averaging those edges over all permutations gives a lower bound of $1/70$. An extension of the argument answers the problem in the negative for any fixed number of colours. The separate four-clique orientation application remains open here.
 
 ## What this settles
 

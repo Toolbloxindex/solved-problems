@@ -2,7 +2,7 @@
 
 ## In brief
 
-Every continuous homomorphism in the question from real-line homeomorphisms to either additive target is trivial. On the line, increasing homeomorphisms can be approximated in the compact-open topology by increasing homeomorphisms of bounded displacement.
+Every continuous homomorphism in the problem from real-line homeomorphisms to either additive target is trivial. On the line, increasing homeomorphisms can be approximated in the compact-open topology by increasing homeomorphisms of bounded displacement.
 
 ## What this settles
 

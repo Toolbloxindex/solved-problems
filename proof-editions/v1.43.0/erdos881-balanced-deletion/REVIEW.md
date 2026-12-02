@@ -24,4 +24,4 @@ The clean pinned Linux replay checked `ProgressionDeletion.deletion_of_centers` 
 
 ## Verdict
 
-Pass for the fixed-positive-gap theorem and both written upper-density consequences at every positive order. The scope is a focused contribution to Erdős Problem 881. The conclusions use a sufficient condition on the original basis, and the unrestricted higher-order question remains open in the sources checked.
+Pass for the fixed-positive-gap theorem and both written upper-density consequences at every positive order. The scope is a focused contribution to Erdős Problem 881. The conclusions use a sufficient condition on the original basis, and the unrestricted higher-order problem remains open in the sources checked.

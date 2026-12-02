@@ -8,7 +8,7 @@ For the reduced Jacobi–Stirling descent polynomials $`A_{n,i}`$, sum over all 
 F(0)=A_{n,4}(0)=\binom n4,\qquad F(1)=A_{n,4}(1),\qquad D_{M-1}F\prec P,
 ```
 
-and $`D_{M+2}(p_3+D_MD_{M-1}F)`$ fails to strictly interlace $`P_n`$. Here $`\prec`$ is strict degree-one-lower interlacing. The failure occurs at the second most negative zero of $`P_n`$, with normalized score of limit superior at most $`23/27`$.
+and $`D_{M+2}(p_3+D_MD_{M-1}F)`$ fails to strictly interlace $`P_n`$. Here $`\prec`$ is strict degree-one-lower interlacing. The failure occurs at the second most negative zero of $`P_n`$, with normalized limit superior at most $`23/27`$.
 
 Ma–Wang Remark 1 asks for the successor comparison with the literal input $`F=A_{n,4}`$, using $`k=n+2`$. The theorem concerns rational alternatives. The literal comparison and the variant requiring a real-rooted alternate input remain open. [Ma–Wang Remark 1](https://arxiv.org/html/2610.03111v1#S4) · [Gessel–Lin–Zeng Conjecture 15](https://arxiv.org/html/1201.0622v2#S5)
 

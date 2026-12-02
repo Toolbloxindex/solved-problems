@@ -26,4 +26,4 @@ A clean build on Lean 4.37.0-rc1 at compiler commit `0b77e12952ad39077d80d8bd6b6
 
 ## Verdict
 
-The independent review passed for the finite-position equivalence at every $`b\ge2`$ and the Erdős 881 conclusion at every $`h\ge2`$ for the binary-digit family. The relative-density calculation is written. The general question remains open in the inspected sources.
+The independent review passed for the finite-position equivalence at every $`b\ge2`$ and the Erdős 881 conclusion at every $`h\ge2`$ for the binary-digit family. The relative-density calculation is written. The general problem remains open in the inspected sources.

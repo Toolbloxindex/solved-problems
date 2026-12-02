@@ -2,7 +2,7 @@
 
 ## In brief
 
-Ma and Wang reduce a case of real-rootedness for Jacobi–Stirling descent polynomials to an interlacing question. One approach studies the residues of an intermediate rational function near its right endpoint. The proof tracks two conjugate oscillatory contributions whose unmarked sum vanishes at each pole. A fourth-order marker shifts their phase and supplies a positive residue there. The lower bound applies throughout a fixed interval at the endpoint for all sufficiently large ranks. The final interlacing comparison remains open. [Ma–Wang, Remark 1](https://arxiv.org/html/2610.03111v1#S4)
+Ma and Wang reduce a case of real-rootedness for Jacobi–Stirling descent polynomials to an interlacing problem. One approach studies the residues of an intermediate rational function near its right endpoint. The proof tracks two conjugate oscillatory contributions whose unmarked sum vanishes at each pole. A fourth-order marker shifts their phase and supplies a positive residue there. The lower bound applies throughout a fixed interval at the endpoint for all sufficiently large ranks. The final interlacing comparison remains open. [Ma–Wang, Remark 1](https://arxiv.org/html/2610.03111v1#S4)
 
 ## What this settles
 

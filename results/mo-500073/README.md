@@ -16,7 +16,7 @@ The counterexample identifies an infinite-boundary configuration that the compar
 
 ## Prior work and attribution
 
-Annemarie Kästner posed the question on [MathOverflow](https://mathoverflow.net/questions/500073) and discussed a finite-total-mass condition in a comment.
+Annemarie Kästner posed the problem on [MathOverflow](https://mathoverflow.net/questions/500073) and discussed a finite-total-mass condition in a comment.
 
 The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 

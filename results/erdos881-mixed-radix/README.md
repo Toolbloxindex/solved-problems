@@ -6,7 +6,7 @@ An additive basis of order $`h`$ writes every sufficiently large integer as a su
 
 Consider the numbers with only 0 and 1 as base-four digits. They form a basis of order three. To represent a target in four rows, reserve a different one of the first four columns for each row and place a zero there. The other three rows can supply the target digit in that column. This lets us delete every number whose first four digits are all 1. The same argument works when the allowed digits and the radix vary from column to column, provided each column covers all its target digits with $`h`$ terms and adding $`h`$ rows cannot carry.
 
-A weight for each column also decides whether infinite deletion is possible at the original order. A total weight below $`h`$ gives arbitrarily large missed targets after every infinite deletion. Once a finite prefix reaches $`h`$, the column choices give an infinite deletion that preserves the original order. The unrestricted higher-order question remains open.
+A weight for each column also decides whether infinite deletion is possible at the original order. A total weight below $`h`$ gives arbitrarily large missed targets after every infinite deletion. Once a finite prefix reaches $`h`$, the column choices give an infinite deletion that preserves the original order. The unrestricted higher-order problem remains open.
 
 ## What this settles
 

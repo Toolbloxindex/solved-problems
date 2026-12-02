@@ -2,7 +2,7 @@
 
 ## In brief
 
-Ma and Wang reduced the four-deletion Jacobi–Stirling question to a comparison between two polynomials that count descents in related words. One way to test the comparison is to evaluate their quotient at roots of the undeleted polynomial, using its derivative in the denominator. At a root approaching zero, the two leading Fourier terms of the undeleted series cancel. The corresponding terms in the centered marked series and derivative have matching signs. An earlier theta estimate handles the roots closest to zero, and the two estimates agree where they both apply.
+Ma and Wang reduced the four-deletion Jacobi–Stirling problem to a comparison between two polynomials that count descents in related words. One way to test the comparison is to evaluate their quotient at roots of the undeleted polynomial, using its derivative in the denominator. At a root approaching zero, the two leading Fourier terms of the undeleted series cancel. The corresponding terms in the centered marked series and derivative have matching signs. An earlier theta estimate handles the roots closest to zero, and the two estimates agree where they both apply.
 
 The proof covers all sequences of negative roots tending to zero as rank grows. The comparison at other roots is outside this result.
 

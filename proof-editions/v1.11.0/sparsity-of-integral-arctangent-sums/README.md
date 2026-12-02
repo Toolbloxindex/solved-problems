@@ -12,7 +12,7 @@ The arithmetic argument gives a large absolute integer slope at any sufficiently
 
 ## Prior work
 
-Amdeberhan, Medina and Moll posed the all-index conjecture. Ken Ono established the logarithmic counting bound. The arithmetic height reduction has earlier public work in open-math-agents. The claim here is the three-quarters exponent; priority beyond this comparison is undetermined. [Original question](https://doi.org/10.1016/j.jnt.2007.05.008) · [Ono's bound](https://arxiv.org/abs/2607.05739) · [Earlier arithmetic reduction](https://github.com/GuillaumeBAUD-coder/open-math-agents/tree/9e0e56b951b4126cd190fc6dc8216deb9bdbd112/reductions)
+Amdeberhan, Medina and Moll posed the all-index conjecture. Ken Ono established the logarithmic counting bound. The arithmetic height reduction has earlier public work in open-math-agents. The claim here is the three-quarters exponent; priority beyond this comparison is undetermined. [Original problem](https://doi.org/10.1016/j.jnt.2007.05.008) · [Ono's bound](https://arxiv.org/abs/2607.05739) · [Earlier arithmetic reduction](https://github.com/GuillaumeBAUD-coder/open-math-agents/tree/9e0e56b951b4126cd190fc6dc8216deb9bdbd112/reductions)
 
 AI assistance was used to develop and review the proof.
 

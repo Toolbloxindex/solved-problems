@@ -2,7 +2,7 @@
 
 ## In brief
 
-For a fixed real parameter $u$, the Jacobi–Stirling triangle has a generating series for each diagonal. Its numerator is a polynomial. The question is when every numerator has only real zeros.
+For a fixed real parameter $u$, the Jacobi–Stirling triangle has a generating series for each diagonal. Its numerator is a polynomial. The problem is when every numerator has only real zeros.
 
 At rank two the numerator is $x$ times a cubic. As $u$ moves below $-1$, two negative roots of the cubic meet, then become a nonreal pair. To prove real-rootedness up to that collision, the proof counts roots between successive zeros at each higher rank. At odd ranks an explicit test point finds two needed roots in the last negative gap.
 
@@ -10,7 +10,7 @@ For negative parameters, all positive ranks have only real zeros exactly from th
 
 ## What this settles
 
-For every real $`u<0`$, all positive-rank second-kind Jacobi–Stirling diagonal numerators in Lin and Zeng's normalization have only real zeros exactly when $u$ is at or above the rank-two cutoff, and at $u=-1$ all have origin multiplicity two.
+For every real $u<0$, all positive-rank second-kind Jacobi–Stirling diagonal numerators in Lin and Zeng's normalization have only real zeros exactly when $u$ is at or above the rank-two cutoff, and at $u=-1$ all have origin multiplicity two.
 
 ## Why it matters
 

@@ -16,7 +16,7 @@ The example identifies loss of compactness on an unbounded domain in the stated 
 
 ## Prior work and attribution
 
-In the [source discussion](https://mathoverflow.net/questions/242028), Michael Renardy explains that a bounded domain gives the conclusion through compact embedding. The stated question allows unbounded domains.
+In the [source discussion](https://mathoverflow.net/questions/242028), Michael Renardy explains that a bounded domain gives the conclusion through compact embedding. The stated problem allows unbounded domains.
 
 The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 

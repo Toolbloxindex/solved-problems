@@ -2,7 +2,7 @@
 
 ## Exact claim
 
-A move chooses distinct occurrences in a finite nonempty multiset of positive integers. With unequal values it subtracts the smaller value once from the larger. With equal values it deletes one occurrence. The player facing a singleton loses. For any finite nonempty seed set, the positive integers outside the seed that preserve losing play on every nonempty subset form an eventually periodic set. For the particular seed {1,6,8}, all seven subsets are losing and every possible new integer spoils that property. Bacher's question about the existence of an infinite set with this property remains open. [Original question, 14 August 2021](https://mathoverflow.net/questions/401753/a-game-based-on-the-euclidean-algorithm)
+A move chooses distinct occurrences in a finite nonempty multiset of positive integers. With unequal values it subtracts the smaller value once from the larger. With equal values it deletes one occurrence. The player facing a singleton loses. For any finite nonempty seed set, the positive integers outside the seed that preserve losing play on every nonempty subset form an eventually periodic set. For the particular seed {1,6,8}, all seven subsets are losing and every possible new integer spoils that property. Bacher's problem about the existence of an infinite set with this property remains open. [Original problem, 14 August 2021](https://mathoverflow.net/questions/401753/a-game-based-on-the-euclidean-algorithm)
 
 ## Closest prior work
 

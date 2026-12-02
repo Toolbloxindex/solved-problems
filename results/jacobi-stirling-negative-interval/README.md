@@ -2,7 +2,7 @@
 
 ## In brief
 
-For a fixed real parameter $u$, the Jacobi–Stirling triangle has a generating series for each diagonal. Its numerator is a polynomial. The question is when every numerator has only real zeros.
+For a fixed real parameter $u$, the Jacobi–Stirling triangle has a generating series for each diagonal. Its numerator is a polynomial. The problem is when every numerator has only real zeros.
 
 At rank two the numerator is $x$ times a cubic. As $u$ moves below $-1$, two negative roots of the cubic meet, then become a nonreal pair. To prove real-rootedness up to that collision, the proof counts roots between successive zeros at each higher rank. At odd ranks an explicit test point finds two needed roots in the last negative gap.
 

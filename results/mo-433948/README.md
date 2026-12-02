@@ -16,7 +16,7 @@ The proof formalizes the existence of a bound that depends only on the vertex co
 
 ## Prior work and attribution
 
-The [MathOverflow question](https://mathoverflow.net/questions/433948) explicitly records a bound for general permutation subgroups. [Göbel’s work on permutation invariants](https://www.sciencedirect.com/science/article/pii/S0747717185710176) gives an earlier explicit bound. The Lean result verifies existence by a finite maximum.
+The [MathOverflow problem](https://mathoverflow.net/questions/433948) explicitly records a bound for general permutation subgroups. [Göbel’s work on permutation invariants](https://www.sciencedirect.com/science/article/pii/S0747717185710176) gives an earlier explicit bound. The Lean result verifies existence by a finite maximum.
 
 The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
 
