@@ -16,7 +16,7 @@ A single geometric rule extends Armstrong’s small-parameter sum-two examples t
 
 ## Exact statement
 
-For an integer $a\ge2$, Armstrong chooses $1\le c\le(a-1)^2$ with $\gcd(a,c)=1$ and takes the greatest integer $c'<c$ with $\gcd(a,c')=1$. Conjecture 10.2 requests a partition of the integer points $x\in\{0,\ldots,a-1\}^{a-1}$ with $`c'<\sum_h x_h\le c`$ into saturated chains of $a$ points. The order is componentwise comparison of suffix sums. Here $a=2n+1$ with $n>0$. The first pair of cuts is $(c',c)=(1,2)$. In the written reflection it is $((a-1)^2-3,(a-1)^2-2)$. [Definition 10.1 and Conjecture 10.2](https://link.springer.com/article/10.1007/s00026-026-00819-9)
+For an integer $a\ge2$, Armstrong chooses $1\le c\le(a-1)^2$ with $\gcd(a,c)=1$ and takes the greatest integer $`c'<c`$ with $\gcd(a,c')=1$. Conjecture 10.2 requests a partition of the integer points $`x\in\{0,\ldots,a-1\}^{a-1}`$ with $`c'<\sum_h x_h\le c`$ into saturated chains of $a$ points. The order is componentwise comparison of suffix sums. Here $a=2n+1$ with $`n>0`$. The first pair of cuts is $(c',c)=(1,2)$. In the written reflection it is $((a-1)^2-3,(a-1)^2-2)$. [Definition 10.1 and Conjecture 10.2](https://link.springer.com/article/10.1007/s00026-026-00819-9)
 
 ## Prior work
 

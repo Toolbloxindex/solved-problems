@@ -10,7 +10,7 @@ For negative parameters, all positive ranks have only real zeros exactly from th
 
 ## What this settles
 
-For every real $u<0$, all positive-rank second-kind Jacobi–Stirling diagonal numerators in Lin and Zeng's normalization have only real zeros exactly when $u$ is at or above the rank-two cutoff, and at $u=-1$ all have origin multiplicity two.
+For every real $`u<0`$, all positive-rank second-kind Jacobi–Stirling diagonal numerators in Lin and Zeng's normalization have only real zeros exactly when $u$ is at or above the rank-two cutoff, and at $u=-1$ all have origin multiplicity two.
 
 ## Why it matters
 

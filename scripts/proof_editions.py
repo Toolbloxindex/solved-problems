@@ -22,6 +22,7 @@ DELIMITERS = re.compile(
 LINK = re.compile(r"(?<=\]\()([A-Za-z0-9_./-]+\.(?:md|lean|json|txt|py)(?:#[^\s)]+)?)(?=\))")
 MATH_FENCE = re.compile(r"(?:`{3,}|~{3,})math[ \t]*(?:\r?\n)")
 OPERATOR = re.compile(r"(?<!\\)\\operatorname(\*)?\{([A-Za-z]+)\}")
+MATH_MARKDOWN = re.compile(r"[_*<>&\[\]~|]|\\[^\w\s]")
 TYPESETTING = json.loads(Path(__file__).with_name("proof-typesetting.json").read_text(encoding="utf-8"))
 
 
@@ -57,29 +58,41 @@ def github_formula(formula):
     return OPERATOR.sub(replace_operator, formula)
 
 
-def render(source):
+def render(source, *, fix_native=False):
+    def own_paragraph(match, math):
+        before = source[max(0, match.start() - 2):match.start()]
+        after = source[match.end():match.end() + 2]
+        leading = "\n" * (2 - (len(before) - len(before.rstrip("\n")))) if before else ""
+        trailing = "\n" * (2 - (len(after) - len(after.lstrip("\n")))) if after else ""
+        return leading + math + trailing
+
     def substitute(match):
-        if match["dollars"] or match[0].startswith("$`") or MATH_FENCE.match(match[0]):
+        if match["dollars"]:
+            math = github_formula(match[0])
+            own_lines = (not match.start() or source[match.start() - 1] == "\n") and (
+                match.end() == len(source) or source[match.end()] == "\n")
+            if fix_native and own_lines and math.startswith("$$\n") and math.endswith("\n$$"):
+                return own_paragraph(match, math)
+            return math
+        if match[0].startswith("$`") or MATH_FENCE.match(match[0]):
             return github_formula(match[0])
         if match["inline"] is not None:
             return "$`" + github_formula(match["inline"].strip()) + "`$"
         if match["dollar_inline"] is not None:
             formula = github_formula(match["dollar_inline"])
-            # Protect TeX from Markdown emphasis, links and strikethrough.
-            if formula != match["dollar_inline"] or any(character in formula for character in "_*[]~"):
-                return "$`" + formula + "`$"
-        if match["display"] is not None:
             before = source[max(0, match.start() - 2):match.start()]
             after = source[match.end():match.end() + 2]
-            leading = "\n" if before and not before.endswith("\n\n") else ""
-            trailing = "\n" if after and not after.startswith("\n\n") else ""
-            if before and not before.endswith("\n"):
-                leading += "\n"
-            if after and not after.startswith("\n"):
-                trailing += "\n"
+            # GitHub can leave single-dollar math abutting a word as text.
+            joins_word = re.search(r"\w-?$", before) or re.match(r"-?\w", after)
+            markdown_risk = any(character in formula for character in "_*[]~")
+            if fix_native:
+                markdown_risk = joins_word or MATH_MARKDOWN.search(formula)
+            if formula != match["dollar_inline"] or markdown_risk:
+                return "$`" + formula + "`$"
+        if match["display"] is not None:
             # Restore the missing escape in the published \!left(...\right) typo.
             formula = github_formula(match["display"].strip()).replace(r"\!left(", r"\!\left(")
-            return f"{leading}```math\n{formula}\n```{trailing}"
+            return own_paragraph(match, f"```math\n{formula}\n```")
         return match[0]
 
     formatted = DELIMITERS.sub(substitute, source)
@@ -138,7 +151,7 @@ def process(update):
             if (version, filename) not in reader_sources and digest(original) not in TYPESETTING:
                 continue
             source = original.decode("utf-8")
-            formatted = render(typeset(source))
+            formatted = render(typeset(source), fix_native=digest(original) not in TYPESETTING)
             if formatted != source:
                 documents.append((filename, original, formatted))
         if documents:

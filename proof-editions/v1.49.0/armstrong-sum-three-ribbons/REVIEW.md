@@ -2,7 +2,7 @@
 
 ## Exact claim
 
-For every integer $a\ge5$ with $\gcd(a,6)=1$, put $M=(a-1)^2$. In Armstrong’s weight box $\{0,\ldots,a-1\}^{a-1}$ with the order given by all suffix sums, each of the slices of total weight $3$ and $M-3$ has a partition into saturated chains of exactly $a$ vertices. These are the slices from the consecutive coprime cuts $2,3$ and $M-4,M-3$. The all-cut conjecture remains open. [Armstrong, Definition 10.1 and Conjecture 10.2](https://doi.org/10.1007/s00026-026-00819-9)
+For every integer $a\ge5$ with $\gcd(a,6)=1$, put $M=(a-1)^2$. In Armstrong’s weight box $`\{0,\ldots,a-1\}^{a-1}`$ with the order given by all suffix sums, each of the slices of total weight $3$ and $M-3$ has a partition into saturated chains of exactly $a$ vertices. These are the slices from the consecutive coprime cuts $2,3$ and $M-4,M-3$. The all-cut conjecture remains open. [Armstrong, Definition 10.1 and Conjecture 10.2](https://doi.org/10.1007/s00026-026-00819-9)
 
 I checked the order correspondence by representing a weight-three vector by its three occupied indices with repetition. Comparison of the threshold counts in the suffixes is equivalent to coordinatewise comparison of the three ordered indices. Increasing one index by one changes a single suffix count by one, giving a saturated step in the original box. Complementing each weight coordinate in $a-1$ reverses the order and sends total weight $3$ to $M-3$. Since $M\equiv1\pmod a$, the reflected adjacent cuts are coprime under the same hypothesis.
 

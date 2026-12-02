@@ -2,7 +2,7 @@
 
 ## Exact claim
 
-For uniform bijective fillings increasing right, down and along both downward diagonals, the manuscript proves two limits for the empirical distribution of revealed row lengths. If the height divided by the width tends to a number in $(0,1/8]$, the convergence in Wasserstein distance holds in probability simultaneously over deterministic rank fractions in $[9/20,11/20]$. The limiting path has distance $|p-q|$ between fractions $p$ and $q$. Its constrained energy loses exactly the aspect ratio times the Bernoulli relative entropy from one half. If $r\to\infty$ and $r=o(n)$, the limiting law of the row lengths centered at $np$ and divided by $2\sqrt{nrp(1-p)}$ is the semicircle on $[-1,1]$. Here the supremum of the failure probabilities tends to zero on each compact interior interval of deterministic biases. These are profile theorems for the objects of A181196. The general exact enumeration remains open. [Hardin’s definition](https://oeis.org/A181196)
+For uniform bijective fillings increasing right, down and along both downward diagonals, the manuscript proves two limits for the empirical distribution of revealed row lengths. If the height divided by the width tends to a number in $`(0,1/8]`$, the convergence in Wasserstein distance holds in probability simultaneously over deterministic rank fractions in $`[9/20,11/20]`$. The limiting path has distance $`|p-q|`$ between fractions $p$ and $q$. Its constrained energy loses exactly the aspect ratio times the Bernoulli relative entropy from one half. If $r\to\infty$ and $r=o(n)$, the limiting law of the row lengths centered at $np$ and divided by $2\sqrt{nrp(1-p)}$ is the semicircle on $`[-1,1]`$. Here the supremum of the failure probabilities tends to zero on each compact interior interval of deterministic biases. These are profile theorems for the objects of A181196. The general exact enumeration remains open. [Hardin’s definition](https://oeis.org/A181196)
 
 ## Closest prior work
 
@@ -15,15 +15,19 @@ When $n$ grows as fast as $\lceil\exp(r^3)\rceil$, selecting a single lattice tu
 ## Independent check
 
 I repeated the lower bound with the roots of the monic polynomials satisfying $`P_0=1`$, $`P_1=z`$ and $`P_{j+1}=zP_j-jP_{j-1}/(4r)`$. The Hermite differential equation and the Dirichlet inequality on each root interval give spacing greater than $1/r$. The squared Vandermonde at these nodes is
+
 $$
 r^r\prod_{j=1}^{r-1}\left(\frac{j}{4r}\right)^j.
 $$
+
 The sum of squared nodes is $(r-1)/4$. The normalized energy therefore tends to $-3/4-\log 2$. Allowing every node to vary within radius $1/(10r)$ changes the log Vandermonde by $O(r\log r)$. This recovers the sharp lower bound without quantile-energy approximation. Independent exact arithmetic checked the discriminant and the quadratic moment at all 18 tested sizes.
 
 For the same tableau at ranks $J$ and $k=\lfloor rnp\rfloor$, every row changes in the same direction. Matching row indices attains the difference of the means, giving the exact optimal transport cost. Its exact second moment is
+
 $$
 \mathbb E[W_1^2]=\frac{1}{4r^2}\left(1+\frac{\{rnp\}^2}{rnp(1-p)}\right).
 $$
+
 The bound is uniform on each interior bias interval. I checked the identity against 288 exact binomial distributions including nonintegral mean ranks. At positive aspect the corresponding uncentered cost between fixed ranks is exactly their difference divided by $rn$. This gives uniform convergence on the central interval by a finite mesh. Exponential control of tied cuts uniformly under both signs of the tilt gives the same limiting pressure as the binomial rank. Substituting the exact mean of a deterministic cut recovers the stated entropy loss.
 
 I replayed the frozen companion in an isolated Python invocation. It reproduced all 9,000 finite cut and bias checks, including the strict exponential margin at aspect $1/8$. For a two-row, three-column rectangle, the two possible central profiles have equal weight under the source order and weights four to one under the ordinary order. The finite computations test the source and normalization. The manuscript supplies the proofs of convergence. [Finite checks](profile_checks.py) · [Recorded output](profile-replay.txt)

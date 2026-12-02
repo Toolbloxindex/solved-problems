@@ -12,7 +12,7 @@ For every integer $k\ge 2$, the fixed polynomial $(X^2+1)^k$ has infinitely many
 
 Focused contribution
 
-The distinction between a polynomial with no rational root and a polynomial with no repeated factor changes the answer. A root modulo a prime automatically gives a root modulo its $k$th power after the defining polynomial is raised to the $k$th power. The sharp exponent for an individual fixed polynomial and the analogous upper-bound question for squarefree polynomials remain open here.
+The distinction between a polynomial with no rational root and a polynomial with no repeated factor changes the answer. A root modulo a prime automatically gives a root modulo its $`k`$th power after the defining polynomial is raised to the $`k`$th power. The sharp exponent for an individual fixed polynomial and the analogous upper-bound question for squarefree polynomials remain open here.
 
 ## Verification
 

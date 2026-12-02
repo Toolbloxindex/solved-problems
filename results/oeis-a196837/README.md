@@ -6,7 +6,7 @@ Putting the first $n$ fractions $1/(1-jx)$ over a common denominator produces a 
 
 ## What this settles
 
-For every integer $n\ge1$ and $0\le m<n$, the coefficient of degree $m$ in the $n$th numerator polynomial of OEIS A196837 equals $`(n-m)s_1(n+1,n+1-m)`$ for the signed Stirling numbers of the first kind.
+For every integer $n\ge1$ and $`0\le m<n`$, the coefficient of degree $m$ in the $`n`$th numerator polynomial of OEIS A196837 equals $`(n-m)s_1(n+1,n+1-m)`$ for the signed Stirling numbers of the first kind.
 
 ## Why it matters
 
