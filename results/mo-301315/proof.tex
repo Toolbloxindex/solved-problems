@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030036/results/mo-301315}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A counterexample to the divisor average as a square indicator\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\par}
+\end{center}
+\begin{abstract}
+The Jacobi divisor average at modulus 9 and numerator 2 equals one half, and none of the nine residue classes modulo 9 squares to 2.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The MathOverflow problem ``A possible refinement to an oscillation result,'' credited in the catalogue to Stanley Yao Xiao, starts from a known estimate for a double sum with Jacobi-symbol weights. It asks what can be said about the weighted sum
+
+\proofdisplay{
+\sum_{n\le N}\sum_{m\le M}a_n b_m\,\psi(m,n)\left(\frac{m}{n}\right)
+}
+
+for \(N,M\ge 1\) and complex sequences with \(|a_n|,|b_m|\le 1\). The problem describes the extra weight \(\psi(m,n)\) as the indicator that the congruence \(x^2\equiv n\pmod m\) has a solution. \href{https://mathoverflow.net/questions/301315}{MathOverflow problem}
+
+The upstream Lean statement at commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} carries the credit ``statement submitted by @Genbox''.
+
+For positive odd \(m\) and natural \(n\), the weight is
+
+\proofdisplay{
+\psi(m,n)=2^{-\omega(m)}\sum_{d\mid m}\left(\frac{n}{d}\right),
+}
+
+where \(\omega(m)\) counts distinct prime divisors and the sum runs over the positive divisors of \(m\). The Lean definition uses Mathlib's \texttt{jacobiSym} on natural-number inputs and takes the average in the rationals. The symbol at denominator \(1\) is \(1\).
+
+At the single input \((9,2)\), the weight is one half even though the congruence has no solution. The checked claim has no hypotheses. This is a supporting result about the proposed indicator interpretation. The double-sum question is outside its scope.
+
+\begin{proofcounterexample}
+
+For \(m=9\) and \(n=2\), one has \(\psi(9,2)=\frac12\) in \(\mathbb Q\) and \(x^2\ne 2\) for every \(x\in\mathbb Z/9\mathbb Z\).
+
+\end{proofcounterexample}
+
+\section{Proof}\label{proof}
+
+The positive divisors of \(9\) are exactly \(1,3,9\). Testing divisibility among the integers from \(1\) through \(9\) gives those three divisors, and Lean proves the finite-set equality by \texttt{decide}. Lean also verifies \(9=3^2\), that the exponent \(2\) is nonzero, and that \(3\) is prime. The lemma \texttt{Nat.\allowbreak primeFactors\_\allowbreak pow} identifies the prime factors of \(9\) with those of \(3\), and \texttt{Nat.\allowbreak Prime.\allowbreak primeFactors} gives the singleton set \(\{3\}\). Thus \(\omega(9)=1\).
+
+The Jacobi symbol at denominator \(1\) is \(1\). At denominator \(3\) it is the Legendre symbol, which is \(-1\) because \(2\) is nonzero modulo \(3\) and both nonzero classes modulo \(3\) square to \(1\). By the prime-power definition of the Jacobi symbol,
+
+\proofdisplay{
+\left(\frac{2}{9}\right)=\left(\frac{2}{3}\right)^2=1.
+}
+
+Lean unfolds \(\psi\) and substitutes the divisor set \(\{1,3,9\}\) and the prime-factor set \(\{3\}\). With the finite-sum expansion lemmas, \texttt{norm\_num} verifies the rational evaluation
+
+\proofdisplay{
+\psi(9,2)=\frac{1+(-1)+1}{2^1}=\frac12.
+}
+
+Lean proves \(\neg\exists x\in\mathbb Z/9\mathbb Z,\ x^2=2\) by \texttt{decide}. The representatives \(0,1,2,3,4,5,6,7,8\) exhaust the domain of this finite check. Their squares modulo \(9\), in that order, are \(0,1,4,0,7,7,0,4,1\). None is \(2\).
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 301315.\allowbreak psi} defines the rational divisor average for natural-number inputs, with one factor of \(2\) in the denominator for each distinct prime divisor of \(m\).
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 301315.\allowbreak main} states the conjunction of the value \(\psi(9,2)=\frac12\) and the nonexistence of a square root of \(2\) in \(\mathbb Z/9\mathbb Z\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030036/results/mo-301315/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that conjunction. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030036/results/mo-301315/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{2fa291f7b0aa784793a267d7457a990866db4e7e946cc527c50aafa99d458c9f}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{e6840390b3bdd8dbf0d44059850b47d25b2b3829727d3e7892364f1e7b73b278}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030036/results/mo-301315}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
