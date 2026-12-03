@@ -1,25 +1,7 @@
 # An ordinary mapping cylinder of a trivial fibration can fail to be a fibration
 
-## In brief
+The [statement and complete Lean proof](https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030003/results/mo-49533) passed the official LeftToSolve checker.
 
-The ordinary quotient mapping cylinder can fail homotopy lifting even when the map used to form it is a product projection. The example uses a countably infinite discrete fibre and a product of real lines as the base.
+[GitHub release](https://github.com/Toolbloxindex/solved-problems/releases/tag/v0.0.202612030003) · [Checker receipt](checker-receipt.json) · [Public fingerprint](https://github.com/Toolbloxindex/solved-problems/blob/e84c6d10692e6d4cf703118dc15c9afaf1862433/commitments/COMMITMENTS.jsonl)
 
-## What this settles
-
-For arbitrary topological spaces, the ordinary quotient mapping-cylinder projection of a trivial Hurewicz fibration need not be a Hurewicz fibration.
-
-## Why it matters
-
-Focused contribution
-
-The example shows where the choice of topology in the mapping-cylinder construction is essential.
-
-## Prior work and attribution
-
-Jeff Strom asked the problem on [MathOverflow](https://mathoverflow.net/questions/49533). [Strøm’s construction](https://ncatlab.org/nlab/files/Strom_HomotopyCategory.pdf) modifies the topology to obtain a fibration. [Melikhov’s uniform construction](https://arxiv.org/abs/1106.3249), also mentioned in the source, uses a different topology.
-
-The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
-
-## Proof and replay
-
-The [proof and reproduction instructions](PROOF.md) accompany the [formal statement](Claim.lean) and [full Lean proof](Proof.lean). The audited declaration is `OMA.disproof`.
+Original Lean material follows the MIT license. Upstream material retains its accompanying license and notices.
