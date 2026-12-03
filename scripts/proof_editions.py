@@ -126,11 +126,31 @@ def check(filename, text):
         raise ValueError(f"Formatting differs from the pinned source: {filename}")
 
 
+def archived_readers(records):
+    """Verify publisher-supplied readable proofs against their immutable source."""
+    seen = set()
+    for row in records:
+        if row.get("readable") is not True:
+            continue
+        version, source = row["version"], row["source"]
+        match = re.fullmatch(r"results/([a-z0-9]+(?:-[a-z0-9]+)*)/PROOF\.md", source)
+        if not re.fullmatch(r"v\d+\.\d+\.\d+", version) or not match:
+            raise ValueError("Invalid readable proof source")
+        reader = f"proof-editions/{version}/{match[1]}/PROOF.md"
+        if (row["reader"] != reader or reader in seen or row.get("typeset") is not True
+                or digest(tagged_file(version, source)) != row["sha256"]
+                or digest((ROOT / reader).read_bytes()) != row["reader_sha256"]):
+            raise ValueError(f"Readable proof checksums differ from the manifest: {reader}")
+        seen.add(reader)
+        yield row
+
+
 def process(update):
     save = write if update else check
     releases = json.loads((ROOT / "portfolio.json").read_text(encoding="utf-8"))
     published = json.loads((ROOT / ARCHIVE / "formatting.json").read_text(encoding="utf-8"))
-    reader_sources = {(entry["version"], entry["source"]) for entry in published}
+    readers = list(archived_readers(published))
+    reader_sources = {(entry["version"], entry["source"]) for entry in published if not entry.get("readable")}
     editions = []
     for release in releases:
         if release.get("commitment"):
@@ -206,7 +226,7 @@ def process(update):
         index.append(f"| {version} | {result} | {' · '.join(links)} | [Tagged sources]({original}) |")
 
     save(ARCHIVE / "README.md", "\n".join(index) + "\n")
-    save(ARCHIVE / "formatting.json", json.dumps(records, indent=2) + "\n")
+    save(ARCHIVE / "formatting.json", json.dumps(records + readers, indent=2) + "\n")
     print(f"Checked {len(releases)} releases and {len(records)} rendered documents across {len(editions)} editions.")
 
 
