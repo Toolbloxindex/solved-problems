@@ -1,25 +1,7 @@
 # Existence of a uniform degree bound for graph-automorphism invariants
 
-## In brief
+The [statement and complete Lean proof](https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030002/results/mo-433948) passed the official LeftToSolve checker.
 
-Fix the number of vertices. Each graph has a finitely generated invariant ring, and only finitely many graphs have that vertex count. Taking the maximum of the generating degrees over them proves that a uniform bound exists.
+[GitHub release](https://github.com/Toolbloxindex/solved-problems/releases/tag/v0.0.202612030002) · [Checker receipt](checker-receipt.json) · [Public fingerprint](https://github.com/Toolbloxindex/solved-problems/blob/e84c6d10692e6d4cf703118dc15c9afaf1862433/commitments/COMMITMENTS.jsonl)
 
-## What this settles
-
-For every fixed vertex count, the invariant rings of all simple graphs on that many vertices admit generators with a common degree bound.
-
-## Why it matters
-
-Focused contribution
-
-The proof formalizes the existence of a bound that depends only on the vertex count.
-
-## Prior work and attribution
-
-The [MathOverflow problem](https://mathoverflow.net/questions/433948) explicitly records a bound for general permutation subgroups. [Göbel’s work on permutation invariants](https://www.sciencedirect.com/science/article/pii/S0747717185710176) gives an earlier explicit bound. The Lean result verifies existence by a finite maximum.
-
-The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
-
-## Proof and replay
-
-The [proof and reproduction instructions](PROOF.md) accompany the [formal statement](Claim.lean) and [full Lean proof](Proof.lean). The audited declaration is `OMA.solution`.
+Original Lean material follows the MIT license. Upstream material retains its accompanying license and notices.
