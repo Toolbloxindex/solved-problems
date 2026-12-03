@@ -1,0 +1,17 @@
+# Connected invertibles need not remain connected over the two-sphere
+
+The complex unital C*-algebra of continuous $2\times2$ matrix paths on $[0,1]$ that are diagonal at the endpoints has connected invertibles, while its algebra of continuous functions on $S^2$ does not. This refutes the proposed equivalence for $C(S^2)\otimes A$, which identifies with $C(S^2,A)$ in this case. The official LeftToSolve checker verified the counterexample in Lean 4. [Original MathOverflow problem](https://mathoverflow.net/questions/222417)
+
+## The path algebra has connected invertibles
+
+A path of matrices in $A$ is invertible exactly when every matrix on the path is invertible, since the pointwise inverse is continuous and diagonal at the endpoints. Start with a pointwise invertible path. Its top-left entry is nonzero at the endpoints. Approximate this continuous entry uniformly by a polynomial in the real path parameter. The image of the polynomial interval in $\mathbb C$ has empty interior, so an arbitrarily small constant shift makes it avoid zero. The resulting small perturbation of the matrix path is connected to the original by linear interpolation staying in the open set of invertibles. The off-diagonal entries and their endpoint values are preserved.
+
+With the top-left entry nonzero, elementary row and column operations deform the matrix to its diagonal pivots, by scaling the off-diagonal elimination coefficients to zero. This preserves invertibility and diagonality at the endpoints, as the elimination coefficients vanish there. A diagonal path contracts by shrinking its interval parameter to one endpoint. An invertible constant diagonal matrix then connects to the identity because $\mathbb C^\times$ is path connected. Thus the invertibles of $A$ are path connected.
+
+## An obstruction over $S^2$
+
+Regard $S^3$ as the suspension of $S^2$, with its two suspension points in the circle of first columns of unitary diagonal matrices. For each suspended point, interpret its four real coordinates as a unit vector $(z,w)\in\mathbb C^2$. The matrix with columns $(z,w)$ and $(-\overline w,\overline z)$ has determinant one and first column $(z,w)$. This gives a continuous family of invertible matrix paths over $S^2$, diagonal at both endpoints.
+
+Suppose this family could be joined to the identity in the invertibles of $C(S^2,A)$. Normalize the nonzero first column throughout the joining path. This gives a homotopy into $S^3$ on the suspension cylinder, but at the ends the first column can vary in its equatorial circle. Postcompose with the self-map of $S^3$ that collapses the closed southern hemisphere to the south pole and maps the northern hemisphere onto the whole sphere. Explicitly, with north pole $p$ and last coordinate $x_4$, it is $x\mapsto 2\max(x_4,0)x-p$. It is homotopic to the identity by normalized straight-line interpolation because its value is nowhere antipodal to $x$. This postcomposition makes both endpoint slices constant, since diagonal columns lie in the equator. The homotopy now descends to the suspension by the compact quotient map.
+
+At the initial endpoint it is the collapse map itself, and at the final endpoint it is constant. This would make the identity of $S^3$ null-homotopic, contradicting the no-retraction theorem for the closed four-ball. The invertibles of a unital Banach algebra form an open subset and are locally path connected, so the failure of a path to the identity proves disconnectedness.
