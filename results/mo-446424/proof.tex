@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030023/results/mo-446424}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} The square roots of 1 through 4 modulo 101 are 1, 2, 99, and 100\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24793448}{DOI 10.5281/zenodo.24793448}\par}
+\end{center}
+\begin{abstract}
+Among the integers from 1 through 100, exactly 1, 2, 99, and 100 have square remainders between 1 and 4 inclusive modulo 101.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The source problem concerns the distribution of modular square roots in intervals that are short relative to the modulus. \href{https://mathoverflow.net/questions/446424}{Distribution of square roots (mod m) on small intervals (with respect to m)}
+
+The Lean statement, whose formalization was submitted by @Genbox, covers the single case \(m=101\) and \(A=4\). It computes the integer representatives of the roots whose squares have residues in the inclusive interval from \(1\) to \(A\). Here \(x^2\bmod m\) denotes the least nonnegative remainder. The corresponding normalized positions in \([0,1)\) are obtained by dividing the representatives by \(101\). The theorem gives one finite instance of the distribution problem.
+
+\begin{prooftheorem}
+
+For every natural number \(x\) with \(1\le x\le 100\), the remainder \(x^2\bmod 101\) belongs to \(\{1,2,3,4\}\) if and only if \(x\in\{1,2,99,100\}\).
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Lean machine-checked the finite set equality with \texttt{decide}. The domain is the 100 natural numbers from \(1\) through \(100\), and the test keeps \(x\) exactly when the remainder of \(x^2\) upon division by \(101\) lies between \(1\) and \(4\), inclusive. The resulting finite set equals \(\{1,2,99,100\}\).
+
+To verify the computation by hand, pair each \(n\) from \(1\) through \(50\) with \(101-n\). These partners range from \(100\) down to \(51\), so every element of the domain occurs in exactly one pair. Since \proofdisplay{
+(101-n)^2-n^2=101(101-2n),
+} the two members of each pair have the same square remainder.
+
+Write \(r_n=n^2\bmod 101\). Starting at \(r_1=1\), the entries below follow from \proofdisplay{
+r_{n+1}=(r_n+2n+1)\bmod 101,
+} because \((n+1)^2-n^2=2n+1\). For \(1\le n<50\), the sum \(r_n+2n+1\) is at most \(199\), so each step subtracts \(101\) once if the sum reaches \(101\) and otherwise leaves it as it is.
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\(n\) & Square remainders in increasing order of \(n\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1--10 & 1, 4, 9, 16, 25, 36, 49, 64, 81, 100 \\
+11--20 & 20, 43, 68, 95, 23, 54, 87, 21, 58, 97 \\
+21--30 & 37, 80, 24, 71, 19, 70, 22, 77, 33, 92 \\
+31--40 & 52, 14, 79, 45, 13, 84, 56, 30, 6, 85 \\
+41--50 & 65, 47, 31, 17, 5, 96, 88, 82, 78, 76 \\
+\end{longtable}
+
+The only remainders in the required interval are \(1\) at \(n=1\) and \(4\) at \(n=2\). Their partners are \(100\) and \(99\), respectively, with the same remainders. This gives both directions of the equivalence.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{OMA.S_mo_446424.main} states the equality of the filtered natural-number interval from \(1\) through \(100\) with the finite set \(\{1,2,99,100\}\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030023/results/mo-446424/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that same finite-set equality by evaluating its decidable test. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030023/results/mo-446424/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{3be220743fbd23d2a6f6a0e4356dda498cfcdce8d8766d075aa6304fc230a5dd}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{5851abfc6c019f72b323046acd1a55ab4a978201128b93bf7921104680c0ea29}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030023/results/mo-446424}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
