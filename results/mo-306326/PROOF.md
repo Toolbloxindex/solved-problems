@@ -1,0 +1,5 @@
+# A spherical harmonic with infinitely many critical points in a small disk
+
+A degree-two spherical harmonic can have infinitely many critical points in an open spherical disk of radius $1/4$. Thus there is no degree-independent bound in the source formulation, which counts all critical points, including nonisolated ones. The official LeftToSolve checker verified the example in Lean 4. [Original MathOverflow problem](https://mathoverflow.net/questions/306326)
+
+Take the homogeneous polynomial $P(x,y,z)=x^2+y^2-2z^2$. It is nonzero and harmonic because its Laplacian is $2+2-4=0$. On the unit sphere its restriction is $1-3z^2$. At each point of the equator its ambient gradient $(2x,2y,0)$ is a multiple of the radius vector, so its differential along the sphere vanishes. The open geodesic disk of radius $1/4$ centered at $(1,0,0)$ contains the equatorial points $(\cos t,\sin t,0)$ for $0<t<1/4$, all distinct. Hence it contains infinitely many critical points. The example uses a nonisolated critical set.
