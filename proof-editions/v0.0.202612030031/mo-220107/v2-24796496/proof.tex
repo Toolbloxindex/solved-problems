@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030031/results/mo-220107}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} Two vertical-line samples determine the coefficients of a Dirichlet polynomial supported on \(\{1,2\}\)\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24796496}{DOI 10.5281/zenodo.24796496}\par}
+\end{center}
+\begin{abstract}
+Two Dirichlet polynomials supported on \{1, 2\} have equal coefficients if their values agree at 1/2 and 1/2 minus i.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The source problem asks whether the values of a Dirichlet series \(F(s)=\sum_{n\ge 1}a(n)n^{-s}\) at \(s=\tfrac{1}{2}+im\) for every integer \(m\) suffice to recover its coefficients. The catalogue credits davidlowryduda for the problem. \href{https://mathoverflow.net/questions/220107}{MathOverflow problem}
+
+In the special case where all coefficients outside \(\{1,2\}\) vanish, the samples at \(s=\tfrac{1}{2}\) and \(s=\tfrac{1}{2}-i\) suffice. Use \(n^{-s}=\exp(-s\log n)\), with the real natural logarithm. For \(F(s)=a(1)+a(2)2^{-s}\), set \(A=a(1)\) and \(B=2^{-1/2}a(2)\). The two samples are \(A+B\) and \(A+B\exp(i\log 2)\). The normalization is invertible because \(2^{-1/2}\ne 0\).
+
+The Lean theorem states that any two pairs of complex normalized coefficients that agree at both samples must agree in both entries. The proof below gives the recovery formula for this two-term case.
+
+The Lean statement comes from the upstream repository at commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6}, with the credit ``statement submitted by @Genbox''. The Lean proof credits @Toolbloxindex.
+
+\begin{prooftheorem}
+
+For all \(A,B,C,D\in\mathbb C\), if
+
+\proofdisplay{
+A+B=C+D
+\qquad\text{and}\qquad
+A+B\exp(i\log 2)=C+D\exp(i\log 2),
+}
+
+\end{prooftheorem}
+
+then \(A=C\) and \(B=D\).
+
+\section{Proof}\label{proof}
+
+Write \(t=\log 2\) and \(z=\exp(it)\). Since \(2>1\), we have \(t>0\). The bound \(\log x<x-1\) for positive real \(x\ne 1\) gives \(t<1\). Since \(\pi>3\), we have \(0<t<\pi\) and therefore \(\sin t>0\).
+
+The imaginary part of \(\exp(w)\) is \(\exp(\operatorname{Re}w)\sin(\operatorname{Im}w)\). At \(w=it\), this gives \(\operatorname{Im}z=\sin t>0\). Since \(1\) has imaginary part zero, \(z\ne 1\).
+
+Subtracting the first sample equality from the second gives \(Bz-B=Dz-D\), hence
+
+\proofdisplay{
+(B-D)(z-1)=0.
+}
+
+Since \(z-1\ne 0\) and the complex numbers have no zero divisors, \(B=D\). Substituting into the first equality and cancelling the common summand gives \(A=C\).
+
+For recovery, let \(u=F(\tfrac{1}{2})\) and \(v=F(\tfrac{1}{2}-i)\). Subtracting \(u=A+B\) from \(v=A+Bz\) gives \(v-u=B(z-1)\). Dividing by \(z-1\) and undoing the normalization gives
+
+\proofdisplay{
+a(1)=u-\frac{v-u}{z-1},
+\qquad
+a(2)=\sqrt{2}\,\frac{v-u}{z-1}.
+}
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 220107.\allowbreak main} states uniqueness of the normalized coefficients for the two sample expressions. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030031/results/mo-220107/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that uniqueness statement. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030031/results/mo-220107/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{e4209ed37a5eb9f3e0942e652461e1857bb4afdfddb9ae93579f4e5064bf7dca}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{fea81657967c2f391853c5a986023fb2e36fa315c389796d5d1cc3cd4b2230c2}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030031/results/mo-220107}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
