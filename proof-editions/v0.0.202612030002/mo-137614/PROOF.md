@@ -1,0 +1,2 @@
+# Proof
+The constant map is cellular for the usual finite cell structures on a point and an interval. Its mapping path space is equivalent to continuous interval-valued paths based at zero. In the compact-open topology, every neighborhood of the zero path contains a sequence of uniformly small, mutually separated paths. The Lean proof rules out a compact neighborhood and derives a contradiction from the local compact-neighborhood property that a CW structure would impose on the image of this metrizable path space.

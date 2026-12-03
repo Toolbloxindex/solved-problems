@@ -1,0 +1,2 @@
+# Proof
+The centers are fixed at $(-1,0)$ and $(1,0)$. An upper crossing is parameterized by the two ray indices, and its membership and uniqueness reduce to the inequalities on the angles. Reflection counts the lower crossings, while the two centers provide the vertices on the horizontal line. For odd $n$ the count is $(n^2+7)/4$. For even $n$ it is $(n^2-6n+16)/4$. The proof derives the recurrence for $n>5$ and verifies the power-series identity by multiplying the series by $(1-x)^3(1+x)^2$.

@@ -1,0 +1,13 @@
+# A circle with no compact contractible enlargement
+
+Let $a(z)=\pi(1-\operatorname{Re}z)$ on the unit circle and $f(z)=e^{ia(z)}$. This is a surjection with a continuous real lift. Form the mapping telescope of repeated copies of $f$, gluing $(z,1)$ at stage $n$ to $(f(z),0)$ at stage $n+1$. Its height is $n+s$ at $(z,s)$ in stage $n$. The telescope embeds in $\mathbb R\times\mathbb C^2$ by the stage maps $(z,s)\mapsto(n+s,(1-s)z+sf(z),s(1-s)(z-1))$. They identify just the prescribed boundary points, and the compact stage images are locally finite, so this gives the quotient topology. Local path connectedness follows from the quotient of the disjoint union of the locally path-connected cylinders.
+
+The telescope is contractible. First move a point $(z,s)$ in stage $n$ forward along its cylinder and then along the next one, with angular coordinate $f(z)$ after crossing the seam. Interpolate the height linearly from $n+s$ to $n+1+\min(2s,1)$; this matches on all seams. Now put $b_t(z)=e^{i(1-t)a(z)}$. On $2s\le1$, replace the shifted point by $(b_t(z),2s)$ in stage $n+1$. On $2s\ge1$, use height $n+2$ and exponentiate the linear interpolation from $a(b_t(z))$ to $(1-t)a(f(z))$, with interpolation parameter $2s-1$. These formulas agree at the internal join and with the next stage at $s=1$. At $t=0$ they give the shifted map, and at $t=1$ the image lies in the ray with angular coordinate $1$. The ray contracts.
+
+For any missing point at level $n+1$, choose $b$ with $f(b)$ its angular coordinate. On stage $n$, put $w=z/b$ and map the punctured telescope to the unit circle using
+$$
+- w^{-1}\frac{w-s}{\overline{w-s}}.
+$$
+This has value $-z/b$ at the bottom and $1$ at the top wherever the missing point has been excluded. Use the constant $1$ on all later stages. On the preceding stage, if there is one, use $-e^{isa(z)}/b$, and use the constant $-1/b$ earlier. These formulas agree on the seams and are continuous by local finiteness. Multiplication by $-b$ gives a map to the circle that is the identity on the angular coordinates at level $n$.
+
+If a contractible subset contains the circle at level $n$, it must contain every point at level $n+1$. Otherwise the map from the punctured telescope just constructed would factor the identity of the circle through a contractible space, which would make the identity nullhomotopic. Starting at level zero, induction forces such a subset to meet arbitrarily large heights. A compact subset has bounded height. Thus the initial circle, a Peano continuum, lies in no compact contractible subset of this contractible metrizable space. [Original MathOverflow problem](https://mathoverflow.net/questions/362194)
