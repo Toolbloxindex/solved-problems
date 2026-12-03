@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\setmainfont{Latin Modern Roman}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v1.11.0/results/sparsity-of-integral-arctangent-sums}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newcommand{\proofinline}[1]{\allowbreak\adjustbox{max width=0.96\linewidth}{\(#1\)}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} At most \(O((\log N)^{3/4})\) integral arctangent-sum tangents through index \(N\)\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24794747}{DOI 10.5281/zenodo.24794747}\par}
+\end{center}
+\begin{abstract}
+Among indices from 5 through N, at most O((log N)\^{}(3/4)) yield an integer tangent, leaving open whether any such index exists.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+Amdeberhan, Medina and Moll posed the nonintegrality problem for \(n\ge5\). \href{https://www.sciencedirect.com/science/article/pii/S0022314X07001424}{Arithmetical properties of a sequence arising from an arctangent sum} (2008).
+
+\begin{prooftheorem}
+
+Write \(A_n+iB_n=\prod_{k=1}^n(1+ik)\). The number of indices \(5\le n\le N\) with \(A_n\mid B_n\) is \(O((\log N)^{3/4})\) as \(N\to\infty\). At such an index the real coordinate \(A_n\) is nonzero and the division gives the integer tangent of \(\sum_{k=1}^n\arctan k\).
+
+\end{prooftheorem}
+
+\section{Proof outline}\label{proof-outline}
+
+The complete argument is in the checked Lean files linked below.
+
+\subsection{Large slope at any late exceptional index}\label{large-slope-at-any-late-exceptional-index}
+
+At an index with \(B_n=mA_n\), the Gaussian product is nonzero, so \(A_n\ne0\), and its squared norm is \(g^2(1+m^2)\) with \(g=\gcd(A_n,B_n)=|A_n|\). The norm is at least \((n!)^2\) because \(\prod_{k=1}^n(1+k^2)\ge\prod_{k=1}^n k^2\). The content divisibility makes \(g\) a divisor of \((n-1)!\operatorname{lcm}(1,\ldots,2n)\). A second divisor from the norm, obtained by grouping factors in blocks, can be multiplied with \(g\) while still dividing \(n!\operatorname{lcm}(1,\ldots,2n)\). The factorial saving from this second divisor gives \(gn^r<n!\) at all sufficiently large \(n\) for every fixed \(r\). Combining it with \(n!\le g(1+|m|)\) gives \(|m|\ge n^r\). Lean uses \(r=6\) in the counting argument. \href{https://github.com/Toolbloxindex/solved-problems/blob/v1.11.0/results/sparsity-of-integral-arctangent-sums/IntegralCount.lean}{Arithmetic bridge}
+
+\subsection{Counting near poles}\label{counting-near-poles}
+
+Use the complementary angle \(\phi(n)=\sum_{k=1}^n\arctan(1/k)\). The original angle is \(n\pi/2-\phi(n)\). A tangent of size at least \(n^6\) puts \(\phi(n)\) within \(n^{-6}\) of a label \(j\pi/2\) with integral \(j\). For large \(n\), at most one such index is assigned to any label, by the separation of consecutive values of \(\phi\). Also \(\phi(n)=\log n+O(1)\), so only \(O(\log N)\) labels are relevant through \(N\).
+
+The inverse midpoint expansion approximates the odd integer \(2n+1\) at such a label by \proofdisplay{
+2t-\frac{5}{12t}+\frac{13}{192t^3}+O(t^{-5}),
+\qquad t=\exp(j\pi/2-C),
+} with a fixed constant \(C\) and a uniform remainder bound. The checked determinant argument rules out two translated four-corner configurations of labels with the same two positive increments in a dyadic block \(J\le j<2J\), for \(J\) sufficiently large. It substitutes the expansion into the two integer determinants formed from the corresponding \(2n+1\) values. Quantitative bounds on the remainders make the two determinant estimates incompatible with integrality. The resulting finite counting lemma gives \proofdisplay{
+s_J^2\le 2J+4J\left\lfloor\sqrt{6J}\right\rfloor
+} for the number \(s_J\) of these indices in the block. Summing the resulting \(O(J^{3/4})\) bounds over dyadic blocks up to the largest label gives \(O((\log N)^{3/4})\). Lean expresses the aggregate as a fourth-power bound and then takes fourth roots and absorbs the finitely many indices before the threshold. \href{https://github.com/Toolbloxindex/solved-problems/blob/v1.11.0/results/sparsity-of-integral-arctangent-sums/TangentCount.lean}{Counting large tangents}
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{ArctanPole.\allowbreak integral\_\allowbreak count\_\allowbreak isBigO} bounds the count for the Gaussian divisibility predicate. \href{https://github.com/Toolbloxindex/solved-problems/blob/v1.11.0/results/sparsity-of-integral-arctangent-sums/IntegralAsymptotic.lean}{Lean file}.
+\end{itemize}
+
+\section*{Verification}
+The tagged release pins Lean 4 to {\urlstyle{tt}\nolinkurl{leanprover/lean4:v4.37.0-rc1}}. Lean checks the asymptotic bound for the literal Gaussian divisibility predicate.
+
+\noindent Statement (\texttt{IntegralAsymptotic.\allowbreak lean}), SHA-256\par
+\noindent \proofdigest{6f6fdb770d6a69d2a719cffc6b8b3410142ad0441107f3ae9ab475fd9c35a5e2}\par\smallskip
+\noindent Proof (\texttt{IntegralAsymptotic.\allowbreak lean}), SHA-256\par
+\noindent \proofdigest{6f6fdb770d6a69d2a719cffc6b8b3410142ad0441107f3ae9ab475fd9c35a5e2}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v1.11.0/results/sparsity-of-integral-arctangent-sums}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
