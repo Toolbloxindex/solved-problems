@@ -1,0 +1,33 @@
+# Equal-length ribbons at Armstrong’s sum-three and reflected cuts
+
+## Source and exact scope
+
+Armstrong’s Conjecture 10.2 asks for ribbon partitions of slices cut from an integer box by consecutive cutoffs coprime to its parameter $a$. The checked result concerns two singleton slices for each $a\ge5$ coprime to six. In weight coordinates the tilted order compares all suffix sums, and a ribbon has $a$ vertices with successive vertices forming covers. The source appeared as a preprint in 2024 and in its published form in 2026. [Armstrong, Definition 10.1 and Conjecture 10.2](https://arxiv.org/html/2403.06318v4#S10) · [Published paper](https://doi.org/10.1007/s00026-026-00819-9)
+
+**Theorem.** Let $a\ge5$ be an integer with $\gcd(a,6)=1$. Each of the two sets of integer vectors $v\in\{0,\ldots,a-1\}^{a-1}$ of total weight $3$ and $(a-1)^2-3$, respectively, partitions into saturated chains of exactly $a$ vertices in the tilted order. Covers are tested among all nonnegative integer vectors of length $a-1$.
+
+## Proof outline
+
+The complete argument, including the rank-by-rank matching in the two-layer extension, is the checked Lean proof. The written construction gives the matching schedules and the endpoint prescriptions. [Written construction](https://github.com/Toolbloxindex/solved-problems/blob/v1.49.0/results/armstrong-sum-three-ribbons/PROOF.md)
+
+### Triple coordinates and covers
+
+For weight three, list the positions of the three units in order, repeating a position if it carries two or three units. This gives a bijection to triples $0\le x\le y\le z\le a-2$. Each suffix sum counts the listed positions at or above its threshold, so the tilted order is the coordinatewise order on the triples. A step that moves one entry one place to the right increases exactly one suffix sum by one, and is a cover even when intermediate points may have signed integer coordinates: their suffix sums must agree with those of one of the endpoints, and the suffix vector determines the weight vector.
+
+Write $a=2m+1$. In the triple box the face $z=2m-1$ is handled by the odd sum-two construction on the pairs $0\le x\le y\le2m-1$. It gives $m$ paths with $2m+1$ vertices. It remains to cover the inner triples $z\le 2m-2$ with paths of length $2m+1$ in vertices. For an inner width $w=2m-2$, the endpoints used in the induction are on the faces $x=0$ and $z=w$. The end set is the reflection of the canonical start set under $(x,y,z)\mapsto(w-z,w-y,w-x)$. The start set is prescribed rank by rank, by taking the largest available $y$ at $x=0$ in the number given by the coefficient of $[w+2][w+1]/([2][3])$, where $[j]=1+q+\cdots+q^{j-1}$. The two extension steps track one specified swap in this start set.
+
+### The two extensions
+
+The long induction starts with an inner cover at width $28$ with the required starts and ends. In a two-layer step the old box at width $6t-2$ is translated into the new box at width $n=6t+2$ by adding $(2,2,2)$. Each old path receives two initial $x$ steps and two final $z$ steps. The new expanded paths are disjoint by their distinct attachments and their disjoint cores. The remaining triples lie in the two outer layers, with the used attachments removed. In each rank $x+y+z$, the two rows can be indexed by their $y$-coordinates. The construction matches consecutive rows after deleting the specified endpoints, assigning crossing edges at selected ordinates and matching the remaining ordinates in order within each layer. The within-layer matches keep $y$ or increase it by one. A crossing keeps $y$ and increases either $x$ or $z$ by one. The two-layer schedule checks the initial ranks, repeated blocks, and final ranks separately. It ensures each continuing position has exactly one successor, every point is used, and each new path ends $n+2$ steps after its start. The end set is the prescribed one. The new start set has a single late swap at the outer row.
+
+The one-layer step from width $6t+2$ to width $6t+4$ translates the old cover by $(1,1,1)$ and adds one $x$ step and one $z$ step to each old path. It covers the remaining single outer layer by the explicit one-layer paths. The swap in the input start set is accommodated by switching two consecutive steps, from $z,y$ to $y,z$, in the affected outer path. This exchanges the one middle vertex and leaves both endpoints of that segment fixed. The resulting endpoints are exactly those required for the next two-layer step. Thus the two extensions together move a prescribed cover from width $6t-2$ to width $6(t+1)-2$, giving the intervening width $6t+2$ as well.
+
+### Checked bases and the reflected cut
+
+For $m<15$ the eligible values are $2,3,5,6,8,9,11,12,14$. The checked finite certificates use inner widths $2,4,8,10,14,16,20,22,26$, respectively. They verify the displayed paths lie in the triple boxes, have the prescribed length and unit moves, and give exactly one location for each triple. The width-$28$ seed also checks equality of the endpoint sets required by the induction. Lean checks these certificates and the finite initial and terminal cases of the schedules. The alternating extensions apply for $t\ge5$ and give the inner covers for $m=3t$ and $m=3t+2$. These are exactly the two eligible residues for $m$ because $a=2m+1$ is coprime to six.
+
+Adjoining the face paths and transporting through the unit-position bijection gives the weight-three partition. Coordinatewise complement $v_i\mapsto a-1-v_i$ reverses the tilted order and sends total weight $3$ to $(a-1)^2-3$. Apply it and reverse the order of each ribbon. Finally, $2,3$ are successive cutoffs coprime to $a$, and $(a-1)^2-4,(a-1)^2-3$ are also successive cutoffs coprime to $a$, with residues $-3,-2$ modulo $a$. Thus both partitions concern the stated singleton cuts.
+
+## Lean statements
+
+`ArmstrongBox.sum_three_ribbon_partitions` states the two partitions. `prescribed_covers_above` gives the alternating inner covers, `extendTwoLayer` and `carried_one_layer` give the extension steps, and `sourceCutsOfInner` transports an inner cover to both cuts. [Checked theorem](https://github.com/Toolbloxindex/solved-problems/blob/v1.66.0/results/armstrong-sum-three-ribbons/RibbonTheorem.lean) · [Induction](https://github.com/Toolbloxindex/solved-problems/blob/v1.66.0/results/armstrong-sum-three-ribbons/RibbonInduction.lean) · [Coordinate and cover definitions](https://github.com/Toolbloxindex/solved-problems/blob/v1.66.0/results/armstrong-sum-three-ribbons/RibbonCoordinates.lean) · [Seed certificate](https://github.com/Toolbloxindex/solved-problems/blob/v1.66.0/results/armstrong-sum-three-ribbons/RibbonSeed.lean)
