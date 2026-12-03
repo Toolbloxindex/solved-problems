@@ -181,3 +181,38 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 3. Make sure the title and summary claim exactly what was verified. Add `claim_note` if the formal statement is narrower than the source claim.
 4. State that the work is AI-assisted. Never overclaim.
 5. Validate the JSON against these enums before committing. Pull the latest version first, so concurrent edits are not overwritten.
+
+## 14. Publication standard for Lean formal statements
+
+Publish factory-authored statements whose exact bytes passed the official
+LeftToSolve checker and independent fidelity review. A filed PR, an audited
+pair waiting to file, and an audited statement awaiting a proof are all
+eligible. The checker and review receipts must identify the same bytes.
+Exclude fidelity holds, withdrawn statements, and exact duplicates identified
+as already solved elsewhere. Use one entry per problem. These release rules
+supersede the timing and title rules in §9.
+
+- **Website.** Generate a static page titled “<problem title>: formal statement”
+  using the established formalization design. Link the original problem and
+  give its year and a one- or two-sentence description. Explain the formal
+  claim in plain language from the statement's documentation, including
+  its conventions and scope limits. Link to the Lean file on GitHub.
+- **Status and verification.** Report open, proved by us, proved elsewhere,
+  filed with LeftToSolve, or merged upstream. Link the relevant proof page,
+  upstream proof, or LeftToSolve PR. Link the same statement back from any
+  matching proof page. Include the official checker pin and statement SHA-256.
+- **Classification and credit.** Assign the tier and subject of the underlying
+  problem using §§2 and 6. Follow the public wording in §11 and call the
+  source a problem. Say “Formalized with AI assistance.” License the public
+  explanatory text under CC BY 4.0 with source attribution as applicable.
+  The Lean source retains its original license and notices.
+- **GitHub.** Keep the exact statement bytes and a short README in
+  `formalizations/<id>/`. Validate the entry against
+  `docs/formalizations.schema.json` and update `formalizations.json` in the
+  same batch as the files.
+- **Collection.** Publish a new version of the single Zenodo collection
+  “Formal statements of open problems (Lean 4), LeftToSolve factory” for
+  each release batch. Include the cumulative statement files, a CSV index,
+  and a JSON index. Each index gives the problem ID, title, source URL,
+  release status, SHA-256, and website URL. Formal statements are outside
+  the scope of the Palomar proof registry.
