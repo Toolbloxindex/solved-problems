@@ -10,7 +10,7 @@ The statement formalizes the following problem. Is it known whether or not this 
 
 ## Scope notes
 
-The dimensions n and m range over all natural numbers, including zero, and complex coordinate space is the n indices starting at zero → ℂ with origin zero. germ at the neighborhood filter of zero identifies representatives that agree near zero. The holomorphic germ ring is the Subalgebra of germs admitting a representative that is analytic at ℂ at zero, with pointwise operations and scalars given by constant germs. The tensor product is algebraic tensor product over ℂ. The canonical algebra map uses lift to send a pure tensor to the product of the pullbacks along the first n and last m coordinate projections. Flatness is flat for the underlying ring homomorphism.
+The dimensions n and m range over all natural numbers, including zero, and complex coordinate space is the ℂ-valued tuples of length n with origin zero. germ at the neighborhood filter of zero identifies representatives that agree near zero. The holomorphic germ ring is the Subalgebra of germs admitting a representative that is analytic at ℂ at zero, with pointwise operations and scalars given by constant germs. The tensor product is algebraic tensor product over ℂ. The canonical algebra map uses lift to send a pure tensor to the product of the pullbacks along the first n and last m coordinate projections. Flatness is flat for the underlying ring homomorphism.
 
 The following material from the source is outside the formal statement. The comments' discussion of locality, Noetherianity, localization, completions, and Weierstrass preparation.
 

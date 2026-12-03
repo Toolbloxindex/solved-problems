@@ -10,7 +10,7 @@ I wish to know if this PDE can be solved (for a real smooth function $\rho$) on 
 
 ## Scope notes
 
-X is nonempty and uses compactness and T2Space, with a system of compatible local charts model the 2 indices starting at zero → ℂ and compatible manifold charts at complex analytic order ω. Charts take values in open sets with no boundary. Disconnected surfaces are allowed. Real smoothness is smoothness in manifold charts of order ∞ using the same charts over ℝ. In the preferred chart at each point, two applications of fderiv over ℝ give the Hessian. The mixed Dolbeault derivative is represented by a 2-by-2 complex Matrix using unscaled Wirtinger derivatives and the basis ordered with the barred differential first. The wedge equation sets the sum of its three coefficients in the corresponding top-degree basis equal to zero.
+X is nonempty and uses compactness and T2Space, with a system of compatible local charts model the ℂ-valued tuples of length 2 and compatible manifold charts at complex analytic order ω. Charts take values in open sets with no boundary. Disconnected surfaces are allowed. Real smoothness is smoothness in manifold charts of order ∞ using the same charts over ℝ. In the preferred chart at each point, two applications of fderiv over ℝ give the Hessian. The mixed Dolbeault derivative is represented by a 2-by-2 complex Matrix using unscaled Wirtinger derivatives and the basis ordered with the barred differential first. The wedge equation sets the sum of its three coefficients in the corresponding top-degree basis equal to zero.
 
 The following material from the source is outside the formal statement. The real-analytic case mentioned on ℂ², the observation about the linearisation, and the motivation involving Chern character forms.
 

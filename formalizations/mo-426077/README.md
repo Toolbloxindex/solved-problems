@@ -10,7 +10,7 @@ There is a nonprincipal ultrafilter $\omega$ on $\mathbb N$ such that for any me
 
 ## Scope notes
 
-The index type is Lean's ℕ. Nonprincipality means that the ultrafilter refines the cofinite filter. Each ultrapower consists of all sequences modulo zero ultralimit distance, with the limit taken in the compact Hausdorff space ENNReal. The two iterations use the same ultrafilter. The original spaces carry metric space structure and range over Type u, with u a universe parameter. The quotient carries its extended distance as an EDist. An isometry here is a bijection preserving that distance. This includes spaces of infinite diameter.
+The index type is ℕ. Nonprincipality means that the ultrafilter refines the cofinite filter. Each ultrapower consists of all sequences modulo zero ultralimit distance, with the limit taken in the compact Hausdorff space ENNReal. The two iterations use the same ultrafilter. The original spaces carry metric space structure and range over Type u, with u a universe parameter. The quotient carries its extended distance as an EDist. An isometry here is a bijection preserving that distance. This includes spaces of infinite diameter.
 
 The following material from the source is outside the formal statement. The harmonic-sequence example and the negative result discussed under an additional condition on the isometry.
 

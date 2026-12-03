@@ -10,7 +10,7 @@ Given an infinite set $\Gamma$, I would like to know if the class of Banach spac
 
 ## Scope notes
 
-The index set is a type Γ with Infinite Γ. The real and complex scalar conventions are expressed uniformly by RCLike 𝕜, with the same field for all spaces and maps. A Banach space is a complete normed 𝕜-vector space. The space $\ell_2(\Gamma)$ is lp of the constant scalar family on Γ at exponent 2 : ENNReal. A copy is a submodule with its inherited norm that is continuously linearly equivalent to this lp space over 𝕜. A finite product is the dependent function space of a family indexed by the n indices starting at zero for n : ℕ, with supremum norm, including the empty product when n = 0.
+The index set is a type Γ with Infinite Γ. The real and complex scalar conventions are expressed uniformly by RCLike 𝕜, with the same field for all spaces and maps. A Banach space is a complete normed 𝕜-vector space. The space $\ell_2(\Gamma)$ is lp of the constant scalar family on Γ at exponent 2 : ENNReal. A copy is a submodule with its inherited norm that is continuously linearly equivalent to this lp space over 𝕜. A finite product is the dependent function space of a family indexed by the n indices starting at zero for a natural number n, with supremum norm, including the empty product when n = 0.
 
 The following material from the source is outside the formal statement. The total-incomparability characterization used as background for the countable case, and the problem comment's $\ell_p(\Gamma)$ variants, including the $p = 1$ case and the assertions about complemented embeddings.
 

@@ -10,7 +10,7 @@ The statement formalizes the following problem. Is the double cover of $Sp_6(\ma
 
 ## Scope notes
 
-The base field is Lean's ℚ and the coefficient field of the symplectic group is the integers modulo 2. symplectic group with index type the 3 indices starting at zero uses two blocks of three coordinates and the standard alternating form. The double cover is characterized on the automorphism group itself by a surjective group homomorphism to this symplectic group with central kernel of cardinality two and with no homomorphic right inverse. The extension is a field in Type with a rational algebra structure, finite dimensional ℚ L, and galois ℚ L. Its group is L ≃ₐ[ℚ] L under composition.
+The base field is ℚ and the coefficient field of the symplectic group is the integers modulo 2. symplectic group with index type the 3 indices starting at zero uses two blocks of three coordinates and the standard alternating form. The double cover is characterized on the automorphism group itself by a surjective group homomorphism to this symplectic group with central kernel of cardinality two and with no homomorphic right inverse. The extension is a field in Type with a rational algebra structure, finite dimensional ℚ L, and galois ℚ L. Its group is L ≃ₐ[ℚ] L under composition.
 
 The following material from the source is outside the formal statement. The background group invariants, the Weyl-group and spin-group descriptions of the cover, the application to Chevalley-group representations, the non-splitting of the torus-normalizer sequence, the realization of the base symplectic group, and the proposed lifting and polynomial constructions.
 

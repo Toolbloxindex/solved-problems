@@ -10,7 +10,7 @@ Let $G$ be a unipotent algebraic group over an algebraically closed field $k$ of
 
 ## Scope notes
 
-A closed embedding in a general linear group presents $G$ as a Zariski closed subgroup of the affine space of matrices indexed by the n indices starting at zero for n : ℕ. Unipotence means that each matrix minus the identity is nilpotent. The subgroups $H$ and $K$ are closed subgroups in the same coordinates. The reduced closed subvariety determined by a set of $k$-points uses vanishing ideal in the matrix entries. Its $R$-points are matrices whose entries evaluate every polynomial in this ideal to zero using algebra map k R. Both products of point sets use matrix multiplication in the written order. The commutative $k$-algebra may be the zero ring and need not be reduced or finitely generated.
+A closed embedding in a general linear group presents $G$ as a Zariski closed subgroup of the affine space of matrices indexed by the n indices starting at zero for a natural number n. Unipotence means that each matrix minus the identity is nilpotent. The subgroups $H$ and $K$ are closed subgroups in the same coordinates. The reduced closed subvariety determined by a set of $k$-points uses vanishing ideal in the matrix entries. Its $R$-points are matrices whose entries evaluate every polynomial in this ideal to zero using algebra map k R. Both products of point sets use matrix multiplication in the written order. The commutative $k$-algebra may be the zero ring and need not be reduced or finitely generated.
 
 The following material from the source is outside the formal statement. The Kostant–Rosenlicht closedness result and the known equality over $k$ as separate statements, or the comments about finitely generated algebras, torsors, and cohomology.
 

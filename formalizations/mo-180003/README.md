@@ -10,7 +10,7 @@ The statement formalizes the following problem. For a fixed piecewise linear emb
 
 ## Scope notes
 
-A finite graph is represented by simple graph on the n indices starting at zero for n : ℕ, with subdivisions available to represent loops and parallel edges. Its geometric realization has coordinate unit vectors as vertices and straight segments as edges. Cycles are closed walks satisfying cycle. Real three-space is the 3 indices starting at zero → ℝ. A disk is parametrized by the closed real triangle with vertices (0, 0), (1, 0), and (0, 1), with its three sides as boundary. Embeddings are expressed as continuous injective maps on their compact domains. Piecewise linear means affine on each member of a finite cover by convex polytopes, using convex hull and affine map.
+A finite graph is represented by simple graph on the n indices starting at zero for n : ℕ, with subdivisions available to represent loops and parallel edges. Its geometric realization has coordinate unit vectors as vertices and straight segments as edges. Cycles are closed walks satisfying cycle. Real three-space is the ℝ-valued tuples of length 3. A disk is parametrized by the closed real triangle with vertices (0, 0), (1, 0), and (0, 1), with its three sides as boundary. Embeddings are expressed as continuous injective maps on their compact domains. Piecewise linear means affine on each member of a finite cover by convex polytopes, using convex hull and affine map.
 
 The following material from the source is outside the formal statement. The linkless embedding theorem and the application of Dehn's lemma suggested in the comments.
 

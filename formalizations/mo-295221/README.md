@@ -10,7 +10,7 @@ The statement formalizes the following problem. For a complex manifold $M$ and a
 
 ## Scope notes
 
-The manifold is Hausdorff and second countable, with analytic charts over the complex vector space the n indices starting at zero → ℂ for a finite dimension n : ℕ. A domain is a nonempty connected open subset, possibly all of the ambient manifold, with the inherited charts. Holomorphic functions and holomorphic sections of the tangent bundle use manifold analyticity regularity ω. The derivations are algebraic ℂ-linear derivations of the pointwise function algebra into itself. A vector field induces a derivation when the value on each function at each point is the manifold derivative of that function applied to the field at the point.
+The manifold is Hausdorff and second countable, with analytic charts over the complex vector space the ℂ-valued tuples of length n for a finite dimension n : ℕ. A domain is a nonempty connected open subset, possibly all of the ambient manifold, with the inherited charts. Holomorphic functions and holomorphic sections of the tangent bundle use manifold analyticity regularity ω. The derivations are algebraic ℂ-linear derivations of the pointwise function algebra into itself. A vector field induces a derivation when the value on each function at each point is the manifold derivative of that function applied to the field at the point.
 
 The following material from the source is outside the formal statement. The author's suggestion concerning Stein manifolds and Cartan's theorem B.
 

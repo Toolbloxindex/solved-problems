@@ -10,7 +10,7 @@ I was wondering if there can exist an even larger (but still finite-dimensional)
 
 ## Scope notes
 
-The real line is ℝ with its standard smooth structure and its affine structure over itself. The full affine group consists of the real affine equivalences ℝ ≃ᵃ[ℝ] ℝ, whose maps have the form x ↦ a * x + b with a ≠ 0 and a, b : ℝ. The ambient group is Hausdorff and second countable, with a manifold structure without boundary modeled on the n indices starting at zero → ℝ for n : ℕ. compatible manifold charts and lie group are used at smoothness ∞. A group of transformations is represented by a a group or monoid action that is jointly smooth (cont m diff s mul) and faithful (faithful s mul). Proper containment is strict inclusion of the images of the two groups in permutations ℝ.
+The real line is ℝ with its standard smooth structure and its affine structure over itself. The full affine group consists of the real affine equivalences ℝ ≃ᵃ[ℝ] ℝ, whose maps have the form x ↦ a * x + b with a ≠ 0 and a, b : ℝ. The ambient group is Hausdorff and second countable, with a manifold structure without boundary modeled on the ℝ-valued tuples of length n for a natural number n. compatible manifold charts and lie group are used at smoothness ∞. A group of transformations is represented by a a group or monoid action that is jointly smooth (cont m diff s mul) and faithful (faithful s mul). Proper containment is strict inclusion of the images of the two groups in permutations ℝ.
 
 The following material from the source is outside the formal statement. The introductory observations about translations and scaling, the infinite-dimensional diffeomorphism group, and the comment about Möbius transformations on the real line with a point at infinity.
 

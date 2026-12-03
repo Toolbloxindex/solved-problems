@@ -182,6 +182,32 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 4. State that the work is AI-assisted. Never overclaim.
 5. Validate the JSON against these enums before committing. Pull the latest version first, so concurrent edits are not overwritten.
 
+## 11. Owner rules added 2 Dec 2026
+
+- **No Lean code on the website.** Lean files live on GitHub. Website pages link to them and never embed Lean code blocks.
+- **No internal jargon.** Never show sentences like "Publication status is superseded. The LeftToSolve catalogue label is unformalized", or any catalogue label or pipeline status, on the website, in PROOF.md files or in descriptions. Show precedence only as the clean label from §4, with at most one plain-English sentence.
+- **Pending entries** (a full proof withheld until upstream acceptance, per §-publication rule) still use the full page layout: what this settles, the source question, scope and assurance, a link to the statement on GitHub, a status note and the precedence record. They must never look empty.
+- **Math formatting.** Published markdown uses GitHub-compatible math (`$...$`, `$$...$$`), never `\(...\)` or `\[...\]`.
+- **Unanswered-duration wording (owner, 2 Dec 19:50).** Call the source item a "problem", never a "question". Never show its score or vote count. Give how long it went unanswered as a calendar difference in years, months and days, e.g. "The MathOverflow problem had no posted answer for 13 years, 0 months and 9 days by the audit". Fall back to a day count only when the dates are unknown.
+
+- **Superseded proof releases.** Superseded-by-others entries may release the full proof immediately (owner, 3 Dec 2026).
+- **LeftToSolve is not the source of truth for precedence (owner, 3 Dec 2026).** Someone else filing or merging a LeftToSolve PR first does NOT mean they solved it first. Decide precedence from verifiable timestamps: our earliest public or verifiable record (Zenodo commitment publication date, official audit time, signed or pushed git commit) against the other party's earliest public record (their PR creation time, paper or post date). If ours is earlier, the label is "First known". If theirs is earlier and ours was found without seeing theirs, it is "Independent". Use "Superseded" only when a strictly earlier and stronger public result covers ours. Record the evidence (both timestamps and links) in the entry's precedence_record.
+- **Full release on the official channels (owner, 3 Dec 2026).** The "withhold the full proof until upstream acceptance" rule is LIFTED. Full proofs are published on the website, GitHub (solved-problems) and Zenodo, and registered on Palomar where it accepts them. LeftToSolve filing continues in parallel.
+- **No "Precedence" section on the website (owner, 3 Dec 2026).** Website pages show neither a Precedence section nor a Prior work section. Precedence evidence stays in the data and may appear honestly in Zenodo descriptions.
+- **No "Prior work" section on the website (owner, 3 Dec 2026).** Website pages never show a "Prior work" heading or its explanatory sentence (e.g. "An earlier or concurrent solution was found after this work was done."). Precedence appears only as the clean label from §4 in the page metadata or badge. This covers every entry, past and future.
+
+## 12. Search and answer engine discovery
+
+- Use `https://www.tomdco.com` for canonical links, social metadata, structured data and feeds. All filter and pagination URLs for `/proofs` canonicalize to `/proofs`. Use the latest URL for equivalent editions and commitment aliases. Keep a distinct edition self-canonical when its claim, scope, proof or verification changed, and describe that change in the public data.
+- Build the site, sitemap, robots, `llms.txt` and social metadata from the same pinned `solved-problems` revision. Each sitemap URL must be canonical. Use the entry date or the actual date of a substantive update for `lastModified`. Keep proof routes, discovery files and social images static. The factory advances the pinned revision when the public data changes, triggering a Vercel build.
+- Start each result with the exact claim and the verification that applies to it. Use a descriptive title, a plain-language snippet, and structured data consistent with the visible text. Include the DOI and matching GitHub edition when public. Say “pending review” when the full proof is withheld. Use only its reviewed public claim, stated assurance and public references in metadata and discovery files. Link to Lean files on GitHub and keep §11’s rules for public prose and precedence.
+- After deploy, confirm that each new or changed factory entry serves the expected build revision, has a canonical link and parseable JSON-LD, and that its canonical URL appears in the live sitemap. The factory batches verified URLs for IndexNow, paces requests and logs the outcome. An IndexNow error leaves publication verification intact.
+- Submit `https://www.tomdco.com/sitemap.xml` in Google Search Console for the HTTPS `www` URL-prefix property. Check the indexing report or use URL Inspection for individual URLs. Google discovers proof URLs from the sitemap and site links.
+
+## 13. Readable proofs and PDFs (owner, 3 Dec 2026)
+
+Every released result has a readable edition (PROOF.md, erdos881 style): title stating the result plainly; Source and exact scope; Theorem or Counterexample; a complete human-readable Proof derived faithfully from the checked Lean proof ('Proof outline' only when the argument is genuinely too long, saying so); Lean statements (names and links, no code). The PDF is professional LaTeX built from the same content, with title block, abstract, theorem environments, a Verification section (checker, pin, SHA-256, GitHub), the AI-assistance note and CC BY 4.0. No raw Lean or markdown dumps. The website shows the readable proof as the Full proof section, with a Download PDF link (static) and a Zenodo link.
+
 ## 14. Publication standard for Lean formal statements
 
 Publish factory-authored statements whose exact bytes passed the official

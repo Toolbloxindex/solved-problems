@@ -10,7 +10,7 @@ In other words I suspect that any trivial cofibration is actually a transfinite 
 
 ## Scope notes
 
-Simplicial sets are SSet.{u} and their maps are natural transformations. A Quillen trivial cofibration is an anodyne extension, represented by anodyne extensions, the left lifting property against Kan fibrations. model category quillen.J consists of the inclusions of the horns of dimension n + 1 for n : ℕ, with omitted face indexed by the indices below n + 2. Each successor step is a categorical pushout of one of these inclusions. transfinite compositions.{u} uses well-orders in Type u with a first stage, colimits at limit stages, and a colimit for the whole chain. A chain with one stage allows zero attachments.
+Simplicial sets are SSet.{u} and their maps are natural transformations. A Quillen trivial cofibration is an anodyne extension, represented by anodyne extensions, the left lifting property against Kan fibrations. model category quillen.J consists of the inclusions of the horns of dimension n + 1 for a natural number n, with omitted face indexed by the indices below n + 2. Each successor step is a categorical pushout of one of these inclusions. transfinite compositions.{u} uses well-orders in Type u with a first stage, colimits at limit stages, and a colimit for the whole chain. A chain with one stage allows zero attachments.
 
 The following material from the source is outside the formal statement. The known retract characterization in the problem and the comments about ordinary cofibrations and about counterexamples.
 
