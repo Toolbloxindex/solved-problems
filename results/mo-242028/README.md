@@ -1,25 +1,7 @@
 # Weak convergence of divergence-free fields need not give a strongly convergent subsequence
 
-## In brief
+The [statement and complete Lean proof](https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030011/results/mo-242028) passed the official LeftToSolve checker.
 
-Translate one smooth, compactly supported divergence-free field to disjoint regions of the plane. The fields tend weakly to zero in the solenoidal Sobolev space, but their positive norms stay constant.
+[GitHub release](https://github.com/Toolbloxindex/solved-problems/releases/tag/v0.0.202612030011) · [Checker receipt](checker-receipt.json) · [Public fingerprint](https://github.com/Toolbloxindex/solved-problems/blob/e84c6d10692e6d4cf703118dc15c9afaf1862433/commitments/COMMITMENTS.jsonl)
 
-## What this settles
-
-On the unbounded plane, a weakly convergent sequence in the solenoidal Sobolev space can have no subsequence converging strongly in the divergence-free square-integrable space to its weak limit.
-
-## Why it matters
-
-Focused contribution
-
-The example identifies loss of compactness on an unbounded domain in the stated Navier–Stokes argument.
-
-## Prior work and attribution
-
-In the [source discussion](https://mathoverflow.net/questions/242028), Michael Renardy explains that a bounded domain gives the conclusion through compact embedding. The stated problem allows unbounded domains.
-
-The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
-
-## Proof and replay
-
-The [proof and reproduction instructions](PROOF.md) accompany the [formal statement](Claim.lean) and [full Lean proof](Proof.lean). The audited declaration is `OMA.disproof`.
+Original Lean material follows the MIT license. Upstream material retains its accompanying license and notices.

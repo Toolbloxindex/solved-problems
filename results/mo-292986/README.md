@@ -1,25 +1,7 @@
 # Two covariant-derivative conditions rule out limit cycles on the round sphere
 
-## In brief
+The [statement and complete Lean proof](https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030011/results/mo-292986) passed the official LeftToSolve checker.
 
-On the round two-sphere, rotating tangent vectors by a quarter turn commutes with the Levi-Civita connection. Either covariant-derivative condition in the problem forces integral curves to follow great circles. A global analytic tangent field satisfying either condition vanishes.
+[GitHub release](https://github.com/Toolbloxindex/solved-problems/releases/tag/v0.0.202612030011) · [Checker receipt](checker-receipt.json) · [Public fingerprint](https://github.com/Toolbloxindex/solved-problems/blob/e84c6d10692e6d4cf703118dc15c9afaf1862433/commitments/COMMITMENTS.jsonl)
 
-## What this settles
-
-Neither stated covariant-derivative condition permits a nonconstant periodic trajectory of a real analytic tangent field on the round two-sphere.
-
-## Why it matters
-
-Focused contribution
-
-The Lean proof verifies Robert Bryant’s negative answer to the limit-cycle problem.
-
-## Prior work and attribution
-
-Ali Taghavi posed the problem on [MathOverflow](https://mathoverflow.net/questions/292986). Robert Bryant explained in the comments that the two conditions are equivalent and force the global field to vanish.
-
-The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
-
-## Proof and replay
-
-The [proof and reproduction instructions](PROOF.md) accompany the [formal statement](Claim.lean) and [full Lean proof](Proof.lean). The audited declaration is `OMA.disproof`.
+Original Lean material follows the MIT license. Upstream material retains its accompanying license and notices.

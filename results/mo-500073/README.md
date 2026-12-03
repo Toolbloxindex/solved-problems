@@ -1,25 +1,7 @@
 # A Monge–Ampère comparison counterexample with infinite boundary limits
 
-## In brief
+The [statement and complete Lean proof](https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030011/results/mo-500073) passed the official LeftToSolve checker.
 
-On the open interval $(-1,1)$, set $v(x)=1/(1-|x|)$ and $u(x)=v(x)+1$. They have equal subgradient measures and both boundary lower limits are infinite, yet $u>v$ throughout the interval.
+[GitHub release](https://github.com/Toolbloxindex/solved-problems/releases/tag/v0.0.202612030011) · [Checker receipt](checker-receipt.json) · [Public fingerprint](https://github.com/Toolbloxindex/solved-problems/blob/e84c6d10692e6d4cf703118dc15c9afaf1862433/commitments/COMMITMENTS.jsonl)
 
-## What this settles
-
-The proposed Monge–Ampère comparison inequality fails when infinite boundary lower limits are allowed, already on an open bounded interval.
-
-## Why it matters
-
-Focused contribution
-
-The counterexample identifies an infinite-boundary configuration that the comparison hypotheses admit.
-
-## Prior work and attribution
-
-Annemarie Kästner posed the problem on [MathOverflow](https://mathoverflow.net/questions/500073) and discussed a finite-total-mass condition in a comment.
-
-The Toolbloxindex factory prepared the Lean proof with GPT-6.2 Sol assistance. The public edition uses a named proposition for the statement and adapts the archive files for the pinned publication replay.
-
-## Proof and replay
-
-The [proof and reproduction instructions](PROOF.md) accompany the [formal statement](Claim.lean) and [full Lean proof](Proof.lean). The audited declaration is `OMA.disproof`.
+Original Lean material follows the MIT license. Upstream material retains its accompanying license and notices.
