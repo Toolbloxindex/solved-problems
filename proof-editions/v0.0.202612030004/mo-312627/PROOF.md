@@ -1,0 +1,5 @@
+# A homogeneous potential with a nonzero element killed by every generator
+
+An untwisted homogeneous potential of degree four can give a Jacobian algebra with a nonzero element killed by left multiplication by each generator. The example uses one generator over $\mathbb Q$. The official LeftToSolve checker verified it in Lean 4. [Original MathOverflow problem](https://mathoverflow.net/questions/312627)
+
+Take the free associative algebra on one generator $x$ and the potential $x^4$. Its left and right decompositions through the generator agree and use the degree-three relation $x^3$: $x^4=x\,x^3=x^3x$. Thus the Jacobian quotient in this presentation is $\mathbb Q[x]/(x^3)$. In the cyclic derivative convention the relation is $4x^3$, which gives the same ideal over $\mathbb Q$. The element represented by $x^2$ is nonzero, since no multiple of $x^3$ has a nonzero coefficient at degree two. Multiplying it on the left by the sole generator gives the zero class of $x^3$. This is the required example.

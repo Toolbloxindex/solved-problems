@@ -1,0 +1,17 @@
+# Divisibility in unit cohomology for imaginary abelian number fields
+
+Let $K$ be a totally imaginary abelian extension of $\mathbb Q$, let $G$ be its Galois group, and let $U$ be the group of units of its ring of integers. Write $c\in G$ for complex conjugation. We show that $|G|$ divides $|H^1(G,U)|$.
+
+Use the lattice $L$ consisting of a unit $u$ together with logarithms $z_h$ of the complex numbers $h(u)$, one for each $h\in G$, with $z_{ch}=\overline{z_h}$. The action of $G$ on $L$ acts on the unit and translates the index on the logarithms. The map $L\to U$ is surjective by choosing one logarithm per conjugate pair. Its kernel is the lattice of integral periods, with opposite multiples of $2\pi i$ at the two members of each pair. The period lattice and Dirichlet’s unit theorem give finite generation of $L$, and the embedding in the space of logarithms shows that $L$ is torsion-free. A fixed element would have a constant real logarithm and a rational unit whose value is positive, so $L^G=0$.
+
+The induced map $H^1(G,L)\to H^1(G,U)$ is injective. To see this, suppose the unit component of a cocycle is the coboundary of a unit $u$. Its logarithm component is the coboundary of a conjugate-symmetric complex tuple $z$, by averaging over the finite group. Since the exponential of each difference equals the corresponding ratio of embeddings of $u$, the ratios $e^{z_h}/h(u)$ are independent of $h$. Conjugate symmetry makes this common ratio real and nonzero. Subtracting its real logarithmic absolute value from every $z_h$ makes the ratio $1$ or $-1$. The adjusted tuple therefore gives an element of $L$ over $u$ or $-u$. Its coboundary is the starting cocycle.
+
+We next compute a divisibility constraint on the annihilator of $L$ in $\mathbb Z[G]$. If $\sum_h a_hh$ annihilates $L$, testing on the period lattice gives $a_h=a_{ch}$. Taking real parts of logarithms, Dirichlet’s unit theorem says that the vectors over the conjugate pairs span the subspace with sum zero. Testing on that subspace forces the common coefficients on the pairs to be equal. Thus the augmentation $\sum_h a_h$ of every annihilator is a multiple of $|G|$.
+
+For the coboundary map $d:L\to\operatorname{Map}(G,L)$, choose Smith bases $b_i$ in the source and $v_j$ in the target, so that $d(b_i)=s_i v_i$ with $s_i\ne0$. Each $v_i$ is a cocycle, since an integer multiple is a cocycle and $L$ is torsion-free. Their classes in $H^1(G,L)$ give a subgroup of order $\prod_i|s_i|$. To see that this product is divisible by $|G|$, write the target coordinate functional for $v_j$ as $\sum_h q_{jh}$, with $q_{jh}$ applying to the component at $h$. If $\ell_i$ is dual to $b_i$, the equations $d(b_i)=s_i v_i$ give the group-ring relations
+$$
+s_j\ell_j=\sum_{h,i}q_{jh}(b_i)(h^{-1}-1)\ell_i.
+$$
+The resulting square relation matrix has augmentation $\operatorname{diag}(s_i)$. Since $G$ is abelian, its determinant annihilates the dual lattice by the adjugate identity. Inverting group elements gives an annihilator of $L$ with the same augmentation, $\prod_i s_i$. This proves the claimed divisibility of the product.
+
+For a finitely generated coefficient group, first cohomology here is finitely generated and killed by $|G|$, hence finite. The subgroup of $H^1(G,L)$ just constructed injects into $H^1(G,U)$, so $|G|=[K:\mathbb Q]$ divides its order. [Original MathOverflow problem](https://mathoverflow.net/questions/477654)
