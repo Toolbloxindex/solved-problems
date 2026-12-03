@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030027/results/mo-181220}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A counterexample to the uniform logarithmic bound on the expected maximum of squared chirp sums\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24794718}{DOI 10.5281/zenodo.24794718}\par}
+\end{center}
+\begin{abstract}
+There is no uniform logarithmic upper bound on the expected maximum of the squared chirp sums over the allowed grid sizes and unit vectors.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The MathOverflow problem \emph{Bounding expected value of maximum of dot product with random chirp} asks whether the expected maximum of the squared chirp sums has a uniform logarithmic bound. The Lean statement, credited to @bufoproover, formulates this remaining question under the conventions below. The counterexample answers it in the negative. \href{https://mathoverflow.net/questions/181220}{MathOverflow problem}
+
+Here \(n\) is the vector length and \(N\) is the Fourier grid size. The grid condition \(n<N/2\) uses real division. Both the summation index \(a\) and the frequency index \(k\) run from \(0\) to \(n-1\), corresponding to \(a-1\) and \(k-1\) in the one-based description. For a fixed vector \(x\in\mathbb C^n\) and a real parameter \(\gamma\), write
+
+\proofdisplay{
+G_x(k,\gamma)=\sum_{a=0}^{n-1}
+x_a\exp\!\left(-2\pi i\left(\frac{ak}{N}+\gamma a^2\right)\right).
+}
+
+The maximum over \(k\) is taken for each \(\gamma\) before averaging over the uniform distribution on \([0,1]\). Thus the expectation is the Lebesgue integral over \([0,1]\). The logarithm is natural, and \(1+\log n\) is positive even at \(n=1\).
+
+\begin{proofcounterexample}
+
+For every real \(C>0\) there exist positive integers \(n,N\) with \(n<N/2\) and a vector \(x\in\mathbb C^n\) with \(\sum_{a=0}^{n-1}|x_a|^2=1\) such that
+
+\proofdisplay{
+\int_0^1 \max_{0\le k<n}|G_x(k,\gamma)|^2\,d\gamma
+> C(1+\log n).
+}
+
+\end{proofcounterexample}
+
+\section{Proof}\label{proof}
+
+\subsection{\texorpdfstring{Simultaneous approximation by base-\(32\) digits}{Simultaneous approximation by base-32 digits}}\label{simultaneous-approximation-by-base-32-digits}
+
+The Lean proof credits @thomasharvey94 with the digit alignment argument. For every integer \(q\ge 0\) and every sequence of real targets \((\alpha_r)_{r\ge 0}\), there is an integer \(v\) with \(0\le v<32^q\) such that for each \(0\le r<q\) there is an integer \(z_r\) with
+
+\proofdisplay{
+\left|32^r\frac{v}{32^q}-\alpha_r-z_r\right|\le \frac1{32}.
+}
+
+For \(q=0\), take \(v=0\). For the step from \(q\) to \(q+1\), apply the induction hypothesis to the shifted targets \((\alpha_{r+1})_{r\ge 0}\) to obtain \(v'\). Let \(f=\alpha_0-\lfloor\alpha_0\rfloor\) and \(b=\lfloor 32f\rfloor\). Then \(0\le b<32\), and \(v=b32^q+v'\) satisfies \(0\le v<32^{q+1}\). Both \(v/32^{q+1}=(b+v'/32^q)/32\) and \(f\) lie in \([b/32,(b+1)/32)\), so the estimate at \(r=0\) holds with \(z_0=-\lfloor\alpha_0\rfloor\). For \(r=s+1\), the identity
+
+\proofdisplay{
+32^{s+1}\frac{v}{32^{q+1}}=32^s\frac{v'}{32^q}+32^s b
+}
+
+shows that the estimate for the shifted target \(\alpha_{s+1}\) persists after adding the integer \(32^s b\) to its integer correction.
+
+\subsection{The vector and its support}\label{the-vector-and-its-support}
+
+Let \(d\) be a positive integer, to be chosen in terms of \(C\), and set
+
+\proofdisplay{
+m=32^d,\qquad L=3m+1,\qquad n=32^L,\qquad N=4n.
+}
+
+Then \(n>0\) and \(N/2=2n>n\). For integers \(0\le i<m\) and \(0\le \ell<d\), define
+
+\proofdisplay{
+j=2m+32^\ell-i,\qquad a_{i,\ell}=4(32^i+32^j).
+}
+
+Since \(i<m\) and \(0<32^\ell<m\), we have \(i<j<L\) and \(i+j=2m+32^\ell\). Consequently \(a_{i,\ell}\le 8\cdot32^{L-1}<n\). To see that the indices \(a_{i,\ell}\) are distinct, note that when \(i<j\), the sum \(32^i+32^j\) lies in \([32^j,32^{j+1})\). Equality of two such sums determines the same \(j\), and subtracting \(32^j\) determines the same \(i\), since the powers of \(32\) are strictly increasing. The equation for \(i+j\) then determines \(32^\ell\), hence \(\ell\).
+
+Let \(S\) be the set of these \(md\) indices, put \(\rho=\sqrt{md}\), and define \(x_a=1/\rho\) on \(S\) and \(x_a=0\) elsewhere. Since \(m,d>0\), this is well-defined and its squared Euclidean norm is \(md/\rho^2=1\). The vector depends only on \(d\).
+
+\subsection{Aligning the phases}\label{aligning-the-phases}
+
+Fix any real \(\gamma\). Apply the digit approximation with \(q=d\) and targets \(-32\gamma\,32^{2m+32^\ell}\) to obtain \(u\) with \(0\le u<32^d\). Put \(\theta=u/32^d\). For every \(0\le\ell<d\) there is an integer \(w_\ell\) with
+
+\proofdisplay{
+\left|32^\ell\theta+32\gamma\,32^{2m+32^\ell}-w_\ell\right|\le \frac1{32}.
+}
+
+Next apply the digit approximation with \(q=L\) and targets
+
+\proofdisplay{
+\phi_r=(r-m)\theta-\gamma(4\cdot32^r)^2.
+}
+
+This gives one frequency \(0\le k<32^L=n\) and, for each \(0\le r<L\), an integer \(z_r\) with
+
+\proofdisplay{
+\left|32^r\frac{k}{32^L}-\phi_r-z_r\right|\le \frac1{32}.
+}
+
+For \(a=a_{i,\ell}\), the spatial term \(ak/N\) is \((32^i+32^j)k/32^L\). Expanding the quadratic term and using \(i+j=2m+32^\ell\) gives
+
+\proofdisplay{
+\begin{aligned}
+\gamma a^2+\phi_i+\phi_j
+&=(i+j-2m)\theta+32\gamma\,32^{i+j}\\
+&=32^\ell\theta+32\gamma\,32^{2m+32^\ell}.
+\end{aligned}
+}
+
+The square terms at \(i\) and \(j\) cancel, leaving the mixed term \(32\gamma\,32^{i+j}\). It follows that \(ak/N+\gamma a^2-(z_i+z_j+w_\ell)\) is the sum of the two approximation errors at \(r=i,j\) and the first approximation error at \(\ell\). Its absolute value is at most \(3/32\) by the triangle inequality.
+
+For any \(t\) within \(3/32\) of an integer \(z\), the real part of \(\exp(-2\pi i t)\) is \(\cos(2\pi|t-z|)\) by the evenness and \(2\pi\)-periodicity of cosine. Because \(0\le 2\pi|t-z|\le 2\pi(3/32)\le\pi/3\), the monotonic decrease of cosine on \([0,\pi]\) gives a real part of at least \(\cos(\pi/3)=1/2\). This applies simultaneously to every \(a\in S\) for the frequency just chosen.
+
+\subsection{The lower bound and the contradiction}\label{the-lower-bound-and-the-contradiction}
+
+Each of the \(md\) supported terms contributes at least \(1/(2\rho)\) to the real part of \(G_x(k,\gamma)\), so that real part is at least \(md/(2\rho)=\rho/2\). The squared modulus is the sum of the squares of the real and imaginary parts, so it is at least \(\rho^2/4=md/4\). Thus the maximum is at least \(md/4\) for every \(\gamma\).
+
+For each fixed \(a,k\), the phase is continuous in \(\gamma\) by continuity of affine functions and of the complex exponential. Finite sums and squared modulus preserve continuity, and the maximum over the nonempty finite set of frequencies is continuous as well. Hence the maximum and the constant \(md/4\) are integrable on \([0,1]\). Monotonicity of the integral and the unit length of the interval give
+
+\proofdisplay{
+\int_0^1\max_{0\le k<n}|G_x(k,\gamma)|^2\,d\gamma\ge \frac{md}{4}.
+}
+
+Now let \(C>0\) and take \(B=\log 32\ge 0\). The Archimedean property supplies an integer \(d>4C(1+4B)\), which is positive. For the parameters above, the power rule for the logarithm gives \(\log n=(3m+1)B\). Since \(m\ge 1\),
+
+\proofdisplay{
+1+(3m+1)B\le m(1+4B),
+}
+
+with the difference between the right and left sides equal to \((m-1)(1+B)\). It follows that
+
+\proofdisplay{
+\int_0^1\max_{0\le k<n}|G_x(k,\gamma)|^2\,d\gamma
+\ge \frac{md}{4}
+> C m(1+4B)
+\ge C(1+\log n).
+}
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 181220.\allowbreak main} states the proposed upper bound for a single positive constant \(C\), uniformly over the allowed \(n,N\) and unit vectors. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030027/results/mo-181220/statement.lean}{Lean statement}
+\item
+  The private declarations in \texttt{OMA.Chirp181220} implement the construction. \texttt{align} proves simultaneous digit approximation. \texttt{secondIndex} and \texttt{address} define \(j\) and \(a_{i,\ell}\), and \texttt{indices} proves the bounds and sum relation for \(i,j\). \texttt{address\_unique} proves uniqueness of the ordered exponents from their power sum, and \texttt{address\_injective} proves that the support indices are distinct.
+\item
+  In the same namespace, \texttt{phase} defines the complex exponential used in the chirp, \texttt{phase\_re} proves the real-part bound near an integer, and \texttt{align\_chirp} finds a single frequency at which that bound holds throughout the support. \texttt{continuous\_phase} gives continuity in \(\gamma\) for fixed indices and grid size.
+\item
+  \texttt{OMA.disproof} negates the type of \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 181220.\allowbreak main}. It builds the unit vector, integrates the pointwise lower bound, and derives the contradiction for any proposed \(C>0\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030027/results/mo-181220/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{b22c16dad570ba3f0a8fcc2a78b5912c0c98f761fae778fa3c8354e0b4fa2fe3}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{460548cfb4b3dbc5f30abbd28e213c1931b8c81bf2b00a9fc757f0d230ade222}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030027/results/mo-181220}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
