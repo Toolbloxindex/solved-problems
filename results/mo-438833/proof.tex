@@ -1,0 +1,130 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030052/results/mo-438833}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} An exact operation count for a dense Arnoldi cost model\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\par}
+\end{center}
+\begin{abstract}
+For every nonnegative matrix size N and iteration count k, the charges N² + 2Ni at indices 0 through k − 1 total exactly kN² + Nk(k − 1) in the integers.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The source problem asks for the time and space complexity of finding \(k\) eigenvalues of an \(N\times N\) matrix by the iterative Arnoldi algorithm. It also asks for a literature reference for the time estimate \(O(kN^2+Nk^2)\). The catalogue credits \texttt{skdys} for the source problem. \href{https://mathoverflow.net/questions/438833}{MathOverflow problem 438833}
+
+The Lean statement comes from the {\urlstyle{tt}\nolinkurl{formal-conjectures}} repository at commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6}, with the credit ``statement submitted by @Genbox''. The cost model charges \(N^2\) for a dense matrix-vector product and \(2Ni\) for orthogonalization against \(i\) vectors at iteration \(i\), starting at \(i=0\).
+
+For any nonnegative matrix size and iteration count, the total is the iteration count times the square of the matrix size, plus the matrix size times the product of the iteration count and one less than that count. This supports the form of the time estimate in the source problem for a prescribed number of iterations. The number of iterations needed to find the requested eigenvalues, the time and space complexity of an implementation, and a literature reference for the estimate are outside the scope of the identity.
+
+\begin{prooftheorem}
+
+For all \(N,k\in\{0,1,2,\ldots\}\), the following equality holds in the integers, with the empty sum equal to zero:
+
+\proofdisplay{
+\sum_{i=0}^{k-1} (N^2+2Ni) = kN^2+Nk(k-1).
+}
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Fix a nonnegative integer \(N\) and induct on the number \(k\) of iterations. For \(k=0\), the sum has no terms, and both terms on the right contain a factor of \(k\), so both sides are zero. This uses integer subtraction, so the factor \(k-1\) is \(-1\) in this case.
+
+For the induction step, assume that the sum of the first \(k\) charges is \(kN^2+Nk(k-1)\). The range of iteration indices for \(k+1\) consists of the range for \(k\) together with the new index \(k\). The finite-sum successor identity splits off its charge, giving
+
+\proofdisplay{
+\begin{aligned}
+\sum_{i=0}^{k}(N^2+2Ni)
+&= \sum_{i=0}^{k-1}(N^2+2Ni)+N^2+2Nk \\
+&= kN^2+Nk(k-1)+N^2+2Nk \\
+&= (k+1)N^2+Nk\bigl((k-1)+2\bigr) \\
+&= (k+1)N^2+N(k+1)\bigl((k+1)-1\bigr).
+\end{aligned}
+}
+
+The second line uses the induction hypothesis. The last two lines use distributivity and the identities \((k-1)+2=k+1\) and \((k+1)-1=k\) in the integers. This proves the formula for \(k+1\) and completes the induction.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 438833.\allowbreak main} states the integer identity for every pair of natural numbers \(N\) and \(k\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030052/results/mo-438833/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that exact statement by induction on \(k\). In the base case \texttt{simp} evaluates the empty sum and the products by zero. In the successor case \texttt{Finset.\allowbreak sum\_\allowbreak range\_\allowbreak succ} splits off the term at \(k\), the induction hypothesis replaces the shorter sum, and \texttt{Nat.cast\_succ} rewrites the integer cast of the natural successor as addition of one in the integers. The \texttt{ring} tactic verifies the resulting polynomial identity by normalization. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030052/results/mo-438833/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{b782d63527a06229ea964fbd6ed415e91cb2e51a4fb36ecd414f41147909f94a}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{545a444112a62855f8b727c2712bf0cce80fc0e91d2616edee17bb643f06bd07}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030052/results/mo-438833}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
