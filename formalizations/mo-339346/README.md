@@ -6,7 +6,7 @@ Let a contractible Hausdorff topological group X contain the discrete additive r
 
 ## What the formal statement says
 
-Let $X$ be a contractible Hausdorff topological group and $\iota:(\mathbb R,+)\to X$ an injective homomorphism with closed discrete image. Form $E$ from the product of the usual real line with $X$ by identifying $(a+r,x)$ with $(r,x\iota(a))$, and let $h(x)=[0,x]$. For every integer $n\ge 0$, let $D$ be the topological pushout of $h^n:X^n\to E^n$ and ordered multiplication $X^n\to X$, with the empty product equal to the identity. Then for every $i>0$, the additive group $H_i(D;\mathbb Z)$ admits a $\mathbb Q$-vector space structure.
+For every contractible Hausdorff topological group $X$ and every injective homomorphism $\iota:(\mathbb R,+)\to X$ with closed discrete image, form $E$ by identifying $(a+r,x)$ with $(r,x\iota(a))$ in $\mathbb R\times X$, and define $h(x)=[0,x]$. For each integer $n\ge 0$, let $D$ be the topological pushout of the product map $h^n:X^n\to E^n$ and ordered multiplication $X^n\to X$, with the empty product equal to the identity. Then for every $i>0$, the additive group $H_i(D;\mathbb Z)$ admits a $\mathbb Q$-vector space structure.
 
 ## Scope notes
 
