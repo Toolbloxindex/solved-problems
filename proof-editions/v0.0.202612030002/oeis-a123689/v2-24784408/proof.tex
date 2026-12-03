@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\setmainfont{Latin Modern Roman}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030011/results/oeis-a123689}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newcommand{\proofinline}[1]{\allowbreak\adjustbox{max width=0.96\linewidth}{\(#1\)}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} Minimum square-lattice disk counts for diameters 21 through 40\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24784408}{DOI 10.5281/zenodo.24784408}\par}
+\end{center}
+\begin{abstract}
+Lean verifies the minimum square-lattice disk counts for all integer diameters from 21 through 40.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+\href{https://oeis.org/A123689}{OEIS A123689}. The disk is closed and its center may be any point of the real plane.
+
+\begin{prooftheorem}
+
+For each integer diameter \(n\) from 21 to 40, the minimum number of points of \(\mathbb Z^2\) in a closed disk of diameter \(n\) is the corresponding value in the table below.
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Integer translations preserve the count, so it suffices to take the center in \([0,1]^2\). Reflections across the lines of coordinate \(1/2\) and interchange of the coordinates reduce to \(0\le x\le y\le1/2\). For centers in the half-unit square, all covered lattice coordinates are between \(-\lfloor n/2\rfloor\) and \(\lfloor n/2\rfloor+1\). The points covered throughout that square supply a fixed base count. To discard impossible points, the closest distance of an integer \(i\) to \([0,1/2]\), multiplied by two, is \(d(i)=\max(-2i,2i-1)\). Thus only points \((i,j)\) with \(d(i)^2+d(j)^2\le n^2\) can contribute to the remaining count.
+
+\subsection{Certifying the lower bounds}\label{certifying-the-lower-bounds}
+
+Use rectangles whose coordinates are scaled by \(D=2048\). The root rectangle is \([0,1024]^2\) in these coordinates. For a rectangle \([l,r]\times[b,t]\), define \(M(i;l,r)=\max((Di-l)^2,(Di-r)^2)\). The point \((i,j)\) is covered throughout the rectangle if \proofdisplay{
+4\bigl(M(i;l,r)+M(j;b,t)\bigr)\le (Dn)^2.
+} This suffices because the squared distance in each coordinate takes its maximum at an endpoint.
+
+The certificate works separately on the sectors \(y\le4x\) and \(4x\le y\). A lattice point on the origin-centered circle with \(i+4j\ge4\) is covered throughout the first sector if \(i+j\ge1\), or throughout the second if \(j\ge1\). Indeed the first inequalities imply \(ix+jy\ge y\) by checking the boundary rays \(y=x\) and \(y=4x\) for the linear form \(ix+jy-y\). For the second sector write \(ix+jy=(i+4j)x+j(y-4x)\). Since \(x^2+y^2\le2y^2\le y\), expanding the squared distance to \((i,j)\) proves the claimed coverage.
+
+At each rectangle, either discard it if it misses the sector, accept it if the base count plus the number of remaining points certified by either of these tests meets the proposed minimum, or bisect both coordinates and test all four closed children. Each child is checked in its own sector, and the children cover their parent. Lean verifies that the two root certificates accept at depth at most ten for each diameter in the table. The acceptance conditions use only integer arithmetic. This proves the lower bounds for every center in the triangle and hence for all centers.
+
+\subsection{Centers attaining the bounds}\label{centers-attaining-the-bounds}
+
+For each row, Lean also tests the disk at \((u/200,v/200)\) by squaring integer displacements and comparing \(4((200i-u)^2+(200j-v)^2)\) with \((200n)^2\). The exact count equals the lower bound. Together these two computations give all twenty minima.
+
+\begin{longtable}[]{@{}rrrr@{}}
+\toprule\noalign{}
+Diameter \(n\) & Minimum & \(u\) & \(v\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+21 & 332 & 98 & 99 \\
+22 & 374 & 0 & 1 \\
+23 & 408 & 45 & 100 \\
+24 & 438 & 0 & 1 \\
+25 & 484 & 50 & 100 \\
+26 & 522 & 0 & 1 \\
+27 & 560 & 99 & 99 \\
+28 & 608 & 0 & 25 \\
+29 & 648 & 99 & 99 \\
+30 & 698 & 0 & 97 \\
+31 & 740 & 99 & 99 \\
+32 & 794 & 0 & 1 \\
+33 & 846 & 25 & 100 \\
+34 & 894 & 0 & 1 \\
+35 & 952 & 99 & 99 \\
+36 & 1006 & 0 & 1 \\
+37 & 1060 & 99 & 100 \\
+38 & 1124 & 0 & 17 \\
+39 & 1184 & 89 & 99 \\
+40 & 1248 & 0 & 73 \\
+\end{longtable}
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{OMA.S_oeis_a123689.main} states the problem. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030011/results/oeis-a123689/statement.lean}{Statement}.
+\item
+  \texttt{OMA.solution} proves that statement. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030011/results/oeis-a123689/proof.lean}{Proof}.
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7ea55cb312a408a8fd83ef0dcd455d390d3197cb} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{acd8c81418a3e11224452bf33aab0205427e77774d92973613f6836ae4f23b1d}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{eb3156577ee68202d57a418b8937d3dbda2c5e5e6d1426e101d41bc907c27825}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030011/results/oeis-a123689}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}

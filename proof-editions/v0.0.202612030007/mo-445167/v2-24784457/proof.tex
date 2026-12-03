@@ -1,0 +1,96 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\setmainfont{Latin Modern Roman}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030007/results/mo-445167}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newcommand{\proofinline}[1]{\allowbreak\adjustbox{max width=0.96\linewidth}{\(#1\)}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} An algorithm to decide whether integer submodules can supply basis columns\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24784457}{DOI 10.5281/zenodo.24784457}\par}
+\end{center}
+\begin{abstract}
+One computable algorithm works in every dimension \(d\). Given \(d\) finite lists of generators for submodules of \(\mathbb{Z}^d\), it decides whether one vector from each submodule can be chosen to form a matrix of determinant \(1\) or \(-1\).
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+\href{https://mathoverflow.net/questions/445167}{MathOverflow problem} (2023).
+
+\begin{prooftheorem}
+
+Given \(d\) finite lists generating submodules \(L_1,\ldots,L_d\) of \(\mathbb Z^d\), there is one total computable Boolean algorithm, uniform in \(d\), that decides whether vectors \(v_i\in L_i\) form the columns of a matrix of determinant \(1\) or \(-1\). Each input vector is encoded as its list of \(d\) integer coordinates. Compute the determinants obtained by picking one generator from each list. The answer is yes exactly when their greatest common divisor is one, with greatest common divisor zero for an all-zero or empty list.
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+\subsection{Proof of the criterion}\label{proof-of-the-criterion}
+
+By multilinearity, each common divisor of the generator determinants divides every determinant obtainable from the submodules. We prove that a nonzero integer-valued multilinear form \(F\) actually attains a value dividing every value. Apply this to the determinant restricted to \(L_1\times\cdots\times L_d\).
+
+Choose \(x\) with \(F(x)=m\ne0\) of smallest positive absolute value. Replacing just one coordinate \(x_i\) by \(b\) gives a value divisible by \(m\). Otherwise, subtracting a suitable integer multiple of \(x_i\) from \(b\) gives a nonzero remainder of smaller absolute value. The same argument works at every tuple attaining \(m\).
+
+We show by induction on the number of coordinates allowed to differ that \(F(y)\) is divisible by \(m\). The induction applies to every starting tuple with value \(m\), including the minimizing tuple obtained in the induction step. For the induction step choose such a coordinate \(i\) and write \(F(x_1,\ldots,y_i,\ldots,x_d)=qm\). Put \(u=y_i+(1-q)x_i\). The tuple obtained from \(x\) by inserting \(u\) still attains \(m\). The induction hypothesis applies to the tuple obtained from \(y\) by inserting \(x_i\), compared with \(x\), and to the tuple obtained from \(y\) by inserting \(u\), compared with the adjusted minimizing tuple. Each comparison leaves one fewer coordinate free. By multilinearity the second value is \(F(y)\) plus \((1-q)\) times the first value. Both are divisible by \(m\), so \(F(y)\) is divisible by \(m\). This proves the claim.
+
+If all generator determinants vanish, multilinearity gives only zero. Otherwise the least nonzero absolute value divides the generator determinants, and every common divisor of those determinants divides that least value. So their greatest common divisor equals this attained least absolute value. For the total algorithm, enumerate all choices from the lists and compute their absolute determinants by finite cofactor expansion. Transposing the matrix allows the chosen vectors to be stored as rows. Let \(s\) be the sum of these absolute values. The checked algorithm accepts if each integer from \(2\) through \(s+2\) fails to divide at least one absolute determinant, testing divisibility by remainders. The bound covers all possible common divisors when a value is nonzero. When the list is empty or all values are zero, the test at \(2\) rejects. In dimension zero there is one empty choice with determinant one, so the algorithm accepts. The list operations, expansion by the matrix size, and bounded tests are primitive recursive, so the function terminates on all nested lists.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{OMA.S_mo_445167.main} states the problem. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030007/results/mo-445167/statement.lean}{Statement}.
+\item
+  \texttt{OMA.solution} proves that statement. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030007/results/mo-445167/proof.lean}{Proof}.
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{d97f7f39ad9856f06ce7f12b4a608b2ec94a6907} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{f59f76dc3693ccb71e90f01028877426e19bdcbb1fd87b4497715e9c981d2bfd}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{402022305819a2e507f3fb42605e0b5ae2a7198d31fc787fa43608b984a8006d}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030007/results/mo-445167}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
