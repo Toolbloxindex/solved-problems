@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The real
 
 ## Status
 
-Open
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030023/mo-40670)
 
 ## Verification
 
