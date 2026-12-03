@@ -12,7 +12,7 @@ This standard applies to every result entry in `portfolio.json` (repo `Toolbloxi
 | `source` | `oeis`, `mathoverflow`, `arxiv`, `erdos`, `literature`, `original`, `other`. Also requires `source_url`. |
 | `precedence` | `first_known`, `independent`, `superseded` (see §4) |
 | `result_type` | `proof_of_conjecture`, `disproof_counterexample`, `construction`, `bound`, `exact_values`, `correction`, `new_proof_of_known`, `formalization_of_known` |
-| `scope` | `full`, `partial`, `supporting` |
+| `scope` | `full` (Full), `partial` (Partial), `supporting` (Auxiliary) |
 | `assurance` | `lean_full`, `lean_partial`, `exact_computation`, `written_reviewed`, `written_only` (see §5) |
 | `subject_area` / `subject` | An MSC parent area and a subfield (see §6). |
 | `title` | Must state **exactly** what was proved. Nothing broader. |
@@ -33,12 +33,12 @@ Apply the rules from the top down. The first tier whose rule holds is the tier.
   - improves a published bound;
   - solves a MathOverflow problem that stayed unanswered for at least 1 year with at least 5 post points;
   - gives the full solution of a nontrivial family that the source left open.
-- **C, Focused.** The result is narrow:
+- **C, Contributing.** The result is narrow:
   - a catalogue-level claim, such as an OEIS formula, a recurrence, a g.f. or term conjecture, or a small MathOverflow problem;
   - a special case of a larger open problem;
   - a correction of a stated claim;
   - exact values for a finite range.
-- **D, Verification.** The mathematics was already known. This covers a known result newly formalized, a new proof of a known result, or known values confirmed by computation.
+- **D, Supporting.** The mathematics was already known. This covers a known result newly formalized, a new proof of a known result, or known values confirmed by computation.
 
 ### Adjustment rules
 
