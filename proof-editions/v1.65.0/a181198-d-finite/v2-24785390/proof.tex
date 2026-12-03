@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\setmainfont{Latin Modern Roman}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v1.65.0/results/a181198-d-finite}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newcommand{\proofinline}[1]{\allowbreak\adjustbox{max width=0.96\linewidth}{\(#1\)}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} D-finiteness of the four-row tableau sequence A181198\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\quad\textperiodcentered\quad \href{https://doi.org/10.5281/zenodo.24785390}{DOI 10.5281/zenodo.24785390}\par}
+\end{center}
+\begin{abstract}
+The four-row filling counts have a polynomial-coefficient recurrence and a D-finite generating function. The written proof derives D-finiteness from the order-two recurrence proved with the Pochhammer formula in the Lean-checked companion release v1.72.0.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+\href{https://oeis.org/A181198}{OEIS A181198} counts the four-row rectangles in \href{https://arxiv.org/abs/2303.02793}{Kauers and Koutschan, §6.4 (2023)}. Let \(a_n\) count fillings of a \(4\times n\) rectangle by \(1,\ldots,4n\), each used once, increasing to the right, down, down-right and down-left. The generating function starts at column count one.
+
+\begin{prooftheorem}
+
+The sequence \((a_n)_{n\ge1}\) satisfies a nonzero homogeneous linear recurrence with coefficients in \(\mathbb Q[n]\). Its ordinary generating function \(F(z)=\sum_{n\ge1}a_nz^n\) satisfies a nonzero homogeneous linear differential equation with coefficients in \(\mathbb Q[z]\).
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+The generating-function argument below is a written proof using the recurrence conjunct of the separately Lean-checked companion result.
+
+The checked four-row recurrence gives \proofdisplay{
+C(n)a_{n+2}+B(n)a_{n+1}+A(n)a_n=0\qquad(n\ge1),
+} where \proofdisplay{
+\begin{aligned}
+A(n)&=-64(2n-1)^2(2n+1)(4n-1)(4n+1)(4n+3)(4n+5)(7n^2+14n+6),\\
+B(n)&=-8(n+1)(2n+1)(4n+3)(4n+5)
+ (364n^5+84n^4-1025n^3-534n^2+157n+54),\\
+C(n)&=3(n+1)(2n+3)(3n+4)(3n+5)(7n^2-1)(n+2)^3 .
+\end{aligned}
+} The companion theorem counts arrays with exactly the four comparisons above, and the polynomial \(C\) is nonzero. Its recurrence therefore proves the first assertion. \href{https://github.com/Toolbloxindex/solved-problems/blob/v1.72.0/results/a181198-order-two/PROOF.md}{Companion proof of the recurrence}
+
+Set \(\theta=z\,d/dz\), so \(\theta z^m=mz^m\). Multiplying the recurrence by \(z^{n+2}\) and summing over \(n\ge1\) gives \proofdisplay{
+\bigl(C(\theta-2)+zB(\theta-1)+z^2A(\theta)\bigr)F(z)
+ = C(-1)a_1z+\bigl(C(0)a_2+B(0)a_1\bigr)z^2.
+} The right side comes from the terms of degree below three in the two shifted sums. For all sufficiently large \(m\), the coefficient of \(z^m\) when the operator on the left acts on \(z^m\) is \(C(m-2)\ne0\). Taking three derivatives annihilates the right side and gives a nonzero differential operator. Indeed for large \(m\) the coefficient of \(z^{m-3}\) in its value on \(z^m\) is \(m(m-1)(m-2)C(m-2)\), with the other two summands contributing only higher degrees. The resulting equation proves D-finiteness.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \nolinkurl{OMA.S_oeis_a181198.claim} states the order-two recurrence for these counts and the separate Pochhammer formula. \href{https://github.com/Toolbloxindex/solved-problems/blob/v1.72.0/results/a181198-order-two/FourRowSource.lean}{Statement}
+\item
+  \texttt{OMA.solution} proves that claim. The first conjunct supplies the recurrence used here. \href{https://github.com/Toolbloxindex/solved-problems/blob/v1.72.0/results/a181198-order-two/Solution.lean}{Proof}
+\end{itemize}
+
+\section*{Verification}
+The D-finiteness proof was reviewed in writing. The recurrence premise is covered by the pinned companion Lean replay. The Markdown hashes identify the original written edition. Companion v1.72.0. The tagged release pins Lean 4 to \nolinkurl{leanprover/lean4:v4.37.0-rc1}. The tagged release records a Lean 4 verification.
+
+\noindent Statement (\texttt{README.md}), SHA-256\par
+\noindent \proofdigest{fe53dcec3445f513dabd56476ef1b270b6e0c9863e034665b96952573db024b1}\par\smallskip
+\noindent Proof (\texttt{PROOF.md}), SHA-256\par
+\noindent \proofdigest{73c0ca12401e29f8fb8b2fab89495ea4d3431709088ee27b7058333788b1d232}\par\smallskip
+\noindent Companion Lean statement (\texttt{FourRowSource.lean}), SHA-256\par
+\noindent \proofdigest{f8b3df38d81fdd622e4fd929b5f56feab9c20f8f58b2006560cdc95d93b4be75}\par\smallskip
+\noindent Companion Lean proof (\texttt{Solution.lean}), SHA-256\par
+\noindent \proofdigest{a30d21235d1b855e0f7fec635376aeecc3531b0c086350f4bb4552461fc620df}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v1.65.0/results/a181198-d-finite}{View the verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
