@@ -6,7 +6,7 @@ The degree of every imaginary abelian number field divides the order of its firs
 
 ## What the formal statement says
 
-The degree of every imaginary abelian number field divides the order of its first Galois cohomology group with coefficients in the units of its ring of integers. “More precisely, can we for an imaginary abelian field $K$, the order of the first cohomology group $H^1(Gal(K/\mathbb{Q}),U_K)$ is divisible by $[K:\mathbb{Q}]$.
+For each totally complex abelian Galois extension $K/\mathbb Q$ of finite degree, use the natural action of $\operatorname{Gal}(K/\mathbb Q)$ on the unit group $\mathcal O_K^\times$. The group $H^1(\operatorname{Gal}(K/\mathbb Q),\mathcal O_K^\times)$ is finite and its order is a multiple of $[K:\mathbb Q]$.
 
 ## Scope notes
 

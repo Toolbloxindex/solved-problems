@@ -1,4 +1,4 @@
-# Variety over $\mathbb{F}_p$ that does not embed into flat scheme over $\mathbb{Z}/p^2\mathbb{Z}$: formal statement
+# Variety over 𝔽ₚ that does not embed into flat scheme over ℤ/p²ℤ: formal statement
 
 [Source problem](https://mathoverflow.net/questions/368100) (2020)
 
@@ -6,7 +6,7 @@ Let $X\to\mathrm{Spec}\:\mathbb{F}_p$ be a smooth proper morphism. Is there a cl
 
 ## What the formal statement says
 
-Let $X\to\mathrm{Spec}\:\mathbb{F}_p$ be a smooth proper morphism. There is a closed immersion $X\to Y$ where $Y$ is flat of finite type over $\mathbb{Z}/p^2\mathbb{Z}$.
+For each prime $p$, every smooth proper scheme $X$ over $\mathbb F_p$ admits a closed immersion into a scheme $Y$ that is flat and of finite type over $\mathbb Z/p^2\mathbb Z$. The immersion is taken in the category of schemes.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The problem assumes that a complete non-compact Riemannian manifold of dimension
 
 ## What the formal statement says
 
-The problem assumes that a complete non-compact Riemannian manifold of dimension at least three satisfies the stated Sobolev inequality for every smooth compactly supported real function with the optimal Euclidean constant in that dimension. $$ \mathrm {Vol} (B(x,r) ) \, \geq \, \mathrm{V}(r) $$ where $B(x,r)$, $x \in M$, is a ball of radius $r >0$ in $M$ and $\mathrm{V}(r)$ is the volume of a ball of radius $r$ in $\mathbb{R}^n$.
+Let $M$ be a complete, noncompact, second-countable smooth Riemannian manifold without boundary of dimension $n\ge3$, with Riemannian volume $dv$. Suppose $\bigl(\int_M |f|^{2n/(n-2)}\,dv\bigr)^{(n-2)/n}\le C\int_M |\nabla f|^2\,dv$ for every smooth compactly supported real $f$, where $C>0$ is the least constant for which the corresponding inequality holds on $\mathbb R^n$. Then for every $x\in M$ and every $r>0$, the open Riemannian ball of radius $r$ at $x$ has volume at least that of the open Euclidean $n$-ball of radius $r$.
 
 ## Scope notes
 

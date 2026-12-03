@@ -1,4 +1,4 @@
-# localization of the $L^p$ variation for heat equation: formal statement
+# Localization of the Lᵖ variation for heat equation: formal statement
 
 [Source problem](https://mathoverflow.net/questions/145067) (2013)
 
@@ -6,7 +6,7 @@ Is it true (and how to show) that the variation of the $L^p$ norm at time $t=0$ 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it true (and how to show) that the variation of the $L^p$ norm at time $t=0$ is concentrated on the initial support $E=supp(u_0)$? Equation (1) makes this precise. For each closed initial support of positive finite Lebesgue measure and each nonnegative datum in $L^1\cap L^p$ with that support, the $L^p$ norm of the heat-kernel evolution on the complement, divided by time, tends to zero as time decreases to zero.
+For every positive dimension $d$ and real exponent $1<p<\infty$, let $u_0$ be an almost everywhere nonnegative function in $L^1(\mathbb R^d)\cap L^p(\mathbb R^d)$ whose closed essential support $E$ has positive finite Lebesgue measure. If $u(t,\cdot)$ is the convolution of $u_0$ with the Euclidean heat kernel at time $t>0$, then $\|u(t,\cdot)\|_{L^p(\mathbb R^d\setminus E)}/t\to 0$ as $t\downarrow 0$.
 
 ## Scope notes
 

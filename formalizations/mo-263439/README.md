@@ -6,7 +6,7 @@ Let $k$ be a finite extension of $\mathbb{Q}_p$ and let $(A,A^0)$ be a $k$-affin
 
 ## What the formal statement says
 
-Let $k$ be a finite extension of $\mathbb{Q}_p$ and let $(A,A^0)$ be a $k$-affinoid algebra with $A^0$ its subring of power bounded elements. Suppose given a compact subgroup, L, of $GL_n(A)$, there exists an element $g \in GL_n(A)$ such that $gLg^{-1} \subset GL_n(A^0)$.
+For every prime $p$, finite normed extension $k$ of $\mathbb Q_p$, and commutative $k$-affinoid algebra $A$ with its quotient topology from a Tate algebra in finitely many variables, every compact subgroup $L\subseteq\mathrm{GL}_n(A)$ in the units topology admits a single conjugating matrix $g\in\mathrm{GL}_n(A)$, for any nonnegative integer $n$. For every $\ell\in L$, all entries of $g\ell g^{-1}$ and of its inverse are power bounded, meaning their sets of nonnegative powers are von Neumann bounded over $k$.
 
 ## Scope notes
 

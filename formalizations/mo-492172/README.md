@@ -6,7 +6,7 @@ For an arbitrary locally compact group $G$, write $A(G)$ for its Fourier algebra
 
 ## What the formal statement says
 
-For an arbitrary locally compact group $G$, write $A(G)$ for its Fourier algebra. There is necessarily a net $(u_i)$ in $A(G)$ such that for every $f\in A(G)$, the net $(u_if)$ converges weakly in $A(G)$ to $f$.
+For every locally compact Hausdorff group $G$, let $A(G)$ be the complex linear span of the matrix coefficients of the left regular representation on $L^2(G)$ for left Haar measure. There exists a net $(u_i)$ in $A(G)$, with no boundedness requirement, such that for every $f∈A(G)$ the pointwise products $u_i f$ belong to $A(G)$ and converge weakly to $f$. Weak convergence is tested against every complex-linear functional whose absolute value on each coefficient of a pair $(ξ,η)$ is bounded by a constant times $\|ξ\|_2\|η\|_2$, with the constant independent of the pair.
 
 ## Scope notes
 

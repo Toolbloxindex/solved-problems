@@ -6,7 +6,7 @@ If $C\to A$ is a (Serre) fibration, is $C$ exponentiable in the category of CG s
 
 ## What the formal statement says
 
-The statement formalizes the following problem. If $C\to A$ is a (Serre) fibration, is $C$ exponentiable in the category of CG spaces above $A$?" The proposition states that for every compactly generated base space and every Serre fibration to it from a compactly generated space, the corresponding object of the slice category is exponentiable.
+Let $f:C\to A$ be a continuous map between compactly generated spaces with the right lifting property in topological spaces against every inclusion $[0,1]^n\times\{0\}\hookrightarrow[0,1]^n\times[0,1]$, including $n=0$. In the slice category of compactly generated spaces over $A$, taking the categorical product with the object $f:C\to A$ has a right adjoint.
 
 ## Scope notes
 

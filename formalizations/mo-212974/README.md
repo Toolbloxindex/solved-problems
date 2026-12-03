@@ -1,4 +1,4 @@
-# Standard model structures on $Top$: formal statement
+# Standard model structures on Top: formal statement
 
 [Source problem](https://mathoverflow.net/questions/212974) (2015)
 
@@ -6,7 +6,7 @@ Is there a standard model structure on $Top$ with more cofibrations then the Mix
 
 ## What the formal statement says
 
-There is a standard model structure on $Top$ with more cofibrations then the Mixed model structure.
+There is a model structure on the category of all topological spaces and continuous maps whose weak equivalences are exactly the weak homotopy equivalences and whose class of cofibrations strictly contains the mixed cofibrations. The mixed cofibrations are the maps with the left lifting property against every Hurewicz fibration that is a weak homotopy equivalence.
 
 ## Scope notes
 

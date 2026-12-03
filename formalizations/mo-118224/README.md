@@ -6,7 +6,7 @@ Is it true that for every smooth compact complex curve $C$ there exists a smooth
 
 ## What the formal statement says
 
-For every smooth compact complex curve $C$ there exists a smooth curve $C'$ in $\mathbb CP^2$ that admits a non-trivial morphism (i.e. Holomorphic map) $C'\to C$.
+Every compact connected Riemann surface $C$ admits a nonconstant holomorphic map to it from a compact connected Riemann surface $C'$ that embeds in $\mathbb{CP}^2$ by an injective holomorphic immersion.
 
 ## Scope notes
 

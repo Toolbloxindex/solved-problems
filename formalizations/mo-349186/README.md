@@ -1,4 +1,4 @@
-# Large "computably un-simplifiable" computable well-orderings: formal statement
+# Large “computably un-simplifiable” computable well-orderings: formal statement
 
 [Source problem](https://mathoverflow.net/questions/349186) (2019)
 
@@ -6,7 +6,7 @@ Is there any computable well-ordering $X$ such that there are $X$-unsimplifiable
 
 ## What the formal statement says
 
-There is any computable well-ordering $X$ such that there are $X$-unsimplifiable computable well-orderings of ordertype arbitrarily large below $\omega_1^{CK}$. Here $A$ is $X$-unsimplifiable when no computable well-ordering of strictly smaller order type admits a computable winning Duplicator strategy against $A$ in the game with clock $X$.
+There is a single computable well-order $X$ such that for every ordinal $\beta<\omega_1^{\mathrm{CK}}$ there is a computable well-order $A$ with $\beta<\operatorname{otp}(A)<\omega_1^{\mathrm{CK}}$, where the Church–Kleene ordinal is the supremum of computable order types. Against any computable well-order $B$ of strictly smaller order type than $A$, Duplicator has no total computable winning strategy in the game clocked by $X$. In each round Challenger picks a clock value below all earlier ones and an element from either order, and a winning strategy must legally reply in the opposite order at every reachable challenge and preserve equality and strict order among the paired elements at every reachable terminal history.
 
 ## Scope notes
 

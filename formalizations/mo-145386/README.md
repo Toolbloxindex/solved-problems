@@ -1,4 +1,4 @@
-# Quasi-isometry of giant components in Erdos-Renyi graphs: formal statement
+# Quasi-isometry of giant components in Erdős–Rényi graphs: formal statement
 
 [Source problem](https://mathoverflow.net/questions/145386) (2013)
 
@@ -6,7 +6,7 @@ For each real $c > 1$, take two independent $G(n,c/n)$ graphs. The problem asks,
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For each real $c > 1$, take two independent $G(n,c/n)$ graphs. The problem asks, “Are those giant components quasi-isometric with high probability (with a quasi-isometry constant independent of $n$)?” The claim is that there are constants $C,L$ for which, with probability tending to one as $n$ tends to infinity, there are maps in both directions between the giant components satisfying the stated two-sided distance bounds.
+For each real $c>1$ there are constants $C\ge 1$ and $L\ge 0$, independent of $n$, such that the following event has probability tending to one for two independent $G(n,c/n)$ graphs as $n\to\infty$. Each graph has a unique largest connected component by vertex count, and there are maps in both directions between those components, each satisfying $C^{-1}d(x,y)-L\le d'(f(x),f(y))\le Cd(x,y)+L$ for every pair of vertices in its domain, with $d$ and $d'$ the respective shortest-path distances.
 
 ## Scope notes
 

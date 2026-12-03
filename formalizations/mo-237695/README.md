@@ -6,7 +6,7 @@ The graph is the union of $n$ mutually disjoint strings and one additional strin
 
 ## What the formal statement says
 
-The graph is the union of $n$ mutually disjoint strings and one additional string, with a pair of opposite edges for each string at a crossing. The paths in a replacement family must connect the original endpoint pairs, share no edges, and never both go straight through a common vertex. “There is a number $N=N(n)$ such that if the number of intersections of the additional string with the other strings is greater than $N$, we can find a set of $n$ paths that satisfies the conditions and differs from the original strings.
+For each natural number $n$ there is a threshold $N$ depending only on $n$ such that the following holds for any graph made of $n$ mutually disjoint finite simple strings and one additional finite simple string, with distinct ends and more than $N$ crossings, each on the additional string and exactly one original string. There is one simple replacement path per original endpoint pair, with pairwise disjoint edge sets and at least one path using a different edge set from its original string. At each crossing, at most one replacement path uses both incident edges of the same string.
 
 ## Scope notes
 

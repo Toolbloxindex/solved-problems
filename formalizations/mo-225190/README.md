@@ -1,4 +1,4 @@
-# irreducibility of linear intersection?: formal statement
+# Irreducibility of linear intersection?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/225190) (2015)
 
@@ -6,7 +6,7 @@ Fix a nonsingular algebraic variety X in complex affine n-space and let Z consis
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Fix a nonsingular algebraic variety X in complex affine n-space and let Z consist of the k-planes whose intersection with X has dimension at least one. Given an irreducible intersection for one plane in Z, the author asks, “Can we say that for a generic element $L'$ in $Z$, $L'\cap X$ is irreducible?
+For natural numbers $k,n$, let $X\subseteq\mathbb C^n$ be the zero locus of a prime ideal with smooth coordinate ring over $\mathbb C$, and let $Z$ be the locus in the Grassmannian of $k$-dimensional vector subspaces through the origin whose intersections with $X$ have Krull dimension at least one. If $L\cap X$ is Zariski irreducible for even one $L\in Z$, then it is Zariski irreducible for every $L$ in some relatively Zariski-open dense subset of $Z$.
 
 ## Scope notes
 

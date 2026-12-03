@@ -1,4 +1,4 @@
-# etale locally infinitesimal lifting property: formal statement
+# Étale-local infinitesimal lifting property: formal statement
 
 [Source problem](https://mathoverflow.net/questions/377149) (2020)
 
@@ -6,7 +6,7 @@ For every morphism of quasi-compact quasi-separated schemes, global lifting agai
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every morphism of quasi-compact quasi-separated schemes, global lifting against all affine square-zero thickenings is equivalent to lifting against those thickenings after an affine étale cover of the base of each lifting diagram. The problem asks, "Do we get an equivalent notion?
+Fix a morphism $f:X\to Y$ between quasi-compact, quasi-separated schemes, and consider every compatible pair of maps from $\operatorname{Spec}(R/I)$ to $X$ and from $\operatorname{Spec}(R)$ to $Y$, where $I$ is a square-zero ideal of a commutative ring $R$. The requirement that every pair admit a lift over $\operatorname{Spec}(R)$ is equivalent to the requirement that every pair admit a lift after pulling the diagram back along some surjective étale morphism from an affine scheme. The suggested fppf variant is outside this equivalence.
 
 ## Scope notes
 

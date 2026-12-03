@@ -1,4 +1,4 @@
-# Approximating a subclass of $L^2(\mathbb{R})$ by Schwartz functions within similar subclass: formal statement
+# Approximating a subclass of L²(ℝ) by Schwartz functions within a similar subclass: formal statement
 
 [Source problem](https://mathoverflow.net/questions/395566) (2021)
 
@@ -6,7 +6,7 @@ The problem asks, “can I approximate a nonnegative $L^2$ function on $\mathbb{
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks, “can I approximate a nonnegative $L^2$ function on $\mathbb{R}_+$ with nonnegative coefficients $\{ f_n \}$ by a nonnegative Schwartz function on $\mathbb{R}_+$ with again nonnegative coefficients?” The approximation is in the $L^2$ norm, and both functions have nonnegative coefficients at every Laguerre index.
+Let $f$ be a real $L^2([0,\infty))$ function that is nonnegative almost everywhere for Lebesgue measure and whose integrals against $e^{-x/2}L_n(x)$ are nonnegative for every $n\ge0$, where $L_n$ is the ordinary Laguerre polynomial. For every $\varepsilon>0$, there is a real Schwartz function $g$ on $\mathbb R$ whose restriction to $[0,\infty)$ is pointwise nonnegative and has all the same nonnegativity conditions on its Laguerre coefficients, with $\|f-g\|_{L^2([0,\infty))}<\varepsilon$.
 
 ## Scope notes
 

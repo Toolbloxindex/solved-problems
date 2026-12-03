@@ -6,7 +6,7 @@ Given a finite CW complex of dimension $n$, can it be locally immersed into $\ma
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Given a finite CW complex of dimension $n$, can it be locally immersed into $\mathbb{R}^{2n}$? By local immersion I mean in the sense of Spivak, i.e., every point has a neighborhood where the function is one-one. The claim asserts the existence of one such continuous map for each complex.
+For every nonnegative integer $n$ and every Hausdorff CW complex $X$ with finitely many cells and exact dimension $n$, there exists a continuous map $f:X\to\mathbb R^{2n}$ such that each point of $X$ has an open neighborhood on which $f$ is injective.
 
 ## Scope notes
 

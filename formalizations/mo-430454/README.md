@@ -6,7 +6,7 @@ I want to find an example of a Noetherian integral scheme $X$ which contains a C
 
 ## What the formal statement says
 
-I want to find an example of a Noetherian integral scheme $X$ which contains a Cartier divisor that is not linearly equivalent to a difference of two effective Cartier divisors.
+There exist a Noetherian integral scheme $X$ and a Cartier divisor $D$ on $X$ such that for every pair of effective Cartier divisors $E,F$ on $X$, the divisor $D-E+F$ is nonprincipal.
 
 ## Scope notes
 

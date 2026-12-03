@@ -6,7 +6,7 @@ For a family of subsets of the binary $n$-cube with cardinalities $k$, assume th
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a family of subsets of the binary $n$-cube with cardinalities $k$, assume the radius-$r$ neighborhood is within a polynomial factor of the minimum $V(k,r)$, that $r = \Omega(n)$, and that the neighborhood has at most $2^{0.99n}$ points. Can we say that at least $99\%$ of the points of $S$ are contained in a union of $2^{o(n)}$ Hamming balls of radius $r_{\min}+o(n)$?
+Let $S_n\subseteq\{0,1\}^n$ and let $r_n$ be nonnegative integer radii, with $N_{r_n}(S_n)$ denoting the closed Hamming neighborhood. Suppose that for all sufficiently large $n$, $r_n\ge cn$ for a fixed $c>0$ and $|N_{r_n}(S_n)|$ is at most both $2^{0.99n}$ and $Cn^d$ times the minimum radius-$r_n$ neighborhood size among subsets of the cube with cardinality $|S_n|$, for fixed $C>0$ and an integer $d\ge0$. Then there are sequences $a_n=o(n)$ and nonnegative integers $b_n=o(n)$ such that for all sufficiently large $n$, at least 99% of $S_n$ can be covered by at most $2^{a_n}$ closed Hamming balls of radius $\rho_n+b_n$, where $\rho_n$ is the smallest radius of a ball containing at least $|S_n|$ vertices.
 
 ## Scope notes
 

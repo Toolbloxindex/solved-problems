@@ -1,4 +1,4 @@
-# Shelah’s Representation Theorem: existence of scales: formal statement
+# Shelah’s representation theorem: existence of scales: formal statement
 
 [Source problem](https://mathoverflow.net/questions/456603) (2023)
 
@@ -6,7 +6,7 @@ Suppose that $\lambda>\aleph_\omega$ is a singular cardinal of countable cofinal
 
 ## What the formal statement says
 
-Suppose that $\lambda>\aleph_\omega$ is a singular cardinal of countable cofinality. There always exists an increasing sequence of successor cardinals $\langle\delta_n\rangle_{n<\omega}$, cofinal in $\lambda$, and a scale $\langle f_\alpha\rangle_{\alpha<\lambda^+}$ relative to the sequence $\langle\delta_n\rangle_{n<\omega}$.
+For every singular cardinal $\lambda>\aleph_\omega$ of cofinality $\aleph_0$, there is a strictly increasing sequence $(\delta_n)_{n<\omega}$ of successor cardinals below and cofinal in $\lambda$. Identifying cardinals with their initial ordinals, there are functions $f_\alpha\in\prod_{n<\omega}\delta_n$ for $\alpha<\lambda^+$ such that $f_\alpha(n)<f_\beta(n)$ for all sufficiently large $n$ whenever $\alpha<\beta$, and every $g$ in the product satisfies $g(n)<f_\alpha(n)$ for all sufficiently large $n$ for some $\alpha<\lambda^+$.
 
 ## Scope notes
 

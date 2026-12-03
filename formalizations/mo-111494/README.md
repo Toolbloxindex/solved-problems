@@ -6,7 +6,7 @@ Let $X$ be a nowhere vanishing vector field preserving the standard area $\mu=d\
 
 ## What the formal statement says
 
-Let $X$ be a nowhere vanishing vector field preserving the standard area $\mu=d\theta\wedge d\zeta$ on the two-torus. Write $i_X\mu=dh+ad\theta+bd\zeta$ for a smooth function $h$ and real constants $a,b$. “There is a diffeomorphism $\phi$ of the 2-torus such that $\phi^*X$ is a (re-scaling of) the constant vector field $Y=b\frac{\partial}{\partial\theta}-a\frac{\partial}{\partial\zeta}$.
+Let $X$ be a smooth, nowhere-vanishing, divergence-free vector field on the unit-period two-torus with standard area form $\mu=d\theta\wedge d\zeta$. For any real $a,b$ such that $\iota_X\mu=dh+a\,d\theta+b\,d\zeta$ for a smooth torus function $h$, there are a smooth torus diffeomorphism $\phi$ and a smooth nowhere-zero real function $r$ on the torus with $\phi^*X=r(b\,\partial_\theta-a\,\partial_\zeta)$.
 
 ## Scope notes
 

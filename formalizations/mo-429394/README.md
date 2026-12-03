@@ -6,7 +6,7 @@ All spaces are simply connected. A rational equivalence is a continuous map indu
 
 ## What the formal statement says
 
-The statement formalizes the following problem. All spaces are simply connected. A rational equivalence is a continuous map inducing an isomorphism on rational homology in every degree. Suppose two smooth compact manifolds without boundary are connected by a finite zigzag of rational equivalences, with each map allowed to point in either direction. “Can one choose a sequence of rational equivalences from $X$ to $Y$ that only passes through smooth compact manifolds of dimension $\dim X=\dim Y$?
+Suppose two simply connected closed smooth manifolds are joined by a finite zigzag of simply connected spaces whose arrows, pointing in either direction, are continuous maps inducing isomorphisms on rational singular homology in every degree. The two manifolds then have the same dimension and admit such a zigzag in which every vertex is a simply connected closed smooth manifold of that dimension.
 
 ## Scope notes
 

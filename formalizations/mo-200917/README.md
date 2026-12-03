@@ -1,4 +1,4 @@
-# Prescribed spherical representations, symplectic group $Sp(n)$: formal statement
+# Prescribed spherical representations, symplectic group Sp(n): formal statement
 
 [Source problem](https://mathoverflow.net/questions/200917) (2015)
 
@@ -6,7 +6,7 @@ Is there $K\subset G=Sp(n)$ (closed) such that the spherical representations hav
 
 ## What the formal statement says
 
-There is $K\subset G=Sp(n)$ (closed) such that the spherical representations have highest weights $k\varepsilon_1$ for $k\geq0$?.” For each rank in the setup, this asks for a closed subgroup for which the set of highest weights of irreducible representations with a nonzero fixed vector is exactly the set of nonnegative integer multiples of the first coordinate weight.
+For every integer $n\ge 2$, the compact symplectic group $Sp(n)$ has a closed subgroup $K$ with the following property. An integral weight for the standard diagonal torus is the highest weight, in the type $C_n$ order, of a finite-dimensional continuous irreducible complex representation with a nonzero $K$-fixed vector if and only if it equals $k\varepsilon_1$ for some integer $k\ge 0$, where $\varepsilon_1$ is the first coordinate weight.
 
 ## Scope notes
 

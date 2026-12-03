@@ -1,4 +1,4 @@
-# Is the complement of a square imbedded to a cylinder connected?: formal statement
+# Is the complement of a square embedded in a cylinder connected?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/479839) (2024)
 
@@ -6,7 +6,7 @@ For a smooth embedding of a square into a compact cylinder that sends two opposi
 
 ## What the formal statement says
 
-For a smooth embedding of a square into a compact cylinder that sends two opposite edges into the respective boundary components and sends the rest of the square's boundary into the interior of the cylinder, the problem concerns the complement of its image. $C\setminus f(Q)$ is connected.
+Let $f$ be any embedding of $[0,1]^2$ into $[0,1]\times S^1$ with local smooth extensions into $\mathbb R\times\mathbb C$ whose derivatives are injective at every point of the square, including its corners. If the left and right edges map to the rims at heights zero and one, respectively, and the remaining boundary points map to heights strictly between zero and one, then the complement of the image in the cylinder is nonempty and connected.
 
 ## Scope notes
 

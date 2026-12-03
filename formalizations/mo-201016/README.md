@@ -1,4 +1,4 @@
-# Connectedness of fibers for flat, proper morphism: formal statement
+# Connectedness of fibers for a flat, proper morphism: formal statement
 
 [Source problem](https://mathoverflow.net/questions/201016) (2015)
 
@@ -6,7 +6,7 @@ Let $f:X \to Y$ be a flat proper morphism of noetherian schemes of finite type o
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $f:X \to Y$ be a flat proper morphism of noetherian schemes of finite type over a field. Assume that $Y$ is an integral scheme and the generic fiber of $f$ is irreducible of dimension $1$. Is it then true that every closed fiber of $f$ is connected?
+Over any field $k$, suppose $f\colon X\to Y$ is a flat, proper morphism of Noetherian schemes of finite type over $k$, with $Y$ integral. If the generic fiber is irreducible and has Krull dimension one, then for every closed point $y$ of $Y$, the fiber over its residue field $\kappa(y)$ is connected.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For every right Noetherian positively graded ring, the canonical projection from
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every right Noetherian positively graded ring, the canonical projection from graded right modules to their quotient by the torsion modules sends each essential extension to an essential extension. The Does $\pi$ preserves essential extensions?
+For every right Noetherian $\mathbb N$-graded ring, the projection from $\mathbb Z$-graded right modules with degree-zero maps to the Serre quotient by torsion sends every essential extension to an essential extension. A module is torsion if each element is annihilated by all homogeneous scalars of sufficiently high degree, with the threshold allowed to depend on the element. In either category, a monomorphism $f$ is essential if every map $g$ out of its codomain is monic whenever $g\circ f$ is monic.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Is there a weak isometric completion to a $W^{2,2}$ isometric immersion?: formal statement
+# Is there a weak isometric completion to a W²,² isometric immersion?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/286784) (2017)
 
@@ -6,7 +6,7 @@ Given a smooth Riemannian metric on real ambient space and a $W^{2,2}$ isometric
 
 ## What the formal statement says
 
-Given a smooth Riemannian metric on real ambient space and a $W^{2,2}$ isometric immersion of a lower-dimensional closed unit disk, the problem asks for a $W^{1,2}$ section on the metric normal bundle that completes the weak differential to an orientation-preserving isometry almost everywhere. There exists $q\in W^{1,2}(D;ND^*\otimes\mathbb{R}^d)$ such that $$ dF \oplus q \in \text{SO}(g,e) \, \,. $$.
+Let $0\leq k<d$, let $g$ be any smooth Riemannian metric on $\mathbb R^d$, and let $F$ be any $W^{2,2}$ map from the closed unit $k$-disk in the first $k$ coordinate directions to Euclidean $\mathbb R^d$ whose weak differential pulls back the Euclidean metric to the tangential restriction of $g$ almost everywhere. There exists a bundle map $q$ from the $g$-orthogonal normal bundle to $\mathbb R^d$ whose extension by zero on tangent vectors is entrywise $W^{1,2}$, such that $dF\oplus q$ is an orientation-preserving isometry from $(\mathbb R^d,g_x)$ to Euclidean $\mathbb R^d$ for almost every disk point $x$. Sobolev regularity and almost-everywhere conditions are taken on the disk interior, with no boundary condition.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# A particular pushout of homologicaly rational spaces: formal statement
+# A particular pushout of homologically rational spaces: formal statement
 
 [Source problem](https://mathoverflow.net/questions/339346) (2019)
 
@@ -6,7 +6,7 @@ Let a contractible Hausdorff topological group X contain the discrete additive r
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let a contractible Hausdorff topological group X contain the discrete additive real group as a closed subgroup. Form E by balancing the usual real line and X over this subgroup, and form D as the topological pushout of the power of the canonical map from X to E and the ordered multiplication map. The problem asks, “Is the homology $H_{i}(D,\mathbf{Z})$ a rational vector space for $i>0$?
+Let $X$ be a contractible Hausdorff topological group and $\iota:(\mathbb R,+)\to X$ an injective homomorphism with closed discrete image. Form $E$ from the product of the usual real line with $X$ by identifying $(a+r,x)$ with $(r,x\iota(a))$, and let $h(x)=[0,x]$. For every integer $n\ge 0$, let $D$ be the topological pushout of $h^n:X^n\to E^n$ and ordered multiplication $X^n\to X$, with the empty product equal to the identity. Then for every $i>0$, the additive group $H_i(D;\mathbb Z)$ admits a $\mathbb Q$-vector space structure.
 
 ## Scope notes
 

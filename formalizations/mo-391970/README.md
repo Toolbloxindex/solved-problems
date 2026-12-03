@@ -1,4 +1,4 @@
-# $\Omega^1_{B_\bullet/A_\bullet}$ is acyclic if $A_\bullet \to B_\bullet$ is quasi-isomorphism: formal statement
+# Acyclicity of the module of relative differentials under a quasi-isomorphism: formal statement
 
 [Source problem](https://mathoverflow.net/questions/391970) (2021)
 
@@ -6,7 +6,7 @@ For a quasi-isomorphism of simplicial rings $A_\bullet \to B_\bullet$, the relat
 
 ## What the formal statement says
 
-For a quasi-isomorphism of simplicial rings $A_\bullet \to B_\bullet$, the relative Kähler differentials have degree $n$ term $\Omega^1_{B_n/A_n}$. “My problem is whether it follows that $\Omega^1_{B_\bullet/A_\bullet}$ is acyclic (i.e. Quasi-isomorphic to the zero module) from these assumptions.
+For every map $f:A_\bullet\to B_\bullet$ of simplicial commutative rings with unit, if the induced map on the normalized Moore complexes of the underlying additive groups is a quasi-isomorphism, there exists a simplicial abelian group with acyclic normalized Moore complex whose degree-$n$ group is identified with the additive group of $\Omega^1_{B_n/A_n}$. Under these identifications, each simplicial operator is semilinear over the corresponding operator of $B_\bullet$ and commutes with the universal derivations.
 
 ## Scope notes
 

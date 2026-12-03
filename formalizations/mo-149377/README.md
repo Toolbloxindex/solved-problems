@@ -6,7 +6,7 @@ Is there a simple C$^*$-algebra $A$ with $K_*(A) \cong K_*(\mathbb{C})$ such tha
 
 ## What the formal statement says
 
-There is a simple C$^*$-algebra $A$ with $K_*(A) \cong K_*(\mathbb{C})$ such that there is an injection $Homeo(\mathbb{R}^{2n}) \to Aut(A)$.
+For each natural number $n$ there is a nonzero complex C*-algebra $A$, with no unit required, whose only norm-closed two-sided ideals are $0$ and $A$ and for which there is an injective group homomorphism from all self-homeomorphisms of $\mathbb R^{2n}$ to the complex-linear *-automorphisms of $A$. In each of degrees 0 and 1, the K-group of $A$ is additively isomorphic to the corresponding group of $\mathbb C$, with both groups defined using norm homotopy and block sum of finite idempotent or invertible matrices, respectively, over the forced unitization and with scalar classes killed.
 
 ## Scope notes
 

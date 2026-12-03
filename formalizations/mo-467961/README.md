@@ -1,4 +1,4 @@
-# Failure of Tomiyama's property ($F$) for reduced group $C^*$-algebras: formal statement
+# Failure of Tomiyama's property (F) for reduced group C*-algebras: formal statement
 
 [Source problem](https://mathoverflow.net/questions/467961) (2024)
 
@@ -6,7 +6,7 @@ Are there known examples of discrete groups such that the minimal tensor product
 
 ## What the formal statement says
 
-There are known examples of discrete groups such that the minimal tensor product of their reduced group $C^\ast$-algebras does not have Tomiyama's property ($F$). The claim is that there exists a pair of discrete groups whose reduced group C*-algebras fail property (F), with each group non-exact and non-C*-simple as specified in the next sentence.
+There exist discrete groups $G$ and $H$ for which $C_r^*(G)\otimes_{\min}C_r^*(H)$ contains a closed two-sided ideal that is strictly larger than the norm-closed sum of all $I\otimes_{\min}J$ it contains, with $I$ and $J$ closed two-sided ideals in the respective factors. Both groups are non-exact, and each reduced group C*-algebra has a nonzero proper closed two-sided ideal.
 
 ## Scope notes
 

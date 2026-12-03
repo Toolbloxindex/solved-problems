@@ -6,7 +6,7 @@ If $f = \sum_{n \in \mathbb{Z}} a_n X^n$ is an element of $\mathbb{Z}_p \{ X , X
 
 ## What the formal statement says
 
-The statement formalizes the following problem. If $f = \sum_{n \in \mathbb{Z}} a_n X^n$ is an element of $\mathbb{Z}_p \{ X , X^{-1}\}$, is it always true that the element $f_+ = \sum_{n \in \mathbb{N}} a_n X^n$ of $\mathbb{Z}_p \langle X \rangle$ is in $\mathbb{Z}_p \{ X\}$ ?
+For every prime $p$, represent the unilateral and bilateral Tate rings by compatible families of polynomials and Laurent polynomials, respectively, modulo $p^k$. In either ring, the henselization condition means that $sf=b$ for compatible families $s,b$ integral over the corresponding polynomial or Laurent polynomial ring over $\mathbb Z_p$, with $s$ reducing to $1$ modulo $p$. Whenever a bilateral family satisfies this condition, the family obtained by retaining all coefficients of nonnegative exponent satisfies the unilateral condition.
 
 ## Scope notes
 

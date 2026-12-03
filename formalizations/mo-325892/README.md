@@ -6,7 +6,7 @@ For a fixed finite connected quiver $Q$ and a fixed field $k$, let $Z_Q$ consist
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a fixed finite connected quiver $Q$ and a fixed field $k$, let $Z_Q$ consist of the finite global dimensions of $kQ/I$ as $I$ ranges over the admissible ideals. The problem is *Is $Z_Q$ an intervall?*.
+For every field $k$ and every nonempty quiver $Q$ with finitely many vertices and arrows that is connected after forgetting orientations, let $J$ be the two-sided arrow ideal of the path algebra $kQ$. Form the set of natural-number values of the left global dimension of $kQ/I$ as $I$ ranges over two-sided ideals satisfying $J^m\subseteq I\subseteq J^2$ for some integer $m\ge 2$. Every natural number between two members of this set also belongs to it.
 
 ## Scope notes
 

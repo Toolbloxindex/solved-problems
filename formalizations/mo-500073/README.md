@@ -6,7 +6,7 @@ Let $u$, $v$ be convex functions on an open and bounded set $\Omega$ such that t
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $u$, $v$ be convex functions on an open and bounded set $\Omega$ such that their lower semi-continuous envelopes satisfy $u_*\le v_*$ on the boundary and their Monge–Ampère measures satisfy $\mu_u\ge \mu_v$ in $\Omega$. Does it imply that $u\le v$?
+Let $n\ge 1$, let $\Omega\subseteq\mathbb R^n$ be bounded, open, and convex, and let $u,v$ be real-valued convex functions on $\Omega$. If the extended-real lower limit of $u$ along $\Omega$ is at most that of $v$ at every boundary point, and the Alexandrov Monge–Ampère mass of $u$ is at least that of $v$ on every Borel subset of $\Omega$, then $u(x)\le v(x)$ for every $x\in\Omega$.
 
 ## Scope notes
 

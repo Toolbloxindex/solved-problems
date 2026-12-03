@@ -1,4 +1,4 @@
-# Cell(J) vs Cof(J) in $\text{sSet}_{\text{Quillen}}$: formal statement
+# Cell(J) vs Cof(J) in sSet₍Quillen₎: formal statement
 
 [Source problem](https://mathoverflow.net/questions/188003) (2014)
 
@@ -6,7 +6,7 @@ In other words I suspect that any trivial cofibration is actually a transfinite 
 
 ## What the formal statement says
 
-In other words I suspect that any trivial cofibration is actually a transfinite composition of pushouts of horn inclusions.
+Every map of simplicial sets with the left lifting property against all Kan fibrations is a transfinite composite of pushouts of single horn inclusions $\Lambda_i^m\hookrightarrow\Delta^m$, with $m\ge 1$ and $0\le i\le m$. The stages are indexed by a well-order in the universe of the simplicial sets, with a first stage, colimits at limit stages, and the target as the colimit of the whole chain.
 
 ## Scope notes
 

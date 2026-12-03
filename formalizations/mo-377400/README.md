@@ -6,7 +6,7 @@ Let $X$ be a scheme of finite type over a field and $f : X \rightarrow B$ and $g
 
 ## What the formal statement says
 
-Let $X$ be a scheme of finite type over a field and $f : X \rightarrow B$ and $g : X \rightarrow C$ two smooth surjective morphisms with connected fibres. I am wondering if the pushout of the diagram $$ \newcommand{\da}[1]{\left\downarrow{\scriptstyle#1}\vphantom{\displaystyle\int_0^1}\right.} % \begin{array}{llllllllllll} X & \xrightarrow{f} & B \\ \downarrow{g} \\ C \\ \end{array} $$ exist.
+For any field $k$, any scheme $X$ of finite type over $k$, and any smooth surjective morphisms $f:X\to B$ and $g:X\to C$ of schemes, the span $B\leftarrow X\to C$ admits a pushout in the category of schemes if every fiber of each morphism over a target point's residue field is connected.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The problem asks whether every Peano continuum in a metrizable, connected, local
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The statement asserts that every Peano continuum in a metrizable, connected, locally path connected space with trivial homotopy in degrees $0$ through $n$ lies in a compact subset with the same vanishing, and whether every Peano continuum in a contractible such space lies in a compact contractible subset. “If $K\subset X$ is a Peano continuum, can we find a compact $L\subset X$ such that $K\subset L$ and $\pi_k(L)$ is trivial, for $k=0,...,n$ (resp $L$ is contractible)?
+Let $X$ be connected, locally path connected and metrizable, and let $K\subseteq X$ be nonempty, compact, connected and locally connected. For each nonnegative integer $n$, if $X$ is path connected and its homotopy groups in degrees $1$ through $n$ are trivial at every basepoint, then $K$ is contained in a compact path-connected subset $L\subseteq X$ with the same vanishing at every basepoint of $L$. If $X$ is contractible, then $K$ is contained in a compact contractible subset of $X$.
 
 ## Scope notes
 

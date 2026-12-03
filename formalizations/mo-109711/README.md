@@ -6,7 +6,7 @@ Does there exist a simply connected, non-contractible manifold $M$, which is an 
 
 ## What the formal statement says
 
-There exists a simply connected, non-contractible manifold $M$, which is an $H$-space, and whose rational homology groups vanish in positive degrees.
+There exists a simply connected, noncontractible, Hausdorff, second-countable manifold $M$ of finite dimension without boundary whose rational singular homology vanishes in every positive degree. The manifold admits a continuous multiplication $M\times M\to M$ and a point for which left and right multiplication are each homotopic to the identity, with the homotopies allowed to move that point.
 
 ## Scope notes
 

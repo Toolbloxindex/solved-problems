@@ -6,7 +6,7 @@ Is $F$ maximized by the coherent states of $D$ ?” For every continuous unitary
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is $F$ maximized by the coherent states of $D$ ?” For every continuous unitary irreducible representation of SU(2), each of its coherent unit vectors attains the maximum, over the unit sphere, of the Haar integral of the fourth power of the modulus of its diagonal matrix coefficient.
+For each natural number $n$, any continuous irreducible unitary representation $D$ of $\mathrm{SU}(2)$ on $\mathbb C^{n+1}$, and Haar probability measure $\mu$, every unit vector in the $\mathrm{SU}(2)$ orbit of a unit vector of weight $z^n$ under $\operatorname{diag}(z,z^{-1})$ maximizes $\int |\langle\psi,D(g)\psi\rangle|^4\,d\mu(g)$ over all unit vectors $\psi$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For each compact Hausdorff space, characterize the image of reduced degree-zero 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For each compact Hausdorff space, characterize the image of reduced degree-zero complex K-theory of the one-point compactification of the product with the real line under pullback to the product with the unit circle. “Problem: Can we say that an element of $\tilde{K}^0((X\times\mathbb{R})^+)$ is a difference of vector bundles $E$ and $F$ over $X\times S^1$ such that $E$ and $F$ are trivial over $X\times\{1\}$ and the virtual vector bundle $E-F$ has virtual dimension $0$ over $X\times\{1\}$?
+For a compact Hausdorff space $X$, let $q:X\times S^1\to(X\times\mathbb R)^+$ send $X\times\{1\}$ to infinity and send $(x,z)$ with $z\ne1$ to $(x,\operatorname{Im}z/(1-\operatorname{Re}z))$. A class in $K^0(X\times S^1)$ belongs to $q^*\widetilde K^0((X\times\mathbb R)^+)$ exactly when it can be written as $[E]-[F]$ for finite-dimensional complex bundles $E$ and $F$ whose restrictions to $X\times\{1\}$ are both trivial and have equal fiber dimensions at every point of that slice.
 
 ## Scope notes
 

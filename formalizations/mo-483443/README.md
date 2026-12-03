@@ -6,7 +6,7 @@ Is there an (ideally reasonably-natural!) expansion of the structure $(\mathbb{N
 
 ## What the formal statement says
 
-There is an (ideally reasonably-natural!) expansion of the structure $(\mathbb{N};+)$ in a finite language whose first-order theory is computable but such that, for each $n$, there is a quantifier-rank-$n$ formula in a single free variable not defining the same set as any $<n$-quantifier-rank formula.
+There exists an expansion of $(ℕ,+)$ in a finite first-order language with equality for which membership in the set of prefix codes of true sentences is decidable under a numbering that distinguishes symbols of each kind and arity. For every $n ≥ 0$, some prenex formula with exactly one free variable and exactly $n$ maximal blocks of like quantifiers defines a subset of ℕ that no prenex formula with fewer blocks defines in the same variable context. The comparison includes formulas that omit the free variable and permits parameters only through symbols of the language.
 
 ## Scope notes
 

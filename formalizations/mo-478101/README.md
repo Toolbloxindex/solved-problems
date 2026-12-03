@@ -1,4 +1,4 @@
-# On mollifiers acting between $L^2$ and Sobolev spaces: formal statement
+# On mollifiers acting between L² and Sobolev spaces: formal statement
 
 [Source problem](https://mathoverflow.net/questions/478101) (2024)
 
@@ -6,7 +6,7 @@ For $s>n/2$, let $S_k$ be the subspace of $H^s(\mathbb{R}^n)$ whose functions va
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For $s>n/2$, let $S_k$ be the subspace of $H^s(\mathbb{R}^n)$ whose functions vanish on $[-k,k]^n \cap 2^{-k}\cdot\mathbb{Z}^n$. The source asks, “is it possible to find a sequence of mollifiers $$J_k: L^2(\mathbb{R}^n) \rightarrow H^s(\mathbb{R}^n)$$ such that the orthogonal projections onto the preimages $J_k^{-1}(S_k)$ converge strongly to 0 in $L^2(\mathbb{R}^n)$ ?
+For each natural number $n$ and real $s>n/2$, there is a sequence of real smooth compactly supported kernels $\rho_m$ converging distributionally to the Dirac mass at the origin, whose convolutions $J_m f=\rho_m*f$ send real $L^2(\mathbb R^n)$ into continuous representatives of $H^s(\mathbb R^n)$. For $m\ge 1$, let $V_m$ consist of the inputs $f$ for which $J_m f$ vanishes on $[-m,m]^n\cap 2^{-m}\mathbb Z^n$. The $V_m$ are closed subspaces, and for every $f\in L^2(\mathbb R^n)$ its orthogonal projections onto $V_m$ converge to zero in $L^2$ norm.
 
 ## Scope notes
 

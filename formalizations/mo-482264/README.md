@@ -1,4 +1,4 @@
-# Cone avoidance and $\Pi^0_1$-classes: formal statement
+# Cone avoidance and Π⁰₁-classes: formal statement
 
 [Source problem](https://mathoverflow.net/questions/482264) (2024)
 
@@ -6,7 +6,7 @@ Suppose $X \subseteq 2^{\omega}$ is nonempty and $\Pi^0_1$ relative to $a$. Assu
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Suppose $X \subseteq 2^{\omega}$ is nonempty and $\Pi^0_1$ relative to $a$. Assume $c_0 \nleq_T b_0 \oplus a$ and $c_1 \nleq_T b_1 \oplus a$. Must there exist some $y \in X$ such that $c_i \nleq_T b_i \oplus y$ for $i = 0, 1$?
+Let $a,b_0,b_1,c_0,c_1$ be any binary sequences and let $X\subseteq 2^\omega$ be a nonempty class specified by forbidding an $a$-computably enumerable set of finite prefixes. If $c_i\nleq_T b_i\oplus a$ for both $i=0,1$, where $\oplus$ interleaves the two oracles, then there is a single $y\in X$ for which $c_i\nleq_T b_i\oplus y$ for both indices.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Fundamental group of the complement homogeneous variety in $\mathbb{C}P^{n-1}$: formal statement
+# Fundamental group of the complement of a homogeneous variety in ℂPⁿ⁻¹: formal statement
 
 [Source problem](https://mathoverflow.net/questions/199606) (2015)
 
@@ -6,7 +6,7 @@ The problem concerns two irreducible homogeneous complex polynomials. "If there 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem concerns two irreducible homogeneous complex polynomials. "If there is a homeomorphism $h:\mathbb{C}^n\to \mathbb{C}^n$ such that $h(X)=Y$ and $h(0)=0$, where $X=f^{-1}(0)$ and $Y=g^{-1}(0)$, then is true that $\pi_1(\mathbb{C}P^{n-1}\setminus X^*)$ is isomorphic the $\pi_1(\mathbb{C}P^{n-1}\setminus Y^*)$?
+For any natural number $n$ and any two irreducible homogeneous complex polynomials in $n$ variables, suppose a homeomorphism of $\mathbb C^n$ fixes the origin and carries the affine zero set of the first polynomial onto that of the second. There are basepoints in the respective complements of the projectivized zero sets in $\mathbb{CP}^{n-1}$ at which the fundamental groups are isomorphic.
 
 ## Scope notes
 

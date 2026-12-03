@@ -6,7 +6,7 @@ Let $\mu$ be a singular cardinal of uncountable cofinality and let $\delta<\mu$ 
 
 ## What the formal statement says
 
-Let $\mu$ be a singular cardinal of uncountable cofinality and let $\delta<\mu$ be a regular cardinal. Suppose that $$\{\gamma<\mu\mid\delta<\gamma\; \wedge\; \text{cof}(\mathcal{P}_{<\delta}(\gamma),\subseteq)\leq\gamma^+\}$$ is stationary. Then $\text{cof}(\mathcal{P}_{<\delta}(\mu),\subseteq)\leq\mu^+$.
+Let $μ$ be a singular cardinal of uncountable cofinality and $δ<μ$ a regular cardinal, and write $\mathcal P_{<δ}(θ)$ for the subsets of $θ$ of size strictly below $δ$, ordered by inclusion. If the set of initial ordinals of cardinals $γ$ with $δ<γ<μ$ and $\operatorname{cof}(\mathcal P_{<δ}(γ))≤γ^+$ is stationary in the initial ordinal of $μ$, then $\operatorname{cof}(\mathcal P_{<δ}(μ))≤μ^+$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The setup is a finite-dimensional semisimple Hopf algebra over the complex numbe
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The setup is a finite-dimensional semisimple Hopf algebra over the complex numbers, a nonzero integral in its linear dual, and any two left coideal subalgebras \(L\) and \(K\). Is the restriction $\lambda|_{L+K}$ necessarily nondegenerate?
+Let $H$ be a finite-dimensional semisimple complex Hopf algebra and let $\lambda\colon H\to\mathbb C$ be a nonzero linear functional with $(\mathrm{id}\otimes\lambda)\Delta(h)=\lambda(h)1$ for every $h\in H$. For any two unital subalgebras $L,K\subseteq H$ satisfying $\Delta(L)\subseteq H\otimes L$ and $\Delta(K)\subseteq H\otimes K$, the bilinear form $(x,y)\mapsto\lambda(xy)$ is nondegenerate on the vector-space sum $L+K$, with multiplication taken in $H$.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Wedderburn-Malcev principal theorem for graded-finite algebras: formal statement
+# Wedderburn–Malcev principal theorem for graded-finite algebras: formal statement
 
 [Source problem](https://mathoverflow.net/questions/477425) (2024)
 
@@ -6,7 +6,7 @@ Let $k$ be an arbitrary field and $A$ a graded-finite $\mathbb{Z}$-graded $k$-al
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $k$ be an arbitrary field and $A$ a graded-finite $\mathbb{Z}$-graded $k$-algebra with graded Jacobson radical $J$. Does $A$ have a subalgebra $S$ such that $A = S\oplus J$?
+Let $k$ be any field and $A$ any unital associative ℤ-graded $k$-algebra with finite-dimensional homogeneous components. If $J$ is the intersection of the maximal proper homogeneous left ideals of $A$, then there is a unital $k$-subalgebra $S\subseteq A$ with $A=S\oplus J$ as $k$-vector spaces.
 
 ## Scope notes
 

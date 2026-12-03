@@ -6,7 +6,7 @@ The problem asks whether some initial noncollinear triangle generates point sets
 
 ## What the formal statement says
 
-The statement asserts that some initial noncollinear triangle generates point sets that never contain three distinct collinear sites and whose diameters stay bounded. “There is any initial triangle that does not lead to a $3$-points-collinear or nearly collinear triangle.
+There exist three noncollinear sites in the Euclidean plane and a real bound $B$ such that at every stage, including the initial stage, the site set has diameter at most $B$ and contains no three distinct collinear points. Each round retains the current sites and adds the circumcenter of every nondegenerate triangle of current sites whose open circumdisk contains no current site.
 
 ## Scope notes
 

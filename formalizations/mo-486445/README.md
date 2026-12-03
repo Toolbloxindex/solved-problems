@@ -1,4 +1,4 @@
-# Sequence of polynomals from linear recursion: Decidable or not if all are real-rooted?: formal statement
+# Sequence of polynomials from linear recursion: decidable or not if all are real-rooted?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/486445) (2025)
 
@@ -6,7 +6,7 @@ Given such a recursion and initial conditions, is it a decidable problem to figu
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Given such a recursion and initial conditions, is it a decidable problem to figure out if all polynomials in the sequence have only real roots? The inputs consist of rational initial polynomials and a finite linear recurrence whose coefficients are polynomials in the variable and the index over the rationals.
+There is an algorithm that, given any $k ≥ 1$, initial polynomials $P_1,\ldots,P_k ∈ ℚ[x]$, and lag coefficients $a_1,\ldots,a_k ∈ ℚ[n,x]$, decides whether every complex root of every term in the sequence $P_n=\sum_{j=1}^k a_j(n,x)P_{n-j}$ for $n ≥ k+1$ lies on the real axis. The test includes the initial terms, counts nonzero constants as having only real roots, and treats any zero term as a failure.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The problem asks for an irreducible complex projective plane curve whose normali
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for an irreducible complex projective plane curve whose normalization morphism is unramified and whose complement has a noncommutative fundamental group. Could you help me with examples of curves with this property for which $\pi_1(\mathbb P^2-C)$ is not commutative?
+There exists a curve $C\subset\mathbb P^2(\mathbb C)$ cut out by an irreducible homogeneous polynomial such that, in each standard affine chart, the germ of $C$ at every point is a finite union of smooth complex analytic branches. For some basepoint in the complement, the fundamental group of $\mathbb P^2(\mathbb C)\setminus C$ is nonabelian.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Is it possible that we go from non-convex back to convex again?” For a complex
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it possible that we go from non-convex back to convex again?” For a complex vector field of the form $R(z) = \alpha i z + \sum_{j=1}^k c_j/(z-r_j)$ with all parameters real, the statement asserts that a non-convex closed integral curve can strictly enclose a convex closed integral curve, with both enclosing every zero and pole in the complex plane in their interiors.
+For some finite $k$ and real parameters $\alpha,c_j,r_j$, the complex vector field $R(z)=\alpha iz+\sum_{j=1}^k c_j/(z-r_j)$ has two simple periodic solutions of $\gamma'=R(\gamma)$ after combining residues at coincident locations and filling removable singularities. The bounded region enclosed by the outer solution is nonconvex and contains the entire trace of the inner solution, whose bounded enclosed region is convex. Every pole and every zero of $R$ in the complex plane lies in both enclosed regions.
 
 ## Scope notes
 

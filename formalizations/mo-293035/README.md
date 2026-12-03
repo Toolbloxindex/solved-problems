@@ -1,4 +1,4 @@
-# Base change of integral scheme of finite type over a field: formal statement
+# Base change of an integral scheme of finite type over a field: formal statement
 
 [Source problem](https://mathoverflow.net/questions/293035) (2018)
 
@@ -6,7 +6,7 @@ Let $X$ be an integral scheme of finite type over a field $k$, let $k'$ be a fie
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $X$ be an integral scheme of finite type over a field $k$, let $k'$ be a field extension of $k$, and let $X' = X\otimes_k k'$. "Why does each irreducible component of $X'$ have the same dimension of $X$?" The claim is that every irreducible component of $X'$ has dimension equal to that of $X$.
+For any integral scheme $X$ of finite type over a field $k$ and any field extension $k'/k$, each irreducible component of $X\times_{\operatorname{Spec}k}\operatorname{Spec}k'$ has the same topological Krull dimension as $X$, with the component given its subspace topology.
 
 ## Scope notes
 

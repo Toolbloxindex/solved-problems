@@ -6,7 +6,7 @@ The hypotheses are that $M$ is compact, a finite-dimensional Lie group acts smoo
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The hypotheses are that $M$ is compact, a finite-dimensional Lie group acts smoothly and transitively on $M$, and the commutator subgroup of $\pi_1(M)$ is finite. The problem asks, “Then can we conclude that there exists some homogeneous metric $ g $ on $ M $ (i.e. the isometry group $ Iso(M,g) $ acts transitively on $ M $)?
+Let $M$ be a compact Hausdorff second-countable smooth manifold without boundary, with a chosen point $p\in M$ and a smooth transitive action by some finite-dimensional real Lie group. Finiteness of the commutator subgroup of $\pi_1(M,p)$ suffices for $M$ to carry a smooth Riemannian metric whose smooth isometries act transitively.
 
 ## Scope notes
 

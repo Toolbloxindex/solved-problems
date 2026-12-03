@@ -1,4 +1,4 @@
-# Does every non-type-I factor's projection lattice admit a dense embedding of the standard continuum-collapsing poset?: formal statement
+# Does every non-type-I factor’s projection lattice admit a dense embedding of the standard continuum-collapsing poset: formal statement
 
 [Source problem](https://mathoverflow.net/questions/254858) (2016)
 
@@ -6,7 +6,7 @@ For every non-type-I factor $R$ acting on a separable Hilbert space, the problem
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every non-type-I factor $R$ acting on a separable Hilbert space, the problem is: Must there exist an order-embedding $\phi : C \rightarrow P^+(R)$ whose range is order-dense in the sense relevant to forcing (namely for all $x \in P^+(R)$ there exists $c \in C$ such that $\phi(c) \leq x$)?
+Let $R$ be a von Neumann algebra with scalar center on a nonzero separable complex Hilbert space, and suppose its nonzero projections, ordered by inclusion of their ranges, have no minimal element. There is an order embedding $\phi$ from finite sequences of ordinals below the initial ordinal of the continuum, ordered by reverse inclusion of their graphs, into this projection poset such that every nonzero projection $x$ lies above some $\phi(c)$.
 
 ## Scope notes
 

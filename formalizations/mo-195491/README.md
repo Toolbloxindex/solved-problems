@@ -6,7 +6,7 @@ Can a homogeneous harmonic polynomial mapping $p(x)=(p_1(x),p_2(x),p_3(x))$, $p(
 
 ## What the formal statement says
 
-Can a homogeneous harmonic polynomial mapping $p(x)=(p_1(x),p_2(x),p_3(x))$, $p(0)=0$, of odd degree $m\ge 3$, of the unit ball $B^3$ into $R^3$ be injective. This means that $p_i$ are harmonic polynomials and $p_i(tx)=t^m p_i(x)$ for every $i$.
+There exist an odd integer $m\ge 3$ and a polynomial map $P\colon\mathbb R^3\to\mathbb R^3$ whose three coordinate polynomials are homogeneous of degree $m$ and have zero Laplacian, such that $P(0)=0$ and $P$ is injective on the open unit ball.
 
 ## Scope notes
 

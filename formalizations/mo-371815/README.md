@@ -6,7 +6,7 @@ Let $X$ be a compact metrizable topological space of covering dimension $4$. Sup
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $X$ be a compact metrizable topological space of covering dimension $4$. Suppose that every neighbourhood of each $x\in X$ contains a contractible open neighbourhood $U$ of $x$ for which $U\setminus\{x\}$ is homotopy equivalent to $S^3$. “Is $X$ a manifold?
+A compact metrizable space $X$ of covering dimension exactly four is a topological manifold without boundary of some fixed dimension if, for every $x\in X$, every neighborhood of $x$ contains a contractible open neighborhood $U$ of $x$ whose puncture $U\setminus\{x\}$ is homotopy equivalent to $S^3$.
 
 ## Scope notes
 

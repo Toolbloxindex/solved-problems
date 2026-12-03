@@ -6,7 +6,7 @@ Let $M^{m}$ and $N^{n}$ be $C^{\infty}$ compact manifold with boundary (eventual
 
 ## What the formal statement says
 
-Let $M^{m}$ and $N^{n}$ be $C^{\infty}$ compact manifold with boundary (eventually $\emptyset$) and let $j:M \to N$ be an embedding such that the normal bundle of the embedding $\nu(j)$ is trivial. Let $i$:$M \to \mathbb{R}^{r+m}$ be an other embedding with a sufficiently large $r$ then there exist an embedding $\iota: N \to \mathbb{R}^{r+n}$ such that $\iota \vert_{M} = i$.
+For any compact Hausdorff second-countable smooth manifolds $M^m$ and $N^n$ with possibly empty boundary and any smooth embedding $j:M\to N$ with smoothly trivial normal bundle, there is a threshold $r_0\in\mathbb N$ depending only on $M$, $N$, and $j$. For every integer $r\ge r_0$ and every smooth embedding $i:M\to\mathbb R^{r+m}$, there is a smooth embedding $\iota:N\to\mathbb R^{r+n}$ such that, at each $x\in M$, the first $r+m$ coordinates of $\iota(j(x))$ are $i(x)$ and all remaining coordinates are zero.
 
 ## Scope notes
 

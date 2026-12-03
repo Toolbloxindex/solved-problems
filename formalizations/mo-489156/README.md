@@ -6,7 +6,7 @@ Let $(S,\mathfrak n)$ be a regular local ring and let $0\neq x \in \mathfrak n^2
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $(S,\mathfrak n)$ be a regular local ring and let $0\neq x \in \mathfrak n^2$. Is the singular locus of $S/xS$ always Zariski closed?
+For every commutative regular local ring $S$ with maximal ideal $\mathfrak n$ and every nonzero $x∈\mathfrak n^2$, put $R=S/xS$. The primes $\mathfrak p$ for which $R_{\mathfrak p}$ fails to be a regular local ring form a Zariski-closed subset of $\operatorname{Spec}R$.
 
 ## Scope notes
 

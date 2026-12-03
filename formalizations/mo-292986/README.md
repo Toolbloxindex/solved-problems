@@ -1,4 +1,4 @@
-# A possible obstruction for existence of limit cycle for analytic vector field on $S^2$: formal statement
+# A possible obstruction to the existence of a limit cycle for an analytic vector field on S²: formal statement
 
 [Source problem](https://mathoverflow.net/questions/292986) (2018)
 
@@ -6,7 +6,7 @@ Is there an analytic vector field $X$,on $S^2$ which possess a limit cycle but $
 
 ## What the formal statement says
 
-There is an analytic vector field $X$,on $S^2$ which possess a limit cycle but $X $, satisfy $\nabla_X X =0$ or satisfy $\nabla_X JX= 0$ where $J$ is the standard almost complex structure of $S^2$ and $\nabla$ is the $LC$,connection associated to the standard metric of the sphere.
+There exists a tangent vector field $X$ on the round unit sphere $S^2$, with a real-analytic ambient extension near the sphere, that has a nonconstant periodic orbit of positive period whose image has an open neighborhood containing no other periodic orbit image. The field satisfies either $\nabla_X X=0$ everywhere on $S^2$ or $\nabla_X(JX)=0$ everywhere on $S^2$, where $\nabla$ is the round Levi-Civita connection and $J_xv=x\times v$.
 
 ## Scope notes
 

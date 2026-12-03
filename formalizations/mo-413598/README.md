@@ -6,7 +6,7 @@ For $n \ge 3$, let $X$ be a path-connected subset of $\Bbb{CP}^n$ in its manifol
 
 ## What the formal statement says
 
-For $n \ge 3$, let $X$ be a path-connected subset of $\Bbb{CP}^n$ in its manifold topology. “If for every complex hyperplane $H \subset \Bbb{CP}^n$, $H \cap X$ is a degree $k$ algebraic hypersurface in $H$ (could be singular or reducible), $X$ itself is a degree $k$ algebraic hypersurface in $\Bbb{CP}^n$.
+For $n\ge 3$, let $X$ be a nonempty path-connected subset of $\mathbb{CP}^n$ and fix a nonnegative integer $k$. If each complex hyperplane section $X\cap H$ is the projective zero locus in $H$ of some nonzero homogeneous polynomial of degree $k$, then $X$ is the projective zero locus in $\mathbb{CP}^n$ of a nonzero homogeneous polynomial of degree $k$, with repeated factors allowed throughout.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For a complex manifold $M$ and a domain $U$ in $M$, the problem is: Is every der
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a complex manifold $M$ and a domain $U$ in $M$, the problem is: Is every derivation of the complex algebra of holomorphic functions $\mathcal{O}(U)$ induced by a holomorphic vector field defined on $U$?
+For any nonempty connected open subset $U$ of a finite-dimensional Hausdorff second-countable complex manifold, each $\mathbb C$-linear derivation $D$ of the holomorphic function algebra $\mathcal O(U)$ into itself is induced by a holomorphic tangent vector field $X$ on $U$. The same field satisfies $(Df)(x)=df_x(X_x)$ for every $f\in\mathcal O(U)$ and every $x\in U$.
 
 ## Scope notes
 

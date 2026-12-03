@@ -1,4 +1,4 @@
-# Coprime automorphisms of finitely generated pro-$p$ groups: formal statement
+# Coprime automorphisms of finitely generated pro-p groups: formal statement
 
 [Source problem](https://mathoverflow.net/questions/164484) (2014)
 
@@ -6,7 +6,7 @@ Let $P$ be a finitely generated pro-$p$ group and let $G$ be a semidirect produc
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $P$ be a finitely generated pro-$p$ group and let $G$ be a semidirect product $P \rtimes A$, where $A$ is a finite group of order coprime to $p$ that acts faithfully on $P$. The problem is “Does it follow that for fixed $P$, there are only finitely many possibilities for the isomorphism type of $G$?
+For every prime $p$ and each fixed pro-$p$ group $P$ generated topologically by a finite set, there are only finitely many topological group isomorphism types of semidirect products $P\rtimes A$ as $A$ ranges over finite groups of order coprime to $p$ acting faithfully on $P$ by continuous automorphisms. Each product is equipped with the product topology, with $A$ discrete.
 
 ## Scope notes
 

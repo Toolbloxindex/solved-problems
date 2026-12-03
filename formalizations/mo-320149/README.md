@@ -1,4 +1,4 @@
-# Are there enough curves (to connect 'points' of f.g. algebras)?: formal statement
+# Are there enough curves (to connect ‘points’ of f.g. algebras)?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/320149) (2019)
 
@@ -6,7 +6,7 @@ The two given maps to the complex numbers have a common domain, a finitely gener
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The two given maps to the complex numbers have a common domain, a finitely generated commutative unital associative complex algebra with exactly two idempotents. Does it exist a map ${c : A \rightarrow C}$ (always in ${\cal A}$) with $C$ a curve such that both $f$ and $g$ factor through $c$? (e. such that there are maps ${f', g' : C \rightarrow \mathbb{C}}$ such that ${f' c = f}$ and ${g' c = g}$.).
+For every finitely generated commutative $\mathbb C$-algebra $A$ with exactly two idempotents, any pair of $\mathbb C$-algebra maps $A\to\mathbb C$ factors through a common map $A\to C$, where $C$ is a finitely generated commutative $\mathbb C$-algebra of Krull dimension one with exactly two idempotents. The two maps from $A$ may coincide, and $C$ may be reducible or nonreduced.
 
 ## Scope notes
 

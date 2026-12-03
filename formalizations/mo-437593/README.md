@@ -6,7 +6,7 @@ Is it known whether or not this is a flat map of commutive $\mathbb{C}$-algebras
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it known whether or not this is a flat map of commutive $\mathbb{C}$-algebras?” The claim is that the canonical map from the tensor product of the two local rings of holomorphic germs at the origins to the local ring of holomorphic germs in the combined variables is flat.
+Let $\mathcal O_r$ be the ring of holomorphic germs at the origin of $\mathbb C^r$. For all nonnegative integers $n,m$, the ring homomorphism $\mathcal O_n\otimes_{\mathbb C}\mathcal O_m\to\mathcal O_{n+m}$ given on pure tensors by $f\otimes g\mapsto[(x,y)\mapsto f(x)g(y)]$ is flat.
 
 ## Scope notes
 

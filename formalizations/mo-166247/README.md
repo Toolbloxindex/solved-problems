@@ -6,7 +6,7 @@ The problem concerns a bounded Dirichlet-regular domain with real-analytic bound
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem concerns a bounded Dirichlet-regular domain with real-analytic boundary and a complete orthonormal basis of Dirichlet eigenfunctions. “Does it hold that there exists an open $\epsilon$-neighbourhood of $D$ on which all $\phi_j$ are real analytic ?
+Let $D\subseteq\mathbb R^d$, with $d\ge 1$, be a bounded open connected set with real-analytic boundary on which every continuous real boundary datum has a harmonic extension continuous up to the boundary. Consider any sequence of real functions that are $C^2$ on $D$, continuous on its closure, vanish on its boundary, satisfy $-\Delta\phi_j=\lambda_j\phi_j$ on $D$, and form an orthonormal basis of real $L^2(D)$, with positive nondecreasing eigenvalues and $\lambda_0<\lambda_1$. There is one radius $\varepsilon>0$ for the entire sequence such that each $\phi_j$ extends to a real-analytic function on the set of points at distance less than $\varepsilon$ from $D$.
 
 ## Scope notes
 

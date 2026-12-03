@@ -6,7 +6,7 @@ The problem asks, “Can we embed $G$ into a smooth group scheme over $A$?” He
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks, “Can we embed $G$ into a smooth group scheme over $A$?” Here $A$ is an arbitrary ring and $G$ is an affine commutative FPPF group scheme over $A$. The claim is that there exists such a smooth group scheme over $A$ and an embedding of $G$ into it over $A$.
+Over every commutative ring $A$ with identity, each commutative group scheme $G$ whose structure morphism to $\operatorname{Spec}A$ is affine, flat, surjective, and locally of finite presentation admits a homomorphism to a smooth group scheme $H$ over the same base. The underlying morphism $G\to H$ is a closed immersion.
 
 ## Scope notes
 

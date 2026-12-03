@@ -1,4 +1,4 @@
-# Connectivity of the group of invertible elements of $C(S^{2})\otimes A$: formal statement
+# Connectivity of the group of invertible elements of C(S²) ⊗ A: formal statement
 
 [Source problem](https://mathoverflow.net/questions/222417) (2015)
 
@@ -6,7 +6,7 @@ For every complex C*-algebra with a group of invertible elements, the group of i
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every complex C*-algebra with a group of invertible elements, the group of invertible elements of $C(S^{2}) \otimes A$ is connected if and only if the group of invertible elements of $A$ is connected. The problem asks: Is it true to say that $A$ satisfy the above property if and only if the group of invertible elements of $A$ is connected?
+For every unital complex $C^*$-algebra $A$, its group of invertible elements is norm-connected exactly when the invertible elements of the algebra of continuous maps from the unit sphere $S^2$ to $A$ form a connected space in the uniform norm. This function algebra realizes the completed $C^*$-tensor product $C(S^2)\otimes A$. The formalization covers the proposed equivalence for unital algebras, with the broader classification left open.
 
 ## Scope notes
 

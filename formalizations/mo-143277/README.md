@@ -1,4 +1,4 @@
-# Preservation of Regularity when inverting morphisms: formal statement
+# Preservation of regularity when inverting morphisms: formal statement
 
 [Source problem](https://mathoverflow.net/questions/143277) (2013)
 
@@ -6,7 +6,7 @@ Starting with a regular category, having a right calculus of fractions in it, is
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Starting with a regular category, having a right calculus of fractions in it, is the resulting category of fractions regular?
+If $\mathcal C$ is a regular category and the class of morphisms $W$ admits a right calculus of fractions, then $\mathcal C[W^{-1}]$ is regular. Here regularity consists of finite limits, a factorization of every morphism as a regular epimorphism followed by a monomorphism, and stability of regular epimorphisms under arbitrary pullback.
 
 ## Scope notes
 

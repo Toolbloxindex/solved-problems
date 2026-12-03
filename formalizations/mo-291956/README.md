@@ -6,7 +6,7 @@ The problem asks whether, for a characteristic-zero field, the stated range of p
 
 ## What the formal statement says
 
-The problem asks whether, for a characteristic-zero field, the stated range of parameters and every pairwise distinct specialization of the parameters, all subvarieties of the resulting projective zero locus over the algebraic closure are of general type. Problem: $X_{b, n}$ is a Geometric Mordellic variety, i.e., $X_{b, n}$ does not contain subvarieties which are not of general type over $\bar{k}$ the algebraic closure of $k$.
+Let $k$ be a field of characteristic zero, let $s,r,n$ be natural numbers with $2\leq s\leq r<n$ and $sr+1+n<ns$, and choose pairwise distinct $b_0,\ldots,b_n\in k$. In $\mathbb P^n_{\bar k}$, impose for each $i>r$ the vanishing of the determinant with columns indexed by $j=0,\ldots,r,i$ and column entries $(1,b_j,\ldots,b_j^r,y_j^s)$. Every integral closed subvariety of this zero locus is of general type over $\bar k$.
 
 ## Scope notes
 

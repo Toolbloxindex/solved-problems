@@ -6,7 +6,7 @@ Given some finitely generated free subgroup $H$ of $\operatorname{GL}_n(\mathbb{
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Given some finitely generated free subgroup $H$ of $\operatorname{GL}_n(\mathbb{Z}[t,t^{-1}])$, and some arbitrary $\omega \in \operatorname{GL}_n(\mathbb{Z}[t,t^{-1}])$, is it decidable whether $\omega \in H$? The proposition asserts that each such subgroup admits an algorithm that decides membership for every ambient group element.
+For each nonnegative integer $n$ and each finitely generated free subgroup $H$ of $\operatorname{GL}_n(\mathbb Z[t,t^{-1}])$, there exists a total computable Boolean test on finite lists of terms specified by row, column, integer exponent and integer coefficient. For every list representing a matrix in the ambient group, with coefficients summed at each matching row, column and exponent, the test returns true exactly when the matrix belongs to $H$.
 
 ## Scope notes
 

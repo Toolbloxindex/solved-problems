@@ -1,4 +1,4 @@
-# Factorizations of etale morphisms: formal statement
+# Factorizations of étale morphisms: formal statement
 
 [Source problem](https://mathoverflow.net/questions/323186) (2019)
 
@@ -6,7 +6,7 @@ Let f : X ⟶ Y be a finitely presented separated étale morphism of schemes, wi
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let f : X ⟶ Y be a finitely presented separated étale morphism of schemes, with Y quasicompact and quasiseparated. Zariski’s main theorem gives a factorization through an open immersion j followed by a finite morphism g. The problem is “Can we choose $g$ to be flat?
+Every separated, finitely presented étale morphism $f:X\to Y$ with $Y$ quasi-compact and quasi-separated factors as $f=g\circ j$ for some scheme $Z$, where $j:X\to Z$ is an open immersion and $g:Z\to Y$ is finite and flat.
 
 ## Scope notes
 

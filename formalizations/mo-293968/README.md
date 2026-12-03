@@ -6,7 +6,7 @@ Let $X$ be a scheme, $i : Z \to X$ a closed immersion of codimension at least $2
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $X$ be a scheme, $i : Z \to X$ a closed immersion of codimension at least $2$, and $j : U \to X$ its open complement. For étale sheaves $A$ on $U$ and $B$ on $Z$, set $C := j_*(A) \otimes_{\mathbf{Z}} i_*(B)$. Is $C$ zero?
+For every closed immersion $i\colon Z\to X$ such that $\dim\mathcal O_{X,i(z)}\geq 2$ for every $z\in Z$, let $j\colon U\hookrightarrow X$ be its open complement. For every abelian sheaf $A$ on the small étale site of $U$ and $B$ on that of $Z$, the sheafification of the pointwise tensor product $j_*A\otimes_{\mathbb Z}i_*B$ is the zero sheaf on the small étale site of $X$.
 
 ## Scope notes
 

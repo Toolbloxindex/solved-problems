@@ -1,4 +1,4 @@
-# L^1-convergence of convolution exponential: formal statement
+# L¹-convergence of convolution exponential: formal statement
 
 [Source problem](https://mathoverflow.net/questions/101969) (2012)
 
@@ -6,7 +6,7 @@ Under the boundedness, integrability, differential equation, and spectral hypoth
 
 ## What the formal statement says
 
-Under the boundedness, integrability, differential equation, and spectral hypotheses in the problem, There is a solution with no limit in the L^1 norm as time tends to infinity. Is it possible that $q^{\tau}$ does not converge in $L^{1}$.
+There exist a finite dimension $n$, a real $n\times n$ matrix $A$, a continuous bounded real matrix kernel $h$ on $\mathbb R$ with integrable entries, and a real vector-valued function $q^\tau$ that is bounded and integrable in space at each $\tau\ge0$ and solves $\partial_\tau q^\tau=Aq^\tau+h*q^\tau$ pointwise, with the time derivative taken within the nonnegative half-line. For some $\varepsilon>0$, every complex eigenvalue of $A$ and of $A+\widehat h(t)$ has real part at most $-\varepsilon$ for every real $t$, where $\widehat h$ uses the phase $e^{itx}$. As $\tau\to\infty$, $q^\tau$ has no limit in $L^1(\mathbb R;\mathbb R^n)$.
 
 ## Scope notes
 

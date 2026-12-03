@@ -6,7 +6,7 @@ It remains an open problem to determine whether the consistently oriented double
 
 ## What the formal statement says
 
-It remains an open problem to determine whether the consistently oriented double ray is ubiquitous. The affirmative assertion is that every digraph containing arbitrarily many pairwise vertex-disjoint copies of the consistently oriented double ray contains infinitely many pairwise vertex-disjoint copies.
+In any digraph, if for every nonnegative integer $n$ there are $n$ pairwise vertex-disjoint copies of the double ray with arcs $j\to j+1$ for $j\in\mathbb Z$, then there is a countably infinite pairwise vertex-disjoint family of such copies. Each copy is an injective arc-preserving image and may have additional arcs among its vertices in the host.
 
 ## Scope notes
 

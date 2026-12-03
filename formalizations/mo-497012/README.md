@@ -6,7 +6,7 @@ The problem asks, “Is the degree of $n_{y,x}$ bounded as $x,y$ runs through al
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks, “Is the degree of $n_{y,x}$ bounded as $x,y$ runs through all pairs of elements in $W$ corresponding to alcoves in the dominant Weyl chamber?” For each affine Weyl group associated to a simple root system, a single bound must work for all such pairs with Soergel's normalization of Deodhar's polynomials.
+For every irreducible affine Weyl type there is a natural-number bound $B$ such that, for each pair $x,y$ of minimal representatives of cosets of the form $W_f x$ for the finite Weyl subgroup $W_f$, there exists an antispherical vector with leading term at $x$ whose coefficient at $y$ has degree at most $B$. The vector is bar invariant in Soergel’s normalization, with leading coefficient 1, coefficients in $vℤ[v]$ at lower Bruhat positions, and zero coefficients elsewhere. The bound depends only on the type, and the zero coefficient has degree $-∞$.
 
 ## Scope notes
 

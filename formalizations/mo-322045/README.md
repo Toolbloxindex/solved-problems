@@ -6,7 +6,7 @@ Every convex polytope in finite-dimensional Euclidean space whose isometries act
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Every convex polytope in finite-dimensional Euclidean space whose isometries act transitively on its vertices and on its edges is uniform. “Is every such polytope already a uniform polytope?
+Let $P$ be the convex hull of a nonempty finite set in a finite-dimensional Euclidean space, and suppose its Euclidean symmetries act transitively on its vertices and transitively on its edges. Then the Euclidean symmetries of each nonempty face act transitively on that face’s vertices, and all edges of each two-dimensional face have equal length.
 
 ## Scope notes
 

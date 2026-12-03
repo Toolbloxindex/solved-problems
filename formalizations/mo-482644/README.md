@@ -6,7 +6,7 @@ Are there convex polytopes for which the realization space modulo projective tra
 
 ## What the formal statement says
 
-There are convex polytopes for which the realization space modulo projective transformations is compact but not discrete. The claim is that there exists such a convex polytope.
+There exists a nonempty convex polytope $P$ in some finite-dimensional real space whose projective realization space is compact and nondiscrete. Its realizations are enumerations of distinct vertices whose convex hulls have the same face order as $P$, including the empty and whole faces, and they carry the subspace topology from the vertex coordinates. The quotient identifies two realizations whenever an invertible linear map in homogeneous coordinates carries one entire hull onto the other within the affine chart, regardless of vertex ordering.
 
 ## Scope notes
 

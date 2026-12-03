@@ -1,4 +1,4 @@
-# Torsion free quasi-coherent sheaves: formal statement
+# Torsion-free quasi-coherent sheaves: formal statement
 
 [Source problem](https://mathoverflow.net/questions/68787) (2011)
 
@@ -6,7 +6,7 @@ For an integral scheme $X$, let ${\cal K}_X$ be the quasi-coherent sheaf of rati
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For an integral scheme $X$, let ${\cal K}_X$ be the quasi-coherent sheaf of rational functions. Is any torsion free qusai-coherent injective sheaf of the form $\oplus_{I}{\cal K}_X$ for some index set $I$?
+Let $X$ be an integral scheme and let $\mathcal K_X$ be its sheaf of rational functions, obtained by pushing forward the structure sheaf of the spectrum of the generic stalk. If a quasi-coherent $\mathcal O_X$-module $\mathcal F$ is injective in the category of quasi-coherent modules and its sections over each nonempty open $U$ are torsion-free over $\mathcal O_X(U)$, then $\mathcal F$ is isomorphic as an $\mathcal O_X$-module to $\bigoplus_{i\in I}\mathcal K_X$ for some possibly empty index set $I$.
 
 ## Scope notes
 

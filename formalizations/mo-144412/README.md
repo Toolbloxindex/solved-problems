@@ -6,7 +6,7 @@ Let $G$ be a finitely generated group. Suppose $G$ has an aspherical presentatio
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $G$ be a finitely generated group. Suppose $G$ has an aspherical presentation with a countably infinite generating set. Does $G$ have an aspherical presentation with a finite generating set?” Asphericity means that the universal cover of the presentation complex is contractible.
+Every finitely generated group that has a presentation on countably infinitely many generators with a contractible universal cover of its presentation complex also has a presentation on finitely many generators with that property. Either presentation may have infinitely many relators.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ A countable group acts strongly ergodically on a probability measure space, and 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. A countable group acts strongly ergodically on a probability measure space, and a sequence of measurable maps into a complete separable metric space has distances to all its group translates tending to zero at almost every point. The problem asks: Could it be true that these maps are asymptotically constant, in the sense that $\lim_{k \to \infty} d_Y(\sigma_k(x),\sigma_k(y))=0$ for almost every $x,y \in X$?
+Let a countable group $\Gamma$ act on a probability space $(X,\mu)$ by measure-preserving transformations, with strong ergodicity in the sense that any sequence of measurable sets $A_k$ satisfying $\mu(A_k\mathbin{\triangle}\gamma A_k)\to 0$ for every $\gamma\in\Gamma$ also satisfies $\mu(A_k)(1-\mu(A_k))\to 0$. For any complete separable metric space $Y$ with its Borel structure and any sequence of measurable maps $\sigma_k:X\to Y$, assume that on a single set of full $\mu$-measure, $d_Y(\sigma_k(x),\sigma_k(\gamma x))\to 0$ for every $\gamma\in\Gamma$. Then $d_Y(\sigma_k(x),\sigma_k(y))\to 0$ for $(\mu\times\mu)$-almost every $(x,y)$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The problem asks for a scheme of finite type over an absolutely finitely generat
 
 ## What the formal statement says
 
-The problem asks for a scheme of finite type over an absolutely finitely generated field of characteristic zero that satisfies Serre's condition $R_1$, fails $S_2$, and has a Picard group that is not finitely generated. The asking sentence is "There is a known example.
+There exist a field $K$ finitely generated over ℚ and a finite-type $K$-scheme $X$ whose local rings of Krull dimension at most one are all regular. At some point the local ring has depth less than the minimum of two and its Krull dimension, so $X$ fails Serre's condition $S_2$, and the Picard group of $X$ is not finitely generated.
 
 ## Scope notes
 

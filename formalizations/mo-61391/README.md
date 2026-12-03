@@ -1,4 +1,4 @@
-# Zipper action of a discrete group.: formal statement
+# Zipper action of a discrete group: formal statement
 
 [Source problem](https://mathoverflow.net/questions/61391) (2011)
 
@@ -6,7 +6,7 @@ Juschenko asks, “Is it true that if $\Gamma$ has zipper action then $\Gamma$ i
 
 ## What the formal statement says
 
-If $\Gamma$ has zipper action then $\Gamma$ is sofic. A zipper action is a left action with a subset whose symmetric difference with every translate is finite and for which the elements of the group with difference size at most any positive radius form a finite set.
+A discrete group $G$ is sofic if it has a left action on a set with a subset $Z$ such that $gZ\mathbin{\triangle}Z$ is finite for every $g\in G$ and only finitely many $g$ have $|gZ\mathbin{\triangle}Z|\le r$ for each real $r>0$. Thus for every finite $F\subseteq G$ and every $\varepsilon>0$, there is a map $\sigma$ from $G$ to the permutations of a nonempty finite set that sends the identity to the identity, has normalized Hamming distance less than $\varepsilon$ between $\sigma(gh)$ and $\sigma(g)\sigma(h)$ for all $g,h\in F$, and separates the images of distinct elements of $F$ by distance greater than $1-\varepsilon$.
 
 ## Scope notes
 

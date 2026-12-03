@@ -1,4 +1,4 @@
-# Increasing a nowhere dense set in $\mathfrak E_{\mathrm{c}}$: formal statement
+# Increasing a nowhere dense set in 𝔈c: formal statement
 
 [Source problem](https://mathoverflow.net/questions/386098) (2021)
 
@@ -6,7 +6,7 @@ Let $X$ be a closed nowhere dense subset of the complete Erdos space $$\mathfrak
 
 ## What the formal statement says
 
-Let $X$ be a closed nowhere dense subset of the complete Erdos space $$\mathfrak E_{\mathrm{c}}=\{x\in \ell^2:x_n\notin \mathbb Q\text{ for all }n<\omega\}.$$ There always exists a closed nowhere dense set $Y\subset \mathfrak E_{\mathrm{c}}$ such that • $X\subset Y$, • $X$ is nowhere dense in $Y$, and • $Y$ is homeomorphic to $\mathfrak E_{\mathrm{c}}$.
+Let $\mathfrak E_{\mathrm{c}}$ be the subspace of real $\ell^2$ consisting of sequences with every coordinate irrational, with the topology induced by the $\ell^2$ norm. Every closed nowhere dense subset $X$ of this space is contained in a closed nowhere dense subset $Y$ homeomorphic to $\mathfrak E_{\mathrm{c}}$, with $X$ nowhere dense in the subspace topology of $Y$.
 
 ## Scope notes
 

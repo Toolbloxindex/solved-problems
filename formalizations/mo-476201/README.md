@@ -6,7 +6,7 @@ Is the topology on $\lvert \mathcal{C}_{G,\mathbb{N}} \rvert$ really the strong 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is the topology on $\lvert \mathcal{C}_{G,\mathbb{N}} \rvert$ really the strong topology? The proposition asks whether, for every topological group, the ordinary geometric realization of the nerve has Milnor's strong topology on the same underlying join points.
+For every topological group $G$, the ordinary geometric realization of the nerve $\mathcal C_{G,\mathbb N}$ has Milnor's strong topology on the countable join of copies of $G$. On the space of finitely supported nonnegative weights summing to one with a group label at each positive weight, the quotient topology from all finite simplex charts equals the coarsest topology that makes the weights continuous and each label continuous on the domain where its weight is positive.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Is $C^\infty(M,\mathbb{R})$ an ind-(smooth manifold)?: formal statement
+# Is C∞(M, ℝ) an ind-(smooth manifold)?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/220406) (2015)
 
@@ -6,7 +6,7 @@ For an arbitrary object $M$ of the stated category of smooth manifolds and smoot
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For an arbitrary object $M$ of the stated category of smooth manifolds and smooth maps, the problem is “Is the presheaf $S \mapsto C^\infty(S \times M,\mathbb{R})$ on $\mathrm{Man}$ isomorphic to a filtered direct limit of representable functors?
+In the category of finite-dimensional, second-countable Hausdorff smooth real manifolds without boundary and smooth maps, fix any object $M$. The presheaf sending $S$ to $C^\infty(S\times M,\mathbb R)$, with pullback along $f\times\mathrm{id}_M$ for each smooth map $f\colon S\to T$, is isomorphic to a small filtered colimit of representable presheaves.
 
 ## Scope notes
 

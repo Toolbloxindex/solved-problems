@@ -1,4 +1,4 @@
-# Non standard algebraic geometry: shadows of varieties: formal statement
+# Nonstandard algebraic geometry: shadows of varieties: formal statement
 
 [Source problem](https://mathoverflow.net/questions/81205) (2011)
 
@@ -6,7 +6,7 @@ If V is a variety in $P({\mathbb K}^{n+1})$, is the shadow of V a variety in $P(
 
 ## What the formal statement says
 
-The statement formalizes the following problem. If V is a variety in $P({\mathbb K}^{n+1})$, is the shadow of V a variety in $P({\mathbb C}^{n+1})$ ? The claim is that the shadow of every projective zero locus of finitely many homogeneous polynomials over the nonstandard complex field is a projective zero locus of finitely many homogeneous polynomials over the standard complex field, in the same ambient dimension.
+For every proper ordered real closed extension $H$ of $\mathbb R$ and every $n\ge 0$, let $V\subseteq\mathbb P^n(\overline H)$ be the common zero locus of finitely many homogeneous polynomials. Its shadow is the common zero locus of finitely many homogeneous polynomials in $\mathbb P^n(\mathbb C)$. A complex projective point lies in the shadow if it and some point of $V$ admit homogeneous representatives whose corresponding real and imaginary parts differ by less than every positive standard real in absolute value, using a fixed square root of $-1$ in $\overline H$.
 
 ## Scope notes
 

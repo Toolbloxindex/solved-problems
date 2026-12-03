@@ -1,4 +1,4 @@
-# A more general version of the Fejér-Riesz theorem: formal statement
+# A more general version of the Fejér–Riesz theorem: formal statement
 
 [Source problem](https://mathoverflow.net/questions/396787) (2021)
 
@@ -6,7 +6,7 @@
 
 ## What the formal statement says
 
-The statement formalizes the following problem. > If $p(x, z)\geq 0$ for every $(x, z)\in X\times\mathbb{T}$, is it still true that there exists a function $q$ of the same type as $p$ such that $p(x, z)=|q(x, z)|^2$ for every $(x, z)\in X\times\mathbb{T}$?
+For every compact topological space $X$, every integer $N\ge0$, and all continuous coefficients $c_k:X\to\mathbb C$, if $p(x,z)=\sum_{k=-N}^{N}c_k(x)z^k$ is real and nonnegative for every $x\in X$ and $|z|=1$, then there exist an integer $M\ge0$ and continuous coefficients $d_k:X\to\mathbb C$ such that $p(x,z)=\left|\sum_{k=-M}^{M}d_k(x)z^k\right|^2$ for all such $x$ and $z$.
 
 ## Scope notes
 

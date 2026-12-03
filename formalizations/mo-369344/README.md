@@ -6,7 +6,7 @@ For a CW complex $X$ and a sub-CW-complex $Y$, give the free abelian group $\mat
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a CW complex $X$ and a sub-CW-complex $Y$, give the free abelian group $\mathbb Z[X]$ the quotient topology from the disjoint union of all finite word spaces $X^n \times \mathbb Z^n$. The claim concerns the projection onto the topological quotient $\mathbb Z[X]/\mathbb Z[Y]$. The problem is “Is this quotient map a Serre fibration?
+For every Hausdorff CW complex $X$ and subcomplex $Y$, topologize the free abelian group $\mathbb Z[X]$ by the quotient map sending finite tuples of points and integer coefficients to their formal sums, with the disjoint union topology over tuple lengths and discrete integer coefficients. The projection to $\mathbb Z[X]/\mathbb Z[Y]$, equipped with the quotient topology, is a Serre fibration, so every homotopy on a finite-dimensional cube lifts continuously from any prescribed continuous lift at time zero.
 
 ## Scope notes
 

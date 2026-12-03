@@ -1,4 +1,4 @@
-# Dimension of critical set of p-harmonic function: formal statement
+# Dimension of the critical set of a p-harmonic function: formal statement
 
 [Source problem](https://mathoverflow.net/questions/401577) (2021)
 
@@ -6,7 +6,7 @@ Let $\Omega\subset\mathbb{R}^n$ be a smooth domain and let $u\in W^{1,p}(\Omega)
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $\Omega\subset\mathbb{R}^n$ be a smooth domain and let $u\in W^{1,p}(\Omega)$ be a non-constant $p$-harmonic function for some $1<p<n$. Its critical set is $\Sigma(u)=\{x\in\Omega\mid\nabla u(x)=0\}$. The problem asks, “For example, can the dimension be bounded above by $n-2$?
+For every smooth domain $\Omega\subseteq\mathbb R^n$, every real $p$ with $1<p<n$, and every nonconstant weakly $p$-harmonic function with a $C^1$ representative $u$ on $\Omega$ and $u,\nabla u\in L^p(\Omega)$, the set $\{x\in\Omega:\nabla u(x)=0\}$ has Hausdorff dimension at most $n-2$. The weak equation requires the integral pairing of $|\nabla u|^{p-2}\nabla u$ with the gradient of every smooth compactly supported test function in $\Omega$ to vanish, with the flux set to zero where $\nabla u=0$. The formal claim is the upper bound for functions with a continuously differentiable representative.
 
 ## Scope notes
 

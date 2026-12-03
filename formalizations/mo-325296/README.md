@@ -6,7 +6,7 @@ Let $R$ be an integral domain. Let $f:X\rightarrow \mathrm{Spec}\,R$ be a flat p
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $R$ be an integral domain. Let $f:X\rightarrow \mathrm{Spec}\,R$ be a flat proper morphism of schemes. Is it possible that $O_X(X)$ is not a flat $R$-module?
+There exist an integral domain $R$, a scheme $X$, and a flat proper morphism $f:X\to\operatorname{Spec}R$ for which the global sections $\Gamma(X,\mathcal O_X)$ fail to be flat as an $R$-module under the scalar action induced by $f$.
 
 ## Scope notes
 

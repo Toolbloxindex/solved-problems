@@ -6,7 +6,7 @@ The problem asks for the implication from freeness at every indicated specializa
 
 ## What the formal statement says
 
-The problem asks for the implication from freeness at every indicated specialization to vanishing of the μ-invariant of a finitely generated torsion Iwasawa module: “Suppose that I can $\frac{X}{(T+1-\chi^k(\gamma))X}$ is a free $\mathbb{Z}_p$ module for all $k\equiv 1\mod(p-1)$, does it follow that the $\mu$ invariant of $X$ is zero.
+For every odd prime $p$, let $M$ be a finitely generated torsion module over $\Lambda=\mathbb Z_p[[T]]$. If $M/(T+1-(1+p)^k)M$ is free over $\mathbb Z_p$ for every integer $k\equiv 1\pmod{p-1}$, then the Iwasawa μ-invariant of $M$, defined as the length of $M_{(p)}$ over $\Lambda_{(p)}$, is zero.
 
 ## Scope notes
 

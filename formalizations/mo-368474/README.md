@@ -6,7 +6,7 @@ The problem fixes a prime $l$ and considers a semisimple continuous representati
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem fixes a prime $l$ and considers a semisimple continuous representation $\phi:\mathrm{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})\to GL_n(\mathbb{Q}_l)$ whose restriction to $\mathrm{Gal}(\overline{\mathbb{Q}_p}/\mathbb{Q}_p)$ has finite image at every prime $p$, including $p=l$. It asks, “Can $\phi$ have infinite image?
+For every prime $\ell$, there exist a finite dimension $n$ and a continuous semisimple representation of the absolute Galois group of $\mathbb Q$ in $\operatorname{GL}_n(\mathbb Q_\ell)$ with infinite image. Its restriction to the absolute Galois group of $\mathbb Q_p$ has finite image for every prime $p$, including $\ell$, using the restriction homomorphism induced by a choice of compatible algebraic closures.
 
 ## Scope notes
 

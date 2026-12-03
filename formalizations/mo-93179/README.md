@@ -1,4 +1,4 @@
-# Can we find arbitrarily many elements of SU(2) generating a good copy of MAX(ℓ₁ⁿ) inside VN(SU(2))?: formal statement
+# Can we find arbitrarily many elements of SU(2) generating a good copy of MAX(ℓ₁ⁿ) inside VN(SU(2)): formal statement
 
 [Source problem](https://mathoverflow.net/questions/93179) (2012)
 
@@ -6,7 +6,7 @@ Does there exist $c\in (0,1]$ such that, for any $n$, there exist $g_1,\dots, g_
 
 ## What the formal statement says
 
-There exists $c\in (0,1]$ such that, for any $n$, there exist $g_1,\dots, g_n\in \SU(2)$ satisfying $$ \inf_{k\geq 1} \inf \left\{ {\left\Vert \sum_{i=1}^n a_i \otimes \lambda(g_i) \right\Vert}_{M_k\otimes\VN(\SU(2))} : a_1,\dots, a_n \in \U(k)\right\} \geq cn, $$ where the norm on $M_k\otimes\VN(\SU(2))$ is the usual (spatial) one.
+There is a single real constant $0<c\le1$ such that for every natural number $n$ there is a tuple $(g_i)_{i=1}^n$ in $\mathrm{SU}(2)$ for which $\|\sum_{i=1}^n a_i\otimes\lambda(g_i)\|_{\mathrm{spatial}}\ge cn$ for every positive integer $k$ and every tuple $a_i\in\mathrm U(k)$, where $\lambda$ is the left regular representation. The conclusion is limited to this norm bound, with the spatial norm expressed as the supremum of the operator norms of $\sum_i a_i\otimes\rho(g_i)$ over all continuous finite-dimensional unitary representations $\rho$ of $\mathrm{SU}(2)$.
 
 ## Scope notes
 

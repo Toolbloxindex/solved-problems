@@ -6,7 +6,7 @@ The existence claim is “Let us work over an algebraically closed field $K$. If
 
 ## What the formal statement says
 
-The existence claim is “Let us work over an algebraically closed field $K$. If $X\subset \mathbb{P}^n$ is a closed subset of dimension $r$, then there should exist a linear subspace $L\subset \mathbb{P}^n$ of dimension $n-r$ such that $X\cap L=\{x_1,\ldots,x_k\}$ is finite, and such that for each $i\in \{1,\ldots,k\}$ the tangent spaces of $X$ and $L$ at $x_i$ intersect only at $0$ (or at $x_i$ if you look at the projective tangent spaces, embedded in $\mathbb{P}^n$).” The There is an easy proof of this existence.
+For every algebraically closed field $K$ and every Zariski-closed subset $X\subseteq\mathbb P^n(K)$ of Krull dimension $r$, there is a projective linear subspace $L$ of dimension $n-r$ for which $X\cap L$ is finite. At each $p\in X\cap L$, the embedded projective tangent space of the reduced set $X$ meets $L$ in exactly $\{p\}$.
 
 ## Scope notes
 

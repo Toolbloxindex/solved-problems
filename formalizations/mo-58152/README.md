@@ -1,4 +1,4 @@
-# Exotic smoothness and Parallelizability: formal statement
+# Exotic smoothness and parallelizability: formal statement
 
 [Source problem](https://mathoverflow.net/questions/58152) (2011)
 
@@ -6,7 +6,7 @@ Suppose that a manifold has some exotic structures,and is parallelizable with re
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Suppose that a manifold has some exotic structures,and is parallelizable with respect to one of them ,is that manifold also parallelizable with respect to other smooth structures?
+Let $M$ be a Hausdorff, second-countable real smooth $n$-manifold without boundary, for any $n\ge 0$, and suppose its tangent bundle has a smooth global frame and that some such $n$-manifold is homeomorphic to $M$ but not diffeomorphic to it. Then every Hausdorff, second-countable real smooth $n$-manifold without boundary that is homeomorphic to $M$ also has a smooth global tangent frame.
 
 ## Scope notes
 

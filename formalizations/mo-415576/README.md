@@ -6,7 +6,7 @@ Let $X$ and $Y$ be complex projective varieties with $X$ smooth, and let $f : X 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $X$ and $Y$ be complex projective varieties with $X$ smooth, and let $f : X \to Y$ be projective and surjective with connected fibers. Given its Stein factorization $f = g \circ \tilde f$, the problem asks, “If all scheme-theoretic fibers of $f$ are smooth and irreducible (not necessarily of the same dimension), is $g$ an isomorphism?
+Let $f:X\to Y$ be a projective surjection of integral complex projective schemes with $X$ smooth over $\mathbb C$, and suppose that over every scheme point $y\in Y$ the scheme-theoretic fiber is connected, irreducible, and smooth over the residue field at $y$. In every Stein factorization $f=g\circ h$ through a scheme $Z$, with $g$ finite and $\mathcal O_Z\to h_*\mathcal O_X$ an isomorphism, $g:Z\to Y$ is an isomorphism.
 
 ## Scope notes
 

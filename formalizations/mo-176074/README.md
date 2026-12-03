@@ -6,7 +6,7 @@
 
 ## What the formal statement says
 
-*if $U \subset \mathbb C^n$ is an open Stein and I denote by $\mathcal R(U)$ the set of rational functions on $\mathbb C^n$ whose restriction to $U$ is holomorphic, the natural inclusion $\mathcal R(U) \to \mathcal H(U)$ is dense?* Here $\mathcal H(U)$ has the topology of uniform convergence on compact subsets of $U$.
+For every natural number $n$ and every open Stein set $U\subseteq\mathbb C^n$, with the Stein condition expressed by compactness of the holomorphic hull in $U$ of each compact subset, every holomorphic $f$ on $U$ admits the following approximation. For every compact $K\subseteq U$ and every $\varepsilon>0$, there is a holomorphic $g$ on $U$ with $|g(x)-f(x)|<\varepsilon$ for all $x\in K$ that agrees with a quotient of complex polynomials $p/q$ wherever $q$ is nonzero on $U$, with $q$ a nonzero polynomial.
 
 ## Scope notes
 

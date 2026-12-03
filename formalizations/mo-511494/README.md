@@ -6,7 +6,7 @@ For each natural number at least four, the claim asks for a three-dimensional co
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For each natural number at least four, the claim asks for a three-dimensional convex body with a set of that many boundary points, where each of the other points in the set is farthest from each given point in the intrinsic distance on the boundary. The problem is “Given a $k$>=4, can we always find a $C$ which has maximal geodesic $k$-clique?
+For every integer $k\ge 4$, there is a compact convex body with nonempty interior in $\mathbb R^3$ whose boundary contains a set of exactly $k$ points such that, for each point in the set, every other point in the set attains its maximum distance over the entire boundary. Distance is the infimum of Euclidean lengths of continuous boundary paths, and the set of $k$ points may be extendable because additional points can tie for farthest.
 
 ## Scope notes
 

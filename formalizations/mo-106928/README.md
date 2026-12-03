@@ -6,7 +6,7 @@ For each prime number $p$, let $A$ be the integral closure of the $p$-adic integ
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For each prime number $p$, let $A$ be the integral closure of the $p$-adic integers in a fixed algebraic closure of their fraction field, and let $B$ be the $p$-adic completion of $A$. The problem is: Is the map $A \to B$ an inductive limit of smooth morphisms?
+For each prime $p$, let $A$ be the integral closure of $\mathbb Z_p$ in an algebraic closure of $\mathbb Q_p$, and let $B$ be the completion of $A$ at the ideal $(p)$. In the category of commutative rings under $A$, the canonical map $A\to B$ is the colimit of a diagram indexed by a small, nonempty filtered category in which every structure map from $A$ is smooth.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Let two irreducible unitary representations of a connected semisimple Lie group 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let two irreducible unitary representations of a connected semisimple Lie group with finite center have the same central character and the same multiplicities for all irreducible representations of a maximal compact subgroup. The catalogue asks the following problem. Does it follow that $\eta\cong\pi$?
+Let $G$ be a connected, Hausdorff, second-countable semisimple real Lie group with finite center, let $K$ be a maximal compact subgroup, and let $π$ and $η$ be strongly continuous irreducible unitary representations on nonzero complex Hilbert spaces. Suppose the center of the universal enveloping algebra of the complexified Lie algebra acts by the same scalar character in both differentiated representations on smooth vectors, and for every finite-dimensional irreducible unitary representation $τ$ of $K$, the spaces of $K$-intertwiners from $τ$ into the two restrictions have equal complex dimension. Then there is a unitary isomorphism intertwining $η$ and $π$ as representations of $G$.
 
 ## Scope notes
 

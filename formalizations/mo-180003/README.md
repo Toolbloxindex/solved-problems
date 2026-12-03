@@ -1,4 +1,4 @@
-# Disks in Flat Embeddings of Graphs in $\mathbb{R}^3$: formal statement
+# Disks in flat embeddings of graphs in ℝ³: formal statement
 
 [Source problem](https://mathoverflow.net/questions/180003) (2014)
 
@@ -6,7 +6,7 @@ For a fixed piecewise linear embedding of a graph in real three-space, suppose e
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a fixed piecewise linear embedding of a graph in real three-space, suppose each cycle bounds a topologically embedded disk whose interior misses the embedded graph. “Can I assume that these disks are also embedded in $\mathbb{R}^3$ piece-wise linearly?” The claim is that each cycle has such a disk with a piecewise linear embedding.
+For every piecewise linear embedding of a finite simple graph in $\mathbb R^3$, if every embedded cycle bounds a topologically embedded disk whose interior is disjoint from the graph, then every cycle in that same embedding bounds such a disk parametrized by a piecewise linear embedding of a closed triangle.
 
 ## Scope notes
 

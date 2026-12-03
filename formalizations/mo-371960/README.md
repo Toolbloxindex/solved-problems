@@ -1,4 +1,4 @@
-# Subset of $\mathbb R$ with equal Fourier, Hausdorff and Minkowski dimensions: formal statement
+# Subset of ℝ with equal Fourier, Hausdorff and Minkowski dimensions: formal statement
 
 [Source problem](https://mathoverflow.net/questions/371960) (2020)
 
@@ -6,7 +6,7 @@ The problem asks for a real set whose Fourier, Hausdorff and Minkowski dimension
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for a real set whose Fourier, Hausdorff and Minkowski dimensions all equal the prescribed real number s. The asking sentence is “for an arbitrary $0\leq s\le1$, can we find a subset of $\mathbb R$ so that all three dimensions are equal?
+For every real $s\in[0,1]$, there exists a nonempty bounded Borel set $A\subseteq\mathbb R$ whose Fourier, Hausdorff, lower Minkowski and upper Minkowski dimensions all equal $s$. The Fourier dimension here is the supremum of the exponents $t\in[0,1]$ for which some Borel probability measure with topological support contained in $A$ has Fourier transform bounded by $O(|\xi|^{-t/2})$ as $|\xi|\to\infty$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For every finite two-dimensional aspherical complex, the problem asks for a clos
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every finite two-dimensional aspherical complex, the problem asks for a closed smooth Riemannian aspherical manifold into which the complex maps injectively on fundamental groups. Can we get a closed smooth (Riemannian) aspherical manifold where $C$ $\pi_1$-embeds?
+Every path-connected finite aspherical CW complex $C$ of dimension exactly two admits a continuous map $f$ into a path-connected closed aspherical smooth manifold $M$ with a smooth Riemannian metric. For some $x\in C$, the induced homomorphism $f_*\colon\pi_1(C,x)\to\pi_1(M,f(x))$ is injective.
 
 ## Scope notes
 

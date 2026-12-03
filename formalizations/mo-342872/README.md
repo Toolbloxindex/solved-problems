@@ -6,7 +6,7 @@ The problem is “Is the magnitude of a quiver algebra with finite global dimens
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem is “Is the magnitude of a quiver algebra with finite global dimension bounded by the dimension of the algebra?” The magnitude is the sum of all entries of the inverse Cartan matrix, and the bound is the vector space dimension over the ground field.
+Over any field $K$, let $A$ be a finite-dimensional quotient of the path algebra of a quiver with finitely many vertices and arrows by an admissible ideal, meaning an ideal between the $N$th and second powers of the arrow ideal for some $N\ge 2$. If a single finite bound applies to the projective dimensions of all left $A$-modules, then the Cartan matrix $C_{ij}=\dim_K(e_iAe_j)$ has a two-sided inverse over $\mathbb Q$, and the sum of all entries of that inverse is at most $\dim_K A$.
 
 ## Scope notes
 

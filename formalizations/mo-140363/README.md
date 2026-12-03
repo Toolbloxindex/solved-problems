@@ -6,7 +6,7 @@ Let $X$ be a non-reduced scheme with smooth reduction $X_\mathrm{red}$, let $Z$ 
 
 ## What the formal statement says
 
-Let $X$ be a non-reduced scheme with smooth reduction $X_\mathrm{red}$, let $Z$ be reduced, and let $f:X_\mathrm{red} \to Z$ be proper. The problem asks: In other words There exists a scheme $W$ along with morphisms from $X, Z$ to $W$ such that $$\begin{array}{lcr} X_\mathrm{red}&\to&X\\ \downarrow & \square &\downarrow\\ Z &\to &W\end{array}$$is a Cartesian diagram and $W$ satisfies the universal property of push-out.
+For every nonreduced scheme $X$ over $\mathbb C$ with smooth reduction $X_{\mathrm{red}}$, every reduced $\mathbb C$-scheme $Z$, and every proper $\mathbb C$-morphism $f:X_{\mathrm{red}}\to Z$, there exist a scheme $W$ and morphisms $X\to W$ and $Z\to W$. Together with $f$ and the canonical immersion $X_{\mathrm{red}}\hookrightarrow X$, these maps form a square that is both a pushout and a pullback in the category of schemes.
 
 ## Scope notes
 

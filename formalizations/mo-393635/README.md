@@ -6,7 +6,7 @@ Let $Sch$ be the 1-category of schemes. Is there a cosimplicial scheme $D^\bulle
 
 ## What the formal statement says
 
-Let $Sch$ be the 1-category of schemes. There is a cosimplicial scheme $D^\bullet$ and a sequence of schemes $S_1, S_2, ...$ such that the geometric realization of the simplicial set $Hom_{Sch}(D^\bullet,S_n)$ is homotopy equivalent to the topological $n$-sphere $S^n$.
+There exist a single cosimplicial scheme $D^\bullet$ and a sequence of schemes $(S_n)_{n\ge1}$ such that for every positive integer $n$, the simplicial set with $k$-simplices $\operatorname{Hom}(D^k,S_n)$ and operators given by precomposition has geometric realization homotopy equivalent to the unit sphere in $\mathbb R^{n+1}$.
 
 ## Scope notes
 

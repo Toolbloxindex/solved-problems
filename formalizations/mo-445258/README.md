@@ -6,7 +6,7 @@ Fix a natural number $n$ and a separable metric space $X$ of small inductive dim
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Fix a natural number $n$ and a separable metric space $X$ of small inductive dimension $n$. Take the kernel of each subspace to be its points at which its small inductive dimension is exactly $n$, keeping $n$ fixed. The problem is “Is $\Lambda^3(X)=\Lambda^2(X)$?
+Let $n$ be a natural number and let $X$ be a separable metric space of small inductive dimension $n$. For $S\subseteq X$, define $\Lambda_n(S)$ to consist of the points $x\in S$ for which every open neighborhood in $S$ contains an open neighborhood of $x$ whose frontier in $S$ has small inductive dimension strictly less than $n$, with this condition failing at $x$ for every natural number $k<n$ in place of $n$. With the same $n$ used at each step, $\Lambda_n^3(X)=\Lambda_n^2(X)$.
 
 ## Scope notes
 

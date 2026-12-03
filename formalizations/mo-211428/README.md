@@ -1,4 +1,4 @@
-# $L_\infty(\mu)$ spaces non-isomorphic to a dual space: formal statement
+# L∞(μ) spaces non-isomorphic to a dual space: formal statement
 
 [Source problem](https://mathoverflow.net/questions/211428) (2015)
 
@@ -6,7 +6,7 @@ Suppose that $L_\infty(\mu)$ is non-isomorphic to a dual space. Is it posible fo
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Suppose that $L_\infty(\mu)$ is non-isomorphic to a dual space. Is it posible for $L_\infty(\mu)$ to be injective?" The claim is that there exists such a measure with injective $L_\infty(\mu)$.
+There is a measure $\mu$ on a measurable space such that the real Banach space $L_\infty(\mu)$ is injective and admits no continuous linear isomorphism to the continuous dual of any real Banach space. Here injectivity means that for every real Banach space $X$ and every linear subspace $Y\subseteq X$, each norm-one continuous linear map from $Y$ to $L_\infty(\mu)$ extends to a norm-one continuous linear map on $X$.
 
 ## Scope notes
 

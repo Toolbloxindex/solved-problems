@@ -1,4 +1,4 @@
-# "Finiteness theorem for Limit cycles": formal statement
+# "Finiteness theorem for limit cycles": formal statement
 
 [Source problem](https://mathoverflow.net/questions/500613) (2025)
 
@@ -6,7 +6,7 @@ The problem asks, “Is it true to say that every polynomial vector field on a c
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The Is it true to say that every polynomial vector field on a connected affine 2 dimensional manifold $M$ has finitely many limit cycle?” Here a polynomial vector field is a polynomial section of the tangent bundle in its induced affine charts.
+On every connected, Hausdorff, second-countable real affine surface without boundary, a tangent vector field whose two components in affine coordinates are locally polynomial has only finitely many limit cycles. These are counted as distinct images of nonconstant integral curves with a positive period, defined for all real times, and each such image must have an open neighborhood containing no other periodic orbit in its entirety.
 
 ## Scope notes
 

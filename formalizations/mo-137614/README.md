@@ -6,7 +6,7 @@ Is there any hope whatsoever of imposing a (nice) CW structure on the homotopy l
 
 ## What the formal statement says
 
-There is any hope whatsoever of imposing a (nice) CW structure on the homotopy limit of a dual diagram. For every cellular map g : X → Y of finite CW complexes, the specified subspace of pairs (x, γ) with γ(0) = g(x) admits a CW structure.
+For every cellular map $g:X\to Y$ between finite Hausdorff CW complexes, the mapping path space $\{(x,\gamma)\in X\times C([0,1],Y):\gamma(0)=g(x)\}$ admits a CW structure. The result concerns this specific homotopy-limit construction, with the subspace topology from the product and the compact-open topology on the path space.
 
 ## Scope notes
 

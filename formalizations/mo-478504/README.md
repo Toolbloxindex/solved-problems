@@ -1,4 +1,4 @@
-# Analytic continuation of a bi-holomorphic automorphism on an irreducible bounded symmetric domain: formal statement
+# Analytic continuation of a biholomorphic automorphism on an irreducible bounded symmetric domain: formal statement
 
 [Source problem](https://mathoverflow.net/questions/478504) (2024)
 
@@ -6,7 +6,7 @@ Can we extend $\phi$ analytically on a neighbourhood of $\overline \Omega$ ?” 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Can we extend $\phi$ analytically on a neighbourhood of $\overline \Omega$ ?” For every positive dimension and every biholomorphic automorphism of the domain defined by the two type IV inequalities, there is a complex analytic map on an open neighbourhood of the closure that agrees with the automorphism on the domain.
+For each positive integer $n$, consider the explicit type IV domain $\Omega\subseteq\mathbb C^n$ defined by $r(z)<1$ and $1-2r(z)+|\sum_i z_i^2|^2>0$, where $r(z)=\sum_i|z_i|^2$. Every biholomorphic automorphism of this domain agrees on $\Omega$ with a holomorphic map into $\mathbb C^n$ defined on an open neighborhood of $\overline\Omega$.
 
 ## Scope notes
 

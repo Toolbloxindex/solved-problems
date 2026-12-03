@@ -6,7 +6,7 @@ Is it known whether a (simplicial complete) fan is constructible or not?” The 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it known whether a (simplicial complete) fan is constructible or not?” The proposition asks whether the simplicial face complex of every complete simplicial fan is constructible.
+For every finite real simplicial fan whose cones cover $\mathbb R^d$, the simplicial complex on its rays is constructible of rank $d$. A simplex on $m$ vertices is constructible of rank $m$, including $m=0$, and two constructible complexes of rank $m+1$ can be united to give one of rank $m+1$ when their intersection is constructible of rank $m$.
 
 ## Scope notes
 

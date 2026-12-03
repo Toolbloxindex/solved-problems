@@ -6,7 +6,7 @@ For each infinite, metrizable, totally disconnected compact space $K$ with no is
 
 ## What the formal statement says
 
-For each infinite, metrizable, totally disconnected compact space $K$ with no isolated points, the problem asks, ‘I want to know if it is posible to show without CH that $K^\mathcal{U}=\beta N\setminus N$, or that $C(K^\mathcal{U})$ is isomorphic to $\ell_\infty/c_0$, for some $\mathcal{U}$.’.
+For every infinite, compact, metrizable, totally disconnected space $K$ with no isolated points, there is a free ultrafilter $\mathcal U$ on $\mathbb N$ such that either $K^{\mathcal U}$ is homeomorphic to $\beta\mathbb N\setminus\mathbb N$ or the real Banach space $C(K^{\mathcal U},\mathbb R)$ is continuously linearly isomorphic to $\ell_\infty/c_0$, regardless of the continuum hypothesis. The space $K^{\mathcal U}$ is the fiber over the point of $\beta\mathbb N$ corresponding to $\mathcal U$ under the Stone–Čech extension of the projection $\mathbb N\times K\to\mathbb N$.
 
 ## Scope notes
 

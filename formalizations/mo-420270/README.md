@@ -6,7 +6,7 @@ For compact connected Lie groups G, the selected problem is “Is any homogeneou
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For compact connected Lie groups G, the selected problem is “Is any homogeneous Riemannian metric on $G$ necessarily isometric to a left-invariant metric on $G$?” Homogeneity means that for each pair of points there is a Riemannian self-isometry sending the first point to the second. The target metric is on the same Lie group.
+On every compact connected finite-dimensional real Lie group $G$, each smooth Riemannian metric $g$ whose smooth self-isometries act transitively admits a smooth left-invariant metric $h$ on the same group and a diffeomorphism $F:G\to G$ with $F^*h=g$. The statement concerns compact connected groups and leaves the broader classification in the edit outside its scope.
 
 ## Scope notes
 

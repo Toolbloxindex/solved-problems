@@ -6,7 +6,7 @@ Let G = $\mathbb{G}_m^2/\mathbb{Q}$ and let $\Gamma \subseteq G(\mathbb{Q})$ be 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let G = $\mathbb{G}_m^2/\mathbb{Q}$ and let $\Gamma \subseteq G(\mathbb{Q})$ be a free abelian group of rank 2. Assume that the set of primes $p$ for which $\Gamma \mod p$ is cyclic has positive density. Does this imply that $\Gamma$ is contained in a proper algebraic subgroup of G?
+Let $\Gamma\le (\mathbb Q^\times)^2$ be free abelian of rank two, and consider the primes $p$ at which every element of $\Gamma$ reduces to a point of $(\mathbb F_p^\times)^2$ and the resulting image is cyclic. If the proportion of such primes among all primes up to $N$ tends to a strictly positive limit as $N\to\infty$, then the image of $\Gamma$ in $(\overline{\mathbb Q}^{\times})^2$ lies in a proper subgroup cut out there by polynomials with rational coefficients.
 
 ## Scope notes
 

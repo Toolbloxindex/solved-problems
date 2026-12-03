@@ -6,7 +6,7 @@ For a Banach lattice, the problem asks whether one can extend the constant-famil
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a Banach lattice, the statement asserts that one can extend the constant-family embedding into a suitable ultrapower to an embedding of the bidual that preserves and reflects order. Is it possible to find $I_0$ and $\mathcal{U}_0$ so that the order in $E_{\mathcal{U}_0}$ induces through $E^{**}\to E_{\mathcal{U}_0}$ the order in $E^{**}$?
+For every real Banach lattice $E$, there are an index set $I$, a nonprincipal ultrafilter $\mathcal U$ on $I$, and a linear map $j\colon E^{**}\to E_{\mathcal U}$ that sends the canonical image of each $x\in E$ to the class of its constant family. There are constants $c,C>0$ such that $c\|\xi\|\le\|j(\xi)\|\le C\|\xi\|$ for every $\xi\in E^{**}$. For all $\xi,\eta\in E^{**}$, the inequality $j(\xi)\le j(\eta)$, defined by the norm of the positive part of the coordinatewise difference tending to zero along $\mathcal U$, holds exactly when $\xi(\varphi)\le\eta(\varphi)$ for every positive continuous linear functional $\varphi$ on $E$.
 
 ## Scope notes
 

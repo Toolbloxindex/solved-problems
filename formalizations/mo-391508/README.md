@@ -6,7 +6,7 @@ Equivalently, is it true that $∃ε>0 \, ∀n>20$ every triangulation of a sphe
 
 ## What the formal statement says
 
-Equivalently, $∃ε>0 \, ∀n>20$ every triangulation of a sphere into $n$ triangles must have at least $ε\sqrt{n}$ edges longer than $(1+ε)s$ or shorter than $(1−ε)s$, where $s$ is the side-length of an equilateral triangle that covers $1/n$ of the area of the sphere.
+There is a single $\varepsilon>0$ such that for every integer $n>20$, every sphere of radius $R>0$, and every face-to-face triangulation of that sphere into $n$ nondegenerate spherical triangles, at least $\varepsilon\sqrt n$ distinct edges have shorter great-circle arc length strictly below $(1-\varepsilon)s$ or strictly above $(1+\varepsilon)s$. Here $s$ is the side length of an equilateral spherical triangle of area $4\pi R^2/n$ on the same sphere. The bound concerns face-to-face triangulations with nondegenerate faces and gives a single uniform constant.
 
 ## Scope notes
 

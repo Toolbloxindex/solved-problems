@@ -6,7 +6,7 @@ The ambient space is a finite-dimensional Euclidean space or an infinite-dimensi
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The ambient space is a finite-dimensional Euclidean space or an infinite-dimensional separable Banach space. An inner limiting set is a countable intersection of ambient open sets. Does every infinite connected inner limiting subset of M contain an infinite connected proper subset H and a point p that is not a limit point of H?
+In any finite-dimensional Euclidean space or infinite-dimensional separable real Banach space, every infinite connected $G_\delta$ set $S$ has an infinite connected proper subset $H$ and a point $p\in S$ with an ambient neighborhood disjoint from $H\setminus\{p\}$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The problem asks whether pullback along a closed immersion of locally noetherian
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The statement asserts that pullback along a closed immersion of locally noetherian schemes that is a homeomorphism on underlying spaces, or more generally along a universal homeomorphism, induces an equivalence on formally étale schemes over the bases. Is a "topological invariance result" as above also true for the categories of formally étale $X_0$- and $X$-schemes?
+Let $f:X_0\to X$ be either a universal homeomorphism or a closed immersion between locally Noetherian schemes that induces a homeomorphism on underlying spaces. The full categories of formally étale schemes over $X$ and over $X_0$ are equivalent by a functor from the former to the latter whose composite with inclusion into the slice over $X_0$ is naturally isomorphic to pullback along $f$ after inclusion into the slice over $X$.
 
 ## Scope notes
 

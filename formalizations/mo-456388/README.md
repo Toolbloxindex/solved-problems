@@ -1,4 +1,4 @@
-# On the Dunford-Pettis property and multiplier algebras: formal statement
+# On the Dunford–Pettis property and multiplier algebras: formal statement
 
 [Source problem](https://mathoverflow.net/questions/456388) (2023)
 
@@ -6,7 +6,7 @@ Let $\mathcal A$ be a $C^\ast$-algebra whose dual has the Dunford-Pettis propert
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $\mathcal A$ be a $C^\ast$-algebra whose dual has the Dunford-Pettis property. Is it possible to show from that if $(y_n)_n$ and $(x_n)_n$ are sequences in $\mathcal A^\ast$ and $M(\mathcal A)$ converging to $0$ with respect to $\sigma(\mathcal A^\ast, \mathcal A^{\ast \ast})$ and $\sigma(M(\mathcal A), \mathcal A^\ast)$, respectively, then $\langle x_n, y_n \rangle \to 0$ as $n \to \infty$?
+Let $A$ be a complex $C^*$-algebra, possibly nonunital, whose continuous dual $A^*$ has the Dunford–Pettis property. Regard $M(A)$ as the elements of $A^{**}$ whose left and right products with every element of $A$ lie in the canonical image of $A$. For any weakly null sequence $(y_n)$ in $A^*$ and any sequence $(x_n)$ in $M(A)$ that is weak-* null in $A^{**}$ with predual $A^*$, the scalar evaluations $x_n(y_n)$ tend to zero.
 
 ## Scope notes
 

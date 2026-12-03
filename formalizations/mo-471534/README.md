@@ -1,4 +1,4 @@
-# Existence of very weak solution to the elliptic equation $\partial_i(a^{ij}\partial_j u)=\partial_k\partial_l f$: formal statement
+# Existence of a very weak solution to a divergence-form elliptic equation with a double-divergence source: formal statement
 
 [Source problem](https://mathoverflow.net/questions/471534) (2024)
 
@@ -6,7 +6,7 @@ For bounded, uniformly elliptic coefficient entries in $W^{1,n}$ on the unit bal
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For bounded, uniformly elliptic coefficient entries in $W^{1,n}$ on the unit ball, the claim is existence of a very weak solution. “But for $f\in L^p(B^1)$, $\frac n{n-1}<p<\infty$, is it always possible to find a "very weak" solution $u\in L^p_{loc}(B^1)$ of the equation $\partial_i(a^{ij}\partial_j u)=\partial_k \partial_l f$ in the distributional sense (i.e. $$\int_{B^1} u\,\partial_j(a^{ij}\partial_i \phi)=\int_{B^1}f\, \partial_k\partial_l\phi,$$ for any $\phi\in C_c^\infty(B^1)$)?
+For every integer $n\ge 2$, let $B$ be the open unit ball in $\mathbb R^n$ and let $a=(a^{ij})$ be any real matrix of coefficients in $L^\infty(B)\cap W^{1,n}(B)$ whose quadratic form is bounded almost everywhere above and below by positive multiples of $|\xi|^2$, uniformly in $\xi$. For every pair of coordinate indices $k,l$, every real $p>n/(n-1)$ and every $f\in L^p(B)$, there exists $u\in L^p_{\mathrm{loc}}(B)$ with $\int_B u\sum_{i,j}\partial_j(a^{ij}\partial_i\phi)=\int_B f\,\partial_k\partial_l\phi$ for every $\phi\in C_c^\infty(B)$, with the derivatives of the coefficients taken weakly.
 
 ## Scope notes
 

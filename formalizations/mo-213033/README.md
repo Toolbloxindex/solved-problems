@@ -6,7 +6,7 @@ Is there an elliptic curve $E/\mathbb{Q}$ such that $E(K)$ is trivial for every 
 
 ## What the formal statement says
 
-There is an elliptic curve $E/\mathbb{Q}$ such that $E(K)$ is trivial for every finite extension $K/\mathbb{Q}$ with discriminant a power of $7$. The proposition asserts that a single elliptic curve over the rationals has only the point at infinity over every such extension.
+There is a single elliptic curve $E$ over $\mathbb Q$ whose only $K$-rational point is the point at infinity for every finite extension $K/\mathbb Q$ with absolute discriminant $7^n$ for some integer $n\ge 0$.
 
 ## Scope notes
 

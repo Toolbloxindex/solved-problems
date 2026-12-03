@@ -1,4 +1,4 @@
-# Products of spaces containing no copies of $\ell_2(\Gamma)$: formal statement
+# Products of spaces containing no copies of ℓ₂(Γ): formal statement
 
 [Source problem](https://mathoverflow.net/questions/163210) (2014)
 
@@ -6,7 +6,7 @@ Given an infinite set $\Gamma$, I would like to know if the class of Banach spac
 
 ## What the formal statement says
 
-Given an infinite set $\Gamma$, I would like to know if the class of Banach spaces containing no copies of $\ell_2(\Gamma)$ is stable under finite products." The statement asserts this closure for every infinite index set, including the countable case described in the problem.
+For every infinite set $\Gamma$ and either scalar field $\mathbb R$ or $\mathbb C$, if none of the spaces in a finite family of Banach spaces over that field contains a linear subspace isomorphic to $\ell_2(\Gamma)$ by a bounded linear bijection with bounded inverse, then their product with the supremum norm contains no such subspace. This includes the empty product.
 
 ## Scope notes
 

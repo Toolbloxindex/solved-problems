@@ -6,7 +6,7 @@ Let $k$ be algebraically closed, $C$ a smooth projective curve over $k$, $i$ a K
 
 ## What the formal statement says
 
-Let $k$ be algebraically closed, $C$ a smooth projective curve over $k$, $i$ a K-theory degree, and $\ell$ a prime different from the characteristic of $k$. For any class of $K_i(k(C),\mathbb{Z}/\ell)$ in the image of $K_i(C,\mathbb{Z}/\ell)$, the class becomes constant in $K_i(L,\mathbb{Z}/\ell)$, where $L$ is the maximal unramified extension of $k(C)$. Constant means in the image of the scalar extension from $K_i(k,\mathbb{Z}/\ell)$.
+Let $C$ be a smooth projective integral curve over an algebraically closed field $k$, and let $L$ be the compositum, inside an algebraic closure of $k(C)$, of the function-field extensions arising from integral finite étale covers of $C$. For every degree $i\ge 0$ and every prime $\ell\ne\operatorname{char}(k)$, a class in $K_i(k(C);\mathbb Z/\ell)$ that comes from $K_i(C;\mathbb Z/\ell)$ restricts to a class in $K_i(L;\mathbb Z/\ell)$ obtained by scalar extension from $K_i(k;\mathbb Z/\ell)$.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Does there exist a Runge Fatou-Bieberbach in each Fatou-Bieberbach domain?: formal statement
+# Does there exist a Runge Fatou–Bieberbach in each Fatou–Bieberbach domain?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/332892) (2019)
 
@@ -6,7 +6,7 @@ Given a Fatou-Bieberbach domain $\Omega$, does there exists a Runge Fatou-Bieber
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Given a Fatou-Bieberbach domain $\Omega$, does there exists a Runge Fatou-Bieberbach domain $\Omega^\prime$ such that $\Omega^\prime \subseteq \Omega$?” The proposition asserts this existence for every Fatou-Bieberbach domain in every dimension.
+For every $n\in\mathbb N$, each proper domain $\Omega\subset\mathbb C^n$ biholomorphic to $\mathbb C^n$ contains a proper domain $\Omega'\subset\mathbb C^n$ that is also biholomorphic to $\mathbb C^n$, with $\Omega'=\Omega$ allowed. For every holomorphic function $h:\Omega'\to\mathbb C$ and every compact $K\subseteq\Omega'$, there is a sequence of complex polynomials in the ambient coordinates converging uniformly to $h$ on $K$.
 
 ## Scope notes
 

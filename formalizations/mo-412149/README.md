@@ -6,7 +6,7 @@ The problem asks: "Does the Neumann-problem for the Laplace equation on a smooth
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks: "Does the Neumann-problem for the Laplace equation on a smooth bounded domain $\Omega \subset \mathbb{R}^{3}$ with smooth boundary data $g$ such that \begin{equation} \int_{\partial \Omega}g \, d \sigma = 0 \end{equation} have a solution in $C^{\infty}(\overline{\Omega})$?" The solution must extend smoothly to an open neighborhood of the closure.
+For every nonempty connected bounded open set $\Omega\subset\mathbb R^3$ with smooth boundary, take any real boundary data $g$ that locally extend smoothly, are integrable with respect to surface area, and have surface integral zero. There exists a real function $u$ smooth on an open neighborhood of $\overline\Omega$, harmonic on $\Omega$, and satisfying $\partial_\nu u=g$ at every boundary point for the outward unit normal $\nu$.
 
 ## Scope notes
 

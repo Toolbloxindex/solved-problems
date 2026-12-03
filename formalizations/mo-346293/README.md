@@ -1,4 +1,4 @@
-# Does the sheaf $\mathcal{O}^*$ on a complex manifold have an acyclic cover?: formal statement
+# Does the sheaf 𝒪* on a complex manifold have an acyclic cover?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/346293) (2019)
 
@@ -6,7 +6,7 @@ For a complex manifold with the sheaf of nonvanishing holomorphic functions, the
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a complex manifold with the sheaf of nonvanishing holomorphic functions, the Does it have an acyclic cover?" The cover must consist of open sets on each of which, and on each of whose finite intersections, all positive-degree cohomology groups of this sheaf vanish.
+Every Hausdorff, second-countable complex manifold of finite dimension has an open cover such that, for every nonempty finite subfamily with intersection $U$ and every integer $q\ge 1$, the sheaf cohomology group $H^q(U,\mathcal O^*)$ of the holomorphic units is trivial.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For a finite group acting on the variables by left multiplication, fix generator
 
 ## What the formal statement says
 
-For a finite group acting on the variables by left multiplication, fix generators of the rational invariant ring and lifts of the elementary symmetric polynomials through those generators. For the monic irreducible polynomial built from the lifts, the problem asks for a rational specialization satisfying both of the following. Can we alway choose $(a_1,\cdots,a_m) \in \mathbb{Q}^m$ such that: 1) $\forall h \in I$: $h(a_1,\cdots,a_m) = 0$ 2) $p(t,a_1,\cdots,a_m)$ is irreducible in $\mathbb{Q}[t]$.
+For any finite group $G$ of order $n$, let $g_1,\ldots,g_m$ generate the rational polynomial invariants for the action that permutes the variables indexed by $G$ by left multiplication, and choose polynomials $s_k$ in $m$ variables with $s_k(g_1,\ldots,g_m)=e_k$ for each elementary symmetric polynomial $e_k$, $1\le k\le n$. If $P(t)=t^n+\sum_{k=1}^n(-1)^k s_k t^{n-k}$ is irreducible over the polynomial ring in the $m$ generator variables, there is a point $a\in\mathbb Q^m$ where every polynomial relation among the $g_i$ vanishes and the coefficientwise specialization $P(t,a)$ is irreducible in $\mathbb Q[t]$.
 
 ## Scope notes
 

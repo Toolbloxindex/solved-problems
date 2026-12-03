@@ -1,4 +1,4 @@
-# Rigid boolean inclusions?: formal statement
+# Rigid Boolean inclusions?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/386516) (2021)
 
@@ -6,7 +6,7 @@ The problem asks for a proper complete inclusion whose pointwise stabilizer is t
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for a proper complete inclusion whose pointwise stabilizer is trivial, with both algebras atomless and admitting nonidentity automorphisms. Can there exist a proper, rigid, complete boolean inclusion $A \subseteq B$ such that $A$ and $B$ are nonrigid, atomless$^*$ boolean algebras?
+There are atomless complete Boolean algebras $A$ and $B$, each admitting a nonidentity automorphism, and an embedding $i:A\to B$ with proper image that preserves arbitrary joins and meets. The identity on $B$ is the only automorphism of $B$ that fixes every point of $i(A)$.
 
 ## Scope notes
 

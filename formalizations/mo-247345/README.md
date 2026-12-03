@@ -1,4 +1,4 @@
-# A variant of Bernstein's localization principle: formal statement
+# A variant of Bernstein’s localization principle: formal statement
 
 [Source problem](https://mathoverflow.net/questions/247345) (2016)
 
@@ -6,7 +6,7 @@ The variant concerns a continuous map from the complement of a closed invariant 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The variant concerns a continuous map from the complement of a closed invariant subset of an l-space. If $S^*(q^{-1}(y)\cup Z)^G=S^*(Z)^G$ for all $y\in Y$, can we conclude that $S^*(X)^G=S^*(Z)^G$?
+Let $G$ be a locally compact, totally disconnected Hausdorff group acting jointly continuously on a locally compact, totally disconnected Hausdorff space $X$, let $Z$ be a closed $G$-invariant subset of $X$, and let $q:X\setminus Z\to Y$ be continuous into another locally compact, totally disconnected Hausdorff space. Suppose that for every $y\in Y$, the union $q^{-1}(y)\cup Z$ is $G$-invariant and every invariant distribution on it is the pushforward of an invariant distribution on $Z$. Then the invariant distributions on $X$ are exactly the pushforwards of the invariant distributions on $Z$, where distributions are algebraic complex-linear functionals on compactly supported locally constant functions and pushforward is the transpose of restriction.
 
 ## Scope notes
 

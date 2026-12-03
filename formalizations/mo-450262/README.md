@@ -6,7 +6,7 @@ The selected problem is “Is $g(X)$ separable?” Here $X$ and $Y$ are uncounta
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The selected problem is “Is $g(X)$ separable?” Here $X$ and $Y$ are uncountable Polish spaces, and $g:X\to\Delta(Y)$ is Borel measurable for the variation topology on the space $\Delta(Y)$ of Borel probability measures on $Y$. The claim is that the image of $g$ is separable in its subspace topology.
+Let $X$ and $Y$ be uncountable Polish spaces, and equip the Borel probability measures on $Y$ with the topology from the total variation norm of the signed difference. Every map $g$ from $X$ to this space that is measurable for the respective Borel σ-algebras has a separable full image $g(X)$ in the induced variation topology.
 
 ## Scope notes
 

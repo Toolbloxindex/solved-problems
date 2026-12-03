@@ -6,7 +6,7 @@ Over the complex numbers, let $\mathcal{R}_n$ be the set of rational conic bundl
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Over the complex numbers, let $\mathcal{R}_n$ be the set of rational conic bundles over $\mathbb{P}^n$ modulo square equivalence. The problem is “Is the set $\mathcal{R}_n$ uncountable for $n\ge 2$?
+For every integer $n\ge 2$, there are uncountably many square-equivalence classes of complex conic bundles over $\mathbb P^n$ with rational total space. The bundles are represented by embeddings of the complex rational function field in $n$ variables into that in $n+1$ variables, with the latter a function field of a smooth conic over the embedded base field. Square equivalence allows commuting complex field automorphisms of the base and total fields, and the family includes generic conics with a point over the base field.
 
 ## Scope notes
 

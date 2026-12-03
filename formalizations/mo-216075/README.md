@@ -6,7 +6,7 @@ Let $i: A \to X$ be a closed cofibration, $f: A \to Y$ a continuous map and $X, 
 
 ## What the formal statement says
 
-Let $i: A \to X$ be a closed cofibration, $f: A \to Y$ a continuous map and $X, Y$ ULC perfectly normal Hausdorff spaces with perfectly normal squares. Then the adjunction space $Z=X \cup_f Y$ is ULC provided its square is perfectly normal.
+For any closed embedding $i\colon A\to X$ with the homotopy extension property and any continuous map $f\colon A\to Y$, suppose $X$ and $Y$ are uniformly locally connected, perfectly normal, and Hausdorff, and that both $X\times X$ and $Y\times Y$ are perfectly normal. If the pushout $Z=X\cup_A Y$ also has a perfectly normal square, then $Z$ is uniformly locally connected in the sense that the two projections to $Z$ are homotopic relative to the diagonal on some open neighborhood of that diagonal.
 
 ## Scope notes
 

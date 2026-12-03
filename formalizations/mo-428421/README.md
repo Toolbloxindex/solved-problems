@@ -6,7 +6,7 @@ Every holomorphic function of polynomial growth on a complex linear algebraic gr
 
 ## What the formal statement says
 
-Every holomorphic function of polynomial growth on a complex linear algebraic group is a quotient of a polynomial in the matrix entries by a nonnegative power of the determinant. The statement asserts that "among holomorphic functions on $G$ only polynomials have polynomial growth, i.e. The functions $f:G\to{\mathbb C}$ of the form $$ f(x)=\frac{q(x)}{(\det x)^k},\qquad x\in G, $$ where $q:L_n({\mathbb C})\to{\mathbb C}$ is a polynomial, and $k\in{\mathbb N}=\{0,1,2,...\}$.
+For every natural number $n$, let $G$ be a subgroup of $\mathrm{GL}_n(\mathbb C)$ cut out there by polynomial equations in the matrix entries. Suppose $f\colon G\to\mathbb C$ extends holomorphically to a neighborhood in the ambient matrix space at each point of $G$ and satisfies $|f(x)|\le C\max\{\|x\|_1,\|x^{-1}\|_1\}^N$ for all $x\in G$, for some $C\ge 0$ and integer $N\ge 0$, where $\|x\|_1$ is the sum of the absolute values of its entries. Then there are a complex polynomial $q$ in the matrix entries and an integer $k\ge 0$ such that $f(x)=q(x)/(\det x)^k$ for every $x\in G$.
 
 ## Scope notes
 

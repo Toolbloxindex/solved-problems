@@ -1,4 +1,4 @@
-# A Diophantine Decision Problem: formal statement
+# A Diophantine decision problem: formal statement
 
 [Source problem](https://mathoverflow.net/questions/21120) (2010)
 
@@ -6,7 +6,7 @@ The certificate for a system is an integer-coefficient polynomial whose value li
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The certificate for a system is an integer-coefficient polynomial whose value lies strictly between zero and one at every point of the real solution set. The Is it effectively decidable whether a given system $\theta$ has no integer solutions "for trivial reasons"?
+There is a single total computable Boolean function on natural-number codes that decides the following property for every finite system of strict or weak polynomial inequalities with integer coefficients, in any finite dimension. It returns true exactly when some integer-coefficient polynomial $h$ in the same variables maps the entire real solution set into the open interval $(0,1)$.
 
 ## Scope notes
 

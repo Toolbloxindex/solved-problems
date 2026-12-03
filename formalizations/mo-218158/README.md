@@ -1,4 +1,4 @@
-# Root Polylogarithm Dominance Problems: formal statement
+# Root polylogarithm dominance problems: formal statement
 
 [Source problem](https://mathoverflow.net/questions/218158) (2015)
 
@@ -6,7 +6,7 @@ I am trying to prove that if $c_2\approx 1.03$ is the unique solution to $f_1(e^
 
 ## What the formal statement says
 
-I am trying to if $c_2\approx 1.03$ is the unique solution to $f_1(e^{\frac{2\pi i}{3}};s) = f_3(1;s)$ then for $s>c_2,$ and $r\in (0,1),$ $$ f_1(re^{\frac{2\pi i }{3}};s)>f_3(re^{\frac{2\pi i }{3}};s) $$.
+Let $\zeta=e^{2\pi i/3}$ and, for $k=1,3$, set $f_k(z;s)=k^{-1}\operatorname{Re}(\operatorname{Li}_{s+1}(z^k)^{1/(s+1)})$, using the principal complex power and the polylogarithm series $\operatorname{Li}_p(w)=\sum_{j=1}^\infty w^j/j^p$. If $c_2$ is the unique positive real solution of $f_1(\zeta;c_2)=f_3(1;c_2)$, then $f_1(r\zeta;s)>f_3(r\zeta;s)$ for every real $s>c_2$ and every real $0<r<1$.
 
 ## Scope notes
 

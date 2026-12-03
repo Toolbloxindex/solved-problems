@@ -1,4 +1,4 @@
-# Maximum principle for poly-harmonic equations: formal statement
+# Maximum principle for polyharmonic equations: formal statement
 
 [Source problem](https://mathoverflow.net/questions/447342) (2023)
 
@@ -6,7 +6,7 @@ The problem is whether every nonnegative, nonzero classical solution of the disp
 
 ## What the formal statement says
 
-The problem is whether every nonnegative, nonzero classical solution of the displayed equation is strictly positive at every point: “if $u_1\geq 0$ and $u_1\neq 0$, and satisfies poly-harmonic equations$$(-\Delta)^m u_1=|u_1|^{\frac{4m}{n-2m}} u_1\quad \text { on }\, \mathbb{R}^n,\quad n>2m, \quad m \geq 1, \mathbb{N}_+,$$ can we obtain $u_1>0$ like the case $m=1$？.
+For all natural numbers $m\ge 1$ and $n>2m$, any nonnegative, nonzero function $u\in C^{2m}(\mathbb R^n,\mathbb R)$ satisfying $(-\Delta)^m u(x)=|u(x)|^{4m/(n-2m)}u(x)$ at every $x\in\mathbb R^n$ is strictly positive everywhere.
 
 ## Scope notes
 

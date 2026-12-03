@@ -1,4 +1,4 @@
-# Cofiltered diagram of path connected spaces with empty homotopy limit?: formal statement
+# Cofiltered diagram of path-connected spaces with empty homotopy limit?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/223124) (2015)
 
@@ -6,7 +6,7 @@ Is it possible to have a filtered category $J$, a functor $F: J^\mathrm{op} \to 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it possible to have a filtered category $J$, a functor $F: J^\mathrm{op} \to \mathrm{Spaces}$ such that $F(i)$ is path connected for all $i$ and such that $\mathrm{holim} F = \emptyset$? The claim is that such a diagram exists.
+There is a diagram $F$ of nonempty path-connected topological spaces and continuous maps indexed by a small, nonempty cofiltered category $I$, whose Bousfield–Kan homotopy limit has no vertices. That is, there is no family of simplicial maps from the nerves of the slices $I/i$ to the singular complexes of $F(i)$ compatible with postcomposition along every arrow of $I$.
 
 ## Scope notes
 

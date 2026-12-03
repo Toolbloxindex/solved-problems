@@ -6,7 +6,7 @@ If $p: E\to B$ is a fibration, is the map $q:M_p \to B$ from the mapping cylinde
 
 ## What the formal statement says
 
-The statement formalizes the following problem. If $p: E\to B$ is a fibration, is the map $q:M_p \to B$ from the mapping cylinder of $p$ also a fibration?
+For every Hurewicz fibration $p:E→B$ of topological spaces, form its mapping cylinder by identifying $(e,1)$ with $p(e)$ in the disjoint union of $E×[0,1]$ and $B$, and give it the quotient topology. The map that sends the class of $(e,t)$ to $p(e)$ and fixes $B$ is a Hurewicz fibration, so it is continuous and lifts every homotopy from a topological test space with any prescribed compatible initial lift.
 
 ## Scope notes
 

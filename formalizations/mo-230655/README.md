@@ -6,7 +6,7 @@ The problem asks, “Is it possible for $M$ to admit a non-zero holomorphic vect
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The Is it possible for $M$ to admit a non-zero holomorphic vector field with zeroes?” The proposition asks for a compact complex manifold $M$ with holomorphically trivial canonical bundle and a holomorphic tangent field that vanishes at some point and is nonzero at some point.
+There exists a compact, connected, Hausdorff, second-countable complex manifold of some finite dimension carrying a nowhere-vanishing holomorphic top form and a holomorphic tangent vector field that vanishes at one point and is nonzero at another.
 
 ## Scope notes
 

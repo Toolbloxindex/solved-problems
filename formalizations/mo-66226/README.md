@@ -6,7 +6,7 @@ The problem asks for a field that satisfies the homogeneous-polynomial condition
 
 ## What the formal statement says
 
-The problem asks for a field that satisfies the homogeneous-polynomial condition but fails the condition for arbitrary polynomials with zero constant coefficient. The There is any $C_1$ field which is not $strongly$ $C_1$.
+There is a field $F$ over which, for every $n\ge 0$, each homogeneous polynomial in $n$ variables of positive total degree less than $n$ has a zero other than the zero tuple. Over that same field, some polynomial in $n$ variables for some $n$, with zero constant coefficient and total degree less than $n$, has the zero tuple as its only zero over $F$.
 
 ## Scope notes
 

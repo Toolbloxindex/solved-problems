@@ -1,4 +1,4 @@
-# Ccc forcings and measurable cardinals: formal statement
+# CCC forcings and measurable cardinals: formal statement
 
 [Source problem](https://mathoverflow.net/questions/330635) (2019)
 
@@ -6,7 +6,7 @@ Suppose $\kappa$ is measurable with a witnessing normal ultrafilter $U$ and $P$ 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Suppose $\kappa$ is measurable with a witnessing normal ultrafilter $U$ and $P$ is a ccc forcing. Let $\langle p_i: i < \kappa \rangle$ be a sequence of conditions in $P$ such that for every $X \in U$, $\{p_i: i \in X\}$ is predense in $P$. Must there exist an infinite $X \subseteq \kappa$ such that for every infinite $Y \subseteq X$, $\{p_i: i \in Y \}$ is predense in $P$?
+Let $\kappa$ be any measurable cardinal, $U$ a normal measure on $\kappa$, and $P$ a forcing partial order whose antichains are all countable. For any sequence $(p_i)_{i<\kappa}$ in $P$, assume that for every $A\in U$, each condition in $P$ has a common stronger condition with some $p_i$ indexed by $A$. Then there is an infinite $X\subseteq\kappa$ such that $\{p_i:i\in Y\}$ is predense in $P$ for every infinite $Y\subseteq X$.
 
 ## Scope notes
 

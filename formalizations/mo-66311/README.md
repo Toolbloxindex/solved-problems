@@ -1,4 +1,4 @@
-# Picking $n$ so that certain Schur functors of the standard representation of $S_n$ are linearly independent: formal statement
+# Picking n so that certain Schur functors of the standard representation of Sₙ are linearly independent: formal statement
 
 [Source problem](https://mathoverflow.net/questions/66311) (2011)
 
@@ -6,7 +6,7 @@ For each natural number $k$, the conjectured least $n$ making the characters of 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For each natural number $k$, the conjectured least $n$ making the characters of $\mathbb{S}_{\lambda} V_n$ linearly independent is $k$ when $\lambda$ ranges over the partitions of $k$, and $2k$ when $\lambda$ ranges over the partitions of all degrees up to $k$. The problem asks, “Are these patterns correct?
+For each $k\ge 0$, consider the characters obtained by applying Schur functors to the full complex permutation representation $\mathbb C^n$ of $S_n$. The least $n\ge 0$ for which these characters are linearly independent over $\mathbb C$ is $k$ when indexed by the partitions of $k$, and $2k$ when indexed by all partitions of sizes from zero through $k$, including the empty partition.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Is there a closed set in Cantor space which is pre-pointable but not pointable?
 
 ## What the formal statement says
 
-There is a closed set in Cantor space which is pre-pointable but not pointable.
+There is a closed subset $S$ of Cantor space such that each $p\in S$ computes the membership oracle of some prefix-closed binary tree whose infinite branch set is $S$. Every prefix-closed binary tree with branch set $S$ has at least one branch that fails to compute its membership oracle.
 
 ## Scope notes
 

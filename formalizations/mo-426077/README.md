@@ -1,4 +1,4 @@
-# ultrapower(ultrapower)=ultrapower: formal statement
+# Ultrapower(ultrapower) = ultrapower: formal statement
 
 [Source problem](https://mathoverflow.net/questions/426077) (2022)
 
@@ -6,7 +6,7 @@ Is there a nonprincipal ultrafilter $\omega$ on $\mathbb N$ such that for any me
 
 ## What the formal statement says
 
-There is a nonprincipal ultrafilter $\omega$ on $\mathbb N$ such that for any metric space $M$ there is an isometry $$(M^\omega)^\omega\to M^\omega?$$ The source's paraphrase asks for the two ultrapowers to be isometric.
+There is a single nonprincipal ultrafilter $\omega$ on $\mathbb N$ such that for every metric space $M$ there is a distance-preserving bijection $(M^\omega)^\omega\to M^\omega$. Both stages use $\omega$ and take all sequences modulo zero ultralimit distance, allowing distances in $[0,\infty]$.
 
 ## Scope notes
 

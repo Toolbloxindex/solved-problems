@@ -6,7 +6,7 @@ Let one linear operator act continuously on the space $s$ of rapidly decreasing 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let one linear operator act continuously on the space $s$ of rapidly decreasing sequences, its dual $s'$, and $\ell_2$, with a continuous inverse on $\ell_2$. For the standard unit vectors $e_j$, the author asks, “Can we deduce $(Te_j)_j\subset s$ is a basic sequence in $s$?
+Over the real or complex scalars, let $s$ be the rapidly decreasing sequence space with its weighted supremum topology and $s'$ its strong dual, realized as the polynomial-growth sequences. If a continuous linear operator $T$ on $s'$ restricts along the coordinate inclusions to a continuous linear map on $s$ and a continuous linear automorphism of $\ell_2$ with continuous inverse, then the images of the standard unit vectors form a Schauder basis of their closed linear span in $s$. Every element of that span has a unique expansion whose initial partial sums converge in the topology of $s$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Let $k$ be a field. Let $X\to \mathrm{Spec}\:k$ be a smooth morphism.
 
 ## What the formal statement says
 
-Let $k$ be a field. Let $X\to \mathrm{Spec}\:k$ be a smooth morphism. There is a smooth separated morphism $X'\to \mathrm{Spec}\:k$ such that $\Gamma(X, \mathcal{O}_X)\approx \Gamma(X', \mathcal{O}_{X'})$ as $k$-algebras.
+For every field $k$ and every smooth $k$-scheme $X$, there exists a smooth separated $k$-scheme $X'$ whose ring of global functions is isomorphic to that of $X$ as a $k$-algebra. The $k$-algebra structures are induced by the respective structure morphisms.
 
 ## Scope notes
 

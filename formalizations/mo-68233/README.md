@@ -6,7 +6,7 @@ The problem is “If $R[x;\sigma,\delta]$ is a simple ring, is $\sigma$ necessar
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem is “If $R[x;\sigma,\delta]$ is a simple ring, is $\sigma$ necessarily an injective map?” It asks whether simplicity forces injectivity for every Ore extension of an associative unital ring, with an arbitrary ring endomorphism and its associated twisted derivation.
+Let $R$ and $A$ be associative unital rings, let $\sigma:R\to R$ and $\iota:R\to A$ be unital ring homomorphisms, let $\delta:R\to R$ be additive, and let $x\in A$. Assume $\delta(rs)=\sigma(r)\delta(s)+\delta(r)s$ for all $r,s\in R$, that $x\iota(r)=\iota(\sigma(r))x+\iota(\delta(r))$ for every $r\in R$, and that every element of $A$ has a unique finitely supported expansion $\sum_{n\ge0}\iota(r_n)x^n$. If $A$ is simple, then $\sigma$ is injective.
 
 ## Scope notes
 

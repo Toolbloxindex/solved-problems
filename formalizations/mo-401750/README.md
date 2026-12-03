@@ -6,7 +6,7 @@ Let $G$ be a unipotent algebraic group over an algebraically closed field $k$ of
 
 ## What the formal statement says
 
-Let $G$ be a unipotent algebraic group over an algebraically closed field $k$ of characteristic zero, and let $H$ and $K$ be algebraic subgroups of $G$. Give the closed set $HK$ its reduced closed subvariety structure $(HK)_a$. The source asks about an arbitrary commutative $k$-algebra $R$. $$(HK)_a(R) = H(R)K(R) \,?$$.
+Let $k$ be an algebraically closed field of characteristic zero, let $G\subseteq\mathrm{GL}_n(k)$ be unipotent and Zariski closed in the space of matrices, and let $H,K\subseteq G$ be Zariski-closed subgroups. For every commutative $k$-algebra $R$, the matrices over $R$ annihilating the vanishing ideal of the set $HK$ are exactly the ordered products $hk$ with $h\in H(R)$ and $k\in K(R)$, where the points of each subgroup are likewise defined by its vanishing ideal in the matrix entries.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For $g$ in $H^1((a,b); H^2(\mathbb{R}))$ and a smooth compactly supported multip
 
 ## What the formal statement says
 
-For $g$ in $H^1((a,b); H^2(\mathbb{R}))$ and a smooth compactly supported multiplier $f$ on the time-space strip, apply the spatial Laplacian to the product. $t \mapsto \Delta(f(t)g(t)) \in H^1((a,b); L^2(\mathbb{R}))$ and is it then true that $\frac{d}{dt}\left(\Delta(f(t)g(t)) \right) = \Delta \left( \frac{d}{dt} (f(t)g(t))\right)$ for a.e. $t$.
+For real $a<b$, take any real-valued $g\in H^1((a,b);H^2(\mathbb R))$ and any $f\in C_c^\infty((a,b)\times\mathbb R;\mathbb R)$. Assume that a product $h\in H^1((a,b);H^2(\mathbb R))$ and its $H^2$-valued weak time derivative $k$ are supplied, with $h(t,x)=f(t,x)g(t,x)$ for almost every $x$ at almost every $t$. Then the spatial Laplacian $\Delta_x h$ belongs to $H^1((a,b);L^2(\mathbb R))$ and its weak time derivative equals $\Delta_x k$ in $L^2(\mathbb R)$ for almost every $t$.
 
 ## Scope notes
 

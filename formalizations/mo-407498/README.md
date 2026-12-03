@@ -6,7 +6,7 @@ Is it possible to turn, in polynomial time, a SAT instance into a SAT instance t
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it possible to turn, in polynomial time, a SAT instance into a SAT instance that is unsatisfiable if the original was unsatisfiable and that has exactly one satisfying assignment if the original was satisfiable?
+There exists a single deterministic polynomial-time transformation of finite Boolean formulas, with input and output in the same prefix encoding with delimited binary variable identifiers. On every input, the output has zero satisfying assignments if the input is unsatisfiable and exactly one if it is satisfiable, with assignments counted only on variables occurring in the formula being evaluated.
 
 ## Scope notes
 

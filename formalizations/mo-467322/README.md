@@ -1,4 +1,4 @@
-# On the conjugation action on the first congruence subgroup of special linear group over $p$-adic fields: formal statement
+# On the conjugation action on the first congruence subgroup of special linear group over p-adic fields: formal statement
 
 [Source problem](https://mathoverflow.net/questions/467322) (2024)
 
@@ -6,7 +6,7 @@ The parameters are an odd prime $p$, a finite extension $L$ of $\mathbb{Q}_p$, a
 
 ## What the formal statement says
 
-The parameters are an odd prime $p$, a finite extension $L$ of $\mathbb{Q}_p$, and a non-solvable closed subgroup $G$ of the first congruence subgroup of $\mathrm{SL}_2(\mathcal{O}_L)$. There is a non-abelian $p'$-group $H$ of ${\rm GL}_{2}(\mathcal{O})$ such that $\bigcap_{h\in H} hGh^{-1}$ is an open subgroup of $G$.
+For every odd prime $p$ and finite extension $L/\mathbb Q_p$, let $G$ be any closed, nonsolvable subgroup of the kernel of reduction modulo the maximal ideal of $\mathcal O_L$ in $\mathrm{SL}_2(\mathcal O_L)$. There exists a finite nonabelian subgroup $H$ of $\mathrm{GL}_2(\mathcal O_L)$ of order coprime to $p$ such that $\bigcap_{h\in H}hGh^{-1}$ is open in $G$ for the topology inherited from the maximal-ideal-adic topology.
 
 ## Scope notes
 

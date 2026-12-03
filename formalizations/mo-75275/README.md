@@ -1,4 +1,4 @@
-# sheaves with free abelian stalks over compact space: formal statement
+# Sheaves with free abelian stalks over a compact space: formal statement
 
 [Source problem](https://mathoverflow.net/questions/75275) (2011)
 
@@ -6,7 +6,7 @@ The problem concerns a sheaf $S$ of abelian groups over a compact space $X$. Sup
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem concerns a sheaf $S$ of abelian groups over a compact space $X$. Suppose each stalk $S_x$ is finite rank free. Is the group of global sections free?
+For every compact topological space $X$ and every sheaf $S$ of abelian groups on $X$, if each stalk $S_x$ is a free abelian group of finite rank, possibly varying with $x$, then the group $S(X)$ of global sections is free abelian and may have arbitrary rank.
 
 ## Scope notes
 

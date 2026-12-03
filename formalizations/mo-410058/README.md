@@ -6,7 +6,7 @@ Let a Lie group $ G $ act transitively on a connected compact manifold $ M $, an
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let a Lie group $ G $ act transitively on a connected compact manifold $ M $, and suppose the commutator subgroup of $ \pi_1(M) $ is finite. Then can we conclude that there exists some compact group $ K $ (probably related to the maximal compact subgroup of $ G $) which acts transitively on $ M $?
+Let $M$ be a connected compact Hausdorff second-countable manifold without boundary on which a finite-dimensional real Lie group acts jointly continuously and transitively. For any base point $x\in M$, finiteness of the commutator subgroup of $\pi_1(M,x)$ suffices for the existence of a compact Hausdorff topological group with a jointly continuous transitive action on $M$.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Definite integral of $\zeta(s)$ over the critical strip: formal statement
+# Definite integral of ζ(s) over the critical strip: formal statement
 
 [Source problem](https://mathoverflow.net/questions/94068) (2012)
 
@@ -6,7 +6,7 @@ Could it be proven that it only exists for $\sigma=\frac12$?” Every zero of $f
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Could it be proven that it only exists for $\sigma=\frac12$?” Every zero of $f(s)=\int_s^{1-s}\zeta(x)\,\mathrm{d}x$ in the open critical strip has real part $\frac12$.
+For any $s\in\mathbb C$ with $0<\operatorname{Re}(s)<1$, if the integral of the Riemann zeta function along the straight segment oriented from $s$ to $1-s$ vanishes, then $\operatorname{Re}(s)=\tfrac12$.
 
 ## Scope notes
 

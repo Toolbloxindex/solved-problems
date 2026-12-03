@@ -1,4 +1,4 @@
-# Are there any 1-decidable algebraic extensions of $\mathbb{Q}$ which are not decidable?: formal statement
+# Are there any 1-decidable algebraic extensions of ℚ which are not decidable?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/386452) (2021)
 
@@ -6,7 +6,7 @@ The problem asks, “are there any known examples of algebraic extensions of $\m
 
 ## What the formal statement says
 
-The problem asks, “There are any known examples of algebraic extensions of $\mathbb{Q}$ which are $1$-decidable but not decidable. The proposition asserts that some algebraic extension of the rationals has a recursive set of true existential sentences and a nonrecursive set of true first-order sentences.
+There is an algebraic extension $K/\mathbb Q$ for which membership in the set of codes of true existential sentences is computable, whereas membership in the set of codes of all true first-order sentences is not computable. Both sets use closed, parameter-free sentences in the ring language and the same prefix encoding, with the existential fragment consisting of a finite, possibly empty existential prefix followed by a quantifier-free formula.
 
 ## Scope notes
 

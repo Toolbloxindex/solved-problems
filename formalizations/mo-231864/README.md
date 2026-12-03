@@ -6,7 +6,7 @@ The problem is: is this problem decidable at all?” The claim is that one algor
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem is: is this problem decidable at all?” The claim is that one algorithm takes any two first-order interpretations of graphs in the pure equality structure on the natural numbers, halts, and says whether their quotient graphs are isomorphic.
+A single algorithm halts on the codes of any two valid parameter-free first-order graph interpretations in the equality-only structure on $\mathbb N$, returning true exactly when the resulting quotient graphs are isomorphic. Each interpretation specifies a finite tuple domain by a formula, an equivalence relation on that domain, and a symmetric adjacency relation that is invariant under the equivalence in both arguments. Arity zero, empty domains, and loops are allowed.
 
 ## Scope notes
 

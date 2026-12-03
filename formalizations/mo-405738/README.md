@@ -6,7 +6,7 @@ The problem assumes an irreducible affine Coxeter system of rank $n \geq 3$ and 
 
 ## What the formal statement says
 
-The problem assumes an irreducible affine Coxeter system of rank $n \geq 3$ and a set of $n$ reflections $t_1,\ldots,t_n$ generating $W$ with $\langle t_1,\ldots,t_{n-2}\rangle$ finite. There exists a reflection $r \in \langle t_{n-1}, t_n \rangle $ such that $\langle t_1, \ldots, t_{n-2},r \rangle$ is finite as well.
+In any irreducible affine Coxeter system of rank $n\ge3$, let $t_1,\ldots,t_n$ be distinct reflections generating $W$ and suppose $\langle t_1,\ldots,t_{n-2}\rangle$ is finite. Then there exists a reflection $r\in\langle t_{n-1},t_n\rangle$ such that $\langle t_1,\ldots,t_{n-2},r\rangle$ is finite.
 
 ## Scope notes
 

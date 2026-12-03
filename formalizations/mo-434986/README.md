@@ -6,7 +6,7 @@ For a bounded Lipschitz domain $\Omega$ in $\mathbb{R}^n$, a forcing term $f \in
 
 ## What the formal statement says
 
-For a bounded Lipschitz domain $\Omega$ in $\mathbb{R}^n$, a forcing term $f \in L^2(\Omega)$, and a Neumann Laplacian eigenvalue $\mu$, the problem concerns the equation $-\Delta u = \mu u + f$ with homogeneous Neumann boundary conditions. A weak solution in $H^1(\Omega)$ exists if and only if $f$ is perpendicular to any eigenfunction of $\mu$.
+For every bounded Lipschitz domain $\Omega\subset\mathbb R^n$ with $n\ge 1$, every real $f\in L^2(\Omega)$, and every weak Neumann eigenvalue $\mu$, there exists $u\in H^1(\Omega)$ satisfying $\int_\Omega \nabla u\cdot\nabla v=\int_\Omega(\mu u+f)v$ for all $v\in H^1(\Omega)$ if and only if $f$ is $L^2$-orthogonal to every weak Neumann eigenfunction at $\mu$. These eigenfunctions are the nonzero $L^2$ classes in $H^1(\Omega)$ satisfying the same variational identity with zero forcing.
 
 ## Scope notes
 

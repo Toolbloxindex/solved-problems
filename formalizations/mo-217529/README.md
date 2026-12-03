@@ -6,7 +6,7 @@ Let $\beta\in B(W,S)$. Assume that $\beta$ has two reduced braid words (i.e., wo
 
 ## What the formal statement says
 
-Let $\beta\in B(W,S)$. Assume that $\beta$ has two reduced braid words (i.e., words of minimal length with respect to the set $\bf{S}\cup\bf{S}^{-1}$) of the form $\sigma_{i_1}^{\varepsilon_1} \sigma_{i_2}^{\varepsilon_2}\cdots \sigma_{i_k}^{\varepsilon_k}$ and $\sigma_{i_1}^{\delta_1} \sigma_{i_2}^{\delta_2}\cdots \sigma_{i_k}^{\delta_k}$ respectively, where $i_j\in\{1,\dots,n\}$, $\varepsilon_{j},\delta_j\in\{\pm 1\}$. Then $\epsilon_j=\delta_j$ for all $j$.
+In the Artin–Tits group of any finite-rank Coxeter system, consider two words in the standard generators and their inverses that represent the same element and both have minimum length among such representatives. If their generator indices agree at each position, then their exponents in $\{+1,-1\}$ also agree at each position.
 
 ## Scope notes
 

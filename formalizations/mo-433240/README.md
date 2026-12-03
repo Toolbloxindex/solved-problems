@@ -1,4 +1,4 @@
-# $C^1$ isometries of pseudo-Riemannian metrics are smooth?: formal statement
+# C¹ isometries of pseudo-Riemannian metrics are smooth?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/433240) (2022)
 
@@ -6,7 +6,7 @@ The problem asks whether a $C^1$ self-isometry of a smooth pseudo-Riemannian met
 
 ## What the formal statement says
 
-The statement asserts that a $C^1$ self-isometry of a smooth pseudo-Riemannian metric on a closed manifold is smooth. “For a $C^\infty$ pseudo-Riemmanian metric $g$ on a closed manifold $M$, There is any reason to expect that a $C^1$ isometry, i.e., a $C^1$ diffeomorphism $f:M \to M$ such that $g_{f(p)}(Df(v), Df(w)) = g_p(v, w)$ for all $p \in M$ and $v, w \in T_p M$, should have higher regularity, for example $C^\infty$.
+On any closed smooth real manifold $M$ with a smooth pseudo-Riemannian metric $g$ of arbitrary signature, let $f\colon M\to M$ be a $C^1$ diffeomorphism. If $g_{f(p)}(Df_pv,Df_pw)=g_p(v,w)$ for every $p\in M$ and all $v,w\in T_pM$, then $f$ is $C^\infty$.
 
 ## Scope notes
 

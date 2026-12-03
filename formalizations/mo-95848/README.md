@@ -6,7 +6,7 @@ Let $p\colon E\to B$ be a fibration with fibres simply connected and homotopy eq
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $p\colon E\to B$ be a fibration with fibres simply connected and homotopy equivalent to a compact CW-complex. Must $p_*\colon H_3(E;\mathbb{Q})\to H_3(B;\mathbb{Q})$ be surjective?
+For every Serre fibration $p:E\to B$ over an arbitrary base, if each fibre is simply connected and homotopy equivalent to a compact Hausdorff CW complex, then the induced map $p_*:H_3(E;\mathbb Q)\to H_3(B;\mathbb Q)$ on unreduced singular homology is surjective.
 
 ## Scope notes
 

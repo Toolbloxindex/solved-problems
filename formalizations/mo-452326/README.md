@@ -1,4 +1,4 @@
-# How tightly are decidability and "induction-completeness" linked?: formal statement
+# How tightly are decidability and “induction-completeness” linked?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/452326) (2023)
 
@@ -6,7 +6,7 @@ For every natural number $n$ and relation $A$ on $n$-tuples of natural numbers, 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every natural number $n$ and relation $A$ on $n$-tuples of natural numbers, Problem 1 reads as follows. If $\mathfrak{N}_A$ is decidable, must there be some finite $\{+,A\}$-theory $T$ such that $T$ + the full induction scheme for $\{+,A\}$-formulas axiomatizes $Th(\mathfrak{N}_A$)?
+For any natural number $n$ and any $n$-ary relation $A$ on $\mathbb N$, suppose the set of codes of true first-order sentences of $(\mathbb N,+,A)$ is computable. Then there is a finite set of sentences in the language of addition and $A$ whose union with the full induction scheme has, over nonempty structures, exactly the sentences true in $(\mathbb N,+,A)$ as semantic consequences. The scheme allows any finite list of universally quantified parameters and uses an additive left identity as zero and addition by a nonzero element indecomposable under addition as the successor step.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ For every centered real random variable of finite second moment, the problem ask
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For every centered real random variable of finite second moment, the problem asks for a Skorokhod embedding whose stopping-time variance is bounded using a universal constant: “More precisely, suppose that there is a coupling of $X$ and $N\sim N(0,1)$ such that almost surely $|X-N|\le \epsilon $. Can you find in this case a stopping time $\tau $ such that $X=B_{\tau }$ and also $Var(\tau )\le C \epsilon ^4$?
+There is a universal constant $C>0$ such that for every centered square-integrable real random variable $X$ and every $\varepsilon\ge 0$, the following holds if the law of $X$ can be coupled with the standard normal law so that the coupled values differ by at most $\varepsilon$ almost surely. On a probability space chosen for the embedding, there is a real Brownian motion $B$ relative to a filtration and a finite square-integrable stopping time $\tau$ for that filtration such that $B_\tau$ has the law of $X$ and $\operatorname{Var}(\tau)\le C\varepsilon^4$.
 
 ## Scope notes
 

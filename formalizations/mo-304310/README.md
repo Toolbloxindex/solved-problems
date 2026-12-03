@@ -6,7 +6,7 @@ Let $A$ be a Baer*-ring and $p$ a finite projection in $A$. Here $L(y)$ is the s
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $A$ be a Baer*-ring and $p$ a finite projection in $A$. Here $L(y)$ is the smallest projection satisfying $L(y)y=y$. Is $L(xp)$ a finite projection for every $x\in A$?
+In any unital Baer *-ring $A$, for every finite projection $p$ and every $x\in A$, the least projection $q$ satisfying $qxp=xp$ is finite. A projection $e$ is finite when every $a\in eAe$ with $aa^*=e$ also satisfies $a^*a=e$.
 
 ## Scope notes
 

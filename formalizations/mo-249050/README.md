@@ -6,7 +6,7 @@ For a complex manifold $X$ and a compact complex submanifold $Y$ of $X$, the pro
 
 ## What the formal statement says
 
-For a complex manifold $X$ and a compact complex submanifold $Y$ of $X$, the the tangent bundle $TY$ may be extended (as a holomorphic vector bundle) to some open neighbourhood of $Y$ in $X$.
+For every finite-dimensional Hausdorff second-countable complex manifold $X$ and every compact complex submanifold $Y\subseteq X$ with the subspace topology and holomorphically immersive inclusion, there is an open neighborhood $U$ of $Y$ carrying a holomorphic vector bundle of rank $\dim_{\mathbb C}Y$. Its pullback to $Y$ is isomorphic to $TY$ over the identity on $Y$ by a fiberwise complex-linear isomorphism that is holomorphic in both directions.
 
 ## Scope notes
 

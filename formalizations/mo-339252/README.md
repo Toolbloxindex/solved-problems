@@ -6,7 +6,7 @@ Let $X$ be a pointed connected CW-complex and $N$ a connected closed normal subg
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $X$ be a pointed connected CW-complex and $N$ a connected closed normal subgroup of its reduced free topological group $F_{\ast}(X)$. Suppose there is an embedding of topological groups from $F_{\ast}(X)$ to $N$, and the integral homology of $X$ is a rational vector space in every positive degree. Is it reasonable to hope that $H_{i}(N,\mathbf{Z})$ is a rational vector space for any $i>0 $ where $N$ is seen as an ordinary topological space ?
+Let $X$ be a pointed, connected Hausdorff CW complex, let $G$ be its reduced free topological group, and give any connected closed normal subgroup $N$ of $G$ the subspace topology. If a continuous homomorphism $G\to N$ embeds $G$ topologically and every positive-degree integral singular homology group of $X$ admits a $\mathbb Q$-vector space structure on its additive group, then every positive-degree integral singular homology group of $N$ admits such a structure as well.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# $p$-torsion of class groups: formal statement
+# Class group p-torsion: formal statement
 
 [Source problem](https://mathoverflow.net/questions/348318) (2019)
 
@@ -6,7 +6,7 @@ For each fixed odd prime $p$, the problem asks whether the size of the $p$-torsi
 
 ## What the formal statement says
 
-For each fixed odd prime $p$, the statement asserts that the size of the $p$-torsion of the ideal class group of the specified degree $p$ extension $K$ is unbounded as the prime $\ell \equiv 1 \pmod{p}$ varies. “Is it possible that the $p$-torsion of the class group of $K$ becomes arbitrarily large or There is an upper bound (depending on $\ell$ maybe).
+For each odd prime $p$ and each natural number $B$, there exist a prime $\ell\ne p$ with $\ell\equiv 1\pmod p$ and an intermediate field $\mathbb Q(\zeta_p)\subseteq K\subseteq\mathbb Q(\zeta_{p\ell})$ of degree $p$ over $\mathbb Q(\zeta_p)$, where $\zeta_p=\zeta_{p\ell}^{\ell}$. The subgroup of the ideal class group of $K$ consisting of classes whose $p$th power is the identity has strictly more than $B$ elements. The assertion concerns unboundedness as the prime varies and gives no estimate in terms of that prime.
 
 ## Scope notes
 

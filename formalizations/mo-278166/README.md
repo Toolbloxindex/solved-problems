@@ -6,7 +6,7 @@ Given an open subset of the plane and a smooth nowhere-vanishing vector field on
 
 ## What the formal statement says
 
-Given an open subset of the plane and a smooth nowhere-vanishing vector field on it, the There is a non vanishing vector field $Y$ on $U$ such that the pair $\{X,Y \}$ plays the role of an orthonormal frame for a flat Riemannian metric on $U$.
+For every open set $U\subseteq\mathbb R^2$ and every smooth nowhere-zero vector field $X$ on $U$, there are a smooth nowhere-zero field $Y$ and a smooth Riemannian metric $g$ on all of $U$ for which $X$ and $Y$ have unit length and are orthogonal at every point. Each point of $U$ has an open neighborhood where $g$ is the pullback of the Euclidean metric by a smooth diffeomorphism onto an open subset of the plane.
 
 ## Scope notes
 

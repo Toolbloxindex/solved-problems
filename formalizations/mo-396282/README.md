@@ -1,4 +1,4 @@
-# Are a.e. derivatives of continuous $VBG_*$ functions Denjoy–Perron integrable?: formal statement
+# Are almost-everywhere derivatives of continuous VBG* functions Denjoy–Perron integrable?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/396282) (2021)
 
@@ -6,7 +6,7 @@ If $f:[a, b] \rightarrow \mathbb{R}$ coincides a.e. with the derivative of a con
 
 ## What the formal statement says
 
-The statement formalizes the following problem. If $f:[a, b] \rightarrow \mathbb{R}$ coincides a.e. with the derivative of a continuous $VBG_*$ function $F:[a, b] \rightarrow \mathbb{R}$, is it then the case that $f$ is Denjoy–Perron integrable?
+For real $a\le b$, a real-valued function $f$ on $[a,b]$ is Denjoy–Perron integrable if it agrees Lebesgue-almost everywhere with the finite derivative of a continuous function $F$ on that interval and the interval admits a countable cover by sets of bounded restricted variation for $F$. On each covering set, this means a uniform finite bound on the sum of oscillations of $F$ over finite families of closed subintervals with endpoints in that set and pairwise disjoint interiors. Integrability is interpreted as Henstock gauge integrability for $a<b$ and holds automatically on a singleton.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ The problem assumes that each of two three-factor tensors is semistable for its 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem assumes that each of two three-factor tensors is semistable for its own product of special linear groups. "Is $x \otimes y \in A \otimes B \otimes C \otimes D \otimes E \otimes F$ also necessarily semistable with respect to the natural action of $\text{SL}(A \otimes D) \times \text{SL}(B \otimes E) \times \text{SL}(C \otimes F)$?
+Over any field $K$, let $A,B,C,D,E,F$ be finite-dimensional $K$-vector spaces, and let $x\in A\otimes B\otimes C$ and $y\in D\otimes E\otimes F$ each be semistable for the product of the special linear groups of its three factors. Then $x\otimes y$, regrouped into the three factors $A\otimes D$, $B\otimes E$, and $C\otimes F$, is semistable under the product of their special linear groups. In each case semistability means that over an algebraic closure of $K$, a homogeneous invariant polynomial of strictly positive degree takes a nonzero value at the tensor.
 
 ## Scope notes
 

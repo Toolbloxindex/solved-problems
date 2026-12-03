@@ -6,7 +6,7 @@ Let $X$ and $Y$ be finite type schemes over $\mathrm{Spec} \mathbb{Z}$ and let $
 
 ## What the formal statement says
 
-Let $X$ and $Y$ be finite type schemes over $\mathrm{Spec} \mathbb{Z}$ and let $f_\xi : X_\xi \rightarrow Y_\xi$ be a morphism between the generic fibers. Then $f_\xi$ spreads out to a morphism $g_U : X_U \rightarrow Y_U$ over some open $U \subset \mathrm{Spec} \mathbb{Z}$. Furthermore, if $f_\xi$ also spreads out to $h: X_V \rightarrow Y_V$ over $V \subset \mathrm{Spec}\mathbb{Z}$, then $g_W = h_W$ for some non-empty open $W\subset U \cap V$.
+For any two finite-type schemes $X,Y$ over $\operatorname{Spec}\mathbb Z$, every $\operatorname{Spec}\mathbb Q$-morphism $X_{\mathbb Q}\to Y_{\mathbb Q}$ is the generic fiber of a morphism $X_U\to Y_U$ over some open $U$ containing the generic point. For every other extension over an open $V$, both extensions restrict to the same morphism over some nonempty open $W\subseteq U\cap V$.
 
 ## Scope notes
 

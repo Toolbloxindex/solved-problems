@@ -6,7 +6,7 @@ Let $\mathcal{T}$ be a Tannakian category. Is it true that we can always find a 
 
 ## What the formal statement says
 
-Let $\mathcal{T}$ be a Tannakian category. We can always find a hereditary Tannakian category $\mathcal{T}'$ such that $\mathcal{T}$ is equivalent (as a Tannakian category) to a Tannakian subcategory of $\mathcal{T}'$.
+Over any field $k$, every Tannakian category admits a fully faithful, exact, $k$-linear symmetric strong monoidal functor into a Tannakian category over $k$ whose Ext groups vanish in every degree at least two. The essential image of the functor is closed under subobjects and quotients in the target.
 
 ## Scope notes
 

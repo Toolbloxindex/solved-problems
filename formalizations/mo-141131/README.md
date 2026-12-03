@@ -6,7 +6,7 @@ Let a locally compact, second countable group $G$ act measurably on a standard p
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let a locally compact, second countable group $G$ act measurably on a standard probability space $(X,\nu)$, and assume that $\nu$ is $G$-invariant. Suppose that for $\nu$-almost every $x$, the coset space $G/G_x$ of the stabilizer $G_x$ admits a $G$-invariant probability measure. Does it follow that if $\nu$ is ergodic then it is supported on a $G$-orbit?
+Let a locally compact, second-countable Hausdorff group $G$ act jointly measurably on a standard Borel probability space $(X,\nu)$, with $\nu$ invariant and ergodic. If for $\nu$-almost every $x$ the left coset space $G/G_x$ carries a Borel probability measure invariant under left translation by $G$, then there is a single orbit that contains $\nu$-almost every point of $X$.
 
 ## Scope notes
 

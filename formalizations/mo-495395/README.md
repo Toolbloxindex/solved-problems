@@ -6,7 +6,7 @@ Given a continuous embedding of smooth manifolds that admits an isotopy to a smo
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Given a continuous embedding of smooth manifolds that admits an isotopy to a smooth embedding, the problem is: can we assume that $h(x,\cdot) \colon I \to M$ is smooth for every fixed $x \in N$?
+Let $h:N→M$ be a topological embedding between finite-dimensional Hausdorff, second-countable smooth real manifolds without boundary. If $h$ can be joined to a smooth embedding by a jointly continuous isotopy through topological embeddings, then there is such an isotopy starting at $h$ for which every fixed point of $N$ traces a smooth curve on the closed interval $[0,1]$. The smooth endpoint may be chosen anew.
 
 ## Scope notes
 

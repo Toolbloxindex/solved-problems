@@ -6,7 +6,7 @@ Let $A$ be a simple, unital Banach algebra. “Suppose there exists an injective
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $A$ be a simple, unital Banach algebra. “Suppose there exists an injective continuous bimodule map $D:A\to A^*$ with dense range. Must $A$ be finite dimensional?
+Every unital real or complex Banach algebra $A$ that is simple as a ring is finite-dimensional over its scalar field if it admits an injective continuous linear bimodule map into its continuous dual with operator-norm dense range. The dual actions are $(aφ)(x)=φ(xa)$ and $(φa)(x)=φ(ax)$.
 
 ## Scope notes
 

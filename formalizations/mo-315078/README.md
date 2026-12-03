@@ -6,7 +6,7 @@ Is the Mandelbrot set weakly self-similar?” For every point of the Mandelbrot 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is the Mandelbrot set weakly self-similar?” For every point of the Mandelbrot set there is a positive threshold such that every patch about that point with positive radius at most the threshold is the image, under a similarity of the plane, of a patch about some point of the set with radius at least the threshold.
+Let $M$ be the set of complex parameters $c$ for which the orbit of $0$ under $z\mapsto z^2+c$ is bounded. For every $x\in M$ there is a real threshold $r_x>0$ such that, for each $0<r\le r_x$, there exist $y\in M$, a radius $R\ge r_x$, and a similarity $s$ of the complex plane with $s(M\cap B(y,R))=M\cap B(x,r)$, where the balls are open.
 
 ## Scope notes
 

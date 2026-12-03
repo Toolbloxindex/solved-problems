@@ -6,7 +6,7 @@ The claim is that failure of bounded weak reflection at every specified finite a
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The claim is that failure of bounded weak reflection at every specified finite aleph stage implies failure at ℵ_{ω+1} with bound ℵ_ω. The catalogue asks Suppose $\neg WRP([\aleph_{n+1}]^\omega, <\aleph_{n})$ for all $n\in \omega, n\geq 2$, can we conclude $\neg WRP([\aleph_{\omega+1}]^\omega, <\aleph_\omega)$?
+A family in $[W]^\omega$, the set of countably infinite subsets of $W$, is stationary if it meets every inclusion-cofinal subfamily closed under unions of increasing sequences indexed by the natural numbers. Suppose that for each integer $n\ge 2$ there is a stationary $S_n\subseteq[\aleph_{n+1}]^\omega$ whose trace on $[W]^\omega$ is nonstationary for every $\omega_1\subseteq W\subseteq\aleph_{n+1}$ with $|W|<\aleph_n$. Then there is a stationary $S\subseteq[\aleph_{\omega+1}]^\omega$ whose trace on $[W]^\omega$ is nonstationary for every $\omega_1\subseteq W\subseteq\aleph_{\omega+1}$ with $|W|<\aleph_\omega$.
 
 ## Scope notes
 

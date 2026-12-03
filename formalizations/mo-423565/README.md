@@ -1,4 +1,4 @@
-# Can the Lie group $\text{Aff}(1)$ be extended?: formal statement
+# Can the Lie group Aff(1) be extended?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/423565) (2022)
 
@@ -6,7 +6,7 @@ I was wondering if there can exist an even larger (but still finite-dimensional)
 
 ## What the formal statement says
 
-I was wondering if there can exist an even larger (but still finite-dimensional) Lie group of transformations over $\mathbb{R}^1$, which contains $\text{Aff}(1)$ as a subgroup.
+There exists a finite-dimensional Hausdorff, second-countable real Lie group acting faithfully and jointly smoothly on the real line. Its image in the permutation group of $\mathbb R$ strictly contains the group of all maps $x\mapsto ax+b$ with $a,b\in\mathbb R$ and $a\ne 0$.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Let $X$ be a connected scheme with a finite type morphism of relative dimension 
 
 ## What the formal statement says
 
-Let $X$ be a connected scheme with a finite type morphism of relative dimension one to $\mathrm{Spec}\,\mathbb{C}$, and let $f$ be a $\mathbb{C}$-morphism from $X$ to the projective plane that is injective on the underlying topological spaces. $f(X)$ is a locally closed subset of $\mathbb{P}^2$.
+For every connected scheme $X$ of finite type over $\mathbb C$ with Krull dimension one, a $\mathbb C$-morphism $f:X\to\mathbb P^2_{\mathbb C}$ that is injective on all scheme points has locally closed image in the Zariski topology. The conclusion concerns the image as a subset of the projective plane.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Weak convergence in $H_0^1$ and strong convergence in $L^2$: formal statement
+# Weak convergence in H₀¹ and strong convergence in L²: formal statement
 
 [Source problem](https://mathoverflow.net/questions/242028) (2016)
 
@@ -6,7 +6,7 @@ For an open set with the stated boundary regularity and the two closures of the 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For an open set with the stated boundary regularity and the two closures of the compactly supported smooth divergence-free fields, the statement asserts that weak convergence has a strongly convergent subsequence with the same limit. Is the following statement true? Suppose $u_m\to u$ weakly in $V$. Then there exists a subsequence $u_{m'}\to u$ strongly in $H$.
+For every open $\Omega\subseteq\mathbb R^n$, bounded or unbounded, whose boundary can be locally flattened by $C^k$ diffeomorphisms for some integer $k\ge2$, let $V$ and $H$ be the closures of the compactly supported smooth divergence-free vector fields in $H_0^1(\Omega)$ and $L^2(\Omega)$, respectively. If a sequence in $V$ converges weakly to $u\in V$, some subsequence converges in the $L^2$ norm of $H$ to the field component of $u$.
 
 ## Scope notes
 

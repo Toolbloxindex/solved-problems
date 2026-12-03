@@ -1,4 +1,4 @@
-# Abelian varieties (over $\mathbb{Q}$) with large Mordell-Weil rank: formal statement
+# Abelian varieties (over ℚ) with large Mordell–Weil rank: formal statement
 
 [Source problem](https://mathoverflow.net/questions/294552) (2018)
 
@@ -6,7 +6,7 @@ The problem asks for an abelian variety of each prescribed positive dimension wh
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for an abelian variety of each prescribed positive dimension whose Mordell–Weil rank exceeds any prescribed positive real multiple of that dimension. “My problem is this: let $g \geq 1$ be a positive integer. For any positive number $C$, can we find an abelian variety $A/\mathbb{Q}$ with dimension $g$ such that the rank $r$ of $A$ satisfies $r > Cg$?
+For every integer $g\geq 1$ and every real $C>0$, there exists a $g$-dimensional abelian variety $A$ over $\mathbb Q$ whose group $A(\mathbb Q)$ has finite $\mathbb Z$-rank $r>Cg$.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Error bounds for $\pi(x)-Li(x)$ and convergence of the associated Dirichlet integral: formal statement
+# Error bounds for π(x) − Li(x) and convergence of the associated Dirichlet integral: formal statement
 
 [Source problem](https://mathoverflow.net/questions/341487) (2019)
 
@@ -6,7 +6,7 @@ For $I_s=\int_1^\infty (\pi(x)-Li(x))x^{-s-1}\,dx$, the problem asks: Does $I_s$
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For $I_s=\int_1^\infty (\pi(x)-Li(x))x^{-s-1}\,dx$, Does $I_s$ converge at $s=\Theta$, where $\Theta$ is the minimal real number such that $\pi(x)-Li(x) \ll x^{\Theta+ \epsilon}$ for any $\epsilon>0$ ?
+For $E(x)=\pi(x)-\operatorname{Li}(x)$, with primes counted up to and including $x$ and $\operatorname{Li}$ taken in the Cauchy principal-value sense, there is a least real $\theta$ such that $E(x)=O(x^{\theta+\varepsilon})$ as $x\to\infty$ for every real $\varepsilon>0$. At this exponent, $E(x)x^{-\theta-1}$ is integrable on each compact subinterval of $(1,\infty)$, and the improper integrals from $1$ to $2$ and from $2$ to $\infty$ both have finite limits.
 
 ## Scope notes
 

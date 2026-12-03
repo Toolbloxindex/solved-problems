@@ -1,4 +1,4 @@
-# Does tetrahedral complex in R^3 with "2-spherical" boundary have to be a 3d ball?: formal statement
+# Does a tetrahedral complex in ℝ³ with a “2-spherical” boundary have to be a 3D ball: formal statement
 
 [Source problem](https://mathoverflow.net/questions/95287) (2012)
 
@@ -6,7 +6,7 @@ Let a finite collection of closed tetrahedra in real Euclidean 3-space meet alon
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let a finite collection of closed tetrahedra in real Euclidean 3-space meet along common faces, with union a topological manifold with boundary. For any subcollection T, suppose the union of the triangular faces belonging to exactly one tetrahedron of T is homeomorphic to the 2-sphere. "Does it follow that $T$ is homeomorphic to a 3d ball?
+Let $S$ be a finite collection of closed tetrahedra in $\mathbb R^3$ such that any two distinct tetrahedra with nonempty intersection meet in a common face, and assume $\bigcup S$ admits charts modeled on the closed Euclidean half-space of dimension three. For every subcollection $T\subseteq S$, if the union of the triangular faces incident to exactly one tetrahedron of $T$ is homeomorphic to the 2-sphere, then $\bigcup T$ is homeomorphic to the closed 3-ball.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Recovering SU(2)-space when the orbit space is a 3 sphere with 3 singular orbits: formal statement
+# Recovering an SU(2)-space when the orbit space is a 3-sphere with three singular orbits: formal statement
 
 [Source problem](https://mathoverflow.net/questions/292150) (2018)
 
@@ -6,7 +6,7 @@ Let $M$ be a simply connected closed smooth six-manifold with a smooth $SU(2)$ a
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $M$ be a simply connected closed smooth six-manifold with a smooth $SU(2)$ action whose orbit space is homeomorphic to $S^3$, with exactly three singular orbits of type $SU(2)/U(1)$ and all other orbits of type $SU(2)$. For example, is $M$ necessarily homeomorphic to $SU(3)/T^2$, or could it be something else? The proposition asserts that every such $M$ is homeomorphic to $SU(3)/T^2$.
+Every simply connected compact smooth six-manifold without boundary carrying a smooth $SU(2)$ action with orbit space homeomorphic to $S^3$ is homeomorphic to the flag manifold $SU(3)/T^2$ if exactly three orbits have nontrivial stabilizer, each such stabilizer is conjugate to the diagonal $U(1)$ in $SU(2)$, and all other stabilizers are trivial. Here $T^2$ is the diagonal torus of $SU(3)$.
 
 ## Scope notes
 

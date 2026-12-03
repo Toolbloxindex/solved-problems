@@ -6,7 +6,7 @@ For two distinct unit vectors and a hyperplane with normal vector in the Lie alg
 
 ## What the formal statement says
 
-For two distinct unit vectors and a hyperplane with normal vector in the Lie algebra of a simple compact real Lie group, the source asks: Given this data, There always exists an element $g\in G$ such that $Ad_g u$ and $Ad_g v$ fall on different sides of $H$. The statement asserts that one group element makes the product of the two adjoint images' inner products with the normal strictly negative.
+Let $G$ be a compact Hausdorff finite-dimensional real Lie group that is connected and nonabelian and whose proper closed normal subgroups are discrete. For every symmetric positive-definite bilinear form $B$ on its Lie algebra, every pair of distinct $B$-unit vectors $u,v$, and every nonzero $w$, there is a single $g\in G$ such that $B(\operatorname{Ad}_g u,w)B(\operatorname{Ad}_g v,w)<0$, placing the two images on opposite sides of the hyperplane $B(w,\cdot)=0$.
 
 ## Scope notes
 

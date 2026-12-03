@@ -6,7 +6,7 @@ Let $A$ be a Noetherian integral domain of finite Krull dimension with fraction 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $A$ be a Noetherian integral domain of finite Krull dimension with fraction field $F$. For $x\in H_k(BGL_{n+1}(A))$ and $y\in H_k(BGL_n(F))$ satisfying $j_{*n}(y)=\varphi_{*(n+1)}(x)$, the Does that imply that $y$ is in the image of $\varphi_{*n}$?
+For any Noetherian integral domain $A$ of finite Krull dimension, any fraction field $F$ of $A$, and any $n,k\in\mathbb N$, consider degree-$k$ integral homology of the classifying spaces of the discrete groups $\mathrm{GL}_n$ and $\mathrm{GL}_{n+1}$ over these rings. If the image of a class $y$ over $F$ in rank $n$ under stabilization $g\mapsto\operatorname{diag}(g,1)$ equals the image of a class $x$ over $A$ under the rank-$n+1$ map induced by $A\hookrightarrow F$, then $y$ is in the image of the rank-$n$ map induced by $A\hookrightarrow F$.
 
 ## Scope notes
 

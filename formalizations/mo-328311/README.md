@@ -6,7 +6,7 @@ The problem asks for an irreducible scheme for each nonnegative integer $n$. "Gi
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for an irreducible scheme for each nonnegative integer $n$. "Given a non-negative integer $n$, is it possible that there is a closed point in the closure of any point of codimension$\leq n$ but there is a point of codimension $n+1$ that has no closed points in its closure?
+For every $n\in\mathbb N$, there exists a nonempty irreducible scheme $X$ in which each point of codimension at most $n$ has a closed specialization, while some point of codimension exactly $n+1$ has none. Codimension is the supremum of the numbers of strict inclusions in chains of irreducible closed subsets starting with the point’s closure, and a closed specialization is a point in that closure whose singleton is closed in $X$.
 
 ## Scope notes
 

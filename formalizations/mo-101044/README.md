@@ -6,7 +6,7 @@ For a set V in ℝⁿ given by finitely many integer polynomial equations and in
 
 ## What the formal statement says
 
-For a set V in ℝⁿ given by finitely many integer polynomial equations and inequalities, let W consist of the points of the closed unit box congruent coordinatewise modulo 1 to points of V. I would like to know whether or not there is an algorithm for determining if a given rational number is equal to, greater than or less than the Lebesgue measure of $W$.
+For any nonnegative integer $n$, let $V\subseteq\mathbb R^n$ be specified by a finite conjunction of integer-polynomial equations, disequations, and weak or strict inequalities, and let $W=[0,1]^n\cap(V+\mathbb Z^n)$. A single total algorithm takes the dimension, the encoded constraints, and a rational $q$ and determines whether $q$ equals, exceeds, or falls below the Lebesgue measure of $W$.
 
 ## Scope notes
 

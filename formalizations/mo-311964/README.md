@@ -1,4 +1,4 @@
-# Chebyshev-like Problem for Plucker Coordinates: formal statement
+# Chebyshev-like problem for Plücker coordinates: formal statement
 
 [Source problem](https://mathoverflow.net/questions/311964) (2018)
 
@@ -6,7 +6,7 @@ For odd ambient dimension, take a real two-plane minimizing the maximum of its f
 
 ## What the formal statement says
 
-For odd ambient dimension, take a real two-plane minimizing the maximum of its far Plucker coordinates subject to every near Plucker coordinate being 1. The $\D{ij}(x_*) = \delta$, $ij \in F$, for some $\delta$.
+For each positive integer $d$, put $n=2d+1$ and index the Plücker coordinates of a real two-plane in $\mathbb R^n$ by increasing pairs $i<j$. Among planes normalized so that the coordinates with $j-i\equiv\pm1\pmod n$ are all $1$, every minimizer of the maximum coordinate with $j-i\equiv\pm d\pmod n$ has all coordinates in that latter set equal to a single real value, which may depend on the minimizer.
 
 ## Scope notes
 

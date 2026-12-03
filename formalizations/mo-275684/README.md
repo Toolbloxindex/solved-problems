@@ -1,4 +1,4 @@
-# The double cover of $[W(E_7),W(E_7)] \cong Sp_6(\mathbb F_2)$ as a Galois group over $\mathbb Q$: formal statement
+# The double cover of [W(E₇), W(E₇)] ≅ Sp₆(𝔽₂) as a Galois group over ℚ: formal statement
 
 [Source problem](https://mathoverflow.net/questions/275684) (2017)
 
@@ -6,7 +6,7 @@ Is the double cover of $Sp_6(\mathbb F_2)(=PSp_6(\mathbb F_2))$ known as a Galoi
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is the double cover of $Sp_6(\mathbb F_2)(=PSp_6(\mathbb F_2))$ known as a Galois group over $\mathbb Q$?” The proposition asks whether some finite Galois extension of the rationals has automorphism group isomorphic to the non-split central double cover of this symplectic group.
+There exists a finite Galois extension $L/\mathbb Q$ whose Galois group surjects onto $\mathrm{Sp}_6(\mathbb F_2)$ with a central kernel of order two. The surjection has no group-homomorphic right inverse.
 
 ## Scope notes
 

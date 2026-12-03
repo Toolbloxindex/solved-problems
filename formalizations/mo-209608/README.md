@@ -1,4 +1,4 @@
-# Space of continuous real-valued functions on $[0,1]^\omega$ with the weak and pointwise topology: formal statement
+# Space of continuous real-valued functions on [0,1]ᵠ with the weak and pointwise topology: formal statement
 
 [Source problem](https://mathoverflow.net/questions/209608) (2015)
 
@@ -6,7 +6,7 @@ The space of continuous real-valued functions on the Hilbert cube is given the p
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The space of continuous real-valued functions on the Hilbert cube is given the pointwise topology τ and the weak topology σ. The problem is “Are $(C([0,1]^\omega), \tau)$ and $(C([0,1]^\omega), \sigma)$ homeomorphic?
+On the space of continuous real-valued functions on the Hilbert cube $[0,1]^\omega$, the pointwise convergence topology is homeomorphic to the weak topology induced by all continuous linear functionals for the supremum norm.
 
 ## Scope notes
 

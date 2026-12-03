@@ -6,7 +6,7 @@ The problem asks for the converse of the paracompact base theorem: "assume that 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for the converse of the paracompact base theorem: "assume that $X$ is a Hausdorff space such that every vector bundle on $X$ has a continuous inner product, does this imply that $X$ is paracompact?
+A Hausdorff space $X$ is paracompact if, for every finite rank $n$, every locally trivial real vector bundle of constant rank $n$ over $X$ admits a continuous family of positive-definite inner products on its fibers.
 
 ## Scope notes
 

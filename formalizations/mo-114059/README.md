@@ -1,4 +1,4 @@
-# Absolutely Continuous Invariant Measures for Piecewise Convex Maps: formal statement
+# Absolutely continuous invariant measures for piecewise convex maps: formal statement
 
 [Source problem](https://mathoverflow.net/questions/114059) (2012)
 
@@ -6,7 +6,7 @@ The problem asks, “Is it known that such functions f preserve absolutely conti
 
 ## What the formal statement says
 
-The such functions f preserve absolutely continuous invariant probability measures. Here the maps are continuous self-maps of the real unit interval, strictly increasing on the closed left half with values zero at zero and one at the midpoint, symmetric about the midpoint, right differentiable at zero with derivative greater than one, and convex but not strictly convex on each closed half. Each such map is asserted to preserve some absolutely continuous probability measure.
+Let $f:[0,1]\to[0,1]$ be continuous and strictly increasing on $[0,1/2]$, with $f(0)=0$, $f(1/2)=1$, and $f(x)=f(1-x)$ throughout $[0,1]$. If its right derivative at zero exists and exceeds $1$, and its restriction to each closed half of the interval is convex and fails to be strictly convex, then $f$ preserves a Borel probability measure absolutely continuous with respect to Lebesgue measure.
 
 ## Scope notes
 

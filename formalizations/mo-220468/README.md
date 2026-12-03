@@ -1,4 +1,4 @@
-# good choice of extension of equivariant map: formal statement
+# Good choice of extension of equivariant map: formal statement
 
 [Source problem](https://mathoverflow.net/questions/220468) (2015)
 
@@ -6,7 +6,7 @@ For a compact Lie group $K$ and a $K$-space $Y$ whose proper closed subgroup fix
 
 ## What the formal statement says
 
-For a compact Lie group $K$ and a $K$-space $Y$ whose proper closed subgroup fixed spaces are contractible and whose $K$-fixed space is empty, the problem asks for continuous and strictly functorial choices of extensions. “I wonder whether there is any specific construction of the extension $\widetilde{f}$ such that we have a covariant functor from $C_K$ to the category of topological spaces, sending $G$ to $Map_K(G, Y)$, and a morphism $H\hookrightarrow G$ to $f\mapsto \widetilde{f}$.
+Let $K$ be a compact Lie group acting continuously on a space $Y$, with $Y^K$ empty and $Y^L$ contractible for every proper closed subgroup $L$ of $K$. Among compact Lie groups containing $K$ in a fixed set-theoretic universe, one can simultaneously assign to each literal subgroup inclusion $H\hookrightarrow G$ a continuous extension operator from the compact-open space of $K$-equivariant maps $H\to Y$ to that of maps $G\to Y$, using left translation on the domains. Each extended map agrees with the original on $H$, and the operators preserve identities and composition exactly.
 
 ## Scope notes
 

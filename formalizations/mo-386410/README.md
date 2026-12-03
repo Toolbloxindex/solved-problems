@@ -6,7 +6,7 @@ Is it possible to prove the following claim by adjusting Formanek's proof?” Fo
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it possible to prove the following claim by adjusting Formanek's proof?” For a characteristic-zero field $k$, polynomials $p,q \in R=k[x,y]$ with unit Jacobian determinant, and $I=Rp+Rq$, the proposed implication reads “If there exists $w \in R$ such that $k[p,q][w]+I=R$, then $k[p,q]=R$.
+Let $k$ be a field of characteristic zero and let $p,q\in R=k[x,y]$ have a nonzero constant Jacobian determinant. If there is a polynomial $w\in R$ such that every element of $R$ is a sum of an element of $k[p,q,w]$ and an element of the ideal $(p,q)$, then $p$ and $q$ generate $R$ as a $k$-algebra.
 
 ## Scope notes
 

@@ -1,4 +1,4 @@
-# Classification of $n$-dimensional Nash-submanifolds of $\mathbb{R}^n$: formal statement
+# Classification of n-dimensional Nash submanifolds of ℝⁿ: formal statement
 
 [Source problem](https://mathoverflow.net/questions/291250) (2018)
 
@@ -6,7 +6,7 @@ Let $M,N\subset \mathbb{R}^n$ be two open semi-algebraic subsets, and assume tha
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $M,N\subset \mathbb{R}^n$ be two open semi-algebraic subsets, and assume that $M$ and $N$ are $C^\infty$ diffeomorphic, i.e. isomorphic as smooth submanifolds of $\mathbb{R}^n$. Does this imply that $M$ and $N$ are also $C^\omega$-Nash diffeomorphic?
+In every dimension $n\geq 0$, if two open semialgebraic subsets of $\mathbb R^n$ admit a $C^\infty$ diffeomorphism, they admit a bijection for which both the forward and inverse maps are real analytic and have semialgebraic graphs on their respective domains.
 
 ## Scope notes
 

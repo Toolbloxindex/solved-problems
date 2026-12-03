@@ -1,4 +1,4 @@
-# Subgroup structure of $\mathrm{J}_4$: formal statement
+# Subgroup structure of J₄: formal statement
 
 [Source problem](https://mathoverflow.net/questions/501491) (2025)
 
@@ -6,7 +6,7 @@ Is it possible to construct $2^4:\mathrm{A}_8$ and $2^6:(\mathrm{L}_3(2)\times\m
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it possible to construct $2^4:\mathrm{A}_8$ and $2^6:(\mathrm{L}_3(2)\times\mathrm{S}_3)$ as intersections of some copies of $\mathrm{M}_{24}$ and $\mathrm{L}_5(2)$ inside $\mathrm{J}_4$? Each type is to be realized by an intersection of one copy of each group inside the same $\mathrm{J}_4$, with the pair of copies chosen separately for each type.
+For each $r\in\{1,2\}$, the fourth Janko group $J_4$ contains a copy of $M_{24}$ and a copy of $L_5(2)$ whose intersection is isomorphic to the setwise stabilizer of an $r$-dimensional subspace in $\mathrm{GL}_5(\mathbb F_2)$. The two pairs of subgroups may be chosen separately within the same $J_4$, giving intersection types $2^4\!:\!A_8$ and $2^6\!:\!(L_3(2)\times S_3)$, respectively.
 
 ## Scope notes
 

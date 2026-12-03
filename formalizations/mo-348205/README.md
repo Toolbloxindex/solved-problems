@@ -1,4 +1,4 @@
-# Multivariate Weierstrass preparation Theorem?: formal statement
+# Multivariate Weierstrass preparation theorem?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/348205) (2019)
 
@@ -6,7 +6,7 @@ Let $K$ be a complete local field, $C$ its completed algebraic closure, and $\ma
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $K$ be a complete local field, $C$ its completed algebraic closure, and $\mathfrak m$ the elements of the integral closure of $\mathcal O_K$ in $C$ with norm strictly less than one. Take a square system of formal power series over $\mathcal O_K$ whose Jacobian determinant at the origin is nonzero and a point in $\mathfrak m^n$. The Does $f(x_1,...,x_n)=(0,...,0)$ imply $x_1,...,x_n\in K^s$?
+Let $K$ be a complete, locally compact, nontrivially normed nonarchimedean field and $C$ its completed algebraic closure. For any $n\ge 0$, take $n$ formal power series in $n$ variables over the ring of integers $\mathcal O_K$ whose Jacobian determinant at the origin is nonzero, and take $x\in C^n$ with each coordinate integral over $\mathcal O_K$ and of norm strictly less than one. If the monomial terms of each series evaluated at $x$ sum to zero, then every coordinate of $x$ belongs to the separable closure of $K$ in $C$.
 
 ## Scope notes
 

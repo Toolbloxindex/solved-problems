@@ -1,4 +1,4 @@
-# The Stickelberger's annihilation theorem over an arbitrary number field: formal statement
+# Stickelberger’s annihilation theorem over an arbitrary number field: formal statement
 
 [Source problem](https://mathoverflow.net/questions/278866) (2017)
 
@@ -6,7 +6,7 @@ For a fixed $K\neq\mathbb{Q}$, is there always at least one prime $p$ such at Cl
 
 ## What the formal statement says
 
-For a fixed $K\neq\mathbb{Q}$, There is always at least one prime $p$ such at Cl$(K(\zeta_p))$ is not annihilated by $J_p$. Here $p$ must satisfy the preceding hypothesis $[K(\zeta_p):K]=p-1$.
+For every number field $K$ with $[K:\mathbb Q]>1$, there is a prime $p$ with $[K(\zeta_p):K]=p-1$ such that some element of the Stickelberger ideal acts nontrivially on some ideal class of $K(\zeta_p)$. With $\sigma_a(\zeta_p)=\zeta_p^a$, this ideal consists of the integral group-ring elements that are integral group-ring multiples of $\sum_{a=1}^{p-1}(a/p)\sigma_a^{-1}$ in the rational group ring.
 
 ## Scope notes
 

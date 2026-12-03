@@ -6,7 +6,7 @@ For positive integers $N\geq n$, let $\bu$ be a Gaussian random map $\bR^N\to\bR
 
 ## What the formal statement says
 
-For positive integers $N\geq n$, let $\bu$ be a Gaussian random map $\bR^N\to\bR^n$ whose sample maps are almost surely smooth and whose evaluation at each point has nondegenerate covariance. “I claim that under the above assumptions one can conclude that $0\in\bR^n$ is almost surely a regular value of $\bu$.
+For all integers $N\ge n\ge 1$, let $u$ be a random map from $\mathbb R^N$ to $\mathbb R^n$ on any probability space, with measurable point evaluations, jointly Gaussian laws for finite collections of evaluations, and almost surely smooth sample maps. If every point evaluation has a law absolutely continuous with respect to Lebesgue measure on $\mathbb R^n$, then almost surely the sample map has a surjective Fréchet derivative at every point where it takes the value zero.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Let $G$ be an arbitrary group and $R$ a commutative ring. Let $X$ be a finitely 
 
 ## What the formal statement says
 
-Let $G$ be an arbitrary group and $R$ a commutative ring. Let $X$ be a finitely generated left $RG$-module with $Ext^i_{RG}(X, X)=0$ for every $i\geq 1$, and let $H\leq G$ have finite index. “If I assume further that $RG$ is left Noetherian, then I want to know if $Ext^i_{RH}(X, X)=0$ holds” for every $i\geq 1$, with $X$ regarded as an $RH$-module by restriction.
+Let $G$ be any group, $R$ any commutative ring with identity, and $X$ a finitely generated left $RG$-module with $\operatorname{Ext}^i_{RG}(X,X)=0$ for every $i\ge 1$. If $RG$ is left Noetherian, then for every finite-index subgroup $H\le G$ the restriction $X|_H$ satisfies $\operatorname{Ext}^i_{RH}(X|_H,X|_H)=0$ for every $i\ge 1$.
 
 ## Scope notes
 

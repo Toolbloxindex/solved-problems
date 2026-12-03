@@ -1,4 +1,4 @@
-# Existence of $A\subset\Bbb{R}^n$ of finite measure and $\hat{1_A}\in\bigcap_{q>1}L^q$, but s.t. for some $1<p<\infty$, $1_A$ is no $L^p$-Fourier mult: formal statement
+# Existence of A ⊂ ℝⁿ of finite measure with Fourier transform 1̂ₐ in every Lᵠ for q > 1, but with 1ₐ failing to be an Lᵖ Fourier multiplier for some 1 < p < ∞: formal statement
 
 [Source problem](https://mathoverflow.net/questions/284613) (2017)
 
@@ -6,7 +6,7 @@ Is there some $n \in \Bbb{N}$, and a set $A \subset \Bbb{R}^n$ of finite measure
 
 ## What the formal statement says
 
-There is some $n \in \Bbb{N}$, and a set $A \subset \Bbb{R}^n$ of finite measure such that the Fourier transform $\widehat{1_A}$ of its indicator function satisfies $\widehat{1_A} \in \bigcap_{q > 1} L^q$, but such that there is some $p \in (1,\infty)$ such that $1_A$ is not a Fourier multiplier for $L^p$, i.e., such that the map $L^p \to L^p, g \mapsto g \ast \widehat{1_A}$ is not bounded (and thus not even well-defined).
+For some natural number $n$ there is a Lebesgue-measurable set $A\subseteq\mathbb R^n$ of finite measure whose indicator has Fourier transform $k$ in $L^q$ for every real $q>1$. For some real $p$ with $1<p<\infty$, no finite $C\geq 0$ ensures both $g*k\in L^p$ and $\|g*k\|_p\leq C\|g\|_p$ for every complex-valued $g\in L^p(\mathbb R^n)$.
 
 ## Scope notes
 

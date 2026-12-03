@@ -6,7 +6,7 @@ The claim is that the quotient of locally square-integrable real vector fields w
 
 ## What the formal statement says
 
-The claim is that the quotient of locally square-integrable real vector fields with square-integrable distributional curl by gradients of locally $H^1$ real potentials is a Banach space under the displayed norm. My problem is whether or not this is a Banach space equipped with the norm: $$\| [\mathbf u] \|_V = \left( \int_{\mathbb R^3} |\operatorname{curl} \mathbf u|^2 \right)^{1/2}. $$.
+Consider locally square-integrable real vector fields on $\mathbb R^3$ whose distributional curls lie in $L^2(\mathbb R^3;\mathbb R^3)$, modulo weak gradients of real $H^1_{\mathrm{loc}}(\mathbb R^3)$ potentials. With the operations induced by field addition and real scalar multiplication, the quotient is a Banach space with norm $\|[u]\|=\|\operatorname{curl}u\|_{L^2}$.
 
 ## Scope notes
 

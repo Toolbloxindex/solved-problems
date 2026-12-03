@@ -1,4 +1,4 @@
-# Series of the form $\sum_{a \in A} c_a e^{iax}$ vanishing on an interval with $A$ "sparse": formal statement
+# Series with sparse Fourier support vanishing on an interval: formal statement
 
 [Source problem](https://mathoverflow.net/questions/487650) (2025)
 
@@ -6,7 +6,7 @@ Let $A \subseteq \mathbb R$ be discrete with $\limsup_{r \to \infty}|A \cap [-r,
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $A \subseteq \mathbb R$ be discrete with $\limsup_{r \to \infty}|A \cap [-r,r]|/(2r)=0$, and let $(c_a)_{a\in A}$ belong to $\ell^2(A)$. If the series $$ S(x) = \sum_{a \in A} c_a e^{iax} $$ satisfies $S(x) = 0$ for all $x$ in some interval $I$, does it follow that $c_a=0$ for all $a$?
+Let $A ⊆ ℝ$ be discrete with $\limsup_{r\to\infty}|A∩[-r,r]|/(2r)=0$, counting an infinite intersection as infinite, and let $(c_a)_{a∈A}$ be square-summable complex coefficients. Suppose the exponential series sums to a tempered distribution, in the sense that the net of finite partial sums converges when paired by integration against each Schwartz function. If that distribution annihilates every Schwartz function compactly supported in some open interval $(l,u)$ with $l<u$, then $c_a=0$ for every $a∈A$.
 
 ## Scope notes
 

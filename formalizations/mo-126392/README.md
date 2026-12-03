@@ -6,7 +6,7 @@ Is it possible for a finitely generated, recursively presented group to have a n
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Is it possible for a finitely generated, recursively presented group to have a non-recursively presented outer automorphism group? The statement asserts the existence of such a group.
+There exists a group $G$ with a presentation on finitely many generators whose relator words form a recursively enumerable set. Its outer automorphism group $\operatorname{Aut}(G)/\operatorname{Inn}(G)$ has no presentation with recursively enumerable relator words on either a finite or a countably infinite generator alphabet.
 
 ## Scope notes
 

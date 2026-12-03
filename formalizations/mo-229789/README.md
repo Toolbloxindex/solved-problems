@@ -1,4 +1,4 @@
-# Multiplier operators on anisotropic weighted $L^2$ spaces: formal statement
+# Multiplier operators on anisotropic weighted L² spaces: formal statement
 
 [Source problem](https://mathoverflow.net/questions/229789) (2016)
 
@@ -6,7 +6,7 @@ Can we show that $\mathcal{M}: L^2_{\gamma_-,\gamma_+}(\mathbb{R})\to L^2_{\gamm
 
 ## What the formal statement says
 
-Can we $\mathcal{M}: L^2_{\gamma_-,\gamma_+}(\mathbb{R})\to L^2_{\gamma_-,\gamma_+}(\mathbb{R})$ is a bounded invertible operator for any given $\gamma_\pm\in\mathbb{R}$. The starting operator is the unweighted L² Fourier multiplier with a complex symbol that is bounded and analytic, with bounded analytic reciprocal, on some horizontal strip of positive half-width.
+Let $M$ act on complex $L^2(\mathbb R)$ by multiplication by a symbol $m$ after Fourier transform, with equality almost everywhere. Suppose that on some closed strip $|\operatorname{Im}z|\le k_0$ with $k_0>0$, the symbol is nowhere zero and both $m$ and $1/m$ are bounded and holomorphic on a neighborhood of each point of the strip, with boundedness required on the strip itself. For every real pair $\gamma_-,\gamma_+$, there is a bounded complex-linear automorphism with bounded inverse of the weighted $L^2$ space with density $(1+x^2)^{\gamma_-}$ for $x<0$ and $(1+x^2)^{\gamma_+}$ for $x\ge0$, agreeing almost everywhere with $M$ on the intersection with unweighted $L^2$.
 
 ## Scope notes
 

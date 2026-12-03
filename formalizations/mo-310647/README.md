@@ -6,7 +6,7 @@ For a Tychonoff space $X$, let $C_k(X)$ be the space of all continuous real-valu
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a Tychonoff space $X$, let $C_k(X)$ be the space of all continuous real-valued functions on $X$ with the compact-open topology. Is the space $C_k(X)$ Polish if it is Polishable in the sense that it admits a stronger Polish group topology?
+For every Tychonoff space $X$, suppose the additive group of continuous functions $X\to\mathbb R$ under pointwise addition admits a separable, completely metrizable group topology at least as fine as the compact-open topology. Then the compact-open topology on that function space is itself separable and completely metrizable.
 
 ## Scope notes
 

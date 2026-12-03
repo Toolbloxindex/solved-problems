@@ -1,4 +1,4 @@
-# all subsets borel: formal statement
+# All subsets Borel: formal statement
 
 [Source problem](https://mathoverflow.net/questions/224562) (2015)
 
@@ -6,7 +6,7 @@ Assume Martin's axiom and the negation of the continuum hypothesis. Suppose ever
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Assume Martin's axiom and the negation of the continuum hypothesis. Suppose every subset of a metric space $X$ is Borel. “Must every subset of $X$ be $F_{\sigma}$?
+Assume Martin’s axiom for families of fewer than continuum many dense sets and assume that the continuum is unequal to $\aleph_1$. In every metric space whose subsets are all Borel, each subset is a countable union of closed sets.
 
 ## Scope notes
 

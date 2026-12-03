@@ -6,7 +6,7 @@ Is there an upper bound, independent of d, to the number of critical points of $
 
 ## What the formal statement says
 
-There is an upper bound, independent of d, to the number of critical points of $y_d$ contained in the spherical disk. The bound is uniform over spherical harmonics of positive degree $d$ on the unit two-sphere and over centers of disks of radius $1/d^2$.
+There is a single natural number $B$ such that, for every positive integer $d$, every real spherical harmonic of degree $d$ on the unit two-sphere, and every center on the sphere, the open geodesic disk of radius $1/d^2$ contains at most $B$ distinct critical points of that harmonic. The harmonics are restrictions of nonzero homogeneous harmonic polynomials on $\mathbb R^3$, and critical points are the points where the differential along the sphere vanishes.
 
 ## Scope notes
 

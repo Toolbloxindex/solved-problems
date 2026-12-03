@@ -1,4 +1,4 @@
-# Are there "non-$C^1$ differentiable manifolds" that don't admit a $C^1$-structure?: formal statement
+# Are there "non-C¹ differentiable manifolds" that don't admit a C¹-structure?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/492925) (2025)
 
@@ -6,7 +6,7 @@ Does every such "non-$C^1$ differentiable manifold" admit a compatible $C^1$ atl
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Does every such "non-$C^1$ differentiable manifold" admit a compatible $C^1$ atlas?” Here the given atlas has everywhere differentiable transition maps, and the problem asks for a C¹ atlas whose changes of charts with the given atlas are everywhere differentiable.
+For every finite-dimensional Hausdorff, second-countable manifold without boundary equipped with an atlas whose transition maps are differentiable throughout their domains, there is a C¹ atlas on the same topological space. Every change of coordinates between a chart of the original atlas and a chart of the new atlas is differentiable throughout its domain in both directions.
 
 ## Scope notes
 

@@ -6,7 +6,7 @@ Let $G$ be a finitely presentable group. If we assume $H_2(G,Z/pZ) =0$, $p$ is a
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $G$ be a finitely presentable group. If we assume $H_2(G,Z/pZ) =0$, $p$ is a prime, then can we always find a finite presentation $\mathcal{P}$ of $G$ so that its presentation complex $K_{\mathcal{P}}$ satisfies $H_2(K_{\mathcal{P}},Z/pZ)=0$?
+For every finitely presented group $G$ and every prime $p$ with $H_2(G;\mathbb Z/p\mathbb Z)=0$ for trivial coefficients, there is a finite presentation of $G$ whose presentation complex has zero second homology over $\mathbb Z/p\mathbb Z$. Equivalently, the matrix of signed exponent sums for the relators of that presentation has trivial kernel modulo $p$.
 
 ## Scope notes
 

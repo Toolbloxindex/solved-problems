@@ -6,7 +6,7 @@ The problem “Is it also unknown, for a compact manifold $X$, whether $\mathrm{
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem “Is it also unknown, for a compact manifold $X$, whether $\mathrm{Homeo}(X)$ has CW homotopy type?” is stated as the proposition that for every compact topological manifold $X$, the space of self-homeomorphisms fixing the manifold boundary pointwise is homotopy equivalent to a CW complex.
+For every compact Hausdorff topological manifold $X$ of finite dimension, the space of self-homeomorphisms that fix each point of $\partial X$ is homotopy equivalent to a Hausdorff CW complex. The space inherits its topology from the compact-open topology on continuous self-maps of $X$, and the boundary condition is vacuous when $\partial X$ is empty, including in dimension zero.
 
 ## Scope notes
 

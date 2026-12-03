@@ -6,7 +6,7 @@ For a proper flat morphism of schemes whose geometric fibers are connected and r
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a proper flat morphism of schemes whose geometric fibers are connected and reduced, the problem is “Does the condition $f_\ast(\mathcal O_X) = \mathcal O_S$ necessarily hold?
+For every proper flat morphism of schemes $f:X\to S$ with geometrically connected and geometrically reduced fibers, the canonical map $\mathcal O_S\to f_*\mathcal O_X$ is an isomorphism of sheaves of rings.
 
 ## Scope notes
 

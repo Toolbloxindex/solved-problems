@@ -1,4 +1,4 @@
-# A convex version of the small uncountable cardinal $\mathfrak b$: formal statement
+# A convex version of the small uncountable cardinal 𝔟: formal statement
 
 [Source problem](https://mathoverflow.net/questions/409415) (2021)
 
@@ -6,7 +6,7 @@ For a linearly independent subset $B$ of a separable Banach space $X$, with $|B|
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For a linearly independent subset $B$ of a separable Banach space $X$, with $|B|<\mathfrak b$, and a countable subset $C$ of $B$, Can $B\setminus C$ be covered by countably many compact convex subsets of $X\setminus C$?
+In any separable real Banach space $X$, let $B$ be linearly independent with $|B|<\mathfrak b$, where $\mathfrak b$ is the least size of a subset of Baire space that cannot be covered by countably many compact sets. For each countable subset $C$ of $B$, there is a sequence of compact convex subsets of $X\setminus C$ whose union contains $B\setminus C$.
 
 ## Scope notes
 

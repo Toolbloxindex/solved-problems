@@ -6,7 +6,7 @@ Let $A$ be a finite dimensional algebra with finite global dimension g and Loewy
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $A$ be a finite dimensional algebra with finite global dimension g and Loewy length l and dimension of the Jacobson radical being r. Do we have $g \leq r-(l-2)$ ?
+For any finite-dimensional associative unital algebra $A$ over a field $K$, let $g$ be its finite left global dimension, let $\ell$ be the least nonnegative integer with $J(A)^\ell=0$ for the Jacobson radical $J(A)$, and put $r=\dim_K J(A)$. Then $g\leq r-(\ell-2)$ as an inequality in the integers.
 
 ## Scope notes
 

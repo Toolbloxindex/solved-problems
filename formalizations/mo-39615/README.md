@@ -1,4 +1,4 @@
-# The Mapping Cylinder of a Pullback Square: formal statement
+# The mapping cylinder of a pullback square: formal statement
 
 [Source problem](https://mathoverflow.net/questions/39615) (2010)
 
@@ -6,7 +6,7 @@ Given a pullback square from the fibration $q:X\to A$ to the fibration $p:Y\to B
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Given a pullback square from the fibration $q:X\to A$ to the fibration $p:Y\to B$, let $m:M\to N$ be the induced map from the mapping cylinder of $X\to Y$ to the mapping cylinder of $A\to B$. Is $m$ a fibration?
+In any pullback square of topological spaces with horizontal maps $f:X\to Y$ and $g:A\to B$ and vertical Hurewicz fibrations $q:X\to A$ and $p:Y\to B$, the induced map from the mapping cylinder of $f$ to that of $g$ is a Hurewicz fibration. Each cylinder attaches the time-one end of the product with $[0,1]$ to the codomain, and the induced map acts by $q\times\mathrm{id}_{[0,1]}$ on the product and by $p$ on the codomain.
 
 ## Scope notes
 

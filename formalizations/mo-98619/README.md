@@ -6,7 +6,7 @@ Fix a prime field $F$ and an uncountable collection $X$ of algebraically indepen
 
 ## What the formal statement says
 
-Fix a prime field $F$ and an uncountable collection $X$ of algebraically independent indeterminates over $F$. “There is an example of a subfield $E$ of $F(X)$ of the same cardinality as $X$ that is not isomorphic to $F(X)$.
+For every prime field $F$ and every uncountable set $X$ of independent indeterminates, the rational function field $F(X)$ contains a subfield $E$ of cardinality $|X|$ such that there is no field isomorphism between $E$ and $F(X)$.
 
 ## Scope notes
 

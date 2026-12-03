@@ -6,7 +6,7 @@ Given a one-dimensional foliation of the plane, the problem asks “Is there a g
 
 ## What the formal statement says
 
-Given a one-dimensional foliation of the plane, the There is a global diffeomorphism of the plane which maps all leaves of the foliation to curves with non zero curvature. The assertion is that such a diffeomorphism exists for every such foliation.
+For every smooth one-dimensional foliation of $\mathbb R^2$ given by compatible rectangular charts with horizontal plaques, there is a single smooth diffeomorphism of the whole plane under which every leaf has nonzero Euclidean curvature at every point. In each plaque parametrization of an image leaf, the velocity and acceleration have nonzero determinant throughout the plaque.
 
 ## Scope notes
 

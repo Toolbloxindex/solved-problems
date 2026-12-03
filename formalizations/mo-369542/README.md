@@ -6,7 +6,7 @@ Let $X$ and $Y$ be schemes over $\mathbb C$, let $E$ and $F$ be coherent sheaves
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $X$ and $Y$ be schemes over $\mathbb C$, let $E$ and $F$ be coherent sheaves on $X$ and $Y$ respectively, and let $p$ and $q$ be the projections from their product over $\mathbb C$. Is it always true that $\text{Tor}^i(p^*(E),q^*(F))=0$ for $i>0$ ?
+For any two $\mathbb C$-schemes $X,Y$ and coherent modules $E$ on $X$ and $F$ on $Y$, write $p,q$ for the projections from $Z=X\times_{\mathbb C}Y$. At every point $z\in Z$ and in every positive homological degree $i$, $\operatorname{Tor}_i^{\mathcal O_{Z,z}}((p^*E)_z,(q^*F)_z)$ vanishes.
 
 ## Scope notes
 

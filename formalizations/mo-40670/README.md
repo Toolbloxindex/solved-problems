@@ -6,7 +6,7 @@ I wish to know if this PDE can be solved (for a real smooth function $\rho$) on 
 
 ## What the formal statement says
 
-I wish to know if this PDE can be solved (for a real smooth function $\rho$) on a compact complex surface X : $\bar{\partial}\partial \rho \wedge \bar{\partial}\partial \rho + \bar{\partial}\partial \rho \wedge \bar{\partial}\partial \sigma + \bar{\partial}\partial \sigma \wedge \bar{\partial}\partial \sigma = 0$ where $\sigma$ is a given smooth real function on X.
+On every nonempty compact Hausdorff complex surface $X$, each smooth real-valued function $\sigma$ admits a smooth real-valued function $\rho$ such that $A\wedge A+A\wedge B+B\wedge B=0$ at every point, where $A=\bar\partial\partial\rho$ and $B=\bar\partial\partial\sigma$. The equation is imposed on the top-degree coefficient in local complex coordinates using unscaled Wirtinger derivatives.
 
 ## Scope notes
 

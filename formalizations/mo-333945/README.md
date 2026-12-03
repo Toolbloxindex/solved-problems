@@ -6,7 +6,7 @@ I am searching to generalize this to an arbitrary inner fibration $p:C \to D$, a
 
 ## What the formal statement says
 
-I am searching to generalize this to an arbitrary inner fibration $p:C \to D$, and $Map(x,y) \to Map(px,py)$ is a Kan fibration.” Here $x,y$ are any ordered pair of vertices of $C$, and the displayed map is induced by postcomposition with $p$ on cylinders with the prescribed constant ends.
+For any inner fibration $p:C\to D$ of simplicial sets and any ordered pair of vertices $x,y$ of $C$, postcomposition with $p$ gives a Kan fibration $\operatorname{Map}_C(x,y)\to\operatorname{Map}_D(p(x),p(y))$. Here the $r$-simplices of $\operatorname{Map}_C(x,y)$ are maps $\Delta^r\times\Delta^1\to C$ that restrict to the constant maps at $x$ and $y$ over endpoints $0$ and $1$, respectively, with the same construction used for $D$.
 
 ## Scope notes
 

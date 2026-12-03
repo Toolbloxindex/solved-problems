@@ -1,4 +1,4 @@
-# fpqc, formal smoothness: formal statement
+# Fpqc, formal smoothness: formal statement
 
 [Source problem](https://mathoverflow.net/questions/134596) (2013)
 
@@ -6,7 +6,7 @@ For schemes X and Y over a field k, the claim is that Y is formally smooth over 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. For schemes X and Y over a field k, the claim is that Y is formally smooth over k if X is formally smooth over k and the k-morphism f from X to Y is fpqc and formally smooth. The problem asks, “let $f:X\rightarrow Y$ a fpqc morphism such that $f$ is formally smooth and $X$ formally smooth, do we have $Y$ formally smooth?
+For any field $k$ and any flat, surjective, quasi-compact morphism $f:X\to Y$ of $k$-schemes, formal smoothness of both $f$ and $X\to\operatorname{Spec}k$ implies formal smoothness of $Y\to\operatorname{Spec}k$. Formal smoothness here requires a lift in every commutative square against an affine square-zero closed immersion.
 
 ## Scope notes
 

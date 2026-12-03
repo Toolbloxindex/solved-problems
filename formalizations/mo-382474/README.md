@@ -1,4 +1,4 @@
-# Poincaré's Lemma in the space of tempered distributions: formal statement
+# Poincaré's lemma in the space of tempered distributions: formal statement
 
 [Source problem](https://mathoverflow.net/questions/382474) (2021)
 
@@ -6,7 +6,7 @@ Does the same result still hold with $f\in \mathcal{S}'(\mathbb{R}^3,\mathbb{R}^
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Does the same result still hold with $f\in \mathcal{S}'(\mathbb{R}^3,\mathbb{R}^3)$ and $u\in \mathcal{S}'(\mathbb{R}^3)$? In other words, every real vector-valued tempered distribution on all of ℝ³ with zero distributional curl is the distributional gradient of a real scalar tempered distribution on ℝ³.
+For any triple $F$ of real tempered distributions on $\mathbb R^3$, if its Cartesian distributional curl is zero, there is a real tempered distribution $u$ on $\mathbb R^3$ whose three coordinate derivatives are the respective components of $F$.
 
 ## Scope notes
 

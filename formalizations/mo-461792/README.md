@@ -1,4 +1,4 @@
-# Isomorphic copies of $c_0$ in the projective tensor products: formal statement
+# Isomorphic copies of c₀ in the projective tensor products: formal statement
 
 [Source problem](https://mathoverflow.net/questions/461792) (2024)
 
@@ -6,7 +6,7 @@ Does there exist a reflexive Banach space $Y$ such that the projective tensor pr
 
 ## What the formal statement says
 
-There exists a reflexive Banach space $Y$ such that the projective tensor product $ Y \mathbin{\hat{\otimes}}_\pi Y$ contains an isomorphic copy of $c_0$.
+There exist a scalar field $\mathbb K$, real or complex, and a reflexive Banach space $Y$ over $\mathbb K$ such that a linear subspace of the completed projective tensor square $Y\widehat\otimes_\pi Y$, with its induced norm, is isomorphic by a continuous linear bijection with continuous inverse to $c_0(\mathbb N,\mathbb K)$, the space of null sequences with the supremum norm.
 
 ## Scope notes
 

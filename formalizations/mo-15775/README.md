@@ -6,7 +6,7 @@ Let a unital C*-subalgebra $\mathcal{C}$ of $\mathcal{B}$ have the property that
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let a unital C*-subalgebra $\mathcal{C}$ of $\mathcal{B}$ have the property that for every unital C*-algebra $\mathcal{A}$ containing $\mathcal{C}$ and every $\mathcal{C}$-bimodule map $\phi : \mathcal{A} \to \mathcal{B}$, the operator norm and the cb norm of $\phi$ coincide. “Does it follow that $\mathcal{C}$ is matricially norming for $\mathcal{B}$?
+Let $C$ be a closed unital *-subalgebra of a unital complex C*-algebra $B$. Suppose that for every unital complex C*-algebra $A$ and every injective unital complex *-homomorphism $C\to A$, each complex-linear $C$-bimodule map $A\to B$ has operator norm equal to the supremum of the operator norms of its entrywise matrix amplifications, allowing infinite norms. Then for every square matrix $M$ over $B$, its C*-matrix norm is the supremum of $\|xMy\|$ over rows $x$ and columns $y$ over $C$ with $\|xx^*\|\le 1$ and $\|y^*y\|\le 1$.
 
 ## Scope notes
 

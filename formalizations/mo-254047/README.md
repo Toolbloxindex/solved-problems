@@ -6,7 +6,7 @@ Let the finite-dimensional real vector space carry a lattice and take sharp rati
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let the finite-dimensional real vector space carry a lattice and take sharp rational polyhedral cones $\sigma\subseteq\tau$. Let $u$ be the inclusion of the lattice points of the dual of $\tau$ into those of the dual of $\sigma$. “Suppose $R[u]$ is flat for some nonzero commutative ring $R$. Can we conclude that $u$ is flat?
+For any finite-dimensional real vector space with a full lattice and any sharp rational polyhedral cones $\sigma\subseteq\tau$, let $u:A\hookrightarrow B$ include the dual-lattice points of $\tau^\vee$ into those of $\sigma^\vee$ as additive monoids. If $R[A]\to R[B]$ is flat for some nonzero commutative ring $R$ with identity, then $u$ is flat for the translation action. Explicitly, any $b,b'\in B$ have a common predecessor $c\in B$ with $b=u(a)+c$ and $b'=u(a')+c$ for some $a,a'\in A$, and any equality $u(a)+b=u(a')+b$ admits $c\in B$ and $d\in A$ with $b=u(d)+c$ and $a+d=a'+d$.
 
 ## Scope notes
 

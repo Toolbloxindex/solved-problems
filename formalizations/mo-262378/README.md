@@ -6,7 +6,7 @@ The Hilbert transform on the real line is given by the sign Fourier multiplier. 
 
 ## What the formal statement says
 
-The Hilbert transform on the real line is given by the sign Fourier multiplier. Bazin asks *There are some boundedness results of $\mathscr H$ from $L^p$ to $L^q$ for some values of $p,q\in (0,1)$?*.
+There exist exponents $0<p,q<1$, a complex-linear map $T:L^p(\mathbb R)\to L^q(\mathbb R)$ on complex-valued spaces with Lebesgue measure, and a finite constant $C\ge 0$ such that $\|Tu\|_q\le C\|u\|_p$ for every $u\in L^p(\mathbb R)$. For every $u\in L^p(\mathbb R)\cap L^2(\mathbb R)$, the output $Tu$ agrees almost everywhere with the $L^2$ function whose Fourier transform is $\operatorname{sgn}(\xi)\widehat u(\xi)$.
 
 ## Scope notes
 

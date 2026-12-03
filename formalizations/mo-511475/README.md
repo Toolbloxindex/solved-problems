@@ -1,4 +1,4 @@
-# If $I^3 F=0$, is there a central division $F$-algebra of 2-power index with a non-surjective norm?: formal statement
+# If I³(F) = 0, is there a central division F-algebra of 2-power index with a non-surjective norm?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/511475) (2026)
 
@@ -6,7 +6,7 @@ The problem asks for an example over some field $F$ of characteristic different 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for an example over some field $F$ of characteristic different from $2$. “Problem. Assume that $I^3(F)=0$. Does there exists a central simple $F$-algebra $A$ of $2$-primary index such that the reduced norm $\Nrd_A$ is not surjective ?
+There exist a field $F$ of characteristic different from two in which every three-fold Pfister form is hyperbolic, and a finite-dimensional central simple $F$-algebra $A$ whose central division representative has degree $2^k$ for some integer $k\ge 0$. For a matrix splitting over an algebraic closure of $F$, some $b\in F^\times$ has image different from the determinant of every $a\in A^\times$ under the splitting, so the reduced norm on units is not surjective.
 
 ## Scope notes
 

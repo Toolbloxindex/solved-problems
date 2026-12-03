@@ -6,7 +6,7 @@ For the precise representative of a real-valued BV function with zero jump part,
 
 ## What the formal statement says
 
-For the precise representative of a real-valued BV function with zero jump part, the problem is ‘$|Du|(u^{-1}(p)) = 0$ for all $p \in \mathbb R$?’.
+For every integer $n>0$, let $u:\mathbb R^n\to\mathbb R$ be Lebesgue integrable with a distributional gradient $Du$ given by a vector measure of finite total variation, and suppose $u$ agrees with its approximate limit wherever that limit exists. If $|Du|$ gives zero mass to the set of points with distinct approximate limits in opposite half-balls, then for every $p\in\mathbb R$ the level set $\{x:u(x)=p\}$ has $|Du|$ outer measure zero.
 
 ## Scope notes
 

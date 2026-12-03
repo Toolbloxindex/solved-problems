@@ -6,7 +6,7 @@ Let $Y,Z$ be $\mathbb{F}_p$-schemes equipped with identifications of their base 
 
 ## What the formal statement says
 
-The statement formalizes the following problem. Let $Y,Z$ be $\mathbb{F}_p$-schemes equipped with identifications of their base changes with the same $\overline{\mathbb{F}_p}$-scheme $X$, and let $F$ be the absolute Frobenius of $\operatorname{Spec}\overline{\mathbb{F}_p}$. If $1_Y\times F$ and $1_Z\times F$, two endomorphisms of X are equal, can we deduce that $Y\cong Z$?
+For any prime $p$, let $Y$ and $Z$ be $\mathbb F_p$-schemes with specified isomorphisms from their base changes to a common $\overline{\mathbb F_p}$-scheme $X$. If transporting $\mathrm{id}_Y\times F$ and $\mathrm{id}_Z\times F$ along those isomorphisms gives the same endomorphism of the underlying scheme $X$, where $F$ is induced by the $p$th-power map on $\overline{\mathbb F_p}$, then $Y$ and $Z$ are isomorphic over $\mathbb F_p$.
 
 ## Scope notes
 

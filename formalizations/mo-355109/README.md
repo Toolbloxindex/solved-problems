@@ -1,4 +1,4 @@
-# Boundedness of χ_({fₙ=0}) in the BV norm: formal statement
+# Boundedness of χ_({fₙ = 0}) in the BV norm: formal statement
 
 [Source problem](https://mathoverflow.net/questions/355109) (2020)
 
@@ -6,7 +6,7 @@ For a sequence uniformly bounded in $H^2(\Omega) \cap C^0(\bar\Omega)$ on a smoo
 
 ## What the formal statement says
 
-For a sequence uniformly bounded in $H^2(\Omega) \cap C^0(\bar\Omega)$ on a smooth bounded domain of dimension at most three, assume that its terms are nonnegative almost everywhere and that the zero-set indicators have a weak-* limit in $L^\infty(\Omega)$. The problem asks: I want to know whether the characteristic functions of the zero level sets $$\chi_{\{f_n=0\}}(x) = \begin{cases} 1 : f_n(x)=0\\ 0 : f_n(x) \neq 0 \end{cases}$$ are such that $\chi_{\{f_n=0\}}$ is bounded uniformly in $n$ in the BV space.
+Let $\Omega$ be a smooth bounded domain in $\mathbb R^d$ with $1\le d\le 3$, and let $(f_n)$ be a sequence of real functions continuous on $\overline\Omega$, uniformly bounded in both $H^2(\Omega)$ and the supremum norm on $\overline\Omega$, and nonnegative almost everywhere on $\Omega$. If the indicators of their pointwise zero sets converge weak-* in $L^\infty(\Omega)$, then each indicator belongs to $L^1(\Omega)$ and a single finite constant bounds all their relative BV norms, the sum of the $L^1$ norm and the variation tested by compactly supported $C^1$ vector fields in $\Omega$ of pointwise norm at most one.
 
 ## Scope notes
 

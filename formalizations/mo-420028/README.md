@@ -6,7 +6,7 @@ The problem asks for a single supertile assembled from all congruence classes of
 
 ## What the formal statement says
 
-The statement formalizes the following problem. The problem asks for a single supertile assembled from all congruence classes of hypercube nets. Can the $261$ unfoldings of the hypercube be face-to-face glued together, each used exactly once, to form a supertile that can then tile $3$-space monohedrally?
+There exists an assembly of 261 unfoldings of the unit 4-cube, one for each Euclidean congruence class of unfolding solids, allowing reflections. Each unfolding places the eight cubical facets with disjoint interiors and connects them along original square hinges matched pointwise, while the assembly also has disjoint cube interiors across unfoldings and connects the unfoldings through shared full square faces. Isometric copies of the union cover $\mathbb R^3$ with pairwise disjoint interiors.
 
 ## Scope notes
 

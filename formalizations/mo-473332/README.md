@@ -1,4 +1,4 @@
-# A $\mathbb{Z}_2$-equivariant map from $n$-torus to $2$-sphere that is null-homotopic is $\mathbb{Z}_2$-homotopic to a non-surjective map?: formal statement
+# A ℤ₂-equivariant map from n-torus to 2-sphere that is null-homotopic is ℤ₂-homotopic to a non-surjective map?: formal statement
 
 [Source problem](https://mathoverflow.net/questions/473332) (2024)
 
@@ -6,7 +6,7 @@ For a $\mathbb{Z}_2$-equivariant map $f: (S^1)^n \rightarrow S^2$, the problem i
 
 ## What the formal statement says
 
-For a $\mathbb{Z}_2$-equivariant map $f: (S^1)^n \rightarrow S^2$, the problem is “if $f$ is null-homotopic, then $f$ is $\mathbb{Z}_2$-homotopic to a non-surjective map from $n$-torus to $2$-sphere.
+For every natural number $n$, equip $(S^1)^n$ with simultaneous negation of its circle coordinates and $S^2$ with the antipodal action. Every continuous equivariant map $(S^1)^n\to S^2$ that is null-homotopic in the ordinary sense admits a homotopy through equivariant maps to a map whose image omits a point of $S^2$.
 
 ## Scope notes
 
