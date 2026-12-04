@@ -1,0 +1,120 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040061/results/mo-97949}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} The order-two de Bruijn graph has exactly one two-step walk between each ordered pair of vertices\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+In the order-two de Bruijn graph over any alphabet type, each ordered pair of vertices has exactly one directed walk of two edges.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+In the MathOverflow problem \emph{Generalised de Bruijn Graph}, user22882 considers a finite set \(S\) of words over a finite alphabet \(A\). No word in \(S\) occurs as a contiguous subword of another, and every position of every bi-infinite sequence over \(A\) lies in an occurrence of a word in \(S\). The problem asks what is known about the directed graphs obtained by using these words as vertices and allowing an edge when one word can be followed directly by another. It identifies \(S=A^n\) as the de Bruijn graph case for words of length \(n\). \href{https://mathoverflow.net/questions/97949}{MathOverflow problem}
+
+For finite \(A\), the family \(S=A^2\) satisfies the word-set conditions of the problem. It is finite, distinct words of length two cannot contain each other, and the block at positions \(k,k+1\) covers position \(k\) in any bi-infinite sequence.
+
+The statement submitted by @Genbox at upstream repository commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} gives a supporting result about walks in the order-two de Bruijn graph. The Lean graph uses one-letter overlap as its adjacency rule. Given two words of length two as endpoints, exactly one directed walk of two edges joins the first to the second, even if the endpoints coincide. The alphabet can be finite or infinite.
+
+\begin{prooftheorem}
+
+For every alphabet type \(A\) in Lean's \texttt{Type} and every \(u,v\in A^2\), there exists exactly one \(w\in A^2\) such that \(u\to w\) and \(w\to v\), where \(x\to y\) means there exists \(t=(t_0,t_1,t_2)\in A^3\) with \((t_0,t_1)=x\) and \((t_1,t_2)=y\).
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Write \(x=(x_0,x_1)\) and \(y=(y_0,y_1)\). If \(x\to y\), a witnessing triple \(t\) has \(t_1=x_1\) and \(t_1=y_0\), so \(x_1=y_0\). Conversely, if \(x_1=y_0\), the triple \((x_0,x_1,y_1)\) has first pair \(x\) and last pair \(y\). Thus \(x\to y\) holds exactly when \(x_1=y_0\).
+
+Now fix \(A\) and vertices \(u=(u_0,u_1)\) and \(v=(v_0,v_1)\). Set \(w=(u_1,v_0)\). Its first coordinate equals the second coordinate of \(u\), and its second coordinate equals the first coordinate of \(v\). The overlap criterion therefore gives both \(u\to w\) and \(w\to v\).
+
+If \(z=(z_0,z_1)\) is any intermediate vertex with \(u\to z\) and \(z\to v\), the first edge forces \(z_0=u_1\), and the second edge forces \(z_1=v_0\). The coordinate index set is \(\{0,1\}\), so these two equalities give \(z=w\) by coordinatewise equality. Lean checks the two coordinate cases separately.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97949.\allowbreak adj} defines adjacency by a three-letter witness with the two specified overlapping pairs.
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97949.\allowbreak main} states existence and uniqueness of the intermediate vertex for every alphabet type and every ordered pair of vertices. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040061/results/mo-97949/statement.lean}{Lean statement}
+\item
+  \texttt{mo97949\_adj\_iff} proves that adjacency is equivalent to equality of the two overlapping coordinates.
+\item
+  \texttt{OMA.solution} has the same statement as \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97949.\allowbreak main} and proves it using the overlap criterion. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040061/results/mo-97949/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{c0b107f020e4017f74e85778e2de92d1fb62ce98b1dd5a571d2da4035858e9bd}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{80d601e7ec500ea9ee07b5b20e0e25b913f80f346ee993118986532ceb5aa008}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040061/results/mo-97949}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
