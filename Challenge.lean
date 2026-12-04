@@ -5,7 +5,7 @@ public import Mathlib
 /-!
 # No surjective continuous map of the proposed homeomorphism groups
 
-In dimension one the group of Euclidean homeomorphisms admits neither of the proposed surjective continuous homomorphisms to the indicated additive function spaces.
+There is a Euclidean dimension in which the group of self-homeomorphisms, with the compact-open topology, admits neither a surjective continuous homomorphism to a Lebesgue–Bochner Lᵖ space for any 1 ≤ p < ∞, nor one to the compact-open space of continuous maps. Both target spaces consist of maps from the Euclidean space to itself and use pointwise addition.
 
 Mathematical source: https://mathoverflow.net/questions/346482
 -/
