@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={A group with a surjective word evaluation from a finite alphabet is finite exactly when its identity language is regular},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040083/results/mo-430232}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A group with a surjective word evaluation from a finite alphabet is finite exactly when its identity language is regular\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+For any assignment of a finite alphabet's letters to elements of a group such that every group element is the value of some word, the words evaluating to the identity form a regular language exactly when the group is finite.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The 2022 MathOverflow problem asks for applications in pure mathematics of Kleene's theorem equating the languages recognized by finite automata with those described by regular expressions. It suggests monoid generation as a possible direction. The catalogue credits TomKern for the source problem. \href{https://mathoverflow.net/questions/430232}{MathOverflow problem}
+
+The two comments posted on 11 September 2022 discuss direct automaton or semigroup proofs and Brzozowski's minimization algorithm. \href{https://mathoverflow.net/questions/430232\#comment1106983_430232}{First comment} and \href{https://mathoverflow.net/questions/430232\#comment1106996_430232}{second comment}
+
+The checked declaration formalizes Anisimov's theorem. Label the letters of a finite alphabet by elements of a group. Evaluate a word by multiplying its labels in order, using the identity for the empty word. Suppose every group element occurs as the value of some word. A deterministic finite automaton recognizes exactly the words with identity value if and only if the group is finite.
+
+This is a supporting result for the source problem. It gives a group-theoretic application of regular language theory by working directly with deterministic finite automata.
+
+The Lean statement comes from the upstream repository at commit \proofhash{213d6f035142bd7594055ae4757848a3752793a1} (statement credited to @marcusbuffett).
+
+\begin{prooftheorem}
+
+Let \(A\) be a finite alphabet, let \(G\) be a group, and let \(\ell\colon A\to G\). On the set \(A^*\) of finite words, define \(E(a_1\cdots a_n)=\ell(a_1)\cdots\ell(a_n)\) and \(E(\varepsilon)=1\) for the empty word \(\varepsilon\). If \(E\colon A^*\to G\) is surjective, then the identity language \(\{w\in A^*:E(w)=1\}\) is regular if and only if \(G\) is finite.
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Write \(uv\) for the concatenation of words \(u\) and \(v\). Evaluating \(uv\) first lists the group elements assigned to the letters of \(u\) and then those assigned to the letters of \(v\). Associativity of multiplication and the empty-product convention give \(E(uv)=E(u)E(v)\).
+
+\subsection{A regular identity language forces finiteness}\label{a-regular-identity-language-forces-finiteness}
+
+Suppose a deterministic finite automaton \(M\) recognizes the identity language. Write \(q(w)\) for the state reached from its start state by reading \(w\). Recognition means that \(q(w)\) is accepting exactly when \(E(w)=1\). Reading a concatenation \(uv\) reaches the same state as starting at \(q(u)\) and then reading \(v\), since the transitions are applied in order. Consequently, equal states after two words stay equal when the same suffix is read from both.
+
+By surjectivity, choose a representative word \(r(g)\) with \(E(r(g))=g\) for each \(g\in G\). We show that \(g\mapsto q(r(g))\) is injective. Suppose \(q(r(g))=q(r(h))\). Surjectivity also gives a word \(v\) with \(E(v)=h^{-1}\). Then \(E(r(h)v)=hh^{-1}=1\), so \(q(r(h)v)\) is accepting. The common suffix \(v\) gives \(q(r(g)v)=q(r(h)v)\), so \(q(r(g)v)\) is accepting as well. Hence \(E(r(g)v)=gh^{-1}=1\). Multiplying on the right by \(h\) gives \(g=h\). The group thus injects into the finite state set of \(M\) and is finite.
+
+\subsection{A finite group gives a recognizing automaton}\label{a-finite-group-gives-a-recognizing-automaton}
+
+Suppose \(G\) is finite. Let \(n=|G|\), let \(S=\{0,\ldots,n-1\}\) and choose a bijection \(e\colon G\to S\). Define a deterministic finite automaton with state set \(S\), start state \(e(1)\) and sole accepting state \(e(1)\). Its transition from \(s\) on letter \(a\) is \(e(e^{-1}(s)\ell(a))\).
+
+For every word \(w\) and every \(g\in G\), reading \(w\) from \(e(g)\) ends at \(e(gE(w))\). For the empty word this follows from \(E(\varepsilon)=1\). For a word \(aw\) with first letter \(a\), the first transition takes \(e(g)\) to \(e(g\ell(a))\). The induction hypothesis for the suffix \(w\), applied from this state, gives \(e((g\ell(a))E(w))\). By associativity and \(E(aw)=\ell(a)E(w)\), this is \(e(gE(aw))\).
+
+In particular, reading \(w\) from \(e(1)\) ends at \(e(E(w))\). By injectivity of \(e\), this is the accepting state \(e(1)\) exactly when \(E(w)=1\). Thus the automaton recognizes the identity language, proving regularity.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 430232.\allowbreak evalWord} defines word evaluation as the product of the list obtained by applying the letter assignment to each letter.
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 430232.\allowbreak main} states the equivalence between regularity of the identity language and finiteness of the group, for a finite alphabet and a surjective word evaluation. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040083/results/mo-430232/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 430232.\allowbreak evalWord\_\allowbreak append\_\allowbreak mo430232} proves that evaluating a concatenation gives the product of the two evaluations.
+\item
+  \texttt{OMA.solution} proves the type of \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 430232.\allowbreak main}. It uses state equality after a common suffix to prove finiteness and constructs an automaton on the finite set of group indices to prove regularity. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040083/results/mo-430232/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{213d6f035142bd7594055ae4757848a3752793a1} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{f68aa4474c0ac1c1c08df9d7bf5139a30e0f5944396e4b2c82ca9741a577c9c0}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{10c6d2738badda978f92dee173960fde70d6b6bdb2bbf352b4b1206a6b9422ed}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040083/results/mo-430232}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
