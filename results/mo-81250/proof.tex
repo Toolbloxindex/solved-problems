@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040060/results/mo-81250}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} Clipping to the unit interval minimizes finite weighted squared error\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+For any finite list of real targets with nonnegative weights, clipping each target to the unit interval minimizes the weighted sum of squared errors among all vectors with entries in the unit interval.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+Tom P's MathOverflow problem asks when treating the values of \(f\colon\mathbb R\to[0,1]\) as separate variables and setting the corresponding derivatives to zero can rigorously yield a minimum, at least locally, of an objective defined by several integrals of \(f\). \href{https://mathoverflow.net/questions/81250}{MathOverflow problem}
+
+The Lean theorem uses the statement from LeftToSolve\textquotesingle s open-math-agents repository (commit {\proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6}).} It gives a supporting result for coordinatewise minimization of a finite sum of independent quadratic terms. It proves optimality by comparing feasible values at each coordinate, including the endpoints of the interval. The index set \(\operatorname{Fin}(n)\) consists of the integers \(i\) with \(0\le i<n\) and is empty when \(n=0\).
+
+For any finite number of real target values and any nonnegative real weights, move each target outside the unit interval to the nearest endpoint and keep the targets inside the interval. The resulting vector is feasible and has weighted squared error at most that of every other vector with entries in the unit interval.
+
+\begin{prooftheorem}
+
+For every \(n\in\mathbb N\) and every pair of functions \(a,w\colon\operatorname{Fin}(n)\to\mathbb R\) with \(w_i\ge0\) for all \(i\), define \(c_i=\min\{1,\max\{0,a_i\}\}\). Then \(0\le c_i\le1\) for every \(i\), and for every \(f\colon\operatorname{Fin}(n)\to\mathbb R\) with \(0\le f_i\le1\) for every \(i\),
+
+\proofdisplay{
+\sum_{i\in\operatorname{Fin}(n)} w_i(c_i-a_i)^2
+\le \sum_{i\in\operatorname{Fin}(n)} w_i(f_i-a_i)^2.
+}
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Fix \(n,a,w\) with the stated weight condition. Both \(1\) and \(\max\{0,a_i\}\) are nonnegative, so their minimum \(c_i\) is nonnegative. It is at most \(1\) because \(1\) is one of the two arguments of the minimum.
+
+Let \(f\) satisfy the interval constraints and fix an index \(i\). We show that \((c_i-a_i)^2\le(f_i-a_i)^2\) by considering the position of \(a_i\) relative to the endpoints.
+
+\begin{itemize}
+\item
+  If \(a_i\le0\), then \(c_i=0\). Expanding both squares gives
+
+  \proofdisplay{
+  (f_i-a_i)^2-(c_i-a_i)^2=f_i(f_i-2a_i)\ge0.
+  }
+
+  The first factor is nonnegative by feasibility, and the second is nonnegative since \(f_i\ge0\) and \(a_i\le0\).
+\item
+  If \(0<a_i\le1\), then \(c_i=a_i\). The squared error at \(c_i\) is zero, and \((f_i-a_i)^2\) is nonnegative because it is a real square.
+\item
+  If \(1<a_i\), then \(c_i=1\). Expanding gives
+
+  \proofdisplay{
+  (f_i-a_i)^2-(c_i-a_i)^2=(1-f_i)(2a_i-1-f_i)\ge0.
+  }
+
+  The first factor is nonnegative by \(f_i\le1\). The second is nonnegative because \(2a_i-1-f_i=2(a_i-1)+(1-f_i)\) and both terms are nonnegative.
+\end{itemize}
+
+In the endpoint cases Lean derives the sign of the second factor by linear arithmetic, then expands the nonnegative product to obtain the squared-error comparison. In the middle case it uses nonnegativity of the square directly. At each index the comparison is preserved on multiplying by \(w_i\), by the weight hypothesis \(w_i\ge0\). Monotonicity of finite sums now gives the claimed inequality. For \(n=0\) the interval constraints are vacuous and both sums are zero.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 81250.\allowbreak main} states feasibility of the clipped vector and the global comparison with every feasible vector, for arbitrary \(n\), targets and nonnegative weights. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040060/results/mo-81250/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that same proposition. It uses \texttt{mul\_\allowbreak le\_\allowbreak mul\_\allowbreak of\_\allowbreak nonneg\_\allowbreak left} to weight the coordinate inequalities and \texttt{Finset.sum\_le\_sum} to combine them. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040060/results/mo-81250/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{9a588b9ce1ae6463e7f2629ae9eb5322f00c507601a2cc0a025eb888046cf749}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{ed3c7b87c9e342a6cb3f7d840eccfda2a8f541fee004cdf0ef4f1e0ed15fa224}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040060/results/mo-81250}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
