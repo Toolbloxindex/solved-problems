@@ -9,6 +9,7 @@ We give a computer-assisted exclusion of 14-fold planar covers of $K_{1,2,2,2}$,
 **Theorem.** There is no 14-fold planar cover of $K_{1,2,2,2}$. Consequently, $K_{1,2,2,2}$ has no planar cover of positive fold less than 16.
 
 - [Read the paper](negami-fold14.pdf) · [LaTeX and BibTeX](paper/) · [Buildable source archive](negami-fold14-sources.tar.gz)
+- [Research website](https://www.tomdco.com/proofs/negami-fold14)
 - [Zenodo preprint and replay archive (10.5281/zenodo.24843416)](https://doi.org/10.5281/zenodo.24843416)
 - [Replay instructions](REPLAY.md), [search and checkers](p1s2), [certificates](p1s2/cert), and [SHA-256 manifest](SHA256SUMS)
 - [Independent AI red-team review](redteam/REDTEAM.md)
