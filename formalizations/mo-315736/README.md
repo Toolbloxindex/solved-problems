@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The pare
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030002/mo-315736) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/173919)
+Proved elsewhere · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030002/mo-315736) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/173919) · [Upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/5190cc3f98639bc3c4a02ff704a365c0c1caeb40/proofs/mo-315736.lean)
 
 ## Verification
 

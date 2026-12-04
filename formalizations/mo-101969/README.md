@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The Dira
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-101969) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175791)
+LeftToSolve PR · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-101969) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175791)
 
 ## Verification
 

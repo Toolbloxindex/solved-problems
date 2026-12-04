@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The sphe
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030004/mo-511494) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174813)
+LeftToSolve PR · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030004/mo-511494) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174813)
 
 ## Verification
 

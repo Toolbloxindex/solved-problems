@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. Independ
 
 ## Status
 
-LeftToSolve PR · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-391970) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/187164)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-391970) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/187164)
 
 ## Verification
 

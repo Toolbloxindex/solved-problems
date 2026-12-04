@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. Existenc
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030009/mo-114059) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/180993)
+LeftToSolve PR · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030009/mo-114059) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/180993)
 
 ## Verification
 
