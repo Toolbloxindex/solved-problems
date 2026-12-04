@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={For a rational prime \(p\) and a prime \(P\) unramified above \(p\) in a number field \(K\), the \(p^2\)-th cyclotomic extension of \(K\) is abelian with ramification index \(p(p-1)\) at every prime above \(P\)},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\mathbbm}[1]{\mathbb{#1}}
+\providecommand{\square}{\mathbin{\mdlgwhtsquare}}
+\providecommand{\argmin}{\operatorname*{arg\,min}}
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040101/results/mo-219592}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} For a rational prime \(p\) and a prime \(P\) unramified above \(p\) in a number field \(K\), the \(p^2\)-th cyclotomic extension of \(K\) is abelian with ramification index \(p(p-1)\) at every prime above \(P\)\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+For a rational prime p and a prime P unramified above p in a number field K, adjoining a primitive p\^{}2-th root of unity gives an abelian extension of K with ramification index p(p - 1) at every prime above P.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+In the 2015 MathOverflow problem posed by user75536, a finite place \(v\) of a number field \(K\) is unramified above a rational prime \(p\). The problem asks whether the completion of the maximal abelian extension \(K^{\mathrm{ab}}\) at a place \(w\) extending \(v\) is tame over \(K_v\). A September 2015 comment hints at the obstruction by asking about adjoining roots of unity of \(p\)-power order to \(\mathbb Q_p\). \href{https://mathoverflow.net/questions/219592}{Source problem} · \href{https://mathoverflow.net/questions/219592\#comment541570_219592}{Cyclotomic hint}
+
+The upstream Lean repository records the statement at commit \proofhash{ddc2d27c5f9695c4af19c9e50c9d6582c510beab} (statement credited to @romechenko).
+
+Write \(\mathcal O_F\) for the ring of integers of a number field \(F\), and write \(e(\mathfrak q/\mathfrak p)\) for the ramification index at a prime \(\mathfrak q\) lying over \(\mathfrak p\). Above \((p)\), being unramified means having ramification index \(1\), since the residue fields are finite and hence perfect.
+
+The Lean theorem gives a supporting result about a finite global extension. For any rational prime \(p\) and any number field \(K\) with a prime unramified above \(p\), adjoining a primitive \(p^2\)-th root of unity gives an extension \(L/K\) that is Galois with commuting automorphisms over \(K\). The ramification index is \(p(p-1)\) at each prime above the given one.
+
+To apply the finite-layer theorem to the source problem, embed the abelian extension \(L\) into \(K^{\mathrm{ab}}\) over \(K\) and restrict \(w\) to \(L\). The inclusion of valued fields extends to an embedding of the completion of \(L\) into the completion of \(K^{\mathrm{ab}}\). Completing the finite extension preserves its ramification index at the prime determined by \(w\). Since \(p\) divides \(p(p-1)\), this gives a wildly ramified finite subextension over \(K_v\). A tame extension has only tame finite subextensions, so this deduction gives a negative answer to the source problem.
+
+\begin{prooftheorem}
+
+Let \(p\) be a rational prime and \(K\) a number field. Let \(P\) be a prime ideal of \(\mathcal O_K\) contracting to \((p)\) in \(\mathbb Z\) with \(e(P/(p))=1\). Put \(L=K(\zeta_{p^2})\), where \(\zeta_{p^2}\) is a primitive \(p^2\)-th root of unity. Then \(L/K\) is Galois, its \(K\)-automorphisms commute pairwise, and every prime ideal \(Q\) of \(\mathcal O_L\) contracting to \(P\) satisfies
+
+\proofdisplay{
+e(Q/P)=p(p-1).
+}
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+\subsection{The cyclotomic extension and its degree}\label{the-cyclotomic-extension-and-its-degree}
+
+Since \(p\) is prime, \(p^2\) is nonzero. The extension \(L/K\) is the splitting field of \(X^{p^2}-1\), since the powers of a primitive root give all the \(p^2\)-th roots of unity. The polynomial is separable in characteristic zero, so the extension is Galois. A \(K\)-automorphism sends \(\zeta_{p^2}\) to \(\zeta_{p^2}^a\) for some unit \(a\) modulo \(p^2\). The exponent determines the automorphism because the root generates \(L\), and exponents multiply under composition. Thus the group is commutative. Lean uses Mathlib\textquotesingle s cyclotomic Galois and commutativity theorems for these two conclusions.
+
+For the degree bound, let \(n\) be a positive integer and let \(z\) be a primitive \(n\)-th root of unity in a cyclotomic extension of order \(n\) over a characteristic-zero field \(F\). Mathlib\textquotesingle s generation theorem gives that the \(F\)-algebra generated by \(z\) is the whole extension. The intermediate field \(F(z)\) contains that algebra and therefore equals the whole extension as well. The cyclotomic polynomial \(\Phi_n\) over \(F\) is monic, vanishes at \(z\), and has degree \(\varphi(n)\), where \(\varphi\) is Euler\textquotesingle s totient function. Thus \(z\) is integral over \(F\) and its minimal polynomial divides \(\Phi_n\). The degree of \(F(z)/F\) equals the degree of that minimal polynomial, so it is at most \(\varphi(n)\). Applied to \(K\) and \(n=p^2\), this yields
+
+\proofdisplay{
+[L:K]\le \varphi(p^2)=p(p-1).
+}
+
+The prime-power totient formula applies since \(p\) is prime and the exponent \(2\) is positive. Lean checks the two closed propositions \(0<2\) and \(2-1=1\) in \(\mathbb N\) by computation. Both evaluate to true.
+
+\subsection{\texorpdfstring{Upper bound at a prime above \(P\)}{Upper bound at a prime above P}}\label{upper-bound-at-a-prime-above-p}
+
+Fix a prime \(Q\) of \(\mathcal O_L\) contracting to \(P\). The ideal \(P\) contains the image of \(p\) by the contraction hypothesis. That image is nonzero in the characteristic-zero ring \(\mathcal O_K\), so \(P\) is nonzero, and hence maximal in the Dedekind domain \(\mathcal O_K\). The finite extension \(L\) is a number field. The rings of integers are domains, and \(\mathcal O_K\) embeds in \(\mathcal O_L\), so a nonzero element of \(\mathcal O_K\) acts on \(\mathcal O_L\) without annihilating any nonzero element. These facts give the hypotheses for Mathlib\textquotesingle s bound of the ramification index by the field degree. Since \(Q\) contracts to the nonzero prime \(P\), the index used in that bound equals \(e(Q/P)\). Consequently
+
+\proofdisplay{
+e(Q/P)\le [L:K]\le p(p-1).
+}
+
+\subsection{Lower bound from the rational cyclotomic field}\label{lower-bound-from-the-rational-cyclotomic-field}
+
+Let \(E=\mathbb Q(\zeta_{p^2})\). The polynomial \(X^{p^2}-1\) over \(\mathbb Q\) splits in \(L\), since it splits there over \(K\) and the maps from \(\mathbb Q\) into \(K\) and \(L\) are compatible. By the splitting-field embedding theorem, \(E\) therefore embeds into \(L\) over \(\mathbb Q\). This embedding sends algebraic integers to algebraic integers, since it preserves monic equations over \(\mathbb Z\). Let \(R\) be the contraction of \(Q\) to \(\mathcal O_E\). It is prime, and it lies over \((p)\). Indeed, contracting \(Q\) directly to \(\mathbb Z\) gives \((p)\) by first contracting through \(\mathcal O_K\), and the contraction through \(\mathcal O_E\) gives the same ideal of \(\mathbb Z\).
+
+Mathlib\textquotesingle s rational prime-power cyclotomic ramification theorem gives \(e(R/(p))=p(p-1)\). It applies because \(E\) is the cyclotomic field over \(\mathbb Q\) of order \(p^2\), \(p\) is prime, and \(R\) lies over \((p)\). All the primes in the tower through \(E\) are nonzero since they lie over \((p)\). Multiplicativity gives \(e(Q/(p))=e(R/(p))\,e(Q/R)\), and \(e(Q/R)\) is a positive integer. Lean uses the resulting lower bound \(e(R/(p))\le e(Q/(p))\).
+
+In the tower through \(K\), the contraction of \(Q\) is \(P\) and \(e(P/(p))=1\). Multiplicativity gives
+
+\proofdisplay{
+p(p-1)=e(R/(p))\le e(Q/(p))
+=e(P/(p))\,e(Q/P)=e(Q/P).
+}
+
+Together the two bounds give the claimed equality for every \(Q\) over \(P\).
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 219592.\allowbreak main} states the Galois and commutativity conclusions for the \(p^2\)-th cyclotomic extension and the ramification-index equality at every prime above \(P\), under the hypotheses of the theorem. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040101/results/mo-219592/statement.lean}{Lean statement}
+\item
+  \texttt{mo219592\_\allowbreak finrank\_\allowbreak le} is the private degree bound for a cyclotomic extension generated by a primitive root of nonzero order in characteristic zero. It bounds the degree by the totient of that order.
+\item
+  \texttt{OMA.solution} proves the type of \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 219592.\allowbreak main} using this degree bound and the ramification theorem for the rational cyclotomic field. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040101/results/mo-219592/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{ddc2d27c5f9695c4af19c9e50c9d6582c510beab} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{c2924e1fabbf8477a3834dd2f81a46b472a9a3b71a4268c711eb52ce25db4fd3}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{a0222d34e457082ea5fb5a3149726762f7cbc8575d4941982dfcc1c45fe36a86}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040101/results/mo-219592}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}

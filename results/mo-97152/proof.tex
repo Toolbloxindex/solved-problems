@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={No program decides strict positivity on \([0,1]\) from rational-input approximation codes for real functions continuous there},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\mathbbm}[1]{\mathbb{#1}}
+\providecommand{\square}{\mathbin{\mdlgwhtsquare}}
+\providecommand{\argmin}{\operatorname*{arg\,min}}
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040101/results/mo-97152}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} No program decides strict positivity on \([0,1]\) from rational-input approximation codes for real functions continuous there\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+There is no partial recursive tester that returns 1 for strict positivity throughout {[}0,1{]} and 0 otherwise on every valid code for a real function continuous on {[}0,1{]}, where a valid code returns a rational approximation with error at most 1/(k+1) for every rational input in {[}0,1{]} and every natural precision index k.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The 2012 MathOverflow problem asks for an algorithm to test strict positivity of a continuous right-hand side in a scalar circuit model on a bounded closed interval \([a,b]\). It gives a polynomial and a formula involving a sine as examples and leaves the general input representation unspecified. \href{https://mathoverflow.net/questions/97152}{MathOverflow problem}
+
+The 2012 answer discusses polynomial nonnegativity. Comments suggest Sturm sequences for testing positivity of univariate polynomials and point to work on expressions involving sines and polynomials. \href{https://mathoverflow.net/a/97170}{Answer on polynomial nonnegativity} · \href{https://mathoverflow.net/questions/97152\#comment249351_97152}{Comment on Sturm sequences} · \href{https://mathoverflow.net/questions/97152\#comment249352_97152}{Comment on sines and polynomials}
+
+The catalogue credits Adel Ahmadyan for the source problem. The upstream Lean repository at commit \proofhash{a5afd3b7d73d76749f16d4b2a04ba32a2994a45f} supplies the statement credited to @marcusbuffett.
+
+The theorem is a supporting result for the problem. Even if a tester is only required to return an answer for valid approximation codes, the code alone cannot always tell it whether a real function continuous on the unit interval stays strictly above zero throughout that interval. The proof uses codes for constant functions.
+
+Write \(I=[0,1]\). A program code denotes a partial recursive function on natural numbers. The input for a rational \(q\) and precision index \(k\in\mathbb N\) is the natural-number pair of the encoding of \(q\) and \(k\). An output decodes by unpairing it, reading the first component as an encoded integer \(a\), and using the second component \(m\) to give the positive denominator \(m+1\). The decoded value is \(a/(m+1)\). A code represents \(f\) if, for every rational \(q\in I\) and every \(k\), it returns a value whose absolute error from \(f(q)\) is at most \(1/(k+1)\).
+
+\begin{prooftheorem}
+
+There is no tester code \(t\) such that, for every code \(c\) and every function \(f\colon\mathbb R\to\mathbb R\) continuous on \(I\) and represented by \(c\), one of the following holds.
+
+\end{prooftheorem}
+
+\begin{itemize}
+\tightlist
+\item
+  On the encoding of \(c\), the tester returns \(1\), and \(f(x)>0\) for every real \(x\in I\).
+\item
+  On the encoding of \(c\), the tester returns \(0\), and \(\neg(\forall x\in I,\ f(x)>0)\).
+\end{itemize}
+
+\section{Proof}\label{proof}
+
+Suppose such a tester \(t\) exists. For a code \(c\) and a natural number \(s\), let \(E_s(c)\) be the result of the bounded evaluator for \(t\) on the encoding of \(c\) at bound \(s\). This evaluator is primitive recursive. Its completeness property says that evaluation of \(t\) on this input returns \(0\) exactly when \(E_s(c)\) reports \(0\) for some \(s\).
+
+\subsection{Constructing a program that can use its own code}\label{constructing-a-program-that-can-use-its-own-code}
+
+For each \(c\), define a real number \(A(c)\). If any \(E_s(c)\) reports \(0\), let \(m\) be the least such \(s\) and put \(A(c)=1/(m+1)\). Otherwise put \(A(c)=0\). By completeness of the bounded evaluator, \(A(c)>0\) exactly when \(t\) on the encoding of \(c\) returns \(0\). The definition of \(A(c)\) uses a classical case distinction. The approximation program uses the following bounded search.
+
+For a proposed code \(c\) and natural-number input \(n\), search the bounds \(s=0,1,2,\ldots\) in order. At each \(s\), apply the following rules in order.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  If \(E_s(c)\) reports \(0\), return the pair of the integer encoding of \(1\) and \(s\). This decodes to \(1/(s+1)\).
+\item
+  If \(s=n\), return the pair of the integer encoding of \(0\) and \(0\). This decodes to \(0\).
+\item
+  Otherwise continue the search.
+\end{enumerate}
+
+The candidate at each \(s\) is primitive recursive in \((c,n,s)\). It uses bounded evaluation, the encoding of \(c\), equality tests, pairing, and conditional selection between the indicated outputs and absence of an output. The partial recursive search theorem used in Lean says that searching a computable sequence of optional outputs for its first available value defines a partial recursive operation. If the candidate at a bound yields a value and all earlier candidates are absent, this search returns that value. For every natural-number input \(n\), the search visits only bounds in \(\{0,\ldots,n\}\). It returns the encoded reciprocal at the first bound reporting \(0\), if one occurs in that range, and the encoded rational \(0\) otherwise.
+
+Apply the fixed-point theorem for partial recursive codes to this two-argument partial recursive operation. It gives a code \(c\) whose evaluation at each \(n\) equals the result of the search with parameters \((c,n)\). In particular, the code tested inside the search is the very code whose evaluation performs the search, as given by the fixed-point equality.
+
+\subsection{Verifying the approximation guarantee}\label{verifying-the-approximation-guarantee}
+
+Let \(f(x)=A(c)\) for all real \(x\). This constant function is continuous on \(I\). Fix a rational \(q\in I\) and a precision index \(k\). The input \(n\) is the natural-number pair of the encoding of \(q\) and \(k\). The pairing function is at least its second component, so \(k\le n\).
+
+If the least bound \(m\) reporting \(0\) exists and satisfies \(m\le n\), no bound before \(m\) meets either stopping condition. At \(m\) the search returns the code for \(1/(m+1)\), even if \(m=n\), because the test for an output of \(0\) from \(t\) takes precedence. The returned value equals \(A(c)\), giving error zero.
+
+If the least bound \(m\) exists and \(m>n\), no bound through \(n\) reports \(0\), so the search returns the code for \(0\) at \(n\). The error is \(1/(m+1)\). Since \(k\le n<m\), the positive denominators satisfy \(k+1\le m+1\). Taking reciprocals gives \(1/(m+1)\le 1/(k+1)\).
+
+If no bound reports \(0\), the search again returns the code for \(0\) at \(n\), and \(A(c)=0\) gives error zero. These cases prove that \(c\) represents \(f\).
+
+\subsection{Contradicting both tester outcomes}\label{contradicting-both-tester-outcomes}
+
+The tester\textquotesingle s specification applies to this \(c\) and \(f\) by the continuity and representation just established. If it returns \(1\) and \(f\) is strictly positive on \(I\), apply the positivity condition at \(0\). The inequalities \(0\le 0\le 1\) give \(0\in I\), so \(A(c)>0\). By the characterization of \(A(c)>0\), evaluation of the same tester on the same input also returns \(0\). A partial function has at most one value at each input, so this gives the impossible equality \(1=0\) in \(\mathbb N\).
+
+If the tester returns \(0\) and the strict positivity condition fails, its output implies \(A(c)>0\). Since \(f\) is constant with that value, \(f(x)>0\) at every \(x\in I\), contradicting the failure of the condition. Both possibilities contradict the tester\textquotesingle s specification.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97152.\allowbreak rationalValue} decodes natural-number outputs as quotients of an integer and a positive denominator. \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97152.\allowbreak Represents} specifies the approximation condition on rational inputs in \(I\).
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97152.\allowbreak main} states the nonexistence of a tester satisfying the two output clauses for all codes representing functions continuous on \(I\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040101/results/mo-97152/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.\allowbreak mo97152Candidate} defines the optional output at each search bound. \texttt{OMA.\allowbreak mo97152CandidateComputable} proves its computability, and \texttt{OMA.mo97152First} shows that the search returns the first available value. \texttt{OMA.\allowbreak mo97152Rational} verifies the decoding of a pair formed from an encoded integer and a denominator index.
+\item
+  \texttt{OMA.mo97152Value} defines the constant value from the first bound reporting \(0\). \texttt{OMA.\allowbreak mo97152Positive} characterizes its positivity by the tester\textquotesingle s output, and \texttt{OMA.\allowbreak mo97152Represents} proves that any code satisfying the search equality represents the corresponding constant function.
+\item
+  \texttt{OMA.solution} has the statement of \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 97152.\allowbreak main}. It applies the fixed-point theorem and rules out the two tester outcomes. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040101/results/mo-97152/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{a5afd3b7d73d76749f16d4b2a04ba32a2994a45f} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{fd65e98c0cf10ec59a1ad4de17a9c3fa7596203e3e892285ba9918d6e3f115ff}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{b9a988e748a77dde2d8a96706d1a7b0e3b208dbfb45cb59f02b503056f57fa01}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040101/results/mo-97152}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
