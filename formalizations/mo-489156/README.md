@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The ambi
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030006/mo-489156)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030006/mo-489156) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189369)
 
 ## Verification
 
