@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030036/results/mo-285531}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A counterexample to substituting the current displacement into the wave memory integral\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\par}
+\end{center}
+\begin{abstract}
+For the history u(s,x) = sx² with weight one, at time one and position zero the wave memory integral equals 1, while substituting the current displacement inside it gives 2.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+Gustave's MathOverflow problem asks for advice or references on applying nonautonomous semigroup methods to the wave equation
+
+\proofdisplay{
+u_{tt}(t)-\Delta u(t)+\int_0^t g(s)\Delta u(s)\,ds=0.
+}
+
+In the proposed first-order Cauchy system, the time integral of the operator \(g(s)\Delta\) acts on the current displacement \(u(t)\). This gives \(\bigl(\int_0^t g(s)\,ds\bigr)\Delta u(t)\) in place of the integral over past displacements. \href{https://mathoverflow.net/questions/285531}{MathOverflow problem}
+
+The Lean proof uses the statement submitted by @Genbox in the upstream repository at commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6}.
+
+The checked declaration provides a supporting result about the proposed substitution. For one smooth history on the real line with weight identically one, it says that at time one and position zero, integrating the past profiles' spatial second derivatives gives a different value from multiplying the current profile's spatial second derivative by the integrated weight. The declaration assumes no wave equation or initial data for this history. The source problem's request for a semigroup treatment remains unanswered by this result.
+
+\begin{proofcounterexample}
+
+Take \(u(s,x)=sx^2\) for \(s,x\in\mathbb R\) and let \(g(s)=1\). With \(\partial_x^2\) denoting the second derivative in the spatial variable, the history term and its proposed replacement differ at time \(1\) and position \(0\).
+
+\proofdisplay{
+\int_0^1 \partial_x^2 u(s,0)\,ds
+\ne
+\left(\int_0^1 1\,ds\right)\partial_x^2 u(1,0).
+}
+
+\end{proofcounterexample}
+
+\section{Proof}\label{proof}
+
+The history is smooth because it is a polynomial in \((s,x)\). In one spatial dimension, the Laplacian is the second derivative in \(x\).
+
+Fix \(s\in\mathbb R\). The identity function has derivative \(1\) at every real \(x\). Applying the power rule and then the constant multiple rule gives \(\partial_x u(s,x)=s(2x)\) for every \(x\). Lean uses this pointwise equality to identify the first derivative as a function. Applying the constant multiple rule to the identity twice, with multipliers \(2\) and \(s\), gives \(\partial_x^2 u(s,0)=2s\).
+
+The functions \(s\mapsto 2s\) and \(s\mapsto 1\) are continuous on \([0,1]\), so the interval integrals exist. Pulling out the factor \(2\) and using the interval integral formula for the identity function gives
+
+\proofdisplay{
+\int_0^1 2s\,ds=2\frac{1^2-0^2}{2}=1.
+}
+
+The integral of \(1\) is \(1-0=1\), and the second derivative formula at \(s=1\) gives \(\partial_x^2 u(1,0)=2\). The right side is therefore \(1\cdot 2=2\). Lean's numerical normalization evaluates the left integral's endpoint expression to \(1\) and verifies the resulting inequality \(1\ne 2\), with both calculations over \(\mathbb R\).
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 285531.\allowbreak main} states the inequality for the fixed history \(u(s,x)=sx^2\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030036/results/mo-285531/statement.lean}{Lean statement}
+\item
+  \texttt{mo285531\_\allowbreak second\_\allowbreak deriv} is the private lemma giving the spatial second derivative at zero as \(2s\) for every real \(s\).
+\item
+  \texttt{OMA.solution} proves the type of the main declaration using the derivative lemma and the two interval integral formulas. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030036/results/mo-285531/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{810a61c60492b11d5a9dc4a067255ddf63028bd16d3a5d690f06f8ac3ffab151}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{20ebea61a36071b50291697e2f1d548497d44e2a3b7e92f37935552c62c85fe8}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030036/results/mo-285531}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}

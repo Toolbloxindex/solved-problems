@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030043/results/mo-381732}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} The minimum dot product of unit vectors in the nonnegative orthant is zero in dimension at least two\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\par}
+\end{center}
+\begin{abstract}
+In every dimension at least two, all pairs of vectors in the nonnegative orthant have nonnegative dot product, and a pair of unit vectors attains zero.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The MathOverflow problem \emph{Iterating projections to random halfspaces}, credited in the catalogue to Daniel Paleka, starts with \(S=\mathbb R^n\). At each of \(L\) steps it chooses a random orthonormal basis \(u_1,\ldots,u_n\) and replaces \(S\) by its image under orthogonal projection onto the cone of nonnegative linear combinations of that basis. The problem asks for the minimum dot product of two unit vectors in the resulting set and whether it is bounded away from zero with high probability in \(n\). It focuses on \(L=O(1)\) and also asks about \(L=o(n)\). \href{https://mathoverflow.net/questions/381732}{Source problem}
+
+The upstream repository records the statement at commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} (statement submitted by @Genbox). In Lean, the coordinates are indexed by \(0,\ldots,n-1\). The cone is the nonnegative orthant \(C_n=\{x\in\mathbb R^n:x_i\ge0\text{ for every }i\}\), the dot product is \(x\cdot y=\sum_{i=0}^{n-1}x_i y_i\), and a vector is a unit vector if \(x\cdot x=1\).
+
+In dimensions two and higher, two vectors in a fixed nonnegative orthant always have a dot product of zero or more, regardless of their lengths. A pair of perpendicular unit vectors attains zero. This checked theorem is a supporting result for the source problem. The geometric argument below applies it to determine the minimum after one projection for every choice of the first basis.
+
+\begin{prooftheorem}
+
+For every natural number \(n\ge2\), all \(x,y\in C_n\) satisfy \(x\cdot y\ge0\). For each such \(n\), there exist \(x,y\in C_n\) with \(x\cdot x=y\cdot y=1\) and \(x\cdot y=0\). Consequently, zero is the attained minimum dot product among pairs of unit vectors in \(C_n\).
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+Fix \(n\ge2\). For any \(x,y\in C_n\), each coordinate satisfies \(x_i\ge0\) and \(y_i\ge0\), so \(x_i y_i\ge0\). Summing these inequalities gives \(x\cdot y\ge0\).
+
+For an index \(a\in\{0,\ldots,n-1\}\), let \(e_a\) have coordinate \(1\) at \(a\) and coordinate \(0\) elsewhere. To check orthant membership for an arbitrary coordinate \(i\), Lean splits on \(i=a\). Numeric normalization proves \(0\le1\) in the equal case and \(0\le0\) in the unequal case.
+
+For any indices \(a,b\in\{0,\ldots,n-1\}\), the term \((e_a)_i(e_b)_i\) vanishes for every \(i\ne a\) since its first factor is zero. Since \(a\) belongs to the indexing set, the finite sum equals its term at \(a\), namely \(1\cdot(e_b)_a\). This is \(1\) if \(a=b\) and \(0\) otherwise.
+
+The hypothesis \(n\ge2\) guarantees that \(0\) and \(1\) are valid coordinate indices. They are distinct because their underlying natural numbers are distinct. Thus \(e_0\) and \(e_1\) belong to \(C_n\), satisfy \(e_0\cdot e_0=e_1\cdot e_1=1\), and have \(e_0\cdot e_1=0\). They attain the lower bound.
+
+\subsection{Application to one projection}\label{application-to-one-projection}
+
+Fix an orthonormal basis and let \(C\) be its cone of nonnegative linear combinations. Projection onto \(C\) has values in \(C\), and each point of \(C\) projects to itself because it is the unique point at distance zero from itself. The image of \(\mathbb R^n\) is therefore all of \(C\). Taking coordinates in the chosen basis sends \(C\) onto \(C_n\) and preserves dot products and unit lengths by orthonormality. For \(n\ge2\), the minimum after one projection is zero for every first basis. For any \(c>0\), the probability that the one-step minimum is at least \(c\) is zero.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak cone} defines membership in the nonnegative orthant, and \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak dot} defines the finite sum of coordinatewise products.
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak main} states nonnegativity for all pairs of orthant vectors and attainment by a pair of unit vectors for every natural number \(n\ge2\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030043/results/mo-381732/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak orthantAxis} defines \(e_a\), \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak orthantAxis\_\allowbreak mem} proves orthant membership, and \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak orthantAxis\_\allowbreak dot} gives the dot product for equal and distinct indices.
+\item
+  \texttt{OMA.solution} proves the assertions in \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 381732.\allowbreak main} by summing nonnegative products and using the coordinate vectors at indices \(0\) and \(1\). \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030043/results/mo-381732/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{7b7f01e8697439cc123b5c8e47eff576648bc8faca1205a6945bb72a73841c78}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{485025b10b3954629f0f8c948fa9bb580b00878d81055bdf173fe6a0d4d62694}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030043/results/mo-381732}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}

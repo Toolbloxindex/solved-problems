@@ -1,0 +1,124 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030043/results/mo-368780}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A scalar counterexample to the iteration being defined from every feasible start\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\par}
+\end{center}
+\begin{abstract}
+With X, λ and ρ all equal to one, the feasible start A = 0 gives B = 0 and makes the stated second update undefined, while the feasible pair (1, 1/2) has a strictly lower objective value than (0, 0).
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+MathOverflow problem 368780 asks for the convergence rate of a method that alternates updates of \(B\) and \(A\) to minimize \(\|I-A^TXB\|^2+\lambda\|B\|^2\) subject to \(\|A\|^2\leq\rho\). The catalogue credits Shijie Pan for the problem. \href{https://mathoverflow.net/questions/368780}{MathOverflow problem 368780}
+
+The upstream Lean statement is from commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} (statement submitted by @Genbox). It uses real \(1\times1\) matrices, so transposition leaves each entry unchanged, the identity is \(1\), and the squared norms in the objective and constraint are ordinary squares.
+
+In the fixed instance with data entry, regularization parameter and constraint bound all equal to one, zero is an allowed starting value for \(A\). The first update returns zero for \(B\), leaving the second update with a singular matrix to invert. The resulting pair has a higher objective value than the feasible pair with \(A\) equal to one and \(B\) equal to one half. This is a supporting result for the problem. Convergence rates for runs where the updates are defined remain outside its scope.
+
+\begin{proofcounterexample}
+
+Fix \(X=\lambda=\rho=1\) over the reals and set \(\phi(A,B)=(1-AXB)^2+\lambda B^2\). The start \(A=0\) satisfies \(A^2\leq\rho\), and the first update \((XA^2X+\lambda)^{-1}XA\) gives \(B=0\). At this value of \(B\), the second update requires inverting the coefficient \(XB^2X\), which equals zero. The comparison pair \((A,B)=(1,1/2)\) satisfies \(A^2\leq\rho\) and has \(\phi(1,1/2)<\phi(0,0)\).
+
+\end{proofcounterexample}
+
+\section{Proof}\label{proof}
+
+At \(A=0\) the constraint holds because \(0^2=0\leq 1\). The first update has denominator \(1\cdot 0^2\cdot 1+1=1\) and numerator \(1\cdot 0=0\), so it returns \(B=0\). The coefficient in the second update is then \(1\cdot 0^2\cdot 1=0\). A \(1\times1\) matrix with entry zero is singular because its product with any scalar is zero. The ordinary inverse required by the second update is therefore undefined at this feasible start.
+
+At \((A,B)=(1,1/2)\), the constraint holds because \(1^2=1\leq 1\), and \(B\) is unrestricted. Substitution gives
+
+\proofdisplay{
+\phi(1,1/2)=(1-1/2)^2+(1/2)^2=1/2,
+\qquad
+\phi(0,0)=(1-0)^2+0^2=1.
+}
+
+Since \(1/2<1\), the pair produced after the first update is strictly worse than the feasible comparison pair.
+
+Lean\textquotesingle s \texttt{norm\_num} proves the five closed real arithmetic facts for this one choice of \(X\), \(\lambda\), \(\rho\), starting value and comparison pair. The two feasibility tests reduce to \(0\leq 1\) and \(1\leq 1\), the first update and second coefficient both evaluate to zero, and the objective comparison reduces to \(1/2<1\).
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 368780.\allowbreak main} states the conjunction of the five numerical facts for the counterexample. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030043/results/mo-368780/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that same conjunction by numerical normalization. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030043/results/mo-368780/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{bbd7874a1bfa193631fd1f12d6bc3d9b22766bece308878b4907b4e780bb5153}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{dcc1caedb1a5b96c7b49501f3cc01f4be3613dede19897eb0bb6de4cad87400e}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030043/results/mo-368780}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}

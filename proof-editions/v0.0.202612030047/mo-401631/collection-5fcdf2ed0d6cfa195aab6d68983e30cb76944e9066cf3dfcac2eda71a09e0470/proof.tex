@@ -1,0 +1,130 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030047/results/mo-401631}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} Counterexample to continuity of the effective volatility with sine drift\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-03\par}
+\end{center}
+\begin{abstract}
+Sine drift is bounded by one and is Lipschitz with constant one, yet with a constant volatility numerator of one the effective volatility is one at zero and tends to one half from the right, so it is discontinuous there.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The source problem asks for conditions under which a parametrized stochastic differential equation (SDE) has a unique weak solution. It also asks whether there is a subset of parameter values on which the solution law is continuous in the topology of weak convergence. The process starts at \(z\in\mathbb R\). At parameter \(a\in\mathbb R\), time \(t\ge 0\), and state \(x\in\mathbb R\), its drift is \(b(a,t,x)\) and its effective volatility is
+
+\proofdisplay{
+\frac{\sigma(a,t,x)}{1+\mathbf{1}_{\{b(a,t,x)>0\}}}.
+}
+
+The indicator is one when the drift is strictly positive and zero otherwise. The problem assumes that \(b\) and \(\sigma\) are bounded and Lipschitz and that \(\inf_{a,t,x}\sigma(a,t,x)>0\). The catalogue credits GJC20 for the source problem. \href{https://mathoverflow.net/questions/401631}{MathOverflow problem 401631}
+
+The Lean declaration records the statement submitted by @Genbox in the upstream repository at commit \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6}.
+
+This supporting result shows that the source problem\textquotesingle s coefficient assumptions permit a jump in the effective volatility. The sine drift stays between minus one and one and changes by at most the change in state. With the volatility numerator fixed at one, the effective volatility takes the value one at zero and approaches one half from positive states. The result concerns this coefficient as a function of state, with the same example at every time and parameter.
+
+\begin{proofcounterexample}
+
+Define \(v\colon\mathbb R\to\mathbb R\) by
+
+\proofdisplay{
+v(x)=\frac{1}{1+\mathbf{1}_{\{\sin x>0\}}}.
+}
+
+\end{proofcounterexample}
+
+The sine function satisfies \(|\sin x-\sin y|\le |x-y|\) for every \(x,y\in\mathbb R\) and \(|\sin x|\le 1\) for every \(x\in\mathbb R\). At zero, \(v(0)=1\) and \(\lim_{x\to 0^+}v(x)=\tfrac12\). Consequently, \(v\) is discontinuous at zero.
+
+\section{Proof}\label{proof}
+
+Mathlib\textquotesingle s \texttt{Real.\allowbreak lipschitzWith\_\allowbreak sin} gives the Lipschitz bound with constant \(1\), since distance on the real line is absolute difference. Its \texttt{Real.\allowbreak abs\_\allowbreak sin\_\allowbreak le\_\allowbreak one} gives the pointwise bound. To obtain the coefficients in the source problem, set \(b(a,t,x)=\sin x\) and \(\sigma(a,t,x)=1\). The drift is bounded by the sine bound and is Lipschitz on the full product domain because the state projection is \(1\)-Lipschitz. The numerator is bounded and Lipschitz because it is constant, and its infimum is \(1>0\). These coefficients give the effective volatility \(v\).
+
+At \(x=0\), \(\sin 0=0\), so the strict positivity test is false. Lean evaluates this branch to \(1/(1+0)=1\). For every \(x\in(0,\pi)\), \texttt{Real.\allowbreak sin\_\allowbreak pos\_\allowbreak of\_\allowbreak pos\_\allowbreak of\_\allowbreak lt\_\allowbreak pi} gives \(\sin x>0\). With that inequality, Lean simplifies the true branch to \(1/(1+1)=\tfrac12\) throughout the interval.
+
+Since \(\pi>0\), \texttt{Ioo\_mem\_nhdsGT} puts \((0,\pi)\) in the right-hand neighborhood filter at zero. Thus \(v\) eventually agrees with the constant \(\tfrac12\) in that filter. The constant function converges to \(\tfrac12\), and \texttt{Tendsto.congr\textquotesingle{}} transfers the limit to \(v\) by eventual equality.
+
+If \(v\) were continuous at zero, it would converge to \(v(0)=1\) along the full neighborhood filter. The right-hand filter is finer, so \(v\) would also tend to \(1\) from the right. Every neighborhood of zero contains positive real numbers, so the right-hand filter is nontrivial. Uniqueness of limits in the real line, via \texttt{tendsto\_\allowbreak nhds\_\allowbreak unique}, would give \(\tfrac12=1\), which Lean rules out by arithmetic. Hence \(v\) is discontinuous at zero.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 401631.\allowbreak main} states the two sine bounds, the value and right-hand limit of \(v\) at zero, and discontinuity there. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030047/results/mo-401631/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that conjunction. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030047/results/mo-401631/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{7f5e0bbdd1037c502ba75c1568f45719830447b6} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{bff7903ce7861c3afc84414d6372b0f0d164190104b875385fad6c68c9966e1d}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{6bc040b622e1e7a0d3d78a4861a604e29dc9d6adade0ca075a158219f27ebbd0}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612030047/results/mo-401631}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
