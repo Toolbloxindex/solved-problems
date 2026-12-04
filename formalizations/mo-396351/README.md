@@ -16,7 +16,7 @@ The formal statement covers the source problem under these conventions.
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-396351)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-396351) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189719)
 
 ## Verification
 
