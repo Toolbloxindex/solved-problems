@@ -22,6 +22,6 @@ Open
 
 Accepted by the official LeftToSolve checker at pin `cee2408eaae2aba6b55f8ccb94788187869ae987`. The [Lean statement](statement.lean) has SHA-256 `122a803b01fa4e6aa59ca3b06161acba7f3ed349966ff78f2c6517bba01b3b0e`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-332892)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-332892)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

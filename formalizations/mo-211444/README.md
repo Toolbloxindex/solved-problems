@@ -22,6 +22,6 @@ Proved elsewhere · [Upstream proof](https://github.com/lefttosolve2/open-math-a
 
 Accepted by the official LeftToSolve checker at pin `7e8bfcc998b6b9e55aee0ef91fc60a6ad846c266`. The [Lean statement](statement.lean) has SHA-256 `f6376f3098fc99ec7aa77b562158543d8f42249645b1c18e8030864bdb5e3807`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-211444)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-211444)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

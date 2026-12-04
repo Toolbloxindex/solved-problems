@@ -16,12 +16,12 @@ The following material from the source is outside the formal statement. the gene
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030004/mo-431661) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174818)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030004/mo-431661) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174818)
 
 ## Verification
 
 Accepted by the official LeftToSolve checker at pin `97ac413e4af3380c9240bbe7ed9db113943f4391`. The [Lean statement](statement.lean) has SHA-256 `c865b38781267a08fd4d61b161fbeac53877d36bb44b34124ad160141b07214e`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-431661)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-431661)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

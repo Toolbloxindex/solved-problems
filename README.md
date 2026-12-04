@@ -1,6 +1,6 @@
 # Solved Problems
 
-Proofs and counterexamples in graph theory, combinatorial games and enumerative combinatorics. Each release below links to its mathematical statement and explains what was checked. The three type B q-Stirling releases build on one another. [Browse Mathematical Research](https://www.tomdco.com/proofs) · [Rendered GitHub editions and review sources](proof-editions/README.md) · [Machine-readable release index](publications.json)
+Proofs and counterexamples in graph theory, combinatorial games and enumerative combinatorics. Each release below links to its mathematical statement and explains what was checked. The three type B q-Stirling releases build on one another. [Browse Mathematical Research](https://www.tomdco.com/research) · [Rendered GitHub editions and review sources](proof-editions/README.md) · [Machine-readable release index](publications.json)
 
 ## A game where two more paths change the answer
 

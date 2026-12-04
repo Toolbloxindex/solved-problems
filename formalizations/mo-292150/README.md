@@ -22,6 +22,6 @@ LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-age
 
 Accepted by the official LeftToSolve checker at pin `3d770fe3067ff7ee43e56ecb7bb2838c0e102dc8`. The [Lean statement](statement.lean) has SHA-256 `950db65dd36954944d0658ed4871b5fd3f49b616d71f65408742299c8391ff58`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-292150)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-292150)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

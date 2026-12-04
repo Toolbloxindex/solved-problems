@@ -16,7 +16,7 @@ The proof turns the recurrence guessed from finitely many widths into an exact r
 
 ## Sources
 
-Sun proved the needed three-row identity, and the earlier version gave the two-index count and the equivalent first-order relation. The new width certificate connects them. [Kauers and Koutschan, Conjecture 19](https://arxiv.org/html/2303.02793#S6.SS4) · [OEIS A181199](https://oeis.org/A181199/internal) · [Sun](https://arxiv.org/abs/1506.07256) · [Earlier reduction, v1.69.0](https://www.tomdco.com/proofs/v1.69.0/a181199-two-winding-reduction)
+Sun proved the needed three-row identity, and the earlier version gave the two-index count and the equivalent first-order relation. The new width certificate connects them. [Kauers and Koutschan, Conjecture 19](https://arxiv.org/html/2303.02793#S6.SS4) · [OEIS A181199](https://oeis.org/A181199/internal) · [Sun](https://arxiv.org/abs/1506.07256) · [Earlier reduction, v1.69.0](https://www.tomdco.com/research/v1.69.0/a181199-two-winding-reduction)
 
 ## Reproducing the proof
 

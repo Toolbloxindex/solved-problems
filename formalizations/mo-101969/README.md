@@ -16,12 +16,12 @@ The following material from the source is outside the formal statement. The Dira
 
 ## Status
 
-LeftToSolve PR · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-101969) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175791)
+LeftToSolve PR · [Proof page](https://www.tomdco.com/research/v0.0.202612030007/mo-101969) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175791)
 
 ## Verification
 
 Accepted by the official LeftToSolve checker at pin `437c6a3afbab50326b111613d61d6bf3e046b412`. The [Lean statement](statement.lean) has SHA-256 `8e5b3d1061a512bb5038d5ed5591a77f11665876b103f9fd783106e2d84ff04d`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-101969)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-101969)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

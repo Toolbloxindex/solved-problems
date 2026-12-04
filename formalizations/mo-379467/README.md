@@ -16,12 +16,12 @@ The following material from the source is outside the formal statement. Borel's 
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030005/mo-379467)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-379467)
 
 ## Verification
 
 Accepted by the official LeftToSolve checker at pin `9dca9dedf43a637144d5da2dcbaac0f454bc07b4`. The [Lean statement](statement.lean) has SHA-256 `c4a61cfcb20ea645bc25724dfdbe76acbf8555f610e79091861060cfbdd21d8c`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-379467)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-379467)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

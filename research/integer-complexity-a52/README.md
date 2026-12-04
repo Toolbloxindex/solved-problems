@@ -10,7 +10,7 @@ The computation applies Harry Altman's low-defect polynomial method and extends 
 - [Article PDF](integer-complexity-a52.pdf) and [LaTeX source](paper/proof.tex) with [BibTeX references](paper/references.bib)
 - [Zenodo preprint and data](https://doi.org/10.5281/zenodo.24842952)
 - [Data and code archive](integer-complexity-a52-certificates.tar.gz), [SHA-256 manifest](SHA256SUMS), and [replay instructions](REPLAY.md)
-- [Research website](https://www.tomdco.com/proofs/integer-complexity-a52)
+- [Research website](https://www.tomdco.com/research/integer-complexity-a52)
 
 OpenAI Codex derived the specialized reduction from Altman’s method, implemented and cross-checked the computation, drafted the exposition, and reviewed the replay evidence. Tomás Correia takes responsibility for the content as published.
 

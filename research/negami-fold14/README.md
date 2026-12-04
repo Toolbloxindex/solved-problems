@@ -8,6 +8,7 @@ We exclude 18-fold planar covers of $K_{1,2,2,2}$ and hence all positive folds b
 
 **Theorem.** There is no 18-fold planar cover of $K_{1,2,2,2}$. Consequently there is no planar cover of this graph of positive fold less than 20.
 
+- [Website entry](https://www.tomdco.com/research/negami-fold14)
 - [Read the paper](negami-below-fold20.pdf) · [LaTeX and BibTeX](paper-v3/) · [Buildable sources](negami-below-fold20-sources.tar.gz)
 - [Cite version 3.0 on Zenodo](https://doi.org/10.5281/zenodo.24849683) · [Previous edition](https://doi.org/10.5281/zenodo.24845436)
 - [Download certificates and replay code](negami-fold18-certificates.tar.gz) · [Replay instructions](REPLAY-v3.md) · [Independent red-team and checker impact audit](redteam-v3/REDTEAM.md)

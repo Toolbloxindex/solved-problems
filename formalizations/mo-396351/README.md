@@ -16,12 +16,12 @@ The formal statement covers the source problem under these conventions.
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-396351) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189719)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030007/mo-396351) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189719)
 
 ## Verification
 
 Accepted by the official LeftToSolve checker at pin `dca1fb4c2b3621084455a6ad86e943131516334c`. The [Lean statement](statement.lean) has SHA-256 `091ac0b246805a3b44ca07e44831b854d8570977fd483c458c171c609fdb0b53`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-396351)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-396351)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).

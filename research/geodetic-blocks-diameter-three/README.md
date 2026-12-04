@@ -12,7 +12,7 @@ This finite-order exclusion leaves the existence question at higher orders open.
 - [Zenodo paper and certificates](https://doi.org/10.5281/zenodo.24845422)
 - [Download the certificate archive](https://zenodo.org/records/24845422/files/geodetic-blocks-diameter-three-certificates.tar.gz?download=1)
 - [Replay instructions](REPLAY.md) and [certificate SHA-256 manifest](CERTIFICATE-SHA256SUMS)
-- [Mathematical Research page](https://www.tomdco.com/proofs/geodetic-blocks-diameter-three)
+- [Mathematical Research page](https://www.tomdco.com/research/geodetic-blocks-diameter-three)
 
 Certificate archive SHA-256: `77c939102b37ce3747e9fc3099fc0244608431ea28341899e43a189bf388ec5d`.
 

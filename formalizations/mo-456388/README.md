@@ -16,12 +16,12 @@ The following material from the source is outside the formal statement. The bidu
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-456388) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189871)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030007/mo-456388) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189871)
 
 ## Verification
 
 Accepted by the official LeftToSolve checker at pin `28d164caaec52a5b0f9ad4928ca474f73a6cbf50`. The [Lean statement](statement.lean) has SHA-256 `928ffc28bf2affa4b9e8faa47d77d0332a2708eba3acfce52d2e33422fbbf3d8`.
 
-[Formal statement page](https://www.tomdco.com/proofs/formalizations/mo-456388)
+[Formal statement page](https://www.tomdco.com/research/formalizations/mo-456388)
 
 Formalized with AI assistance. Text licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lean source is distributed with its [Apache 2.0 license](UPSTREAM-LICENSE.txt) and [upstream notices](UPSTREAM-NOTICE.txt).
