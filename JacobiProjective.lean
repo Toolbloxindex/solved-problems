@@ -1,5 +1,6 @@
 module
 
+public import JacobiStatement
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Topology.Order.IntermediateValue
@@ -20,10 +21,6 @@ set_option backward.isDefEq.respectTransparency false
 namespace JacobiProjective
 
 open Polynomial
-
-/-- The first-order operator after the substitution x = y/(1+y). -/
-noncomputable def step (a b : ℝ) (p : ℝ[X]) : ℝ[X] :=
-  X * (1+X) * p.derivative + (C a + C b * X) * p
 
 theorem step_at_negOne (a b : ℝ) (p : ℝ[X]) :
     (step a b p).eval (-1) = (a-b)*p.eval (-1) := by
@@ -522,11 +519,6 @@ theorem binomialLift_pascal (top lower : ℕ) (p : ℝ[X]) :
   | monomial i a =>
     simp only [binomialLift_monomial]
     rw [show lower+1+i = (lower+i)+1 by omega, Nat.choose_succ_succ, Nat.cast_add, mul_add]
-
-/-- Representation of the k-th projective numerator with index k−1. -/
-noncomputable def projective (u : ℝ) : ℕ → ℝ[X] :=
-  Nat.rec (monomial 0 (1+u) + monomial 1 2)
-    (fun m p => step 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) p))
 
 theorem projective_zero (u : ℝ) :
     projective u 0 = monomial 0 (1+u) + monomial 1 2 := rfl

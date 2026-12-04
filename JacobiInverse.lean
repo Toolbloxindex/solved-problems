@@ -1,5 +1,6 @@
 module
 
+public import JacobiStatement
 public import JacobiProjectiveBase
 public import JacobiDiagonalControls
 public import Mathlib.Algebra.Polynomial.Homogenize
@@ -13,12 +14,6 @@ set_option backward.isDefEq.respectTransparency false
 namespace JacobiProjective
 
 open Polynomial JacobiDiagonalControls JacobiRankTwo JacobiRankTwoSource
-
-noncomputable def inverseCoords : Fin 2 → ℝ[X] := ![X,1-X]
-
-/-- Homogeneous substitution of x and 1-x into a projective polynomial. -/
-noncomputable def inverse (d : ℕ) (p : ℝ[X]) : ℝ[X] :=
-  MvPolynomial.aeval inverseCoords (p.homogenize d)
 
 theorem inverse_mul {d e : ℕ} {p q : ℝ[X]} (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ e) :
     inverse (d+e) (p*q) = inverse d p * inverse e q := by
@@ -135,10 +130,6 @@ theorem projective_degree_le (u : ℝ) (m : ℕ) : (projective u m).natDegree �
     have ha := step_degree_le (1+u) ((m : ℝ)+3) (projective u m)
     have hb := step_degree_le 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) (projective u m))
     omega
-
-/-- Numerator for source rank m+1, including the zero at the origin. -/
-noncomputable def sourceNumerator (u : ℝ) (m : ℕ) : ℝ[X] :=
-  X * inverse (2*m+1) (projective u m)
 
 theorem sourceNumerator_two (u : ℝ) : sourceNumerator u 1 = secondNumerator u := by
   apply Polynomial.eq_of_infinite_eval_eq

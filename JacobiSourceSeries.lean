@@ -1,5 +1,6 @@
 module
 
+public import JacobiStatement
 public import JacobiInverse
 public import Mathlib.RingTheory.PowerSeries.WellKnown
 
@@ -14,10 +15,6 @@ open scoped PowerSeries
 namespace JacobiProjective
 
 open Polynomial JacobiDiagonalControls
-
-/-- The literal source series for diagonal rank m+1. -/
-noncomputable def diagonalSeries (u : ℝ) (m : ℕ) : ℝ⟦X⟧ :=
-  PowerSeries.mk (diagonal u (m+1))
 
 private noncomputable def basisSeries (m i : ℕ) : ℝ⟦X⟧ :=
   PowerSeries.X^(i+1) * (PowerSeries.invOneSubPow ℝ (m+3+i)).val

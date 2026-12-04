@@ -25,9 +25,9 @@ noncomputable def disc (u : ℝ) : ℝ :=
 noncomputable def weight (u : ℝ) (n : ℕ) : ℝ :=
   (n : ℝ) * ((n : ℝ) + u)
 
-noncomputable def diagonal (u : ℝ) : ℕ → ℕ → ℝ
-  | 0 => fun _ => 1
-  | k+1 => Nat.rec 0 (fun n residue => residue + weight u (n+1) * diagonal u k (n+1))
+noncomputable def diagonal (u : ℝ) : ℕ → ℕ → ℝ :=
+  Nat.rec (fun _ => 1)
+    (fun _ previous => Nat.rec 0 (fun n residue => residue + weight u (n+1) * previous (n+1)))
 
 end JacobiDiagonalControls
 
