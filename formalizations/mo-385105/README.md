@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. Constanc
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030008/mo-385105)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030008/mo-385105) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189871)
 
 ## Verification
 
