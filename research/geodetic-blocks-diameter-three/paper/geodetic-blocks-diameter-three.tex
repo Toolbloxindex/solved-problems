@@ -1,0 +1,201 @@
+\input{paper-standard.tex}
+\begin{document}
+\maketitle
+\begin{abstract}
+\PaperAbstract
+\end{abstract}
+
+\section{Introduction}
+
+A finite simple graph is \emph{geodetic} if each pair of vertices is
+joined by exactly one shortest path. Øystein Ore introduced the
+classification problem in 1962 \cite{Ore62}. Here a \emph{geodetic block}
+is a 2-connected geodetic graph on at least three vertices. Etgar and
+Linial asked whether any geodetic block has diameter exactly three and
+minimum degree at least three \cite[Problem~1]{EL24}. The related
+unbounded-diameter question appears as Problem~1 of the December 2023
+Oberwolfach problem session, where it is attributed to Nati Linial with
+Jordan Smith \cite[p.~3305]{MFO23}.
+
+Frasser and Vostrov enumerated geodetic graphs homeomorphic to certain
+Moore graphs \cite{FV20}. John Cu and Murray Elder computed connected
+and biconnected counts through order 11 for OEIS A337179 and A337178
+\cite[\S6]{SW26}. Stober and Weiß enumerated all geodetic blocks
+through order 25 and all regular geodetic graphs through order 32
+\cite[Tables~2 and~4 and \S7]{SW26}. Their census excludes the
+diameter-three case with minimum degree at least three through order
+25. We extend that exclusion, allowing all degree sequences, using two
+implementations of their shortest-path-tree approach
+\cite[\S5]{SW26}.
+
+\section{Statement of results}
+
+\begin{theorem}\label{thm:census}
+At each of orders 26, 27, 28, and 29, there are zero isomorphism
+classes of finite simple 2-connected geodetic graphs of diameter
+exactly three and minimum degree at least three.
+\end{theorem}
+
+\begin{corollary}
+Any geodetic block of diameter three and minimum degree at least three
+has at least 30 vertices.
+\end{corollary}
+\begin{proof}
+Combine Theorem~\ref{thm:census} with the census through order 25
+\cite[Table~4]{SW26}.
+\end{proof}
+
+\section{Methods and proof}
+
+\paragraph{Root domain.}
+The self-centeredness theorem of Parthasarathy and Srinivasan
+\cite[p.~197]{PS84} gives eccentricity three at every vertex of a geodetic block
+of diameter three. This applies to every graph in
+Theorem~\ref{thm:census}. Choose a vertex \(r\) of minimum degree
+\(\delta\). The unique shortest paths from \(r\) form a spanning tree
+of height three. Each non-root vertex has one neighbor in the previous
+distance layer, and an edge cannot skip a layer. Thus the remaining
+edges join vertices within layers. If \(v\) is at distance three
+from \(r\), then \(N(r)\) and \(N(v)\) are disjoint, and the two
+endpoints are outside both open neighborhoods. Hence
+\(3\leq\delta\leq\lfloor(n-2)/2\rfloor\). For each unordered rooted tree
+of this height and root-degree range we exhaust the same-layer
+edge completions on one labeling. An isomorphism of rooted trees
+transports every completion to the chosen labeling.
+
+\paragraph{Edge propagation.}
+The search maintains a graph of present edges and a supergraph of
+possible edges. The degree constraint forces incident edges when the
+possible degree reaches the floor, and forbids incident edges when the
+present degree reaches the cap. Two present length-two paths force the
+endpoint edge. For a fixed nonedge with a present length-two path, a
+candidate edge that completes a second such path is forbidden. When
+neither length one nor length two is possible, exactly one length-three
+path must survive, so zero possible paths reject the branch and a
+unique possible path forces its edges. Two present length-three paths
+require a shorter path. Every vertex must have a distance-three
+partner, which is impossible if its present edges already put all
+vertices within distance two. Each rule is necessary for a graph in the
+theorem. Branching on an undecided edge covers both remaining choices.
+
+\paragraph{Tree leaves.}
+A leaf needs a neighbor in its layer with a different parent. If its
+only neighbors were its parent and siblings, then those neighbors
+would form a clique. Two sibling neighbors already have the leaf and
+its parent as common neighbors, so they must be adjacent. The closed
+neighborhood of the leaf would then be a clique. By
+\cite[Proposition~6]{SW26}, in a noncomplete 2-connected geodetic graph
+every vertex of a clique has a neighbor outside it. A leaf has no
+neighbor outside its own closed neighborhood, a contradiction. This
+proposition applies since the target graphs have diameter three.
+
+\paragraph{Independent implementations.}
+The primary C++ program builds a bottom-up catalog of rooted subtrees
+and enumerates nondecreasing multisets of child IDs. It labels by
+preorder and tests terminal assignments with all-root breadth-first
+searches and connectivity after each vertex deletion. The other
+program first partitions \(n-1\) into root-branch sizes, then
+partitions each branch size minus one into orders of stars centered at
+level two. It sorts equal-weight choices as multisets and labels by
+level. It implements the edge filters separately, visits pair
+constraints in reverse label order and chooses branch edges in a
+different order. Its terminal test uses Floyd--Warshall and counts
+neighbors at the previous distance. An eccentricity of three at every
+vertex implies 2-connectivity here. Indeed, if \(v\) were a cut vertex,
+a farthest vertex from \(v\) would be strictly farther from any vertex
+in another component of \(G-v\). Both implementations search the same
+mathematical domain.
+
+\paragraph{Coverage audit.}
+The audit translates every preorder depth code into an unordered
+rooted-tree signature, checks uniqueness within each method, and
+verifies the residue class of every tree ID and the totals for all
+32 shards. An independent coefficient calculation counts the intended
+domain. If \(t_s\) is the number of allowed child shapes of order \(s\),
+the coefficient of \(x^{n-1}y^d\) in
+\[
+  \prod_{s\geq1}(1-yx^s)^{-t_s}
+\]
+counts multisets with root degree \(d\). Sum over the allowable \(d\)
+and subtract the height-at-most-two count from the height-at-most-three
+count. For each implementation, equality between this count and the
+number of distinct validated signatures establishes exhaustive
+coverage. The programs' tree IDs can differ.
+
+\section{Computation}
+
+The searches used C++20 with GCC and a Python audit under WSL.
+The machine used an Intel Core i5-10400 (six physical cores and
+12 logical CPUs) and 24,611,588 KiB of RAM, with GCC 15.2.0 and
+Python 3.14.4. The earlier campaign stage completed the primary order-28 run and
+eight independent shards. The independent search
+resumed at shard eight and ran at niceness 10 with three concurrent
+workers and a 6 GiB available-memory guard.
+The order-29 binaries used the same compiler with the additional flag \texttt{-march=x86-64-v3}. Their first and last shards were replayed from fresh builds.
+Table~\ref{tab:census} gives the completed domain sizes and search
+costs. CPU times sum elapsed CPU time over all completed shards.
+Neither search recorded a terminal candidate surviving propagation or a
+matching graph.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Search nodes} & \multicolumn{2}{c}{CPU seconds}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Order & Trees & Primary & Independent & Primary & Independent\\
+\midrule
+26 & 916{,}630 & 31{,}674{,}818 & 52{,}029{,}590 & 258.21 & 421.50\\
+27 & 1{,}519{,}010 & 64{,}895{,}964 & 105{,}848{,}190 & 630.84 & 620.52\\
+28 & 2{,}515{,}737 & 185{,}348{,}331 & 280{,}370{,}021 & 960.38 & 2336.24\\
+29 & 4{,}135{,}616 & 380{,}782{,}364 & 587{,}715{,}040 & 2128.96 & 3870.18\\
+\bottomrule
+\end{tabular}
+\caption{Search cost and completed coverage. Each method checked the
+indicated number of rooted trees and found zero matches.}
+\label{tab:census}
+\end{table}
+
+\paragraph{Controls.}
+Both programs re-found the 7-cycle, the two order-10 classes, the two
+order-13 classes, and the order-14 graph \(h(3,2,0)\), with the degree
+floor relaxed to two. The smaller classes agree with
+\cite[Table~4]{SW26}. Both programs recovered \(C_5\) and the Petersen
+graph at diameter two \cite{HS60}. A separate labeled exhaustive
+generator through order seven agreed with both implementations at
+diameters two and three, including 12 labeled 5-cycles and 360 labeled
+7-cycles. A direct construction independently checked the order-28
+cubic Fano flag graph, which has diameter four
+\cite[Theorem~3.4]{EL24}.
+
+\paragraph{Certificates and replay.}
+The archive contains both source programs, control scripts, and two
+compressed sets of shard transcripts per order. A transcript records
+each tree ID, preorder depth code, search-node count, terminal
+candidate count and match count, followed by shard totals. Each census
+JSON stores the SHA-256 of every archive member and the TSV digest after
+removing the nondeterministic elapsed-time field. From the extracted
+archive directory run the following commands. Use \texttt{--replay all}
+for every shard or \texttt{--replay sample} for the first and last
+shards of each method. The archive README lists the other certified
+orders and the recorded software versions and compiler flags.
+
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+mkdir -p .scratch
+nice -n 10 g++ -std=c++20 -O3 code/search.cpp -o .scratch/search
+nice -n 10 g++ -std=c++20 -O3 stage2/partition.cpp -o .scratch/partition
+nice -n 10 python3 -IB stage2/controls.py
+nice -n 10 python3 -IB stage2/certify.py check 28 \
+    --directory stage3 --replay sample
+\end{verbatim}
+
+\PaperDeclarations
+
+\section*{Acknowledgements}
+We thank Stober and Weiß for their shortest-path-tree method and
+published census, the question posers for their problem statements, and
+the maintainers of GCC, Python, and the graph6 format.
+
+\PaperReferences
+\end{document}
