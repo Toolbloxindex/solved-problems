@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The one-
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030006/mo-176074)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030006/mo-176074) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/188820)
 
 ## Verification
 
