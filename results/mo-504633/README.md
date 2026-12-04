@@ -1,0 +1,7 @@
+# Volume gain bounds for nonnegative-radius thickenings of compact convex sets with positive-radius inscribed and enclosing balls in finite-dimensional Euclidean space
+
+The [statement and complete Lean proof](https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040087/results/mo-504633) passed the official LeftToSolve checker.
+
+[GitHub release](https://github.com/Toolbloxindex/solved-problems/releases/tag/v0.0.202612040087) · [Checker receipt](checker-receipt.json) · [Public fingerprint](https://github.com/Toolbloxindex/solved-problems/blob/7c559ec6342cc87ea26b2a67bcb5f74702bf8eb3/commitments/COMMITMENTS.jsonl)
+
+Original Lean material follows the MIT license. Upstream material retains its accompanying license and notices.
