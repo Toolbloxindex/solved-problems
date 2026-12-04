@@ -524,9 +524,15 @@ theorem binomialLift_pascal (top lower : ℕ) (p : ℝ[X]) :
     rw [show lower+1+i = (lower+i)+1 by omega, Nat.choose_succ_succ, Nat.cast_add, mul_add]
 
 /-- Representation of the k-th projective numerator with index k−1. -/
-noncomputable def projective (u : ℝ) : ℕ → ℝ[X]
-  | 0 => monomial 0 (1+u) + monomial 1 2
-  | m+1 => step 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) (projective u m))
+noncomputable def projective (u : ℝ) : ℕ → ℝ[X] :=
+  Nat.rec (monomial 0 (1+u) + monomial 1 2)
+    (fun m p => step 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) p))
+
+theorem projective_zero (u : ℝ) :
+    projective u 0 = monomial 0 (1+u) + monomial 1 2 := rfl
+
+theorem projective_succ (u : ℝ) (m : ℕ) :
+    projective u (m+1) = step 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) (projective u m)) := rfl
 
 theorem projective_step_splits {u : ℝ} {m : ℕ} (hu : 0 ≤ u) (hmargin : u < (m : ℝ)+2)
     (hp : (projective u m).Splits) (hneg : ∀ r ∈ (projective u m).roots, r < 0) :
@@ -568,7 +574,7 @@ theorem diagonal_eq_binomialLift (u : ℝ) (m n : ℕ) :
         binomialLift (n+1+1) 2 (projective u 0)
       rw [Nat.cast_succ, mul_one, ih, binomialLift_pascal (n+1) 1]
       have hh := choose_linear (n+1) 1
-      simp only [projective, binomialLift_add, binomialLift_monomial]
+      simp only [projective_zero, binomialLift_add, binomialLift_monomial]
       norm_num [Nat.choose_one_right, Nat.cast_succ] at hh ⊢
       linear_combination hh
   | succ m ihm =>
@@ -583,7 +589,7 @@ theorem diagonal_eq_binomialLift (u : ℝ) (m n : ℕ) :
       have hproj : projective u (m+1) =
           step (1+0) (((m+2 : ℕ) : ℝ)+1)
             (step (1+u) (((m+2 : ℕ) : ℝ)+1) (projective u m)) := by
-        simp only [projective, Nat.cast_add, Nat.cast_ofNat, add_zero]
+        simp only [projective_succ, Nat.cast_add, Nat.cast_ofNat, add_zero]
         ring
       rw [hproj, binomialLift_step, binomialLift_step]
       simp only [Nat.cast_add, add_zero]

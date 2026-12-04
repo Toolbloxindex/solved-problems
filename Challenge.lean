@@ -38,9 +38,9 @@ open Polynomial JacobiDiagonalControls
 noncomputable def step (a b : ℝ) (p : ℝ[X]) : ℝ[X] :=
   X * (1+X) * p.derivative + (C a + C b * X) * p
 
-noncomputable def projective (u : ℝ) : ℕ → ℝ[X]
-  | 0 => monomial 0 (1+u) + monomial 1 2
-  | m+1 => step 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) (projective u m))
+noncomputable def projective (u : ℝ) : ℕ → ℝ[X] :=
+  Nat.rec (monomial 0 (1+u) + monomial 1 2)
+    (fun m p => step 1 ((m : ℝ)+3) (step (1+u) ((m : ℝ)+3) p))
 
 noncomputable def inverseCoords : Fin 2 → ℝ[X] := ![X,1-X]
 

@@ -23,7 +23,7 @@ private theorem source_splits_between_negOne_and_zero {u : ℝ} (hl : -1 < u) (h
     | zero =>
       have hp : projective u 0 = C (2 : ℝ)*(X-C (-(1+u)/2)) := by
         have ht : (2 : ℝ)*(-(1+u)/2) = -(1+u) := by ring
-        simp only [projective, ← C_mul_X_pow_eq_monomial, pow_zero, mul_one, pow_one,
+        simp only [projective_zero, ← C_mul_X_pow_eq_monomial, pow_zero, mul_one, pow_one,
           mul_sub, ← map_mul, ht, map_neg, sub_neg_eq_add]
         abel
       rw [hp, roots_C_mul _ (by norm_num : (2 : ℝ) ≠ 0), roots_X_sub_C]
@@ -49,7 +49,7 @@ private theorem projective_negOne_lift (m : ℕ) :
   induction m with
   | zero =>
     refine ⟨C 2, ?_, Splits.C _, by norm_num, by simp⟩
-    simp only [projective, add_neg_cancel, ← C_mul_X_pow_eq_monomial, pow_one, map_zero, zero_add]
+    simp only [projective_zero, add_neg_cancel, ← C_mul_X_pow_eq_monomial, pow_one, map_zero, zero_add]
     exact mul_comm _ _
   | succ m ih =>
     obtain ⟨p,hp,hS,h0,hN⟩ := ih
@@ -62,7 +62,7 @@ private theorem projective_negOne_lift (m : ℕ) :
     have hq₀ : 0 < q.eval 0 := by simp [q, step_at_zero, h0]
     obtain ⟨hSr,hNr⟩ := step_splits_negative (a := 2) (by norm_num) h₂ hq.1 hq.2
     refine ⟨step 2 (b+1) q, ?_, hSr, ?_, hNr⟩
-    · rw [projective, hp, step_mul_X, step_mul_X]
+    · rw [projective_succ, hp, step_mul_X, step_mul_X]
       norm_num [q,b]
     · rw [step_at_zero]
       positivity
