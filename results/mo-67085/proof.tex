@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={Absolute height of algebraic integer fractions with nonzero denominator and finite boxes with \(O_K(B^d)\) candidates for elements of height at most \(B\) in a degree-\(d\) number field \(K\) (\(B\ge 1\) real)},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040090/results/mo-67085}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} Absolute height of algebraic integer fractions with nonzero denominator and finite boxes with \(O_K(B^d)\) candidates for elements of height at most \(B\) in a degree-\(d\) number field \(K\) (\(B\ge 1\) real)\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+In any degree-\(d\) number field \(K\), the \(d\)th power of the absolute multiplicative height of a quotient of algebraic integers with nonzero denominator is the product over embeddings of the larger of the two moduli divided by the norm of the ideal they generate. For every real \(B\ge 1\), each element of \(K\) of height at most \(B\) is a quotient with both coordinates in one finite box of radius \(CB\) and at most \(DB^d\) entries, with nonzero denominator and positive constants \(C,D\) depending only on \(K\).
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+In 2011, Xander Faber asked whether Schanuel's proof of the asymptotic count of elements of bounded height in a fixed number field could be turned into an algorithm for computing the full set \(S(K,B)=\{x\in K:H(x)\le B\}\) for a positive real bound \(B\). Faber defines \(H\) as the absolute multiplicative height, using the Mahler measure of the primitive integral minimal polynomial raised to the reciprocal of its degree. \href{https://mathoverflow.net/questions/67085}{MathOverflow problem}
+
+Statement credited to @romechenko. The upstream Lean statement is recorded at repository commit \proofhash{a2011633d724f6eefbb1d3e41ae2822ffe26b423}. The discussion includes suggestions about lattice reduction and a search over minimal polynomials. \href{https://mathoverflow.net/questions/67085\#comment169301_67085}{Lattice reduction comment} · \href{https://mathoverflow.net/questions/67085\#comment169400_67085}{Polynomial search comment}
+
+The height identity determines the absolute height of any quotient of algebraic integers with nonzero denominator from the norm of the ideal they generate and their moduli under the complex embeddings. For each number field of degree \(d\) and real \(B\ge 1\), the theorem puts a numerator and a nonzero denominator for every element of height at most \(B\) in the same finite box. The radius is proportional to \(B\), and the number of algebraic integers in the box is at most a field-dependent multiple of \(B^d\).
+
+This is a supporting result for the algorithm question. The box and the height identity specify a finite set of candidate pairs and a mathematical criterion for retaining the right quotients. The proof establishes the existence of the bounded representatives by applying Minkowski's convex body theorem to an integral ideal.
+
+Write \(\mathcal O_K\) for the ring of integers, \(d=[K:\mathbb Q]\), and \(N(I)=|\mathcal O_K/I|\) for the absolute norm of a nonzero integral ideal \(I\). Let \((a,b)\) denote the ideal generated by \(a,b\in\mathcal O_K\). Define the box by
+
+\proofdisplay{
+\mathcal B_K(R)=\{a\in\mathcal O_K: |\sigma(a)|\le R
+  \text{ for every }\sigma:K\hookrightarrow\mathbb C\}.
+}
+
+\begin{prooftheorem}
+
+Let \(K\) be a number field of degree \(d\) and let \(H\) be the absolute multiplicative height. For all \(a,b\in\mathcal O_K\) with \(b\ne 0\),
+
+\proofdisplay{
+H(a/b)^d N((a,b))=
+\prod_{\sigma:K\hookrightarrow\mathbb C}\max\{|\sigma(a)|,|\sigma(b)|\}.
+}
+
+\end{prooftheorem}
+
+There exist real constants \(C,D>0\), depending only on \(K\), such that for every real \(B\ge 1\) the box \(\mathcal B_K(CB)\) is finite with cardinality at most \(DB^d\), and every \(x\in K\) with \(H(x)\le B\) is a quotient \(a/b\) with \(a,b\in\mathcal B_K(CB)\) and \(b\ne 0\).
+
+\section{Proof}\label{proof}
+
+\subsection{The height of an integral pair}\label{the-height-of-an-integral-pair}
+
+Write \(H_K\) for the relative multiplicative height, the product of the local height factors. At a finite place corresponding to a prime ideal \(\mathfrak p\), the local factor for \(x\) is \(\max\{1,|x|_{\mathfrak p}\}\), where an element \(\pi\) of valuation one satisfies \(|\pi|_{\mathfrak p}=N(\mathfrak p)^{-1}\). At an infinite place \(v\), the local factor is \(\max\{1,v(x)\}^{n_v}\), where \(v(x)=|\sigma(x)|\) at a representing embedding and \(n_v\) is \(1\) at a real place and \(2\) at a complex place.
+
+Let \(a,b\in\mathcal O_K\) with \(b\ne 0\), and put \(I=(a,b)\). This ideal is nonzero since it contains \(b\). For a nonzero prime ideal \(\mathfrak p\), write \(e_{\mathfrak p}(J)\) for its exponent in a nonzero ideal \(J\). First suppose \(a\ne 0\). The power \(\mathfrak p^k\) divides \(I\) exactly when \(I\subseteq\mathfrak p^k\). This inclusion holds exactly when both principal ideals \((a)\) and \((b)\) are contained in \(\mathfrak p^k\). Thus \(e_{\mathfrak p}(I)=\min\{e_{\mathfrak p}((a)),e_{\mathfrak p}((b))\}\). By the finite-place normalization and \(N(\mathfrak p)>1\),
+
+\proofdisplay{
+\max\{|a|_{\mathfrak p},|b|_{\mathfrak p}\}
+=N(\mathfrak p)^{-e_{\mathfrak p}(I)}.
+}
+
+If \(a=0\), the local maximum is \(|b|_{\mathfrak p}\) and \(I=(b)\). The product of these maxima is then \(N((b))^{-1}\) by the finite-place product for a nonzero algebraic integer and the principal ideal norm formula \(N((b))=|N_{K/\mathbb Q}(b)|\). In the case \(a\ne 0\), the same product equals \(N(I)^{-1}\) by prime ideal factorization and multiplicativity of ideal norms. Only finitely many prime factors contribute.
+
+The projective height of a nonzero pair is invariant under multiplication of both coordinates by the same nonzero scalar, by the product formula. Multiplying \((a/b,1)\) by \(b\) gives \((a,b)\) since \(b(a/b)=a\) and \(b\cdot 1=b\). At each place, the supremum over the two coordinates is their maximum. The finite-place calculation therefore gives
+
+\proofdisplay{
+H_K(a/b)N(I)=\prod_{v\mid\infty}\max\{v(a),v(b)\}^{n_v}.
+\tag{1}
+}
+
+Cancellation of the reciprocal finite factor is valid because \(I\ne 0\) and hence \(N(I)>0\). Each real place is represented by one embedding and each complex place by two conjugate embeddings. Thus the product in (1) is the product over all embeddings \(\sigma:K\hookrightarrow\mathbb C\) of \(\max\{|\sigma(a)|,|\sigma(b)|\}\).
+
+To pass to absolute height, let \(K/F\) be an extension of number fields of degree \(e\) and write \(y\in F\) as \(a/b\) with \(a,b\in\mathcal O_F\) and \(b\ne 0\). Such a representation exists because \(F\) is the fraction field of \(\mathcal O_F\). Under the inclusion in \(K\), the ideal generated by the pair becomes the extension of \((a,b)\) and remains nonzero because it contains \(b\). The relative ideal norm of an extended ideal \(J\mathcal O_K\) is \(J^e\). Transitivity of ideal norms then gives \(N_K(J\mathcal O_K)=N_F(J)^e\). Also, every embedding of \(F\) into \(\mathbb C\) has exactly \(e\) extensions to \(K\) because \(K/F\) is finite and separable and \(\mathbb C\) is algebraically closed. Grouping the embedding product for the pair by restriction to \(F\) therefore raises the product for \(F\) to the power \(e\). Apply (1) in its embedding form over both fields and cancel the positive norm of the extended ideal to obtain \(H_K(y)=H_F(y)^e\).
+
+For \(x\in K\), take \(F=\mathbb Q(x)\). The definition of absolute height takes the \([F:\mathbb Q]\)-th root of the positive relative height \(H_F(x)\). The extension formula and \([K:\mathbb Q]=[F:\mathbb Q][K:F]\) now give \(H(x)^d=H_K(x)\). Substitution proves the first assertion.
+
+\subsection{A nonzero integer in a box of an ideal}\label{a-nonzero-integer-in-a-box-of-an-ideal}
+
+Write \(r_1\) and \(r_2\) for the numbers of real and complex places and \(\Delta_K\) for the discriminant of \(K\). Put
+
+\proofdisplay{
+c_K=2^{-r_2}\sqrt{|\Delta_K|},\qquad M=2^d c_K.
+}
+
+We will use the following consequence of Minkowski's convex body theorem. If \(J\subseteq\mathcal O_K\) is a nonzero ideal and the nonnegative radii \(r_v\) satisfy
+
+\proofdisplay{
+M N(J)<\prod_{v\mid\infty} r_v^{n_v},
+\tag{2}
+}
+
+then some \(t\in J\setminus\{0\}\) satisfies \(v(t)<r_v\) for every infinite place \(v\).
+
+Indeed, the mixed embedding sends \(J\) to a full lattice in \(\mathbb R^{r_1}\times\mathbb C^{r_2}\), a real space of dimension \(d\). The ideal lattice basis gives a bounded fundamental parallelepiped, and its volume is \(c_KN(J)\) by the mixed embedding covolume formula. The lattice is countable since it is the image of \(J\), a subset of a finite-dimensional vector space over \(\mathbb Q\). In the mixed space take the product of open intervals and discs centered at zero with the prescribed radii. The radii are positive by (2), and the region is measurable, convex and symmetric about zero. Its volume is \(2^{r_1}\pi^{r_2}\prod_v r_v^{n_v}\), at least \(\prod_v r_v^{n_v}\), and so is strictly greater than \(2^d\) times the covolume. Minkowski's theorem yields a nonzero lattice point in the region. By the definition of the ideal lattice, this point is the image of a nonzero \(t\in J\) with the required inequalities.
+
+\subsection{A bounded numerator and denominator}\label{a-bounded-numerator-and-denominator}
+
+Choose \(C=M+1\). Then \(C\ge 1\) and \(C^d\ge C>M\) since \(d\ge 1\). Let \(B\ge 1\) and \(x\in K\) satisfy \(H(x)\le B\). Write \(x=a/b\) with \(a,b\in\mathcal O_K\) and \(b\ne 0\) using the fraction field property. Again let \(I=(a,b)\). The containment \((b)\subseteq I\) means that \(I\) divides \((b)\) in the Dedekind domain \(\mathcal O_K\), so \((b)=IJ\) for an integral ideal \(J\). Since \((b)\) is nonzero, so is \(J\).
+
+For an infinite place \(v\), put \(F_v=\max\{1,v(x)\}\). Since \(v(b)>0\) and \(v(x)v(b)=v(a)\), we have \(F_vv(b)=\max\{v(a),v(b)\}\). Formula (1) with the pair \((0,b)\) gives \(\prod_v v(b)^{n_v}=N((b))\), using \(H_K(0)=1\). Hence (1) for \((a,b)\) and \(N((b))=N(I)N(J)\) give
+
+\proofdisplay{
+N(J)\prod_v F_v^{n_v}=H_K(x).
+\tag{3}
+}
+
+The cancellation of \(N(I)\) here uses \(I\ne 0\). Set \(r_v=CB/F_v\), which is positive. Since \(\sum_v n_v=d\),
+
+\proofdisplay{
+\left(\prod_v r_v^{n_v}\right)\left(\prod_v F_v^{n_v}\right)=(CB)^d.
+}
+
+Since \(H(x)\) is positive, the absolute height bound implies \(H_K(x)=H(x)^d\le B^d\). By (3),
+
+\proofdisplay{
+M N(J)\prod_v F_v^{n_v}=M H_K(x)\le M B^d<(CB)^d.
+}
+
+Dividing by the positive product of the \(F_v^{n_v}\) proves (2). Take the resulting \(t\in J\setminus\{0\}\). Since \(a\in I\), we have \(ta\in JI=(b)\). Thus \(ta=bu\) for some \(u\in\mathcal O_K\), and \(u=xt\) in \(K\). For every infinite place \(v\),
+
+\proofdisplay{
+v(t)<CB/F_v\le CB,\qquad
+v(u)=v(x)v(t)\le F_vv(t)<CB.
+}
+
+These bounds hold at the place represented by each embedding, so \(u,t\in\mathcal B_K(CB)\) and \(x=u/t\) with \(t\ne 0\).
+
+\subsection{Counting the box}\label{counting-the-box}
+
+An algebraic integer \(z\) with \(|\sigma(z)|<1\) at every embedding must be zero. Otherwise \((z)\) is nonzero and has positive integer norm. Formula (1) for \((0,z)\) identifies this norm with \(\prod_v v(z)^{n_v}\). The product is strictly less than \(1\) since the set of infinite places is nonempty, every weight is positive, and \(0<v(z)<1\) at every place.
+
+Set \(R=CB\) and \(m=\lfloor 2R\rfloor+1\). Then \(m\) is a positive integer with
+
+\proofdisplay{
+2R<m\le 2R+1\le (2C+1)B.
+}
+
+Reduction modulo \((m)\) is injective on \(\mathcal B_K(R)\). Indeed, if two elements \(a,b\) of the box have equal residues, write \(a-b=mz\) with \(z\in\mathcal O_K\). For every embedding \(\sigma\), the triangle inequality gives \(m|\sigma(z)|\le 2R<m\). The preceding observation gives \(z=0\), so \(a=b\).
+
+The additive group of \(\mathcal O_K\) is free of rank \(d\) over \(\mathbb Z\). Consequently \(\mathcal O_K/(m)\) has \(m^d\) elements, also the absolute norm of \((m)\). The injection proves finiteness of the box and gives \(|\mathcal B_K(CB)|\le m^d\le (2C+1)^d B^d\). Taking \(D=(2C+1)^d>0\) proves the second assertion.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 67085.\allowbreak integerBox} defines the algebraic integers whose images at every complex embedding have modulus at most the specified radius. \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 67085.\allowbreak generatedIdeal} defines the ideal generated by the two integral coordinates.
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 67085.\allowbreak main} states the height identity and the existence, for every number field, of uniform positive constants for the finite box bound and the fraction representation. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040090/results/mo-67085/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.\allowbreak Mo67085.\allowbreak finite\_\allowbreak pair} identifies the product of finite-place maxima with the reciprocal ideal norm. \texttt{OMA.\allowbreak Mo67085.\allowbreak place\_\allowbreak pair} gives (1), and \texttt{OMA.\allowbreak Mo67085.\allowbreak embedding\_\allowbreak pair} rewrites its right-hand side as a product over embeddings.
+\item
+  \texttt{OMA.\allowbreak Mo67085.\allowbreak arch\_\allowbreak prod\_\allowbreak map} counts embeddings over each embedding of a subfield, and \texttt{OMA.\allowbreak Mo67085.\allowbreak absNorm\_\allowbreak map} gives the norm of an extended ideal. \texttt{OMA.\allowbreak Mo67085.\allowbreak relative\_\allowbreak map} gives the extension law for relative height, and \texttt{OMA.\allowbreak Mo67085.\allowbreak abs\_\allowbreak height\_\allowbreak pow} identifies relative height with the degree-th power of absolute height.
+\item
+  \texttt{OMA.\allowbreak Mo67085.\allowbreak mink\_\allowbreak boxes} gives the nonzero ideal element under (2). \texttt{OMA.Mo67085.cover} uses that element to obtain a numerator and denominator in the common box. \texttt{OMA.\allowbreak Mo67085.\allowbreak small\_\allowbreak zero} proves that an algebraic integer strictly inside the unit box is zero, and \texttt{OMA.\allowbreak Mo67085.\allowbreak box\_\allowbreak count} proves finiteness and the cardinality bound by reduction modulo \((m)\).
+\item
+  \texttt{OMA.solution} proves the type of \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 67085.\allowbreak main} by combining the height identity, the representation and the count. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040090/results/mo-67085/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{a2011633d724f6eefbb1d3e41ae2822ffe26b423} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{944e5f798ea15a990fb0a44eb8221f10c8d442fff6e72502e551a80e6aaeb51f}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{45f7b7808b721cecb240af403bff2f6623e0fae715f2c44b92290c572ec5c824}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040090/results/mo-67085}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}

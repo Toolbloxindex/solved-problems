@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={Complex weighted cyclic Sylvester equations in positive dimensions give a determinant test, a product formula from supplied displacement factors under noncollision, and a column identity and recovery from the initial column and the columns after zero right-shift weights. With both shifts zero, deterministic entry access correct on every matrix needs at least \(mn\) reads on the zero input for the all-ones product},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040090/results/mo-245140}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} Complex weighted cyclic Sylvester equations in positive dimensions give a determinant test, a product formula from supplied displacement factors under noncollision, and a column identity and recovery from the initial column and the columns after zero right-shift weights. With both shifts zero, deterministic entry access correct on every matrix needs at least \(mn\) reads on the zero input for the all-ones product\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-04\par}
+\end{center}
+\begin{abstract}
+For complex weighted cyclic Sylvester equations in positive dimensions, a scalar comparison of cycle products tests invertibility of the left shift raised to the column dimension minus the right cycle product times the identity. When the test gives invertibility and outer-product displacement factors are supplied, there is an exact matrix-vector product formula. Every solution satisfies a column identity and can be recovered from its displacement, initial column, and columns immediately after zero right-shift weights. With both shifts zero, all matrices have zero displacement, and any deterministic entry-access tree correct for the all-ones product on every matrix must make at least as many reads on the zero input as there are matrix entries.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The 2016 MathOverflow problem asks for a quasilinear algorithm for multiplying by a complex matrix with low-rank displacement under two diagonally weighted cyclic shifts. It also asks which general Sylvester coefficient matrices permit fast matrix-vector multiplication. Statement credited to @davidNbreslauer in the upstream repository at commit \proofhash{3e76d417c9f939fd63e52ddfcbe03eb427fdcda4}. The catalogue credits Diego Ruiz for the source problem. \href{https://mathoverflow.net/questions/245140}{MathOverflow problem}
+
+On 26 July 2016, one commenter identified the cited paper as treating quadratic-time Gaussian elimination. Another pointed to a reference on fast products for familiar structured matrix classes and noted that the weighted-shift question was still unanswered there. \href{https://mathoverflow.net/questions/245140\#comment604244_245140}{First comment} · \href{https://mathoverflow.net/questions/245140\#comment604272_245140}{Second comment}
+
+All matrices and vectors below are complex. Row and column indices start at zero and wrap modulo their positive dimensions. For a weight vector \(w\) of length \(q\), the shift \(W(w)\) sends \(e_j\) to \(w_j e_{j+1}\). In the source\textquotesingle s shifts \(Z_1D_1\) and \(Z_{-1}D_2\), the weights are the respective diagonal entries, with the last weight of the second shift negated. Zero weights are allowed. The dot products in the product formula are bilinear.
+
+The theorem tests whether the left shift raised to the column dimension minus the right cycle product times the identity is invertible. It does so by comparing powers of the products of the weights around the two cycles. When these powers differ, the theorem expresses the product of any solution matrix with any vector using the supplied outer-product factors of its displacement. For every solution with known displacement, it also relates each column, multiplied by the weights along its path, to the initial column and the displacement columns. The reconstruction needs the initial column and the solution column immediately following each zero weight of the right shift. When both shifts are zero, every matrix has zero displacement. A deterministic procedure that accesses the matrix through its entries and correctly computes the product with the all-ones vector for every such matrix must inspect every entry of the zero matrix.
+
+This is a supporting result for the weighted-shift problem. The product formula is an algebraic identity. A quasilinear operation bound for evaluating it and a criterion for fast multiplication with general Sylvester coefficients are outside the theorem\textquotesingle s scope. The zero-shift lower bound is specific to the stated entry-access model.
+
+\begin{prooftheorem}
+
+For every pair of integers \(m,n\ge 1\), the following statements hold. In cyclic expressions, subscripts are reduced modulo the corresponding dimension. Write \(I_m\) for the \(m\)-dimensional identity and \(M_{:,j}\) for column \(j\) of a matrix \(M\).
+
+\end{prooftheorem}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Let \(0_m\) and \(0_n\) be the zero weight vectors of lengths \(m\) and \(n\), respectively. Every \(X\in\mathbb C^{m\times n}\) then has displacement \(W(0_m)X-XW(0_n)=0\). Let \(T\) be any deterministic entry-access tree, whose nodes either return a fixed vector or read an entry and choose a subtree from the complex value returned. If \(T\) returns \(X\mathbf 1_n\) on every \(X\) of zero displacement for these shifts, then the list of reads on \(X=0\), counting repetitions, has length at least \(mn\). Here \(\mathbf 1_n\) is the vector of \(n\) ones.
+\item
+  For every \(w\in\mathbb C^m\) and \(z\in\mathbb C^n\), put \proofdisplay{
+  A=W(w),\qquad B=W(z),\qquad d=\gcd(m,n),\qquad h=m/d,\qquad
+  \beta=\prod_{j=0}^{n-1}z_j,\qquad
+  \gamma=\left(\prod_{i=0}^{m-1}w_i\right)^{n/d},\qquad C=A^n.
+  } Define \proofdisplay{
+  P(C)=\frac{1}{\gamma-\beta^h}\sum_{a=0}^{h-1}\beta^{h-1-a} C^a
+  } when \(\gamma-\beta^h\ne 0\). Call this inequality the noncollision condition.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The determinant of \(C-\beta I_m\) is nonzero if and only if \(\gamma-\beta^h\ne 0\).
+  \item
+    For every integer \(r\ge 0\), every family \(g_\ell\in\mathbb C^m\), \(f_\ell\in\mathbb C^n\) indexed by \(0\le \ell<r\), every \(X\in\mathbb C^{m\times n}\) and every \(x\in\mathbb C^n\), if \(AX-XB=\sum_{\ell=0}^{r-1}g_\ell f_\ell^{\mathsf T}\) and \(\gamma-\beta^h\ne 0\), then \proofdisplay{
+    Xx=P(C)\sum_{j=0}^{n-1}\sum_{\ell=0}^{r-1}
+        \bigl(f_\ell^{\mathsf T}B^j x\bigr) A^{n-1-j}g_\ell.
+    } The sum for \(r=0\) is zero.
+  \item
+    For all \(X,F\in\mathbb C^{m\times n}\) and all families \(s_j\in\mathbb C^m\) indexed by \(0\le j<n\), suppose \(AX-XB=F\), \(s_0=X_{:,0}\), and \(s_{j+1}=X_{:,j+1}\) whenever \(z_j=0\). Define \(u_0=s_0\) and, for \(k\ge 0\), \proofdisplay{
+    u_{k+1}=
+    \begin{cases}
+    s_{k+1}, & z_k=0,\\
+    z_k^{-1}(Au_k-F_{:,k}), & z_k\ne 0,
+    \end{cases}
+    } with subscripts on \(s,z\) and columns taken modulo \(n\). Then \(u_k=X_{:,k}\) for every integer \(k\ge 0\).
+  \item
+    For all \(X,F\in\mathbb C^{m\times n}\) with \(AX-XB=F\) and every integer \(k\ge 0\), put \(p_k=\prod_{t=0}^{k-1}z_{t\bmod n}\), with \(p_0=1\). Then \proofdisplay{
+    p_k X_{:,k}=A^k X_{:,0}-\sum_{j=0}^{k-1}p_j A^{k-1-j} F_{:,j}.
+    }
+  \end{itemize}
+\end{enumerate}
+
+\section{Proof}\label{proof}
+
+\subsection{Shift powers and the determinant test}\label{shift-powers-and-the-determinant-test}
+
+For a shift \(W(v)\) of dimension \(q\ge 1\), its \(k\)th power sends \(e_j\) to \proofdisplay{
+\left(\prod_{t=0}^{k-1} v_{(j+t)\bmod q}\right)e_{j+k}.
+} For \(k=0\) this is the identity by the empty product convention. Applying one more shift multiplies the coefficient by \(v_{(j+k)\bmod q}\) and advances the index by one. This proves the formula by induction. At \(k=q\), addition by \(j\) permutes the residues modulo \(q\), so the product is the full cycle product. Thus \(B^n=\beta I_n\) and \(A^m=(\prod_i w_i) I_m\). Since \(nh=m(n/d)\), we get \(C^h=(A^m)^{n/d}=\gamma I_m\).
+
+For any complex scalar \(b\), put \(Q_b=\sum_{a=0}^{h-1}b^{h-1-a}C^a\). The checked argument uses the geometric-sum identity for commuting ring elements, applied to \(C\) and \(bI_m\), which commute because \(bI_m\) is scalar. In this case expansion gives successive terms \(b^{h-1-a}C^{a+1}-b^{h-a}C^a\). Their sum is \proofdisplay{
+Q_b(C-bI_m)=C^h-b^h I_m=(\gamma-b^h)I_m.
+} With \(b=\beta\) and \(\gamma-\beta^h\ne 0\), division gives \(P(C)(C-\beta I_m)=I_m\). Multiplicativity of the determinant makes the product of the two determinants equal to \(1\), so \(\det(C-\beta I_m)\ne 0\).
+
+For the converse, suppose \(\det(C-\beta I_m)\ne 0\) and \(\gamma=\beta^h\). Over \(\mathbb C\), a square matrix with nonzero determinant is invertible, so \(D=C-\beta I_m\) is invertible. If \(\beta=0\), then \(D=C\) and \(C^h=0\) because \(h\ge 1\). A power of an invertible matrix is invertible, whereas the zero matrix in positive dimension is singular. This contradicts invertibility of \(C^h\).
+
+If \(\beta\ne 0\), the geometric-sum identity gives \(Q_{\beta} D=0\). Multiplying on the right by \(D^{-1}\) gives \(Q_{\beta}=0\). To compute its \((0,0)\) entry, observe that \(C^a=A^{na}\) can have a nonzero \((0,0)\) entry only if \(m\mid na\), by the shift power formula. Since \(m/d\) and \(n/d\) are coprime, \(m\mid na\) implies \(m/d\mid a\) by cancellation of \(d\) and the coprime divisibility rule. For \(1\le a<h\) this is impossible. The \(a=0\) term therefore gives \((Q_{\beta})_{0,0}=\beta^{h-1}\ne 0\), another contradiction. This proves the equivalence.
+
+\subsection{The product from displacement factors}\label{the-product-from-displacement-factors}
+
+Suppose first that \(AX-XB=F\). For any integer \(k\ge 0\), consecutive terms of the sequence \(G_j=A^{k-j}XB^j\) for \(0\le j\le k\) satisfy \proofdisplay{
+G_j-G_{j+1}=A^{k-1-j}(AX-XB)B^j=A^{k-1-j}FB^j
+\qquad (0\le j<k).
+} All displayed powers have nonnegative exponents on these ranges. Summing the differences gives \(A^kX-XB^k=\sum_{j=0}^{k-1}A^{k-1-j}FB^j\). At \(k=n\), the equality \(B^n=\beta I_n\) identifies the left side with \((C-\beta I_m)X\).
+
+Under the noncollision hypothesis, multiply this identity on the left by \(P(C)\) and apply both sides to \(x\). For each displacement factor and any vector \(y\), \((g_\ell f_\ell^{\mathsf T})y=(f_\ell^{\mathsf T}y)g_\ell\), since its \(i\)th component is \(\sum_t (g_\ell)_i(f_\ell)_t y_t\). Use \(y=B^j x\) for the \(j\)th summand and distribute the remaining multiplication by \(A^{n-1-j}\). This yields the stated formula.
+
+\subsection{Recovery and the unrolled column identity}\label{recovery-and-the-unrolled-column-identity}
+
+Column \(j\) of \(XB\) is \(X(Be_j)=z_j X_{:,j+1}\). Thus the displacement equation gives \proofdisplay{
+z_j X_{:,j+1}=AX_{:,j}-F_{:,j}.
+} For the recurrence, the initial condition gives \(u_0=X_{:,0}\). If \(u_k=X_{:,k}\) and \(z_k=0\), then the supplied column gives \(u_{k+1}=s_{k+1}=X_{:,k+1}\). If \(z_k\ne 0\), divide the column equation by \(z_k\) and substitute \(u_k=X_{:,k}\). Induction now gives the recovery claim.
+
+For the unrolled identity, multiply the column equation at \(j=k\bmod n\) by \(p_k\). Since \(p_{k+1}=p_kz_k\), this gives \proofdisplay{
+p_{k+1}X_{:,k+1}=A(p_kX_{:,k})-p_kF_{:,k}.
+} At \(k=0\) the unrolled formula is \(X_{:,0}=I_m X_{:,0}\). In the induction step the displayed recurrence multiplies the previous expression by \(A\), raising each exponent by one, and subtracts \(p_kF_{:,k}\). This last term is exactly the summand with \(j=k\) and exponent zero in the new sum. The induction applies even when some \(p_k=0\), since it uses multiplication only.
+
+\subsection{The lower bound on entry reads}\label{the-lower-bound-on-entry-reads}
+
+The two zero weight vectors give zero matrices, so every \(X\) satisfies the displacement condition. If two matrices agree at every position queried during the run on the first matrix, the tree follows the same branches on both. Indeed, at a read node the equal values select the same subtree, and agreement holds at every position queried in that subtree on the first run. Induction on the tree then gives the same output, with a fixed return vector at a stop node.
+
+Suppose that the run on the zero matrix omits a position \((i,j)\). Let \(E\) have entry \(1\) at \((i,j)\) and zeros elsewhere. Then \(E\) agrees with the zero matrix at every read on the zero run, so the outputs coincide. Correctness instead gives the zero vector on the zero matrix and \(E\mathbf 1_n=e_i\) on \(E\). Coordinate \(i\) distinguishes the outputs. Thus every position appears on the zero run. There are \(mn\) distinct positions, and each occupies at least one place in the list of reads, as required.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak mo\_\allowbreak 245140.\allowbreak main} states the conjunction for all positive dimensions. \texttt{OMA.solution} proves that exact type, using \texttt{shiftZeroDisplacement} and \texttt{shiftQueryBound} for the first two conjuncts and the weighted-shift results for the remaining ones. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040090/results/mo-245140/statement.lean}{Lean statement} · \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612040090/results/mo-245140/proof.lean}{Lean proof}
+\item
+  \texttt{weighted} encodes the cyclic shift, \texttt{arcWeight} gives the product along a cyclic sequence of steps, and \texttt{resolventPoly} defines the polynomial with the scalar inverse factor. \texttt{weightedPower} gives the entry formula for shift powers, \texttt{weightedCycle} gives a full turn, \texttt{shiftPowerClosed} gives \(C^h=\gamma I_m\), and \texttt{shiftNoReturn} excludes a return to the starting index under \(C^a\) for \(0 < a < h\).
+\item
+  \texttt{shiftGeometric} states the polynomial identity for any square matrix and scalar. \texttt{shiftResolve} gives a left inverse when the scalar difference is nonzero, and \texttt{shiftSpectrum} gives the determinant criterion, expressed using units of \(\mathbb C\).
+\item
+  \texttt{shiftTelescope} states the displacement identity for powers. \texttt{shiftOuter} computes the action of an outer product on a vector, and \texttt{shiftKrylov} gives the resulting product formula.
+\item
+  \texttt{col} selects a column and \texttt{columnFrom} defines the recurrence from supplied columns. \texttt{shiftColumnRight} computes a column of \(XB\), \texttt{shiftColumnStep} gives the one-step displacement equation, \texttt{shiftAnchored} proves recovery, and \texttt{shiftUnroll} proves the product-weighted column identity.
+\item
+  \texttt{Access} describes deterministic entry-access trees, and \texttt{Access.output} and \texttt{Access.queries} give the output and the list of reads. \texttt{shiftZero} gives the zero shift, \texttt{shiftZeroDisplacement} gives zero displacement for every matrix under those shifts, \texttt{shiftAccessAgree} proves the agreement property, and \texttt{shiftQueryBound} gives the lower bound on reads.
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{3e76d417c9f939fd63e52ddfcbe03eb427fdcda4} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{92be26a3b6af61a8b51c0c28b5e789b8a534de0da006ec5f60a549be822c45ca}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{8335d79dc394fe7b0cb748c96a410463502903283c81477abd33599c54304cf8}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612040090/results/mo-245140}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{document}
