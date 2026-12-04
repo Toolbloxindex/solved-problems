@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The moti
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-218158)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030007/mo-218158) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189516)
 
 ## Verification
 

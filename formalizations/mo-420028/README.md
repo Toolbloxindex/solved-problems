@@ -16,7 +16,7 @@ The following material from the source is outside the formal statement. The coun
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030019/mo-420028)
+Proved by us · [Proof page](https://www.tomdco.com/proofs/v0.0.202612030019/mo-420028) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189516)
 
 ## Verification
 
