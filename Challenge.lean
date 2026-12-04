@@ -2,13 +2,9 @@ module
 
 public import Mathlib
 
-/-!
-# A Noetherianity counterexample for the degree-zero Witt enveloping algebra
-
-The degree-zero subalgebra of the universal enveloping algebra of the complex Witt algebra of polynomial vector fields on the line fails to be both left and right Noetherian because it has an infinite strictly increasing chain of left ideals.
-
-Mathematical source: https://arxiv.org/abs/2510.00756
--/
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+set_option backward.isDefEq.respectTransparency false
 
 @[expose] public section
 
@@ -53,6 +49,15 @@ abbrev claim : Prop :=
     IsNoetherianRing degZero ∧ IsNoetherianRing (MulOpposite degZero)
 
 end OMA.S_arxiv_2510_00756
+
+
+/-!
+# A Noetherianity counterexample for the degree-zero Witt enveloping algebra
+
+The degree-zero subalgebra of the universal enveloping algebra of the complex Witt algebra of polynomial vector fields on the line fails to be both left and right Noetherian because it has an infinite strictly increasing chain of left ideals.
+
+Mathematical source: https://arxiv.org/abs/2510.00756
+-/
 
 theorem OMA.disproof : ¬ (@OMA.S_arxiv_2510_00756.claim) := by
   sorry

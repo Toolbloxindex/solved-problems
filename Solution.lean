@@ -1,58 +1,16 @@
 module
 
-public import Mathlib
+public import OriginalClaim
 
-/-!
-# A Noetherianity counterexample for the degree-zero Witt enveloping algebra
+import all Mathlib.Algebra.TrivSqZeroExt.Basic
+import all Mathlib.Algebra.MonoidAlgebra.Defs
+import all Mathlib.LinearAlgebra.Finsupp.LSum
+import all Mathlib.Basic.Complex.Basic
 
-The degree-zero subalgebra of the universal enveloping algebra of the complex Witt algebra of polynomial vector fields on the line fails to be both left and right Noetherian because it has an infinite strictly increasing chain of left ideals.
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
 
-Mathematical source: https://arxiv.org/abs/2510.00756
--/
-
-@[expose] public section
-
-/-!
-# Noetherianity of the degree zero part of the enveloping algebra of the Witt algebra
-
-Source: https://arxiv.org/abs/2510.00756
-
-Credit: Sudharsan Rajendiran
-
-arXiv:2510.00756 (orbit homomorphisms for the Witt algebra). The abstract proves that the
-degree zero subring of the image B_n of the n-th orbit homomorphism is left and right Noetherian,
-and conjectures that the same holds for U(W_{≥ -1}): the degree zero subring of the universal
-enveloping algebra of the Witt algebra W_{≥ -1} is left and right Noetherian.
-
-Conventions: W_{≥ -1} is the Lie algebra of algebraic vector fields on the line, i.e. the
-Lie algebra of ℂ-derivations of ℂ[t], with basis e_n = t^(n+1) d/dt (n ≥ -1) and
-[e_m, e_n] = (n - m) e_(m+n). The grading of U(W_{≥ -1}) gives e_n degree n; the degree n part
-is exactly the n-eigenspace of the commutator with e_0 = t d/dt (in characteristic zero), so the
-degree zero subring is the centralizer of e_0 in U(W_{≥ -1}). Left Noetherian is
-IsNoetherianRing; right Noetherian is IsNoetherianRing of the opposite ring.
--/
-
-namespace OMA.S_arxiv_2510_00756
-
-open Polynomial
-
-/-- The Witt algebra W_{≥ -1}: derivations of the polynomial ring ℂ[t]. -/
-abbrev Witt : Type := Derivation ℂ ℂ[X] ℂ[X]
-
-/-- The universal enveloping algebra U(W_{≥ -1}). -/
-abbrev U : Type := UniversalEnvelopingAlgebra ℂ Witt
-
-/-- The Euler vector field e_0 = t d/dt. -/
-noncomputable def e0 : Witt := (X : ℂ[X]) • Polynomial.derivative'
-
-/-- The degree zero subring of U(W_{≥ -1}): the centralizer of e_0. -/
-noncomputable def degZero : Subalgebra ℂ U :=
-  Subalgebra.centralizer ℂ {UniversalEnvelopingAlgebra.ι ℂ e0}
-
-abbrev claim : Prop :=
-    IsNoetherianRing degZero ∧ IsNoetherianRing (MulOpposite degZero)
-
-end OMA.S_arxiv_2510_00756
+section
 
 namespace OMA.WittZero
 
@@ -63,6 +21,16 @@ open Polynomial OMA.S_arxiv_2510_00756
 abbrev R := DualNumber ℂ
 abbrev G := ℤ × ℤ
 abbrev A := AddMonoidAlgebra R G
+
+local instance : IsScalarTower ℂ R R where
+  smul_assoc a b c := by
+    change (a • b) * c = a • (b*c)
+    ext <;> simp only [TrivSqZeroExt.fst_mul, TrivSqZeroExt.snd_mul,
+      TrivSqZeroExt.fst_smul, TrivSqZeroExt.snd_smul, op_smul_eq_mul, smul_eq_mul] <;> ring
+
+local instance : IsScalarTower ℂ R A := AddMonoidAlgebra.isScalarTower
+noncomputable local instance : AddCommGroup A := AddMonoidAlgebra.addCommGroup
+set_option maxHeartbeats 800000
 
 noncomputable def mon (a b : ℤ) (r : R) : A := AddMonoidAlgebra.single (a,b) r
 
@@ -112,23 +80,27 @@ noncomputable def eulerLin (w : G →+ ℤ) : A →ₗ[R] A :=
   rfl
 
 noncomputable def euler (w : G →+ ℤ) : Derivation R A A :=
-  Derivation.mk' (eulerLin w) (by
-    intro p q
-    change eulerLin w (p*q) = p * eulerLin w q + q * eulerLin w p
-    induction p using mon_ind with
-    | h0 => simp
-    | ha p r hp hr => simp only [add_mul, map_add, hp, hr, mul_add]; abel
-    | hm a b s =>
-      induction q using mon_ind with
+  { toLinearMap := eulerLin w
+    map_one_eq_zero' := by
+      rw [← mon_one, eulerLin_mon]
+      simp [show ((0, 0) : G) = 0 by rfl]
+    leibniz' := by
+      intro p q
+      change eulerLin w (p*q) = p * eulerLin w q + q * eulerLin w p
+      induction p using mon_ind with
       | h0 => simp
-      | ha q r hq hr => simp only [mul_add, map_add, hq, hr, add_mul]; abel
-      | hm c d t =>
-        simp only [mon_mul, eulerLin_mon]
-        rw [add_comm c a, add_comm d b, ← mon_add]
-        congr 1
-        change (↑(w ((a,b)+(c,d))) : R) * (s*t) = _
-        rw [map_add, Int.cast_add]
-        ring)
+      | ha p r hp hr => simp only [add_mul, map_add, hp, hr, mul_add]; abel
+      | hm a b s =>
+        induction q using mon_ind with
+        | h0 => simp
+        | ha q r hq hr => simp only [mul_add, map_add, hq, hr, add_mul]; abel
+        | hm c d t =>
+          simp only [mon_mul, eulerLin_mon]
+          rw [add_comm c a, add_comm d b, ← mon_add]
+          congr 1
+          change (↑(w ((a,b)+(c,d))) : R) * (s*t) = _
+          rw [map_add, Int.cast_add]
+          ring }
 
 noncomputable def dx : Derivation R A A := mon (-1) 0 1 • euler (AddMonoidHom.fst ℤ ℤ)
 noncomputable def dy : Derivation R A A := yi • euler (AddMonoidHom.snd ℤ ℤ)
@@ -158,7 +130,10 @@ noncomputable def ev (z : A) (f : ℂ[X]) : A := Polynomial.aeval z f
 
 lemma d_ev (d : Derivation R A A) (z : A) (f : ℂ[X]) :
     d (ev z f) = d z * ev z f.derivative := by
-  let d' : Derivation ℂ A A := Derivation.mk' (d.toLinearMap.restrictScalars ℂ) d.leibniz
+  let d' : Derivation ℂ A A :=
+    { toLinearMap := d.toLinearMap.restrictScalars ℂ
+      map_one_eq_zero' := d.map_one_eq_zero
+      leibniz' := d.leibniz }
   have h := d'.map_aeval f z
   change d (ev z f) = ev z f.derivative * d z at h
   exact h.trans (mul_comm (ev z f.derivative) (d z))
@@ -638,7 +613,9 @@ noncomputable def test (i : ℕ) : U := D^i * diff i
 
 lemma rep_map_nat (n i : ℕ) (p : A) : rep n (i : U) p = (i : R) • p := by
   induction i with
-  | zero => simp
+  | zero =>
+    simp only [Nat.cast_zero, map_zero, LinearMap.zero_apply]
+    exact (zero_smul R p).symm
   | succ i ih =>
     push_cast
     rw [map_add, LinearMap.add_apply, ih, add_smul, one_smul]
@@ -878,9 +855,11 @@ lemma gen_not_mem (k : ℕ) : gen k ∉ chain k := by
 
 end OMA.WittZero
 
-theorem OMA.disproof : ¬ (@OMA.S_arxiv_2510_00756.claim) := by
+public theorem OMA.disproof : ¬ (@OMA.S_arxiv_2510_00756.claim) := by
   intro h
   obtain ⟨k,hk⟩ := monotone_stabilizes_iff_noetherian.mpr h.1 OMA.WittZero.chain
   apply OMA.WittZero.gen_not_mem k
   rw [hk (k+1) (by omega)]
   exact Submodule.subset_span ⟨k, Nat.lt_succ_self k, rfl⟩
+
+end
