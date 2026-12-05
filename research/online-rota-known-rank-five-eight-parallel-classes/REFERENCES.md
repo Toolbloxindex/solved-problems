@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Guus P. Bollen, On an Online Version of Rota’s Basis Conjecture (2014), Chapter 4 §4, p. 28](https://pure.tue.nl/ws/portalfiles/portal/47000103/784914-1.pdf#page=35).
+- [Guus P. Bollen and Jan Draisma, An Online Version of Rota’s Basis Conjecture (2015), Theorems 2.2–2.3](https://arxiv.org/abs/1312.5953v3).
+- [Philip Hall, On Representatives of Subsets (1935), Theorem 1](https://deltadbu.github.io/UCAS_algorithm_course/Lectures/Hall1935.pdf#page=2).
+- [Dillon Mayhew and Gordon F. Royle, Matroids with Nine Elements (2008), §3 and Table 2](https://arxiv.org/abs/math/0702316v1).
