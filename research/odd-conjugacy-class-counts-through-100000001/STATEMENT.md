@@ -1,0 +1,1 @@
+For every odd integer $t$ with $5\le t\le100{,}000{,}001$, there is a finite nonabelian group $G$ of odd order with exactly $t$ conjugacy classes. For each prime $t$ in this interval there is a prime $p$ with $3\le p<t$ and $p\le1049$ such that $q=1+p(t-p)$ is prime.
