@@ -1,0 +1,5 @@
+- Diameter-four statement by Tomás Correia.
+- [Günter M. Ziegler, Coloring Hamming Graphs, Optimal Binary Codes, and the 0/1-Borsuk Problem in Low Dimensions (2001)](https://doi.org/10.1007/3-540-45506-x_12)
+- [Igor Batmanov and Vsevolod Voronov, The Borsuk Problem for Subsets of the Vertices of the Boolean Cube in Dimensions 10 and 11 (25 November 2026), Theorem 1 and Propositions 8–10](https://arxiv.org/abs/2504.01233v2)
+- [Igor Batmanov and Vsevolod Voronov, BorsukResearch, dimension-12 diameter-four experiment (24 April 2026)](https://github.com/igorbat/BorsukResearch/blob/c65aca081457d449c530371581b3d3c23aca1748/cpp_bool_cube_n10_n11_n12/experiments/v2_n12k4.cpp#L7-L44)
+- [Jonathan P. McCammond and Günter M. Ziegler, The 0/1-Borsuk Conjecture Is Generically True for Each Fixed Diameter (6 April 2000), Corollary 5.3 and §7](https://web.math.ucsb.edu/~mccammon/papers/borsuk.pdf)
