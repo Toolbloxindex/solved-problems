@@ -1,0 +1,4 @@
+- [Yancheng Jason Peng, Frankl’s union-closed sets conjecture for families of at most 62 sets (2026)](https://doi.org/10.5281/zenodo.24386036)
+- [Jean-Claude Renaud, Is the union-closed sets conjecture the best possible? (1991)](https://doi.org/10.1017/S1446788700034236)
+- [Bojan Vučković and Miodrag Živković, The 12-element case of Frankl’s conjecture (2017)](https://ipsitransactions.org/journals/papers/tir/2017jan/p9.pdf)
+- [Henning Bruhn and Oliver Schaudt, The journey of the union-closed sets conjecture (2013)](https://arxiv.org/abs/1309.3297v2)
