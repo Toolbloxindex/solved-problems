@@ -10,7 +10,7 @@ Machine-reviewed only. Independent AI review reproduced all 100 witness relation
 
 OpenAI Codex (GPT-6 family) reconstructed the witness, developed the structural reductions, wrote and ran checkers, prepared the exposition and independently red-teamed the result. Claude directed the campaign. OpenAI Codex prepared this edition. The author takes responsibility for the content as published.
 
-[Version DOI](https://doi.org/10.5281/zenodo.24860231) · [Canonical page](https://www.tomdco.com/research/negami-fold14) · [Readable PDF](negami-fold30.pdf) · [Proof](edition-v7/PROOF.md) · [Structural analysis](edition-v7/RESULT-v7.md) · [Independent review](edition-v7/REDTEAM-28.md) · [Replay](edition-v7/REPLAY.md) · [Sources](negami-fold30-sources.tar.gz) · [Classification](edition-v7/metadata.json)
+[Version DOI](https://doi.org/10.5281/zenodo.24876990) · [Canonical page](https://www.tomdco.com/research/negami-fold14) · [Readable PDF](negami-fold30.pdf) · [Proof](edition-v7/PROOF.md) · [Structural analysis](edition-v7/RESULT-v7.md) · [Independent review](edition-v7/REDTEAM-28.md) · [Replay](edition-v7/REPLAY.md) · [Sources](negami-fold30-sources.tar.gz) · [Classification](edition-v7/metadata.json)
 
 License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
 

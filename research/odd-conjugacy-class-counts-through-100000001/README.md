@@ -8,7 +8,7 @@ Machine-reviewed only. Three exact computations produced identical witnesses. Th
 
 OpenAI Codex (GPT-6 family) developed the reductions, search code and exposition and prepared the publication. A separate OpenAI gpt-6.2-sol high session reviewed the mathematics and wrote the third checker on 5 December 2026. The author takes responsibility for the content as published.
 
-[PDF](odd-conjugacy-class-counts-through-100000001.pdf) · [DOI](https://doi.org/10.5281/zenodo.24876329) · [Research page](https://www.tomdco.com/research/odd-conjugacy-class-counts-through-100000001) · [Replay](REPLAY.md)
+[PDF](odd-conjugacy-class-counts-through-100000001.pdf) · [DOI](https://doi.org/10.5281/zenodo.24876979) · [Research page](https://www.tomdco.com/research/odd-conjugacy-class-counts-through-100000001) · [Replay](REPLAY.md)
 
 License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
 

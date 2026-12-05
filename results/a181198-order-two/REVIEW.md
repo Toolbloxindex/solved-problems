@@ -2,7 +2,7 @@
 
 ## Exact claim
 
-For every positive natural width $n$, the integer recurrence posted by Christoph Koutschan holds for the count of bijections from the $4\times n$ cells to $1,\ldots,4n$ that increase right, down, down-right and down-left. For every natural width $n\ge2$, that same count equals Conjecture 18’s rational Pochhammer expression with summation index $2\le k<n$. The standalone theorem `OMA.solution` has both clauses with the catalogue coefficients, casts, products and bounds. The catalogue proof targets `OMA.S_oeis_a181198.main`. [OEIS](https://oeis.org/A181198) · [Kauers and Koutschan, §6.4 and Conjecture 18](https://cs.uwaterloo.ca/journals/JIS/VOL26/Koutschan/kout4.pdf) · [Catalogue statement](https://github.com/lefttosolve2/open-math-agents/blob/5e1a65e1a62661c03269f7793e9c95e727930e45/statements/oeis-a181198.lean)
+For every positive natural width $n$, the integer recurrence posted by Christoph Koutschan holds for the count of bijections from the $4\times n$ cells to $1,\ldots,4n$ that increase right, down, down-right and down-left. For every natural width $n\ge2$, that same count equals Conjecture 18’s rational Pochhammer expression with summation index $2\le k<n$. The standalone theorem `OMA.solution` has both clauses with the catalogue coefficients, casts, products and bounds. The companion Lean proof targets `OMA.S_oeis_a181198.main`. [OEIS](https://oeis.org/A181198) · [Kauers and Koutschan, §6.4 and Conjecture 18](https://cs.uwaterloo.ca/journals/JIS/VOL26/Koutschan/kout4.pdf)
 
 ## Closest prior work
 
@@ -18,11 +18,11 @@ A separate Codex session compared the source definition block and both theorem b
 
 ## Verdict
 
-The standalone Lean 4.33.1 proof and the exact single-file catalogue proof both cover the two source formulas in full. The latter imports the merged statement directly. Its complete warning-strict replay passed in 9 minutes and returned only `propext`, `Classical.choice` and `Quot.sound`. This verdict covers those pinned bytes and their mathematical scope. The Lean 4.37 edition has a separate review below.
+The standalone Lean 4.33.1 proof and the exact single-file companion proof both cover the two source formulas in full. The latter imports the merged statement directly. Its complete warning-strict replay passed in 9 minutes and returned only `propext`, `Classical.choice` and `Quot.sound`. This verdict covers those pinned bytes and their mathematical scope. The Lean 4.37 edition has a separate review below.
 
 ## Review of the publisher edition
 
-The release theorem keeps the two source bounds and the same definition of a filling. Its elementary rising and falling products agree with the evaluated Pochhammer polynomials by induction on the number of factors. The catalogue proof included in this edition is the independently checked single file described above.
+The release theorem keeps the two source bounds and the same definition of a filling. Its elementary rising and falling products agree with the evaluated Pochhammer polynomials by induction on the number of factors. The companion proof included in this edition is the independently checked single file described above.
 
 The publisher edition supplies a second proof of the three moment identities using finite convolution and Pascal’s rule. The earlier proof derived them with polynomial differentiation. At the largest common rank $s=2m$, the two binomial factors can both be nonzero only at index $m$. Thus the unshifted moment is $1/(2m+1)$ and the next rank has weight zero. Replacing the coefficient $s+1$ by $s$ changes the left side from $1$ to $2m/(2m+1)$ for every natural $m$. A separate Lean calculation checks this failure for every width, including zero.
 

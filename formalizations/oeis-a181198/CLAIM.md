@@ -2,7 +2,7 @@
 
 [Source claim](<https://oeis.org/A181198>)
 
-[Catalogue acceptance](<https://github.com/lefttosolve2/open-math-agents/pull/64922>)
+Lean source: https://github.com/lefttosolve2/open-math-agents (Apache-2.0).
 
 This formalization was produced with AI assistance.
 
