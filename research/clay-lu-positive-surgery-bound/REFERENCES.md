@@ -1,0 +1,5 @@
+- [Source and posers: Adam Clay and Junyu Lu, Order-detection and non-left-orderable surgeries on links (2025)](https://arxiv.org/html/2505.01564v1#S1) · [Junyu Lu, thesis (2026), §6.1](https://mspace.lib.umanitoba.ca/server/api/core/bitstreams/8aca54a0-cf6b-480e-a034-f5670c7ae88b/content#page=95).
+- Written statement credit: Tomás Correia’s AI-assisted research.
+- [Fan Ding, Youlin Li and Zhongtao Wu, Nonexistence and existence of fillable contact structures on 3-manifolds (2025 revision)](https://arxiv.org/abs/2111.02151v3).
+- [Louise Moser, Elementary surgery along a torus knot (1971)](https://doi.org/10.2140/pjm.1971.38.737).
+- [Steven Boyer, Cameron McA. Gordon and Liam Watson, On L-spaces and left-orderable fundamental groups (2013)](https://arxiv.org/abs/1107.5016v1).

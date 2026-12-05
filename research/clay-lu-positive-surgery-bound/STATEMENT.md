@@ -1,0 +1,1 @@
+For every integer $n\ge1$, let $\mathbb L_n$ be Clay and Lu’s Figure 1 link, with the $T(2,2n+1)$ component first and the unknot second. Use the framed peripheral pairs $(m,l)$ and $(\mu,\lambda)$ of Clay–Lu §4.1. For all finite rational slopes $r_1\ge2n+1$ and $r_2\ge2$, the group $\pi_1(S^3_{r_1,r_2}(\mathbb L_n))$ is non-left-orderable.
