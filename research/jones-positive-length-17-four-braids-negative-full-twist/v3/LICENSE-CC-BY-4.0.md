@@ -1,0 +1,1 @@
+Text, PDF and accompanying data are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The source code is licensed under Apache-2.0. Attribute the archive and article to Tomás Correia.
