@@ -1,0 +1,77 @@
+# Cycle-extendible 5-flow boundaries fail to span from length 12
+
+Internal review draft for Tomás Correia · 2026-12-05 UTC
+
+## Abstract
+
+The full partition-incidence matrix for nonzero balanced $\mathbb Z_5$ boundaries of length $n$ has rational rank $(4^n+10\,2^n+20+44(-1)^n)/120$ for $n\ge1$. We identify its column space with the $S_5$-invariants in a tensor power of the four-dimensional standard representation. The cycle-extendible boundaries cannot span the full row space for any $n\ge12$, with or without dihedral averaging. This lowers the threshold 22 stated in Zhentao Li’s thesis, Theorem 5.0.4, which credits Sergei Norine. Exact computations also rule out fixed-boundary transfer and dihedrally averaged span inclusion for all 1,485 two-pair replacements by an eight-cycle. The result is a limitation of a reduction criterion. Tutte’s conjecture and the girth-13 bound remain open in the literature checked.
+
+## 1. Full incidence rank
+
+**Theorem 1.** Let $n\ge1$ and let $A_n$ be the integer matrix with rows indexed by $s\in(\mathbb F_5^\times)^n$ of sum zero and columns indexed by set partitions $P$ of $\{0,\ldots,n-1\}$. Its entry $A_n(s,P)$ is 1 if $\sum_{i\in B}s_i=0$ for every block $B$ of $P$, and 0 otherwise. Its rank over $\mathbb Q$ is
+
+$$
+ r_n=\frac{4^n+10\,2^n+20+44(-1)^n}{120}.
+$$
+
+Zero columns from singletons can be removed. Identifying scalar multiples of row indices also preserves rank. This is the transpose convention for the basic-graph matrix of [Li, §2.2.2](https://dspacemainprd01.lib.uwaterloo.ca/server/api/core/bitstreams/4737c361-063f-416a-862d-b6551f288a3d/content#page=36).
+
+**Proof.** Write $U=\mathbb C^{\mathbb F_5}$ and $V=\{v\in U:\sum_xv(x)=0\}$. The group $S_5$ acts by permuting the five coordinate labels, simultaneously in every factor of $U^{\otimes n}$. For a partition $P$ let $E_P(x)$ be the indicator that the coordinates of $x\in\mathbb F_5^n$ are constant within each block. Orbits of the $S_5$ action on $x$ are determined by the exact equality partition of its coordinates, which has at most five blocks. The indicator of an exact equality partition is the indicator of constancy on its blocks minus the indicators of all strictly coarser exact partitions. Downward induction thus shows that the $E_P$ span $(U^{\otimes n})^{S_5}$.
+
+Orthogonal projection $U\to V$ is equivariant. Its tensor power sends the invariant space onto $(V^{\otimes n})^{S_5}$ because every vector in the latter space is invariant in $U^{\otimes n}$ and fixed by the projection. In the coordinatewise additive Fourier basis of $U^{\otimes n}$, this projection discards frequencies with a zero coordinate. The coefficient of $E_P$ at any frequency $s$ is, with the normalization $\widehat E_P(s)=5^{-n}\sum_x E_P(x)\exp(-2\pi i s\cdot x/5)$,
+
+$$
+ 5^{-n}\prod_{B\in P}\sum_{y\in\mathbb F_5}\exp(-2\pi i y\textstyle\sum_{i\in B}s_i/5)
+ =5^{|P|-n}A_n(s,P).
+$$
+
+All surviving coefficients have total frequency zero. The nonzero column scalars and the omission of identically zero coordinates preserve dimension. The rational and complex ranks of $A_n$ agree by the minor criterion. Hence its rank equals the dimension of $(V^{\otimes n})^{S_5}$.
+
+The averaging projection onto the invariant space has trace $120^{-1}\sum_{\sigma\in S_5}(\operatorname{fix}(\sigma)-1)^n$. Among the permutations there is one with five fixed points, ten with three, twenty with two, forty-five with one, and forty-four with zero. This gives the formula. $\square$
+
+## 2. Failure of full span at every length from 12
+
+**Theorem 2.** For every $n\ge12$, the rows of $A_n$ for boundaries extending to a nowhere-zero $\mathbb Z_5$-flow on the cyclically ordered $n$-cycle form a proper subspace of its full row span.
+
+**Proof.** Choose an orientation around the cycle and direct every boundary value into its vertex. Starting with the value $x$ on one cycle edge, successive edge values are $x$ plus the successive prefix sums of $s$. Thus extension is equivalent to the cyclic list of prefix sums missing at least one of the five residues.
+
+The differences of consecutive colors in a proper cyclic coloring with colors in $\mathbb F_5$ give a balanced boundary. The five colorings giving any specified boundary are exactly the translates of its prefix coloring, and all or none omit a color. For each of the five possible omitted colors, there are $3^n+3(-1)^n$ proper cyclic colorings on the four remaining colors, by taking the trace of the $n$th power of the $4\times4$ all-ones matrix minus the identity. The union bound followed by division by five shows that at most $3^n+3$ labelled boundaries extend. Nonzero scalar multiplication acts freely on these boundary vectors and preserves their incidence rows. The extendible rows therefore have rank at most $(3^n+3)/4$.
+
+On the other hand $r_n\ge (4^n-44)/120$. At $n=12$, $4^{12}-30\cdot3^{12}=833986>134$. The difference at $n+1$ equals three times the difference at $n$ plus $4^n$. Consequently $(4^n-44)/120>(3^n+3)/4$ for every $n\ge12$. $\square$
+
+For example, at $n=12$ the full rank is 140,152 and the exact number of scalar-normalized extendible boundaries is 130,813, by inclusion–exclusion over omitted colors. Li’s theorem gives strict nonspan once $n\ge22$. Theorem 2 proves the same nonspan statement for every $n$ in the additional range 12–21. In particular a contraction to the single vertex, whose admissible boundaries are all balanced nonzero vectors, fails this criterion. Graph reductions using particular smaller replacements only need their particular rows, so this full-span failure alone leaves those reductions unresolved. Li’s stronger Farkas criterion incorporates nonnegativity and remains applicable. [Li, Theorem 5.0.4, Corollary 5.0.5 and §2.3](https://www.collectionscanada.gc.ca/obj/thesescanada/vol2/002/MR35279.PDF#page=72)
+
+## 3. The same threshold after dihedral averaging
+
+The dihedrally averaged incidence matrix has one row per orbit of balanced nonzero boundaries under scalar multiplication and dihedral symmetry, and one column per dihedral orbit of partitions. Its entries sum the incidences in a partition orbit. Since coordinate tensor permutations commute with projection and Fourier transform, the proof of Theorem 1 identifies its column space with $(V^{\otimes n})^{S_5\times D_n}$. In detail, averaging the spanning set of projected $E_P$ over $D_n$ spans the extra invariants. Each such average differs from the orbit-summed incidence column only by nonzero scalar factors, and the invariant functions can be evaluated on one representative per boundary orbit without changing rank.
+
+For $\sigma\in S_5$ and $\tau\in D_n$ the trace of their joint action is the product of $\operatorname{fix}(\sigma^\ell)-1$ over the cycle lengths $\ell$ of $\tau$. This follows by expanding the trace in a tensor-product basis, contracting one matrix product along each cycle of $\tau$. Averaging these traces gives dimensions 1,699 at $n=11$ and 6,226 at $n=12$. There are only 5,697 cycle-extendible orbits at $n=12$, so the full-span obstruction also holds in the averaged matrix. At $n=11$ the stage-1 replay gives cycle rank 1,699 modulo 2, establishing equality with the full rational rank at that length. At $n=12$ the six single-pair union ranks from Stage 1 equal 6,226 over $\mathbb Q$, since their computed modular lower bounds agree with the full rational rank. [Stage 1](STAGE-1.md) · [Stage 1 counts](data/c12-parity.txt)
+
+**Theorem 3.** For every $n\ge12$, the cycle-extendible rows also have strictly smaller rank than the full dihedrally averaged rational matrix.
+
+**Proof.** The $n=12$ case is above. For $n=13,14$, compute the full ranks by the trace formula. For comparison, apply Burnside’s lemma to the direct product of scalar multiplication and dihedral symmetry on good boundaries. At the identity, the number of good boundaries is at most $3^n+3$, by Theorem 2. A nonidentity scalar with trivial terminal permutation fixes no boundary. For a terminal permutation with cycle lengths $\ell_1,\ldots,\ell_k$, multiplier $a$ fixes at most $4^k$ boundaries, and fixes none unless $a^{\ell_i}=1$ for every $i$. This is because a choice of one nonzero entry determines the others along each terminal cycle. Summing these bounds and dividing by $8n$ yields upper bounds 17,378 and 49,142 at $n=13,14$, below the ranks 21,945 and 81,433. All four integers are computed by the small exact checker. [Character and orbit arithmetic](code/verify_stage2.py)
+
+For general $n$, each joint trace in the averaging formula is at least $-1$. For rotations all terminal cycles have the same length, so the trace is a power of an integer at least $-1$. Reflections have at most two fixed positions, with all other cycles of length two. If $\operatorname{fix}(\sigma^2)=0$, then $\sigma$ is a 5-cycle, and both trace factors are $-1$. Otherwise the length-two factor is nonnegative, so a negative trace requires one fixed position and a derangement $\sigma$. The remaining derangement type is a 3-cycle times a transposition, which gives the length-two factor 1. This proves the claimed lower bound on traces. The identity pair contributes $4^n$, so the full dimension is at least $(4^n-240n)/(240n)$.
+
+Any nonidentity terminal permutation has at most $\lfloor n/2\rfloor+1$ cycles. Applying the same Burnside bound gives at most $[3^n+3+(8n-4)4^{\lfloor n/2\rfloor+1}]/(8n)$ good orbits. The lower bound on dimension exceeds this upper bound if
+
+$$
+4^n>240n+30[3^n+3+(8n-4)4^{\lfloor n/2\rfloor+1}].
+$$
+
+At $n=15,16$ this holds by direct substitution. On increasing $n$ by two, the left side grows by a factor of 16, and each summand on the right grows by a factor strictly below 16. In particular the last term grows by $4(8n+12)/(8n-4)<16$. Induction by parity proves the inequality for all $n\ge15$. $\square$
+
+## 4. Two-pair replacements at length 12
+
+**Theorem 4.** Let $G$ be a simple connected cyclically 6-edge-connected cubic graph with a shortest cycle $C$ of length 12. Choose any two disjoint pairs of its 12 terminals and replace $C$ by two edges for the chosen pairs and an eight-cycle carrying the other eight terminals in their original cyclic order. Each replacement is smaller, connected and bridgeless. Each of the 1,485 pair choices has a replacement-extendible boundary that fails to extend to $C$. For each replacement, adjoining its dihedrally averaged rows to the $C$-extendible rows strictly increases rational rank.
+
+**Proof of topology.** Cyclic connectivity alone is used here together with simplicity, cubic degrees and the shortest-cycle assumption. The cycle is chordless. Its exterior neighbors are distinct because a common neighbor of two cycle vertices with distance at most six gives a cycle of length at most eight. Contract the replacement eight-cycle to a vertex. For any nonempty vertex set $X$ on the side of a cut that avoids that vertex, let $p$ count the selected pairs with both endpoints in $X$. The cut after replacement has size $|\delta_G(X)|-2p$. If that size were at most 1, then $|\delta_G(X)|\le2p+1\le5$. The complement in $G$ contains $C$, so $G[X]$ must be a forest. Cubicity gives $|\delta_G(X)|=|X|+2c(X)$, where $c(X)$ counts the components of that forest. Distinctness of the terminal endpoints gives $|X|\ge2p$ and nonemptiness gives $c(X)\ge1$, a contradiction. Expanding the contracted vertex to the eight-cycle preserves connectedness and bridgelessness. The replacement removes four vertices. $\square$
+
+**Finite check of the boundaries and ranks.** A replacement admits a boundary if the two pairs sum separately to zero and the remaining eight values extend in order. The 1,485 templates form 84 dihedral orbits. The native checker enumerates all scalar and dihedral boundary orbits and applies exact elimination over $\mathbb F_2$ to the orbit-incidence rows. For each template, the union of cycle and replacement rows has rank at least 5,698 modulo 2 and hence over $\mathbb Q$. In the implementation, the residual after elimination against the cycle basis is projected to a suffix of 2,048 coordinates. A projection only decreases rank, so 252 independent projected residuals with the 5,446 cycle pivots suffice. Using the full cycle row count 5,697 as the rational upper bound avoids inferring rational noncontainment from two modular ranks. An independent Python checker expands the 84 recorded counterexamples under the dihedral group, checks that their template orbits are disjoint and complete, and tries all four nonzero starting edge values directly. [Run output](data/stage2-pair-rank.txt) · [Witness replay](code/verify_stage2.py)
+
+## 5. Literature, provenance and limits
+
+- Martin Kochol obtained the 2010 journal girth bound 11. Peter Korcsok’s 2015 thesis gives 12 in Theorem 2.10. Radek Hušek, Peter Korcsok and Robert Šámal presented that bound in 2016 and reported trials up to length 15. The 2016 abstract inspected does not state the all-length nonspan bound or the two-pair result. Lukáš Gáborik’s 2026 thesis, §3.2, still states girth at least 12, cyclic edge-connectivity at least 6 and oddness at least 6. [Kochol 2010](https://doi.org/10.1016/j.jctb.2009.12.001) · [Korcsok 2015](https://dspace.cuni.cz/handle/20.500.11956/62557?locale-attribute=en) · [2016 abstract](https://umv.science.upjs.sk/c%26c/history/16abs.pdf#page=29) · [Gáborik 2026, §3.2](https://www.dcs.fmph.uniba.sk/diplomovky/registracia/getfile.php/New_approaches_to_nowhere_zero_flow_problems.pdf?fid=996&id=546&type=application%2Fpdf#page=25)
+- The comparison is to Theorem 5.0.4 of Li’s 2007 public thesis, which cites a 2007 private communication by Sergei Norine. Searches on Kochol’s matrix, the span criterion, 12- and 22-cycle thresholds and the two-pair templates found no earlier proof of the strengthened range. Kochol, Naďa Krivoňáková, Silvia Smejová and Katarína Šranková’s 2011 matrix-compression paper uses superproper permutations according to the accessible abstract. The full article was unavailable in the sources checked. [Li 2007](https://uwspace.uwaterloo.ca/items/1db8d607-8a53-4ce5-8c63-261b90350e33) · [Kochol et al. 2011](https://doi.org/10.1016/j.ipl.2010.11.008)
+- The equality-pattern argument uses standard partition invariant theory. For the related description of centralizers on tensor powers of the standard representation, see Zajj Daugherty and Rosa Orellana, *Quasi-partition algebra*, and Rosa Orellana, Nancy Wallace and Mike Zabrocki, *Representations of the quasi-partition algebras*. Those works supply representation-theoretic context. The comparison with the cycle-boundary support is the step used here to lower the threshold. [Daugherty and Orellana](https://arxiv.org/abs/1212.2596) · [Orellana, Wallace and Zabrocki](https://arxiv.org/abs/2306.17326)
+- The internal Stage 1 contribution by the Tomás Correia research project is dated 2026-12-05 at 12:23:51 UTC, commit `02c9417`. It supplied the six modular union lower bounds and the cycle-row count at length 12. Theorems 1 and 2 have self-contained written proofs. Theorem 3 uses exact integer checks for its base cases, with the length-12 orbit count verified independently in Stage 1. Theorem 4 uses exact modular elimination and independently replayed boundary witnesses. All claims are machine-reviewed only. OpenAI Codex (GPT-6) performed the literature work, proof, code, computation and exposition on 2026-12-05 UTC. There has been no Lean verification or independent human review.
