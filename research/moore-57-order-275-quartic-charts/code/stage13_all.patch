@@ -1,0 +1,56 @@
+--- code/stage10_rotating.cpp
++++ .scratch/stage13/all.cpp
+@@ -151,20 +151,23 @@
+   int di=dot(P[i],P[j]);require(di==scale*P[i][j]);
+  }
+ }
+-bool extend(int mask,const Domain& d,int trace,int positive,int A,int B){
++uint64_t completions=0;
++void extend(int mask,const Domain& d,int trace,int positive,int A,int B){
+  if(!mask){
+-  if(trace!=30||positive<7||!A||!B||popcount(unsigned(A|B))<2)return false;
+-  return true;
++  if(trace!=30||positive<7||!A||!B||popcount(unsigned(A|B))<2)return;
++  ++completions;
++  cout<<m<<' '<<canon(); for(auto row:C)for(int x:row)cout<<' '<<x;cout<<'\n';
++  return;
+  }
+  int i=-1,lo=trace,hi=trace,maxpositive=positive;
+  for(int j=0;j<n;j++)if(mask>>j&1){
+-  if(d[j].empty())return false;
++  if(d[j].empty())return;
+   auto [low,high]=minmax_element(d[j].begin(),d[j].end(),[&](auto u,auto v){return u[j]<v[j];});
+   lo+=(*low)[j];hi+=(*high)[j];maxpositive+=((*high)[j]>0);
+   if(none_of(d[j].begin(),d[j].end(),[&](auto r){return r[j]==2;})){A&=~(1<<j);B&=~(1<<j);}
+   if(i<0||d[j].size()<d[i].size())i=j;
+  }
+- if(lo>30||hi<30||maxpositive<7||!A||!B||popcount(unsigned(A|B))<2)return false;
++ if(lo>30||hi<30||maxpositive<7||!A||!B||popcount(unsigned(A|B))<2)return;
+  mask^=1<<i;
+  for(auto a:d[i]){
+   C[i]=a;
+@@ -174,9 +177,8 @@
+    good=!next[j].empty();
+   }
+   int keep=a[i]==2?1023:~(1<<i);
+-  if(good&&extend(mask,next,trace+a[i],positive+(a[i]>0),A&keep,B&keep))return true;
++  if(good)extend(mask,next,trace+a[i],positive+(a[i]>0),A&keep,B&keep);
+  }
+- return false;
+ }
+ int main(int argc,char** argv){
+  if(argc<2)return 2;
+@@ -207,9 +209,9 @@
+   }
+   if(!good)continue;
+   ++nonempty;
+-  if(!extend(1023,d,0,0,A,B))continue;
+-  ++extended;
+-  cout<<m<<' '<<code; for(auto row:C)for(int x:row)cout<<' '<<x;cout<<'\n';
++  auto before=completions;
++  extend(1023,d,0,0,A,B);
++  extended+=completions>before;
+  }
+- cerr<<"m="<<m<<" color="<<valid_color<<" columns="<<ncols<<" nonempty="<<nonempty<<" with witness="<<extended<<'\n';
++ cerr<<"m="<<m<<" color="<<valid_color<<" columns="<<ncols<<" nonempty="<<nonempty<<" with witness="<<extended<<" completions="<<completions<<'\n';
+ }

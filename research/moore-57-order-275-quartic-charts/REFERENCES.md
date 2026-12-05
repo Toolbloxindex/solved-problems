@@ -1,0 +1,4 @@
+- Statement author: Tomás Correia.
+- [Yawara Ishida, degree-57 Moore graph tracker, order 275 (2026)](https://yawara.github.io/moore57/orders/275.html)
+- [Yawara Ishida, No involutions in the missing Moore graph, arXiv:2606.29183v2 (8 July 2026)](https://arxiv.org/abs/2606.29183v2)
+- [Martin Mačaj and Jozef Širáň, Search for properties of the missing Moore graph (2010)](https://doi.org/10.1016/j.laa.2009.07.018)

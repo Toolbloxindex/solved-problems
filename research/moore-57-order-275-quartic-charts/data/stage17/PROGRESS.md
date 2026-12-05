@@ -1,0 +1,9 @@
+# Stage 17 working record
+
+Started 5 December 2026 at 19:58 UTC, with 68.0 points remaining in window 0. The active plan and Stage 16 result/review put the next test at exactly five nonaffine central leaf charts. First exhaust the two central derivative histograms. Then look for a phase-independent orbit-matrix obstruction on the surviving chart profiles before enumerating coordinates over F11.
+
+20:01 UTC. The direct exact scan yielded 1,400 multisets of histogram pairs and 24,380 chart multisets modulo independent cyclic rephasing and constants. In every case the five affine charts have all five slopes, once each. The 100 profiles with no quartic term split into 56 with five quadratics, 40 with one quadratic and four cubics, and four with five cubics. The live tracker delivered the same hashes as Stage 16 and its linked Lean source files still returned 404.
+
+20:07 UTC. The central-character sector singled out by displacement has rank 4 or 5 after subtracting 7. A first-order skew Schur complement and the stabilized row's exact second-order pivot force the quartic coefficient vector into the image of C−2I. In rank four its induced inverse norm also vanishes. The image test eliminates every exactly-two-quartic placement, and applies without bounding the number of nonaffine charts. The first-pass finite receipt and the graph reduction will now be verified separately.
+
+20:13 UTC. Fresh generation reproduced all compressed matrix lists, both chart implementations agree on all canonical profiles, and both image implementations agree on restricted and unrestricted support counts. The two-edge matching has no support-five vectors and support four survives only at rank three. The quartic-free second-moment cut also ran, with surviving central placements in each cubic-count family. Lean checked four finite arithmetic facts. The graph and local-ring proof are written and await independent review.
