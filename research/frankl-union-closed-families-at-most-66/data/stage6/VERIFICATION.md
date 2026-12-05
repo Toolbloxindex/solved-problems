@@ -1,0 +1,39 @@
+# Stage 6 verification: the 64-member bound
+
+2026-12-05 UTC. Claim status: computer-assisted written proof with replayed computations; no human review and no end-to-end Lean verification. See [the exact theorem and proof](../../RESULT-64.md). OpenAI Responses API, gpt-6.2-sol high (task-specified provenance), assisted the proof, code, checking, literature research and exposition. API usage telemetry was not available.
+
+## Written endgame and finite checks
+
+The new cap-18 endgame does not require any new SAT refutation. It uses only the final inherited critical-pair parameters in the full family, not the ranks of the third degree-31 avoiders in the cap-18 case. Checks of the mathematical links in §§3–4:
+
+- For both relevant Renaud entries, checked the original table in layout-preserving PDF extraction, p. 282: column 11 of the nonempty-size table gives 7 (used at 12 members allowing ∅), and column 13 gives 8 (used at 14 members allowing ∅). The family may have no empty member, in which case inclusion-minimal deletion gives the required nonempty count. Peng's PDF Theorems 1.1 and 1.2 give the exact small-family frequency bounds; Lemma 2.3 gives the rank-three calculation and the distinct avoiding tops.
+- In the new avoiding family H, the 00-promotion picks a full maximal point distinct from the tags. Both tags are also full maximal. Thus precisely its own staircase member survives and contains both tags, even if that point has full degree <31. The numerical pairing (size ≥33, cap ≤19) is used for that case rather than incorrectly applying cap ≤18 to every maximal point.
+- The two successive projections of the smaller private layer first delete only constants and the one hole (fibres of size at most two), then delete only constants for the application of the cap-four lemma (no loss of rows). The cap-four fibre argument treats cloned columns by mixed-union propagation. It does not assume that projection to distinct nonempty columns of the present fibre is automatically injective on the absent fibre.
+- A separate direct Python checker enumerates the five possible three-cube present fibres and all projected absent fibres, and checks all integer cases in the final layer inequalities. It finds at most one compatible absent row after the mixed-union test (the written proof only uses at most two), and its surviving ordered count pairs are `(12,12)` at cap 18 and `(12,13),(13,13)` at cap 19. The small enumeration checks only the stated subclaims, not the general theorem. See [log](check.log).
+
+## Inherited computations
+
+On Intel Core i5-10400, with Python 3.14.4 and `nice -n 10`, using up to three active generator/checker processes at a time:
+
+- Regenerated the seven CNFs used by the internal proof byte for byte: stage 3 `(13,17,13)` sole terminal formula, stage 4 rank-six cap-17 formula only, and all five stage-5 cap-17 leaves. Re-ran the integer and mask checks (`stage3_transfer.py`, `stage4_check.py`, `stage5_check.py`). The independent C LRAT checker accepted all seven textual proofs (each logged `c VERIFIED`, exit 0). Total LRAT user CPU 4.34 seconds (individual wall 0.41–5.48 s; numbers include contention). Earlier runs checked each original Kissat 4.0.4 DRAT and converted it with `drat-trim`; see the [stage 3](../stage3/VERIFICATION.md), [stage 4](../stage4/VERIFICATION.md), and [stage 5](../stage5/VERIFICATION.md) logs and local executable hashes. The C checker is pinned by SHA-256, not a claimed upstream commit.
+- Independently reran the campaign's positive-hint Python checker on all 28 deposited Peng Table 1 CNF/BLRAT pairs; all reached `VERIFIED`, in [three replay logs](replay/). This checks the deposited instances, not regeneration of their CNFs. No full replay of the other Peng leaves or end-to-end review of Peng's imported member-count/rank arguments was done.
+- The unsuccessful preliminary cap-18 solver plan was abandoned before any terminal verdict; no such pilot or stale formula enters the result. No solver run for the analytic endgame itself was necessary.
+
+From the campaign root (proof archives are already in the campaign):
+
+```sh
+nice -n 10 sha256sum -c data/stage6/SHA256SUMS
+nice -n 10 python3 code/stage6_check.py
+nice -n 10 python3 code/stage6_literature_check.py
+code/stage6_replay.sh
+code/stage6_replay_tags.sh
+```
+
+The earlier archive checksums and acquisition receipts for Peng are in `data/stage3/VERIFICATION.md`. The release would need a publicly accessible, versioned certificate archive and human review of the precise statement and the reductions to the CNFs. Nothing was published.
+
+## External novelty check (not a priority guarantee)
+
+- Primary comparator: Yancheng Jason Peng, *Frankl’s union-closed sets conjecture for families of at most 62 sets*, [version DOI](https://doi.org/10.5281/zenodo.24386036), 2026-11-20. Theorem 1.1 is the unrestricted ≤62 theorem. Section 9 explicitly leaves 63 unfinished, as an extension requiring larger rank/count arguments in his method. The latest-version API returned the same DOI (`updated` 2026-11-20 09:31 UTC, HTTP 200). The upstream bound does pre-empt the original 51-member question (also covered by Prop. 4.2); it does not pre-empt 63 or 64.
+- Fresh public queries recorded in `lit/`: arXiv `all:"union-closed" AND (all:"63 sets" OR all:"64 sets")` returned zero; OpenAlex with starting date 2026-11-20 and `Frankl union-closed families 64 sets` returned eight, with no relevant frontier claim; Crossref bibliographic search, first 15, returned no 63/64 bound. Zenodo's exact title phrase search (13 results) located Seth Rehwaldt's November 29 [artifacts](https://doi.org/10.5281/zenodo.24642724); their stated scopes are height at most six and coatomistic families of omission rank at most seven, not all families with at most 64 members. The other structural and universal-fraction results do not state this size bound. See stages 2–5 for earlier targeted and nearby-source checks.
+- A January 29, 2026 deposit by Jamolidin K. Abdurakhmanov, [*An algorithmic proof of Frankl's union-closed sets conjecture*](https://doi.org/10.5281/zenodo.18407785), **claims** a general proof. Its Theorem 2 invokes as essential its Theorem 1, attributed to the same author's [arXiv:2601.18450](https://arxiv.org/abs/2601.18450), Algorithm 2 and Theorem 2. That general binary-matrix theorem fails on the five distinct rows `0000, 1100, 1010, 0101, 0011`: columns are distinct and each has two ones (<3); A2 returns True. One can check manually by splitting on any column: the positive slice consists of two distinct singleton rows (any unused column can be removed without changing those two rows); the negative slice is 0 and two doublets sharing a coordinate. For the latter slice a split on the common coordinate gives the early True condition; any earlier split on a leaf coordinate has the singleton positive nonzero slice and the two-row negative slice consisting of 0 and the remaining doublet, both of which pass. The original matrix is **not** union-closed; this example refutes the stated auxiliary theorem, not Frankl. A separate literal implementation of A2 checks the example in [`code/stage6_literature_check.py`](../../code/stage6_literature_check.py). The assumed contradiction path in arXiv:2601.18450, Theorem 2, can terminate early at a recursive call's lines 13–14. The deposit's asserted proof is therefore not evidence establishing pre-emption. Do not treat this gap check as a review of all claimed proofs or a separate project release.
+- Prior internal work dated 2026-12-05 (stages 1–5 and `NEXT-63.md`) is credited as the campaign's work. No public project DOI was identified and this is not a new version of a public or earlier complete 64-bound result. The separate exact-frequency result at 26 is not included. No external proof of the exact unrestricted ≤64 assertion was found in these checks.
