@@ -1,0 +1,1 @@
+**Theorem.** Let $L$ be a Latin square of order ten and $P,Q$ permutations of its columns. Write $(LG)(r,c)=L(r,G(c))$. If $L,LP,LQ$ are pairwise orthogonal, then $\langle P,Q\rangle=S_{10}$ on the column positions. Independent symbol relabelings of the three squares are allowed.
