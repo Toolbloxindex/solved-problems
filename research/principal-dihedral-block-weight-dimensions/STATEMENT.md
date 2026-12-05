@@ -1,0 +1,3 @@
+Let $G$ be finite with a dihedral Sylow $2$-subgroup of order at least $8$, let $k=\overline{\mathbb F}_2$, and let $b_0$ be the principal block idempotent of $kG$. If $c$ is the number of $G$-conjugacy classes of involutions, the local weight dimensions are one $1$ and $3-c$ copies of $2$. There is a bijection from the global irreducible Brauer characters in $b_0$ to these weights whose local dimension is at most the global dimension in each pair.
+
+For odd prime powers $q\equiv\pm1\pmod 8$, the principal block of $\operatorname{PSL}_2(q)$ has sorted global degrees $(1,(q-1)/2,(q-1)/2)$ and local dimensions $(1,2,2)$.
