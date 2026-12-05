@@ -1,0 +1,1 @@
+Let S be a subset of the Boolean 12-cube of Hamming diameter exactly eight. If the graph on S joining pairs at Hamming distance eight is triangle-free, then S admits a partition into at most 13 parts, each of Hamming diameter at most seven.
