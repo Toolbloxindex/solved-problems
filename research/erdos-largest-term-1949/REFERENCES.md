@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Paul Erdős, Advanced Problem 4347, American Mathematical Monthly 56 (1949), p. 343](https://doi.org/10.2307/2306056)
+- [M. R. Best and H. J. J. te Riele, On a conjecture of Erdős concerning sums of powers of integers, NW 23/76 (1976)](https://zbmath.org/3510388)
+- [Elham Mehdi-Nezhad and Amir M. Rahimi, A two-sided continued-fraction criterion for the Erdős–Moser equation and Erdős’s 1949 problem, arXiv:2611.28637v1 (2026), Theorem 9](https://arxiv.org/html/2611.28637v1#Thmtheorem9)
+- [Elham Mehdi-Nezhad and Amir M. Rahimi, Uniform estimates for the Erdős–Moser equation and its analogue in arithmetic progressions, arXiv:2610.39315v2 (2026), Theorems 5.5 and 6.6](https://arxiv.org/abs/2610.39315v2)
