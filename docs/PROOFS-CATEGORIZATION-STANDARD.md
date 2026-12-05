@@ -45,7 +45,8 @@ Apply the caps below first, then choose the first tier whose rule holds. Time wi
 
 ### Adjustment rules
 
-- If the exact result already follows from known theorems, force `status_before = known_result` and tier **D**. If our proof route differs, use `result_type = new_proof_of_known`.
+- **Observed resolution.** If a problem is genuinely listed or posed as OPEN by its source (a curated list, a paper's numbered conjecture or open question), and our result is the FIRST to show that it already follows from published results, with an explicit verification and full attribution to those results, the tier is ONE BELOW the tier an original full solution would receive (A-level -> B; B-level -> C). D is reserved for results already explicitly known or recorded as solved, new proofs or formalizations of known results, and degenerate statements.
+- For an earlier explicit resolution, record `status_before = known_result`. If our proof route differs, use `result_type = new_proof_of_known`.
 - Publish `degenerate` and `special_case` editions in the monthly Zenodo collection. Keep existing individual DOI records as historical records.
 - Partial results (`scope = partial`) sit **one tier below** what the full result would earn, and never above B.
 - If the formal statement is narrower than the source claim:
@@ -202,6 +203,7 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 
 - owner, 5 Dec 2026: A no longer depends on the problem's age or citations.
 - owner, 5 Dec 2026: B requires a qualifying research source and material bound progress. A-level problems and famous constants qualify for B for any genuine improvement of the best external bound or verified range.
+- owner, 5 Dec 2026: Apply the observed-resolution rule to verified first deductions of problems explicitly posed as open.
 
 ## 12. Search and answer engine discovery
 
