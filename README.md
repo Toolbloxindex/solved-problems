@@ -1,6 +1,6 @@
 # Vertices of two evenly spaced fans
 
-The vertex counts of the two straight-ray fans satisfy the stated parity-dependent formula, recurrence, and ordinary generating series. The Lean theorem records all three descriptions of the same sequence.
+Two fans start at (−1, 0) and (1, 0). For each integer s from 1 through floor((n−1)/2), the left fan has a ray at angle π−2πs/n and the right fan has a ray at angle 2πs/n. Count both origins, the distinct crossings of a ray from each fan strictly above the axis, and their reflections below it. The parity formula holds for positive n, the recurrence starts at n = 6, and the ordinary generating series has zero constant term.
 
 [Original mathematical source](https://oeis.org/A338042) · [LeftToSolve](https://lefttosolve.com/p/oeis-a338042) · [Audited archive edition](https://github.com/Toolbloxindex/solved-problems/tree/e955d48a536d65e0906b2941e737501d71065b4a/proofs/oeis-a338042)
 
