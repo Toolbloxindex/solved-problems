@@ -1,0 +1,100 @@
+--- stage4_intervals.cpp
++++ stage5_bounded.cpp
+@@ -70,34 +70,55 @@
+     vector<Sparse> required;
+     vector<const Map*> ids;
+     U D;
++    B is_low;
++    bool cap_ranks() const { return n==6 && T>=6; }
++    int bounded_size(int k,int low_count) const {
++        return cap_ranks()?low_count+min(k-low_count,3119):k;
++    }
++    int rank_mask() {
++        is_low.assign((ids.size()+63)/64,0);
++        int count=0;
++        for(int i=0;i<int(ids.size());++i) if(popcount(unsigned(ids[i]->im[q]))<=n-2) {
++            is_low[i/64]|=bit(i%64);
++            ++count;
++        }
++        return count;
++    }
+     Search(U d):D(d){}
+     static bool some(const B& b,const Sparse& m){for(auto [i,w]:m)if(b[i]&w)return true;return false;}
+-    static void erase(B& b,const Sparse& m,int& k){for(auto [i,w]:m){U hit=b[i]&w;k-=popcount(hit);b[i]^=hit;}}
++    void erase(B& b,const Sparse& m,int& k,int& low_count) const {
++        for(auto [i,w]:m){
++            U hit=b[i]&w;
++            k-=popcount(hit);
++            low_count-=popcount(hit&is_low[i]);
++            b[i]^=hit;
++        }
++    }
+     static void add(Sparse& a,int i){int k=i/64;U w=bit(i%64);if(!a.empty()&&a.back().i==k)a.back().m|=w;else a.push_back({k,w});}
+     // High branch: new violated inequalities for any superset of s
+     // already follow from the new inequality at s and monotonicity of hi.
+-    bool high(const Bounds& old,Bounds& now,B& b,int& k,int s,int v){
++    bool high(const Bounds& old,Bounds& now,B& b,int& k,int& low_count,int s,int v){
+         if(v>old.hi[s])return false;
+         now=old;
+         for(U x=up[s];x;){int u=take(x);now.lo[u]=max(int(now.lo[u]),v);}
+-        for(U x=adj[s];x;){int t=take(x);if(old.hi[t]+1<v){erase(b,edge[s][t],k);if(k<K)return false;}}
++        for(U x=adj[s];x;){int t=take(x);if(old.hi[t]+1<v){erase(b,edge[s][t],k,low_count);if(bounded_size(k,low_count)<K)return false;}}
+         return true;
+     }
+     // Low branch: only minimal x with lo[x]>=v+1 matter. For each,
+     // remove maps sending x into a subset of s (new high endpoint v-1).
+-    bool low(const Bounds& old,Bounds& now,B& b,int& k,int s,int v){
++    bool low(const Bounds& old,Bounds& now,B& b,int& k,int& low_count,int s,int v){
+         if(v<=old.lo[s])return false;
+         now=old;
+         for(U x=down[s];x;){int u=take(x);now.hi[u]=min(int(now.hi[u]),v-1);}
+         U skip=0;
+         for(int x=1;x<=q;++x)if(!(skip&bit(x))&&old.lo[x]>=v+1){
+             skip|=up[x];
+-            for(U y=adj[x]&down[s];y;){erase(b,edge[x][take(y)],k);if(k<K)return false;}
++            for(U y=adj[x]&down[s];y;){erase(b,edge[x][take(y)],k,low_count);if(bounded_size(k,low_count)<K)return false;}
+         }
+         return true;
+     }
+-    bool dfs(const Bounds& box,const B& b,int k){
+-        if(capped||k<K)return false;
++    bool dfs(const Bounds& box,const B& b,int k,int low_count){
++        if(capped||bounded_size(k,low_count)<K)return false;
+         for(const auto& r:required)if(!some(b,r))return false;
+         if(limit && nodes==limit){capped=true;return false;}
+         ++nodes;
+@@ -129,10 +150,11 @@
+         }
+         if(pivot){
+             Bounds lo,hi;
+-            B a=b,c=b;int ka=k,kc=k;
+-            bool l=low(box,lo,a,ka,pivot,value),h=high(box,hi,c,kc,pivot,value);
+-            if((ka<kc) != ((options&1)!=0))return (h&&dfs(hi,c,kc))||(l&&dfs(lo,a,ka));
+-            return (l&&dfs(lo,a,ka))||(h&&dfs(hi,c,kc));
++            B a=b,c=b;int ka=k,kc=k,la=low_count,lc=low_count;
++            bool l=low(box,lo,a,ka,la,pivot,value),h=high(box,hi,c,kc,lc,pivot,value);
++            if((bounded_size(ka,la)<bounded_size(kc,lc)) != ((options&1)!=0))
++                return (h&&dfs(hi,c,kc,lc))||(l&&dfs(lo,a,ka,la));
++            return (l&&dfs(lo,a,ka,la))||(h&&dfs(hi,c,kc,lc));
+         }
+         if((mode==1&&rt!=T)||(mode==0&&rt<0))return false;
+         cout<<"survivor "<<k<<" length "<<rt<<" root "<<canonical_roots<<" D "<<D<<" nodes "<<nodes<<'\n';
+@@ -162,7 +184,8 @@
+             if(T>=6&&(D&bit(f.im[f.im[f.im[f.im[q]]]])))continue;
+             ids.push_back(&f);
+         }
+-        int k=ids.size();if(k<K)return false;
++        const int low_count=rank_mask();
++        int k=ids.size();if(bounded_size(k,low_count)<K)return false;
+         if(options&4){
+             auto& r=required.emplace_back();
+             for(int i=0;i<k;++i)if(popcount(unsigned(ids[i]->im[q]))<=n-2)add(r,i);
+@@ -186,7 +209,7 @@
+             }
+         }
+         B b((k+63)/64,~U(0));if(k%64)b.back()=bit(k%64)-1;
+-        return dfs(box,b,k);
++        return dfs(box,b,k,low_count);
+     }
+ };
+ bool enumerate(U d,U rest){
