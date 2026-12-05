@@ -1,0 +1,5 @@
+# Replay and verification
+
+Run the [stage instructions](data/stage19/REPLAY.md) from the root of the source archive or this GitHub folder. They regenerate the compressed input, compare two exact degree enumerations, check the 4,800 indexed five-quadratic placements, and replay the Lean file. The [independent review](REDTEAM-19.md) documents the separate implementation and the graph reduction. To repeat the independent check, run `nice -n 10 python3 -B redteam-19/check.py` and compare against `redteam-19/independent.txt`.
+
+The `reviewed-sources.sha256` manifest pins the proof, review and all included replay inputs and supporting files. Lean 4.33.1 checks the scalar moment formula, rank-one minor and field weight facts, the integer determinant identity and the literal residue witness for the rejected matrix. The determinant uses `propext` and `Quot.sound`. The other four checks use `propext`. The sector and graph arguments are written mathematics, and the general enumeration is an exact computer check. Human expert verification is pending.
