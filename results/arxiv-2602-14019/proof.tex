@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={A weighted Gronwall bound on the nonnegative half-line for continuous nonnegative functions satisfying the integral inequality with \(0\le\mu<1/2\), \(A,C,D\ge0\), and \(B>0\)},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\mathbbm}[1]{\mathbb{#1}}
+\providecommand{\square}{\mathbin{\mdlgwhtsquare}}
+\providecommand{\argmin}{\operatorname*{arg\,min}}
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612050119/results/arxiv-2602-14019}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A weighted Gronwall bound on the nonnegative half-line for continuous nonnegative functions satisfying the integral inequality with \(0\le\mu<1/2\), \(A,C,D\ge0\), and \(B>0\)\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-05\par}
+\end{center}
+\begin{abstract}
+For 0 ≤ μ \textless{} 1/2, A, C, D ≥ 0 and B \textgreater{} 0, a continuous nonnegative function on {[}0, ∞) bounded there by A + C(1 + t)\^{}D plus B times its integral from 0 to t with weight (1 + s)\^{}(μ − 1/2) is bounded for every t ≥ 0 by the product of A + C(1 + t)\^{}D and exp(B(1 + t)\^{}(μ + 1/2)/(μ + 1/2)).
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+The source problem from Fei Hou, Huicheng Yin, and Meng Yuan concerns global existence or the maximal existence time of small-data smooth solutions of two-dimensional quadratic quasilinear wave equations in exterior domains with homogeneous Neumann boundary conditions. \href{https://arxiv.org/abs/2602.14019}{Source paper}
+
+This weighted Gronwall estimate is a supporting result for the lifespan problem. The upstream Lean statement identifies it as the paper\textquotesingle s lemma \texttt{lem-Gronwall-1}. The upstream Lean repository records the statement credited to @yhay81 at commit \proofhash{ae27933512517071023c18255fd9dbc80e5a1c98}.
+
+For every choice of parameters in the ranges below, the theorem applies to a function that is continuous and nonnegative on the nonnegative time axis and obeys the weighted integral inequality at every time there. It bounds the function\textquotesingle s value at each such time by the sum of the constant and power terms at that time, multiplied by the stated exponential factor. Powers are real powers, and every integral is an interval integral starting at zero.
+
+\begin{prooftheorem}
+
+Let \(\mu,A,B,C,D\in\mathbb R\) satisfy \(0\le\mu<1/2\), \(A\ge0\), \(B>0\), \(C\ge0\), and \(D\ge0\). Let \(f\colon\mathbb R\to\mathbb R\) be continuous on \([0,\infty)\) and satisfy \(f(t)\ge0\) for every \(t\ge0\). Suppose that for every \(t\ge0\),
+
+\proofdisplay{
+f(t)\le A+B\int_0^t\frac{f(s)}{(1+s)^{1/2-\mu}}\,ds+C(1+t)^D.
+}
+
+\end{prooftheorem}
+
+Then for every \(t\ge0\),
+
+\proofdisplay{
+f(t)\le
+\exp\!\left(\frac{B}{\mu+1/2}(1+t)^{\mu+1/2}\right)
+\bigl(A+C(1+t)^D\bigr).
+}
+
+\section{Proof}\label{proof}
+
+Fix \(t\ge0\). Put \(k=\mu+1/2>0\) and \(g=A+C(1+t)^D\ge0\). For \(x\in[0,t]\), define
+
+\proofdisplay{
+w(x)=(1+x)^{1/2-\mu},\qquad
+F(x)=\int_0^x\frac{f(s)}{w(s)}\,ds,\qquad
+M(x)=g+BF(x).
+}
+
+The weight \(w\) is strictly positive on \([0,\infty)\) because its base is positive there. For \(0\le x\le t\), monotonicity of the real power with exponent \(D\ge0\) on positive bases gives \((1+x)^D\le(1+t)^D\). Multiplying by \(C\ge0\) and using the assumed integral inequality at \(x\) gives \(f(x)\le M(x)\).
+
+Define the exponent and the product
+
+\proofdisplay{
+E(x)=\frac{B}{k}(1+x)^k,\qquad
+\psi(x)=M(x)\exp(-E(x)).
+}
+
+The quotient \(f/w\) is continuous on \([0,\infty)\) by continuity of real powers at positive bases and the nonvanishing of \(w\). It is therefore integrable on each compact interval \([0,x]\) with \(x\ge0\). The interval-integral primitive of an integrable function on \([0,t]\) is continuous there, so \(F\) is continuous on \([0,t]\), and hence so are \(M\), \(E\), and \(\psi\).
+
+For \(0<x<t\), the fundamental theorem of calculus for the variable upper endpoint gives \(F'(x)=f(x)/w(x)\). Its hypotheses hold because the integrand is integrable on \([0,x]\) and continuous on the open positive half-line, which gives continuity and strong measurability near \(x\). Differentiation of the real power at the positive base \(1+x\) gives
+
+\proofdisplay{
+E'(x)=\frac{B}{k}\,k(1+x)^{k-1}=\frac{B}{w(x)},
+}
+
+since \(k-1=-(1/2-\mu)\) and a negative exponent on a positive base gives the reciprocal power. The chain and product rules now give
+
+\proofdisplay{
+\psi'(x)
+=\left(B\frac{f(x)}{w(x)}-M(x)\frac{B}{w(x)}\right)\exp(-E(x))
+=\frac{B}{w(x)}\bigl(f(x)-M(x)\bigr)\exp(-E(x))
+\le0.
+}
+
+Here \(B/w(x)>0\) and the exponential is positive, while \(f(x)\le M(x)\) by the preceding comparison. By the mean value theorem, continuity on the closed interval, differentiability in its interior, and the derivative sign make \(\psi\) nonincreasing on \([0,t]\). This conclusion also holds for the singleton interval when \(t=0\).
+
+At the left endpoint \(F(0)=0\), so \(\psi(0)=g\exp(-E(0))\). Since \(B>0\), \(k>0\), and \(1^k=1\), we have \(E(0)=B/k\ge0\). Thus \(\exp(-E(0))\le1\), and \(g\ge0\) gives \(\psi(t)\le\psi(0)\le g\). Finally,
+
+\proofdisplay{
+f(t)\le M(t)=\psi(t)\exp(E(t))\le g\exp(E(t)).
+}
+
+Substituting the definitions of \(g\), \(E\), and \(k\) gives the bound.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak arxiv\_\allowbreak 2602\_\allowbreak 14019.\allowbreak main} states the weighted Gronwall bound with the parameter ranges, half-line continuity and nonnegativity hypotheses, and integral inequality above. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612050119/results/arxiv-2602-14019/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.solution} proves that same statement by freezing the inhomogeneous term at the final time and showing that the product with the integrating factor is nonincreasing. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612050119/results/arxiv-2602-14019/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{ae27933512517071023c18255fd9dbc80e5a1c98} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{3af87834e3120e74b4cd9b2d56bae096f2d5bf2755572423f237762a1e149aee}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{b4ea9da2e6f057a9c2af83fe802e5dff3596215c8437825d6191e27870a5308d}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612050119/results/arxiv-2602-14019}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\medskip
+{\small
+\noindent\textbf{References}\par\nopagebreak
+\noindent \href{https://arxiv.org/abs/2602.14019}{Source problem} --- Fei Hou, Huicheng Yin, Meng Yuan\\
+Formal statement --- credited to @yhay81\par
+}
+\end{document}
