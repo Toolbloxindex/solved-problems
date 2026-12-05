@@ -1,0 +1,1 @@
+The edition text and PDF are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The project’s replay code is licensed under [Apache-2.0](LICENSE-APACHE-2.0.txt). External census inputs are obtained from their cited sources.

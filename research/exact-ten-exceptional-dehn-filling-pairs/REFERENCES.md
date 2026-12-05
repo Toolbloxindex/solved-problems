@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Shana Yunsheng Li, The complete 10-tetrahedra census of orientable cusped hyperbolic 3-manifolds, Theorems 1 and 14](https://arxiv.org/html/2512.02142v2).
+- [Shana Yunsheng Li, 10-tetrahedron census data, v2.1 (1 September 2026)](https://doi.org/10.7910/DVN/BFEXZA).
+- [Matthias Goerner, Robert C. Haraway III, Neil R. Hoffman and Maria Trnkova, Verified Length Spectrum and Margulis number for Hyperbolic 3-Manifolds (22 September 2026), Theorem 1.1 and Proof 17.1](https://arxiv.org/html/2609.26663v1#S17).
+- [Qiuyu Ren, Families of cosmetic surgeries (2026), acknowledgments](https://arxiv.org/abs/2604.02672v1).
