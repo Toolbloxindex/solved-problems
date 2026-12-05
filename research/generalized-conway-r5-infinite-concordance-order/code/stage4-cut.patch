@@ -1,0 +1,72 @@
+--- sano_reducer.rs
++++ sano_reducer.rs
+@@ -183,7 +183,8 @@
+ 
+ /// Sano's quantum degree is the negative of YUI's. Returns dimensions in
+ /// order (0,-1), (2,-3), (0,1), (-2,3), then sparse entries (x, e1, e2).
+-pub fn actions<R>(link: &Link, reverse_ties: bool) -> (Vec<usize>, Vec<Vec<(usize, usize, R)>>)
++fn cut_complex<R>(link: &Link, reverse_ties: bool)
++    -> (TngComplex<R>, Operator<R>, Edge, Edge)
+ where R: Field, for<'a> &'a R: FieldOps<R> {
+     assert!(link.is_knot() && link.n_nodes() != 0 && link.loops().is_empty());
+     let colors = link.colored_seifert_circles();
+@@ -269,6 +270,59 @@
+ 
+     assert_eq!(open, BTreeSet::from([base, new_edge]));
+     assert_eq!(xi.len(), 1);
++    assert!(xi.values().next().unwrap().1.is_empty());
++    (complex, u, base, new_edge)
++}
++
++/// Export the cut, delooped and unit-cancelled complex over F[X]/(X^2).
++/// A grade is normalized so the reduced unknot lies in (0,0).
++pub fn cut_actions<R>(link: &Link, reverse_ties: bool)
++    -> (Vec<(isize, isize)>, Vec<(usize, usize, R, R)>, Vec<(usize, usize, R, R)>)
++where R: Field, for<'a> &'a R: FieldOps<R> {
++    let (complex, u, base, new_edge) = cut_complex::<R>(link, reverse_ties);
++    let generators: Vec<_> = complex.keys().copied().collect();
++    let keys: BTreeMap<_, _> = generators.iter().enumerate().map(|(i, k)| (*k, i)).collect();
++    let shift = KhComplex::<R>::deg_shift_for(link, false);
++    let degree: Vec<_> = generators.iter().map(|k| {
++        let tangle = complex.vertex(k).tng();
++        assert_eq!(tangle.n_comps(), 1);
++        let arc = tangle.comp(0);
++        assert!(arc.is_arc() && arc.contains(base) && arc.contains(new_edge));
++        (k.weight() as isize + shift.0, -k.as_gen().rel_q_deg() - shift.1)
++    }).collect();
++    let coefficients = |src: &Key, tgt: &Key, f: &LcCob<R>| {
++        let i = keys[src];
++        let j = keys[tgt];
++        let mut a = R::zero();
++        let mut b = R::zero();
++        for (cob, value) in f.iter() {
++            assert_eq!(cob.n_comps(), 1);
++            let surface = cob.comp(0);
++            assert!(surface.is_cylinder());
++            match surface.dots() {
++                (0, 0) => a += value,
++                (1, 0) | (0, 1) => b += value,
++                _ => panic!("unexpected coefficient in F[X]/(X^2)"),
++            }
++        }
++        (i, j, a, b)
++    };
++    let mut d = Vec::new();
++    for (s, v) in complex.iter_verts() {
++        for t in v.out_edges() {
++            let item = coefficients(s, t, complex.edge(s, t));
++            assert!(item.2.is_zero(), "unit survived cancellation");
++            d.push(item);
++        }
++    }
++    let e = u.iter().map(|((s, t), f)| coefficients(s, t, f)).collect();
++    (degree, d, e)
++}
++
++pub fn actions<R>(link: &Link, reverse_ties: bool) -> (Vec<usize>, Vec<Vec<(usize, usize, R)>>)
++where R: Field, for<'a> &'a R: FieldOps<R> {
++    let (mut complex, mut u, base, new_edge) = cut_complex::<R>(link, reverse_ties);
++    let zero = R::zero();
+     // Glue the two ends of the cut using a crossingless arc; all generators
+     // are now circles (prior circles were removed by the earlier deloopings).
+     let connector = Tng::from(TngComp::from_path(Path::arc([base, new_edge]), false));
