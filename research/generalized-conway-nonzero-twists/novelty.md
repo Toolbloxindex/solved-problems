@@ -1,0 +1,7 @@
+# Scope and precedence, checked 2026-12-05 UTC
+
+- Golla and Pinzón-Caicedo define the exact family in Figure 2 left, prove infinite smooth concordance order for the r = 2 branch in Theorem 1.3, and pose the stronger concordance-order problem in Conjecture 1.4. The v1 record is dated 2026-09-17. [Source](https://arxiv.org/abs/2609.22378v1)
+- Sano’s Theorem 3 already establishes the individual r = 3 cases n = 1, 2, 3 up to mirror. Those individual verdicts have superseded precedence in this release. The v1 record is dated 2026-12-01. The paper credits Sano for the obstruction and these cases. [Source](https://arxiv.org/abs/2612.02249v1)
+- Donatone, Kegel, Lewark and Truöl give an independent r = 2 proof in Remark 20, v2 dated 2026-09-23. The remark also gives the zero-twist unknot convention. [Source](https://arxiv.org/abs/2606.30422v2)
+- Stage 1 precedes the full theorem within the campaign and covers only positive 4 ≤ n ≤ 12. The complete classification depends on the transfer of the action through full twists on both rays. [Stage 1](../STAGE-1.md)
+- Refreshed searches on the exact family, both spellings of generalized Conway, smooth sliceness, concordance order, the full-twist operator, and existing release titles yielded no earlier proof for the complete claim. The scope is smooth sliceness for the specified r = 3 branch. Smooth concordance orders at r = 3 and the general slice–ribbon question remain open in the sources checked.
