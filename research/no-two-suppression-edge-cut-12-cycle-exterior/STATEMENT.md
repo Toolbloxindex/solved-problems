@@ -1,0 +1,1 @@
+Let $G$ minimize $|V|+|E|$ among counterexamples to William Thomas Tutte’s nowhere-zero 5-flow conjecture. If $C$ is a 12-cycle with connected bridgeless exterior $H=G-V(C)$, then the cubic graph obtained by suppressing the degree-two vertices of $H$ has no two-edge cut consisting entirely of edges created by suppression.
