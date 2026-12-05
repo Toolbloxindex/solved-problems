@@ -31,6 +31,11 @@ Apply the caps below first, then choose the first tier whose rule holds. Time wi
   - settles an open problem or conjecture posed in a paper or by a named author;
   - improves a published bound;
   - gives the full solution of a nontrivial family that the source left open.
+
+  **Materiality for B**
+  - **(M1) Source.** A question or bound counts toward B only if it appears in a research publication: a journal or conference paper, an arXiv preprint, a book, or a PhD thesis, by an author with an established research record (the same test as A(c)). Questions or bounds that appear only in a master's thesis, on an unrefereed AI-results site, in a blog, or in a self-published record by an author without such a record count as C.
+  - **(M2) Size of a bound improvement.** Compare against the best external prior result. Our own earlier versions never count as the baseline. For problems of A-level standing (curated lists, named conjectures, or numbered conjectures by established authors) and for famous constants (for example Ramsey numbers, kissing numbers, Hadwiger–Nelson, and Erdős constants), any genuine improvement of the best known external bound or verified range is B, however small (as with R(5,5) from 48 to 46). Otherwise, B requires a better exponent or leading constant in an asymptotic bound, at least 5% relative improvement of a numerical bound or constant, at least 10% relative extension of a verified range (n, family size, crossing number, fold, and so on), or a qualitatively new method or certificate type stated as such. Otherwise use C.
+  - **(M3) Partial results of A problems.** Partial results of A problems stay B under the partial rule. Any genuine improvement qualifies under the famous-problem exception.
 - **C, Contributing.** The result is narrow:
   - a catalogue-level claim, such as an OEIS formula, a recurrence, a g.f. or term conjecture, or a small MathOverflow problem;
   - a special case of a larger open problem;
@@ -196,6 +201,7 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 - **No "Prior work" section on the website (owner, 3 Dec 2026).** Website pages never show a "Prior work" heading or its explanatory sentence (e.g. "An earlier or concurrent solution was found after this work was done."). Precedence appears only as the clean label from §4 in the page metadata or badge. This covers every entry, past and future.
 
 - owner, 5 Dec 2026: A no longer depends on the problem's age or citations.
+- owner, 5 Dec 2026: B requires a qualifying research source and material bound progress. A-level problems and famous constants qualify for B for any genuine improvement of the best external bound or verified range.
 
 ## 12. Search and answer engine discovery
 
