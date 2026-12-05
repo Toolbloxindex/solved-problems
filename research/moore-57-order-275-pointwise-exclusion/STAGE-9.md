@@ -1,0 +1,21 @@
+# Stage 9. The pointwise order-275 action is impossible
+
+Task `RDIR-moore-57-actions-9-stage-44d2f3ef8c`, 5 December 2026 UTC.
+
+**Exact result.** A simple undirected $\mathrm{srg}(3250,57,0,1)$ admits no faithful action of $G=C_5\times(C_{11}\rtimes C_5)=\operatorname{SmallGroup}(275,3)$ that fixes the $C_{11}$-fixed pentagon pointwise. Any faithful action of this group must rotate that pentagon, with cyclic order-55 kernel on it. The rotating branch and the degree-57 Moore graph remain open. [Theorem and proof](ORDER275-POINTWISE-EXCLUSION.md)
+
+Result: ORDER275-POINTWISE-EXCLUSION.md
+Tier: C
+Tier-Evidence: {"status_before":"open_problem","scope":"special_case","basis":"special_case","evidence":"The proof excludes every faithful SmallGroup(275,3) action fixing the C11-fixed pentagon pointwise, a branch of the open action in Ishida's order-275 tracker (https://yawara.github.io/moore57/orders/275.html).","prior_proof":false,"narrower_formal_statement":true,"claim_note":"The written theorem covers the pointwise branch of the tracker question, while the rotating branch remains open; Lean checks the local deduction under explicit action and adjacency hypotheses."}
+
+**Proof and leverage.** Take a far vertex in the fixed Hoffman–Singleton graph and its order-11 translate in a different copy. Their common neighbor is in a regular far orbit and meets two stabilized far vertices. Four automorphisms mapping the first endpoint to the second fix four distinct copies pointwise. Any neighbor in one of those copies would supply a second common neighbor with the corresponding translate. The five leaf neighbors and the four forced misses give mixed column sum exactly two. Two exact orbit-matrix enumerators excluded all 146 canonical mixed blocks with a column sum of one or two. The argument covers every pointwise chart and lift. The matrix test uses the equitable identities, nonnegativity, integrality, and the column cap of six. [Finite exhaustion and replay](data/stage9/REPLAY.md)
+
+## Novelty and scope
+
+The refreshed tracker still lists the group as open, the last dated update is 2 October 2026, and the linked Lean sources for the neighboring order-275 exclusions returned 404. Yawara Ishida's v2 Lemma 2.2 supplies the prime-order fixed structures. Martin Mačaj and Jozef Širáň's 2010 Lemma 5, Proposition 8 and §10 give the quotient method, the commuting order-five kernel input, and the eleven-copy configuration. Cristina Dalfó's 2019 Proposition 5.3 treats the distance partition of one copy. Targeted searches for this group, its pointwise pentagon branch and the fixed copies found no external proof of the branch exclusion. The search covers the accessible sources and indexed literature. The joint orbit reduction and equal-coordinate observation build on Tomás Correia's campaign Stages 5–6 and 8, dated 5 December 2026. This is a standalone internal result without a previous DOI version. [Tracker receipt](data/stage9/tracker.txt) · [Ishida v2](https://arxiv.org/html/2606.29183v2) · [Mačaj–Širáň](https://doi.org/10.1016/j.laa.2009.07.018) · [Dalfó](https://doi.org/10.1016/j.laa.2018.12.035)
+
+## Verification and recommendation
+
+Both original Stage 6 enumerators reproduced the same 20 compressed pairs byte for byte. The relaxed C++ and exact-integer Python searches independently ruled out all 146 low-column cases, and 13 positive controls passed a direct identity check. Lean 4.33.1 checked the affine facts, the conditional graph deduction and the last count. It reported only `propext`. The graph-to-matrix reduction and finite-search completeness are written proofs awaiting independent and human review. OpenAI Codex (GPT-6 family) carried out the stage without delegation. Work ran within the three-hour cap, at niceness 10 for computations and within the six-process limit. The shared meter moved from 88.0 to 87.0. No publication. [Reproduction and hashes](data/stage9/REPLAY.md) · [Axiom audit](data/stage9/lean.log)
+
+**Recommendation. REQUEST_REDTEAM.** Check the stabilized $2I_4$ deduction, the four forced misses and both relaxed exhaustion bounds. If confirmed, switch to the rotating branch and test the quotient of its four stabilized far rows, each associated with a different central translate of the complement.
