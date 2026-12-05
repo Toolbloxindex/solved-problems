@@ -2,7 +2,7 @@
 
 A finitely generated module over a left-Noetherian group ring can have all positive-degree self-extensions vanish while a positive-degree self-extension survives after restriction to a finite-index subgroup.
 
-[Original mathematical source](https://mathoverflow.net/questions/416063) · [LeftToSolve](https://lefttosolve.com/p/mo-416063) · [Audited archive edition](https://lefttosolve.com/p/mo-416063)
+[Original mathematical source](https://mathoverflow.net/questions/416063) · [LeftToSolve](https://lefttosolve.com/p/mo-416063) · [Earlier LeftToSolve development](https://github.com/lefttosolve2/open-math-agents/pull/188820)
 
 `Challenge.lean` states the archived proposition and `Solution.lean` contains the complete proof. The result uses the audited claim or its negation, according to the polarity of the archived proof. The statement and solution share the same proposition, here named `claim`, and preserve the original definitions. The original source files are credited to Toolbloxindex. The adapted Lean files carry the existing Apache 2.0 notices alongside the repository's MIT licence.
 
