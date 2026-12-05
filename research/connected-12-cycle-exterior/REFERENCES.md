@@ -1,0 +1,5 @@
+- William Thomas Tutte, conjecture and source statement (1954). Tomás Correia, statement author for this result.
+- [William Thomas Tutte, A Contribution to the Theory of Chromatic Polynomials (1954), Conjecture II](https://doi.org/10.4153/CJM-1954-010-9)
+- [Martin Kochol, Reduction of the 5-Flow Conjecture to cyclically 6-edge-connected snarks (2004)](https://doi.org/10.1016/S0095-8956(03)00080-7)
+- [Peter Korcsok, Minimal Counterexamples to Flow Conjectures (2015), Theorem 2.10](https://dspace.cuni.cz/bitstream/handle/20.500.11956/62557/DPTX_2013_2_11320_0_392261_0_148932.pdf?isAllowed=y&sequence=1#page=20)
+- [Radek Hušek, Peter Korcsok and Robert Šámal, On Girth of Minimal Counterexample to 5-Flow Conjecture (2016), Theorem 4](https://bgw.labri.fr/2016/bgw2016-booklet.pdf#page=168)
