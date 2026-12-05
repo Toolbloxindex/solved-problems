@@ -1,0 +1,5 @@
+- Diameter-eight special-case statement by Tomás Correia. Original partition problem by [Karol Borsuk (1933)](https://doi.org/10.4064/fm-20-1-177-190).
+- [Günter M. Ziegler, Coloring Hamming Graphs, Optimal Binary Codes, and the 0/1-Borsuk Problem in Low Dimensions (2001), §3](https://doi.org/10.1007/3-540-45506-x_12)
+- [Igor Batmanov and Vsevolod Voronov, The Borsuk Problem for Subsets of the Vertices of the Boolean Cube in Dimensions 10 and 11 (25 November 2026), Theorem 1 and Propositions 4 and 7](https://arxiv.org/abs/2504.01233v2)
+- [Jonathan P. McCammond and Günter M. Ziegler, The 0/1-Borsuk Conjecture is Generically True for Each Fixed Diameter, Theorems 7.1–7.3](https://web.math.ucsb.edu/~mccammon/papers/borsuk.pdf)
+- [Tomás Correia, Boolean 12-cube diameter-eight shared-edge criterion (5 December 2026)](https://doi.org/10.5281/zenodo.24868785)
