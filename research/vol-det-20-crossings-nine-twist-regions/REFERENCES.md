@@ -1,0 +1,5 @@
+- [Abhijit Champanerkar, Ilya Kofman and Jessica S. Purcell, Geometrically and diagrammatically maximal knots (2016; arXiv v4, 2018), Conjecture 1.10](https://arxiv.org/abs/1411.7915v4)
+- [Colin Adams, Bipyramids and bounds on volumes of hyperbolic links (2017), §2 and Theorem 4.1](https://arxiv.org/abs/1511.02372v1)
+- [Alexander Stoimenow, Graphs, determinants of knots and hyperbolic volume (2007), Lemmas 3.12–3.14](https://msp.org/pjm/2007/232-2/pjm-v232-n2-p11-s.pdf)
+- [William Thomas Tutte, A census of planar maps (1963), §6](https://doi.org/10.4153/CJM-1963-029-x)
+- Statement author: Tomás Correia.
