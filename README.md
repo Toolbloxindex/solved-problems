@@ -1,8 +1,8 @@
 # No surjective continuous map of the proposed homeomorphism groups
 
-In dimension one the group of Euclidean homeomorphisms admits neither of the proposed surjective continuous homomorphisms to the indicated additive function spaces.
+There exists a Euclidean dimension in which the homeomorphism group with its compact-open topology admits neither a surjective continuous group homomorphism to the additive space of continuous Euclidean-vector-valued functions with its compact-open topology nor one to the additive Lebesgue–Bochner space of Euclidean-vector-valued functions for any 1 ≤ p < ∞. The proof uses the real line as its witness.
 
-[Original mathematical source](https://mathoverflow.net/questions/346482) · [LeftToSolve](https://lefttosolve.com/p/mo-346482) · [Audited archive edition](https://lefttosolve.com/p/mo-346482)
+[Original mathematical source](https://mathoverflow.net/questions/346482) · [LeftToSolve](https://lefttosolve.com/p/mo-346482) · [Earlier LeftToSolve development](https://lefttosolve.com/p/mo-346482)
 
 `Challenge.lean` states the archived proposition and `Solution.lean` contains the complete proof. The result uses the audited claim or its negation, according to the polarity of the archived proof. The statement and solution share the same proposition, here named `claim`, and preserve the original definitions. The original source files are credited to Toolbloxindex. The adapted Lean files carry the existing Apache 2.0 notices alongside the repository's MIT licence.
 
