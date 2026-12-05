@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Gian-Carlo Rota (1989), stated by Geelen and Humphries (2006), Conjecture 1.2](https://www.math.uwaterloo.ca/~jfgeelen/Publications/RBC.pdf#page=1).
+- [Sean McGuinness, Rota’s Basis Conjecture for Matroids with Density Close to One (2024), §1](https://arxiv.org/pdf/2107.07024v3#page=3).
+- [Kirchweger, Scheucher and Szeider, A SAT Attack on Rota’s Basis Conjecture (2022), §5.1](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SAT.2022.4).
+- [Mayhew and Royle, Matroids with Nine Elements (2008), §3 and Table 2](https://arxiv.org/abs/math/0702316v1).
