@@ -1,0 +1,3 @@
+**Theorem.** Let $M$ be a known rank-five matroid representable over $\mathbf F_3$ with at most nine nonloop parallel classes. For five incoming bases of $M$, there is a deterministic strategy that places each row irrevocably into five labelled columns on arrival and finishes with a basis in every column. Each arrival may depend on all previous placements. The strategy knows the simplification in advance and can identify the class of each revealed element. Repeated occurrences are distinguished.
+
+**Corollary.** For five pairwise disjoint bases of a rank-five matroid, if the restriction to their union is ternary and has at most nine nonloop parallel classes, the union partitions into five bases each meeting every input basis once.
