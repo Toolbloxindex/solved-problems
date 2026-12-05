@@ -1,0 +1,1 @@
+Let $L$ be a Latin square of order ten and let $P,Q$ be column permutations, with $(LG)(r,c)=L(r,G(c))$. Suppose $P,Q,QP^{-1}$ have distinct fixed columns. If $L,LP,LQ$ are pairwise orthogonal, then $\langle P,Q\rangle$ is transitive on ordered pairs of distinct columns. Independent symbol relabelings are allowed.
