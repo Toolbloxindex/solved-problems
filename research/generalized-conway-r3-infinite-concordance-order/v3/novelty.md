@@ -1,0 +1,9 @@
+# Stage 8 precedence, 5 December 2026 UTC
+
+Marco Golla and Juanita Pinzón-Caicedo posed Conjecture 1.4 and proved the entire $r=2$ branch in Theorem 1.3, 17 September 2026. Chiara Donatone, Marc Kegel, Lukas Lewark and Paula Truöl give an independent proof for $r=2$ in their 23 September 2026 revision, Remark 20. [Golla–Pinzón-Caicedo v1](https://arxiv.org/abs/2609.22378v1) · [Donatone et al. v2](https://arxiv.org/abs/2606.30422v2)
+
+Taketo Sano’s Theorem 3, 1 December 2026, proves individual-copy smooth non-sliceness for three absolute twists at $r=3$ and one at $r=4$. The December 5 campaign releases have precedence for order at $r=3,4,5$, and version 2.0 for the combined range $3\le r\le6$ and the mod-three criterion. These overlapping claims are superseded as novelty claims in this version. All prior DOI records remain citable. [Sano v1](https://arxiv.org/abs/2612.02249v1) · [$r=3$](https://doi.org/10.5281/zenodo.24856509) · [$r=4$](https://doi.org/10.5281/zenodo.24857849) · [$r=5$](https://doi.org/10.5281/zenodo.24859106) · [Consolidation through $r=6$](https://doi.org/10.5281/zenodo.24860291)
+
+Searches for both spellings of generalized Conway with Conjecture 1.4, concordance order, the added range, the posers and Sano's operator yielded no earlier proof in the checked primary sources of the order for $7\le r\le14$, the odd-prime rank criterion, or the two defects and associated rescues and parity result. Genus $2r-1$ separates the added branches from the earlier branches up to mirror. The graded tensor argument uses known Lefschetz theory. [Ozsváth–Szabó v2, Theorem 1.2](https://arxiv.org/pdf/math/0303225v2#page=4) · [McDaniel, Chen, Iarrobino and Macias Marques v2, Lemma 2.12 and §2.2](https://arxiv.org/abs/1807.05869v2)
+
+The nontrivial range $r\ge15,n\ne0$ remains open here, up to $r\mapsto-r-1$. The unknot cases are $r\in\{-2,-1,0,1\}$ or $n=0$. [Boehnke et al., §3 and (9)](https://arxiv.org/html/2009.00522#S3)
