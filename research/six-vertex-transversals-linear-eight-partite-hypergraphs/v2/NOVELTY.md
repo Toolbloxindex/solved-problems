@@ -1,0 +1,5 @@
+# Source and scope
+
+Adrián Vázquez-Ávila stated the bound $f_\ell(8)\ge19$ in Theorem 1 and the paragraph following it, p. 22, on 30 April 2023. The present proof derives the new lower bound directly. Theorem 4.1(3) and the two displays in §4 of Francetić, Herke, McKay and Wanless give 22-edge constructions. Their rank-eight minimum statements concern subhypergraphs of the two respective hosts, and their enumeration outside those hosts is partial. [Vázquez-Ávila](https://doi.org/10.30538/psrp-odam2023.0081) · [Francetić et al.](https://doi.org/10.1016/j.ejc.2016.10.004) · [Exact displays, arXiv v3](https://arxiv.org/abs/1508.00951v3)
+
+The search of external literature located no earlier proof of the full 20-edge exclusion. Version 1.0 of this project, published on 5 December 2026, proves the bound through 19 edges. This edition carries that theorem and its residual-cover lemmas forward and adds the 20-edge case. The existence of a 21-edge example with transversal number seven remains open here. [Version 1.0, Theorem 1 and residual-cover lemmas](https://doi.org/10.5281/zenodo.24876098)
