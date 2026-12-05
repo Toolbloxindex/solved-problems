@@ -1,8 +1,8 @@
 # Flatness of dual monoid inclusions for rational polyhedral cones
 
-For a nested pair of rational polyhedral cones satisfying the stated conditions, flatness of the induced monoid-algebra map over some nonzero commutative ring implies flatness of the dual monoid inclusion.
+Let two nested salient rational polyhedral cones in a finite-dimensional real vector space be rational relative to the lattice given by a common basis. Flatness of the induced monoid-algebra inclusion over some nonzero commutative ring implies flatness of the inclusion of the corresponding dual lattice monoids.
 
-[Original mathematical source](https://mathoverflow.net/questions/254047) · [LeftToSolve](https://lefttosolve.com/p/mo-254047) · [Audited archive edition](https://lefttosolve.com/p/mo-254047)
+[Original mathematical source](https://mathoverflow.net/questions/254047) · [LeftToSolve](https://lefttosolve.com/p/mo-254047) · [Earlier LeftToSolve development](https://github.com/lefttosolve2/open-math-agents/pull/173708)
 
 `Challenge.lean` states the archived proposition and `Solution.lean` contains the complete proof. The result uses the audited claim or its negation, according to the polarity of the archived proof. The statement and solution share the same proposition, here named `claim`, and preserve the original definitions. The original source files are credited to Toolbloxindex. The adapted Lean files carry the existing Apache 2.0 notices alongside the repository's MIT licence.
 
