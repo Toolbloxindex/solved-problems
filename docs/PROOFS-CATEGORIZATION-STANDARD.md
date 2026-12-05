@@ -7,48 +7,47 @@ This standard applies to every result entry in `portfolio.json` (repo `Toolbloxi
 | Field | Allowed values |
 |---|---|
 | `importance_tier` | `A`, `B`, `C`, `D` (see §2) |
-| `importance_reason` | One sentence giving the evidence for the tier: source, age of the problem, attention, citations. |
+| `importance_reason` | One sentence naming the evidence for the tier, such as a named problem, published bound, literature citations or documented attention. |
 | `status_before` | `open_problem`, `conjecture`, `known_result`, `exercise` |
 | `source` | `oeis`, `mathoverflow`, `arxiv`, `erdos`, `literature`, `original`, `other`. Also requires `source_url`. |
 | `precedence` | `first_known`, `independent`, `superseded` (see §4) |
 | `result_type` | `proof_of_conjecture`, `disproof_counterexample`, `construction`, `bound`, `exact_values`, `correction`, `new_proof_of_known`, `formalization_of_known` |
-| `scope` | `full` (Full), `partial` (Partial), `supporting` (Auxiliary) |
+| `scope` | `full` (Full), `partial` (Partial), `supporting` (Auxiliary), `special_case` (Special case), `degenerate` (Degenerate case) |
 | `assurance` | `lean_full`, `lean_partial`, `exact_computation`, `written_reviewed`, `written_only` (see §5) |
 | `subject_area` / `subject` | An MSC parent area and a subfield (see §6). |
 | `title` | Must state **exactly** what was proved. Nothing broader. |
 
 ## 2. Importance tiers
 
-Apply the rules from the top down. The first tier whose rule holds is the tier.
+Apply the caps below first, then choose the first tier whose rule holds. Time without a posted answer can provide context. Tier B requires independent evidence of mathematical importance.
 
-- **A, Major.** The result settles a named or well-known open problem or conjecture that has a real literature trail. Examples:
-  - an Erdős problem with a number;
-  - a named conjecture;
-  - a conjecture stated in a published paper and cited by at least 10 later works;
-  - a MathOverflow problem that stayed unanswered for at least 2 years, with at least 25 post points or 10,000 views.
+- **A, Major.** The result fully settles, within its stated scope, one of:
+  - (a) a problem from a recognized curated problem list (for example numbered Erdős problems, the Kourovka Notebook, the Open Problem Garden, Guy's *Unsolved Problems in Number Theory*, Croft–Falconer–Guy, and similar lists);
+  - (b) a named conjecture (bearing a person's or an established name);
+  - (c) a conjecture explicitly stated as a numbered Conjecture in a research paper (journal or arXiv) by authors with an established research record (at least one author holds or held a permanent research or faculty position, or has at least 10 prior research publications).
 
-  Both conditions are required: `status_before ∈ {open_problem, conjecture}` and `scope = full`.
+  The age of the problem, the number of citations and the publication venue do **not** matter. Both conditions are required: `status_before ∈ {open_problem, conjecture}` and `scope = full`.
 - **B, Notable.** The result does one of the following:
   - settles an open problem or conjecture posed in a paper or by a named author;
   - improves a published bound;
-  - solves a MathOverflow problem that stayed unanswered for at least 1 year with at least 5 post points;
   - gives the full solution of a nontrivial family that the source left open.
 - **C, Contributing.** The result is narrow:
   - a catalogue-level claim, such as an OEIS formula, a recurrence, a g.f. or term conjecture, or a small MathOverflow problem;
   - a special case of a larger open problem;
   - a correction of a stated claim;
   - exact values for a finite range.
-- **D, Supporting.** The mathematics was already known. This covers a known result newly formalized, a new proof of a known result, or known values confirmed by computation.
+- **D, Supporting.** Use for known mathematics, including a known result newly formalized, a new proof of a known result, or known values confirmed by computation. Also use for any degenerate statement, any result with an unresolved writer FLAG, and a single-instance refutation of a general or universal problem.
 
 ### Adjustment rules
 
-- If you find a prior proof in the literature, force `status_before = known_result` and tier **D**. If our proof route differs, use `result_type = new_proof_of_known`.
+- If the exact result already follows from known theorems, force `status_before = known_result` and tier **D**. If our proof route differs, use `result_type = new_proof_of_known`.
+- Publish `degenerate` and `special_case` editions in the monthly Zenodo collection. Keep existing individual DOI records as historical records.
 - Partial results (`scope = partial`) sit **one tier below** what the full result would earn, and never above B.
 - If the formal statement is narrower than the source claim:
   - the title describes the proved statement;
   - the tier is at most **C**;
   - add a `claim_note` explaining the difference.
-- When another solver was first, set `precedence = independent` or `superseded`. The tier stays the same, but the entry must not suggest it came first.
+- When an earlier answer or comment already gives the checked result, record the dated source link and set `precedence = independent` or `superseded` under §4.
 - Never describe a result as "new", a "breakthrough" or a "substantial advance" unless it is tier A or B and the evidence is stated in `importance_reason`.
 
 Keep post points and vote counts out of published entries. Refer to the source as a
@@ -111,7 +110,7 @@ Mapping from the old values:
 | Improved bound | `bound` |
 | Corrected theorem | `correction` |
 | New proof of a known result | `new_proof_of_known` |
-| Special case | keep the matching type and set `scope = partial` |
+| Special case | Keep the matching type and set `scope = special_case`. |
 
 ## 8. Page behaviour (tomdco.com/proofs)
 
@@ -196,6 +195,8 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 - **No "Precedence" section on the website (owner, 3 Dec 2026).** Website pages show neither a Precedence section nor a Prior work section. Precedence evidence stays in the data and may appear honestly in Zenodo descriptions.
 - **No "Prior work" section on the website (owner, 3 Dec 2026).** Website pages never show a "Prior work" heading or its explanatory sentence (e.g. "An earlier or concurrent solution was found after this work was done."). Precedence appears only as the clean label from §4 in the page metadata or badge. This covers every entry, past and future.
 
+- owner, 5 Dec 2026: A no longer depends on the problem's age or citations.
+
 ## 12. Search and answer engine discovery
 
 - Use `https://www.tomdco.com` for canonical links, social metadata, structured data and feeds. All filter and pagination URLs for `/proofs` canonicalize to `/proofs`. Use the latest URL for equivalent editions and commitment aliases. Keep a distinct edition self-canonical when its claim, scope, proof or verification changed, and describe that change in the public data.
@@ -207,6 +208,24 @@ A formalization is a faithful Lean statement of a problem. The feed covers state
 ## 13. Readable proofs and PDFs (owner, 3 Dec 2026)
 
 Every released result has a readable edition (PROOF.md, erdos881 style): title stating the result plainly; Source and exact scope; Theorem or Counterexample; a complete human-readable Proof derived faithfully from the checked Lean proof ('Proof outline' only when the argument is genuinely too long, saying so); Lean statements (names and links, no code). The PDF is professional LaTeX built from the same content, with title block, abstract, theorem environments, a Verification section (checker, pin, SHA-256, GitHub), the AI-assistance note and CC BY 4.0. No raw Lean or markdown dumps. The website shows the readable proof as the Full proof section, with a Download PDF link (static) and a Zenodo link.
+
+### 13.1. Zenodo records for proof editions
+
+- Reserve individual Zenodo records for Full or Partial results in tiers A, B,
+  or C. Publish a new Zenodo version for each new edition of an individual
+  record. Use the reviewed scope and resolve the importance tier under §2
+  before choosing the publication route.
+- Auxiliary results (Supporting scope) and tier D results enter the monthly
+  “Supporting results and formal lemmas (Lean 4), LeftToSolve factory, <month>”
+  collection. Publish one cumulative version per daily batch, using UTC dates.
+  The ZIP contains the reviewed editions, PDFs, exact Lean files, and their
+  licenses. Its CSV and JSON indices give the problem ID, title, scope, tier,
+  formal statement credit, website URL, and SHA-256 of the Lean proof.
+- Each result keeps its GitHub edition, LeftToSolve filing, and website page
+  with Full proof and Download PDF. Link individual records as “Cite” and
+  collection members as “Included in” using the first collection version
+  verified to contain that edition. Individual records already published
+  before this policy retain their DOI and publication history.
 
 ## 14. Publication standard for Lean formal statements
 
