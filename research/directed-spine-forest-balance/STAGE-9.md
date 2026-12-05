@@ -1,0 +1,39 @@
+# Stage 9 — Balance equality in forests with directed caterpillar spines
+
+Task `RDIR-balanced-poset-extremizers-9-stage-127ef7c164` · 5 December 2026 UTC
+
+Result: RESULT-directed-spine-forests.md
+Tier: C
+
+Tier-Evidence: {"status_before":"open_problem","scope":"special_case","basis":"special_case","prior_proof":false,"narrower_formal_statement":true,"claim_note":"Gupta asks about all finite posets. The equality theorem restricts every cover-forest component to a directed cover path with only pendant leaves off it, and the separate strictness theorem requires the stated pendant stem.","evidence":"In non-chain cover forests whose components have a directed cover spine with only pendant leaves off it, δ=1/3 exactly for T, T⊕C_k, C_k⊕T and T⊕C_k⊕T, with T=C₂⊔C₁ and k≥1, settling this restriction of Anish Gupta’s Question 17 (https://arxiv.org/abs/2607.23926v2)."}
+
+## Exact result and leverage
+
+Every finite non-chain forest in the stated class has balance at least $1/3$, with the four equality forms above up to isomorphism. The proof gives a local strictness criterion for **any finite poset**. A directed cover path $x_1<\cdots<x_n<t$ must have only leaf neighbors off the path before $t$, including at least one leaf above its attachment vertex, and there must be a separate leaf $w<t$. This forces $\delta>1/3$ and gives $\delta\ge565/1642$ for $n\ge6$. The criterion allows arbitrary exterior attachments at $t$, including a cyclic exterior cover graph. The corresponding dual criterion also holds. Unrestricted cover-forest equality remains open here.
+
+Conditioning on the join isolates the normalized path ranks. Each rank mean is an exact extension-comparison probability against $w$. For long paths, the two conditional estimates on each mean gap give a bound of $256/821$ on interior gaps. For short paths, rational Bernstein certificates rule out every jump across the forbidden interval, with three shapes handled directly. Arbitrarily many strict split–join pairs can occur in the proved class. The order-19 fixture has ten such pairs, an antichain of size four and a prime six-label induced suborder. It lies beyond the campaign's previous incidence theorem and the external finite, width-two and four- or five-ary modular scopes. [Proof and precise hypotheses](RESULT-directed-spine-forests.md)
+
+## External novelty and project history
+
+The targeted web and DataCite searches located no external proof of the exact all-orders restriction or local criterion. Gupta's converse runs through order 14. Zaguia's Theorem 6 gives the closed lower bound on cover forests. Aigner classifies width two, and Ma CP77 supplies series-parallel equality. Ma CP80 Theorem 1 and Proposition 2 have modular substitution hypotheses. The prime six-vertex fixture cannot occur in a substitution built from templates of at most five labels, since the nonempty child intersections at the first splitting node would be modules in the induced suborder. Aires's Theorem 3 gives eventual strictness at diverging incomparability degree. The recent Malek two-arm result and the split/block-split paper give closed-interval conditions, and the December Ma metadata hits concern cross-product identities or couplings. The external census and recent metadata-only hits were screened without full reproduction. [Search receipt](data/stage9-literature.txt) · [Gupta v2](https://arxiv.org/abs/2607.23926v2) · [Zaguia](https://arxiv.org/abs/1610.00809v3) · [Aigner](https://doi.org/10.1007/BF00333131) · [Ma CP77](https://doi.org/10.5281/zenodo.24484692) · [Ma CP80](https://doi.org/10.5281/zenodo.24511532) · [Aires](https://arxiv.org/abs/2609.30895v1) · [Malek](https://doi.org/10.5281/zenodo.24741704) · [Split/block-split](https://mathematics.distributed.systems/problems/open-poset-one-third-two-thirds.html)
+
+External-Evidence: {"status_before":"known_result","scope":"special_case","basis":"known_mathematics","prior_proof":true,"evidence":"For non-chain cover forests, the closed lower bound δ≥1/3 is Zaguia’s balanced-pair theorem.","prior_proof_source":{"url":"https://arxiv.org/abs/1610.00809v3","authors":["Imed Zaguia"],"locator":"Theorem 6 and §4"}}
+External-Evidence: {"status_before":"known_result","scope":"special_case","basis":"known_mathematics","prior_proof":true,"evidence":"The equality classification through order 14 follows from Gupta’s finite equality locus and the forest cover-cycle restriction.","prior_proof_source":{"url":"https://arxiv.org/abs/2607.23926v2","authors":["Anish Gupta"],"project":"gold-partition-conjecture","locator":"Proposition 3, §3.3 and Corollary 6"}}
+External-Evidence: {"status_before":"known_result","scope":"special_case","basis":"known_mathematics","prior_proof":true,"evidence":"The width-two overlap follows from Aigner’s exact ordinal-sum equality theorem.","prior_proof_source":{"url":"https://doi.org/10.1007/BF00333131","authors":["Martin Aigner"],"locator":"A note on merging, final sentence of the publisher abstract"}}
+External-Evidence: {"status_before":"known_result","scope":"special_case","basis":"known_mathematics","prior_proof":true,"evidence":"The series-parallel overlap follows from Ma’s equality classification by ordinal sums of singletons and T.","prior_proof_source":{"url":"https://doi.org/10.5281/zenodo.24484692","authors":["Nanjie Ma"],"project":"Companion Paper 77 (CP77)","locator":"§3, Lemma 3 and the proof of Theorem 1"}}
+
+The Tomás Correia campaign antecedents are dated 5 December 2026. They include the linear-forest draft at `5c2ed67`, the [finite-core record](https://doi.org/10.5281/zenodo.24866116), the [unique-pair](https://doi.org/10.5281/zenodo.24866713), [fed-terminal and shared-endpoint](https://doi.org/10.5281/zenodo.24866951), [mixed-incidence](https://doi.org/10.5281/zenodo.24867148), [complete mixed-incidence](https://doi.org/10.5281/zenodo.24867691) and [three-pair](https://doi.org/10.5281/zenodo.24870053) records, and the [website edition](https://www.tomdco.com/research/complete-mixed-split-join-cover-tree-strict-balance). They are project contributions. This standalone theorem and proof have no previous version DOI or carried-forward edition. The narrower-source cap makes the result Tier C under §2.
+
+## Verification and recommendation
+
+The replay verified **7,407 exact rational inequalities across 1,299 short-stem patterns** and agreed with a separate nested-integration implementation. A direct argument and exact counts handle the three exceptional two-rank patterns. Imposed-relation down-set counts agreed on 140 short fixtures and four larger fixtures through order 19, including a diamond exterior. The order-19 fixture has $3{,}980{,}064$ of $8{,}550{,}498$ extensions with $w$ preceding the fifth stem rank. The transcript replayed byte for byte and all seven SHA-256 entries passed. Python 3.14.4 on x86-64, 4.77 s wall and 17,360 KiB peak RSS, with one counting process at nice level 10. Intake checkout `57d6792`. [Transcript](data/stage9-stem.txt) · [Resources](data/stage9-resources.txt) · [Manifest](data/stage9-SHA256SUMS)
+
+```sh
+set -eo pipefail
+sha256sum -c data/stage9-SHA256SUMS
+nice -n 10 /usr/bin/python3 -Bu code/stage9_stem.py | diff -u data/stage9-stem.txt -
+```
+
+OpenAI Codex (GPT-6) assisted literature screening, derivation, implementation and exposition. The assurance is a written proof with exact finite certificates. Independent review, a human expert check and Lean verification are pending. The shared meter moved from 73.0 at intake to 72.0 at final preparation. No publication or contact was made.
+
+**Recommendation.** REQUEST_REDTEAM at Tier C. Check the two conditional likelihood-ratio comparisons and the short-path coverage. Then test bounded autonomous grafts in place of leaves. Their sizes become exponents in the same fixed-join density, which gives a route to extend the gap bound and isolate the short-path obstructions.

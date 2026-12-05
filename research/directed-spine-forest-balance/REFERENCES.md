@@ -1,0 +1,5 @@
+- Anish Gupta, *Balance Constants, Majority Cycles, and the Gold Partition Conjecture through Fourteen Elements* (30 July 2026), Proposition 3 and Question 17. [arXiv:2607.23926v2](https://arxiv.org/abs/2607.23926v2)
+- Statement by the Tomás Correia research project (AI-assisted).
+- Imed Zaguia, *The 1/3–2/3 Conjecture for Ordered Sets whose Cover Graph is a Forest* (2019), Theorem 6. [arXiv:1610.00809v3](https://arxiv.org/abs/1610.00809v3)
+- Nanjie Ma, *A sharp 8/21 balance gap for series-parallel posets, generating functions of Cov(2,2) series-parallel orders, and plane Hasse drawings of bounded degree* (23 November 2026), §§2–3. [Companion Paper 77](https://doi.org/10.5281/zenodo.24484692)
+- Tomás Correia, *Balance above 1/3 in cover trees with exactly one strict split–join pair, and equality in cover forests with at most one per component* (5 December 2026), §6. [Zenodo](https://doi.org/10.5281/zenodo.24866713)
