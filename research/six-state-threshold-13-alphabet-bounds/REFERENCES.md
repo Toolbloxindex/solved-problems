@@ -1,0 +1,3 @@
+- Michiel de Bondt, [*Slowly synchronizing DFAs of 7 states and maximal slowly synchronizing DFAs*](https://arxiv.org/abs/1902.05331v1), 14 February 2019, §3, p. 12 and Figs. 3–4. Conjecture, attaining construction, and small-state alphabet ranges.
+- Michiel de Bondt, Henk Don and Hans Zantema, [*DFAs and PFAs with Long Shortest Synchronizing Word Length*](https://arxiv.org/abs/1703.07618v3), DLT 2017, Theorem 1. Small-state threshold bound.
+- Statement author: Tomás Correia. Stage 1 (5 December 2026, `a6e2b3e`) was this campaign's distinct internal perturbation result and is not included in this edition.

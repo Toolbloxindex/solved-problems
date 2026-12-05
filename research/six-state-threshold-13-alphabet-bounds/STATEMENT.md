@@ -1,0 +1,5 @@
+An alphabet is basic if its letters induce distinct maps and none is the identity. Consider complete synchronizing DFAs. For a nonempty subset $S$ of the state set $Q$, let $d(S)$ be the shortest length of a word taking $S$ to a singleton. Write $t=d(Q)$ for the reset threshold, $p=\max_{|P|=2}d(P)$ for the maximum pair reset distance, and rank for the size of a letter's image.
+
+1. For $n\ge 3$ states, if $t=3n-5$ and $p\le 3$, the basic alphabet is contained in a relabeling of de Bondt's construction. In particular, for six states and $t=13$, the maximum is 359 and is attained uniquely up to relabeling in this class.
+2. For six states and $t=13$, if $p=4$ and the minimum letter rank is four, the exact maximum is 125 (computer-assisted).
+3. For six states and $t=13$, any basic alphabet of a DFA that is not strongly connected has at most 133 letters; sharpness of 133 is not claimed. If a state is fixed by every letter, the exact maximum is 37 (computer-assisted). The sharp maxima on the three possible sorted state-to-sink distance profiles $(0,1,2,3,3,4)$, $(0,1,2,3,4,4)$, and $(0,1,2,3,4,5)$ are 29, 37, and 34, respectively.
