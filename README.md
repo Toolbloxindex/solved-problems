@@ -1,8 +1,8 @@
 # A Monge–Ampère comparison with extended-real boundary data can fail
 
-For convex functions on a bounded open convex domain, the stated comparison can fail when the lower envelopes at the boundary can be infinite. The counterexample uses a convex barrier that diverges at the boundary and its translate by a constant.
+For convex functions u and v on a bounded open convex domain, the boundary lower envelope of u can be at most that of v and the Monge–Ampère mass of v can be at most that of u on every measurable subset of the domain, yet u can exceed v at an interior point. The counterexample uses a convex barrier that diverges at the boundary and its translate by a constant.
 
-[Original mathematical source](https://mathoverflow.net/questions/500073) · [LeftToSolve](https://lefttosolve.com/p/mo-500073) · [Audited archive edition](https://lefttosolve.com/p/mo-500073)
+[Original mathematical source](https://mathoverflow.net/questions/500073) · [LeftToSolve](https://lefttosolve.com/p/mo-500073) · [Earlier LeftToSolve development](https://github.com/lefttosolve2/open-math-agents/pull/174354)
 
 `Challenge.lean` states the archived proposition and `Solution.lean` contains the complete proof. The result uses the audited claim or its negation, according to the polarity of the archived proof. The statement and solution share the same proposition, here named `claim`, and preserve the original definitions. The original source files are credited to Toolbloxindex. The adapted Lean files carry the existing Apache 2.0 notices alongside the repository's MIT licence.
 
