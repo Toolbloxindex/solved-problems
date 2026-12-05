@@ -28,17 +28,10 @@ For `cabcba`, local positions 1 and 6 force any cover to start with `c` and end 
 
 ## Prior work and attribution
 
-Charalampopoulos, Pissis, Radoszewski, Rytter, Waleń and Zuba already established the answer computationally. Their question asks for a paper proof. The result here is the positional argument and its formalization. Priority for the argument remains undetermined. [Original question](https://doi.org/10.1016/j.tcs.2025.115216)
+Charalampopoulos, Pissis, Radoszewski, Rytter, Waleń and Zuba already established the answer computationally. Their question asks for a paper proof. This note gives the computer-free positional argument. The Lean proof separately certifies the same fixed word: it uses the positional split at the three copies of d, kernel-checked exhaustive tests to exclude candidates with fewer copies of d, and kernel-checked tests of the internal blocks in the remaining case. Priority for the argument remains undetermined. [Original question](https://doi.org/10.1016/j.tcs.2025.115216)
 
 AI assistance was used in developing and checking this proof.
 
 ## Reproduce
 
-Run `python3 control.py` in this directory for the independent computation. To replay Lean, use Lean 4.37.0-rc1 at 0b77e12952ad39077d80d8bd6b66d601f225c321 and Mathlib at 31ce06eaadf4a200c0e1407c5f10953cf606b8f8. Set MATHLIB to its built checkout and use the pinned compiler.
-
-```sh
-export LEAN_PATH=".:$(cd "$MATHLIB" && lake env printenv LEAN_PATH)"
-for m in WordSPrimitivity Replay; do lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean" || exit 1; done
-printf "%s\n" "import Replay" "#print axioms WordSPrimitivityReplay.exact_claim" > Audit.lean
-lean Audit.lean
-```
+Run `python3 control.py` in this directory for the separate computation copied from the original edition. Replay the Palomar package with `lake exe cache get` and `lake build` using the committed toolchain and Lake manifest.
