@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Yawara Ishida, Moore (57, 2) tracker, order 275 (2026)](https://yawara.github.io/moore57/orders/275.html)
+- [Yawara Ishida, No involutions in the missing Moore graph, arXiv:2606.29183v2 (8 July 2026)](https://arxiv.org/abs/2606.29183v2)
+- [Martin Mačaj and Jozef Širáň, Search for properties of the missing Moore graph (2010)](https://doi.org/10.1016/j.laa.2009.07.018)
+- [Tomás Correia, Pointwise order-275 exclusion (5 December 2026, project provenance)](https://doi.org/10.5281/zenodo.24866417)
