@@ -1,21 +1,23 @@
-# A computer-assisted exclusion of 24-fold planar covers of $K_{1,2,2,2}$
+# Every finite planar cover of $K_{1,2,2,2}$ has fold at least 30
 
-Tomás Correia · Independent researcher · Version 6.0 · 5 December 2026
+**Theorem.** Every finite planar cover of $K_{1,2,2,2}$ has positive fold divisible by six and fold at least 30. In particular, folds 26 and 28 are impossible.
 
-There is no 24-fold planar cover of $K_{1,2,2,2}$. Together with Version 5 and parity, this excludes all positive folds below 26. This partial result excludes positive folds below 26 for this graph. Even folds from 26 onward and the full planar cover conjecture remain open.
+Josse van Dobben de Bruyn announced six-divisibility on 23 June 2025 at GEMS for joint work with David E. Roberson, with credit to related work by Slofstra and Zhang. The archived witness is an independent reconstruction of the announced result. The original proof route was unavailable for comparison. With Version 6, the announcement already implies the bound of 30. [GEMS announcement](https://www.savbb.sk/conf/gems25/abstracts.html)
 
-Computer-assisted result. An independent AI red-team reviewed the reduction and replayed the finite computation. Human expert review and Lean verification remain outstanding.
+Version 7 credits the 2025 announcement, which already excludes folds 14, 16, 20, 22, 26 and 28. Earlier editions retain their version DOIs, including the independent exclusions at folds 18 and 24. Fold 30 and the existence of a finite planar cover remain open.
 
-OpenAI Codex (GPT-6 family) extended the reduction, implemented and ran the exact computation, and drafted the exposition. In a separate session, Codex reviewed the reduction, replayed the computation and ran independently implemented checks. Codex prepared the publication. Claude directed the research stages. The author takes responsibility for the content as published.
+Machine-reviewed only. Independent AI review reproduced all 100 witness relations on 531,441 states and rejected 18 altered controls. Human expert and Lean verification remain outstanding. The review did not rerun the full fold-30 branch traversals.
 
-[Version DOI](https://doi.org/10.5281/zenodo.24854580) · [Canonical paper page](https://www.tomdco.com/research/negami-fold14) · [PDF](negami-fold24.pdf) · [Replay](REPLAY.md) · [Independent AI review](redteam-v6/REDTEAM.md) · [Classification](paper-v6/metadata.json)
+OpenAI Codex (GPT-6 family) reconstructed the witness, developed the structural reductions, wrote and ran checkers, prepared the exposition and independently red-teamed the result. Claude directed the campaign. OpenAI Codex prepared this edition. The author takes responsibility for the content as published.
 
-[Computational certificate and code](https://zenodo.org/records/24854580/files/negami-fold24-certificates.tar.gz?download=1) · [Buildable sources](https://zenodo.org/records/24854580/files/negami-fold24-sources.tar.gz?download=1)
+[Version DOI](https://doi.org/10.5281/zenodo.24860231) · [Canonical page](https://www.tomdco.com/research/negami-fold14) · [Readable PDF](negami-fold30.pdf) · [Proof](edition-v7/PROOF.md) · [Structural analysis](edition-v7/RESULT-v7.md) · [Independent review](edition-v7/REDTEAM-28.md) · [Replay](edition-v7/REPLAY.md) · [Sources](negami-fold30-sources.tar.gz) · [Classification](edition-v7/metadata.json)
 
-The certificate SHA-256 is `c9300caf6cb059d394f5e6555eea4dfa0ed4eb4284c26a1ac21cf5839b82df29`. [Version 5](https://doi.org/10.5281/zenodo.24852498) remains available under the same [Zenodo concept](https://doi.org/10.5281/zenodo.24842694).
+License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-Text and PDF are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Computational code is licensed under [Apache-2.0](LICENSE-APACHE-2.0.txt).
+## References
 
-## How to cite
-
-Tomás Correia. *A computer-assisted exclusion of 24-fold planar covers of $K_{1,2,2,2}$*. Version 6.0, 2026. Zenodo. [10.5281/zenodo.24854580](https://doi.org/10.5281/zenodo.24854580).
+- [Seiya Negami, The spherical genus and virtually planar graphs (1988)](https://doi.org/10.1016/0012-365X(88)90090-8). Statement by Tomás Correia.
+- [Josse van Dobben de Bruyn and David E. Roberson, six-divisibility announcement at GEMS (23 June 2025)](https://www.savbb.sk/conf/gems25/abstracts.html)
+- [William Slofstra and Lu-Ming Zhang, Operator solutions of linear systems and small cancellation, Lemma 3.10 (2024)](https://arxiv.org/abs/2412.10305v2)
+- [Dan Archdeacon and R. Bruce Richter, On the parity of planar covers (1990)](https://doi.org/10.1002/jgt.3190140208)
+- [Tomás Correia, Version 6, exclusion below fold 26 (2026)](https://doi.org/10.5281/zenodo.24854580)

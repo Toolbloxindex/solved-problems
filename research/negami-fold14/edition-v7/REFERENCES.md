@@ -1,0 +1,5 @@
+- [Seiya Negami, The spherical genus and virtually planar graphs (1988)](https://doi.org/10.1016/0012-365X(88)90090-8). Statement by Tomás Correia.
+- [Josse van Dobben de Bruyn and David E. Roberson, six-divisibility announcement at GEMS (23 June 2025)](https://www.savbb.sk/conf/gems25/abstracts.html)
+- [William Slofstra and Lu-Ming Zhang, Operator solutions of linear systems and small cancellation, Lemma 3.10 (2024)](https://arxiv.org/abs/2412.10305v2)
+- [Dan Archdeacon and R. Bruce Richter, On the parity of planar covers (1990)](https://doi.org/10.1002/jgt.3190140208)
+- [Tomás Correia, Version 6, exclusion below fold 26 (2026)](https://doi.org/10.5281/zenodo.24854580)
