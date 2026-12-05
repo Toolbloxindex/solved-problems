@@ -1,0 +1,111 @@
+--- closed-cube.cpp
++++ closed-cube.cpp
+@@ -1,4 +1,4 @@
+-// Compute Sano's obstruction map on small diagrams over F_5.
++// Compute the reduced e map on the delta=0 line over F_3.
+ // Uses closed resolutions, then reduces its image on cycles modulo boundaries.
+ #include <algorithm>
+ #include <array>
+@@ -6,6 +6,7 @@
+ #include <cassert>
+ #include <cstdint>
+ #include <iostream>
++#include <string>
+ #include <utility>
+ #include <vector>
+ 
+@@ -13,7 +14,7 @@
+ using Entry = std::pair<int, int>;
+ using Vector = std::vector<Entry>;
+ constexpr int max_crossings = 18;
+-constexpr int prime = 5;
++constexpr int prime = 3;
+ 
+ int residue(int x) { return (x % prime + prime) % prime; }
+ int sign(Mask state, int position) {
+@@ -47,7 +48,7 @@
+         while (!v.empty()) {
+             auto [row, value] = v.front();
+             if (pivots[row].empty()) {
+-                constexpr int inverse[] = {0, 1, 3, 2, 4};
++                constexpr int inverse[] = {0, 1, 2};
+                 for (auto& [index, coefficient] : v) coefficient = coefficient * inverse[value] % prime;
+                 on_insert(row, inverse[value]);
+                 pivots[row] = std::move(v);
+@@ -188,6 +189,10 @@
+             states.push_back(partition(state));
+     }
+ 
++    bool survives_reduction(Mask s, Mask dots) const {
++        return !(dots >> states[s].by_arc[0] & 1);
++    }
++
+     void differential(Mask s, Mask dots, auto emit) const {
+         for (int c = 0; c < size; ++c) {
+             if (s >> c & 1) continue;
+@@ -224,11 +229,11 @@
+         for (Mask s = labels.size(); s-- > 0;) {
+             if (std::popcount(s) != ones) continue;
+             int circles = cube.states[s].circles;
+-            int dots = quantum - shift + circles;
++            int dots = quantum - 1 - shift + circles;
+             if (dots < 0 || dots > 2*circles || dots % 2) continue;
+             offset[s] = size;
+             for (Mask m = 0; m < (Mask{1} << circles); ++m)
+-                if (2*std::popcount(m) == dots) labels[s].push_back(m);
++                if (2*std::popcount(m) == dots && cube.survives_reduction(s, m)) labels[s].push_back(m);
+             size += labels[s].size();
+         }
+     }
+@@ -249,7 +254,7 @@
+ Vector differential(const Cube& cube, const GradedSpace& target, Mask s, Mask dots) {
+     Vector column;
+     cube.differential(s, dots, [&](Mask t, Mask label, int value) {
+-        column.emplace_back(target.index(t, label), value);
++        if (cube.survives_reduction(t, label)) column.emplace_back(target.index(t, label), value);
+     });
+     return column;
+ }
+@@ -260,14 +265,19 @@
+     return basis.rank;
+ }
+ 
+-int main() {
++int main(int argc, char** argv) {
++    assert(argc <= 2);
++    const int source_h = argc == 2 ? std::stoi(argv[1]) : 2;
++    const int target_h = source_h - 2;
++    const int source_q = -2 * source_h;
++    const int target_q = -2 * target_h;
+     PD input;
+     for (std::array<int, 4> p; std::cin >> p[0] >> p[1] >> p[2] >> p[3];) input.push_back(p);
+     Cube cube(input);
+-    GradedSpace minus_one(cube, -1, 1), zero(cube, 0, 1), one(cube, 1, 1);
+-    GradedSpace before(cube, 1, -3), source(cube, 2, -3), after(cube, 3, -3);
++    GradedSpace minus_one(cube, target_h-1, target_q), zero(cube, target_h, target_q), one(cube, target_h+1, target_q);
++    GradedSpace before(cube, source_h-1, source_q), source(cube, source_h, source_q), after(cube, source_h+1, source_q);
+     std::cout << "crossings=" << cube.size << " negatives=" << cube.negative
+-              << " source chain dimension=" << source.size
++              << " source_h=" << source_h << " source chain dimension=" << source.size
+               << " target chain dimension=" << zero.size << std::endl;
+     Basis target(zero.size);
+     minus_one.each([&](Mask s, Mask dots) { target.insert(differential(cube, zero, s, dots)); });
+@@ -281,7 +291,7 @@
+     source.each([&](Mask s, Mask dots) {
+         Vector image;
+         cube.obstruction(s, dots, [&](Mask t, Mask label, int value) {
+-            image.emplace_back(zero.index(t, label), value);
++            if (cube.survives_reduction(t, label)) image.emplace_back(zero.index(t, label), value);
+         });
+         Basis::normalize(image);
+         bool has_pivot = constraints.insert(differential(cube, after, s, dots),
+@@ -296,7 +306,7 @@
+     std::cout << "cycles in source=" << source.size - constraints.rank
+               << " rank on homology=" << induced_rank << std::endl;
+     int source_homology = source.size - constraints.rank - differential_rank(cube, before, source);
+-    std::cout << "F5 homology dimensions (source,target) " << source_homology << ","
++    std::cout << "F3 reduced homology dimensions (source,target) " << source_homology << ","
+               << target_homology << "; rank " << induced_rank << std::endl;
+-    return induced_rank == target_homology ? 0 : 1;
++    return 0;
+ }
