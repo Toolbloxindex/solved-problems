@@ -1,0 +1,13 @@
+# Orbit pruning for sibling leaves
+
+Fix a shortest-path tree and a partial assignment to same-layer edges. The partial state consists of a lower graph of required edges and an upper graph of allowed edges. When branching on an undecided edge $vp$, let $Q$ consist of the other undecided peers $q$ of $v$ such that $p,q$ are sibling tree leaves and have identical lower and upper adjacency to every vertex outside $\{p,q\}$.
+
+Each transposition $(p\ q)$ for $q\in Q$ fixes the rooted tree, the two state graphs and the vertex $v$. The edge $pq$ is fixed as an unordered pair. A valid completion that uses $vq$ for $q\in Q$ can therefore be relabeled within the same state to a valid completion using $vp$. A completion that uses none of the edges to $Q\cup\{p\}$ belongs to the branch excluding all of those edges. Consequently the two branches retain a representative of every feasible isomorphism class. Counts of labeled completions can decrease.
+
+The star-partition implementation collects the whole set $Q$ before modifying the absent branch. The preorder implementation compares rows in the original state while changing a separate absent copy. Both leave their enumerators and terminal predicates as in the earlier implementations. [Star-partition patch](orbits.patch) · [Preorder patch](primary-orbits.patch)
+
+The order-29 comparison reran the slowest audited independent residue under the same order and modulus and verified the previously recorded transcript digest. All 129,238 ordered tree records matched in identity. Both searches found zero graphs, and search nodes decreased from 34,430,348 to 6,117,478. CPU time decreased from 260.42 to 47.66 seconds. Small diameter-three controls through order 14, the additional labeled brute-force counts through order 7, and the known cycle and Petersen controls passed. [Order-29 comparison](orbits-order29.log) · [Controls](controls.log)
+
+At order 31, the orbit implementations and their respective baselines agreed on the ordered tree IDs and shapes for residue 17 modulo 64 and found zero graphs. The primary CPU time decreased from 195.29 to 73.31 seconds and the independent CPU time from 434.40 to 132.70 seconds. Each orbit implementation matched the unpruned existence oracle on 508 small rooted-tree and degree-bound configurations, including nine positive cases. [Primary comparison](primary-orbits-comparison.log) · [Independent comparison](pilot/comparison.log) · [Primary oracle](primary-orbits-spotcheck.log) · [Independent oracle](spotcheck.log)
+
+OpenAI Codex (GPT-6 family) developed the rule and patch and ran the checks. The argument and its implementation have had machine review only.

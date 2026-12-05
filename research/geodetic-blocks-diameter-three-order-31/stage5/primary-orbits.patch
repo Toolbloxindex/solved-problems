@@ -1,0 +1,23 @@
+--- code/search.cpp
++++ code/search.cpp
+@@ -427,6 +427,20 @@
+         }
+         Partial absent = graph;
+         absent.ban(chosen, other);
++        if (tree_leaves & bit(other)) {
++            Bits undecided_leaves = graph.possible[chosen] & ~graph.edges[chosen] &
++                                    tree_leaves & ~bit(other);
++            while (undecided_leaves) {
++                int sibling = take(undecided_leaves);
++                if (parents[sibling] != parents[other]) continue;
++                Bits outside = vertices ^ (bit(other) | bit(sibling));
++                // The original rows are unchanged by decisions in the absent copy.
++                if (((graph.edges[other] ^ graph.edges[sibling]) & outside) == 0 &&
++                    ((graph.possible[other] ^ graph.possible[sibling]) & outside) == 0) {
++                    absent.ban(chosen, sibling);
++                }
++            }
++        }
+         visit(absent);
+         graph.add(chosen, other);
+         visit(graph);

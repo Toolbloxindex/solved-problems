@@ -1,0 +1,28 @@
+--- stage2/partition.cpp
++++ stage2/partition.cpp
+@@ -298,7 +298,25 @@
+         State present = state;
+         present.decide(vertex, peer, true);
+         completions(present, tree, degree);
++
++        // A transposition of two sibling leaves with identical rows outside
++        // the pair fixes the tree, the lower graph and the upper graph. Any
++        // solution using another edge in this orbit already has a relabeling
++        // in the present branch. Test symmetry before banning any edges.
++        Mask equivalent = 0;
++        if (tree.leaves & bit(peer)) {
++            for (Mask peers = (state.upper[vertex] ^ state.lower[vertex]) &
++                              tree.leaves & ~bit(peer); peers;) {
++                const int alternative = pop(peers);
++                const Mask outside_pair = ~(bit(peer) | bit(alternative));
++                if (tree.parent[peer] == tree.parent[alternative] &&
++                    !((state.lower[peer] ^ state.lower[alternative]) & outside_pair) &&
++                    !((state.upper[peer] ^ state.upper[alternative]) & outside_pair))
++                    equivalent |= bit(alternative);
++            }
++        }
+         state.decide(vertex, peer, false);
++        while (equivalent) state.decide(vertex, pop(equivalent), false);
+         completions(state, tree, degree);
+     }
+ 

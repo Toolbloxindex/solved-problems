@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Asaf Etgar and Nati Linial, On the connectivity and diameter of geodetic graphs, Problem 1 (2024)](https://doi.org/10.1016/j.ejc.2023.103886).
+- [K. R. Parthasarathy and N. Srinivasan, Geodetic blocks of diameter three (1984)](https://doi.org/10.1007/BF02579221).
+- [Florian Stober and Armin Weiß, Geodetic Graphs: Experiments and New Constructions (2026)](https://doi.org/10.37236/13950).
+- [Tomás Correia, No 30-vertex geodetic block of diameter exactly three and minimum degree at least three (2026)](https://doi.org/10.5281/zenodo.24852047).
