@@ -1,0 +1,15 @@
+# Finite soluble groups of derived lengths two and four with identical character tables have order at least 32,768
+
+**Theorems.** Let G and H be finite soluble groups of derived lengths exactly two and four, respectively, with identical ordinary complex character tables up to independent row and column permutations. Their common order is at least 32,768. If both are p-groups, p⁵ divides the order of the abelianization of H and their common order is at least p¹⁵.
+
+Partial result for Kourovka Notebook problem 20.55. The existence of such pairs and sharpness of the lower bounds remain open. The finite controls check examples and the universe of pairs is covered by the written argument.
+
+Machine-reviewed only. An independent AI session reviewed the written proof and replayed exact GAP controls. Human expert and Lean verification are pending.
+
+OpenAI Responses API (GPT-6.2 Sol) assisted proof development, source checks, GAP controls and exposition. Separate OpenAI Codex (GPT-6) sessions performed independent review and prepared this edition. The author takes responsibility for the content as published.
+
+[Article PDF](character-table-derived-length-order-bound.pdf) · [Zenodo DOI 10.5281/zenodo.24877472](https://doi.org/10.5281/zenodo.24877472) · [Canonical page](https://www.tomdco.com/research/character-table-derived-length-order-bound) · [Replay](REPLAY.md) · [Metadata](metadata.json)
+
+Exact controls archive SHA-256: `ea9d93be701c29dc85b9acbbf4f41a66ac9e5dc780cc95351f57d8eac4c7a876`.
+
+License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code [Apache-2.0](LICENSE-APACHE-2.0.txt).
