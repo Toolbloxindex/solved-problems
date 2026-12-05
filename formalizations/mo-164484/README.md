@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The Frat
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030003/mo-164484) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175198)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030003/mo-164484)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `e19e907c0b287d416fb76efb951cd2e82570ff19`. The [Lean statement](statement.lean) has SHA-256 `28f6c4604f33e2f7d12e388a7243a19f3c0c97a87b65eb1e9b9892cbe9dd49e6`.
+Verified with Lean 4 at revision `e19e907c0b287d416fb76efb951cd2e82570ff19`. The [Lean statement](statement.lean) has SHA-256 `28f6c4604f33e2f7d12e388a7243a19f3c0c97a87b65eb1e9b9892cbe9dd49e6`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-164484)
 

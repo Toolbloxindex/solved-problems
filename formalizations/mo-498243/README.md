@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The neut
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030022/mo-498243) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174222)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030022/mo-498243)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `8b828d48679f816f32c6571ebec2fba5dd11de0c`. The [Lean statement](statement.lean) has SHA-256 `04cb5f9fb306009fdbdce6f0e8e6c6abd054bd3d8c98ff2211bdbb407fc28f20`.
+Verified with Lean 4 at revision `8b828d48679f816f32c6571ebec2fba5dd11de0c`. The [Lean statement](statement.lean) has SHA-256 `04cb5f9fb306009fdbdce6f0e8e6c6abd054bd3d8c98ff2211bdbb407fc28f20`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-498243)
 

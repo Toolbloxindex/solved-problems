@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The $n=2
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-413598) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174995)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-413598)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `3232ab30ecb22c139cfa0421e7a9b2a5b647c517`. The [Lean statement](statement.lean) has SHA-256 `225a8584e6cf3d864250ae95ea0f97c90835d97071716befcfee007de6d1a705`.
+Verified with Lean 4 at revision `3232ab30ecb22c139cfa0421e7a9b2a5b647c517`. The [Lean statement](statement.lean) has SHA-256 `225a8584e6cf3d864250ae95ea0f97c90835d97071716befcfee007de6d1a705`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-413598)
 

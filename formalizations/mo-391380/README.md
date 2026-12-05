@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Harper's
 
 ## Status
 
-Proved elsewhere · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175505) · [Upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/7f5e0bbdd1037c502ba75c1568f45719830447b6/proofs/mo-391380.lean)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `54fc7a37e3c5a8f6df224f8a77c9b6e056732655`. The [Lean statement](statement.lean) has SHA-256 `9666908c9589dcdedd419ddd7458cca46e32e7cd551e18d0a50aa66eb7e28a5f`.
+Verified with Lean 4 at revision `54fc7a37e3c5a8f6df224f8a77c9b6e056732655`. The [Lean statement](statement.lean) has SHA-256 `9666908c9589dcdedd419ddd7458cca46e32e7cd551e18d0a50aa66eb7e28a5f`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-391380)
 

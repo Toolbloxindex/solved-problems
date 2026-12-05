@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The back
 
 ## Status
 
-LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/173985)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `3f83f7371db4e64167d071effff2054b36f2cb86`. The [Lean statement](statement.lean) has SHA-256 `62a74d5ed76d6681a106a1be77ea23f57d97c708873b6e4fc5d1494ff7ef2c09`.
+Verified with Lean 4 at revision `3f83f7371db4e64167d071effff2054b36f2cb86`. The [Lean statement](statement.lean) has SHA-256 `62a74d5ed76d6681a106a1be77ea23f57d97c708873b6e4fc5d1494ff7ef2c09`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-511475)
 

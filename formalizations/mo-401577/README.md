@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The gene
 
 ## Status
 
-LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/179988)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `eda1a0ce0937cf0fb1484583727b1279dd7ceb45`. The [Lean statement](statement.lean) has SHA-256 `f575166f4d0e4529d928da9ac5126f9b137e8649de4c92775e00b85cab88d614`.
+Verified with Lean 4 at revision `eda1a0ce0937cf0fb1484583727b1279dd7ceb45`. The [Lean statement](statement.lean) has SHA-256 `f575166f4d0e4529d928da9ac5126f9b137e8649de4c92775e00b85cab88d614`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-401577)
 

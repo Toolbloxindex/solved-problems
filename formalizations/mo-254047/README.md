@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Steinber
 
 ## Status
 
-LeftToSolve PR · [Proof page](https://www.tomdco.com/research/v0.0.202612030002/mo-254047) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/173708)
+Open · [Proof page](https://www.tomdco.com/research/v0.0.202612030002/mo-254047)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `c3b023867efb6cb5c2e0d164c326bec2e7fc8373`. The [Lean statement](statement.lean) has SHA-256 `3b94cf2ac93a13f6bdf88a2dc25ecfc5617c1cf90dadcaa20400cbe6b2788896`.
+Verified with Lean 4 at revision `c3b023867efb6cb5c2e0d164c326bec2e7fc8373`. The [Lean statement](statement.lean) has SHA-256 `3b94cf2ac93a13f6bdf88a2dc25ecfc5617c1cf90dadcaa20400cbe6b2788896`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-254047)
 

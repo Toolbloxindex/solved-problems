@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The simp
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030003/mo-278166) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174299)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030003/mo-278166)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `ed965d4de432bc33aef11de5ddfc5a2fa1ec2206`. The [Lean statement](statement.lean) has SHA-256 `9929a6b5ee9224192510e1947c582342cd4e61e111d67a1ffa8adc92bd18b61f`.
+Verified with Lean 4 at revision `ed965d4de432bc33aef11de5ddfc5a2fa1ec2206`. The [Lean statement](statement.lean) has SHA-256 `9929a6b5ee9224192510e1947c582342cd4e61e111d67a1ffa8adc92bd18b61f`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-278166)
 

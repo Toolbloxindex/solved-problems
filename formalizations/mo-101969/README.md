@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The Dira
 
 ## Status
 
-LeftToSolve PR · [Proof page](https://www.tomdco.com/research/v0.0.202612030007/mo-101969) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175791)
+Open · [Proof page](https://www.tomdco.com/research/v0.0.202612030007/mo-101969)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `437c6a3afbab50326b111613d61d6bf3e046b412`. The [Lean statement](statement.lean) has SHA-256 `8e5b3d1061a512bb5038d5ed5591a77f11665876b103f9fd783106e2d84ff04d`.
+Verified with Lean 4 at revision `437c6a3afbab50326b111613d61d6bf3e046b412`. The [Lean statement](statement.lean) has SHA-256 `8e5b3d1061a512bb5038d5ed5591a77f11665876b103f9fd783106e2d84ff04d`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-101969)
 

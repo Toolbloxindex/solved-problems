@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The nume
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030004/mo-283093) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174804)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030004/mo-283093)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `938111cf712f92d0396aaeb853f8318828eaf97d`. The [Lean statement](statement.lean) has SHA-256 `730a367b6a7a63fd801b35fd4b04dada305503f00312780e5f293a496f271472`.
+Verified with Lean 4 at revision `938111cf712f92d0396aaeb853f8318828eaf97d`. The [Lean statement](statement.lean) has SHA-256 `730a367b6a7a63fd801b35fd4b04dada305503f00312780e5f293a496f271472`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-283093)
 

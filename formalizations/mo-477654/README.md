@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Zantema'
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-477654) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175351)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-477654)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `53d86367c746d19dfa1ae479549e1d99de0b6404`. The [Lean statement](statement.lean) has SHA-256 `431b4ce9ce553e0a652728927b08840a85cd89be36574ce55d7e68a67bd4862a`.
+Verified with Lean 4 at revision `53d86367c746d19dfa1ae479549e1d99de0b6404`. The [Lean statement](statement.lean) has SHA-256 `431b4ce9ce553e0a652728927b08840a85cd89be36574ce55d7e68a67bd4862a`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-477654)
 

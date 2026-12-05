@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The intr
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-68787) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175589)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-68787)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `e21678e8f58e2600d74727ebe0f254ac11adf466`. The [Lean statement](statement.lean) has SHA-256 `fbd2eac3234e6506a584beb4b857f8c00e81fe7d3a051996be8dddfc522ce3a2`.
+Verified with Lean 4 at revision `e21678e8f58e2600d74727ebe0f254ac11adf466`. The [Lean statement](statement.lean) has SHA-256 `fbd2eac3234e6506a584beb4b857f8c00e81fe7d3a051996be8dddfc522ce3a2`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-68787)
 

@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The nonc
 
 ## Status
 
-LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174900)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `90512db037b3f9424cbb1b766386605be27df940`. The [Lean statement](statement.lean) has SHA-256 `0f8dab0708703f4913508ab3a8045018a9f8e14cde565359fb127bce13fa2cbb`.
+Verified with Lean 4 at revision `90512db037b3f9424cbb1b766386605be27df940`. The [Lean statement](statement.lean) has SHA-256 `0f8dab0708703f4913508ab3a8045018a9f8e14cde565359fb127bce13fa2cbb`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-409415)
 

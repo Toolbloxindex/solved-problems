@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Morrey a
 
 ## Status
 
-LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174743)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `e0641c6dd617f059e88aa5ecac0daabb36af0214`. The [Lean statement](statement.lean) has SHA-256 `1e237b06b74820befb7173c4d23adea42c92cf5d5501c44efb2ca75a1df2f18e`.
+Verified with Lean 4 at revision `e0641c6dd617f059e88aa5ecac0daabb36af0214`. The [Lean statement](statement.lean) has SHA-256 `1e237b06b74820befb7173c4d23adea42c92cf5d5501c44efb2ca75a1df2f18e`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-166247)
 

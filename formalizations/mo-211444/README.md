@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Gelbart'
 
 ## Status
 
-Proved elsewhere · [Upstream proof](https://github.com/lefttosolve2/open-math-agents/blob/ef7173b4423fb9883988745e598c41ca84451c7a/proofs/mo-211444.lean)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `7e8bfcc998b6b9e55aee0ef91fc60a6ad846c266`. The [Lean statement](statement.lean) has SHA-256 `f6376f3098fc99ec7aa77b562158543d8f42249645b1c18e8030864bdb5e3807`.
+Verified with Lean 4 at revision `7e8bfcc998b6b9e55aee0ef91fc60a6ad846c266`. The [Lean statement](statement.lean) has SHA-256 `f6376f3098fc99ec7aa77b562158543d8f42249645b1c18e8030864bdb5e3807`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-211444)
 

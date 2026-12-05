@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The tent
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030008/mo-416063) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/188820)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030008/mo-416063)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `648b94a378f3e879941558e162cbf0c954ea906d`. The [Lean statement](statement.lean) has SHA-256 `e2f633287166d30bf21aadbdca78327eaec467772dfdd54b6a188211d7294ec6`.
+Verified with Lean 4 at revision `648b94a378f3e879941558e162cbf0c954ea906d`. The [Lean statement](statement.lean) has SHA-256 `e2f633287166d30bf21aadbdca78327eaec467772dfdd54b6a188211d7294ec6`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-416063)
 

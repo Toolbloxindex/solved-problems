@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Decidabi
 
 ## Status
 
-LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174921)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `2847f93af8be343820614d91ac735b79b6d65442`. The [Lean statement](statement.lean) has SHA-256 `543341de1c21a526373d8d6beffe20eec31e8d404c5f16f673f5cd3ce820889e`.
+Verified with Lean 4 at revision `2847f93af8be343820614d91ac735b79b6d65442`. The [Lean statement](statement.lean) has SHA-256 `543341de1c21a526373d8d6beffe20eec31e8d404c5f16f673f5cd3ce820889e`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-486445)
 

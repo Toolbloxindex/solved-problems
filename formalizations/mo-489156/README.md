@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The ambi
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030006/mo-489156) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189369)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030006/mo-489156)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `932b53b19e1b13f5009a8e46442ebf901253ec7f`. The [Lean statement](statement.lean) has SHA-256 `aed42e64044538102cf6aa79041f46352fd81d2413ef7b92964d055eae08722a`.
+Verified with Lean 4 at revision `932b53b19e1b13f5009a8e46442ebf901253ec7f`. The [Lean statement](statement.lean) has SHA-256 `aed42e64044538102cf6aa79041f46352fd81d2413ef7b92964d055eae08722a`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-489156)
 

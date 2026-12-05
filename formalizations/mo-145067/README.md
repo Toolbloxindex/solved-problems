@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Heat-equ
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030006/mo-145067) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/182040)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030006/mo-145067)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `37b3997453d77a43c048631451bd54ae18586295`. The [Lean statement](statement.lean) has SHA-256 `311fa6ec868284cc420e46cf4dfa15e72a012471c23a8808ceb8b2329030976c`.
+Verified with Lean 4 at revision `37b3997453d77a43c048631451bd54ae18586295`. The [Lean statement](statement.lean) has SHA-256 `311fa6ec868284cc420e46cf4dfa15e72a012471c23a8808ceb8b2329030976c`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-145067)
 

@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Formanek
 
 ## Status
 
-LeftToSolve PR · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175494)
+Open
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `654a16d9110616385e0e4ec0e312570b91ddf96b`. The [Lean statement](statement.lean) has SHA-256 `c64f7dd6f373c571c0630c91283d74c2f2bc0e2cc56d58f83dc112ab33c07765`.
+Verified with Lean 4 at revision `654a16d9110616385e0e4ec0e312570b91ddf96b`. The [Lean statement](statement.lean) has SHA-256 `c64f7dd6f373c571c0630c91283d74c2f2bc0e2cc56d58f83dc112ab33c07765`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-386410)
 

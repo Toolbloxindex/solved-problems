@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The loca
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-263439) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/175596)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-263439)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `c39d7001d3b4dd852b3dd43b0adb884bdb89c8b8`. The [Lean statement](statement.lean) has SHA-256 `df39352c56c6eb703216972e0a978c7463e6dd54beb889ec6c50c330c88664f3`.
+Verified with Lean 4 at revision `c39d7001d3b4dd852b3dd43b0adb884bdb89c8b8`. The [Lean statement](statement.lean) has SHA-256 `df39352c56c6eb703216972e0a978c7463e6dd54beb889ec6c50c330c88664f3`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-263439)
 

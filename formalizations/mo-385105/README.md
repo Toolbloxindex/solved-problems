@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. Constanc
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030008/mo-385105) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/189871)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030008/mo-385105)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `648b94a378f3e879941558e162cbf0c954ea906d`. The [Lean statement](statement.lean) has SHA-256 `80d6e8caa3551fc021bb998ece9e87575c7922b1a8cb5aea728614bc5c7d50a4`.
+Verified with Lean 4 at revision `648b94a378f3e879941558e162cbf0c954ea906d`. The [Lean statement](statement.lean) has SHA-256 `80d6e8caa3551fc021bb998ece9e87575c7922b1a8cb5aea728614bc5c7d50a4`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-385105)
 

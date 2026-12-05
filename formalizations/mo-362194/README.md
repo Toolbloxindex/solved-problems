@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The prio
 
 ## Status
 
-LeftToSolve PR · [Proof page](https://www.tomdco.com/research/v0.0.202612030004/mo-362194) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174808)
+Open · [Proof page](https://www.tomdco.com/research/v0.0.202612030004/mo-362194)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `535cbe66ba9f6093e0c67ef325ca2156805bc7a7`. The [Lean statement](statement.lean) has SHA-256 `6533600c2253bf0834a1f6fb176edeb64c4e43f80d3c99649c87413e04dcdf7c`.
+Verified with Lean 4 at revision `535cbe66ba9f6093e0c67ef325ca2156805bc7a7`. The [Lean statement](statement.lean) has SHA-256 `6533600c2253bf0834a1f6fb176edeb64c4e43f80d3c99649c87413e04dcdf7c`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-362194)
 

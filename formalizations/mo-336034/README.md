@@ -16,11 +16,11 @@ The following material from the source is outside the formal statement. The Bair
 
 ## Status
 
-Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-336034) · [LeftToSolve PR](https://github.com/lefttosolve2/open-math-agents/pull/174663)
+Proved by us · [Proof page](https://www.tomdco.com/research/v0.0.202612030005/mo-336034)
 
 ## Verification
 
-Accepted by the official LeftToSolve checker at pin `81c2ea4debbcf9c787d916e2c4abb94f58495a82`. The [Lean statement](statement.lean) has SHA-256 `bd9b0cf656a8dccb2311ee0cbd0136c0ff06d4ebafd6693e517fd08e39c351c5`.
+Verified with Lean 4 at revision `81c2ea4debbcf9c787d916e2c4abb94f58495a82`. The [Lean statement](statement.lean) has SHA-256 `bd9b0cf656a8dccb2311ee0cbd0136c0ff06d4ebafd6693e517fd08e39c351c5`.
 
 [Formal statement page](https://www.tomdco.com/research/formalizations/mo-336034)
 
