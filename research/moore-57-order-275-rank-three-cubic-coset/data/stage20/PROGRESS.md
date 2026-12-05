@@ -1,0 +1,9 @@
+# Stage 20 progress
+
+Started 5 December 2026 at 21:34 UTC with 64.0 points in window 0. PLAN is active; no lead paragraphs override its guidance. The stage is testing graph-forced orbit constraints beyond aggregate quotient and leaf-bin sums, using the exact ledger of two-edge mixed blocks and the reviewed rank-four constraints from Stage 19.
+
+A second-order calculation in the ordinary complement-character quotient gives a rank-one symmetric form on `ker(C−2I)` at residue rank three. The central first-moment equation evaluates its cubic-coefficient column as `a−Σ i v_i` modulo the moving image. In the two-edge rank-three ledgers the stabilized mixed rows span one common nonzero residue direction. The selected-sector second moment then forces all four mixed rows to annihilate `a`. The central derivative-square identity makes the column's diagonal zero and forces the whole column to vanish. An initial replay rejected all 28,640 previously retained rank-three five-chart placements. A separate direct scan of all degree-at-most-three moment pairs in the resulting 125-element affine coset is in progress.
+
+The mixed-row image pattern holds for all 56 eligible rank-three matrices. In 35 cases all four rows lie in the image. In the other 21 their classes are nonzero and span one line. The proof therefore establishes the cubic coset for every matching size when there are no quartics. Both exact scans agree on all 2,126 transcript lines. This excludes six and seven nonaffine charts at rank three. With a nonempty matching and five nonaffine charts, the scan leaves only five quadratics. With two edges it excludes all rank-three exactly-five cases. Lean checked four scalar facts, each using only `propext`.
+
+Fresh generation matched all 134 compressed input matrices and the earlier placement receipt byte for byte. The final report requests Tier C red-team review. The closing meter reading at 21:49 UTC was 63.0.

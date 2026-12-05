@@ -1,0 +1,50 @@
+--- stage17_low_degree.cpp
++++ stage18_low_degree.cpp
+@@ -131,7 +131,7 @@
+         std::sort(d.begin(), d.end(), [](const auto* a, const auto* b) {
+             return a->size() < b->size();
+         });
+-        return it->second = fill(d, 0, target, {1, 2, 2});
++        return it->second = fill(d, 0, target, {1, 2-matched, 2-matched});
+     }
+ };
+ 
+@@ -182,13 +182,14 @@
+     const Mixed& v;
+     Covers& covers;
+     int matching;
++    int line;
+     const Image image;
+     const bool profile_zero;
+     std::array<long long, 5> count{};
+ 
+ public:
+-    Search(const Matrix& b_, const Mixed& v_, Covers& covers_, int matching_, bool zero_)
+-        : b(b_), v(v_), covers(covers_), matching(matching_), image(b_), profile_zero(zero_) {}
++    Search(const Matrix& b_, const Mixed& v_, Covers& covers_, int matching_, bool zero_, int line_)
++        : b(b_), v(v_), covers(covers_), matching(matching_), line(line_), image(b_), profile_zero(zero_) {}
+ 
+     void run(const Profile& profile) {
+         std::array<Polynomial, 10> f{};
+@@ -235,6 +236,12 @@
+                     for (int r = 0; r < 4 && ok; ++r)
+                         ok = covers.test(r < 2*matching, v[r], indices[r], charts);
+                     count[4] += ok;
++                    if (ok) {
++                        std::cerr << line << ' ' << indices[1];
++                        for (const auto& chart : charts)
++                            for (int c : chart) std::cerr << ' ' << c;
++                        std::cerr << '\n';
++                    }
+                 } while (std::next_permutation(slopes.begin(), slopes.end()));
+             }
+         } while (std::next_permutation(f.begin(), f.end()));
+@@ -256,7 +263,7 @@
+         for (auto& r : b) for (int& x : r) std::cin >> x;
+         for (auto& r : v) for (int& x : r) { std::cin >> x; assert(x >= 0 && x <= 3); }
+         for (int family : {0, 4, 5}) {
+-            Search search(b, v, covers, m, zero);
++            Search search(b, v, covers, m, zero, line);
+             for (const auto& profile : input[family]) search.run(profile);
+             std::cout << m << ' ' << line << ' ' << family;
+             search.print();
