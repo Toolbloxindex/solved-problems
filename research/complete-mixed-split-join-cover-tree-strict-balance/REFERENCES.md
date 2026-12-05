@@ -1,0 +1,4 @@
+- [Anish Gupta, *Balance Constants, Majority Cycles, and the Gold Partition Conjecture through Fourteen Elements* (30 July 2026), Proposition 3, Corollary 6 and Question 17](https://arxiv.org/abs/2607.23926v2), source and poser. Statement adapted by the Tomás Correia research project.
+- [Imed Zaguia, *The 1/3–2/3 Conjecture for Ordered Sets whose Cover Graph is a Forest* (2019), §2 and Theorem 6](https://arxiv.org/abs/1610.00809v3).
+- [Tomás Correia, fed-terminal and shared-endpoint theorem (5 December 2026), §1](https://doi.org/10.5281/zenodo.24866951).
+- [Tomás Correia, mixed-incidence path reduction (5 December 2026), §§1–3](https://doi.org/10.5281/zenodo.24867148).
