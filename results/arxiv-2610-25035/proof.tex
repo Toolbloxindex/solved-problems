@@ -1,0 +1,168 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{fontspec,unicode-math,newunicodechar}
+\directlua{luaotfload.add_fallback("prooftext", {"DejaVu Serif:mode=node;"})}
+\setmainfont[RawFeature={fallback=prooftext}]{Latin Modern Roman}
+\directlua{luaotfload.add_fallback("proofmono", {"DejaVu Sans Mono:mode=node;"})}
+\setmonofont[Scale=0.88,RawFeature={fallback=proofmono}]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{array,longtable,booktabs,calc,adjustbox}
+\usepackage{xcolor}
+\definecolor{proofnavy}{HTML}{183650}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=proofnavy,urlcolor=proofnavy,citecolor=proofnavy]{hyperref}
+\hypersetup{
+  pdftitle={A real symmetric matrix of any finite size is saddle exactly when it has at most one positive and at most one negative eigenvalue, counted with multiplicity},
+  pdfauthor={Tomás Correia},
+  pdfsubject={Mathematical proof and verification},
+  pdfkeywords={mathematics, proof, LeftToSolve}
+}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\setcounter{secnumdepth}{0}
+
+\newtheorem*{prooftheorem}{Theorem}
+\newtheorem*{proofcounterexample}{Counterexample}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\providecommand{\Bbb}[1]{\mathbb{#1}}
+\providecommand{\mathbbm}[1]{\mathbb{#1}}
+\providecommand{\square}{\mathbin{\mdlgwhtsquare}}
+\providecommand{\argmin}{\operatorname*{arg\,min}}
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\providecommand{\smallfrown}{\mathrel{\frown}}
+\newcommand{\proofhash}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\proofdigest}[1]{\href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612050118/results/arxiv-2610-25035}{\proofhash{#1}}}
+\newcommand{\proofdisplay}[1]{\[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]}
+\newsavebox{\proofinlinebox}
+\newcommand{\proofinline}[1]{%
+  \sbox{\proofinlinebox}{\(#1\)}%
+  \ifdim\wd\proofinlinebox>0.45\linewidth
+    \unskip\hfil\break
+  \else
+    \allowbreak
+  \fi
+  \adjustbox{max width=0.96\linewidth}{\usebox{\proofinlinebox}}%
+}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{proofnavy} A real symmetric matrix of any finite size is saddle exactly when it has at most one positive and at most one negative eigenvalue, counted with multiplicity\par}
+\vspace{0.8em}
+{\large Tomás Correia\par}
+\vspace{0.25em}
+{2026-12-05\par}
+\end{center}
+\begin{abstract}
+For real symmetric matrices of every finite size, the determinant of the form on every orthonormal pair is nonpositive exactly when at most one eigenvalue is positive and at most one is negative, counting multiplicity.
+\end{abstract}
+
+\section{Source and exact scope}\label{source-and-exact-scope}
+
+Jian Ge, Mijia Lai and Yuntian Zhu ask whether a compact connected Riemannian manifold \((M^n,g)\) with smooth boundary and \(n\geq 3\) must be isometric to the standard hemisphere if its sectional curvature is at least \(1\), its boundary is isometric to the standard unit sphere, and the boundary's second fundamental form is Codazzi. \href{https://arxiv.org/abs/2610.25035}{Saddle Codazzi tensor on spheres and hemisphere rigidity (2026)}
+
+The Lean proof formalizes the eigenvalue characterization in the paper's rank-two lemma, a supporting result for the hemisphere rigidity problem. The statement is from the upstream repository at commit \proofhash{ae27933512517071023c18255fd9dbc80e5a1c98} (statement credited to @yhay81).
+
+Use the Euclidean dot product on \(\mathbb R^n\). For a real symmetric matrix \(A\), the form \(h_A(u,v)=u^TAv\) is called saddle if its restriction to each two-dimensional subspace has nonpositive determinant in an orthonormal basis. Any two such bases give the same determinant, since an orthogonal change of basis multiplies it by the square of a determinant of absolute value \(1\).
+
+For a real symmetric matrix of any finite size, the plane test can be decided by counting eigenvalues on either side of zero. It passes exactly when at most one entry in the eigenvalue list is above zero and at most one is below zero. Repeated eigenvalues are counted separately.
+
+\begin{prooftheorem}
+
+For every integer \(n\geq 0\) and every real symmetric \(n\times n\) matrix \(A\), let \(\lambda_1,\ldots,\lambda_n\) list its eigenvalues with multiplicity. The inequality \proofdisplay{
+(u^TAu)(v^TAv)-(u^TAv)^2\leq 0
+} holds for every pair \(u,v\in\mathbb R^n\) with \(u^Tu=v^Tv=1\) and \(u^Tv=0\) if and only if each of the sets \(\{i\in\{1,\ldots,n\}:\lambda_i>0\}\) and \(\{i\in\{1,\ldots,n\}:\lambda_i<0\}\) has cardinality at most one.
+
+\end{prooftheorem}
+
+\section{Proof}\label{proof}
+
+\subsection{Orthogonal diagonalization}\label{orthogonal-diagonalization}
+
+The real spectral theorem applies because \(A\) is symmetric. It supplies a matrix \(Q\) whose columns are an orthonormal eigenbasis and for which \proofdisplay{
+Q^TQ=QQ^T=I,\qquad Q^TAQ=D=\operatorname{diag}(\lambda_1,\ldots,\lambda_n).
+} The checked proof uses Mathlib's unitary eigenvector matrix and its diagonalization identity. Over \(\mathbb R\), conjugate transpose is transpose, so the two unitary identities give the two orthogonality identities above.
+
+For any \(x,y\in\mathbb R^n\), associativity and the transpose identity \((Qx)^T=x^TQ^T\) give \proofdisplay{
+(Qx)^T(Qy)=x^Ty,\qquad (Qx)^TA(Qy)=x^TDy.
+} Thus the change of coordinates preserves orthonormality and expresses the form in eigenvalue coordinates.
+
+\subsection{What the saddle condition forces}\label{what-the-saddle-condition-forces}
+
+Assume the determinant inequality holds on every orthonormal pair. For distinct indices \(i,j\), the coordinate vectors \(e_i,e_j\) have unit length and disjoint supports. Hence \(Qe_i,Qe_j\) are an orthonormal pair. Their two diagonal form values are \(\lambda_i,\lambda_j\), and their mixed form value is \(0\) because \(D\) is diagonal. The determinant inequality gives \(\lambda_i\lambda_j\leq 0\).
+
+For a finite set to have cardinality at most one is equivalent to any two of its elements being equal. Two distinct indices with positive eigenvalues would give a positive product, and so would two distinct indices with negative eigenvalues. Thus both cardinality bounds follow. Conversely, if both bounds hold, a positive product \(\lambda_i\lambda_j\) would force both eigenvalues to be strictly positive or both to be strictly negative, so their indices would coincide. The two bounds therefore give \(\lambda_i\lambda_j\leq 0\) for every \(i\ne j\).
+
+\subsection{Why the eigenvalue bounds suffice}\label{why-the-eigenvalue-bounds-suffice}
+
+Assume the two cardinality bounds and take any \(x,y\in\mathbb R^n\). Since \(D\) is diagonal, \(x^TDy=\sum_i\lambda_i x_i y_i\), with all sums over the coordinate indices. The determinant expression satisfies \proofdisplay{
+2\bigl((x^TDx)(y^TDy)-(x^TDy)^2\bigr)
+=\sum_{i,j}\lambda_i\lambda_j(x_i y_j-x_j y_i)^2.
+} Indeed, the two squared terms in the expansion on the right have equal sums by exchanging \(i\) and \(j\). Each sum factors as \((\sum_i\lambda_i x_i^2)(\sum_j\lambda_j y_j^2)\). The cross term sums to \(-2(\sum_i\lambda_i x_i y_i)^2\) by distributing the product of the two sums. This gives the identity.
+
+When \(i=j\) the summand vanishes. When \(i\ne j\), the factor \(\lambda_i\lambda_j\) is nonpositive by the cardinality bounds, and the square is nonnegative. Every summand is therefore nonpositive. Dividing by \(2\) gives the determinant inequality for \(D\) on every pair \(x,y\).
+
+Now take any orthonormal pair \(u,v\) for the original test and put \(x=Q^Tu\), \(y=Q^Tv\). Since \(QQ^T=I\), we have \(Qx=u\) and \(Qy=v\). The form identity from the diagonalization transfers all three entries of the determinant expression from \(D\) on \(x,y\) to \(A\) on \(u,v\), proving the inequality. The sums and pairwise conditions also apply in dimensions zero and one, where there are no distinct pairs of coordinate indices and no orthonormal pairs.
+
+\section{Lean statements}\label{lean-statements}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{OMA.\allowbreak S\_\allowbreak arxiv\_\allowbreak 2610\_\allowbreak 25035.\allowbreak main} states the equivalence for all square real matrices indexed by \texttt{Fin\ n} with the symmetry hypothesis \texttt{Matrix.\allowbreak IsHermitian}. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612050118/results/arxiv-2610-25035/statement.lean}{Lean statement}
+\item
+  \texttt{OMA.\allowbreak SaddleEigenvalues.\allowbreak saddleTransport} gives the change-of-coordinates identity for the bilinear form, and \texttt{OMA.\allowbreak SaddleEigenvalues.\allowbreak saddleWeightedSum} writes the diagonal form as a weighted coordinate sum.
+\item
+  \texttt{OMA.\allowbreak SaddleEigenvalues.\allowbreak saddlePairwiseIff} equates the nonpositive products at distinct indices with the two eigenvalue count bounds.
+\item
+  \texttt{OMA.\allowbreak SaddleEigenvalues.\allowbreak saddleDiagonalNonpos} derives the determinant inequality for arbitrary pairs of vectors from the nonpositive products at distinct indices.
+\item
+  \texttt{OMA.solution} proves the type of the upstream declaration using orthogonal diagonalization and the four lemmas. \href{https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612050118/results/arxiv-2610-25035/proof.lean}{Lean proof}
+\end{itemize}
+
+\section*{Verification}
+The official LeftToSolve checker accepted the Lean 4 proof at checker revision \proofhash{ae27933512517071023c18255fd9dbc80e5a1c98} and Formal Conjectures revision \proofhash{9097e2f90e66d2f6244209cb1c07f7120d17ec53}.
+
+\noindent Statement (\texttt{statement.lean}), SHA-256\par
+\noindent \proofdigest{3b13550bdb507a46daabc7b5a16ce40926462a8cfbbac0ce3bed5e09741b92b2}\par\smallskip
+\noindent Proof (\texttt{proof.lean}), SHA-256\par
+\noindent \proofdigest{170b76ccf2b6aa8e93f798d8e3b11bfeb429d716bcb2dd396928db7d1eba0d00}\par\smallskip
+
+\noindent \href{https://github.com/Toolbloxindex/solved-problems/tree/v0.0.202612050118/results/arxiv-2610-25035}{View the formal files and verification evidence on GitHub}.
+
+\medskip
+\noindent Found with AI assistance and verified in Lean 4.
+
+\medskip
+\noindent This readable edition is licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\medskip
+{\small
+\noindent\textbf{References}\par\nopagebreak
+\noindent \href{https://arxiv.org/abs/2610.25035}{Source problem} --- Jian Ge, Mijia Lai, Yuntian Zhu\\
+Formal statement --- credited to @yhay81\par
+}
+\end{document}
