@@ -4,4 +4,4 @@ The two theorems identify the least positive eventual period of Victor Moll’s 
 
 `Challenge.lean` imports only Mathlib and states the definitions and both claims. The separately compiled `Solution.lean` proves them from the modular block and period rigidity arguments in the four supporting modules. The bridge accounts explicitly for the neutral factor at index zero and the sign convention.
 
-With the toolchain given in `lean-toolchain`, run `lake exe cache get` and `lake build`. The deliberate holes in the Challenge produce warnings. The Solution has no holes. The Lake manifest pins Mathlib and its transitive dependencies. Comparator checks both theorems and their concrete definitions.
+With the toolchain given in `lean-toolchain`, run `lake exe cache get` and `lake build`. The deliberate holes in the Challenge produce warnings. The Solution has no holes. The Lake manifest pins Mathlib and its transitive dependencies. Comparator checks both theorem declarations, whose statements use the concrete definitions in Challenge. The configuration names no separate definition comparisons.
