@@ -1,0 +1,5 @@
+- [Gerold Jäger, Klas Markström, Lars-Daniel Öhman and Denys Shcherbak](https://doi.org/10.37236/9049), *Enumeration of Sets of Mutually Orthogonal Latin Rectangles* (2024), Definitions 1–2 and Question 14.
+- Statement credit goes to the Tomás Correia research project with GPT-6 Codex assistance. The project’s commuting analysis and [intransitive analysis](https://doi.org/10.5281/zenodo.24866138) were recorded on 5 December 2026.
+- [Brendan D. McKay, Alison Meynert and Wendy Myrvold](https://doi.org/10.1002/jcd.20105), *Small Latin squares, quasigroups, and loops* (2007), §4 of the [author manuscript](https://users.cecs.anu.edu.au/~bdm/papers/ls_final_corr.pdf#page=18).
+- [Ian M. Wanless](https://doi.org/10.1006/eujc.2001.0518), *Answers to questions by Dénes on Latin power sets* (2001), §6, Theorem 8.
+- [A. D. Keedwell](https://combinatorialpress.com/ars/vol9/), *Concerning the existence of triples of pairwise almost orthogonal 10×10 Latin squares* (1980), pp. 3–10.
