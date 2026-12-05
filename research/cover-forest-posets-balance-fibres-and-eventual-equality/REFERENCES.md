@@ -1,0 +1,5 @@
+- **Source questions:** Ashwin Sah, [Question 5.5](https://arxiv.org/abs/1811.01500v2) (2021); Anish Gupta, [Question 17 and Proposition 3](https://arxiv.org/abs/2607.23926v2) (2026).
+- **Statement:** Tomás Correia research project (AI-assisted, 2026-12-05). Its separate all-order linear-forest result of the same date (`5c2ed67`) is not part of this edition.
+- **[Ai]** Max Aires, [*Proof of the Kahn–Saks Conjecture*, Theorem 3](https://arxiv.org/abs/2609.30895v1) (2026).
+- **[Z]** Imed Zaguia, [*The 1/3–2/3 Conjecture for Ordered Sets whose Cover Graph is a Forest*, Theorem 6 and §2](https://arxiv.org/abs/1610.00809v3) (2019).
+- **[Ma]** Nanjie Ma, [*A sharp 8/21 balance gap for series-parallel posets*, §3, Lemma 3 and proof of Theorem 1](https://doi.org/10.5281/zenodo.24484692) (2026-11-23, PDF pp. 4–6).
