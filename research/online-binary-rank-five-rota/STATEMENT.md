@@ -1,0 +1,3 @@
+**Theorem 1.** There is a deterministic algorithm for rearranging five bases of $V=\mathbf F_2^5$ that arrive sequentially. On receiving a basis, the algorithm assigns its five vectors to the five columns irrevocably, using the current and earlier bases only. After all five assignments every column is a basis. Occurrences in different rows have separate labels. Inputs may repeat a basis or a vector used in an earlier row.
+
+**Corollary 2.** Let $B_1,\ldots,B_5$ be pairwise disjoint bases of a rank-five binary matroid. Their union partitions into five bases, each meeting every $B_i$ exactly once. The partition can be built online if, at each arrival, the algorithm may test independence among elements revealed so far and is promised that the matroid is binary.

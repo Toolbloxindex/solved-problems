@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Guus P. Bollen and Jan Draisma, Question 2.1 (2013 preprint, 2015 journal article)](https://arxiv.org/pdf/1312.5953v3#page=2).
+- [Guus P. Bollen, On an online version of Rota’s basis conjecture (2014), Theorem 4.2](https://pure.tue.nl/ws/portalfiles/portal/47000103/784914-1.pdf#page=24).
+- [Kirchweger, Scheucher and Szeider, A SAT Attack on Rota’s Basis Conjecture (2022), §5.1](https://doi.org/10.4230/LIPIcs.SAT.2022.4).
+- [Tomás Correia, online graphic edition and finite-game method (5 December 2026)](https://doi.org/10.5281/zenodo.24862039).
