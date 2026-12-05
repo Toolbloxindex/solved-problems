@@ -2,7 +2,7 @@
 
 A Hausdorff space can admit continuous inner products on every finite-rank real vector bundle and still fail to be paracompact.
 
-[Original mathematical source](https://mathoverflow.net/questions/149138) · [LeftToSolve](https://lefttosolve.com/p/mo-149138) · [Audited archive edition](https://lefttosolve.com/p/mo-149138)
+[Original mathematical source](https://mathoverflow.net/questions/149138) · [LeftToSolve](https://lefttosolve.com/p/mo-149138) · [Earlier LeftToSolve development](https://github.com/lefttosolve2/open-math-agents/pull/189369)
 
 `Challenge.lean` states the archived proposition and `Solution.lean` contains the complete proof. The result uses the audited claim or its negation, according to the polarity of the archived proof. The statement and solution share the same proposition, here named `claim`, and preserve the original definitions. The original source files are credited to Toolbloxindex. The adapted Lean files carry the existing Apache 2.0 notices alongside the repository's MIT licence.
 
