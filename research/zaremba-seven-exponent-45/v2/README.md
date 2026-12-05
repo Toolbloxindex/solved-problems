@@ -17,3 +17,13 @@ Problem credit: [Tyler B. Hughes, Math Discoveries Edition 3 (29 November 2026),
 Certificate archive SHA-256: `f012d45214b70a038cf8ce75a7025a8a92e31cd544d755393ff7e21bc214289c`.
 
 License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code [Apache-2.0](LICENSE-APACHE-2.0.txt).
+
+## Replaying the independent checker from the sealed Zenodo archive
+
+The independent checker compares the carried-forward exponent-45 seed with the version-1 note `RESULT.md`. Place the note from the version-1 archive next to `RESULT-2.md` before running the independent checker. The primary Python replay and the Lean proof can run as distributed. The original Zenodo file manifest and PDF remain available at the same DOI.
+
+```sh
+curl -fL 'https://raw.githubusercontent.com/Toolbloxindex/solved-problems/ec9c69c26a6cb176f655142acbd49ee99c1a2ae8/research/zaremba-seven-exponent-45/RESULT.md' -o RESULT.md
+printf '%s  RESULT.md\n' '713fe55015c1d876aac8719188d12614163544aac859b91c5065709cdb6e16cb' | sha256sum -c -
+nice -n 10 python3 redteam/stage2/independent.py
+```

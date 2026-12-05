@@ -27,3 +27,13 @@ nice -n 10 ./twisted 45 18 0 1 fixed 341124212927233
 
 Use one process at a time. See RESULT-2.md for the claims, REDTEAM-2.md for the
 independent AI review and STAGE-2.md for measured runs and source evidence.
+
+## Replaying the independent checker from the sealed Zenodo archive
+
+The independent checker compares the carried-forward exponent-45 seed with the version-1 note `RESULT.md`. Place the note from the version-1 archive next to `RESULT-2.md` before running the independent checker. The primary Python replay and the Lean proof can run as distributed. The original Zenodo file manifest and PDF remain available at the same DOI.
+
+```sh
+curl -fL 'https://raw.githubusercontent.com/Toolbloxindex/solved-problems/ec9c69c26a6cb176f655142acbd49ee99c1a2ae8/research/zaremba-seven-exponent-45/RESULT.md' -o RESULT.md
+printf '%s  RESULT.md\n' '713fe55015c1d876aac8719188d12614163544aac859b91c5065709cdb6e16cb' | sha256sum -c -
+nice -n 10 python3 redteam/stage2/independent.py
+```
