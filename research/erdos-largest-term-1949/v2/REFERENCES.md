@@ -1,0 +1,8 @@
+- [Paul Erdős, Advanced Problem 4347, American Mathematical Monthly 56 (1949), p. 343](https://doi.org/10.2307/2306056)
+- [Jan van de Lune, On a conjecture of Erdős I, ZW 54/75 (1975)](https://ir.cwi.nl/pub/6891)
+- [Jan van de Lune and H. J. J. te Riele, On a conjecture of Erdős II, ZW 56/75 (1975)](https://ir.cwi.nl/pub/6889)
+- [M. R. Best and H. J. J. te Riele, On a conjecture of Erdős concerning sums of powers of integers, NW 23/76 (1976), Theorem 7](https://ir.cwi.nl/pub/9046/9046D.pdf#page=16)
+- [Richard K. Guy, Unsolved Problems in Number Theory, 2nd edition (1994), D7](https://doi.org/10.1007/978-1-4899-3585-4)
+- [Elham Mehdi-Nezhad and Amir M. Rahimi, A two-sided continued-fraction criterion for the Erdős–Moser equation and Erdős’s 1949 problem, arXiv:2611.28637v1 (2026), Theorem 9](https://arxiv.org/html/2611.28637v1#Thmtheorem9)
+- [Elham Mehdi-Nezhad and Amir M. Rahimi, Uniform estimates for the Erdős–Moser equation and its analogue in arithmetic progressions, arXiv:2610.39315v2 (2026), Theorems 5.5 and 6.6](https://arxiv.org/html/2610.39315v2)
+- [Kevin O’Bryant, The sequence of fractional parts of roots, Acta Arithmetica 169 (2015), §6](https://doi.org/10.4064/aa169-4-4)

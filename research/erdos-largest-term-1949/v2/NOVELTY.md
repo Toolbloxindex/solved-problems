@@ -1,0 +1,9 @@
+# Scope, precedence and tier
+
+Guy’s D7 asks the infinitude question for (K) and (M). The extra condition in (K) follows from (M) by strict finite geometric domination. The exact finite extension is a partial result of that curated open problem under §2 M3. [Guy, second edition, pp. 153–154](https://doi.org/10.1007/978-1-4899-3585-4)
+
+The external benchmark proves exactly 50 pairs below $m=10^{399}$ for the same strict predicate and unrestricted positive $n$. Theorem 1 increases the cutoff by a factor of $10^{2601}$ and adds 348 pairs. The baseline author Amir Massoud Rahimi has twelve distinct pre-2026 journal publications in zbMATH, satisfying M1. The extension meets M2. [Mehdi-Nezhad and Rahimi, Theorem 9, 21 November 2026](https://arxiv.org/html/2611.28637v1#Thmtheorem9) · [Publication evidence](../data/stage2/author-publications.txt)
+
+The 50-pair prefix is independently reproduced, externally prior, and Tier D supporting mathematics. The 130-pair project edition is carried forward, including all 80 pairs beyond that baseline. Its stage commit was recorded 5 December 2026 at 21:07:02 UTC and its DOI issued that day. Both DOI records remain citable under one concept. [Version 1](https://doi.org/10.5281/zenodo.24875798) · [Pinned review of inherited and new claims](../REDTEAM-2.md)
+
+The original 1976 proof of the weak logarithmic count bounds reduced convergents. The review verified the missing multiplicity step, the noninjectivity witness and the new weighted equivalence. The 2026 external threshold windows anticipate the square-root scale but supply neither the uniform additive error nor the weighted equivalence. The bounded external check found no prior proof of the 398-pair result or Theorem 2. The actual logarithmic upper bound and the infinitude question remain open. [Best–te Riele, Theorem 7](https://ir.cwi.nl/pub/9046/9046D.pdf#page=16) · [Mehdi-Nezhad and Rahimi, §5](https://arxiv.org/html/2611.28637v1#S5)

@@ -1,0 +1,1 @@
+The paper, documentation and census data are available under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The Python code and replay scripts are available under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
