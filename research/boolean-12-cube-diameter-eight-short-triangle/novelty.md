@@ -1,0 +1,22 @@
+# Stage 11 literature and precedence
+
+5 December 2026 UTC. Refreshed searches combined dimension 12, Boolean cube, diameter eight, 13 colors, radius-three caps, and side-four triangles. The screen included the primary texts and experimental code below, plus the campaign's previous source checks. It located no external proof of the side-four triangle criterion or of the unrestricted diameter-eight result. The screen covers publicly discoverable literature and selected upstream snapshots.
+
+- Günter M. Ziegler, *Coloring Hamming Graphs, Optimal Binary Codes, and the 0/1-Borsuk Problem in Low Dimensions*, LNCS 2122 (2001), 159–171. Sections 2–3 give the exact-diameter problem and diameter graph formulation. Section 9.3 attributes a different large-diameter cap construction to Noga Alon. Its application at $(12,8)$ would require a Hadamard order greater than 16 and at most 12. [Author preprint](https://www.mi.fu-berlin.de/math/groups/discgeom/ziegler/Preprintfiles/074PREPRINT.pdf) · [DOI](https://doi.org/10.1007/3-540-45506-x_12)
+- Igor Batmanov and Vsevolod Voronov, *The Borsuk Problem for Subsets of the Vertices of the Boolean Cube in Dimensions 10 and 11*, arXiv:2504.01233v2, 25 November 2026. Proposition 4 trims on a normalized diameter edge. Proposition 7 verifies the 12-color bound at $(11,8)$, also covered by Theorem 1. Section 3 gives the universal covering method. Their published results table stops at dimension 11. The pinned dimension-12 diameter-eight drivers anchor an edge, with the second driver excluding diameter triangles. Those drivers do not supply a proof for the side-four criterion. [Preprint](https://arxiv.org/html/2504.01233v2) · [Results table](https://raw.githubusercontent.com/igorbat/BorsukResearch/eda32da11f71c561f98580f5bff22602191669b2/RESULTS.md) · [General driver](https://raw.githubusercontent.com/igorbat/BorsukResearch/c65aca081457d449c530371581b3d3c23aca1748/cpp_bool_cube_n10_n11_n12/experiments/v2_n12k8.cpp) · [Triangle-free driver](https://raw.githubusercontent.com/igorbat/BorsukResearch/c65aca081457d449c530371581b3d3c23aca1748/cpp_bool_cube_n10_n11_n12/experiments/v2_n12k8_2.cpp)
+- Jonathan P. McCammond and Günter M. Ziegler, *The 0/1-Borsuk Conjecture Is Generically True for Each Fixed Diameter*. Theorem 7.1 assumes an entire relevant diameter component has a common center in its sense. Theorems 7.2–7.3 give fixed-diameter bounds for larger dimensions. Boštjan Brešar, Nicolas Gastineau, Sandi Klavžar and Olivier Togni, *Exact Distance Graphs of Product Graphs*, Theorem 17 and Corollary 3, give a bound of 26 for full-cube exact distance $n-4$. The whole-cube bound and the $(11,8)$ result leave the present structural claim in dimension 12 open in those sources. [Centered and fixed-diameter results](https://web.math.ucsb.edu/~mccammon/papers/borsuk.pdf#page=8) · [Exact-distance graph results](https://users.fmf.uni-lj.si/klavzar/preprints/ExactPowerProducts-Revision1.pdf#page=16)
+Dimension-11 comparator prior_proof_source: {"url":"https://arxiv.org/html/2504.01233v2","authors":["Igor Batmanov","Vsevolod Voronov"],"project":"BorsukResearch","locator":"Propositions 4 and 7 give a 12-color cover of the diameter-eight edge trim in dimension 11; Theorem 1 also implies the bound."}
+
+Tomás Correia's previous campaign records are project contributions. The dates come from their release receipts, all on 5 December 2026 UTC. The present draft is standalone and carries forward no earlier edition's result as a theorem.
+
+| Project record | UTC |
+| --- | --- |
+| [Diameter four](https://doi.org/10.5281/zenodo.24866425) | 15:27:23 |
+| [Diameter six](https://doi.org/10.5281/zenodo.24867751) | 16:33:16 |
+| [Shared-edge wings](https://doi.org/10.5281/zenodo.24868785) | 17:28:29 |
+| [Two edge-cover conditions](https://doi.org/10.5281/zenodo.24869463) | 18:02:48 |
+| [Projection fibres](https://doi.org/10.5281/zenodo.24870139) | 18:36:50 |
+| [Triangle-free branch](https://doi.org/10.5281/zenodo.24871422) | 19:10:20 |
+| [Diameter-triangle median condition](https://doi.org/10.5281/zenodo.24872902) | 19:49:38 |
+
+The independent review found no external proof of the exact side-four criterion and assessed this standalone result, with the previous edition (DOI 10.5281/zenodo.24872902) cited as provenance. A refreshed publication search on 5 December 2026 found no new external proof. The external dimension-11 comparison retains its earlier precedence.
