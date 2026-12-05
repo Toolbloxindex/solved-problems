@@ -1,0 +1,127 @@
+\input{paper-standard.tex}
+\begin{document}
+\maketitle
+\begin{abstract}
+\PaperAbstract
+\end{abstract}
+
+\section{Introduction}
+Zaremba proposed in 1972 that every integer $q\ge2$ occur as the reduced
+ denominator of a fraction with all canonical continued-fraction digits
+ at most five, motivated by lattice rules for numerical integration
+ \cite[pp.~69, 76]{Zaremba}. Canonical means that the last digit is at
+ least two. Niederreiter obtained bounds three for powers of two and
+ three and four for powers of five \cite{Niederreiter}. Huang obtained
+ the bound five on a density-one set of denominators
+ \cite[Theorem~1.6]{Huang}. A density-one set can omit the whole sequence
+ of powers of seven.
+
+For seven, Komatsu proved bound three on the rays with odd parts
+$1,3,5,7,9,11$ \cite[Theorem~2 and the following seeds]{Komatsu}.
+Shulga's radical bound gives six for every $7^n$, $n\ge1$, since these
+integers have radical seven and are neither powers of two nor of three
+\cite[Theorem~1.2]{Shulga}. Hughes's 29 November 2026 preprint gives
+bound five for all exponents of odd part at most 41 and for 43 and 86.
+The exponent-45 item of Conjecture~5(2) asks for a bound-five witness at
+ the least exponent outside that coverage \cite[Theorem~1 and Conjecture~5(2)]{Hughes}.
+
+We give an explicit witness at exponent 45 whose two end digits permit
+indefinite doubling, as in the endpoint condition of Dubno
+\cite[Section~3]{Dubno} and the S1 criterion of Hughes
+\cite[Proposition~4(1)]{Hughes}. The computational contribution is the seed.
+The propagation uses the classical continued-fraction fold of Mendès France
+\cite{MendesFrance}.
+
+\section{Statement of results}
+\begin{theorem}
+For every integer $j\ge0$, there is a reduced fraction
+$A_j/7^{45\cdot2^j}$ in $(0,1)$ whose canonical simple continued fraction
+has at least two digits, all in $\{1,2,3,4,5\}$, with first and last in
+$\{2,3,4\}$. One can take $A_0=22416077890849759739015837091772759830$.
+\end{theorem}
+
+\section{Methods and proof}
+The seed denominator is $107006904423598033356356300384937784807=7^{45}$.
+The canonical word of the stated fraction is the following 109 digits.
+Read each character as a single partial quotient.
+\begin{verbatim}
+4132211312112115311224222113511211213112231414414421215
+511122151122122121111331432123511211154111315121311113
+\end{verbatim}
+Let $M(x)=\begin{pmatrix}x&1\\1&0\end{pmatrix}$. The first column of
+$M(d_1)\cdots M(d_L)$ is $(Q,A)^{\mathsf T}$ with $A/Q=[0;d_1,\ldots,d_L]$,
+by the continued-fraction recursion. Its determinant is $(-1)^L$, so
+this column is primitive. For the displayed word, exact multiplication
+returns the stated denominator and numerator, and Euclidean division
+recovers the word with gcd one. The endpoints are $4$ and $3$.
+
+For the induction, take a word $(u,x)$ with $u$ nonempty, all digits in
+$[1,5]$, and both endpoints in $[2,4]$. The classical unit fold specialized
+to these hypotheses \cite[Theorem~8 and the text after Definition~10]{Dubno}
+\cite[Lemma~3(1) and Proposition~4(1)]{Hughes} has word
+\[
+(u,x+1,x-1,u^{\mathrm{rev}}).
+\]
+To see this directly, set $C=\begin{pmatrix}1&-1\\1&0\end{pmatrix}$ and
+$W=M(u_1)\cdots M(u_{L-1})M(x)=\begin{pmatrix}Q&R\\A&P\end{pmatrix}$.
+The identity $M(x+1)M(x-1)=M(x)CM(x)$ and the symmetry of the digit
+matrices make the new product $WCW^{\mathsf T}$. Its first column is
+\[
+(Q^2,AQ+QP-AR)^{\mathsf T}=(Q^2,AQ+(-1)^L)^{\mathsf T}.
+\]
+This product is unimodular, so the new denominator is exactly $Q^2$.
+Both new endpoints equal the old first digit. The two inserted digits
+lie in $[1,5]$ because $2\le x\le4$. The new word has length $2L$ and
+ends in a digit at least two, so it remains canonical. Its positive
+digits and first digit at least two give a fraction in $(0,1)$. Induction
+now yields the theorem. The signed numerator recurrence is
+$A_1=A_0Q_0-1$ and $A_{j+1}=A_jQ_j+1$ for $j\ge1$, since the initial
+length is odd and all subsequent lengths are even.
+
+\section{Computation}
+The discovery search used Hughes's twisted join \cite[Lemma~3(2)]{Hughes}.
+Start from a reduced prefix $b/q$ with $q=7^{18}$ and $b=341124212927233$,
+obtained by one unit fold of Hughes's Table~1 seed at exponent nine.
+Write its matrix as $\begin{pmatrix}q&p\\b&r\end{pmatrix}$. For a tail
+with positive primitive first column $(X,Y)^{\mathsf T}$, the desired
+identity $qX+pY=zq^2$ with $z=7^9$ forces $Y=qt$ and $X=qz-pt$ since
+$\gcd(q,p)=1$. The joined numerator is $zqb+(-1)^{|u|}t$, where here
+$|u|$ denotes the prefix length. Reducedness is equivalent to $7\nmid t$.
+A first tail digit at most five and a tail in $(0,1)$ require $1<X/Y<6$.
+This bounds the integer scan by
+\[
+\left\lfloor \frac{qz}{6q+p}\right\rfloor+1 \ \le t\ \le
+\left\lfloor \frac{qz-1}{q+p}\right\rfloor .
+\]
+We test these $t$, skip multiples of seven, and use Euclidean division
+ to reject digits greater than five or a final digit outside $[2,4]$.
+The hit $t=27885311$ occurs at trial $18{,}331{,}376$. A fixed-prefix miss
+would give no exclusion for other prefixes.
+
+The C++20 search used GCC 15.2.0 and unsigned 128-bit integers. On an
+Intel Core i5-10400 under Linux/WSL2, one process reached the first hit in
+4.19 seconds wall time and 4.12 seconds user CPU time. The independent
+rebuild found the same hit in 3.44 seconds wall time. The certificate is
+the explicit digit word above and a JSON file of exact integer witnesses.
+The Python 3.14.4 checker uses Euclidean division, gcd and generic
+$2\times2$ integer multiplication. A separate checker reads the literal
+word from the result note and evaluates it by bottom-up rational
+reciprocals. It checks the signed recurrence through $j=6$ and tests all
+7,029 admissible words of lengths two through six. The induction, rather
+than this finite replay, covers all $j$.
+
+In the extracted certificate archive run the following. The replay guide
+also gives the command to rebuild and rerun the discovery search.
+\begin{verbatim}
+python3 code/verify.py
+python3 redteam/independent.py
+\end{verbatim}
+
+\PaperDeclarations
+\section*{Acknowledgements}
+We thank Tyler B. Hughes for posing the exponent-45 problem and publishing
+explicit seeds and a search method, and credit Mendès France, Dubno, and
+Komatsu for the folding methods. The supporting archive documents the
+separate machine review and uses Python and GCC for reproducible checks.
+\PaperReferences
+\end{document}
