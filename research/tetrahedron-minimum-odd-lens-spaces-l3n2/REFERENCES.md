@@ -1,0 +1,5 @@
+- Statement author: Tomás Correia.
+- [Jaco, Rubinstein and Tillmann (2009), Conjecture 4 and the complexity prediction](https://arxiv.org/pdf/0805.2425v1#page=2).
+- [Hobkirk and Spreer (2026), The Complexity of L(3n,1), §§3–4](https://arxiv.org/abs/2611.41185v1).
+- [Atiyah, Patodi and Singer (1975), Spectral asymmetry and Riemannian geometry II, §2](https://doi.org/10.1017/S0305004100051872).
+- [Vesnin, Matveev and Fominykh (2018), Remark 3.5, reporting Tarkaev’s census](https://doi.org/10.1070/RM9829).
