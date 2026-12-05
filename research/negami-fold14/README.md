@@ -1,28 +1,21 @@
-# A computer-assisted exclusion of planar covers of $K_{1,2,2,2}$ below fold 20
+# A computer-assisted exclusion of 20-fold planar covers of $K_{1,2,2,2}$
 
-Tomás Correia · Independent researcher · 4 December 2026 · Version 3.0
+Tomás Correia · Independent researcher · Version 4.0 · 5 December 2026
 
-**Computer-assisted result. The finite search is machine-checked by two implementations with replayable certificates. An independent AI red-team found no gap. Human expert review of the mathematical reduction and its code correspondence is pending.**
+There is no 20-fold planar cover of $K_{1,2,2,2}$. Together with Version 3 and parity, this excludes all positive folds below 22. This partial result excludes positive folds below 22 for this graph. Even folds from 22 onward and the full planar cover conjecture remain open.
 
-We exclude 18-fold planar covers of $K_{1,2,2,2}$ and hence all positive folds below 20. A tighter perimeter bound reduces the semi-cover search to 858 quota-feasible cases. Two implementations verify every disk decision and reject all 544 candidate port joins. Human expert review of the reduction and its implementation is pending.
+Computer-assisted result. The finite computation was independently replayed and an independent AI red-team found no gap. Human expert review of the reduction and its correspondence to code is pending. The result uses no Lean proof.
 
-**Theorem.** There is no 18-fold planar cover of $K_{1,2,2,2}$. Consequently there is no planar cover of this graph of positive fold less than 20.
+OpenAI Codex (GPT-6 family) developed and ran the finite search, drafted and prepared the paper, and, in a separate session, reviewed the reduction, replayed the certificates and ran independent disk spot checks. Claude directed the research stages. The author takes responsibility for the content as published.
 
-- [Website entry](https://www.tomdco.com/research/negami-fold14)
-- [Read the paper](negami-below-fold20.pdf) · [LaTeX and BibTeX](paper-v3/) · [Buildable sources](negami-below-fold20-sources.tar.gz)
-- [Cite version 3.0 on Zenodo](https://doi.org/10.5281/zenodo.24849683) · [Previous edition](https://doi.org/10.5281/zenodo.24845436)
-- [Download certificates and replay code](negami-fold18-certificates.tar.gz) · [Replay instructions](REPLAY-v3.md) · [Independent red-team and checker impact audit](redteam-v3/REDTEAM.md)
+[Version DOI](https://doi.org/10.5281/zenodo.24851894) · [Canonical paper page](https://www.tomdco.com/research/negami-fold14) · [PDF](negami-fold20.pdf) · [Replay](REPLAY.md) · [Independent AI review](redteam-v4/REDTEAM.md) · [Classification](paper-v4/metadata.json)
 
-## AI-use statement
+[Computational certificate and code](https://zenodo.org/records/24851894/files/negami-fold20-certificates.tar.gz?download=1) · [Buildable sources](https://zenodo.org/records/24851894/files/negami-fold20-sources.tar.gz?download=1)
 
-OpenAI Codex (GPT-6 family) derived the perimeter bound, implemented and ran the search, and drafted the exposition. An independent Codex session audited the previous checker bug, checked the cited results, reviewed the argument, replayed the certificates and performed independent spot tests. Claude directed the research stages. The author takes responsibility for the content as published.
+The certificate SHA-256 is `6ebf70042cd903f34733fbf3191b6b40fe81fed219b12d9a946d88b6b19c6741`. [Version 3](https://doi.org/10.5281/zenodo.24849683) remains available under the same [Zenodo concept](https://doi.org/10.5281/zenodo.24842694).
 
-## Data and code availability
-
-The SHA-256 of `negami-fold18-certificates.tar.gz` is `cd15961e9d955e238944773323205830518c731de5faa3b552e3ab1c65f88798`.
-
-**License** · text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · computational code [Apache-2.0](LICENSE-APACHE-2.0.txt).
+Text and PDF are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Computational code is licensed under [Apache-2.0](LICENSE-APACHE-2.0.txt).
 
 ## How to cite
 
-Tomás Correia. *A computer-assisted exclusion of planar covers of $K_{1,2,2,2}$ below fold 20*. Version 3.0, 2026. Zenodo. [10.5281/zenodo.24849683](https://doi.org/10.5281/zenodo.24849683).
+Tomás Correia. *A computer-assisted exclusion of 20-fold planar covers of $K_{1,2,2,2}$*. Version 4.0, 2026. Zenodo. [10.5281/zenodo.24851894](https://doi.org/10.5281/zenodo.24851894).
