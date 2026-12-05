@@ -1,0 +1,4 @@
+- Statement author: Tomás Correia.
+- [Dmitriy Korzun, Elena Lanina and Alexey Sleptsov, Closed 4-braids and the Jones unknot conjecture, §4.5 (2026, online 2025)](https://doi.org/10.4171/AIHPD/213).
+- [Hugh R. Morton, Seifert circles and knot polynomials, Corollaries 1 and 4 (1986)](https://doi.org/10.1017/S0305004100063982).
+- [Robert E. Tuzun and Adam S. Sikora, Verification of the Jones unknot conjecture up to 24 crossings, Theorem 1 (2021)](https://doi.org/10.1142/S0218216521500206).

@@ -1,0 +1,1 @@
+In $B_4$, let $\Delta=\sigma_1\sigma_2\sigma_3\sigma_1\sigma_2\sigma_1$. For every positive word $b$ of length 17 in these generators, if $K=\widehat{b\Delta^{-2}}$ is a knot, then its normalized Jones polynomial $V_K(t)$ differs from $1$.
