@@ -1,0 +1,5 @@
+- [Burr, Erdős, Faudree, Rousseau and Schelp, original question, p. 511 (1982)](https://www.renyi.hu/~p_erdos/1982-28.pdf#page=11).
+- [Huang, Zhang and Chen, statement of Conjecture 1 (2026)](https://arxiv.org/html/2607.17831v1#S1).
+- [Riordan and Scott, A short proof of the Erdős–Sós Conjecture, Theorem 2 (2026)](https://arxiv.org/html/2609.15893v3#S4).
+- [Füredi and Gunderson, Extremal numbers for odd cycles, Theorem 1 (2015)](https://arxiv.org/pdf/1310.6766#page=3).
+- [Lin and You, The Ramsey threshold for trees versus odd cycles, Proposition 4.2 (2026)](https://arxiv.org/html/2609.00944v2#S4).
