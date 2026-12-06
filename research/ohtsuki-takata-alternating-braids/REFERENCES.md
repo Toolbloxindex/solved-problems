@@ -1,0 +1,5 @@
+- Alexander R. Pierson (19 November 2026), *The 1-Loop and Ohtsuki-Takata Invariants for Alternating Braids*, Theorem 3.1 and the following note. [arXiv v1](https://arxiv.org/html/2611.26790v1#S3)
+- Tomás Correia, statement and exact calculation (6 December 2026), following the same day's numerical probe.
+- Stavros Garoufalidis and Seokbeom Yoon (2026), *1-loop equals torsion for two-bridge knots*, Figures 5–6, Lemma 4.9 and Appendix B. [arXiv v2](https://arxiv.org/pdf/2411.03801v2#page=8)
+- Tomotada Ohtsuki and Toshie Takata (2015), *On the Kashaev invariant and the twisted Reidemeister torsion of two-bridge knots*, §4.1, pp. 896–897. [Geometry & Topology](https://msp.org/gt/2015/19-2/gt-v19-n2-p03-p.pdf#page=45)
+- Charles Livingston and Allison H. Moore, *KnotInfo*, $8_{16}$ entry, braid notation. [KnotInfo](https://knotinfo.org/results.php?searchmode=singleknot&singleknot=8_16&submittype=singleknot)
