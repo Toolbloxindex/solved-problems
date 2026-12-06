@@ -13,3 +13,5 @@ OpenAI Codex (GPT-6) developed the proof, literature comparisons and GAP control
 Exact controls archive SHA-256: `37e469a022ac84426901ba4fcc48e05abee7dec61265dd357a4146d9e4e294ca`.
 
 License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code [Apache-2.0](LICENSE-APACHE-2.0.txt).
+
+Current consolidated edition (6 December 2026) · [Paper and replay](editions/2.0/) · [10.5281/zenodo.24886799](https://doi.org/10.5281/zenodo.24886799).
