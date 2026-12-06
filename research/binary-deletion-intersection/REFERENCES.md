@@ -1,0 +1,4 @@
+- Xiang Wang, Weijun Fang, Han Li and Fang-Wei Fu, *Some New Results on Sequence Reconstruction Problem for Deletion Channels*, arXiv:2601.06503v2 (15 April 2026), [§II, Theorem 6](https://arxiv.org/html/2601.06503v2#S2) and [§V, Conjecture 1](https://arxiv.org/html/2601.06503v2#S5).
+- Statement author: Tomás Correia.
+- Yubo Sun and Gennian Ge, *Extremal Deletion-Ball Intersections under Run-Count and Lower-Order Deletion-Ball Intersection Constraints*, arXiv:2606.25822v1 (24 June 2026), [Theorem 1.1](https://arxiv.org/html/2606.25822v1).
+- Yiheng Fang, *An exact recurrence for extremal binary deletion-ball intersections* (November 2026), [Theorem 1 and Corollary 2](https://hexagonmath.org/pdf/2612.00024v1#page=2).
