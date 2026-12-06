@@ -1,0 +1,4 @@
+- Yury Belousov and Vadim Stepaniuk, *Explicit formula for the Rasmussen invariant of odd pretzel knots* (2026), [Conjecture 1](https://arxiv.org/html/2610.24083v1#Thmconjecture1), [Lemma 4](https://arxiv.org/html/2610.24083v1#S2) and [§3.2](https://arxiv.org/html/2610.24083v1#S3.SS2). They posed the conjecture. Statement and proof of the partial result by Tomás Correia.
+- Alessio Di Prisa, *The equivariant concordance group is not abelian* (2022), [§3.1 and Figure 5](https://arxiv.org/pdf/2207.04985v2#page=4).
+- Peter Feller, Lukas Lewark and Andrew Lobb, *On the values taken by slice torus invariants* (2024), [§2, proof of Proposition 10](https://arxiv.org/html/2202.13818#S2).
+- Yury Belousov, *Explicit Formulas for the Alexander Polynomial of Pretzel Knots* (2025 preprint, v4), [Corollary 1](https://arxiv.org/html/2502.10370v4#S2.SS1).
