@@ -1,0 +1,52 @@
+The proof at length 15 is written. Its supplementary checks reproduce the arithmetic bounds, exhaust the degree profiles and check path lengths in the closed templates. A separate prior Codex session checked the proof and wrote a different verifier for the decisive templates. From the extracted review bundle run
+\begin{verbatim}
+nice -n 10 python3 -I -B code/verify_stage4.py
+nice -n 10 python3 -I -B code/verify_stage4_closed_core.py
+nice -n 10 python3 -I -B review/check15.py
+\end{verbatim}
+
+The proof at length 17 uses two finite programs. The generator enumerates closed 16-vertex cores from the sorted degree lists and outputs one line per represented graph. The C++ program takes each line as an order of the high-degree clique, an edge count and 16 adjacency masks. It checks spanning paths and the two inequalities in Section 7. It verifies all 6,665 represented cores, including 6,662 with a spanning cycle. At block order 20, four cores need the red density test after the edge bound. At order 21, 225 cores need that test. The complete-graph and chordless-cycle endpoint controls pass. From the extracted review bundle run
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+mkdir -p .work
+nice -n 10 g++ -std=c++20 -O3 -Wall -Wextra -pedantic \
+    code/verify_stage5_paths.cpp -o .work/verify_paths
+nice -n 10 python3 -I -B code/verify_stage5_cores.py > .work/cores.txt
+nice -n 10 .work/verify_paths < .work/cores.txt
+\end{verbatim}
+The result can be compared byte for byte with \texttt{data/stage5/verification.txt}. Python~3.14.4 and g++~15.2.0 were run on an Intel Core i5-10400 under Linux. Timing and the generated adjacency stream checksum appear in \texttt{REPLAY.md}. For the first two editions' commands above, use the extracted public version-2 source archive as the working directory.
+
+For Theorem~6, the sorted deficit check in Section~8 uses Python~3.14.4 and retains nine pairs of lists. It takes the fixed parameters $18$, $107$, and $7\le r\le11$, and prints the lists in the proof. A supplementary check in C++20 builds the five explicitly stated templates used for red density and checks all 782 ordered spanning-path endpoint claims for the indicated sets. The program finds paths by storing the reachable last vertices for each visited subset, starting at each chosen endpoint. A last vertex is attainable precisely when it joins a reachable last vertex for the subset with that vertex deleted. The split-graph negative control tests two clique endpoints. Run these commands from the extracted source bundle:
+\begin{verbatim}
+nice -n 10 python3 -I -B code/verify_stage6_profiles.py
+nice -n 10 g++ -std=c++20 -O3 -Wall -Wextra -pedantic \
+    code/verify_stage6_endpoints.cpp -o .work/check19
+nice -n 10 .work/check19
+\end{verbatim}
+The two outputs are in \texttt{data/stage6/}. Using an Intel Core i5-10400, the checks took 2.43 and 0.09 seconds, respectively, with g++~15.2.0 for the C++ check. The endpoint arguments in Section~8 do not depend on the supplementary computation. The separate length-17 reviewer reused the generated adjacency stream and checked the different path algorithm and the generator coverage. From the same working directory run
+\begin{verbatim}
+nice -n 10 g++ -std=c++20 -O3 -Wall -Wextra -pedantic \
+    review/check17.cpp -o .work/check17
+nice -n 10 .work/check17 < .work/cores.txt
+\end{verbatim}
+
+For Theorem~7, the three input tuples $(n,q,b,E,F)$ are $(14,0,27,190,127)$, $(14,1,26,189,135)$ and $(15,0,29,218,137)$. The profile and core programs produce the exact records under \texttt{data/stage7/}. The certificate checker checks their graph data and uses a separate subset recurrence: for each set of at most ten vertices and each end, store the possible starts on that set. Joining paths over complementary ten-vertex sets tests every spanning-path endpoint pair. This independently recomputes 23 failures of Hamiltonicity, 21 blue edge bounds and 44 red density certificates on the emitted graph stream. Exhaustiveness of the stream follows from the enumeration in \S9.4. The three timed runs took 0.92, 28.94 and 4.13 seconds respectively under g++~15.2.0 on Linux, Intel Core i5-10400.
+\begin{verbatim}
+sha256sum -c SHA256SUMS
+mkdir -p .work
+for task in profiles cores certificate; do
+  nice -n 10 g++ -std=c++20 -O3 -Wall -Wextra -pedantic \
+    "code/verify_stage7_$task.cpp" -o ".work/check-$task"
+done
+nice -n 10 .work/check-profiles > .work/profiles21.txt
+nice -n 10 .work/check-cores < .work/profiles21.txt \
+  > .work/cores21.txt 2> .work/summary21.txt
+nice -n 10 .work/check-certificate < .work/cores21.txt
+\end{verbatim}
+
+For Theorem~8, the written argument in \S10 proves the bound for every odd $m\ge1000$. The supplementary Python~3.14.4 replay checks the rational margins and the exchange and attachment bounds on all graphs containing a fixed spanning cycle on three through six vertices. Its 549 graphs give 33,864 partition checks and 111,285 attachment checks. A separate prior reviewer computed path endpoints by subset dynamic programming and found a minimizing cycle by depth-first search for 300 seeded Hamiltonian cores (orders 7--9) and 3,409 eligible attachment sets. The checks took 0.28 seconds in the original author's replay and about four seconds in the independent replay, respectively, on an Intel Core i5-10400 under Linux. From the extracted review bundle run
+\begin{verbatim}
+nice -n 10 python3 -I -B code/verify_stage8.py
+nice -n 10 python3 -I -B review/check8.py
+\end{verbatim}
+Compare both outputs with the files under \texttt{data/stage8/}. See \texttt{REPLAY.md} for all replay commands and SHA-256 checks.
