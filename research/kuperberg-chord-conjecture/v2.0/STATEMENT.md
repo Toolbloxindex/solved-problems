@@ -1,0 +1,1 @@
+Let $P\subset\mathbb R^2$ be a convex polygon of positive area. There is a convex quadrilateral $Q$ containing $P$ with four genuine sides and $|Q|\le (1413/1000)|P|$. Each side is parallel to a segment joining two distinct extreme vertices of $P$.
