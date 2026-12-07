@@ -1,0 +1,1 @@
+**Theorem.** There exists a real constant $c<\sqrt{2}$ such that every convex polygon $P\subset\mathbb{R}^2$ of positive area is contained in a convex quadrilateral $Q$ with $|Q|\le c|P|$. Each of the four sides of $Q$ is parallel to a segment joining two distinct extreme vertices of $P$.
