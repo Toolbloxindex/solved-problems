@@ -1,0 +1,3 @@
+# Replay the finite checks
+
+Unpack the replay archive and run `sh replay.sh` with Python 3.14.4. The script checks the archive's SHA-256 manifest and compares both exact-arithmetic runs with their saved output. The first run compares direct cyclic-shift enumeration with reconstruction from shift cycles and compares zero-shift moments with local walk counts. The second uses formal resolvent series to recompute those moments and checks the location and unit trace residue above the threshold, including subcritical and critical controls. The paper proves the asymptotic statements analytically. Independent machine review is complete. Human expert review and Lean kernel verification are pending.
