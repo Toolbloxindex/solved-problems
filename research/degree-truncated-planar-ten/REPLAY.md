@@ -1,9 +1,5 @@
-# Finite checks for the planar boundary-palette proof
+# Finite checks for degree-truncated list coloring
 
-Run `sh replay.sh` at the root of the unpacked replay archive with Python 3.14. The script checks the archive's per-file digests, reproduces `data/stage2-replay.json` byte for byte and validates the stored full coloring and all 311 vertex deletions independently.
+Run `sh replay.sh` in the unpacked archive with Python 3.14.4. The script checks the archive checksums, regenerates the JSON for the 314-vertex mixed example and the 311-vertex triangular example, checks the stored colorings, and regenerates the 3,028-vertex selected-pair example. The independent solver in `redteam-3/check.py` checks the local palette rules and solves marked disks by a different method. The replay illustrates and tests the written argument, which covers all legal list assignments. Human expert review and Lean verification are pending.
 
-The JSON records the setup and counts for 1,504,926 finite triangle cases, 6,048 boundary rows across two patches and 24 assignments on the 311-vertex triangulation. The core comes from Maryam Mirzakhani's 63-vertex example. The replay transcribes the embedding and four-lists from Marija Jovanović's redrawing. [Mirzakhani, p. 17](https://rucinski.home.amu.edu.pl/GT/Mirzhakhani.pdf#page=3) · [Jovanović, Figure 2.2.5](https://matematika.pmf.uns.ac.rs/wp-content/uploads/2024/10/MarijaJovanovic.pdf#page=49)
-
-The general theorem has a written proof with independent machine review. These computations check finite examples and parts of the induction. Lean verification and human expert review are pending. OpenAI Codex wrote the proof, code and exposition. Gemini 4 Neon independently reviewed the proof and ran separate computations on the multigraph reductions and example.
-
-Text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code is licensed under [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+The 63-vertex bad four-list instance comes from [Mirzakhani, p. 17](https://rucinski.home.amu.edu.pl/GT/Mirzhakhani.pdf#page=3), using the transcription from [Jovanović, Fig. 2.2.5](https://matematika.pmf.uns.ac.rs/wp-content/uploads/2024/10/MarijaJovanovic.pdf#page=49). OpenAI Codex (GPT-6 agent) wrote the code and an independent OpenAI Codex session wrote the separate solver on 7 December 2026 UTC. Text and figures use [CC BY 4.0](LICENSE-TEXT.txt). Code uses [Apache-2.0](LICENSE-APACHE-2.0.txt).

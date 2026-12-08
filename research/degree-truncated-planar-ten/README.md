@@ -1,13 +1,13 @@
-# Degree-truncated nine-choosability of planar graphs with three-neighbor Gallai-tree boundary sums
+# Degree-truncated ten-choosability of planar graphs from three-neighbor Gallai certificates and degree-four singletons
 
-Let G be a finite simple planar graph and X its vertices of degree at least ten. We prove that G is degree-truncated nine-choosable if each Gallai-tree component of G minus X admits rational vertex weights that sum to zero on every block and have nonzero neighbor sums at exactly three vertices of X. The hypothesis covers degree-three singleton components and allows a non-4-choosable core. Canceling the block palettes reduces each possible obstruction to a prescribed three-color palette on a triangle. A boundary induction avoids these palettes simultaneously. The written proof has independent machine review. The unrestricted conjecture on degree-truncated ten-choosability remains open.
+We prove degree-truncated 10-choosability for finite simple planar graphs under a condition on their low-degree components. Choose a set X that contains all vertices of degree greater than ten and only vertices of degree at least ten. Each Gallai-tree component outside X must be a degree-four singleton or admit rational vertex weights that sum to zero on every block and have nonzero neighbor sums at exactly three vertices of X. The same weight condition gives degree-truncated 9-choosability at cutoff nine when there is no singleton exception. Block palette cancellation turns each component into a constraint on an embedded triangle or quadrilateral. A disk induction avoids the prescribed palettes. The 10-choosability conjecture for all 3-connected non-complete planar graphs remains open.
 
-Written proof with independent machine review. Human expert review and Lean verification are pending.
+Written proof with independent AI mathematical review and finite replay. Human expert and Lean verification are pending.
 
-OpenAI Codex (GPT-6 family, 7 December 2026) developed the proof, code and exposition and prepared the release. Gemini 4 Neon independently reviewed the proof and ran separate computations. The author takes responsibility for the content as published.
+OpenAI Codex (GPT-6 agent, 7 December 2026 UTC) developed the proof, code and exposition. An independent OpenAI Codex session (GPT-6 agent, 7 December 2026 UTC) reviewed the proof and recomputed finite checks with separate code. OpenAI Codex prepared version 2.0 on 8 December 2026 UTC. The author takes responsibility for the content as published.
 
-[Paper and data](https://doi.org/10.5281/zenodo.24955344) · [Canonical research page](https://www.tomdco.com/research/degree-truncated-planar-ten) · [Proof](PROOF.md) · [Finite graph replay](REPLAY.md) · [Build the paper](REBUILD.md).
+[Paper and data](https://doi.org/10.5281/zenodo.24963225) · [Canonical research page](https://www.tomdco.com/research/degree-truncated-planar-ten) · [Proof](PROOF.md) · [Finite graph replay](REPLAY.md) · [Build the paper](REBUILD.md).
 
-Replay archive SHA-256 `9d0e730c790e4aa2ba848b9620173075c79ce6d1b40c1dc363f5d668e16951cd`.
+Replay archive SHA-256 `dbec2a6d93607d18d2513dccba6e6c90c998101b0c5ec5155ec2c39e3bdca8e6`.
 
 License: text and PDF [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); code [Apache-2.0](LICENSE-APACHE-2.0.txt).

@@ -1,18 +1,35 @@
-### Cancelling the block palettes
+# Degree-truncated ten-choosability of planar graphs from three-neighbor Gallai certificates and degree-four singletons
 
-Trim the lists to size $\min\{9,d_G(v)\}$, and write $\phi$ for a proper list coloring of $X$. Each vertex of a component $Q$ of $G-X$ retains at least $d_Q(v)$ colors after deleting the colors of its neighbors in $X$. The degree-choosability theorem colors every non-Gallai component from these lists.
+Planar graphs are degree-truncated 10-choosable when each low-degree Gallai tree has a three-neighbor weight certificate or is a degree-four singleton.
 
-If a Gallai tree $Q$ fails to extend, the residual list at each vertex consists of the disjoint palettes of the blocks incident with that vertex. Its residual list has size exactly $d_Q(v)$, so each neighbor in $X$ deleted a different list color there. Multiply each residual list vector by the corresponding weight and sum over $Q$. Each block palette cancels because the weights on its block sum to zero. With $\mathbf e_c$ the basis vector for color $c$, the necessary equation is
+## Result
 
-$$\sum_{v\in V(Q)}a_v\sum_{c\in L(v)}\mathbf e_c
-=\sum_{w\in N_X(Q)}b_w\mathbf e_{\phi(w)}.$$
+Let $G$ be a finite simple planar graph, let $k\in\{9,10\}$, and choose $X$ with $\{v:d_G(v)>k\}\subseteq X\subseteq\{v:d_G(v)\ge k\}$. Suppose each Gallai-tree component $Q$ of $G-X$ admits rational vertex weights summing to zero on every block, with nonzero sums $\sum_{v\in V(Q)\cap N_G(w)}a_v$ at exactly three vertices $w\in X$. When $k=10$, a component consisting of a degree-four vertex is also allowed. Then every list assignment on $G$ with $|L(v)|\geq\min\{k,d_G(v)\}$ admits a proper coloring.
 
-Give distinct colors to the three vertices with nonzero $b_w$. The right side then has precisely those three colors in its support. Non-extension can occur only when that support equals the support of the fixed left side. If the left side has three colors, make them the forbidden palette for that triangle. Otherwise use the empty palette, since the identity has no solution with a proper coloring of the triangle.
+In particular, at threshold ten, degree-three and degree-four singleton components can occur together. Their high-degree neighbors can coincide and the high-degree core can fail to be 4-choosable.
 
-### Coloring the marked triangles
+## Source and scope
 
-Draw a triangle around a three-arm tree extending from the three selected neighbors into $Q$. Its inside is an empty face. Different components have disjoint arms, including when their triangles meet in separate sectors at a shared core vertex. The resulting plane multigraph keeps the edges of $G[X]$ and has one marked face per constrained component.
+Huijuan Xu, Huan Zhou, Jialu Zhu and Xuding Zhu proved the uniform bound of eleven for finite simple 3-connected non-complete planar graphs. Their Conjecture 1 proposes ten for the whole family. The theorem here proves ten on the stated subfamily. The conjecture remains open for general low-degree components. [Original paper, Conjecture 1, Theorem 1 and §5](https://arxiv.org/html/2606.06216v1)
 
-The paper proves that any such plane multigraph can be colored from nine-element lists while giving each marked triangle a color outside its assigned palette. In a simple triangulated disk, fix distinct compatible colors on one outer edge and retain at least seven choices on the other boundary vertices. Each uncolored boundary list meets its outgoing edge palette in at most two colors. A chord divides the problem into two smaller disks. For a chordless boundary, reserve two compatible colors on the first uncolored vertex, with one outside the palette of its outgoing edge. Deleting the vertex and reserving these colors at its newly exposed neighbors transfers a triangle constraint to an edge only when the palette contains a reserved color. Removing the two colors leaves the required seven choices on the new boundary and removes at least one member of each transferred palette from those lists. The outgoing edge permits at least one of the two reserved colors when the smaller disk has been colored. The paper gives the base case and treats parallel edges and the augmentation to a triangulated disk.
+## Proof
 
-Use this coloring on $X$. Each Gallai tree extends because the necessary equation for failure does not hold. Each non-Gallai component extends by degree-choosability. The components can be colored independently. For the corollary, give each degree-three singleton weight one. Its three neighbors each have sum one.
+Once the high-degree core is colored, the low-degree components retain lists of at least their internal degrees. A non-Gallai component extends by the degree-choosability theorem. In a Gallai tree that fails to extend, the residual lists have a block-by-block palette description. The weights cancel these block palettes, so the colors at the three selected neighbors must use a specified palette. Draw a marked triangle through the neighbors and forbid that palette. A degree-four singleton fails to extend exactly when its neighbors use all four colors from its list. Draw a marked quadrilateral around that singleton and forbid this rainbow.
+
+The plane overlay admits a coloring by boundary induction. Reserve two colors for the next boundary vertex, delete it and remove both reserved colors from its newly exposed neighbors. Cutting a quadrilateral across the two neighbors of the deleted vertex leaves a triangle. If just one reserved color is in the old palette, its other three colors give a triangular mark. If both are in the palette and both ends of the new diagonal avoid them, the two remaining colors give an edge mark. The choice of the reserved colors ensures this second case does not occur at an old successor whose list did not lose colors. The disk extension then supplies a core coloring, and all low components extend independently. The PDF gives the disk induction, the full reduction and both core examples.
+
+## Verification
+
+The written proof covers arbitrary legal lists. A separate Python checker verified the local checks and certified a full coloring on a 314-vertex 3-connected example with 81 degree-three singletons, one degree-four singleton, and a non-4-choosable core. The constructive replay also checks 32 legal list assignments on that graph. The separate replay archive linked above contains the certificate, checksums and independent solver.
+
+Claim status. Partial result with a written proof and independent AI mathematical review. Human expert and Lean verification are pending.
+
+## References
+
+- Huijuan Xu, Huan Zhou, Jialu Zhu and Xuding Zhu, *Tighter Bounds on the Degree-Truncated Choice Number of Planar Graphs*, Conjecture 1, Theorem 1 and §5. [Original preprint](https://arxiv.org/html/2606.06216v1)
+- Carsten Thomassen, *Every Planar Graph Is 5-Choosable*, pp. 180–181. [Article](https://doi.org/10.1006/jctb.1994.1062)
+- Tomás Correia, *Degree-truncated nine-choosability of planar graphs with three-neighbor Gallai-tree boundary sums*, version 1.0, 7 December 2026. [Preprint](https://doi.org/10.5281/zenodo.24955344)
+
+## Credits and license
+
+Huijuan Xu, Huan Zhou, Jialu Zhu and Xuding Zhu posed the conjecture. OpenAI Codex (GPT-6 agent) developed the extension, wrote the replay and prepared the exposition. An independent OpenAI Codex session examined the proof and repeated finite checks using separate code. Text and figures use CC BY 4.0 and code uses Apache-2.0. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)
