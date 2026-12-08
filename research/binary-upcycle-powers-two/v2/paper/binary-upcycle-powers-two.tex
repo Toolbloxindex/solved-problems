@@ -1,0 +1,514 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,tikz,xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,unicode]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\setlength{\emergencystretch}{2em}
+
+\input{paper-metadata}
+
+\hypersetup{
+  pdfsubject={\PaperStatus},
+  pdftitle={\PaperTitleText},
+  pdfauthor={Tomás Correia},
+  pdfkeywords={universal partial cycle, universal partial word, de Bruijn sequence,
+    complemented cycling register, Eulerian circuit, Lean 4}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\cbar}[1]{\overline{#1}}
+\newcommand{\st}{\mathord{*}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title{\PaperTitleText}
+\author{Tomás Correia\\[2pt]
+  \small Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace
+  \href{https://www.tomdco.com}{tomdco.com}\enspace\textperiodcentered\enspace
+  ORCID \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\date{\PaperDate, version 2.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A binary universal partial cycle of order $n$ and diamondicity one is a cyclic
+word over $\{0,1,\st\}$ in which every window of length $n$ contains exactly one
+wildcard $\st$ and every binary word of length $n$ is matched by exactly one
+window. Such cycles can exist only when $n$ is a power of two. We prove that they
+exist for every order $2^k$ with $k\ge 2$, resolving Conjecture~9.1 of Fillmore,
+Goeckner, Kirsch, Martin and McGinnis and the existence question in Sawada's
+Problem~17. The construction pulls back matchings that are invariant under the
+complemented cycling register along the XOR of the two halves of a word, which
+doubles the order, starting from an explicit order-8 seed. The proof has been
+formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05A05, 05C45, 68R15.\\
+\textbf{Keywords:} universal partial cycle, universal partial word, de Bruijn
+sequence, complemented cycling register, Eulerian circuit, Lean~4.
+
+\section{Introduction}
+
+A de Bruijn cycle of order $n$ lists every binary word of length $n$ exactly once
+among its cyclic windows. Universal partial words and cycles relax this by
+allowing a wildcard symbol $\st$ that matches both letters
+\cite{ChenKitaevMutzeSun2017,GoecknerEtAl2018,FillmoreEtAl2026}. A pattern
+$x\in\{0,1,\st\}^n$ \emph{covers} a binary word $w\in\bits^n$ if they agree at
+every position where $x$ is not $\st$. A \emph{binary universal partial cycle}
+(\emph{upcycle}) \emph{of order $n$ and diamondicity one} is a cyclic word
+$u=u_0u_1\cdots u_{L-1}$ over $\{0,1,\st\}$ such that every window
+$u_su_{s+1}\cdots u_{s+n-1}$ (indices modulo $L$) contains exactly one $\st$, and
+every $w\in\bits^n$ is covered by exactly one window. Each window covers two
+words, so necessarily $L=2^{n-1}$.
+
+Such cycles are rare. Wildcards in cyclic universal partial words occur at
+periodic positions \cite[Lemma~14]{ChenKitaevMutzeSun2017}, and the frame-period
+restriction of Goeckner et al.\ \cite[Theorem~4.11]{GoecknerEtAl2018} becomes
+$n\mid 2^{n-1}$ in the binary case with diamondicity one, which forces $n$ to be
+a power of two. For $n=2$ the two windows of a one-wildcard cycle of length two
+cover a common word, and $n=1$ gives only the wildcard-only cycle. The known
+orders were $4$ and $8$: Fillmore et al.\ give the order-4 cycle
+$(001\st110\st)$, unique up to their stated symmetries
+\cite[Example~8.5]{FillmoreEtAl2026}, and order-8 examples
+\cite[Theorem~3.1]{FillmoreEtAl2026}, of which William D. Carey found hundreds of
+thousands distinct up to rotation. Sawada's 2024 workshop problem asks for the
+next order, $16$, and suggests pairing cycles of the complemented cycling
+register \cite[Questions~1--2]{Sawada2024}. The July 2026 version of record of
+Fillmore et al.\ poses the general case \cite[Conjecture~9.1]{FillmoreEtAl2026}.
+One-dimensional upcycles are also used as ingredients in a two-dimensional
+construction of universal partial tori at a fixed window width
+\cite[Theorem~6.4 and Remark~6.6]{CareyKearneyKirschPopescu2025}. We prove the
+conjecture.
+
+\begin{theorem}\label{thm:main}
+For every integer $k\ge 2$, there exists a binary universal partial cycle of order
+$2^k$ and diamondicity one.
+\end{theorem}
+
+Together with the frame-period restriction, Theorem~\ref{thm:main} shows that for
+$n\ge 3$ a binary upcycle of order $n$ and diamondicity one exists if and only if
+$n$ is a power of two.
+
+\paragraph{Proof overview.}
+Encode a window with one wildcard as an edge of the cube $\bits^m$, joining its
+two completions. An upcycle of order $m$ is then a perfect matching of the cube
+whose edges can be chained into one cyclic sequence in which consecutive edges
+overlap in $m-1$ symbols. (i)~The complemented cycling register
+$R_m(x_1\cdots x_m)=x_2\cdots x_m\cbar{x_1}$ moves a pattern one step along this
+overlap relation, so a matching that is a union of $R_m$-orbits automatically
+balances prefixes against suffixes, and an Euler tour turns it into a cycle as
+soon as the orbits are linked (Lemma~\ref{lem:upcycle}). (ii)~The half-XOR map
+$D(xy)=x\oplus y$ on words of length $2m$ satisfies
+$D(R_{2m}w)=R_mD(w)$. Pulling back a register-invariant perfect matching along
+$D$ therefore yields a register-invariant perfect matching one order up, with no
+further choices. (iii)~What must be chosen is one context from each complement
+pair, and the choice must keep the orbits linked. Using a spanning tree $T$ of
+the lower contexts, one layer of upper contexts is connected; flipping the sign
+of a single context over a leaf of $T$ is absorbed by a $4$-cycle bypass, and the
+flipped context attaches by an edge in the one coordinate that the layer does not
+vary (Lemma~\ref{lem:doubling}). An explicit order-8 seed starts the induction.
+
+\paragraph{Notation.}
+Words are indexed from $1$. We write $\cbar{x}$ for the bitwise complement, with
+$\cbar{\st}=\st$; $\oplus$ for coordinatewise XOR; $e_j$ for the $j$-th unit
+vector; and tuples such as $(p,t,q,\st)$ for concatenations of blocks.
+
+\section{Register matchings and overlap tours}
+
+The register $R_m$ acts on $\bits^m$ and on the edges of the $m$-cube, each
+written as the one-wildcard pattern whose completions are its endpoints. On both
+words and patterns $R_m^m$ is complement and $R_m^{2m}$ is the identity
+\cite[Section~1]{GabricSawada2017}.
+
+\begin{definition}
+Let $m\ge 3$. A set $S\subseteq\bits^{m-1}$ is \emph{admissible} if
+\begin{enumerate}
+\item $S\cap\cbar{S}=\varnothing$;
+\item the union $M(S)$ of the $R_m$-orbits of the patterns $b\st$, $b\in S$, is a
+perfect matching of the $m$-cube;
+\item the ordinary Hamming graph induced on $S$ is connected, and every coordinate
+takes both values in $S$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:upcycle}
+An admissible set at order $m$ gives a binary upcycle of order $m$ and
+diamondicity one.
+\end{lemma}
+
+\begin{proof}
+For each pattern $w=w_1\cdots w_m$ in $M(S)$, draw an arc from its prefix
+$w_1\cdots w_{m-1}$ to its suffix $w_2\cdots w_m$. Since
+$R_mw=w_2\cdots w_m\cbar{w_1}$, the suffix of $w$ is the prefix of $R_mw$, so the
+head of the arc $w$ is the tail of the arc $R_mw$. As $M(S)$ is a union of
+$R_m$-orbits, its arcs split into closed walks, one for each orbit, and the
+resulting directed graph is balanced.
+
+Let $b,c\in S$ differ exactly in coordinate $j$. Then
+\[
+R_m^{j-1}(b\st)=b_j\cdots b_{m-1}\,\st\,\cbar{b_1}\cdots\cbar{b_{j-1}},
+\]
+and likewise for $c$, so $R_m^{j-1}(b\st)$ and $R_m^{j-1}(c\st)$ differ only in
+their first symbol. Their arcs share a head, and the closed walks of the two
+orbits meet. Since the Hamming graph on $S$ is connected, all closed walks lie in
+one weak component on the used vertices. A balanced, weakly connected directed
+graph has an Euler tour $e_0,e_1,\dots,e_{L-1}$, where $L=|M(S)|=2^{m-1}$.
+
+Let $u_i$ be the first symbol of $e_i$. The head of $e_i$ is the tail of
+$e_{i+1}$ (indices modulo $L$, including the wraparound from $e_{L-1}$ to
+$e_0$), so symbol $r+1$ of $e_s$ is symbol $r$ of $e_{s+1}$, and by induction it
+is the first symbol of $e_{s+r}$. Hence the window of $u$ starting at $s$ is
+exactly $e_s$. The windows of $u$ are therefore the patterns of $M(S)$, each
+occurring once: every window has one wildcard, and since $M(S)$ is a perfect
+matching, every binary word of length $m$ is covered by exactly one window.
+\end{proof}
+
+\section{Doubling}
+
+Let $D\colon\bits^{2m}\to\bits^m$ be $D(xy)=x\oplus y$, where both halves have
+length $m$. Moving the first bit of each half past its boundary gives
+\begin{equation}\label{eq:commute}
+D(R_{2m}w)=R_mD(w).
+\end{equation}
+Indeed, for $w=xy$ the first $m-1$ coordinates of both sides are
+$x_2\oplus y_2,\dots,x_m\oplus y_m$, and the last is
+$y_1\oplus\cbar{x_1}=\cbar{x_1\oplus y_1}$. By iteration
+$D(R_{2m}^rw)=R_m^rD(w)$ for every integer $r$. We apply $D$ and the registers to
+an edge by applying them to its two endpoints.
+
+\begin{lemma}\label{lem:doubling}
+An admissible set at order $m$ gives an admissible set at order $2m$.
+\end{lemma}
+
+\begin{proof}
+Let $S\subseteq\bits^{m-1}$ be admissible. Upper contexts are words of length
+$2m-1$, written $(p,t,q)$ with $p,q\in\bits^{m-1}$ and $t\in\bits$; the bit $t$
+is the \emph{middle coordinate}.
+
+\emph{Contexts and complement pairs.} Let
+\[
+U=\{(p,t,p\oplus b): b\in S,\ p\in\bits^{m-1},\ t\in\bits\}.
+\]
+The wildcard in $(p,t,p\oplus b,\st)$ is at position $2m$, and its two
+completions $(p,t,p\oplus b,z)$ have images $(b,t\oplus z)$ under $D$, the two
+ends of $b\st$ (Figure~\ref{fig:mechanism}a). Complement sends
+$(p,t,p\oplus b)$ to $(\cbar p,1-t,\cbar p\oplus b)$, so $U$ is a union of
+complement pairs. Since $R_{2m}^{2m}$ is complement, both members of a pair give
+the same $R_{2m}$-orbit of partial patterns. Consequently every choice of one
+member per pair produces the same set $M_U$ of upper edges, namely the union of
+the $R_{2m}$-orbits of $u\st$ for $u\in U$.
+
+\emph{The upper edges form a perfect matching.} Fix $w\in\bits^{2m}$. The lower
+matching has exactly one edge $e$ incident to $D(w)$. There is a unique
+$r\in\{0,\dots,2m-1\}$ for which $R_m^re=b\st$ with $b\in S$. Indeed, exactly two
+rotations in that interval put the wildcard last, namely some $r_1$ and $r_1+m$;
+their contexts are complementary, and exactly one belongs to $S$, by conditions~1
+and~2. By \eqref{eq:commute}, $D(R_{2m}^rw)=R_m^rD(w)$ is an end of $b\st$, so
+the first $m-1$ coordinates of the XOR of the halves of $R_{2m}^rw$ are $b$.
+Thus the pattern obtained from $R_{2m}^rw$ by freeing its last bit is $u\st$ with
+$u\in U$, and undoing the rotation gives the upper edge $R_{2m}^{-r}(u\st)$
+incident to $w$.
+
+Conversely, let $f=R_{2m}^{-s}(u\st)$ be an upper edge incident to $w$, with
+$u=(p,t,p\oplus c)\in U$ and $c\in S$. By \eqref{eq:commute}, $D$ maps the
+endpoints of $f$ to the ends of the lower edge $R_m^{-s}(c\st)\in M(S)$. This
+edge contains $D(w)$, so it is $e$, and the uniqueness of $r$ gives
+$s\equiv r\pmod{2m}$. The two possible exponents modulo $4m$ differ by global
+complement in the upper cube, and both give an edge at $w$ that frees the same
+coordinate, since the position of the wildcard in $R_{2m}^{-s}(u\st)$ depends only
+on $s$ modulo $2m$. Hence $f$ is unique, and $M_U$ is a perfect matching.
+
+\emph{A connected choice of representatives.} It remains to select one member of
+each complement pair of $U$ so that the selected set has a connected Hamming graph
+and varies in every coordinate. Let $T$ be a spanning tree of the Hamming graph
+on $S$. Its edges use every coordinate $j\in\{1,\dots,m-1\}$, because $T$
+contains a path between two vertices with different $j$-th bits. In the layer
+$t=0$, abbreviate $(p,0,p\oplus b)$ by $(b,p)$. For an edge $b-c$ of $T$ in
+coordinate $j$, the Hamming graph contains
+\[
+(b,p)\;-\;(c,p),\qquad (b,p)\;-\;(c,p\oplus e_j)
+\]
+for every $p$. The first edge flips the $j$-th bit of the last block and the
+second flips the $j$-th bit of the first block. Let $H$ consist of all these
+edges and their vertices; this is the whole layer $t=0$. Paths using the first
+kind reach any prescribed fiber $b$ while keeping $p$ fixed. To change one bit $j$
+of $p$ in a prescribed fiber, travel to an edge of $T$ labeled $j$, cross it along
+one kind of edge, return along the other kind, and retrace the travel with the new
+$p$. Hence $H$ is connected.
+
+Take a leaf $b_0$ of $T$, let $b_0-c_0$ be its tree edge, in coordinate $j$, and
+remove $v=(b_0,0^{m-1})$ from $H$. The neighbors of $v$ in $H$ are
+$(c_0,0^{m-1})$ and $(c_0,e_j)$, and they are joined by the path
+\[
+(c_0,0^{m-1})\;-\;(b_0,e_j)\;-\;(c_0,e_j)
+\]
+of length two around the other three vertices of a square over the single tree
+edge at $b_0$ (Figure~\ref{fig:mechanism}b). Therefore $H-v$ is connected. Each
+first-block and last-block coordinate still occurs on an edge, because one lower
+tree edge in coordinate $j$ supplies $2^{m-1}$ upper edges of each of the two
+kinds, and the removal deletes at most one edge in any given upper coordinate.
+
+Select all contexts of the layer $t=0$ except $v$, and select $\cbar{v}$ in its
+place. The layer $t=0$ contains exactly one member of each complement pair, so the
+selection does as well; in particular it satisfies condition~1. By the matching
+argument its set of upper edges is $M_U$, a perfect matching, which is
+condition~2. The new vertex $\cbar{v}=(1^{m-1},1,\cbar{b_0})$ has $t=1$ and is
+adjacent by a $t$-flip to the surviving context
+$(b_0,1^{m-1})=(1^{m-1},0,\cbar{b_0})$. The selected Hamming graph is therefore
+connected, and this last edge adds variation at the middle coordinate, which gives
+condition~3. Since $2m\ge 3$, the selection is admissible at order $2m$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]}, every node/.style={font=\small}]
+  \node (A) at (0,2.1) {$(p,\,t,\,p\oplus b,\,\st)$};
+  \node (B) at (5.6,2.1) {$R_{2m}(p,\,t,\,p\oplus b,\,\st)$};
+  \node (C) at (0,0) {$b\st$};
+  \node (E) at (5.6,0) {$R_m(b\st)$};
+  \draw[->] (A) -- node[above, font=\footnotesize] {$R_{2m}$} (B);
+  \draw[->] (C) -- node[below, font=\footnotesize] {$R_m$} (E);
+  \draw[->] (A) -- node[left, font=\footnotesize] {$D$} (C);
+  \draw[->] (B) -- node[right, font=\footnotesize] {$D$} (E);
+  \node[font=\footnotesize] at (2.8,1.05) {$D\circ R_{2m}=R_m\circ D$};
+  \node[font=\footnotesize, gray!60!black, anchor=east] at (-1.55,2.1)
+    {order $2m$};
+  \node[font=\footnotesize, gray!60!black, anchor=east] at (-1.55,0)
+    {order $m$};
+  \node[font=\bfseries] at (-3.4,2.9) {(a)};
+\end{tikzpicture}
+
+\vspace{6mm}
+
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    ctx/.style={draw, rounded corners=2pt, inner sep=3pt, font=\small,
+      fill=white},
+    lab/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+  % layers
+  \fill[gray!8] (-5.6,-2.75) rectangle (6.3,1.05);
+  \fill[blue!5] (-5.6,1.25) rectangle (6.3,2.75);
+  \node[font=\footnotesize, anchor=north east] at (6.25,1.0) {layer $t=0$};
+  \node[font=\footnotesize, anchor=north east] at (6.25,2.7) {layer $t=1$};
+  % square
+  \node[ctx, dashed, draw=red!70!black, text=red!70!black] (v) at (0,0)
+    {$v=(b_0,0^{m-1})$};
+  \node[ctx] (c0) at (4.5,0) {$(c_0,0^{m-1})$};
+  \node[ctx] (bj) at (4.5,-2) {$(b_0,e_j)$};
+  \node[ctx] (cj) at (0,-2) {$(c_0,e_j)$};
+  \draw[dashed, red!70!black] (v) -- node[lab, above] {last block, $j$} (c0);
+  \draw[dashed, red!70!black] (cj) -- node[lab, left] {first block, $j$} (v);
+  \draw[very thick] (c0) -- node[lab, right] {first block, $j$} (bj);
+  \draw[very thick] (bj) -- node[lab, below] {last block, $j$} (cj);
+  % bridge
+  \node[ctx] (w1) at (-3.9,-1) {$(b_0,1^{m-1})$};
+  \node[ctx, fill=blue!12] (vb) at (-3.9,2.0) {$\cbar{v}$};
+  \draw[very thick] (w1) -- node[lab, left] {middle, $t$} (vb);
+  \draw[dotted, thick] (w1) -- node[lab, below, pos=0.42] {path in $H-v$} (cj);
+  \draw[->, gray!70!black, dashed] (v) to[bend right=18]
+    node[lab, above, text=gray!70!black] {complement} (vb);
+  \node[font=\bfseries] at (-5.25,2.45) {(b)};
+\end{tikzpicture}
+\caption{The two mechanisms of Lemma~\ref{lem:doubling}.
+(a)~The half-XOR map $D$ commutes with the registers, so the lower edge $b\st$
+lifts to the upper edges $(p,t,p\oplus b,\st)$ and their $R_{2m}$-orbits.
+(b)~Inside the layer $t=0$, with $(b,p)=(p,0,p\oplus b)$, the removed leaf context
+$v$ lies on a square over the tree edge $b_0-c_0$ in coordinate $j$; its two
+neighbors stay joined by the bold path of length two. The complement
+$\cbar{v}$, in the layer $t=1$, attaches to $(b_0,1^{m-1})$ by a flip of the middle
+coordinate.}
+\label{fig:mechanism}
+\end{figure}
+
+\subsection*{Base cases and proof of Theorem~\ref{thm:main}}
+
+For order $8$ use the set $S\subseteq\bits^7$ in Table~\ref{tab:seed}. The last
+two columns of the left part list the lexicographically least representatives of
+the $R_8$-orbits of the endpoints $b0$ and $b1$.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$b$ & orbit of $b0$ & orbit of $b1$\\
+\midrule
+\texttt{0000001} & \texttt{00000010} & \texttt{00000000}\\
+\texttt{0001000} & \texttt{00001110} & \texttt{00001000}\\
+\texttt{0001001} & \texttt{00010010} & \texttt{00000100}\\
+\texttt{0001010} & \texttt{00010100} & \texttt{00001010}\\
+\texttt{0001101} & \texttt{00011010} & \texttt{00000110}\\
+\texttt{0011000} & \texttt{00001100} & \texttt{00011000}\\
+\texttt{0101101} & \texttt{00101010} & \texttt{00010110}\\
+\texttt{1001101} & \texttt{00101100} & \texttt{00100100}\\
+\bottomrule
+\end{tabular}
+\qquad\qquad
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\multicolumn{2}{c}{tree edge} & coordinate\\
+\midrule
+\texttt{0001101} & \texttt{1001101} & 1\\
+\texttt{0001101} & \texttt{0101101} & 2\\
+\texttt{0001000} & \texttt{0011000} & 3\\
+\texttt{0000001} & \texttt{0001001} & 4\\
+\texttt{0001001} & \texttt{0001101} & 5\\
+\texttt{0001000} & \texttt{0001010} & 6\\
+\texttt{0001001} & \texttt{0001000} & 7\\
+\bottomrule
+\end{tabular}
+\caption{The order-8 seed. Left: the admissible set $S$ with orbit
+representatives. Right: a spanning tree $T$ of the Hamming graph on $S$, with
+coordinates counted from the left.}
+\label{tab:seed}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    ctx/.style={draw, rounded corners=2pt, inner sep=3pt, font=\small\ttfamily},
+    lab/.style={draw, circle, fill=white, inner sep=1pt, font=\scriptsize}]
+  \node[ctx, very thick, fill=gray!20] (A) at (0,0) {0000001};
+  \node[ctx] (B) at (3.3,0) {0001001};
+  \node[ctx] (D) at (6.6,1.25) {0001101};
+  \node[ctx] (C) at (6.6,-1.25) {0001000};
+  \node[ctx] (E) at (10.4,1.95) {1001101};
+  \node[ctx] (F) at (10.4,0.55) {0101101};
+  \node[ctx] (G) at (10.4,-0.55) {0011000};
+  \node[ctx] (H) at (10.4,-1.95) {0001010};
+  \draw (A) -- node[lab] {4} (B);
+  \draw (B) -- node[lab] {5} (D);
+  \draw (B) -- node[lab] {7} (C);
+  \draw (D) -- node[lab] {1} (E);
+  \draw (D) -- node[lab] {2} (F);
+  \draw (C) -- node[lab] {3} (G);
+  \draw (C) -- node[lab] {6} (H);
+  \node[font=\small, below=3pt of A] {$b_0$ (leaf)};
+  \node[font=\small, below=3pt of B] {$c_0$};
+\end{tikzpicture}
+\caption{The spanning tree $T$ of Table~\ref{tab:seed} on the eight contexts of
+the order-8 seed. Each edge is labeled by the coordinate in which its endpoints
+differ; all seven coordinates occur. The highlighted leaf $b_0=\texttt{0000001}$,
+with neighbor $c_0=\texttt{0001001}$ in coordinate $4$, is the leaf used in the
+formalization; any leaf of $T$ serves in Lemma~\ref{lem:doubling}.}
+\label{fig:tree}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $k=2$, the cycle $(001\st110\st)$ has the eight windows
+$001\st$, $01\st1$, $1\st11$, $\st110$, $110\st$, $10\st0$, $0\st00$, $\st001$,
+which by direct expansion cover all $16$ binary words of length $4$, each once
+\cite[Example~8.5]{FillmoreEtAl2026}.
+
+For $k\ge 3$ it suffices, by Lemmas~\ref{lem:upcycle} and~\ref{lem:doubling}, to
+show that the set $S$ of Table~\ref{tab:seed} is admissible at order $8$; Lemma~\ref{lem:doubling} may then be iterated
+$k-3$ times and Lemma~\ref{lem:upcycle} applied. Each $R_8$-orbit of words has
+$16$ elements. Indeed $R_8^{16}=1$, whereas $R_8^8$ is complement and fixes no
+word. The displayed representatives can be checked by rotating each endpoint $16$
+times. They are distinct, so the $16$ orbits cover all $256$ binary words of
+length $8$. In each row the successive rotations of the edge $b\st$ give a
+bijection between the two orbits, proving the matching property. The rows contain
+no complementary pair. The spanning tree in Table~\ref{tab:seed} and
+Figure~\ref{fig:tree} uses all seven coordinates. Thus $S$ is admissible.
+\end{proof}
+
+\appendix
+\section{Verification}
+
+The theorem has been formalized in Lean~4.33.1, in seven modules with zero
+occurrences of \texttt{sorry}, using Mathlib~4. A symbol is an
+\lean{Option Bool}, with \lean{none} the wildcard, a word is a map
+$\mathrm{Fin}\,n\to\mathrm{Bool}$, and the window of $u\colon\mathrm{Fin}\,L\to
+\lean{Option Bool}$ at start $s$ reads position $i$ at index $(s+i)\bmod L$. The
+upcycle predicate is
+\begin{align*}
+\lean{IsUpcycle}\ n\ u \;:=\;
+&\bigl(\forall s,\ \exists!\, i:\mathrm{Fin}\,n,\ \lean{window}\ u\ s\ i=\lean{none}\bigr)\\
+{}\wedge{}&\bigl(\forall w:\lean{Word}\ n,\ \exists!\, s:\mathrm{Fin}\,L,\ \lean{Covers}\,(\lean{window}\ u\ s)\ w\bigr),
+\end{align*}
+and $\lean{ExistsUpcycle}\ n$ asserts a cycle of some positive length $L$ with this
+property. The two main theorems are
+\begin{align*}
+&\lean{BinaryUpcycle.fillmore\_conjecture\_9\_1}\colon\\
+&\qquad\forall k:\mathbb{N},\ 2\le k\to\lean{ExistsUpcycle}\,(2^k),\\
+&\lean{BinaryUpcycle.fillmore\_conjecture\_9\_1\_length}\colon\\
+&\qquad\forall k:\mathbb{N},\ 2\le k\to\exists\,u:\mathrm{Fin}\,(2^{2^k-1})\to
+  \lean{Option Bool},\ \lean{IsUpcycle}\,(2^k)\,u.
+\end{align*}
+The lower bound on $k$ makes the natural-number exponent equivalent to the integer
+formulation of the conjecture. The length theorem uses the bijection between
+binary words and pairs of a window start and a wildcard bit.
+
+The development follows Sections~2 and~3. The module \lean{UpcycleBasic} defines
+the register as an antiperiodic extension and proves the commutation
+\eqref{eq:commute} for every phase; \lean{UpcycleMatching} proves the unique
+matching hit after doubling; \lean{UpcycleConnected} carries a connected,
+coordinate-labeled Hamming subgraph with a distinguished leaf through the square
+bypass and the leaf flip; \lean{OverlapTour} and \lean{UpcycleEuler} replace the
+appeal to Euler's theorem by joining the cycles of an overlap-compatible
+permutation, swapping two successors at a shared suffix, and then reconstruct the
+cyclic word, including the wraparound. In \lean{UpcycleBase} the order-4 word is
+checked on all $16$ binary words and the order-8 matching on all $256$, by kernel
+reduction, with explicit proofs for the seven-edge spanning tree and finite
+decisions for adjacency labels and leaf incidence. \lean{BinaryUpcycles} performs
+the induction.
+
+A clean single-threaded replay rebuilt all seven modules with warnings treated as
+errors (\texttt{-DwarningAsError=true}) in $62.87$\,s. For both main theorems and
+both finite base checks, \lean{\#print axioms} lists exactly \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. Independently of Lean, a separate
+Python verifier expanded explicit cycles at orders $4$, $8$ and $16$ and counted
+$16$, $256$ and $65{,}536$ distinct words, each with multiplicity one.
+
+\PaperStatus
+
+\smallskip\noindent
+\href{https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/LICENSE}{Mathlib 4 repository (Apache-2.0)}, commit \texttt{0df444a3}.
+
+\subsection*{Reproduction and AI assistance}
+
+Theorem 1 appeared in version~1.0 on 7 December 2026
+(\href{https://doi.org/10.5281/zenodo.24954677}{doi:10.5281/zenodo.24954677}).
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Proof and replay \\
+\midrule
+Theorem 1 & Sections 1--3 and the Lean replay \\
+\texttt{fillmore\_conjecture\_9\_1} & \texttt{lean/BinaryUpcycles.lean}, Lean replay \\
+\texttt{fillmore\_conjecture\_9\_1\_length} & \texttt{lean/BinaryUpcycles.lean}, Lean replay \\
+\bottomrule
+\end{tabular}
+\end{center}
+Use the pinned cache described in \texttt{lean/README.md}. From the replay archive run
+\begin{verbatim}
+sha256sum --strict -c SHA256SUMS
+bash lean/replay.sh /path/to/.lake/packages
+python3 -I -B code/verify_cycle.py 16 data/witness-n16.txt
+\end{verbatim}
+Python 3.14.4 checks a cyclic string certificate. The archive includes the Lean
+replay logs and the full dependency pin.
+
+\smallskip\noindent
+\href{\PaperDOIURL}{Replay archive} SHA-256: \nolinkurl{\PaperArchiveSHA}.\\
+License: text and PDF \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0},
+Lean and Python code \href{https://www.apache.org/licenses/LICENSE-2.0}{Apache-2.0}.
+
+\PaperAI{} Tomás Correia takes responsibility for the content as published.
+
+\smallskip\noindent
+\textbf{Cite this paper.} Tomás Correia (2026), \textit{\PaperTitleText},
+version 2.0, \href{\PaperDOIURL}{\nolinkurl{\PaperDOI}}.
+
+\bibliographystyle{plainnat}
+\bibliography{paper-verified-refs}
+
+\end{document}
