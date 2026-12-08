@@ -35,7 +35,7 @@ AI-assisted mathematical proofs, counterexamples, Lean 4 formalizations, and rep
 | **Cassaigne & Henry smooth words** | Improved upper complexity exponent for Kolakoski and smooth words | [Zenodo `24974212`](https://doi.org/10.5281/zenodo.24974212) · [Files](research/cassaigne-smooth-words-bispecial/) |
 | **Chen & Larson strata tautological relations Conj. 1.4** | Genus-two meromorphic counterexample and tautological obstructions | [Zenodo `24975915`](https://doi.org/10.5281/zenodo.24975915) · [Files](research/chen-larson-strata-tautological-relations/) |
 | **Belousov & Stepaniuk odd pretzel Conj. 1** | Exact slice-torus invariants across seven-strand squeezed odd pretzel families | [Zenodo `24921947`](https://doi.org/10.5281/zenodo.24921947) · [Files](research/odd-pretzel-slice-torus/) |
-| **Heilbronn triangle problem for $n=11$** | Certified $1/27$ upper bound for 11 points in the unit square (with partial Lean checks) | [Zenodo `24854994`](https://doi.org/10.5281/zenodo.24854994) · [Files](research/heilbronn-square-eleven-upper-bound/) |
+| **Heilbronn triangle problem for $n=11$** | Certified $1/27$ upper bound for 11 points in the unit square (with partial Lean checks) | [Zenodo `24891514`](https://doi.org/10.5281/zenodo.24891514) · [Files](research/heilbronn-square-eleven-upper-bound/) |
 
 ## A game where two more paths change the answer
 
