@@ -1,0 +1,267 @@
+\input{paper-standard.tex}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\wt}{\operatorname{wt}}
+\begin{document}
+\maketitle
+\begin{abstract}
+\PaperAbstract
+\end{abstract}
+
+\section{Introduction}
+
+The Fourier spectrum of a Boolean function computed by a small, constant-depth
+circuit is concentrated at low degrees \cite[main theorem]{LMN}. Nadimpalli,
+Parham, Vasconcelos and Yuen asked for a quantum analogue in which the squared
+Pauli coefficients of a single-output channel's Choi matrix play the role of
+Fourier mass \cite[\S1.5, Conjecture~1]{NPVY}. Their Theorem~18 bounds the tail
+above weight \(k\) by \(O(s^2 2^{-k^{1/d}})\) times
+\(2^a\|\psi\|_F^2\), where \(d\) is the entangling depth, \(s\) counts the
+multiqubit gates, and \(\psi\) is the joint state of the \(a\) auxiliary qubits.
+For pure auxiliary states the extra factor is \(2^a\).
+
+Joshi, Tal, Vasconcelos and Wright proved an auxiliary-count-independent
+Fourier tail bound at depth two for the scalar acceptance function on
+computational-basis inputs \cite[Theorem~5.1 and Corollary~5.7]{JTVW}. Such a
+function reads only the input Pauli factors \(I\) and \(Z\) for one output
+measurement. Sun and Wang give advice-independent approximation in operator
+norm at polynomial degree cutoffs and polynomial total width
+\cite[Theorem~1.2]{SW}. Bounds in that regime leave the uniform subpolynomial
+cutoff range of the Choi conjecture untreated.
+
+\begin{theorem}\label{thm:tail}
+Let \(U\) act on \(n\ge1\) input qubits and any finite number of auxiliary
+qubits prepared in a joint density matrix \(\psi\) independent of the input.
+Suppose \(U\) has at most two layers of disjoint generalized controlled-phase
+gates, with arbitrary one-qubit gates before, between and after the layers.
+Each generalized controlled-phase gate multiplies the all-ones vector on its
+support by \(-1\) and fixes the other basis vectors. Let \(s\) be the number of
+these gates. Let \(\mathcal E\) retain one output qubit and discard the rest,
+and define its unnormalized Choi matrix by
+\[
+  \Phi_{\mathcal E}=\sum_{x,y\in\{0,1\}^n}
+  |x\rangle\langle y|\otimes\mathcal E(|x\rangle\langle y|).
+\]
+For a Pauli string \(R\) on these \(n+1\) qubits, put
+\(\widehat\Phi(R)=2^{-(n+1)}\Tr(R\Phi_{\mathcal E})\), and let \(\wt(R)\)
+count its nonidentity factors. Then, for every integer \(1\le k\le n+1\),
+\[
+ W^{>k}(\Phi_{\mathcal E})
+ :=\sum_{\wt(R)>k}|\widehat\Phi(R)|^2
+ \le (48s+27)\,2^{-\sqrt{k}} .
+\]
+\end{theorem}
+
+Target Hadamards turn a generalized Toffoli into a generalized controlled-phase
+gate without changing the number or depth of the multiqubit gates. Theorem
+\ref{thm:tail} therefore proves the depth-two case of Conjecture~1
+of \cite{NPVY} and allows arbitrary finite auxiliary width. The conjecture's
+higher-depth tail bounds remain open.
+
+\begin{corollary}\label{cor:influence}
+In the same setting, put \(h=1+\log_2(24(s+1))\).
+For \(1\le k\le n+1\),
+\[
+ W^{>k}(\Phi_{\mathcal E})\le
+ 28\,2^{-\min(\sqrt{k}/2,\ k/(2h))}.
+\]
+In particular, \(\sum_R \wt(R)|\widehat\Phi(R)|^2=O(1+\log(s+1))\).
+\end{corollary}
+
+Gate deletion is due to the concentration arguments of
+\cite[\S3]{NPVY} and \cite[\S5]{JTVW}. We delete first-layer gates with many
+\emph{input} wires. The remaining first-layer gates form disjoint blocks.
+Conjugating an output Pauli through the final entangling layer produces two
+tensor products over those blocks. Our contribution is an operator-valued
+weighted Parseval bound on each block. Tensoring the bounds before taking the
+expectation in the auxiliary state makes the estimate uniform even when that
+state is entangled across all the blocks.
+
+\section{Proof of Theorem~\ref{thm:tail}}
+
+\subsection{Output observables}
+Write \(X\) for the input register and \(A\) for the auxiliary register.
+Compression to the input is the map
+\[
+ \mathcal C_\psi(B)=\Tr_A[(I_X\otimes\psi)B].
+\]
+If \(|\eta\rangle_{AR}\) purifies \(\psi\), the map \(J:v\mapsto
+v\otimes|\eta\rangle_{AR}\) is an isometry and
+\(\mathcal C_\psi(B)=J^\dagger(B\otimes I_R)J\). For any map \(F\) with
+domain \(X\), write \(\|F\|_{2,X}^2=2^{-n}\Tr(F^\dagger F)\).
+Use \(\|\cdot\|_\infty\) for operator norm.
+
+For a one-qubit Pauli \(Q\), write \(F_Q=\mathcal C_\psi(U^\dagger Q_tU)\),
+where \(t\) is the output wire. For an input Pauli \(P\), write
+\(\widehat F_Q(P)=2^{-n}\Tr(PF_Q)\). By taking the trace against the defining
+sum for the Choi matrix, we obtain
+\[
+ \Tr((P\otimes Q)\Phi_{\mathcal E})
+ =\sum_{x,y}P_{yx}(F_Q)_{yx}
+ =\Tr(P^T F_Q).
+\]
+Thus \(\widehat\Phi(P\otimes Q)=\widehat F_Q(P^T)/2\), and \(P^T=\pm P\).
+Since \(F_I=I\), for each \(k\ge1\) we have
+\begin{equation}\label{eq:reduction}
+ W^{>k}(\Phi_{\mathcal E})
+ =\tfrac14\sum_{Q\in\{X,Y,Z\}}\ \sum_{\wt(P)\ge k}|\widehat F_Q(P)|^2 .
+\end{equation}
+
+\subsection{Deletion of wide first-layer gates}
+Fix an integer \(L\ge1\). Delete every first-layer controlled-phase gate
+with more than \(L\) input wires, and denote the resulting circuit by \(U'\).
+Write \(\mathcal D\) for the set of deleted gates. For \(g\in\mathcal D\),
+let \(\Pi_g\) be the projector onto all ones on the support of \(g\), extended
+by the identity off its support. The deleted product \(D\) equals
+\(\prod_{g\in\mathcal D}(I-2\Pi_g)\). In the computational basis
+\(D-I\) vanishes when no deleted gate fires and has absolute value at most
+two otherwise. Hence in positive semidefinite order,
+\[
+ (D-I)^\dagger(D-I)\le4\sum_{g\in\mathcal D}\Pi_g .
+\]
+Retained first-layer gates commute with \(D\). They and the later gates
+cancel in the comparison of \(U\) with \(U'\) in the norm \(\|\cdot\|_{2,X}\).
+
+In the normalized trace on \(X\), the state just before the first
+entangling layer is \(I_X/2^n\) tensored with a one-qubit rotation of \(\psi\)
+on each auxiliary wire. If \(r_g\) is the number of input wires of \(g\), the
+expectation of \(\Pi_g\) in this product state is at most \(2^{-r_g}\).
+Using \(|\mathcal D|\le s\) and \(r_g>L\) gives
+\[
+ \|((U-U')\otimes I_R)J\|_{2,X}^2\le4s\,2^{-L}.
+\]
+Put \(V=(U\otimes I_R)J\), \(V'=(U'\otimes I_R)J\) and
+\(\widetilde Q=Q_t\otimes I_R\). For \(F'_Q=(V')^\dagger\widetilde QV'\),
+\[
+ F_Q-F'_Q=(V-V')^\dagger\widetilde QV+(V')^\dagger\widetilde Q(V-V').
+\]
+Both \(V\) and \(V'\) are isometries. Submultiplicativity of the
+Hilbert--Schmidt norm under operator-norm multiplication on either side
+bounds the norm of each term by \(\|V-V'\|_{2,X}\). The factor \(2^{-n/2}\)
+used for normalization is the same in all three norms. Consequently
+\begin{equation}\label{eq:deletion}
+ \|F_Q-F'_Q\|_{2,X}\le 4\sqrt{s\,2^{-L}}.
+\end{equation}
+
+\subsection{Weighted Parseval in each block}
+Partition the wires into retained first-layer gate supports and singletons
+for all other wires. Each block contains at most \(L\) input wires. The
+circuit prefix, through the one-qubit layer just before the second
+entangling layer, factors as a tensor product of block unitaries.
+
+Absorb the last one-qubit layer into the output observable \(B_t\), where
+\(B\) is Hermitian and \(\|B\|_\infty=1\). In the second entangling layer only
+a gate containing \(t\) can affect \(B_t\). If its other wires form the set
+\(S\), write \(D_S=\bigotimes_{i\in S}|1\rangle\langle1|_i\). That gate
+applies \(Z_t\) when the other wires are all ones. Backward conjugation
+therefore gives
+\[
+ B_t\otimes I+(ZBZ-B)_t\otimes D_S,
+\]
+with identities on unspecified wires. If there is no gate on \(t\), only
+the first term occurs. Each term is a tensor product over the first-layer
+blocks and stays so after conjugation by the prefix. On blocks other than
+the one containing \(t\), the factors are positive contractions. The factor
+on the block containing \(t\) is Hermitian of norm at most one in the first
+term and at most two in the second.
+
+For a Hermitian block operator \(H\), expand \(H=\sum_P P\otimes H_P\)
+over Pauli strings on the block input. The coefficients are Hermitian
+because partial trace over the input is cyclic against input-only operators.
+Let \(\tau_X\) denote the normalized partial trace over the block input.
+Orthogonality gives \(H_I=\tau_X(H)\) and
+\(\sum_P H_P^2=\tau_X(H^2)\). These identities also hold in blocks with no
+input wires. Take \(z=2^{1/L}\), and put \(S_z(H)=\sum_P z^{\wt(P)}H_P^2\).
+
+If \(0\le H\le I\), then \(H^2\le H\), so \(\sum_P H_P^2\le H_I\)
+and \(0\le H_I\le I\). Since \(z^{\wt(P)}\le2\), we have
+\[
+ S_z(H)\le H_I^2+2(H_I-H_I^2)=I-(I-H_I)^2\le I.
+\]
+If \(H\) is Hermitian with \(\|H\|_\infty\le b\), then
+\(S_z(H)\le2\tau_X(H^2)\le2b^2I\).
+
+For a tensor product \(\bigotimes_j H_j\) over the blocks, the input
+Pauli coefficient after compression is
+\(\Tr(\psi\,\bigotimes_j H_{j,P_j})\), where \(P=\bigotimes_j P_j\).
+The inequality \(|\Tr(\psi M)|^2\le\Tr(\psi M^2)\) for Hermitian \(M\)
+follows from Hilbert--Schmidt Cauchy--Schwarz applied to \(M\sqrt{\psi}\)
+and \(\sqrt{\psi}\). Applying it to the coefficient and summing gives
+\[
+ \sum_P z^{\wt(P)}
+ \left|\widehat{\mathcal C_\psi\left(\bigotimes_j H_j\right)}(P)\right|^2
+ \le \Tr\left(\psi\bigotimes_j S_z(H_j)\right).
+\]
+Tensor products preserve the stated bounds on positive factors, so the
+right-hand side is at most \(2b^2\) if the exceptional block has norm at
+most \(b\). This estimate uses one expectation in the entire joint state.
+
+The two terms for \(F'_Q\) have weighted Euclidean norms at most
+\(\sqrt 2\) and \(\sqrt 8\), giving a squared weighted norm at most
+\((\sqrt 2+\sqrt 8)^2=18\). On weights at least \(k\) the weight multiplier
+is at least \(2^{k/L}\). The unweighted squared tail of \(F'_Q\) is thus
+at most \(18\,2^{-k/L}\).
+
+\subsection{The Choi tail}
+Parseval on the input identifies the squared coefficient norm of
+\(F_Q-F'_Q\) with the square of \eqref{eq:deletion}. Applying the triangle
+inequality to the restricted coefficient vectors and squaring gives
+\[
+ \sum_{\wt(P)\ge k}|\widehat F_Q(P)|^2
+ \le 32s\,2^{-L}+36\,2^{-k/L}.
+\]
+Using \eqref{eq:reduction} proves
+\begin{equation}\label{eq:L}
+ W^{>k}(\Phi_{\mathcal E})\le24s\,2^{-L}+27\,2^{-k/L}.
+\end{equation}
+Set \(L=\lfloor\sqrt{k}\rfloor\). Then \(L>\sqrt{k}-1\) and
+\(k/L\ge\sqrt{k}\). This proves Theorem~\ref{thm:tail}.
+
+\section{Proof of Corollary~\ref{cor:influence}}
+Let \(u=\min(\sqrt{k}/2,k/(2h))\) and choose \(L=\lceil h-1+u\rceil\).
+Then \(24s\,2^{-L}\le2^{-u}\), while \(uL\le uh+u^2\le3k/4\).
+The second term of \eqref{eq:L} is at most \(27\,2^{-u}\).
+For \(k=0\) the Choi tail is at most \(3/4\) by the coefficient identity,
+since all three \(F_Q\) are contractions. The identity
+\(\sum_R\wt(R)|\widehat\Phi(R)|^2=\sum_{k\ge0}W^{>k}(\Phi_{\mathcal E})\)
+then gives the claimed influence bound: the sum of
+\(2^{-\sqrt{k}/2}\) over positive integers converges, and the sum of
+\(2^{-k/(2h)}\) is \(O(h)\).
+
+\PaperDeclarations
+The manuscript and replay are under
+\texttt{research/nadimpalli-yuen-qac0-pauli} in the source repository.
+\section*{Acknowledgements}
+We thank the authors of \cite{NPVY,JTVW} for the conjecture and the
+gate-deletion methods that motivated this work.
+
+\appendix
+\section{Verification}
+The argument above proves both results by finite-dimensional algebra. An
+independent AI review checked the Choi normalization, deletion bound,
+operator inequalities and corollary line by line. It independently tested
+the block bound with 120 numerical trials and the full calculation with
+57 small circuits, including non-Clifford rotations and mixed auxiliary
+states. Human specialist review and a Lean formalization remain pending.
+
+The companion archive contains a separate finite check with a logged seed,
+gate sequence, advice choice and rational Pauli masses for each of 560
+sampled circuits. The exact calculation represents amplitudes using Gaussian
+integer numerators and a common Hadamard denominator. Before computing a
+Gram or Walsh sum in binary64, the code checks an exponent bound that keeps
+the integer numerators in the exactly representable range. It squares
+integer numerators to form the masses. A separate sparse calculation checks
+12 small cases. The archive's calibration reproduces weight-five mass
+\(1/4\) for four-bit parity and masses \(5/256\) and \(1/64\) above weight
+three for four- and five-bit AND. The parity circuit is a normalization
+check across depths.
+
+Run \texttt{sh replay.sh} from the extracted archive. This checks file
+digests, reruns the calibration and recomputes the eight recorded extrema.
+The reference run used Python 3.14.4, NumPy 2.3.5 and one BLAS thread on
+an x86-64 host with 12 logical CPUs. The full sweep used about \(1{,}007\)
+CPU seconds and \(817\) MiB peak resident memory. The finite checks test
+the normalization and sample circuits. The proof supplies the
+dimension-independent bound.
+
+\PaperReferences
+\end{document}
