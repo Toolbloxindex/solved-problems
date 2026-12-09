@@ -1,0 +1,105 @@
+\input{paper-standard.tex}
+\usepackage{tikz}
+\begin{document}
+\maketitle
+\begin{abstract}
+\PaperAbstract
+\end{abstract}
+
+\section{Introduction}
+
+The Chamberlin\textendash Courant rule chooses a committee whose members can represent the voters at minimum total dissatisfaction. When voters occupy a rectangular grid and preferences are single-crossing along its shortest paths, Constantinescu and Elkind showed that voters assigned to the same candidate in a canonical assignment occupy a rectangle \cite[Lemma~6]{ce2020}\cite[Lemma~20]{ce2026}. They asked whether some optimum can always be partitioned by recursive full cuts \cite[Conjecture~1]{ce2020}\cite[Conjecture~22]{ce2026}. They reported direct arguments for committee budgets at most four and for profiles in which adjacent voters disagree on at most one pair. In general their bicriteria result attains the optimal cost for budget \(k\) using at most \(k^2\) representatives \cite[Corollary~29]{ce2026}. Their exact dynamic program at the original budget was conditional on the conjecture \cite[Theorem~7]{ce2020}\cite[Theorem~24]{ce2026}.
+
+Here is the structural result for the two-dimensional grids in Section~5 of both works. A profile is \emph{single-crossing} if, for each candidate pair, the comparison changes at most once along every shortest path. A tiling is \emph{laminar} if recursively cutting the current rectangle between two consecutive rows or columns produces precisely its tiles. The \emph{fiber} of a candidate is the set of voters assigned to that candidate.
+
+\begin{theorem}\label{thm:laminar}
+Let each voter of a nonempty finite rectangular grid rank a finite set of candidates in a strict linear order. Assume preferences are single-crossing along every shortest path. For any nonempty committee, give each voter their highest-ranked committee member. The nonempty fibers of this canonical assignment form a laminar tiling.
+\end{theorem}
+
+\begin{corollary}\label{cor:opt}
+For every such election, every positive budget at most the number of candidates, and every voter-specific, weakly preference-monotone rational cost function, some minimum-total-cost assignment with at most that many distinct representatives has a laminar tiling. The dynamic program of Constantinescu and Elkind therefore computes the exact optimum in polynomial time.
+\end{corollary}
+
+Clearwater, Puppe and Slinko's comparison-cut lemma \cite[Lemma~3.5]{cps2015} implies that each comparison between active candidates changes across a single full cut. We give a direct grid proof. Our contribution is to find a cut avoiding all canonical fibers at once. Start with the preference cut for the first and last active candidates at a corner. If a fiber crosses that cut, its label has two horizontal comparison thresholds with those corner candidates. Among all labels with those thresholds, take the earliest winning row. Transitivity shows that the cut directly above it avoids every fiber. Recursion gives the tiling. Canonicalizing a feasible optimum then gives the algorithmic consequence.
+
+\section{The structural theorem}
+
+Use row and column coordinates starting at one. Write \(a\succ b\) at a voter when that voter ranks \(a\) above \(b\). Write \(H_t\) for the cut after row \(t\) and \(V_t\) for the cut after column \(t\). A candidate is active if assigned to at least one voter. The assignment remains canonical when the committee is restricted to active candidates.
+
+\paragraph{Preference cuts and fibers.}
+A voter lies on a shortest path between two grid voters exactly when each coordinate lies between their corresponding coordinates. Indeed the grid distance is the sum of the two coordinate distances, and equality in the triangle inequality holds precisely when both coordinates are between their endpoints. Thus the set of voters preferring \(a\) to \(b\) and its complement are both closed under taking the full coordinate box between any two of their points. Any nonempty set with this closure is a rectangle. Its coordinate projections are intervals because the box between two points contains all intervening coordinates. A row and a column from the two projections give a cell in the box between a point in that row and a point in that column. The fiber of an active candidate is the intersection of its preference sets against the other active candidates, so it has the same closure and is a rectangle.
+
+If two candidates are active, each beats the other somewhere. A change of comparison occurs on an adjacent edge by connectedness. Suppose \(a\succ b\) at \((t,j)\) and \(b\succ a\) at \((t+1,j)\). A voter in a row at most \(t\) with \(b\succ a\) would put \((t,j)\) in the box between that voter and \((t+1,j)\), a contradiction. A voter below \(t\) with \(a\succ b\) would put \((t+1,j)\) in the box between that voter and \((t,j)\), also a contradiction. Thus the preference sets are exactly the two sides of \(H_t\). A change along a column edge gives \(V_t\) by the same argument with rows and columns exchanged.
+
+\paragraph{The four cases.}
+Suppose there are at least two active candidates. Let \(A\) and \(B\) be the first and last active candidates at \((1,1)\). Transpose the grid if necessary so that \(A\succ B\) exactly in rows \(i\le r\). The fiber of \(A\) is above \(H_r\), and the fiber of \(B\) is below it. For each other active candidate \(y\), call the cuts for \(A\succ y\) and \(y\succ B\) its first and second cuts. Each comparison is true on its cut's side containing \((1,1)\).
+
+\begin{description}
+\item[Vertical, vertical.] Both comparisons hold at the bottom of the first column, contradicting \(B\succ A\) there.
+\item[Vertical, horizontal.] Write \(H_s\) for the second cut. At the first column, \(A\succ y\) holds in every row, so \(y\succ B\) implies \(A\succ B\) and \(s\le r\). At the last column, \(y\succ A\) holds in every row, so \(A\succ B\) implies \(y\succ B\) and \(r\le s\). Thus \(s=r\), and the fiber of \(y\) lies above \(H_r\).
+\item[Horizontal, vertical.] Write \(H_t\) for the first cut. At the first column, \(y\succ B\) holds in every row, so \(A\succ y\) implies \(A\succ B\) and \(t\le r\). At the last column, \(B\succ y\) holds in every row, so \(A\succ B\) implies \(A\succ y\) and \(r\le t\). Thus \(t=r\), and the fiber of \(y\) lies below \(H_r\).
+\item[Horizontal, horizontal.] Write \(H_t,H_s\) for the two cuts. Winning voters for \(y\) must satisfy \(t<i\le s\), so \(t<s\). At row \(t\), transitivity gives \(A\succ B\), so \(t\le r\). At row \(s+1\), transitivity gives \(B\succ A\), so \(r\le s\).
+\end{description}
+
+\paragraph{A full cut.}
+If no fiber straddles \(H_r\), take that cut. Otherwise choose a straddling candidate \(x\). Its cuts are \(H_t,H_s\) with \(t<r<s\) by the four cases. Let \(E\) consist of all active candidates with these two cuts, including candidates whose fibers stay on one side of \(H_r\). Pick \(y\in E\) whose fiber reaches the smallest row \(v\) among all fibers in \(E\). Since \(v>t\ge 1\) and \(v\) is a row of the grid, \(H_{v-1}\) is a proper cut.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=8mm,y=-5mm]
+\fill[blue!13] (0,0) rectangle (2,1);
+\fill[orange!20] (0,1) rectangle (1,3);
+\fill[green!18] (1,2) rectangle (2,4);
+\fill[blue!13] (0,4) rectangle (2,5);
+\draw (0,0) grid (2,5);
+\foreach \col/\row/\name in {0/0/A,1/0/A,0/1/y,1/1/z,0/2/y,1/2/x,0/3/w,1/3/x,0/4/B,1/4/B}
+  \node at (\col+.5,\row+.5) {\(\name\)};
+\draw[blue!70!black,very thick] (0,1)--(2.2,1) node[right] {\(H_{v-1}\)};
+\draw[red!70!black,thick,dashed] (0,3)--(2.2,3) node[right] {\(H_r\)};
+\end{tikzpicture}
+\caption{An example of the extremal cut. Rows increase downward. The fiber of \(x\) crosses \(H_r\), while \(y\) shares its two thresholds and wins in an earlier row. The solid cut immediately above that row avoids all fibers.}
+\end{figure}
+
+Suppose a fiber of \(u\) straddles \(H_{v-1}\). Its rectangle meets row \(v\), where \(y\) also wins somewhere. These candidates are distinct because \(y\) has no voter above row \(v\). Each is ranked above the other somewhere on row \(v\), so their comparison cut is vertical and the two orientations occur in every row. In particular \(u\) cannot be \(A\) or \(B\), since their comparisons with \(y\) are constant along each row.
+
+Whenever \(A\succ u\) has a horizontal cut, its threshold equals \(t\). In each row, use a column with \(y\succ u\) to deduce \(A\succ u\) from \(A\succ y\), and a column with \(u\succ y\) for the reverse implication. Both comparisons with \(A\) are constant along the row. For \(u\succ B\), a column with \(u\succ y\) gives \(u\succ B\) from \(y\succ B\), and a column with \(y\succ u\) gives the reverse implication. Its threshold is therefore \(s\) whenever that cut is horizontal. The mixed cases for \(u\) would give a horizontal threshold equal to \(r\), which differs from both \(t\) and \(s\). Thus both cuts for \(u\) are horizontal, and \(u\in E\). But \(u\) has a voter above row \(v\), contrary to the choice of \(y\). Hence \(H_{v-1}\) avoids every fiber.
+
+Single crossing restricts to each child rectangle because every shortest path between two of its voters stays inside it. The assignment remains canonical on the active candidates in each child. Both children are nonempty, and the cut puts each active candidate wholly in one child. Induction on the number of active candidates now gives the tiling. A constant assignment is a single leaf.
+
+\section{The optimum and the dynamic program}
+
+The set of feasible assignments is finite and nonempty. Take an optimum and give each voter their highest-ranked member of the set of representatives used. Monotonicity means that ranking a candidate higher weakly lowers the voter's cost, so the resulting canonical assignment is still optimal and uses at most the original budget. Theorem~\ref{thm:laminar} makes its tiling laminar. If exactly \(k\) committee members are required, pad a smaller winning committee to size \(k\). The enlarged committee can still use the same assignment, and its minimum achievable cost cannot beat the optimum over assignments with at most \(k\) representatives.
+
+For a subrectangle and a positive leaf budget, the dynamic program takes the minimum of the best single-candidate cost and, for every full cut and every split into two positive budgets summing to the given budget, the sum of the two child optima \cite[Lemma~10]{ce2020}\cite[Lemma~23]{ce2026}. Every laminar tiling with at most the leaf budget has one of these forms. In a split, allocate the number of leaves of the first child to its budget and the rest of the budget to the second child. Conversely every recurrence term constructs such a tiling. A label can occur on several leaves while the number of distinct representatives remains within the budget. The algorithm therefore searches feasible assignments including an unrestricted optimum, and backtracking recovers a winning set.
+
+For grid sides \(n_1,n_2\), \(m\) candidates and budget \(k\), there are \(O(n_1^2n_2^2 k)\) states. Direct evaluation of the best single candidate costs \(O(n_1n_2m)\) arithmetic operations per state. The cuts and budget splits cost \(O((n_1+n_2)k)\) operations per state. Process states by increasing size so each split uses previously evaluated children. Every stored cost is a sum of at most \(n_1n_2\) input rationals, so their bit lengths and exact arithmetic time are polynomial in the input length. This proves Corollary~\ref{cor:opt}.
+
+\PaperDeclarations
+
+\appendix
+\section{Verification}
+
+Lean 4.33.1 (kernel commit \texttt{819816b2e0a3}, core \texttt{Init}) checks
+\texttt{SCG.canonical\_laminar} and \texttt{SCG.laminar\_optimum} in
+\texttt{code/SCG.lean}, both with an empty axiom audit. The formal hypothesis is
+closure under coordinate boxes. The second declaration transfers an existing
+feasible optimum under a pointwise monotone objective. The shortest-path
+equivalence, finite existence of an optimum, and dynamic program correctness
+and runtime are supplied by the written proof.
+Lean source: \url{https://github.com/leanprover/lean4/tree/v4.33.1} (Apache-2.0).
+
+The supplemental replay archive includes its checksums and machine-readable
+expected results. Extract it and run \texttt{sha256sum -c SHA256SUMS},
+\texttt{lean -DwarningAsError=true code/SCG.lean}, and
+\texttt{python3 -I code/reproduce.py}. The Lean file prints the axiom audit.
+The Python 3.14.4 replay records the seed, exact outputs and directed
+three-cycle witnesses in JSON. The original runs on an Intel Core i5-10400
+took about 1.1 seconds wall time for Lean and 55 seconds for Python.
+The replay compares 200 exact objective values with brute force. An independent
+machine review also checked all 669 and 11,109 normalized profiles on a
+three-by-three grid with four and five candidates, respectively, and matched
+100 exact dynamic-programming comparisons with tied or negative rational costs.
+The finite tests supplement the proof.
+
+\PaperReferences
+\end{document}
