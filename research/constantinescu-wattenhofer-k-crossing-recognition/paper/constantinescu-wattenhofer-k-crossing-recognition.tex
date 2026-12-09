@@ -1,0 +1,76 @@
+\input{paper-standard.tex}
+\begin{document}
+\maketitle
+\begin{abstract}
+\PaperAbstract
+\end{abstract}
+
+\section{Introduction}
+
+An election is single-crossing when the voters can be ordered so that each pair of candidates reverses relative rank at most once. Constantinescu and Wattenhofer introduced the two-crossing model, gave a polynomial-time recognition algorithm, and asked how recognition changes as the allowed number of reversals increases. Their Conjectures~5 and~9 predict NP-completeness from four onwards for elections and for the corresponding binary-matrix problem \cite[Section~3, pp.~3--4]{cw22}.
+
+A switch is a change between consecutive entries of a binary word. At bound \(k\), matrix recognition asks for one linear order of the rows with at most \(k\) switches in each column. An election profile lists strict total orders of a common candidate set, one order per voter. At bound \(k\), election recognition asks for one linear order of the voters with at most \(k\) reversals of relative rank for each pair of candidates.
+
+\begin{theorem}\label{thm:main}
+For every fixed integer \(k\ge4\), recognition at switch bound \(k\) for binary matrices and recognition at crossing bound \(k\) for election profiles are NP-complete.
+\end{theorem}
+
+Theorem~\ref{thm:main} proves both conjectures. For even bounds, Wang and Lau's zero-row reduction gives the circular block problem, and Constantinescu and Wattenhofer's parity identity gives the switch problem. For odd bounds, our reduction adds columns that force two designated rows to occupy the ends. These rows are zero in the data columns, so each block of ones uses exactly two switches. Constantinescu and Wattenhofer's paired-candidate construction transfers both cases to elections. The classification at bound three remains open.
+
+An order is a polynomial-size certificate, and counting switches or pairwise reversals verifies it in polynomial time. We prove hardness by reduction from recognition of at most \(r\) linear blocks of ones per column under one row order. A linear block of ones is a maximal nonempty interval of ones. Goldberg, Golumbic, Kaplan and Shamir prove NP-completeness at \(r=2\) in Theorem~5.2 and extend it to each fixed \(r>2\) in the paragraph following that proof by using Lemma~5.1 \cite[Section~5]{ggks95}.
+
+\section{Even switch bounds}
+
+A circular block uses adjacency on the cycle. A nonempty all-one column has one block and an all-zero column has zero blocks. Circular block recognition asks for a common cyclic row order satisfying the bound in every column.
+
+\begin{lemma}[Wang and Lau, \cite{wl03}, Section~3, p.~7]\label{lem:zero}
+Appending a distinguished all-zero row to a binary matrix gives an equivalent instance of circular block recognition at the same block bound.
+\end{lemma}
+\begin{proof}
+Insert the zero row at the cut between the last and first rows of a linear witness and close the order into a cycle. The zero row separates the ends in every column. Conversely, rotate a circular witness to start at that row and delete it to read the remaining rows linearly. In both operations the linear and circular block counts agree column by column.
+\end{proof}
+
+\begin{lemma}[Constantinescu and Wattenhofer, \cite{cw22}, Lemma~13]\label{lem:parity}
+For \(r\ge1\), circular block recognition with bound \(r\) and switch recognition with bound \(2r\) are the same matrix property.
+\end{lemma}
+\begin{proof}
+In a nonconstant column the number of cyclic switches is twice the number of circular blocks of ones. Closing the linear order adds either zero or one switch, and the total is even. Thus the closed column has at most \(2r\) cyclic switches if and only if the linear column has at most \(2r\) switches. Each constant column satisfies both bounds. The equivalence works for any common cut.
+\end{proof}
+
+For \(k=2r\ge4\), Lemmas~\ref{lem:zero} and~\ref{lem:parity} reduce linear block recognition with bound \(r\) to switch recognition with bound \(2r\). The circular hardness used here already appears in Wang and Lau's 2003 report \cite[Section~3, p.~7, circular version of Theorem~3]{wl03}. This is the circular claim later stated as Conjecture~12 by Constantinescu and Wattenhofer \cite[p.~4]{cw22}.
+
+\section{Odd switch bounds}
+
+\begin{lemma}\label{lem:end}
+Fix an integer \(r\ge1\). Suppose a row set contains two distinct marked rows \(s,t\) and a disjoint test set \(Q\) of size \(2r+3\). For each \(a\in\{s,t\}\) and each \(r\)-element subset \(S\) of \(Q\), add the column whose ones occur exactly on \(\{a\}\cup S\). An order satisfies the switch bound \(2r+1\) on these columns if and only if \(s,t\) are its two endpoints.
+\end{lemma}
+\begin{proof}
+If the marked rows are the endpoints, each added column has \(r+1\) ones, one at an endpoint. Every interior one is incident to at most two switches and the endpoint one to at most one. Every switch is incident to exactly one one, so the bound is \(2r+1\).
+
+If a marked row \(a\) is interior, discard from \(Q\) the endpoints of the order and the two immediate neighbors of \(a\). At most four rows are discarded, leaving at least \(2r-1\). In the induced order on the remaining rows, choose the rows in positions \(1,3,\ldots,2r-1\) for \(S\). They are interior, are pairwise nonadjacent in the full order, and avoid the neighbors of \(a\). The column supported on \(\{a\}\cup S\) therefore has \(r+1\) isolated interior ones and exactly \(2r+2\) switches.
+\end{proof}
+
+For \(k=2r+1\ge5\), let \(M\) be a linear block recognition instance with bound \(r\). Pad it with zero rows if necessary to supply \(2r+3\) rows for \(Q\). Add the two marked rows \(s,t\), both zero on all original columns, and the columns in Lemma~\ref{lem:end}. The number of new columns is \(2\binom{2r+3}{r}\), constant for fixed \(r\).
+
+Given a linear witness for \(M\), put \(s\) first, then the witness, then any padding rows and finally \(t\). The additional zero rows do not split any block of ones. Each original column starts and ends at zero, so it switches exactly twice per block of ones and has at most \(2r\) switches. Lemma~\ref{lem:end} gives the bound on the new columns.
+
+Conversely, an order satisfying the switch bound places \(s,t\) at the endpoints by Lemma~\ref{lem:end}. Every original column starts and ends at zero and switches at most \(2r+1\) times. Parity reduces this to \(2r\), so there are at most \(r\) blocks of ones. Deleting the marked rows and the zero padding preserves or merges blocks. The induced order witnesses the bound in \(M\).
+
+\section{Election recognition}
+
+For every column \(j\), introduce candidates \(a_j,b_j\). Make one voter for each row. Each voter ranks the candidate pairs in increasing column order, with \(a_j\) above \(b_j\) exactly when the matrix entry is \(1\). Pairs of candidates from different columns have fixed relative order. Within each column's candidate pair the number of reversals is exactly the number of switches in that column, for the same row and voter order. The construction is polynomial and works for any \(k\) \cite[p.~4, Lemma~10 and Theorem~11]{cw22}. Together with matrix hardness and membership in NP this completes the proof of Theorem~\ref{thm:main}. Conversely, taking one matrix column per unordered candidate pair gives a polynomial-time reduction in the opposite direction.
+
+\PaperDeclarations
+
+\section*{Acknowledgements}
+The reductions for the even case use Wang and Lau's circular cut and Constantinescu and Wattenhofer's parity identity. The election transfer is due to Constantinescu and Wattenhofer. The hardness input is due to Goldberg, Golumbic, Kaplan and Shamir.
+
+\appendix
+\section{Verification}
+
+The proofs apply to arbitrary input size. The finite checks use Python~3.14.4 and produce JSON and plain-text outputs. Two implementations exhaustively checked the guard-only instances on \(5{,}040\) orders at bound three and \(362{,}880\) at bound five. The main replay also checked the two even-case lemmas on 100 seeded matrices and the election construction on all row orders of 50 seeded matrices. An independent checker tested 4,629 placements by row type, 20,481 binary word and cut cases, and all 1,024 subfamilies of the ten weight-three columns on five rows at bound five. All checks agreed with the reductions. Gemini 4 Neon independently audited the full argument and repeated both exhaustive guard enumerations in a separate implementation.
+
+Extract the replay archive linked by the version DOI above, then run \texttt{sh replay.sh} in its root. The script compares fresh output with the supplied JSON and text and verifies the file hashes in \texttt{SHA256SUMS}. The archived timing file records a single-process permutation scan on an Intel Core i5-10400, from 0.022 CPU seconds at six rows to 14.004 at nine.
+
+\PaperReferences
+\end{document}
