@@ -1,0 +1,69 @@
+// Formal implicit-function elimination through total degree cutoff.
+// Return the exact lowest forms of all residuals that become nonzero,
+// with the linear pivot variables added in the new tangent coordinates.
+proc implicitCone(ideal equations, int cutoff)
+{
+  int n=nvars(basering);
+  int m=size(equations);
+  int pivotCount,i,j,k,d,r,v;
+  intvec pivots=0:m;
+  number factor;
+  poly f, linear;
+  ideal rows=equations;
+  for (j=1;j<=n;j++)
+  {
+    r=0;
+    for (i=pivotCount+1;i<=m && r==0;i++)
+    {
+      if (diff(jet(rows[i],1),var(j))!=0) {r=i;}
+    }
+    if (r)
+    {
+      pivotCount++;
+      f=rows[r]; rows[r]=rows[pivotCount]; rows[pivotCount]=f;
+      factor=leadcoef(diff(jet(f,1),var(j)));
+      f=f/factor;
+      rows[pivotCount]=f;
+      pivots[pivotCount]=j;
+      for (i=1;i<=m;i++)
+      {
+        if (i!=pivotCount)
+        {
+          factor=leadcoef(diff(jet(rows[i],1),var(j)));
+          rows[i]=rows[i]-factor*f;
+        }
+      }
+    }
+  }
+  intvec isPivot=0:n;
+  ideal positions=maxideal(1);
+  // maxideal(1) need not list the variables in index order.
+  for (j=1;j<=n;j++){positions[j]=var(j);}
+  for (k=1;k<=pivotCount;k++)
+  {
+    v=pivots[k];
+    isPivot[v]=1;
+    positions[v]=-jet(rows[k]-var(v),1);
+  }
+  def sourceRing=basering;
+  ideal nextPositions=positions;
+  for (d=2;d<=cutoff;d++)
+  {
+    map approx=sourceRing,positions;
+    for (k=1;k<=pivotCount;k++)
+    {
+      v=pivots[k];
+      f=jet(rows[k]-var(v),d); nextPositions[v]=-jet(approx(f),d);
+    }
+    positions=nextPositions;
+  }
+  map solution=sourceRing,positions;
+  ideal candidates;
+  for (k=1;k<=pivotCount;k++){candidates[k]=var(pivots[k]);}
+  for (k=pivotCount+1;k<=m;k++)
+  {
+    f=jet(rows[k],cutoff); f=jet(solution(f),cutoff);
+    candidates[k]=lowest(f);
+  }
+  return(candidates);
+}

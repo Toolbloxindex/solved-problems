@@ -1,0 +1,38 @@
+// Cross-check via reciprocal coefficients and a saturated deformation over Q.
+proc factorRees(int n, int b)
+{
+  ring deformation=0,(v,x(1..b),s),(lp(1),dp);
+  ideal inverseSeries;
+  inverseSeries[1]=1;
+  int i,j; poly entry;
+  for(i=1;i<n;i++)
+  {
+    entry=0;
+    for(j=1;j<=b && j<=i;j++){entry=entry-var(j+1)*inverseSeries[i-j+1];}
+    inverseSeries[i+1]=entry;
+  }
+  ideal scaled;
+  poly f;
+  for(i=n-b+1;i<n;i++)
+  {
+    f=inverseSeries[i+1];
+    for(j=1;j<=b;j++){f=subst(f,var(j+1),var(j+1)*s);}
+    while(subst(f,s,0)==0){f=f/s;}
+    scaled[i-n+b]=f;
+  }
+  // Eliminate v from the equations with v*s=1 to contract from s invertible.
+  ideal closure=eliminate(scaled+ideal(1-v*s),v);
+  ideal special=subst(closure,s,0);
+  ring gradedRing=0,(x(1..b)),dp;
+  ideal cone=std(imap(deformation,special));
+  resolution resCone=mres(cone,0);
+  intmat bettiCone=betti(resCone);
+  print("CASE "+string(n)+" "+string(b)+" DIM "+string(dim(cone))
+      +" PD "+string(ncols(bettiCone)-1)+" H "+string(hilb(cone,2)));
+}
+int n,b;
+for(n=4;n<=11;n++)
+{
+  for(b=2;b<=n div 2 && b<=5 && (n<11 || b<5);b++){factorRees(n,b);}
+}
+quit;

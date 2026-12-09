@@ -1,0 +1,43 @@
+// Ordinary tangent cones to the monic-factor curves, over Q.
+proc factorCone(int n, int b)
+{
+  ring localRing=0,(x(1..b)),ds;
+  // Coefficients of 1,t,...,t^(b-1) in the remainder of t^k.
+  ideal r=maxideal(1);
+  r[1]=1;
+  int i,j;
+  for(j=2;j<=b;j++){r[j]=0;}
+  poly last;
+  for(i=1;i<=n;i++)
+  {
+    last=r[b];
+    for(j=b;j>=2;j--){r[j]=r[j-1]-last*var(b-j+1);}
+    r[1]=-last*var(b);
+  }
+  ideal equations;
+  for(j=2;j<=b;j++){equations[j-1]=r[j];}
+  ideal localBasis=std(equations);
+  ideal lowestForms;
+  for(j=1;j<=size(localBasis);j++)
+  {
+    lowestForms[j]=jet(localBasis[j],deg(lead(localBasis[j])));
+  }
+
+  ring gradedRing=0,(x(1..b)),dp;
+  ideal cone=std(imap(localRing,lowestForms));
+  poly ell;
+  for(j=1;j<=b;j++){ell=ell+var(j);}
+  ideal cut=std(cone+ideal(ell));
+  resolution resCone=mres(cone,0);
+  intmat bettiCone=betti(resCone);
+  print("CASE "+string(n)+" "+string(b)+" DIM "+string(dim(cone))
+      +" PD "+string(ncols(bettiCone)-1)+" CUTDIM "+string(dim(cut))
+      +" H "+string(hilb(cone,2))+" CUT "+string(hilb(cut,2)));
+}
+
+int n,b;
+for(n=4;n<=12;n++)
+{
+  for(b=2;b<=n div 2 && b<=5;b++){factorCone(n,b);}
+}
+quit;

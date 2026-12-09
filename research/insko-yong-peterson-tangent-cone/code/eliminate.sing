@@ -1,0 +1,82 @@
+proc substituteFraction(poly p, int index, poly numP, poly denP)
+{
+  poly result, term;
+  intvec weights=0:nvars(basering);
+  weights[index]=1;
+  int d=deg(p,weights);
+  int k;
+  if (d<=0) {return(p);}
+  if (denP==1) {return(subst(p,var(index),numP));}
+  while (p!=0)
+  {
+    term=lead(p);
+    k=leadexp(term)[index];
+    result=result+(term/(var(index)^k))*numP^k*denP^(d-k);
+    p=p-term;
+  }
+  return(result);
+}
+
+proc eliminateLinear(ideal I, int lastIndex)
+{
+  int n=nvars(basering);
+  int i,j,bestRow,bestCol,cost,bestCost,count;
+  intvec weights=0:n;
+  poly entry,linear,coeff,numP;
+  number unit;
+  string keep;
+  intvec removed=0:n;
+  while (1)
+  {
+    bestRow=0;
+    for (i=1;i<=size(I);i++)
+    {
+      entry=I[i];
+      linear=jet(entry,1);
+      if (linear!=0)
+      {
+        for (j=lastIndex;j<=n;j++)
+        {
+          if (!removed[j] && diff(linear,var(j))!=0)
+          {
+            weights[j]=1;
+            if (deg(entry,weights)==1)
+            {
+              coeff=diff(entry,var(j));
+              cost=size(entry)+1000*(size(coeff)-1);
+              if (!bestRow || cost<bestCost)
+              {
+                bestRow=i;
+                bestCol=j;
+                bestCost=cost;
+              }
+            }
+            weights[j]=0;
+          }
+        }
+      }
+    }
+    if (!bestRow) {break;}
+    entry=I[bestRow];
+    coeff=diff(entry,var(bestCol));
+    unit=leadcoef(jet(coeff,0));
+    numP=-subst(entry,var(bestCol),0)/unit;
+    coeff=coeff/unit;
+    for (i=1;i<=size(I);i++)
+    {
+      if (i!=bestRow) {I[i]=substituteFraction(I[i],bestCol,numP,coeff);}
+    }
+    I[bestRow]=0;
+    I=simplify(I,2);
+    removed[bestCol]=1; count++;
+  }
+  for(j=1;j<=n;j++)
+  {
+    if (!removed[j])
+    {
+      if (size(keep)>0) {keep=keep+",";}
+      keep=keep+string(var(j));
+    }
+  }
+  return(list(I,keep,count));
+}
