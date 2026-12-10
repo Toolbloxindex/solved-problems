@@ -30,7 +30,9 @@
 - $n = 3$, directed loopless ($M = 6$): $|\mathcal{U}_3|/|\mathcal{G}_3| = 602/729$, fail $= 127$, $|\widetilde{\mathcal{U}}_3|/|\widetilde{\mathcal{G}}_3| = 107/138$
 - $n = 4$, undirected loopless ($M = 6$): $|\mathcal{U}_4|/|\mathcal{G}_4| = 602/729$, fail $= 127$, $72$ graphs with a single-vertex drop, $|\widetilde{\mathcal{U}}_4|/|\widetilde{\mathcal{G}}_4| = 45/66$
 
-## Manuscript Hygiene Verification
+## Manuscript Hygiene Verification (v2.0)
 
-- `pdflatex paper.tex` (three passes): clean compilation, `16` pages, `0` Overfull `\hbox`, `0` Underfull `\hbox`, `0` undefined references/citations, `9/9` bibliography entries cited.
-- Automated LaTeX typesetting and hygiene check on `paper.tex`: PASS (`errors=0`, `warnings=0`, zero Unicode em dashes, zero `hyperref` warnings, zero undefined references or citations).
+- `pdflatex paper.tex` (three passes): clean compilation, `17` pages (`711,764` bytes, SHA-256 `da28efb10dc1ccc14efee3a01d91187584ebfa665fcb76d06f530bf9a666ba26`), `0` Overfull `\hbox`, `0` Underfull `\hbox`, `0` undefined references/citations, `0` warnings in `paper.log`.
+- Automated LaTeX typesetting, style, and citation hygiene check on `paper.tex`: `PASS` (`0` errors, `0` warnings).
+- Unicode em-dash (`U+2014`) audit across all release files: `0` occurrences.
+- End-to-end Lean 4.33.1 verification report: see [`verify/lean4/VERIFICATION.md`](verify/lean4/VERIFICATION.md) and [`verify/lean4/STATEMENT_CHECK.md`](verify/lean4/STATEMENT_CHECK.md).

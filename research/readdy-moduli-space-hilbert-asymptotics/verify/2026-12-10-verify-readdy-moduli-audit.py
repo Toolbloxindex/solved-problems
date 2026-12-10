@@ -2,7 +2,7 @@
 """
 Independent clean-room exact-arithmetic audit verifier for:
   "Exact polynomiality and disproof of Readdy's conjecture on the Hilbert series of M_{0,n}"
-  (manuscript: /mnt/c/Users/tomas/lab-analysis/research/polish/readdy-moduli/paper.tex)
+  (manuscript: paper.tex)
   and primary source:
   M. A. Readdy, "Enumerative and asymptotic analysis of a moduli space",
   Adv. in Appl. Math. 47(3) (2011), 575-588, arXiv:1009.4938v2.

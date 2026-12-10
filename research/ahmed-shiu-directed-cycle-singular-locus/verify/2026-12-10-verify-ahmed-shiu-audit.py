@@ -16,11 +16,7 @@ import sys
 import time
 from fractions import Fraction
 
-try:
-    import sympy as sp
-except ImportError:
-    sys.path.insert(0, "/srv/conjecture-stirling-work/deps")
-    import sympy as sp
+import sympy as sp
 
 from sympy.polys.matrices import DomainMatrix
 

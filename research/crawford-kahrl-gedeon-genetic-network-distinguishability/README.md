@@ -18,16 +18,24 @@ We prove two complementary main theorems:
    $$1 - \frac{|\mathcal{U}_n|}{|\mathcal{G}_n|} \le B_{\mathrm{lab}}(n, q), \qquad 1 - \frac{|\widetilde{\mathcal{U}}_n|}{|\widetilde{\mathcal{G}}_n|} \le B_{\mathrm{lab}}(n, q) + R_{\mathrm{aut}}(n, q),$$
    where every graph in the certified $1 - O(n^2 e^{-c_q n})$ subset satisfies the strictly stronger pointwise inequalities $\langle \mathtt{D}(D_d(G)) \rangle > n \ge \langle \mathtt{D}(G) \rangle$ and $\Delta(D_d(G)) < \Delta(G)$ for *every* vertex $d \in V$.
 
+**Version:** 2.0 ([Zenodo `10.5281/zenodo.25066872`](https://doi.org/10.5281/zenodo.25066872); previous v1.0: `10.5281/zenodo.25058802`; concept DOI `10.5281/zenodo.25058801`) · [Canonical research page](https://www.tomdco.com/research/crawford-kahrl-gedeon-genetic-network-distinguishability)
+
+## Lean 4.33.1 Formal Verification (v2.0)
+
+Version 2.0 integrates an end-to-end machine-checked Lean 4.33.1 formalization against Mathlib (`10,160` library LOC across 7 files plus `232` audit LOC = `10,392` total LOC, `0` `sorry`, `0` warnings under `-DwarningAsError=true`, `44/44` declarations strictly on `[propext, Classical.choice, Quot.sound]`, `95.37s` clean rebuild), formally verifying CKNCG Corollary 4.12 (`cor4_12_dupVertex_Dnum_le`), Theorem 1(a)-(c) (four-vertex paw and three-vertex looped decreases, balanced $K_6 \sqcup K_{1,45} \sqcup 30 K_2$ witness via algebraic partition-lattice Möbius inversion, and bipartite additive and multiplicative collapse), Lemmas 1-8 and Propositions 1-2 (pairwise edge-disjointness, vertex-deletion alteration, finite Bernoulli-MGF Hoeffding concentration, collision-probability stability, sharp $n \ge 74$ threshold, and Burnside slot-orbit asymmetry bound), Theorem 2 across all eight graph models and every alphabet $q \ge 2$, Corollary 1 pointwise deviation decrease, and all concrete non-vacuity controls.
+
+- [Lean 4 verification (`10,160` LOC)](verify/lean4/) · [Statement check (55 lines)](verify/lean4/STATEMENT_CHECK.md) · [Lean 4 audit report](verify/lean4/VERIFICATION.md)
+- Polished v2.0 PDF (17 pages, `711,764` bytes, SHA-256 `da28efb10dc1ccc14efee3a01d91187584ebfa665fcb76d06f530bf9a666ba26`) archived on [Zenodo `25066872`](https://doi.org/10.5281/zenodo.25066872).
+
 ## Repository Contents
 
-- `paper.tex` / `paper.pdf`: Publication-ready 16-page LaTeX manuscript and compiled PDF.
+- `verify/lean4/`: Complete Lean 4.33.1 formalization (`10,160` library LOC + `232` audit LOC), `STATEMENT_CHECK.md`, and `VERIFICATION.md`.
 - `verify/verify_gedeon_distinguishability.py`: Self-contained exact-arithmetic Python verification suite (Python 3 standard library only).
-- `VERIFICATION.md`: Complete log and summary of all exact computational certifications.
-- `METADATA.json`: Release metadata, bibliographic anchors, verified author contacts, and Zenodo fields.
+- `VERIFICATION.md`: Complete log and summary of all exact computational certifications and manuscript hygiene checks.
 
-## Reproducing the Verification and PDF
+## Reproducing the Verification
 
 ```bash
 python3 verify/verify_gedeon_distinguishability.py
-pdflatex paper.tex && pdflatex paper.tex && pdflatex paper.tex
+cd verify/lean4 && lake exe cache get && lake build && lake env lean -DwarningAsError=true scripts/audit_axioms.lean
 ```
