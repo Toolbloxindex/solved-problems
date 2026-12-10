@@ -21,16 +21,24 @@ Define $r(t) := \min\{r \in \mathbb{Z}_{\ge 0} : 2^r + r \ge t\} = \log_2 t + O(
    $$D(r) - 1 + r \le t_{\max}^{\mathcal{S}}(r) \le D(2r) - 1 + 2r \le 2^{2^{2r}} + 2r$$
    for all $r \ge 2$ (upper bound for all $r \ge 0$), realized by an explicit vetoer-free, null-player-free Dedekind family $G_{\mathcal{S}}(n, t, r)$, yielding the asymptotic double-logarithmic deficit $\operatorname{Nak}^{\mathcal{S}}(n, t) = n - \Theta(\log_2 \log_2 t)$.
 
+**Version:** 2.0 ([Zenodo `10.5281/zenodo.25063293`](https://doi.org/10.5281/zenodo.25063293); previous v1.0: `10.5281/zenodo.25058561`; concept DOI `10.5281/zenodo.25058560`) · [Canonical research page](https://www.tomdco.com/research/freixas-kurz-nakamura-number-types-bound)
+
+## Lean 4.33.1 Formal Verification (v2.0)
+
+Version 2.0 integrates an end-to-end machine-checked Lean 4.33.1 formalization against Mathlib (`6,402` library LOC across 7 modules plus `236` audit LOC = `6,638` total LOC, `0` `sorry`, `0` warnings under `-DwarningAsError=true`, `40/40` declarations strictly on `[propext, Classical.choice, Quot.sound]`, `48.65s` clean rebuild), formally verifying all headline theorems: Theorems 1.1, 1.2, and 1.3, Proposition 4.3, exact $\operatorname{Nak}^{\mathcal{T}} = \operatorname{Nak}^{\mathcal{C}}$, exact $\operatorname{Nak}^{\mathcal{S}}$ for $5 \le t \le 22$, the first strict separation at $t = 7$, the Dedekind double-logarithmic bounds, and all non-vacuity controls.
+
+- [Lean 4 verification (`6,402` LOC)](verify/lean4/) · [Statement check (56 lines)](verify/lean4/STATEMENT_CHECK.md) · [Lean 4 audit report](verify/lean4/VERIFICATION.md)
+- Polished v2.0 PDF (17 pages, `691,733` bytes, SHA-256 `e9ce8638b7bbd2eff736d36f0faf914912f79d4a04ba343d57c1761017654e22`) archived on [Zenodo `25063293`](https://doi.org/10.5281/zenodo.25063293).
+
 ## Repository Contents
 
-- `paper.tex` / `paper.pdf`: Publication-ready 15-page LaTeX manuscript and compiled PDF.
+- `verify/lean4/`: Complete Lean 4.33.1 formalization (`6,402` library LOC + `236` audit LOC), `STATEMENT_CHECK.md`, and `VERIFICATION.md`.
 - `verify/verify_freixas_kurz_nakamura.py`: Self-contained exact-integer Python verification suite (Python 3 standard library only).
 - `VERIFICATION.md`: Detailed log and summary of all exact computational certifications.
-- `METADATA.json`: Release metadata, bibliographic anchors, verified author contacts, and Zenodo description.
 
-## Reproducing the Verification and PDF
+## Reproducing the Verification
 
 ```bash
 python3 verify/verify_freixas_kurz_nakamura.py
-pdflatex paper.tex && pdflatex paper.tex && pdflatex paper.tex
+cd verify/lean4 && lake exe cache get && lake build && lake env lean -DwarningAsError=true scripts/audit_axioms.lean
 ```

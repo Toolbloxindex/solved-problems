@@ -28,8 +28,9 @@
 ALL VERIFICATION CHECKS PASSED 100%.
 ```
 
-## Manuscript Hygiene Verification
+## Manuscript Hygiene Verification (v2.0)
 
-- `pdflatex paper.tex` (three passes): clean compilation, `15` pages, `0` Overfull `\hbox`, `0` undefined references or citations, `0` uncited bibliography entries, `0` warnings in `paper.log`.
+- `pdflatex paper.tex` (three passes): clean compilation, `17` pages (`691,733` bytes, SHA-256 `e9ce8638b7bbd2eff736d36f0faf914912f79d4a04ba343d57c1761017654e22`), `0` Overfull `\hbox`, `0` undefined references or citations, `0` uncited bibliography entries, `0` warnings in `paper.log`.
 - Automated LaTeX typesetting, style, and citation hygiene check on `paper.tex`: `PASS` (`0` errors, `0` warnings).
 - Unicode em-dash (`U+2014`) audit across all release files: `0` occurrences.
+- End-to-end Lean 4.33.1 verification report: see [`verify/lean4/VERIFICATION.md`](verify/lean4/VERIFICATION.md) and [`verify/lean4/STATEMENT_CHECK.md`](verify/lean4/STATEMENT_CHECK.md).

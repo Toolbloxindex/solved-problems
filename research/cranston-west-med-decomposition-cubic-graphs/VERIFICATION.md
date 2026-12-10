@@ -36,7 +36,8 @@
 - $|S| = 9$ ($n = 28$): `10` vertex covers (`0` MED), `0` non-covers
 - $|S| = 10$ ($n = 30$): `1` vertex cover (`0` MED), `0` non-covers
 
-## Manuscript Hygiene Verification
+## Manuscript Hygiene Verification (v2.0)
 
-- `pdflatex paper.tex` (three passes): clean compilation, `15` pages, `0` Overfull `\hbox`, `0` `hyperref` warnings, `0` undefined references/citations.
-- `/srv/lts-research/neon/belousov_lint.py paper.tex`: `[PASS] paper.tex (errors=0, warnings=0)`.
+- `pdflatex paper.tex` (three passes): clean compilation, `16` pages (`432,229` bytes, SHA-256 `c88df54c657046d332169068aaf7e007d2ab8480d7c2b35e1a49141358ea6db5`), `0` Overfull `\hbox`, `0` `hyperref` warnings, `0` undefined references/citations.
+- Automated LaTeX typesetting, style, and citation hygiene check on `paper.tex`: `PASS` (`0` errors, `0` warnings).
+- End-to-end Lean 4.33.1 verification report: see [`verify/lean4/VERIFICATION.md`](verify/lean4/VERIFICATION.md) and [`verify/lean4/STATEMENT_CHECK.md`](verify/lean4/STATEMENT_CHECK.md).

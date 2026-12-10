@@ -17,16 +17,24 @@ We disprove Conjecture 9 even under the stronger hypothesis of $3$-connectivity 
 5. **Exact Partial-Truncation Characterization for $\mathrm{Pet}$ (Theorem 4):** Using an off-center truncation lifting lemma (Lemma 3), a partial truncation $\operatorname{Tr}_S(\mathrm{Pet})$ ($S \subseteq V(\mathrm{Pet})$) admits a MED decomposition if and only if $S$ is not a vertex cover of $\mathrm{Pet}$ ($948$ admitting MED vs. $76$ failing MED across all $2^{10} = 1{,}024$ subsets).
 6. **Truncated Isaacs Flower Snarks (Theorem 5):** For every odd $k \ge 5$ and every vertex cover $S \subseteq V(J_k)$ of the Isaacs flower snark $J_k$, $\operatorname{Tr}_S(J_k)$ is a $3$-connected simple $3$-regular counterexample (orders $8k+2$ for minimum vertex covers and $12k$ for full truncations).
 
+**Version:** 2.0 ([Zenodo `10.5281/zenodo.25062409`](https://doi.org/10.5281/zenodo.25062409); previous v1.0: `10.5281/zenodo.25058406`; concept DOI `10.5281/zenodo.25058405`) · [Canonical research page](https://www.tomdco.com/research/cranston-west-med-decomposition-cubic-graphs)
+
+## Lean 4.33.1 Formal Verification (v2.0)
+
+Version 2.0 integrates an end-to-end machine-checked Lean 4.33.1 formalization against Mathlib (`6,906` library LOC across 7 modules plus `237` audit LOC = `7,143` total LOC, `0` `sorry`, `0` warnings under `-DwarningAsError=true`, `93/93` declarations strictly on `[propext, Classical.choice, Quot.sound]`, `83.00s` clean rebuild), formally verifying Definition 4, Lemma 1, Theorem 1, Proposition 1, Lemmas 2-3 and 4(b), explicit $G_{22}$, Theorem 4 across all $1{,}024$ Petersen partial truncations, Theorem 2 for all even $n \ge 22$, Lemma 6 and Theorem 5 for truncated Isaacs flower snarks $J_k$ for all odd $k \ge 5$, and 3 non-vacuity controls (Theorem 3 minimality across all 120 cubic multigraphs through order 10 is verified analytically and by the exhaustive Python suite).
+
+- [Lean 4 verification (`6,906` LOC)](verify/lean4/) · [Statement check (56 lines)](verify/lean4/STATEMENT_CHECK.md) · [Lean 4 audit report](verify/lean4/VERIFICATION.md)
+- Polished v2.0 PDF (16 pages, `432,229` bytes, SHA-256 `c88df54c657046d332169068aaf7e007d2ab8480d7c2b35e1a49141358ea6db5`) archived on [Zenodo `25062409`](https://doi.org/10.5281/zenodo.25062409).
+
 ## Repository Contents
 
-- `paper.tex` / `paper.pdf`: Publication-ready 15-page LaTeX manuscript and compiled PDF.
+- `verify/lean4/`: Complete Lean 4.33.1 formalization (`6,906` library LOC + `237` audit LOC), `STATEMENT_CHECK.md`, and `VERIFICATION.md`.
 - `verify/verify_cranston_west_med.py`: Self-contained exact Python verification suite (no external dependencies beyond the Python standard library).
 - `VERIFICATION.md`: Detailed log and summary of all exact computational certifications.
-- `METADATA.json`: Release metadata, bibliographic anchors, verified author contacts, and Zenodo fields.
 
-## Reproducing the Verification and PDF
+## Reproducing the Verification
 
 ```bash
 python3 verify/verify_cranston_west_med.py
-pdflatex paper.tex && pdflatex paper.tex
+cd verify/lean4 && lake exe cache get && lake build && lake env lean -DwarningAsError=true scripts/audit_axioms.lean
 ```
