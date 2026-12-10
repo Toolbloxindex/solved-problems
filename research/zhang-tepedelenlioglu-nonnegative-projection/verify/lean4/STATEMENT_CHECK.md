@@ -1,6 +1,6 @@
 # Statement Check: Zhang and Tepedelenlioglu (IEEE Trans. Inf. Theory 60(1), 2014) Conjecture 1 & Theorem 11 Rescue
 
-Target: Conjecture 1 of J. Zhang and C. Tepedelenlioglu (*IEEE Trans. Inf. Theory* 60(1), 72-83, 2014; `arXiv:1302.1484v1`, Sec. V, p. 16), plus the Theorem 11 unconditional peeling rescue of Appendix H Lemmas 2-3 & Theorem 7 and the Remark 3 Algorithm 2 boundary-bug repair.
+Target: Conjecture 1 of Y. Zhang and C. Tepedelenlioglu (*IEEE Trans. Inf. Theory* 60(1), 72-83, 2014; `arXiv:1302.1484v1`, Sec. V, p. 16), plus the Theorem 11 unconditional peeling rescue of Appendix H Lemmas 2-3 & Theorem 7 and the Remark 3 Algorithm 2 boundary-bug repair.
 
 ## Verbatim Lean 4 Declarations (`NonnegProj`, standard axioms only)
 
