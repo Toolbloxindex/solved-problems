@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-This standalone Lean 4 formalization provides a complete, machine-checked, unconditional proof of **Theorem 1** (the full exact rational spectrum, multiplicities, rank, kernel dimension, and trace of `P12 P23 P12`), **Conjecture 1** of Tianqi Chen, Yuxuan Li, and Huangjun Zhu (*Phys. Rev. A* 107, 022616, 2023, Eq. (80); `arXiv:2206.15307v1`, Sec. V.B, p. 10) together with the full-octant `1/4`-threshold characterization, and the exact **Halmos two-bond AKLT spectrum and spectral gap** of `P12 + P23`, for all positive integers `a = 2S_1, b = 2S_2, c = 2S_3 >= 1`.
+This standalone Lean 4 formalization provides a complete, machine-checked, unconditional proof of **Theorem 1** (the full exact rational spectrum, multiplicities, rank, kernel dimension, and trace of `P12 P23 P12`), **Conjecture 1** of Tianyi Chen, Yunting Li, and Huangjun Zhu (*Phys. Rev. A* 107, 022616, 2023, Eq. (80); `arXiv:2206.15307v1`, Sec. V.B, p. 10) together with the full-octant `1/4`-threshold characterization, and the exact **Halmos two-bond AKLT spectrum and spectral gap** of `P12 + P23`, for all positive integers `a = 2S_1, b = 2S_2, c = 2S_3 >= 1`.
 
 From first principles over complex finite-dimensional inner product spaces, the formalization proves:
 
