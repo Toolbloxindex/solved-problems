@@ -1,0 +1,1197 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{alltt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{claim}[lemma]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Ff}{\mathbb{F}}
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Cc}{\mathbb{C}}
+\newcommand{\Nn}{\mathbb{N}}
+\newcommand{\Ee}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pop}{\operatorname{popcount}}
+\newcommand{\ent}[1]{H[#1]}
+\newcommand{\dist}[2]{d[#1;\, #2]}
+\newcommand{\mdist}[1]{D[#1]}
+\newcommand{\mut}[2]{I(#1 : #2)}
+\newcommand{\cmut}[3]{I(#1 : #2 \mid #3)}
+\newcommand{\pmax}{p_{\max}}
+\newcommand{\obar}[1]{\overline{#1}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+
+\hypersetup{
+  pdftitle={Optimal Logarithmic and Quadratic Exponents for the Bounded-Torsion Polynomial Freiman-Ruzsa Conjecture and the Gowers U3 Inverse Theorem},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Polynomial Freiman-Ruzsa conjecture, Marton's conjecture, bounded-torsion abelian groups, Shannon entropy, entropic Ruzsa distance, Gowers U3 inverse theorem, Lean 4 formal verification}
+}
+
+\title[Optimal $\Theta(\log m)$ and $O(p^2)$ Bounded-Torsion PFR Exponents]{Optimal $\Theta(\log m)$ and $O(p^2)$ Exponents for the Bounded-Torsion Polynomial Freiman--Ruzsa Conjecture and the $U^3(\Ff_p^n)$ Inverse Theorem}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 11B30, 11P70; Secondary 94A17, 20K10, 68V20}
+
+\keywords{Polynomial Freiman--Ruzsa conjecture, Marton's conjecture, bounded-torsion abelian groups, Shannon entropy, entropic Ruzsa distance, Gowers $U^3$ inverse theorem, Lean 4 formal verification}
+
+\thanks{\emph{AI-assistance and formal verification disclosure:} AI mathematical reasoning tools assisted with proof development, literature verification, exposition, Lean~4 formalization, and independent verification scripting. Theorems~\ref{thm:factor} and~\ref{thm:oddp}, Corollary~\ref{cor:2groups}, the $\Ff_3^n$ covering bound $3K^{33}$, and Corollary~\ref{cor:unified} have been formally verified end-to-end in Lean~4.33.1 against Mathlib (\texttt{PFRTorsion}: $9{,}638$ library lines across $6$ modules plus $171$ audit lines, clean rebuild $88.26\,\mathrm{s}$, zero \texttt{sorry}, zero \texttt{native\_decide}, zero warnings under \texttt{-DwarningAsError=true}, strictly standard axioms across all $40/40$ audited declarations; Section~\ref{sec:lean4}). In parallel, every rational cone certificate, dilate recurrence, subgroup-enumeration lower bound, proper-subgroup quotient identity, $3^9$-state Latin-square test, and table entry was independently checked by a standalone clean-room isolated Python suite (\texttt{verify\_pfr\_bounds.py}, $43{,}964$ assertions, zero failures; Section~\ref{sec:verify}). Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Gowers, Green, Manners, and Tao resolved Marton's conjecture (the polynomial Freiman--Ruzsa conjecture) in every abelian group of bounded torsion $m \ge 2$ with covering bound $(2K)^{O(m^3)}$ for finite subsets of doubling constant $K \ge 1$, together with a $U^3(\Ff_p^n)$ inverse theorem yielding correlation $\gg \eta^{O(p^3)}$; recently, Shmalo independently obtained $O(q^2)$ bounds on prime powers $q = p^a$ with coprime splitting, which remain $O(p^{2a})$ on prime powers. We establish two structural theorems that collapse prime-power exponents exponentially to logarithmic growth and yield an independent $O(p^2)$ odd-torsion theorem with a sharper $\Ff_3^n$ record and quadratic-in-$p$ $U^3$ inverse bounds. First, our non-coprime prime-factorization theorem proves $B(m_1 m_2) \le B(m_1) + B(m_2) + 2 + f(\min(m_1, m_2))$ for two-sided-admissible diagonal penalties, where $f(a) \le 5\lfloor\log_2 a\rfloor$. For $2$-groups ($m = 2^a$), this yields $B(2^a) \le 13\log_2 m - 5$ unconditionally via Liao's $B(2) = 8$ (and $B(2^a) \le 9.031\log_2 m - 5$ via Uyar's Lean-verified $B(2) \le 4.031$), matching an $\Omega(\log m)$ lower bound on $\Zz/2^{2h}\Zz$ and settling the optimal $2$-group exponent as $\Theta(\log m)$. Second, for every odd integer $p \ge 3$, a Latin-square multidistance array, balanced dilates, and exact $\Delta$-cancellation yield $B(p) \le 9p^2 - 11p + 2p\lceil\log_2((p-1)/2)\rceil < 10p^2$ and $B_+(p) \le \frac{p-1}{p}B(p)$, giving the sharper $\Ff_3^n$ covering bound $3K^{33}$ (and $3K^{32.875}$), unified bound $B(m) < 10m^2$ (covering $mK^{20m^2}$) for all $m \ge 2$, and $U^3(\Ff_p^n)$ inverse correlation $\gg \eta^{O(p^2)}$. All main bounded-torsion PFR theorems are formally verified end-to-end in Lean~4.33.1 with zero \texttt{sorry} and strictly standard axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+A celebrated conjecture of Katalin Marton (see~\cite{Ruz99}), widely known as the polynomial Freiman--Ruzsa (PFR) conjecture in bounded torsion, asserts that if $G$ is an abelian group of torsion $m \ge 2$ (meaning $mg = 0$ for every $g \in G$) and $A \subseteq G$ is a finite nonempty subset satisfying $|A + A| \le K|A|$, then $A$ can be covered by at most $K^{O_m(1)}$ translates of a subgroup $H \le G$ with $|H| \le |A|$. In landmark papers, Gowers, Green, Manners, and Tao resolved the conjecture first in characteristic~$2$ ($G = \Ff_2^n$) with covering bound $2K^{12}$~\cite{GGMT25}, and then in arbitrary abelian groups of torsion $m \ge 2$ with covering bound $(2K)^{O(m^3)}$~\cite{GGMT26}, also deducing a polynomial $U^3(\Ff_p^n)$ inverse theorem with correlation $\gg \eta^{O(p^3)}$ for every odd prime $p$. In characteristic~$2$, Liao~\cite{Lia24} introduced an abstract penalty framework and Kullback--Leibler (KL) covering functional, lowering the $\Ff_2^n$ covering exponent from $12$ to $9$ (via a Lean-verified diagonal penalty constant $B(2) = 8$); Song and Yue~\cite{SY26} refined the $\Ff_2^n$ framework via two-sided-admissible penalties, chain powers, and high-copy linear programs to $B(2) \le 857363397/200000000 < 4.287$ and covering bound $2K^{5.287}$ (with an external computational witness archive not bundled in their arXiv source). In December 2026, two further public Lean-verified records broke the threshold $5$ in $\Ff_2^n$: Uyar~\cite{Uya26} (5 December 2026, Lean~4.34.0 + Mathlib) proved the universal KL covering bound $C_{18} \le 312380397/62500000 = 4.998086352$ ($c_{\mathrm{KL}} \le 3.998086352$) together with a general two-sided-admissible diagonal bound $B(2) \le 806147/200000 = 4.030735$, and Iqbal~\cite{Iqb26} (10 December 2026, standalone Lean~4.36.0) further sharpened the universal KL covering bound to $C_{18} \le 4986800651/1000000000 = 4.986800651$ ($c_{\mathrm{KL}} \le 3.986800651$). In general (torsion-free) abelian groups, Raghavan~\cite{Rag26} achieved quasipolynomial bounds $\exp(C_\varepsilon(\log 2K)^{1+\varepsilon})$ for every $\varepsilon > 0$.
+
+For bounded torsion $m \ge 3$, the cubic scaling $O(m^3)$ of~\cite{GGMT26} was recently improved independently by Shmalo~\cite{Shm26} (2 December 2026, Hebrew University of Jerusalem, \texttt{yspennstate/quadratic-torsion-marton-pfr} v1.0), who established explicit quadratic bounds $O(q^2)$ for every prime power $q = p^a$ ($C_\sigma(q) < 5.125 q^2$ for odd $q$ and $C_\sigma(q) < 6.5 q^2$ for even $q$, yielding sum-doubling covering exponents $2 C_\sigma(q) + 1$, e.g.\ $34.570$ at $q = 3$, $133.137$ at $q = 5$, and asymptotically $\approx 8 p^2$ for large odd primes $p$) together with primary (pairwise-coprime) splitting for composite moduli $m = \prod q_i$. Shmalo's deposit contains no Lean~4 formalization (its accompanying scripts verify finite instances only) and does not state a $U^3(\Ff_p^n)$ inverse theorem. Crucially, because Shmalo's splitting requires pairwise-coprime factors, his covering exponents remain quadratic $O(p^{2a})$ (exponential in $a$) on every prime power $m = p^a$: for $2$-groups $m = 2^a$, his covering exponent grows from $115.72$ ($m = 4$) and $620.56$ ($m = 8$) to $2{,}862.31$ ($m = 16$), $51{,}097.17$ ($m = 64$), $842{,}309.25$ ($m = 256$), and $13{,}588{,}726.25$ ($m = 1024$), and similarly reaches $540.37$ ($m = 9$), $5{,}549.07$ ($m = 27$), $4{,}788.76$ ($m = 25$), and $127{,}549.64$ ($m = 2000 = 2^4 \cdot 5^3$), whereas the elementary interval $A = \{0, 1, \dots, 2^{a/2}-1\} \subseteq \Zz/2^a\Zz$ only forces a logarithmic exponent $\Omega(\log m) = \Omega(a)$.
+
+Alongside~\cite{GGMT26,Shm26}, this paper makes four distinct contributions:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Exponential collapse on all prime powers and optimal $\Theta(\log m)$ $2$-group exponent (Theorem~\ref{thm:factor} and Corollary~\ref{cor:2groups}):} Our non-coprime prime-factorization theorem collapses $O(p^{2a}) \to \Theta_p(\log m)$ on every prime power $m = p^a$ and resolves the optimal $2$-group PFR exponent up to an absolute constant factor as $\Theta(\log m)$, matching an explicit $\Omega(\log m)$ lower bound on $\Zz/2^{2h}\Zz$. At $m = 1024$, the covering exponent drops from Shmalo's $13{,}588{,}726.25$ to $251$ unconditionally via Liao's $B(2) = 8$ (a $54{,}138\times$ reduction), to $171.615$ via Uyar's Lean-verified general two-sided-admissible $B(2) \le 4.030735$ (a $79{,}182\times$ reduction), and to $170.736$ if evaluated at Iqbal's $c_{\mathrm{KL}} \le 3.986800651$ (a $79{,}589\times$ reduction).
+  \item \emph{Independent $O(p^2)$ odd-torsion proof and sharper $\Ff_3^n$ world record (Theorem~\ref{thm:oddp}):} Combining a $p \times p$ Latin-square multidistance array, balanced linear-dilate bounds, and an exact $\Delta$-cancellation identity yields an independent, self-contained proof of $B(p) < 10p^2$ for all odd $p \ge 3$ and strictly sharpens the $\Ff_3^n$ covering record to $3 K^{33}$ (and $3 K^{32.875}$ via the exact quadratic root) versus Shmalo's $3 K^{34.570}$ (while crediting~\cite{Shm26} for first obtaining $O(p^2)$ bounds with leading coefficient $\approx 8 p^2$ for odd primes $p \ge 5$).
+  \item \emph{First explicit $U^3(\Ff_p^n)$ inverse theorem with correlation $\gg \eta^{O(p^2)}$ (Corollary~\ref{cor:u3}):} Substituting Theorem~\ref{thm:oddp}(b) into~\cite[Appendix~C]{GGMT26} improves the quantitative $U^3(\Ff_p^n)$ inverse theorem from $\gg \eta^{O(p^3)}$ to $\gg \eta^{O(p^2)}$ for every odd prime $p$.
+  \item \emph{First complete end-to-end Lean~4.33.1 formal verification for arbitrary bounded torsion (Section~\ref{sec:lean4}):} Theorems~\ref{thm:factor} and~\ref{thm:oddp}, Corollary~\ref{cor:2groups}, the $\Ff_3^n$ record $3 K^{33}$, and the unified $O(m^2)$ theorem (Corollary~\ref{cor:unified}) are kernel-checked end-to-end in Lean~4.33.1 against Mathlib (\texttt{PFRTorsion}, $9{,}809$ total LOC, zero \texttt{sorry}, zero \texttt{native\_decide}, strictly standard axioms across $40/40$ audited declarations).
+\end{enumerate}
+
+\subsection{Penalty constants and statement of main theorems}\label{sec:statements}
+
+Throughout the paper, all logarithms $\log$ are base $2$, and every $G$-valued random variable is assumed to be finitely supported. For finitely supported $G$-valued random variables $X, Y$, let $\ent{X} := -\sum_{x \in G} \Pp(X=x)\log\Pp(X=x)$ denote Shannon entropy and let
+\[
+  \dist{X}{Y} := \ent{X' - Y'} - \frac{1}{2}\ent{X} - \frac{1}{2}\ent{Y}
+\]
+denote the entropic Ruzsa distance~\cite{Tao10,GMT25}, where $X' \sim X$ and $Y' \sim Y$ are independent copies. For an integer $p \ge 2$ and a tuple $X_I = (X_0, \dots, X_{p-1})$ of finitely supported $G$-valued random variables, let
+\[
+  \mdist{X_0, \dots, X_{p-1}} := \ent{\sum_{r=0}^{p-1} X'_r} - \frac{1}{p}\sum_{r=0}^{p-1}\ent{X_r}
+\]
+denote the multidistance of~\cite{GGMT26}, where $X'_0, \dots, X'_{p-1}$ are independent copies of $X_0, \dots, X_{p-1}$. For a finite nonempty subset $S \subseteq G$, $U_S$ denotes a random variable uniformly distributed on $S$.
+
+\begin{definition}[Admissible and two-sided-admissible penalties]\label{def:penalty}
+Let $G$ be an abelian group and let $\tau$ be a finite real-valued function on the set of distributions of finitely supported $G$-valued random variables.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Following Liao~\cite{Lia24}, we call $\tau$ \emph{admissible} (or \emph{one-sided admissible}) if for all finitely supported $G$-valued random variables $X, Y$ (taken independent in~\textup{(ii)}), all $g \in G$, and every finitely supported random variable $D$ jointly distributed with $X$:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item \emph{translation invariance:} $\tau(X + g) = \tau(X)$;
+    \item \emph{convolution bound:} $\tau(X + Y) \le \tau(X) + \frac{1}{2}(\ent{X + Y} - \ent{X})$;
+    \item \emph{conditioning bound:} $\tau(X \mid D) \le \tau(X) + \frac{1}{2}\mut{X}{D}$, where $\tau(X \mid D) := \sum_{d} \Pp(D = d)\,\tau(X \mid D = d)$.
+  \end{enumerate}
+  \item Following Song and Yue~\cite{SY26}, we call $\tau$ \emph{two-sided-admissible} if it is translation-invariant and satisfies the two-sided conditioning bound
+  \[
+    |\tau(X \mid D) - \tau(X)| \le \frac{1}{2}\mut{X}{D}
+  \]
+  for every finitely supported jointly distributed pair $(X, D)$.
+\end{enumerate}
+\end{definition}
+
+As shown in Proposition~\ref{prop:penalties}, every two-sided-admissible penalty automatically satisfies the two-sided convolution bound $|\tau(X+Y) - \tau(X)| \le \frac{1}{2}(\ent{X+Y}-\ent{X})$ and is therefore admissible; moreover, every admissible penalty on a finite abelian group $G_0$ is automatically lower semicontinuous on the probability simplex $\Delta(G_0)$, and both the reference Ruzsa distance $\tau_R(Z) := \dist{R}{Z}$ and Liao's Kullback--Leibler covering penalty $\tau_A$ are two-sided-admissible on arbitrary abelian groups.
+
+\begin{definition}[Optimal bounded-torsion penalty constants]\label{def:Bm}
+For each integer $m \ge 2$, define $B(m) \in [0, \infty]$ to be the infimum of all real numbers $B \ge 0$ such that for every abelian group $G$ of torsion $m$, every finite real-valued two-sided-admissible penalty $\tau$ on $G$, and every finitely supported $G$-valued random variable $X$, there exists a finite subgroup $H \le G$ satisfying
+\begin{equation}\label{eq:Bm-def}
+  2\tau(U_H) \le 2\tau(X) + B\,\dist{X}{X}.
+\end{equation}
+Similarly, define $B_+(m) \in [0, \infty]$ to be the infimum of all $B_+ \ge 0$ such that~\eqref{eq:Bm-def} holds with $\dist{X}{-X} = \ent{X + X'} - \ent{X}$ in place of $\dist{X}{X}$.
+\end{definition}
+
+Because every finitely supported $X$ generates a finite subgroup $G_0 = \langle \supp(X) \rangle \le G$ of torsion $m$, restricting $\tau$ to $G_0$ shows that the infimum in Definition~\ref{def:Bm} is unchanged if $G$ ranges over finite abelian groups of torsion $m$, and in fact the infimum $B(m)$ is attained by a finite subgroup $H \le G_0$ for every fixed $(G, \tau, X)$ (Remark~\ref{rem:infimum}).
+
+Our first main theorem reduces the bounded-torsion PFR constant $B(m)$ multiplicatively along factorizations of $m$.
+
+\begin{theorem}[Prime-Factorization Theorem for Bounded-Torsion PFR]\label{thm:factor}
+For any integers $m_1, m_2 \ge 2$,
+\[
+  B(m_1 m_2) \le B(m_1) + B(m_2) + 2 + f(\min(m_1, m_2)),
+\]
+where $f(a)$ is the explicit self-dilate entropy constant of Lemma~\ref{lem:bukh} satisfying $\ent{X - aX'} - \ent{X} \le f(a)\dist{X}{X}$ for every finitely supported $X$ in any abelian group, with $f(1) = 1$, $f(2) \le 3$, and
+\[
+  f(a) \le 3\lfloor\log_2 a\rfloor + 2(\pop(a) - 1) \le 5\lfloor\log_2 a\rfloor \qquad (a \ge 2),
+\]
+where $\pop(a)$ denotes the number of $1$-bits in the binary expansion of $a$.
+\end{theorem}
+
+Theorem~\ref{thm:factor} immediately resolves the optimal PFR exponent for $2$-groups up to an absolute constant factor, and reduces every prime-power torsion $m = p^a$ exponentially from $O(p^{3a})$ to $\Theta_p(\log m)$.
+
+\begin{corollary}[Optimal $\Theta(\log m)$ exponent for $2$-groups and prime powers]\label{cor:2groups}
+Theorem~\ref{thm:factor} implies the following prime-power and factorization bounds.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every integer $a \ge 1$ and $m = 2^a$,
+  \[
+    B(2^a) \le (B(2) + 5)\log_2 m - 5.
+  \]
+  Unconditionally, using Liao's Lean-verified bound $B(2) \le 8$~\cite{Lia24}, we obtain $B(2^a) \le 13\log_2 m - 5$ (for instance $B(4) \le 21$). Consequently, every finite nonempty subset $A$ of an abelian group $G$ of torsion $m = 2^a$ with $|A - A| \le K|A|$ (respectively $|A + A| \le K|A|$) can be covered by at most $2K^{13\log_2 m - 4}$ (respectively $2K^{26\log_2 m - 9}$) translates of a finite subgroup $H \le G$ with $|H| \le |A|$.
+  \item \textup{(Plugging in refined December 2026 characteristic-$2$ bounds.)} Cleanly separated from Liao's arXiv baseline $B(2) \le 8$: using Uyar's Lean~4.34.0-verified general two-sided-admissible bound $B(2) \le 806147/200000 = 4.030735$~\cite{Uya26} (which sharpens Song and Yue's $B(2) \le 857363397/200000000 < 4.287$~\cite{SY26}, whose external witness archive \texttt{auxiliary\_4\_792457.zip} is not bundled in their arXiv source), the same recurrence immediately gives $B(2^a) \le 9.030735\log_2 m - 5$ (for instance $B(4) \le 13.062$), with covering bounds $2K^{9.030735\log_2 m - 4}$ for $|A - A| \le K|A|$ and $2K^{18.06147\log_2 m - 9}$ for $|A + A| \le K|A|$. Furthermore, Iqbal~\cite{Iqb26} established the characteristic-$2$ universal KL constant $c_{\mathrm{KL}} \le 3986800651/1000000000 = 3.986800651$ ($C_{18} \le 4.986800651$) specifically for the universal KL penalty $\tau_P$ on $\Ff_2^n$ (improving Uyar's $c_{\mathrm{KL}} \le 3.998086352$); any general two-sided-admissible bound $B(2) \le 3.986800651$ matching Iqbal's constant yields via part~\textup{(a)} the sharper $2$-group bound $B(2^a) \le 8.986800651\log_2 m - 5$, with covering bounds $2K^{8.986800651\log_2 m - 4}$ for $|A - A| \le K|A|$ and $2K^{17.973601302\log_2 m - 9}$ for $|A + A| \le K|A|$.
+  \item \textup{(Matching $\Omega(\log m)$ lower bound.)} For every even integer $a = 2h \ge 2$ and $m = 2^a$, the subset $A = \{0, 1, \dots, 2^h - 1\} \subseteq \Zz/m\Zz$ satisfies $|A + A| = |A - A| = 2|A| - 1 < 2|A|$, while every subgroup $H \le \Zz/m\Zz$ satisfies $2\tau_A(U_H) \ge \frac{1}{2}\log_2 m$ (forcing $B(m) \ge \frac{1}{2}\log_2 m$ and $B_+(m) \ge \frac{1}{2}\log_2 m$), and every subgroup $H \le \Zz/m\Zz$ of size $|H| \le |A|$ requires at least $\sqrt{m} = 2^{\frac{1}{2}\log_2 m}$ translates to cover $A$. Thus the optimal PFR exponent for $2$-groups is $\Theta(\log m)$.
+  \item More generally, for every integer $m = \prod_{i=1}^r p_i^{e_i} \ge 2$ with largest prime factor $\pmax(m)$,
+  \[
+    B(m) \le \sum_{i=1}^r e_i B(p_i) + \sum_{i=1}^r e_i\big(2 + f(p_i)\big) - \big(2 + f(\pmax(m))\big).
+  \]
+  In particular, for any fixed prime $p$ and $m = p^a$, $B(p^a) \le a B(p) + (a - 1)(2 + f(p)) = \Theta_p(\log m)$.
+\end{enumerate}
+\end{corollary}
+
+Our second main theorem breaks the $O(p^3)$ barrier for all odd torsion moduli $p \ge 3$ (in particular all vector spaces $\Ff_p^n$ of odd prime characteristic) to $O(p^2)$, with sharp explicit constants.
+
+\begin{theorem}[$O(p^2)$ Multidistance Penalty Theorem for Odd Torsion]\label{thm:oddp}
+Let $p \ge 3$ be an odd integer, set $L := \lceil \log_2 \frac{p-1}{2} \rceil$, and define
+\[
+  \eta_p := \left(\frac{9}{2}p^2 - \frac{11}{2}p + pL\right)^{-1} > \frac{1}{5p^2}.
+\]
+Then for every abelian group $G$ of torsion $p$, every finite real-valued admissible (one-sided suffices) penalty $\tau$ on $G$, and every $p$-tuple $(X_0, \dots, X_{p-1})$ of finitely supported $G$-valued random variables, there exists a finite subgroup $H \le G$ satisfying
+\begin{equation}\label{eq:oddp-multi}
+  p\tau(U_H) \le \sum_{r=0}^{p-1} \tau(X_r) + \frac{1}{\eta_p}\mdist{X_0, \dots, X_{p-1}}.
+\end{equation}
+Consequently, for every odd integer $p \ge 3$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $B(p) \le \dfrac{2}{\eta_p} = 9p^2 - 11p + 2pL \le 10p^2 - 12p < 10p^2$, and
+  \[
+    B_+(p) \le \frac{p-1}{p}\cdot \frac{2}{\eta_p} = \frac{p-1}{p}(9p^2 - 11p + 2pL) < 10p^2 - 22p + 12.
+  \]
+  \item Every finite nonempty subset $A \subseteq \Ff_p^n$ (for odd prime $p$) with $|A + A| \le K|A|$ can be covered by at most $p K^{1 + B_+(p)} \le p K^{10 p^2}$ translates of a subspace $H \le \Ff_p^n$ with $|H| \le |A|$.
+  \item \textup{(Explicit $\Ff_3^n$ bound.)} For $p = 3$ ($L = 0$, $\eta_3 = 1/24$), we have $B_+(3) \le 32$ and $B(3) \le 48$, and every finite nonempty $A \subseteq \Ff_3^n$ with $|A + A| \le K|A|$ is covered by at most $3 K^{33}$ translates of a subspace $H \le \Ff_3^n$ of size $|H| \le |A|$.
+\end{enumerate}
+\end{theorem}
+
+As noted in Remark~\ref{rem:p3-quad}, retaining the strictly negative quadratic term in the proof of Theorem~\ref{thm:oddp} slightly sharpens the $p = 3$ constants to $B(3) \le 24 + 9\sqrt{7} < 47.812$, $B_+(3) \le 16 + 6\sqrt{7} < 31.875$, and covering bound $3K^{17+6\sqrt{7}} \le 3K^{32.875}$. By comparison, explicit evaluation of the constants in~\cite[Section~5]{GGMT26} gives $\eta^{-1} > 970$ at $m = 3$ (covering exponents exceeding $1900$), while Shmalo's independent quadratic bound~\cite{Shm26} gives covering exponent $34.570$ at $p = 3$ (and $133.137$ at $p = 5$, asymptotically $\approx 8 p^2$ for large odd primes $p$, compared to $145$ at $p = 5$ and $\approx 9 p^2$ here). Thus Theorem~\ref{thm:oddp}(c) strictly improves the $\Ff_3^n$ covering record, while also supplying an unconditional Lean~4.33.1 proof and our $U^3(\Ff_p^n)$ inverse theorem.
+
+Combining Theorems~\ref{thm:factor} and~\ref{thm:oddp} yields a global quadratic-in-$m$ theorem for every bounded-torsion abelian group, as well as a quadratic-in-$p$ exponent for the $U^3(\Ff_p^n)$ inverse theorem.
+
+\begin{corollary}[Unified $O(m^2)$ bound for all bounded-torsion abelian groups]\label{cor:unified}
+For every integer $m \ge 2$ and every abelian group $G$ of torsion $m$, we have unconditionally
+\[
+  B(m) \le \sum_{p^e \| m} e B(p) + \sum_{p^e \| m} e\big(2 + f(p)\big) - \big(2 + f(\pmax(m))\big) < 10m^2
+\]
+(with $B(m) < 5m^2$ for every composite $m \ge 4$), and every finite nonempty subset $A \subseteq G$ with $|A + A| \le K|A|$ is covered by at most $\pmax(m) K^{1 + 2 B(m)} \le m K^{20 m^2}$ translates of a finite subgroup $H \le G$ with $|H| \le |A|$.
+\end{corollary}
+
+\begin{corollary}[Improved $U^3(\Ff_p^n)$ inverse theorem]\label{cor:u3}
+Let $p \ge 3$ be an odd prime, let $f : \Ff_p^n \to \Cc$ be a $1$-bounded function, and suppose that $\|f\|_{U^3(\Ff_p^n)} \ge \eta$ for some $0 < \eta \le \frac{1}{2}$. Then there exists a quadratic polynomial $\phi : \Ff_p^n \to \Ff_p$ such that
+\[
+  \left|\Ee_{x \in \Ff_p^n}\, f(x)\, e_p(-\phi(x))\right| \gg \eta^{O(p^2)},
+\]
+where $e_p(x) := e^{2\pi i x / p}$ and the implied constants are absolute (independent of $p$, $n$, and $\eta$).
+\end{corollary}
+
+\begin{remark}[Scope on secondary containment $H \subseteq \ell A - \ell A$]\label{rem:scope}
+In~\cite[Theorem~1.1]{GGMT26}, Gowers, Green, Manners, and Tao also establish a secondary containment $H \subseteq \ell A - \ell A$ with $\ell \ll (2 + m\log K)^{O(m^3\log m)}$ by tracking supports through an explicit decrement iteration rather than taking a compactness minimizer. As in Liao~\cite{Lia24} and Song--Yue~\cite{SY26}, our compactness and chain-power arguments optimize the covering and entropic exponents directly and do not track support containment $H \subseteq \ell A - \ell A$. As we verify in Section~\ref{sec:u3-proof}, the deduction of Corollary~\ref{cor:u3} via~\cite[Appendix~C]{GGMT26} uses only the covering bound of Theorem~\ref{thm:oddp}(b) and does not require support containment.
+\end{remark}
+
+Table~\ref{tab:bounds} and Figure~\ref{fig:exponents} compare our explicit sum-doubling covering exponents (for $|A + A| \le K|A|$) and diagonal penalty bounds $B(m)$ against both the cubic baseline $O(m^3)$ of~\cite{GGMT26} and the December 2026 quadratic primary-splitting bounds of Shmalo~\cite{Shm26} across primes, prime powers, and composite torsion moduli.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of explicit sum-doubling covering exponents (for $|A + A| \le K|A|$) and diagonal penalty constants $B(m)$ across torsion moduli $m$, against Shmalo's December 2026 $O(q^2)$ primary-splitting bounds~\cite{Shm26} (which improve on the $O(m^3)$ baseline of~\cite{GGMT26}).}\label{tab:bounds}
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{} r r r r r r r @{}}
+\toprule
+Torsion & \multicolumn{1}{c}{Shmalo~\cite{Shm26}} & \multicolumn{1}{c}{Our $B(m)$} & \multicolumn{1}{c}{Our cover} & \multicolumn{1}{c}{Our cover} & \multicolumn{1}{c}{Our cover} & \multicolumn{1}{c}{Shmalo / Ours} \\
+$m$ & \multicolumn{1}{c}{cover} & \multicolumn{1}{c}{($B(2)=8$)} & \multicolumn{1}{c}{($B(2)=8$)} & \multicolumn{1}{c}{(Uyar~\cite{Uya26})} & \multicolumn{1}{c}{(Iqbal~\cite{Iqb26}$^\dagger$)} & \multicolumn{1}{c}{($B(2)=8$)} \\
+\midrule
+$2$    & $15.298$          & $8$         & $9$          & $4.998$      & $4.987$      & $1.70\times$ \\
+$3$    & $34.570$          & $48$        & $33^*$       & $33.000^*$   & $33.000^*$   & $1.05\times$ \\
+$4$    & $115.719$         & $21$        & $43$         & $27.123$     & $26.947$     & $2.69\times$ \\
+$5$    & $133.137$         & $180$       & $145$        & $145.000$    & $145.000$    & $0.92\times$ \\
+$6$    & $52.868$          & $61$        & $123$        & $115.061$    & $114.974$    & $0.43\times$ \\
+$7$    & $295.661$         & $392$       & $337$        & $337.000$    & $337.000$    & $0.88\times$ \\
+$8$    & $620.560$         & $34$        & $69$         & $45.184$     & $44.921$     & $8.99\times$ \\
+$9$    & $540.367$         & $103$       & $207$        & $207.000$    & $207.000$    & $2.61\times$ \\
+$12$   & $156.289$         & $74$        & $149$        & $133.123$    & $132.947$    & $1.05\times$ \\
+$16$   & $2{,}862.310$     & $47$        & $95$         & $63.246$     & $62.894$     & $30.13\times$ \\
+$25$   & $4{,}788.755$     & $370$       & $741$        & $741.000$    & $741.000$    & $6.46\times$ \\
+$27$   & $5{,}549.074$     & $158$       & $317$        & $317.000$    & $317.000$    & $17.50\times$ \\
+$32$   & $12{,}305.898$    & $60$        & $121$        & $81.307$     & $80.868$     & $101.70\times$ \\
+$64$   & $51{,}097.174$    & $73$        & $147$        & $99.369$     & $98.842$     & $347.60\times$ \\
+$127$  & $129{,}199.191$   & $145{,}288$ & $144{,}145$  & $144{,}145.000$ & $144{,}145.000$ & $0.90\times$ \\
+$256$  & $842{,}309.254$   & $99$        & $199$        & $135.492$    & $134.789$    & $4{,}232.71\times$ \\
+$1024$ & $13{,}588{,}726.252$ & $125$    & $251$        & $171.615$    & $170.736$    & $54{,}138.35\times$ \\
+$2000$ & $127{,}549.635$   & $612$       & $1{,}225$    & $1{,}193.246$& $1{,}192.894$& $104.12\times$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.97\textwidth}
+\scriptsize
+\emph{Notes:} Our covering exponent is $1 + B(2)$ at $m = 2$, $1 + B_+(p)$ at odd primes $p$ ($^*32.875$ at $p = 3$ via Remark~\ref{rem:p3-quad}), and $1 + 2 B(m)$ for composite and prime-power $m \ge 4$. The Uyar column uses Uyar's Lean~4.34.0-verified $C_{18} \le 4.998086352$ at $m = 2$ and general two-sided-admissible $B(2) \le 806147/200000 = 4.030735$ inside Theorem~\ref{thm:factor} for even $m \ge 4$ (yielding a $79{,}182\times$ reduction over~\cite{Shm26} at $m = 1024$). $^\dagger$Iqbal~\cite{Iqb26} proved $C_{18} \le 4.986800651$ ($c_{\mathrm{KL}} \le 3.986800651$) specifically for the universal KL penalty on $\Ff_2^n$; even $m \ge 4$ entries show Theorem~\ref{thm:factor} evaluated at $B(2) = 3986800651/1000000000$ (a $79{,}589\times$ reduction over~\cite{Shm26} at $m = 1024$, conditional on matching general two-sided admissibility).
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.88\textwidth,
+  height=6.5cm,
+  xlabel={Torsion modulus $m$},
+  ylabel={Covering exponent / scaling ($|A+A| \le K|A|$)},
+  xmin=1.8, xmax=1350,
+  ymin=0.6, ymax=2.2e9,
+  grid=major,
+  grid style={dashed,gray!28},
+  legend pos=north west,
+  legend cell align=left,
+  legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=gray!50},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+]
+% Cubic reference m^3
+\addplot[domain=2:1024, samples=40, dashed, thick, color=gray!75!black] {x^3};
+\addlegendentry{Cubic reference $m^3$ (scaling of \cite{GGMT26})}
+
+% Shmalo (Dec 2, 2026) 2-groups m = 2^a: O(m^2)
+\addplot[thick, mark=pentagon*, mark size=2.1pt, color=violet!80!black] coordinates {
+  (2,15.298) (4,115.719) (8,620.560) (16,2862.310) (32,12305.898)
+  (64,51097.174) (256,842309.254) (1024,13588726.252)
+};
+\addlegendentry{Shmalo \cite{Shm26} $2$-groups $m = 2^a$ ($O(m^2)$)}
+
+% Odd primes Theorem 2: 1 + B_+(p) < 10 p^2
+\addplot[only marks, mark=square*, mark size=2.0pt, color=red!72!black] coordinates {
+  (3,33) (5,145) (7,337) (11,941) (13,1345) (17,2369) (23,4489) (31,8281)
+  (53,24753) (101,91001) (127,144145) (257,592897) (509,2329689) (1009,9160705)
+};
+\addlegendentry{Odd primes $1 + B_+(p) < 10p^2$ (Theorem~\ref{thm:oddp})}
+
+% 3-groups m = 3^a via Theorem 1
+\addplot[thick, mark=triangle*, mark size=2.3pt, color=orange!80!black] coordinates {
+  (3,33) (9,207) (27,317) (81,427) (243,537) (729,647)
+};
+\addlegendentry{Our $3$-groups $m = 3^a$ (Theorem~\ref{thm:factor})}
+
+% 2-groups m = 2^a unconditional (Liao B(2)=8)
+\addplot[thick, mark=*, mark size=2.0pt, color=blue!72!black] coordinates {
+  (2,9) (4,43) (8,69) (16,95) (32,121) (64,147) (128,173) (256,199) (512,225) (1024,251)
+};
+\addlegendentry{Our $2$-groups $26\log_2 m - 9$ ($B(2)=8$, Cor.~\ref{cor:2groups}(a))}
+
+% Matching lower bound (1/2) log_2 m on Z/2^{2h}Z
+\addplot[dotted, very thick, mark=diamond*, mark size=2.0pt, color=teal!75!black] coordinates {
+  (4,1) (16,2) (64,3) (256,4) (1024,5)
+};
+\addlegendentry{Lower bound $\frac{1}{2}\log_2 m$ on $\Zz/2^{2h}\Zz$ (Cor.~\ref{cor:2groups}(c))}
+
+% Exponential collapse callout at m = 1024
+\draw[<->, thick, color=violet!70!blue] (axis cs:1024,360) -- (axis cs:1024,8500000);
+\node[anchor=east, font=\scriptsize, color=violet!70!blue, align=right, fill=white, fill opacity=0.9, text opacity=1, inner sep=1.5pt] at (axis cs:920,45000) {$54{,}138\times$\\[-1pt]smaller};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Log-log comparison of bounded-torsion sum-doubling covering exponents across $m \in [2, 1024]$: the cubic reference $m^3$ of~\cite{GGMT26}, Shmalo's $O(m^2)$ curve on $2$-groups~\cite{Shm26} (reaching $1.36 \times 10^7$ at $m = 1024$), our quadratic odd-prime bound $1 + B_+(p) < 10p^2$ (Theorem~\ref{thm:oddp}), our logarithmic prime-power curves for $3^a$ and $2^a$ (Theorem~\ref{thm:factor}, collapsing $2^{10}$ to $251$ via Liao's $B(2) = 8$, a $54{,}138\times$ reduction over~\cite{Shm26}), and the matching $\frac{1}{2}\log_2 m$ lower bound on $\Zz/2^{2h}\Zz$ (Corollary~\ref{cor:2groups}(c)).}\label{fig:exponents}
+\end{figure}
+
+\subsection{Outline of the proofs and organization}
+
+Both theorems derive their gains from isolating clean information-theoretic cancellations. In Theorem~\ref{thm:factor}, for a group $G$ of torsion $m_1 m_2$, we project along $\pi(x) = m_1 x$ with kernel $G[m_1]$ and apply a chain-power ensemble bound inside $G[m_1]$ to obtain a subgroup $K \le G[m_1]$ close to the fibres $X_y$. Quotienting by $K$ splits the fibre discrepancy $2\Ee_y\dist{X_y}{U_K}$ into two exact pieces: $\ent{\obar{X} \mid \bar{\pi}(\obar{X})}$ and $\log|K| - \ent{X \mid \obar{X}}$. The second piece bounds the penalty growth of the pushforward $\bar{\tau}(\obar{Z}) := \tau(Z + U_K)$, while the first bounds $\ent{m_2 \obar{X}}$ after applying Bukh's self-dilate inequality to $\obar{X}_1 - m_2 \obar{X}_2$ (where $m_2\bar{\pi}(\obar{X}_2) = 0$ forces $\bar{\pi}(\obar{X}_1)$ to be a function of the difference). Passing to the second fibre in $\obar{G}[m_2]$ cancels both pieces identically.
+
+In Theorem~\ref{thm:oddp}, working with a minimizer $(X_0, \dots, X_{p-1})$ of $\Phi(Z_0, \dots, Z_{p-1}) = \mdist{Z_0, \dots, Z_{p-1}} + \eta \sum_{r=0}^{p-1} \tau(Z_r)$, we arrange independent copies into a $p \times p$ Latin square $Y_{i,j} \sim X_{i-j}$. Because $\gcd(2, p) = 1$, all three orientations (rows, columns, anti-diagonals) have every row and column equal to a permutation of $(X_0, \dots, X_{p-1})$. Applying the multidistance chain rule with Liao's abstract penalty telescopes $\sum_{j=0}^{p-2} A_j \le \frac{p\eta}{2}k$ with zero $\dist{X_r}{X_r}$ loss, yielding two simultaneous upper bounds on each conditional mutual information $\calI_r$: $\calI_r \le p\eta k$ and $\calI_r \le (1 + \frac{p\eta}{2})k - \Delta$, where $\Delta = \ent{W} - \ent{S}$. Choosing balanced linear combinations $Z_1, Z_2, Z_3$ with coefficients in $\{-(p-1)/2, \dots, (p-1)/2\}$ gives $Z_1 + Z_2 + Z_3 = 0$, a linear-in-$p$ dilate estimate $\ent{Z_2} - \ent{S} \le (3p - 7 + 2L)\Delta$, and an endgame bound $\Ee_{z,w}\mdist{U_{z,w}, \dots, U_{z,w}} \le (p-1)(\calI_1 + \calI_2 + \calI_3)$ via entropic Balog--Szemer\'edi--Gowers and Madiman's inequality. Splitting $(p-1)\calI_1 = (p-1-\lambda)\calI_1 + \lambda\calI_1$ at $\lambda = \frac{p\eta}{2}(3p - 6 + 2L) \in (0, 1/2)$ cancels every $\Delta$ term identically and produces a contradiction at $\eta = \eta_p = \Omega(p^{-2})$.
+
+Section~\ref{sec:prelim} provides complete, self-contained proofs of all entropic inequalities, penalty properties (including Liao's KL penalty on arbitrary abelian groups), and the passage from penalty bounds to subgroup coverings. Section~\ref{sec:thm1} proves the Chain-Power Ensemble Lemma, Theorem~\ref{thm:factor}, and Corollary~\ref{cor:2groups}. Section~\ref{sec:thm2} proves Theorem~\ref{thm:oddp}. Section~\ref{sec:unified} proves Corollaries~\ref{cor:unified} and~\ref{cor:u3}. Section~\ref{sec:lean4} documents our complete end-to-end formal verification in Lean~4.33.1 (\texttt{PFRTorsion}). Section~\ref{sec:verify} summarizes our clean-room rational and empirical verification suite and concludes with open problems.
+
+\section{Entropic preliminaries, admissible penalties, and subgroup covering}\label{sec:prelim}
+
+To keep the manuscript self-contained and free of sign-convention ambiguity, we collect and prove every information-theoretic tool required in Sections~\ref{sec:thm1}--\ref{sec:unified}. Recall that for jointly distributed discrete random variables $(X, Y, Z)$, $\mut{X}{Y} := \ent{X} + \ent{Y} - \ent{X, Y} = \ent{X} - \ent{X \mid Y} \ge 0$, $\cmut{X}{Y}{Z} := \ent{X \mid Z} + \ent{Y \mid Z} - \ent{X, Y \mid Z} \ge 0$ (submodularity), and data processing states that $\cmut{f(X)}{g(Y)}{Z} \le \cmut{X}{Y}{Z}$ for any deterministic functions $f, g$.
+
+\begin{lemma}[Entropic Ruzsa calculus]\label{lem:ruzsa}
+Let $G$ and $G'$ be abelian groups and let all random variables below be finitely supported.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Fibring identity and contraction~\cite{GMT25,GGMT25}.)} For any homomorphism $\phi : G \to G'$ and independent $G$-valued random variables $X, Y$, writing $X_a := (X \mid \phi(X) = a)$ and $Y_b := (Y \mid \phi(Y) = b)$,
+  \begin{equation}\label{eq:fibring}
+    \dist{X}{Y} = \dist{\phi(X)}{\phi(Y)} + \Ee_{a,b}\,\dist{X_a}{Y_b} + \cmut{X - Y}{(\phi(X), \phi(Y))}{\phi(X - Y)}.
+  \end{equation}
+  In particular, $\dist{\phi(X)}{\phi(Y)} \le \dist{X}{Y}$ and $\Ee_{a,b}\,\dist{X_a}{Y_b} \le \dist{X}{Y}$.
+  \item \textup{(Ruzsa submodularity~\cite{Tao10,GGMT26}.)} If $(U, V)$ is any (possibly correlated) pair of $G$-valued random variables and $Y$ is a $G$-valued random variable independent of $(U, V)$, then
+  \begin{equation}\label{eq:rcv}
+    \ent{U - V} + \ent{Y} \le \ent{U - Y} + \ent{V - Y}.
+  \end{equation}
+  In particular, $\dist{U}{V} \le \dist{U}{Y} + \dist{Y}{V}$, $\dist{X}{-X} \le 2\dist{X}{X}$, and $\dist{X}{X} \le 2\dist{X}{-X}$.
+  \item \textup{(Kaimonovich--Vershik--Madiman inequality~\cite{KV83,Mad08,MMT12}.)} For jointly independent $G$-valued random variables $X, Y_1, \dots, Y_n$ ($n \ge 1$),
+  \begin{equation}\label{eq:kv1}
+    \ent{X + \sum_{j=1}^n Y_j} - \ent{X} \le \sum_{j=1}^n \big(\ent{X + Y_j} - \ent{X}\big).
+  \end{equation}
+  Consequently, for any $p \ge 2$ and any $G$-valued random variable $X$,
+  \begin{equation}\label{eq:madiman-multi}
+    \mdist{X, \dots, X} \le (p - 1)\dist{-X}{X} \qquad \text{and} \qquad \mdist{X, \dots, X} \le p\,\dist{X}{X}.
+  \end{equation}
+  \item \textup{(Homomorphism contraction for sums.)} For any homomorphism $\phi : G \to G'$ (not necessarily injective) and independent $G$-valued random variables $A, B$,
+  \begin{equation}\label{eq:hom-sum}
+    \ent{\phi(A + B)} - \ent{\phi(A)} \le \ent{A + B} - \ent{A}.
+  \end{equation}
+  \item \textup{(Zero-distance equality case~\cite{Tao10}.)} If $X, Y$ are independent $G$-valued random variables with $\dist{X}{-Y} = 0$, then there exists a finite subgroup $H \le G$ such that $X$ and $Y$ are uniform on cosets of $H$. More generally, if $\mdist{X_0, \dots, X_{p-1}} = 0$ ($p \ge 2$), then $X_0, \dots, X_{p-1}$ are all uniform on cosets of a single finite subgroup $H \le G$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textup{(i)} Set $A := \phi(X)$, $B := \phi(Y)$, and $C := \phi(X - Y) = A - B$. By the chain rule, $\ent{X} = \ent{A} + \ent{X \mid A}$, $\ent{Y} = \ent{B} + \ent{Y \mid B}$, and
+\[
+  \ent{X - Y} = \ent{C} + \ent{X - Y \mid C} = \ent{C} + \ent{X - Y \mid A, B} + \cmut{X - Y}{(A, B)}{C},
+\]
+since $C$ is determined by $(A, B)$. Because $(X, A)$ and $(Y, B)$ are independent, conditional on $(A = a, B = b)$ the variables $X_a$ and $Y_b$ are independent, so $\ent{X - Y \mid A, B} - \frac{1}{2}\ent{X \mid A} - \frac{1}{2}\ent{Y \mid B} = \Ee_{a,b}\,\dist{X_a}{Y_b}$. Combining these identities yields~\eqref{eq:fibring}, and nonnegativity of $\dist{\cdot}{\cdot}$ and conditional mutual information gives both contractions.
+
+\textup{(ii)} Apply submodularity $\ent{A, B, C} + \ent{C} \le \ent{A, C} + \ent{B, C}$ to $A = U - Y$, $B = (U, V)$, and $C = U - V$. Because $(U - Y, U, V)$ determines and is determined by $(Y, U, V)$ and $Y$ is independent of $(U, V)$, we have $\ent{A, B, C} = \ent{Y} + \ent{U, V}$. Moreover $\ent{B, C} = \ent{U, V}$, and $(A, C) = (U - Y, U - V)$ is in bijection with $(U - Y, V - Y)$, so $\ent{A, C} \le \ent{U - Y} + \ent{V - Y}$. Cancelling $\ent{U, V}$ gives~\eqref{eq:rcv}. Subtracting $\frac{1}{2}\ent{U} + \frac{1}{2}\ent{V} + \ent{Y}$ when $U, V, Y$ are independent gives the triangle inequality $\dist{U}{V} \le \dist{U}{Y} + \dist{Y}{V}$, from which $\dist{X}{-X} \le \dist{X}{X'} + \dist{X'}{-X} = 2\dist{X}{X}$ and $\dist{X}{X} \le 2\dist{X}{-X}$ follow.
+
+\textup{(iii)} For $n = 2$ with independent $X, Y, Z$, apply submodularity to $A = Y$, $B = Z$, $C = X + Y + Z$. Independence gives $\ent{A, B, C} = \ent{X, Y, Z} = \ent{X} + \ent{Y} + \ent{Z}$, $\ent{A, C} = \ent{Y, X + Z} = \ent{Y} + \ent{X + Z}$, and $\ent{B, C} = \ent{Z, X + Y} = \ent{Z} + \ent{X + Y}$. Cancelling $\ent{Y} + \ent{Z}$ yields $\ent{X + Y + Z} + \ent{X} \le \ent{X + Y} + \ent{X + Z}$. Inducting on $n \ge 2$ by setting $Y = Y_1 + \dots + Y_{n-1}$ and $Z = Y_n$ proves~\eqref{eq:kv1}. Taking $n = p - 1$ independent copies of $X$ gives $\mdist{X, \dots, X} = \ent{X_1 + \dots + X_p} - \ent{X_1} \le (p-1)(\ent{X_1 + X_2} - \ent{X_1}) = (p-1)\dist{-X}{X}$. Taking $n = p$ copies $X_1, \dots, X_p$ together with an independent copy $-X_0$ yields
+\[
+  \mdist{X, \dots, X} = \ent{\sum_{r=1}^p X_r} - \ent{X} \le \ent{-X_0 + \sum_{r=1}^p X_r} - \ent{-X_0} \le \sum_{r=1}^p \big(\ent{-X_0 + X_r} - \ent{-X_0}\big) = p\,\dist{X}{X},
+\]
+using $\ent{\sum_{r=1}^p X_r} \le \ent{-X_0 + \sum_{r=1}^p X_r}$ (adding an independent variable does not decrease entropy).
+
+\textup{(iv)} Since $\phi(A + B) = \phi(A) + \phi(B)$ is a function of $A + B$, conditioning on $B$ reduces entropy and independence of $B$ from $(A, \phi(A))$ gives
+\begin{align*}
+  \ent{A + B} - \ent{\phi(A + B)}
+  &= \ent{A + B \mid \phi(A + B)} \ge \ent{A + B \mid \phi(A + B), B} \\
+  &= \ent{A \mid \phi(A), B} = \ent{A \mid \phi(A)} = \ent{A} - \ent{\phi(A)},
+\end{align*}
+which rearranges to~\eqref{eq:hom-sum}.
+
+\textup{(v)} If $\dist{X}{-Y} = 0$, then since $\ent{X + Y} \ge \max(\ent{X}, \ent{Y})$ we have $\ent{X + Y} = \ent{X} = \ent{Y}$. Thus $\mut{X + Y}{Y} = \ent{X + Y} - \ent{X} = 0$, so $X + Y$ is independent of $Y$. Letting $A := \supp(X)$ and $B := \supp(Y)$, for every $y, y' \in B$ the conditional laws $(X + Y \mid Y = y) = X + y$ and $(X + Y \mid Y = y') = X + y'$ coincide, so $X$ is invariant under translation by the subgroup $H := \langle B - B \rangle \le G$. Symmetrically, $Y$ is invariant under $H' := \langle A - A \rangle \le G$. Picking $x_0 \in A$ and $y_0 \in B$, $A$ is a union of $H$-cosets contained in $x_0 + H'$, while $B$ is a union of $H'$-cosets contained in $y_0 + H$; hence $|H| \le |A| \le |H'| \le |B| \le |H|$. Equality holds throughout, so $H = H'$ is finite, $A = x_0 + H$, $B = y_0 + H$, and translation invariance makes $X$ and $Y$ uniform on $x_0 + H$ and $y_0 + H$. Finally, if $\mdist{X_0, \dots, X_{p-1}} = 0$ with independent $X_r$, then for every ordered pair $j \ne r$ we have $\ent{X_j + X_r} \le \ent{\sum_{s=0}^{p-1} X_s}$; summing $\dist{X_j}{-X_r} \le \ent{\sum_s X_s} - \frac{1}{2}\ent{X_j} - \frac{1}{2}\ent{X_r}$ over all $p(p-1)$ pairs yields $\sum_{j \ne r}\dist{X_j}{-X_r} \le p(p-1)\mdist{X_0, \dots, X_{p-1}} = 0$, so every $\dist{X_j}{-X_r} = 0$ and all $X_r$ are uniform on cosets of one finite subgroup $H \le G$.
+\end{proof}
+
+\begin{lemma}[Entropic Balog--Szemer\'edi--Gowers in arbitrary abelian groups~{\cite[Lemma~A.2]{GGMT25}}]\label{lem:bsg}
+Let $G$ be an abelian group, let $(A, B)$ be a finitely supported pair of $G$-valued random variables, and set $Z := A + B$. Then
+\[
+  \Ee_{z}\,\dist{(A \mid Z = z)}{(B \mid Z = z)} \le 3\mut{A}{B} + 2\ent{Z} - \ent{A} - \ent{B} = \mut{A}{B} + \mut{A}{Z} + \mut{B}{Z}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $(A_1, B_1)$ and $(A_2, B_2)$ be conditionally independent copies of $(A, B)$ given $Z$, so $A_1 + B_1 = A_2 + B_2 = Z$ and hence $A_1 - B_2 = A_2 - B_1 =: W$. Since $Z$ is a function of $(A, B)$, we have $\ent{A, B \mid Z} = \ent{A, B} - \ent{Z}$, and therefore
+\[
+  \ent{A_1, B_1, A_2, B_2, Z} = \ent{Z} + 2\ent{A, B \mid Z} = 2\ent{A, B} - \ent{Z}.
+\]
+Applying submodularity $\ent{U, V, W} + \ent{W} \le \ent{U, W} + \ent{V, W}$ to $U = (A_1, B_2)$, $V = (A_2, B_1)$, and $W = A_1 - B_2 = A_2 - B_1$ gives
+\[
+  (2\ent{A, B} - \ent{Z}) + \ent{A_1 - B_2} \le \ent{A_1, B_2} + \ent{A_2, B_1} \le 2\ent{A} + 2\ent{B},
+\]
+so $\ent{A_1 - B_2 \mid Z} \le \ent{A_1 - B_2} \le 2\mut{A}{B} + \ent{Z}$. Because $Z = A + B$, we have $\ent{A \mid Z} = \ent{A, Z} - \ent{Z} = \ent{A, B} - \ent{Z}$ and similarly $\ent{B \mid Z} = \ent{A, B} - \ent{Z}$, whence
+\begin{align*}
+  \Ee_{z}\,\dist{(A \mid Z = z)}{(B \mid Z = z)}
+  &= \ent{A_1 - B_2 \mid Z} - \frac{1}{2}\ent{A \mid Z} - \frac{1}{2}\ent{B \mid Z} \\
+  &\le 2\mut{A}{B} + \ent{Z} - (\ent{A, B} - \ent{Z}) \\
+  &= 3\mut{A}{B} + 2\ent{Z} - \ent{A} - \ent{B}.
+\end{align*}
+Finally, substituting $\mut{A}{Z} = \ent{A} + \ent{Z} - \ent{A, B}$ and $\mut{B}{Z} = \ent{B} + \ent{Z} - \ent{A, B}$ yields $\mut{A}{B} + \mut{A}{Z} + \mut{B}{Z} = 3\mut{A}{B} + 2\ent{Z} - \ent{A} - \ent{B}$.
+\end{proof}
+
+\begin{lemma}[Multidistance chain rule~{\cite[Corollary~4.4]{GGMT26}}]\label{lem:cor44}
+Let $G$ be an abelian group, let $m \ge 2$, and let $(M_{i,j})_{0 \le i,j \le m-1}$ be jointly independent finitely supported $G$-valued random variables. Set $P_i := \sum_{j=0}^{m-1} M_{i,j}$, $Q_j := \sum_{i=0}^{m-1} M_{i,j}$, $W := \sum_{i,j} M_{i,j}$, and $S_{i,j} := \sum_{t=j}^{m-1} M_{i,t}$ ($0 \le j \le m - 1$). Then
+\begin{equation}\label{eq:cor44}
+  \cmut{(P_i)_{i=0}^{m-1}}{(Q_j)_{j=0}^{m-1}}{W}
+  \le \sum_{j=0}^{m-2} \Big(\mdist{(M_{i,j})_i} - \mdist{(M_{i,j})_i \mid (S_{i,j})_i}\Big)
+  + \mdist{(M_{i,m-1})_i} - \mdist{(P_i)_i},
+\end{equation}
+where $\mdist{(M_{i,j})_i \mid (S_{i,j})_i} := \Ee_{(s_i)_i}\,\mdist{(M_{0,j} \mid S_{0,j} = s_0), \dots, (M_{m-1,j} \mid S_{m-1,j} = s_{m-1})}$.
+\end{lemma}
+
+\begin{proof}
+Because the rows are independent, conditional on $(S_{i,j})_i = (s_i)_i$ the variables $(M_{i,j} \mid S_{i,j} = s_i)$ remain independent across $i$, so
+\[
+  \mdist{(M_{i,j})_i} - \mdist{(M_{i,j})_i \mid (S_{i,j})_i}
+  = \ent{Q_j} - \ent{Q_j \mid (S_{i,j})_i} - \frac{1}{m}\sum_{i=0}^{m-1} \mut{M_{i,j}}{S_{i,j}}.
+\]
+For each $0 \le j \le m - 2$, $S_{i,j} = M_{i,j} + S_{i, j+1}$ with $M_{i,j}$ independent of $S_{i, j+1}$, so $\mut{M_{i,j}}{S_{i,j}} = \ent{S_{i,j}} - \ent{S_{i, j+1}}$. Summing over $j = 0, \dots, m - 2$ telescopes to $\ent{S_{i,0}} - \ent{S_{i, m-1}} = \ent{P_i} - \ent{M_{i, m-1}}$, which cancels the $-\frac{1}{m}\sum_i \ent{M_{i, m-1}} + \frac{1}{m}\sum_i \ent{P_i}$ terms in $\mdist{(M_{i, m-1})_i} - \mdist{(P_i)_i}$ identically. Since $Q_0, \dots, Q_{m-1}$ are independent with sum $W$, the right-hand side of~\eqref{eq:cor44} simplifies to
+\[
+  \sum_{j=0}^{m-1}\ent{Q_j} - \ent{W} - \sum_{j=0}^{m-2}\ent{Q_j \mid (S_{i,j})_i}
+  = \ent{(Q_j)_j \mid W} - \sum_{j=0}^{m-2}\ent{Q_j \mid (S_{i,j})_i}.
+\]
+On the other hand, since $W = \sum_i P_i$ and $Q_{m-1} = \sum_i P_i - \sum_{t=0}^{m-2} Q_t$, the chain rule gives
+\[
+  \ent{(Q_j)_j \mid (P_i)_i, W} = \ent{(Q_j)_j \mid (P_i)_i} = \sum_{j=0}^{m-2} \ent{Q_j \mid (P_i)_i, Q_0, \dots, Q_{j-1}}.
+\]
+For each $j \le m - 2$, conditioning further on the earlier columns $\mathcal{E}_j := (M_{i,t})_{0 \le i \le m-1,\, 0 \le t < j}$ can only reduce entropy. Since $((P_i)_i, \mathcal{E}_j)$ determines and is determined by $((S_{i,j})_i, \mathcal{E}_j)$ via $S_{i,j} = P_i - \sum_{t < j} M_{i,t}$, and $\mathcal{E}_j$ is independent of $(Q_j, (S_{i,j})_i)$, we obtain
+\[
+  \ent{Q_j \mid (P_i)_i, Q_0, \dots, Q_{j-1}} \ge \ent{Q_j \mid (P_i)_i, \mathcal{E}_j} = \ent{Q_j \mid (S_{i,j})_i, \mathcal{E}_j} = \ent{Q_j \mid (S_{i,j})_i}.
+\]
+Summing over $j = 0, \dots, m - 2$ shows that the right-hand side of~\eqref{eq:cor44} is at least $\ent{(Q_j)_j \mid W} - \ent{(Q_j)_j \mid (P_i)_i, W} = \cmut{(P_i)_i}{(Q_j)_j}{W}$.
+\end{proof}
+
+\begin{lemma}[Bukh self-dilate entropy bounds without injectivity~{\cite{Buk08,GGMT26}}]\label{lem:bukh}
+Define recursively $f(1) := 1$, $f(2) := 3$, $f(2a) := f(a) + 3$ for $a \ge 2$, and $f(2a + 1) := f(2a) + 2$ for $a \ge 1$. Then for every abelian group $G$, every finitely supported $G$-valued random variable $X$ with independent copy $X'$, and every integer $a \ge 1$,
+\[
+  \ent{X - aX'} - \ent{X} \le f(a)\dist{X}{X},
+\]
+and for every $a \ge 2$,
+\[
+  f(a) = 3\lfloor\log_2 a\rfloor + 2(\pop(a) - 1) \le 5\lfloor\log_2 a\rfloor.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $X_1, X_2, X_3$ be independent copies of $X$. The case $a = 1$ is immediate: $\ent{X_1 - X_2} - \ent{X_1} = \dist{X}{X}$.
+
+For $a = 2$, apply Ruzsa submodularity~\eqref{eq:rcv} with $U = X_1 - X_2$, $V = X_2$, and $Y = X_3$ (noting $X_3$ is independent of $(U, V)$):
+\[
+  \ent{X_1 - 2X_2} + \ent{X_3} \le \ent{X_1 - X_2 - X_3} + \ent{X_2 - X_3}.
+\]
+By~\eqref{eq:kv1} on $(X_1, -X_2, -X_3)$, $\ent{X_1 - X_2 - X_3} - \ent{X_1} \le 2\dist{X}{X}$. Subtracting $\ent{X_1} + \ent{X_3} = 2\ent{X_1}$ yields $\ent{X_1 - 2X_2} - \ent{X_1} \le 3\dist{X}{X}$.
+
+For $a + 1$ given the bound for $a \ge 1$, apply~\eqref{eq:rcv} with $U = X_1 - X_2$, $V = aX_2$, and $Y = X_3$:
+\[
+  \ent{X_1 - (a+1)X_2} + \ent{X_3} \le \ent{X_1 - X_2 - X_3} + \ent{aX_2 - X_3}.
+\]
+Since $\ent{aX_2 - X_3} = \ent{X_3 - aX_2} \le \ent{X_3} + f(a)\dist{X}{X}$ and $\ent{X_1 - X_2 - X_3} - \ent{X_1} \le 2\dist{X}{X}$, subtracting $2\ent{X_1}$ yields $\ent{X_1 - (a+1)X_2} - \ent{X_1} \le (f(a) + 2)\dist{X}{X}$.
+
+For $2a$ given the bound for $a \ge 1$, apply~\eqref{eq:rcv} with $U = X_1$, $V = 2aX_2$, and $Y = 2X_3$ (jointly independent):
+\[
+  \ent{X_1 - 2aX_2} + \ent{2X_3} \le \ent{X_1 - 2X_3} + \ent{2(aX_2 - X_3)}.
+\]
+By homomorphism contraction~\eqref{eq:hom-sum} for $\phi(x) = 2x$ (requiring no injectivity of multiplication by~$2$) with $A = -X_3$ and $B = aX_2$,
+\begin{align*}
+  \ent{2(aX_2 - X_3)} - \ent{2X_3}
+  &= \ent{2(aX_2 - X_3)} - \ent{-2X_3} \\
+  &\le \ent{aX_2 - X_3} - \ent{-X_3} = \ent{X_3 - aX_2} - \ent{X_3} \le f(a)\dist{X}{X}.
+\end{align*}
+Adding $\ent{X_1 - 2X_3} - \ent{X_1} \le 3\dist{X}{X}$ yields $\ent{X_1 - 2aX_2} - \ent{X_1} \le (f(a) + 3)\dist{X}{X}$.
+
+Finally, the binary closed form $f(a) = 3\lfloor\log_2 a\rfloor + 2(\pop(a) - 1)$ holds at $a = 2$ ($3\cdot 1 + 0 = 3$) and $a = 3$ ($3\cdot 1 + 2 = 5$), and follows for all $a \ge 2$ by strong induction since $\lfloor\log_2(2b)\rfloor = \lfloor\log_2 b\rfloor + 1$, $\pop(2b) = \pop(b)$, $\lfloor\log_2(2b+1)\rfloor = \lfloor\log_2(2b)\rfloor$, and $\pop(2b+1) = \pop(2b) + 1$. Because $\pop(a) \le \lfloor\log_2 a\rfloor + 1$, we obtain $f(a) \le 5\lfloor\log_2 a\rfloor$.
+\end{proof}
+
+We now establish the core properties of admissible penalties, including a self-contained proof of Liao's Kullback--Leibler covering penalty on arbitrary abelian groups (fixing a minor slip in~\cite[Lemma~11]{Lia24} where the optimal shift is written as a point mass rather than a coset uniform).
+
+\begin{proposition}[Penalty properties, semicontinuity, and Liao's KL penalty]\label{prop:penalties}
+Let $G$ be an abelian group.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every two-sided-admissible penalty $\tau$ on $G$ satisfies $|\tau(X + Y) - \tau(X)| \le \frac{1}{2}(\ent{X + Y} - \ent{X})$ for all independent finitely supported $X, Y$, and is therefore admissible.
+  \item If $G_0 \le G$ is finite and $\tau$ is an admissible penalty on $G_0$, then $\tau$ is lower semicontinuous on the probability simplex $\Delta(G_0)$ (and continuous on $\Delta(G_0)$ if $\tau$ is two-sided-admissible).
+  \item For any finitely supported $G$-valued random variable $R$, the reference Ruzsa distance $\tau_R(Z) := \dist{R}{Z}$ is two-sided-admissible on $G$.
+  \item \textup{(Liao's KL covering penalty on general abelian groups~\cite{Lia24}.)} Let $A \subseteq G$ be a finite nonempty subset. For every finitely supported $G$-valued random variable $Z$, define
+  \[
+    \tau_A^-(Z) := \inf_{T} \DKL(Z \,\|\, U_A + T), \qquad 2\tau_A(Z) := 2\tau_A^-(Z) + \ent{Z} - \log|A|,
+  \]
+  where the infimum runs over all finitely supported $G$-valued random variables $T$ independent of $U_A$. Then $\tau_A$ is finite real-valued (with $0 \le \tau_A^-(Z) \le \log|A|$ and $\tau_A(U_A) = 0$), translation-invariant, and two-sided-admissible on $G$. Moreover, for every finite subgroup $H \le G$, setting $m_A(H) := \max_{t \in G} |A \cap (H + t)|$, the infimum $\tau_A^-(U_H)$ is attained at $T = U_H - t^*$ (where $|A \cap (H + t^*)| = m_A(H)$), giving
+  \begin{equation}\label{eq:kl-subgroup}
+    2\tau_A(U_H) = \log\frac{|A|\,|H|}{m_A(H)^2}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textup{(a)} For independent $X, Y$, set $Z := X + Y$ and $D := Y$. Then $(Z \mid D = y) = X + y$, so $\tau(Z \mid D) = \tau(X)$ by translation invariance, while $\mut{Z}{D} = \ent{X + Y} - \ent{X}$. Two-sided admissibility immediately yields $|\tau(X) - \tau(X + Y)| \le \frac{1}{2}(\ent{X + Y} - \ent{X})$.
+
+\textup{(b)} Define $g(P) := \tau(P) + \frac{1}{2}\ent{P}$ on $\Delta(G_0)$. For any $P_0, P_1 \in \Delta(G_0)$ and $\lambda \in [0, 1]$, taking $D \in \{0, 1\}$ with $\Pp(D = 0) = \lambda$ and $(Z \mid D = j) \sim P_j$ gives
+\[
+  \lambda g(P_0) + (1 - \lambda) g(P_1) - g(\lambda P_0 + (1 - \lambda) P_1) = \tau(Z \mid D) - \tau(Z) - \frac{1}{2}\mut{Z}{D} \le 0,
+\]
+so $g$ is a finite concave function on the finite-dimensional simplex $\Delta(G_0)$. By translation invariance, $g(\delta_x) = \tau(\delta_0) =: c_0$ for all $x \in G_0$, hence $g \ge c_0$ on $\Delta(G_0)$. Given $P^{(n)} \to P$ in $\Delta(G_0)$, let $S := \supp(P)$ and $\lambda_n := \sum_{x \in S} P^{(n)}(x) \to 1$. For large $n$ with $\lambda_n > 0$, write $P^{(n)} = \lambda_n Q^{(n)} + (1 - \lambda_n) R^{(n)}$ with $\supp(Q^{(n)}) \subseteq S$ and $\supp(R^{(n)}) \subseteq G_0 \setminus S$ (taking $Q^{(n)} = P^{(n)}$ if $\lambda_n = 1$). Then $g(P^{(n)}) \ge \lambda_n g(Q^{(n)}) + (1 - \lambda_n) c_0$. Since $Q^{(n)} \to P$ inside the relative interior of the face $\Delta(S)$, on which any finite concave function is continuous, $\liminf_{n \to \infty} g(P^{(n)}) \ge g(P)$. As $\ent{\cdot}$ is continuous on $\Delta(G_0)$, $\tau = g - \frac{1}{2}\ent{\cdot}$ is lower semicontinuous. If $\tau$ is two-sided-admissible, $h(P) := \tau(P) - \frac{1}{2}\ent{P}$ is similarly finite and convex on $\Delta(G_0)$, hence upper semicontinuous by the same decomposition using $h(R^{(n)}) \le c_0$, so $\tau$ is continuous.
+
+\textup{(c)} Translation invariance is clear. For any jointly distributed $(Z, D)$ and $R$ independent of $(Z, D)$, the Markov chain $D \to Z \to (R, Z) \to R - Z$ yields $0 \le \mut{R - Z}{D} \le \mut{Z}{D}$ by data processing. Therefore
+\begin{align*}
+  \tau_R(Z \mid D) - \tau_R(Z)
+  &= \ent{R - Z \mid D} - \ent{R - Z} - \frac{1}{2}(\ent{Z \mid D} - \ent{Z}) \\
+  &= \frac{1}{2}\mut{Z}{D} - \mut{R - Z}{D} \in \left[-\frac{1}{2}\mut{Z}{D},\, \frac{1}{2}\mut{Z}{D}\right].
+\end{align*}
+
+\textup{(d)} Fix $a_0 \in A$ and set $T := Z - a_0$. For every $x \in \supp(Z)$, $\Pp(U_A + T = x) \ge \frac{1}{|A|}\Pp(Z = x)$, so $0 \le \tau_A^-(Z) \le \DKL(Z \,\|\, U_A + T) \le \log|A| < \infty$. Setting $T = \delta_0$ at $Z = U_A$ gives $\tau_A^-(U_A) = 0$ and $\tau_A(U_A) = 0$. Translation invariance follows by shifting $T \mapsto T + g$.
+
+For two-sided admissibility, observe that $2(\tau_A(Z \mid D) - \tau_A(Z)) = 2(\tau_A^-(Z \mid D) - \tau_A^-(Z)) - \mut{Z}{D}$, so it suffices to verify $0 \le \tau_A^-(Z \mid D) - \tau_A^-(Z) \le \mut{Z}{D}$. Writing $p_d := \Pp(D = d)$ and $Z_d := (Z \mid D = d)$, for any $\varepsilon > 0$ choose finitely supported $T_d$ with $\DKL(Z_d \,\|\, U_A + T_d) \le \tau_A^-(Z_d) + \varepsilon$ and let $T := \sum_d p_d T_d$. By linearity of convolution and joint convexity of $\DKL$,
+\[
+  \tau_A^-(Z) \le \DKL\!\left(\sum_d p_d Z_d \,\middle\|\, \sum_d p_d (U_A + T_d)\right) \le \sum_d p_d \DKL(Z_d \,\|\, U_A + T_d) \le \tau_A^-(Z \mid D) + \varepsilon;
+\]
+letting $\varepsilon \downarrow 0$ gives $\tau_A^-(Z \mid D) \ge \tau_A^-(Z)$. Conversely, for any finitely supported $T$ with $\DKL(Z \,\|\, U_A + T) < \infty$, expanding the logarithm gives the exact identity
+\[
+  \sum_d p_d \DKL(Z_d \,\|\, U_A + T) - \DKL(Z \,\|\, U_A + T) = \sum_{d, x} p_d \Pp(Z_d = x)\log\frac{\Pp(Z_d = x)}{\Pp(Z = x)} = \mut{Z}{D},
+\]
+so $\tau_A^-(Z \mid D) \le \DKL(Z \,\|\, U_A + T) + \mut{Z}{D}$. Taking the infimum over $T$ yields $\tau_A^-(Z \mid D) \le \tau_A^-(Z) + \mut{Z}{D}$, completing the proof of two-sided admissibility.
+
+Finally, let $H \le G$ be a finite subgroup and pick $t^* \in G$ with $|A \cap (H + t^*)| = m_A(H)$. Setting $T := U_H - t^*$ (rather than the point mass $\delta_{t^*}$ written in~\cite[Lemma~11]{Lia24}, for which $U_A + \delta_{t^*}$ need not cover $H$), every $h \in H$ satisfies
+\[
+  \Pp(U_A + U_H - t^* = h) = \frac{1}{|A|\,|H|} \sum_{a \in A} \mathbf{1}_{h + t^* - a \in H} = \frac{|A \cap (H + t^*)|}{|A|\,|H|} = \frac{m_A(H)}{|A|\,|H|},
+\]
+so $\DKL(U_H \,\|\, U_A + T) = \log(|A|/m_A(H))$. Conversely, for any finitely supported $T$, Jensen's inequality gives
+\[
+  \DKL(U_H \,\|\, U_A + T) = -\log|H| - \frac{1}{|H|}\sum_{h \in H}\log\Pp(U_A + T = h) \ge -\log\Pp(U_A + T \in H),
+\]
+and $\Pp(U_A + T \in H) = \sum_t \Pp(T = t)\,|A \cap (H - t)|/|A| \le m_A(H)/|A|$. Hence $\tau_A^-(U_H) = \log(|A|/m_A(H))$, and substituting into $2\tau_A(U_H) = 2\tau_A^-(U_H) + \log|H| - \log|A|$ proves~\eqref{eq:kl-subgroup}.
+\end{proof}
+
+\begin{proposition}[From penalty bounds to subgroup coverings]\label{prop:covering}
+Let $G$ be an abelian group of torsion $m \ge 2$ with largest prime factor $\pmax(m)$, and let $A \subseteq G$ be a finite nonempty subset.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $|A - A| \le K|A|$, then $A$ can be covered by at most $\pmax(m) K^{1 + B(m)}$ translates of a finite subgroup $H' \le G$ with $|H'| \le |A|$.
+  \item If $|A + A| \le K|A|$, then $A$ can be covered by at most $\pmax(m) K^{1 + B_+(m)}$ translates of a finite subgroup $H' \le G$ with $|H'| \le |A|$, and also by at most $\pmax(m) K^{1 + 2 B(m)}$ translates of a finite subgroup $H' \le G$ with $|H'| \le |A|$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Consider Liao's two-sided-admissible penalty $\tau_A$ from Proposition~\ref{prop:penalties}(d), for which $\tau_A(U_A) = 0$. Suppose a finite subgroup $H \le G$ satisfies $2\tau_A(U_H) \le \log R$ for some $R \ge 1$. By~\eqref{eq:kl-subgroup}, $|A|\,|H|/m_A(H)^2 \le R$. Since $m_A(H) \le \min(|A|, |H|)$, dividing $m_A(H)^2 \ge |A|\,|H|/R$ by $|A|$ and by $|H|$ separately gives
+\[
+  m_A(H) \ge \frac{\max(|A|, |H|)}{R}.
+\]
+Choose $t^* \in G$ so that $B := A \cap (H + t^*)$ has $|B| = m_A(H)$.
+\begin{itemize}
+  \item If $|A + A| \le K|A|$, let $X \subseteq A$ be maximal such that the translates $x + B$ ($x \in X$) are pairwise disjoint. Then $|X|\,|B| \le |A + B| \le |A + A| \le K|A|$, while by maximality every $a \in A$ satisfies $(a + B) \cap (x + B) \ne \emptyset$ for some $x \in X$, hence $a \in x + B - B \subseteq x + H$.
+  \item If $|A - A| \le K|A|$, take $X \subseteq A$ maximal such that the translates $x - B$ ($x \in X$) are pairwise disjoint. Then $|X|\,|B| \le |A - B| \le |A - A| \le K|A|$, and by maximality every $a \in A$ lies in $x + B - B \subseteq x + H$ for some $x \in X$.
+\end{itemize}
+In either case, $A$ is covered by at most
+\[
+  |X| \le \frac{K|A|}{m_A(H)} \le K R \min\!\left(1, \frac{|A|}{|H|}\right)
+\]
+translates of $H$. If $|H| \le |A|$, set $H' := H$. If $|H| > |A|$, because $H$ is a finite abelian group of torsion $m$, every prime dividing $|H|$ divides $m$ and is therefore at most $\pmax(m)$. Taking a composition series $\{0\} = H_0 < H_1 < \dots < H_s = H$, every index $[H_j : H_{j-1}]$ is a prime at most $\pmax(m)$. Letting $H' := H_j$ be the largest term with $|H_j| \le |A|$, we have $|H'| = |H_{j+1}|/[H_{j+1} : H_j] > |A|/\pmax(m)$, so $H$ is partitioned into $[H : H'] < \pmax(m)|H|/|A|$ cosets of $H'$. Hence $A$ is covered by at most $\pmax(m) K R$ translates of $H'$.
+
+Finally, apply Definition~\ref{def:Bm} to $X = U_A$ (restricted to the finite subgroup $G_0 = \langle A \rangle$, which has finitely many subgroups, so the infima $B(m)$ and $B_+(m)$ are attained by actual subgroups of $G_0$):
+\begin{itemize}
+  \item When $|A - A| \le K|A|$, $\dist{U_A}{U_A} = \ent{U_A - U'_A} - \log|A| \le \log|A - A| - \log|A| \le \log K$, giving $R = K^{B(m)}$ and proving~\textup{(a)}.
+  \item When $|A + A| \le K|A|$, $\dist{U_A}{-U_A} \le \log K$ gives $R = K^{B_+(m)}$, while $\dist{U_A}{U_A} \le 2\dist{U_A}{-U_A} \le 2\log K$ (by Lemma~\ref{lem:ruzsa}(ii)) gives $R = K^{2 B(m)}$, proving~\textup{(b)}. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:factor} and Corollary~\ref{cor:2groups}}\label{sec:thm1}
+
+The engine behind Theorem~\ref{thm:factor} is an ensemble version of~\eqref{eq:Bm-def} obtained via chain powers on $G^N$, extending the characteristic-$2$ chain-power device of Song and Yue~\cite{SY26} to arbitrary finite abelian groups of torsion $r$.
+
+\begin{lemma}[Chain-Power Ensemble Lemma]\label{lem:ensemble}
+Let $G$ be a finite abelian group of torsion $r \ge 2$, let $\tau$ be a finite real-valued two-sided-admissible penalty on $G$, and set $M_\tau := \min_{H \le G} 2\tau(U_H)$. Then for every finite collection of distributions $P_1, \dots, P_s$ on $G$ and probability weights $p_1, \dots, p_s \ge 0$ ($\sum_{i=1}^s p_i = 1$),
+\begin{equation}\label{eq:ensemble}
+  M_\tau \le 2\sum_{i=1}^s p_i \tau(P_i) + B(r)\sum_{i,j=1}^s p_i p_j \dist{P_i}{P_j}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $B(r) = \infty$, there is nothing to prove; assume $B(r) < \infty$ and fix any real number $b > B(r)$ and any integer $N \ge 1$. The product group $G^N$ is finite and still has torsion $r$. For any $G^N$-valued random variable $Z = (Z_1, \dots, Z_N)$, define the chain-power penalty
+\[
+  \tau^{[N]}(Z) := \sum_{k=1}^N \tau(Z_k \mid Z_{<k}),
+\]
+where $Z_{<k} := (Z_1, \dots, Z_{k-1})$. We verify three properties of $\tau^{[N]}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Two-sided admissibility.} Translation invariance holds coordinatewise. For any finitely supported random variable $D$ jointly distributed with $Z$, applying the triangle inequality, two-sided admissibility of $\tau$ at each fixed prefix $z_{<k}$, and the mutual-information chain rule yields
+  \begin{align*}
+    |\tau^{[N]}(Z \mid D) - \tau^{[N]}(Z)|
+    &\le \sum_{k=1}^N \Ee_{z_{<k}}\big|\tau(Z_k \mid Z_{<k} = z_{<k}, D) - \tau(Z_k \mid Z_{<k} = z_{<k})\big| \\
+    &\le \frac{1}{2}\sum_{k=1}^N \cmut{Z_k}{D}{Z_{<k}} = \frac{1}{2}\mut{Z}{D}.
+  \end{align*}
+  \item \emph{Exact subgroup minimum $M_{\tau^{[N]}} = N M_\tau$.} Let $H \le G^N$ be any subgroup (not necessarily a product subgroup) and let $U_H = (U_1, \dots, U_N)$ be uniform on $H$. For each $1 \le k \le N$, let $\phi_k : H \to G^k$ be the projection onto the first $k$ coordinates. Since $\phi_k$ is a group homomorphism, $U_{\le k} = \phi_k(U_H)$ is uniform on the subgroup $\phi_k(H) \le G^k$. For every $u_{<k} \in \phi_{k-1}(H)$, the fibre $\{v \in G : (u_{<k}, v) \in \phi_k(H)\}$ is a coset $v_0(u_{<k}) + V_k$ of the single subgroup
+  \[
+    V_k := \{v \in G : \exists\, u_{>k} \in G^{N-k} \text{ with } (0^{k-1}, v, u_{>k}) \in H\} \le G,
+  \]
+  independent of $u_{<k}$, and the conditional law $(U_k \mid U_{<k} = u_{<k})$ is uniform on $v_0(u_{<k}) + V_k$. By translation invariance of $\tau$, $\tau(U_k \mid U_{<k}) = \tau(U_{V_k})$, and hence
+  \[
+    2\tau^{[N]}(U_H) = \sum_{k=1}^N 2\tau(U_{V_k}) \ge N M_\tau
+  \]
+  (with equality at $H = V_*^N$ where $2\tau(U_{V_*}) = M_\tau$).
+  \item \emph{Mixture sampling and $N \to \infty$ limit.} Sample $I \in \{1, \dots, s\}$ with $\Pp(I = i) = p_i$, and conditional on $I = i$, let $Z^{(N)} \sim P_i^{\otimes N}$ be $N$ independent draws from $P_i$. By two-sided admissibility of $\tau^{[N]}$ (in the reverse conditioning direction),
+  \[
+    2\tau^{[N]}(Z^{(N)}) \le 2\tau^{[N]}(Z^{(N)} \mid I) + \mut{Z^{(N)}}{I} \le 2N\sum_{i=1}^s p_i \tau(P_i) + \ent{I}.
+  \]
+  Let $(J, \wt{Z}^{(N)})$ be an independent copy of $(I, Z^{(N)})$. Then $\ent{Z^{(N)}} \ge \ent{Z^{(N)} \mid I} = N\sum_i p_i \ent{P_i}$, while
+  \[
+    \ent{Z^{(N)} - \wt{Z}^{(N)}} \le \ent{I, J} + \ent{Z^{(N)} - \wt{Z}^{(N)} \mid I, J} = 2\ent{I} + N\sum_{i,j=1}^s p_i p_j \ent{P_i - P_j},
+  \]
+  where $P_i - P_j$ denotes the difference of independent copies. Subtracting $\ent{Z^{(N)}}$ gives
+  \[
+    \dist{Z^{(N)}}{Z^{(N)}} \le N\sum_{i,j=1}^s p_i p_j \dist{P_i}{P_j} + 2\ent{I}.
+  \]
+\end{enumerate}
+Applying Definition~\ref{def:Bm} with constant $b > B(r)$ to $(G^N, \tau^{[N]}, Z^{(N)})$ gives a subgroup $H_N \le G^N$ with
+\[
+  N M_\tau \le 2\tau^{[N]}(U_{H_N}) \le 2\tau^{[N]}(Z^{(N)}) + b\,\dist{Z^{(N)}}{Z^{(N)}} \le 2N\sum_{i=1}^s p_i \tau(P_i) + b N\sum_{i,j=1}^s p_i p_j \dist{P_i}{P_j} + (1 + 2b)\ent{I}.
+\]
+Dividing by $N$, letting $N \to \infty$, and finally letting $b \downarrow B(r)$ yields~\eqref{eq:ensemble}.
+\end{proof}
+
+\begin{remark}[Attainment of $B(m)$ and reduction to finite groups]\label{rem:infimum}
+For any abelian group $G$ of torsion $m$, any finite real-valued two-sided-admissible penalty $\tau$ on $G$, and any finitely supported $X$, the subgroup $G_0 := \langle \supp(X) \rangle \le G$ is finite (of cardinality at most $m^{|\supp(X)|}$) and has torsion $m$. Restricting $\tau$ to $G_0$ and applying Definition~\ref{def:Bm} on $G_0$ for $b \downarrow B(m)$ shows that $M_{\tau|_{G_0}} = \min_{H \le G_0} 2\tau(U_H) \le 2\tau(X) + B(m)\dist{X}{X}$. Thus the infimum $B(m)$ is attained by a finite subgroup $H \le G_0 \le G$ for every fixed $(G, \tau, X)$. The same applies to $B_+(m)$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:factor}]
+By symmetry of $B(m_1 m_2)$ in $(m_1, m_2)$, it suffices to prove
+\[
+  B(m_1 m_2) \le B(m_1) + B(m_2) + 2 + f(m_2),
+\]
+and then swap $m_1$ and $m_2$ to obtain $\min(m_1, m_2)$. If $B(m_1) = \infty$ or $B(m_2) = \infty$, the bound is trivial; assume both are finite. Let $G$ be an abelian group of torsion $m = m_1 m_2$, let $\tau$ be a finite real-valued two-sided-admissible penalty on $G$, and let $X$ be a finitely supported $G$-valued random variable. By Remark~\ref{rem:infimum}, we may replace $G$ by the finite subgroup $G_0 := \langle \supp(X) \rangle$ of torsion $m_1 m_2$; any subgroup $H \le G_0$ is then a finite subgroup of $G$. We drop the subscript and assume $G$ is finite of torsion $m_1 m_2$.
+
+\medskip\noindent\textbf{Step 1: Fibre projection onto $G[m_1]$.}
+Consider the homomorphism $\pi : G \to G$, $\pi(x) := m_1 x$, whose kernel is the $m_1$-torsion subgroup $G[m_1] := \{g \in G : m_1 g = 0\}$. For each $y \in \supp(\pi(X))$ with $p_y := \Pp(\pi(X) = y)$, write $X_y := (X \mid \pi(X) = y)$, choose a coset representative $c_y \in G$ with $\pi(c_y) = y$, and define the shifted variable $\wt{X}_y := X_y - c_y$, which takes values in $G[m_1]$. By translation invariance of $\dist{\cdot}{\cdot}$, both $\dist{\wt{X}_y}{Z} = \dist{X_y}{Z}$ and $\dist{\wt{X}_y}{\wt{X}_{y'}} = \dist{X_y}{X_{y'}}$ are independent of the choice of $c_y$.
+
+Define the averaged reference penalty $\tau_{\mathrm{fib}}(Z) := \sum_y p_y \dist{\wt{X}_y}{Z}$ on $G[m_1]$. By Proposition~\ref{prop:penalties}(c), each $\dist{\wt{X}_y}{\cdot}$ is two-sided-admissible on $G[m_1]$, and hence so is their convex combination $\tau_{\mathrm{fib}}$. Applying Lemma~\ref{lem:ensemble} to $(G[m_1], \tau_{\mathrm{fib}})$ with ensemble $\{(p_y, \wt{X}_y)\}$ yields a subgroup $K \le G[m_1]$ satisfying
+\[
+  2\Ee_y\,\dist{X_y}{U_K} = 2\tau_{\mathrm{fib}}(U_K) \le 2\sum_y p_y \tau_{\mathrm{fib}}(\wt{X}_y) + B(m_1)\sum_{y, y'} p_y p_{y'} \dist{\wt{X}_y}{\wt{X}_{y'}} = \big(2 + B(m_1)\big)\,\Ee_{y, y'}\,\dist{X_y}{X_{y'}}.
+\]
+By the fibring bound of Lemma~\ref{lem:ruzsa}(i) applied to $\pi$, $\Ee_{y, y'}\,\dist{X_y}{X_{y'}} \le \dist{X}{X}$, and therefore
+\begin{equation}\label{eq:t1-step1}
+  2\Ee_y\,\dist{X_y}{U_K} \le \big(2 + B(m_1)\big)\dist{X}{X}.
+\end{equation}
+
+\medskip\noindent\textbf{Step 2: Exact quotient identity and pushforward penalty.}
+Let $q : G \to \obar{G} := G / K$ be the quotient map and set $\obar{X} := q(X)$. Because $K \le G[m_1] = \ker(\pi)$, $\pi$ factors as $\pi = \bar{\pi} \circ q$ for a homomorphism $\bar{\pi} : \obar{G} \to m_1 G$. For any $G$-valued random variable $Z$ independent of $U_K$, every $g \in G$ satisfies $\Pp(Z + U_K = g) = |K|^{-1}\Pp(q(Z) = q(g))$, giving the exact identity
+\begin{equation}\label{eq:add-uK}
+  \ent{Z + U_K} = \ent{q(Z)} + \log|K|.
+\end{equation}
+Applying~\eqref{eq:add-uK} to $X_y - U_K$ (with $U_K = -U_K$) yields $2\dist{X_y}{U_K} = 2\ent{\obar{X}_y} + \log|K| - \ent{X_y}$, where $\obar{X}_y := (\obar{X} \mid \bar{\pi}(\obar{X}) = y) = q(X_y)$. Averaging over $y$ and substituting $\ent{X \mid \pi(X)} = \ent{\obar{X} \mid \bar{\pi}(\obar{X})} + \ent{X \mid \obar{X}}$ (valid because $\pi(X) = \bar{\pi}(\obar{X})$ is a deterministic function of $\obar{X}$) gives the exact decomposition
+\begin{equation}\label{eq:t1-quot-id}
+  2\Ee_y\,\dist{X_y}{U_K} = \ent{\obar{X} \mid \bar{\pi}(\obar{X})} + \big(\log|K| - \ent{X \mid \obar{X}}\big).
+\end{equation}
+Now define the pushforward penalty $\bar{\tau}$ on $\obar{G}$ by $\bar{\tau}(\obar{Z}) := \tau(Z + U_K)$, where $Z$ is any lift of $\obar{Z}$ to $G$ independent of $U_K$. The distribution of $Z + U_K$ depends only on $\obar{Z}$, so $\bar{\tau}$ is well defined and translation-invariant. Moreover, for any jointly distributed $(\obar{Z}, D)$ with lift $(Z, D)$ independent of $U_K$, \eqref{eq:add-uK} gives
+\[
+  \mut{Z + U_K}{D} = (\ent{\obar{Z}} + \log|K|) - (\ent{\obar{Z} \mid D} + \log|K|) = \mut{\obar{Z}}{D},
+\]
+so $|\bar{\tau}(\obar{Z} \mid D) - \bar{\tau}(\obar{Z})| = |\tau(Z + U_K \mid D) - \tau(Z + U_K)| \le \frac{1}{2}\mut{Z + U_K}{D} = \frac{1}{2}\mut{\obar{Z}}{D}$. Thus $\bar{\tau}$ is two-sided-admissible on $\obar{G}$. For every subgroup $\obar{H} \le \obar{G}$, $U_{q^{-1}(\obar{H})}$ has the same law as $Z_{\obar{H}} + U_K$ for any lift $Z_{\obar{H}}$ of $U_{\obar{H}}$, so $\bar{\tau}(U_{\obar{H}}) = \tau(U_{q^{-1}(\obar{H})})$. Finally, by convolution admissibility of $\tau$ (Proposition~\ref{prop:penalties}(a)) and~\eqref{eq:add-uK},
+\begin{equation}\label{eq:t1-push}
+  2\bar{\tau}(\obar{X}) - 2\tau(X) = 2\tau(X + U_K) - 2\tau(X) \le \ent{X + U_K} - \ent{X} = \log|K| - \ent{X \mid \obar{X}}.
+\end{equation}
+
+\medskip\noindent\textbf{Step 3: Killing the torsion lift via the $m_2$-dilate.}
+Let $\obar{X}_1, \obar{X}_2$ be independent copies of $\obar{X}$. Because $G$ has torsion $m_1 m_2$, for every $\bar{x} = q(x) \in \obar{G}$ we have $m_2 \bar{\pi}(\bar{x}) = m_2 m_1 x = 0$. Consequently,
+\[
+  \bar{\pi}(\obar{X}_1 - m_2 \obar{X}_2) = \bar{\pi}(\obar{X}_1) - m_2 \bar{\pi}(\obar{X}_2) = \bar{\pi}(\obar{X}_1)
+\]
+is a deterministic function of $\obar{X}_1 - m_2 \obar{X}_2$. By the chain rule, conditioning reducing entropy, and independence of $\obar{X}_1$ and $\obar{X}_2$,
+\[
+  \ent{\obar{X}_1 - m_2\obar{X}_2} = \ent{\bar{\pi}(\obar{X}_1)} + \ent{\obar{X}_1 - m_2\obar{X}_2 \mid \bar{\pi}(\obar{X}_1)} \ge \ent{\bar{\pi}(\obar{X}_1)} + \ent{\obar{X}_1 - m_2\obar{X}_2 \mid \obar{X}_1} = \ent{\bar{\pi}(\obar{X})} + \ent{m_2\obar{X}}.
+\]
+On the other hand, Lemma~\ref{lem:bukh} gives $\ent{\obar{X}_1 - m_2\obar{X}_2} \le \ent{\obar{X}} + f(m_2)\dist{\obar{X}}{\obar{X}}$. Subtracting $\ent{\bar{\pi}(\obar{X})}$ from both sides yields
+\begin{equation}\label{eq:t1-step3}
+  \ent{m_2\obar{X}} \le \ent{\obar{X} \mid \bar{\pi}(\obar{X})} + f(m_2)\dist{\obar{X}}{\obar{X}}.
+\end{equation}
+
+\medskip\noindent\textbf{Step 4: Fibre projection onto $\obar{G}[m_2]$ and pullback.}
+Consider the homomorphism $\psi : \obar{G} \to \obar{G}$, $\psi(\bar{x}) := m_2\bar{x}$, with kernel $\obar{G}[m_2]$ of torsion $m_2$. For each $z \in \supp(\psi(\obar{X}))$, write $\obar{X}_z := (\obar{X} \mid m_2\obar{X} = z)$ and shift each $\obar{X}_z$ by a representative $c_z$ with $m_2 c_z = z$ into $\obar{G}[m_2]$. By translation invariance of $\bar{\tau}$ and $\dist{\cdot}{\cdot}$, applying Lemma~\ref{lem:ensemble} to $(\obar{G}[m_2], \bar{\tau}|_{\obar{G}[m_2]})$ produces a subgroup $\obar{H} \le \obar{G}[m_2]$ such that, setting $H := q^{-1}(\obar{H}) \le G$,
+\begin{equation}\label{eq:t1-step4}
+  2\tau(U_H) = 2\bar{\tau}(U_{\obar{H}}) \le 2\bar{\tau}(\obar{X} \mid m_2\obar{X}) + B(m_2)\,\Ee_{z, z'}\,\dist{\obar{X}_z}{\obar{X}_{z'}}.
+\end{equation}
+By conditioning admissibility of $\bar{\tau}$ (noting $\mut{\obar{X}}{m_2\obar{X}} = \ent{m_2\obar{X}}$) and the fibring bound of Lemma~\ref{lem:ruzsa}(i) for $\psi$,
+\begin{equation}\label{eq:t1-step4b}
+  2\bar{\tau}(\obar{X} \mid m_2\obar{X}) \le 2\bar{\tau}(\obar{X}) + \ent{m_2\obar{X}}, \qquad \Ee_{z, z'}\,\dist{\obar{X}_z}{\obar{X}_{z'}} \le \dist{\obar{X}}{\obar{X}}.
+\end{equation}
+
+\medskip\noindent\textbf{Step 5: Exact cancellation.}
+Combining~\eqref{eq:t1-step4}, \eqref{eq:t1-step4b}, \eqref{eq:t1-push}, and~\eqref{eq:t1-step3}, the two terms $\log|K| - \ent{X \mid \obar{X}}$ and $\ent{\obar{X} \mid \bar{\pi}(\obar{X})}$ recombine via~\eqref{eq:t1-quot-id} into $2\Ee_y\,\dist{X_y}{U_K}$:
+\begin{align*}
+  2\tau(U_H)
+  &\le 2\tau(X) + \big(\log|K| - \ent{X \mid \obar{X}}\big) + \ent{\obar{X} \mid \bar{\pi}(\obar{X})} + \big(f(m_2) + B(m_2)\big)\dist{\obar{X}}{\obar{X}} \\
+  &= 2\tau(X) + 2\Ee_y\,\dist{X_y}{U_K} + \big(f(m_2) + B(m_2)\big)\dist{\obar{X}}{\obar{X}}.
+\end{align*}
+Substituting~\eqref{eq:t1-step1} and homomorphism contraction $\dist{\obar{X}}{\obar{X}} \le \dist{X}{X}$ (Lemma~\ref{lem:ruzsa}(i)) gives
+\[
+  2\tau(U_H) \le 2\tau(X) + \big(B(m_1) + B(m_2) + 2 + f(m_2)\big)\dist{X}{X}.
+\]
+Hence $B(m_1 m_2) \le B(m_1) + B(m_2) + 2 + f(m_2)$, and swapping $m_1, m_2$ completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:2groups}]
+\textup{(d)} Write the prime factorization of $m \ge 2$ with multiplicity as $m = q_1 q_2 \cdots q_t$ ordered so that $q_1 \le q_2 \le \dots \le q_t = \pmax(m)$. Applying Theorem~\ref{thm:factor} inductively by peeling off $q_1$, then $q_2$, up to $q_{t-1}$ (so at step $j$ we have $\min(q_j, q_{j+1}\cdots q_t) = q_j$) yields
+\[
+  B(m) \le \sum_{j=1}^t B(q_j) + \sum_{j=1}^{t-1} \big(2 + f(q_j)\big) = \sum_{i=1}^r e_i B(p_i) + \sum_{i=1}^r e_i\big(2 + f(p_i)\big) - \big(2 + f(\pmax(m))\big).
+\]
+For $m = p^a$ this simplifies to $B(p^a) \le a B(p) + (a - 1)(2 + f(p))$.
+
+\textup{(a)--(b)} Setting $p = 2$ and $f(2) = 3$ gives $B(2^a) \le a B(2) + 5(a - 1) = (B(2) + 5)\log_2 m - 5$. By Liao~\cite[Lemma~7]{Lia24} (verified in Lean~4; note that every two-sided-admissible penalty on $\Ff_2^n$ is admissible and continuous by Proposition~\ref{prop:penalties}(a)--(b)), $B(2) \le 8$, giving $B(2^a) \le 13\log_2 m - 5$. Using Uyar's Lean~4.34.0-verified general two-sided-admissible bound $B(2) \le 806147/200000 = 4.030735$~\cite{Uya26} (sharpening Song and Yue's $B(2) \le 857363397/200000000 < 4.287$~\cite{SY26}) gives $B(2^a) \le 9.030735\log_2 m - 5$, while substituting $B(2) = 3986800651/1000000000$ (matching Iqbal's universal KL constant $c_{\mathrm{KL}}$~\cite{Iqb26}) yields $B(2^a) \le 8.986800651\log_2 m - 5$. The covering bounds follow immediately from Proposition~\ref{prop:covering} with $\pmax(2^a) = 2$.
+
+\textup{(c)} Let $a = 2h \ge 2$, $m = 2^{2h}$, and $A := \{0, 1, \dots, 2^h - 1\} \subseteq \Zz/m\Zz$. Then $|A| = 2^h$, $|A + A| = |A - A| = 2^{h+1} - 1 < 2|A|$, and $\dist{U_A}{U_A} \le \log(|A - A|/|A|) < 1$ (and likewise $\dist{U_A}{-U_A} < 1$). Every subgroup of $\Zz/m\Zz$ is of the form $H_k = 2^k \Zz / 2^{2h} \Zz$ for some $0 \le k \le 2h$, of order $|H_k| = 2^{2h - k}$. Since $A$ is a contiguous interval of length $2^h$, the maximum intersection of $A$ with a coset of $H_k$ (an arithmetic progression of step $2^k$) is
+\[
+  m_A(H_k) = \left\lceil \frac{2^h}{2^k} \right\rceil = \begin{cases} 2^{h-k}, & 0 \le k \le h, \\ 1, & h \le k \le 2h. \end{cases}
+\]
+By Proposition~\ref{prop:penalties}(d),
+\[
+  2\tau_A(U_{H_k}) = \log\frac{|A|\,|H_k|}{m_A(H_k)^2} = \begin{cases} \log\dfrac{2^h \cdot 2^{2h-k}}{2^{2h-2k}} = h + k \ge h, & 0 \le k \le h, \\[8pt] \log(2^h \cdot 2^{2h-k}) = 3h - k \ge h, & h \le k \le 2h. \end{cases}
+\]
+Thus $2\tau_A(U_H) \ge h = \frac{1}{2}\log_2 m$ for every subgroup $H \le \Zz/m\Zz$, while $\tau_A(U_A) = 0$ and $\dist{U_A}{U_A}, \dist{U_A}{-U_A} < 1$, forcing $B(m) \ge \frac{1}{2}\log_2 m$ and $B_+(m) \ge \frac{1}{2}\log_2 m$. Moreover, any subgroup $H_k$ with $|H_k| \le |A|$ satisfies $k \ge h$, hence $m_A(H_k) = 1$, so covering $A$ by translates of $H_k$ requires at least $|A|/1 = 2^h = \sqrt{m} = 2^{\frac{1}{2}\log_2 m}$ translates.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:oddp} (\texorpdfstring{$O(p^2)$}{O(p squared)} for odd torsion)}\label{sec:thm2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:oddp}]
+Let $p \ge 3$ be an odd integer, set $q := (p - 1)/2 \ge 1$, $L := \lceil \log_2 q \rceil$ (with $L = 0$ if $q = 1$), and
+\[
+  \eta_p := \left(\frac{9}{2}p^2 - \frac{11}{2}p + pL\right)^{-1}.
+\]
+Let $G$ be an abelian group of torsion $p$, let $\tau$ be a finite real-valued admissible (one-sided) penalty on $G$, and let $(X_0^{(0)}, \dots, X_{p-1}^{(0)})$ be a $p$-tuple of finitely supported $G$-valued random variables. Restricting to the finite subgroup $G_0 := \langle \bigcup_{r=0}^{p-1} \supp(X_r^{(0)}) \rangle \le G$ (which has torsion $p$), consider the functional on the compact space $\Delta(G_0)^p$:
+\[
+  \Phi(Z_0, \dots, Z_{p-1}) := \mdist{Z_0, \dots, Z_{p-1}} + \eta_p \sum_{r=0}^{p-1} \tau(Z_r).
+\]
+By Proposition~\ref{prop:penalties}(b), $\tau$ is lower semicontinuous on $\Delta(G_0)$, and $\mdist{\cdot}$ is continuous on $\Delta(G_0)^p$; hence $\Phi$ is lower semicontinuous on the compact set $\Delta(G_0)^p$ and attains its global minimum at some $p$-tuple $(X_0, \dots, X_{p-1}) \in \Delta(G_0)^p$.
+
+Set $k := \mdist{X_0, \dots, X_{p-1}} \ge 0$. If $k = 0$, then Lemma~\ref{lem:ruzsa}(v) yields a finite subgroup $H \le G_0 \le G$ such that every $X_r$ is uniform on a coset of $H$; by translation invariance of $\tau$ and minimality of $\Phi$,
+\[
+  \eta_p \cdot p\tau(U_H) = \Phi(X_0, \dots, X_{p-1}) \le \Phi(X_0^{(0)}, \dots, X_{p-1}^{(0)}) = \mdist{X_0^{(0)}, \dots, X_{p-1}^{(0)}} + \eta_p \sum_{r=0}^{p-1} \tau(X_r^{(0)}),
+\]
+which rearranges to~\eqref{eq:oddp-multi}. To prove~\eqref{eq:oddp-multi}, it therefore suffices to assume $k > 0$ and derive a contradiction. Write $\eta := \eta_p$ for brevity.
+
+\medskip\noindent\textbf{Step 1: Latin-square array and dual mutual-information bounds.}
+Index rows and columns by $\Zz/p\Zz$, and let $(Y_{i,j})_{i,j \in \Zz/p\Zz}$ be jointly independent $G_0$-valued random variables with $Y_{i,j} \sim X_{i - j \bmod p}$. Define the row sums, column sums, anti-diagonal sums, and total sum:
+\[
+  P_i := \sum_{j \in \Zz/p\Zz} Y_{i,j}, \qquad Q_j := \sum_{i \in \Zz/p\Zz} Y_{i,j}, \qquad R_r := \sum_{\substack{i,j \in \Zz/p\Zz \\ i + j = -r}} Y_{i,j}, \qquad W := \sum_{i,j \in \Zz/p\Zz} Y_{i,j}.
+\]
+Notice that $(P_i)_i$ are independent, $(Q_j)_j$ are independent, and $(R_r)_r$ are independent, with $\sum_i P_i = \sum_j Q_j = \sum_r R_r = W$. Let $S$ denote a random variable distributed as the independent sum $\sum_{r=0}^{p-1} X_r$, so that
+\[
+  \ent{S} = k + \frac{1}{p}\sum_{r=0}^{p-1} \ent{X_r}, \qquad \Delta := \ent{W} - \ent{S} = \mdist{S, \dots, S} \ge 0.
+\]
+Define the three conditional mutual informations
+\[
+  \calI_1 := \cmut{(P_i)_i}{(Q_j)_j}{W}, \qquad \calI_2 := \cmut{(R_r)_r}{(Q_j)_j}{W}, \qquad \calI_3 := \cmut{(P_i)_i}{(R_r)_r}{W}.
+\]
+Because $p$ is odd ($\gcd(2, p) = 1$), we consider three $p \times p$ re-indexings of the independent array $(Y_{i,j})$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $M^{(1)}_{i,j} := Y_{i,j} \sim X_{i-j}$, with row sums $P_i$, column sums $Q_j$, and mutual information $\calI_1$;
+  \item $M^{(2)}_{i,j} := Y_{-i-j, j} \sim X_{-i-2j}$, with row sums $R_i$, column sums $Q_j$, and mutual information $\calI_2$;
+  \item $M^{(3)}_{i,j} := Y_{i, -i-j} \sim X_{2i+j}$, with row sums $P_i$, column sums $R_j$, and mutual information $\calI_3$.
+\end{enumerate}
+Since $\gcd(2, p) = 1$, in every orientation $s \in \{1, 2, 3\}$ each map $j \mapsto i - j$, $i \mapsto i - j$, $j \mapsto -i - 2j$, $i \mapsto -i - 2j$, $j \mapsto 2i + j$, $i \mapsto 2i + j$ is a bijection on $\Zz/p\Zz$. Thus every row and every column of $M^{(s)}$ is a permutation of $(X_0, \dots, X_{p-1})$; in particular, every row sum $V_i \sim S$, every column has multidistance $k$, and every column has penalty sum $\sum_{i=0}^{p-1}\tau(M^{(s)}_{i,j}) = \sum_{r=0}^{p-1}\tau(X_r)$.
+
+\begin{claim}[Dual Step-1 bounds]\label{cl:step1}
+For every $s \in \{1, 2, 3\}$, we have simultaneously
+\begin{equation}\label{eq:step1-dual}
+  \calI_s \le p\eta k \qquad \text{and} \qquad \calI_s \le \left(1 + \frac{p\eta}{2}\right) k - \Delta.
+\end{equation}
+\end{claim}
+
+\begin{proof}[Proof of Claim~\ref{cl:step1}]
+Fix an orientation $s \in \{1, 2, 3\}$ and write $M_{i,j} := M^{(s)}_{i,j}$ ($0 \le i,j \le p-1$), $S_{i,j} := \sum_{t=j}^{p-1} M_{i,t}$, and $V_i := S_{i,0} \sim S$. By Lemma~\ref{lem:cor44},
+\[
+  \calI_s \le \sum_{j=0}^{p-2} A_j + B, \qquad A_j := k - \mdist{(M_{i,j})_i \mid (S_{i,j})_i}, \qquad B := k - \mdist{(V_i)_i}.
+\]
+Because $(X_0, \dots, X_{p-1})$ minimizes $\Phi$ on $\Delta(G_0)^p$, averaging $\Phi((M_{i,j} \mid S_{i,j} = s_i)_i) \ge \Phi(X_0, \dots, X_{p-1})$ over the independent tuple $(S_{i,j})_i$ and applying one-sided conditioning admissibility of $\tau$ yields
+\[
+  A_j \le \eta \sum_{i=0}^{p-1} \big(\tau(M_{i,j} \mid S_{i,j}) - \tau(M_{i,j})\big) \le \frac{\eta}{2}\sum_{i=0}^{p-1} \mut{M_{i,j}}{S_{i,j}}.
+\]
+Since $S_{i,j} = M_{i,j} + S_{i, j+1}$ with $M_{i,j}$ independent of $S_{i, j+1}$, we have $\mut{M_{i,j}}{S_{i,j}} = \ent{S_{i,j}} - \ent{S_{i, j+1}}$. Summing over $j = 0, \dots, p - 2$ telescopes with zero $\dist{X_r}{X_r}$ loss:
+\begin{equation}\label{eq:sum-Aj}
+  \sum_{j=0}^{p-2} A_j \le \frac{\eta}{2}\sum_{i=0}^{p-1}\big(\ent{V_i} - \ent{M_{i, p-1}}\big) = \frac{\eta}{2}\left(p\ent{S} - \sum_{r=0}^{p-1}\ent{X_r}\right) = \frac{p\eta}{2} k.
+\end{equation}
+For the final term $B$, on the one hand $V_0, \dots, V_{p-1}$ are independent copies of $S$ summing to $W$, so $\mdist{(V_i)_i} = \ent{W} - \ent{S} = \Delta$, giving $B = k - \Delta$ identically; combining with~\eqref{eq:sum-Aj} yields the second bound in~\eqref{eq:step1-dual}. On the other hand, minimality of $\Phi$ at $(V_0, \dots, V_{p-1})$ and one-sided convolution admissibility on $V_i = M_{i, p-1} + \sum_{t=0}^{p-2} M_{i,t}$ give
+\[
+  B = k - \mdist{(V_i)_i} \le \eta \sum_{i=0}^{p-1} \big(\tau(V_i) - \tau(M_{i, p-1})\big) \le \frac{\eta}{2}\sum_{i=0}^{p-1}\big(\ent{V_i} - \ent{M_{i, p-1}}\big) = \frac{p\eta}{2} k,
+\]
+and adding~\eqref{eq:sum-Aj} yields the first bound $\calI_s \le p\eta k$.
+\end{proof}
+
+\medskip\noindent\textbf{Step 2: Balanced dilates and linear-in-$p$ entropy bound.}
+Identify $\Zz/p\Zz$ with the balanced set of representatives $\{-q, \dots, -1, 0, 1, \dots, q\}$ (where $q = (p-1)/2 \ge 1$) and define
+\[
+  Z_1 := \sum_{i=-q}^q i P_i, \qquad Z_2 := \sum_{j=-q}^q j Q_j, \qquad Z_3 := \sum_{r=-q}^q r R_r.
+\]
+For every $(i, j) \in (\Zz/p\Zz)^2$, the variable $Y_{i,j}$ appears in $P_i$ with coefficient $i$, in $Q_j$ with coefficient $j$, and in $R_{-i-j}$ with coefficient $-i-j$; because $G_0$ has torsion $p$, the coefficients sum to $0 \bmod p$, and therefore
+\begin{equation}\label{eq:Z-sum}
+  Z_1 + Z_2 + Z_3 = 0
+\end{equation}
+identically. To bound $\ent{Z_2} - \ent{S}$ linearly in $p$, write for each $1 \le r \le q$ the partial weighted sum
+\[
+  T_r := \sum_{j=1}^r j Q_j,
+\]
+so that $T_1 = Q_1 \sim S$ and $Z_2 = T_q - \wt{T}_q$, where $\wt{T}_q := \sum_{j=1}^q j Q_{-j}$ is an independent copy of $T_q$ (since $\{1, \dots, q\}$ and $\{-q, \dots, -1\}$ are disjoint in $\Zz/p\Zz$).
+
+\begin{claim}[Linear-in-$p$ dilate estimates]\label{cl:dilates}
+Let $T'_r$ denote an independent copy of $T_r$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For all integers $1 \le s \le r \le q$,
+  \[
+    \ent{T_r + T'_s} - \ent{T_r} \le s\,\dist{S}{-S} \qquad \text{and} \qquad \ent{T_r - T'_r} - \ent{T_r} \le r\,\dist{S}{S}.
+  \]
+  \item For all integers $1 \le s \le r$ with $m := r + s \le q$,
+  \[
+    \ent{T_m} - \ent{T_r} \le 2s\,\dist{S}{-S} + r\,\dist{S}{S}.
+  \]
+  \item Consequently,
+  \begin{equation}\label{eq:HZ2-bound}
+    \ent{Z_2} - \ent{S} \le (3p - 7 + 2L)\,\Delta.
+  \end{equation}
+\end{enumerate}
+\end{claim}
+
+\begin{proof}[Proof of Claim~\ref{cl:dilates}]
+\textup{(a)} Write $T_r + T'_s = T_r + \sum_{j=1}^s j Q'_j$, where $T_r, Q'_1, \dots, Q'_s$ are jointly independent. By Lemma~\ref{lem:ruzsa}(iii)~\eqref{eq:kv1},
+\[
+  \ent{T_r + T'_s} - \ent{T_r} \le \sum_{j=1}^s \big(\ent{T_r + j Q'_j} - \ent{T_r}\big).
+\]
+For each $1 \le j \le s \le r$, write $T_r = j Q_j + U_j$ with $U_j := \sum_{t \in \{1,\dots,r\}\setminus\{j\}} t Q_t$ independent of $(Q_j, Q'_j)$. By the $n = 2$ case of~\eqref{eq:kv1} (removing the independent variable $U_j$ increases the entropy increment) and homomorphism contraction~\eqref{eq:hom-sum} for $\phi_j(x) = jx$ (no injectivity needed even when $\gcd(j, p) > 1$),
+\begin{align*}
+  \ent{T_r + j Q'_j} - \ent{T_r}
+  &= \ent{j Q_j + U_j + j Q'_j} - \ent{j Q_j + U_j} \\
+  &\le \ent{j(Q_j + Q'_j)} - \ent{j Q_j} \le \ent{Q_j + Q'_j} - \ent{Q_j} = \dist{S}{-S}.
+\end{align*}
+Summing over $j = 1, \dots, s$ gives the first inequality. Replacing $+j Q'_j$ by $-j Q'_j$ for $j = 1, \dots, r$ yields the second inequality identically.
+
+\textup{(b)} Split $T_m = \sum_{j=1}^r j Q_j + \sum_{t=1}^s (r + t) Q_{r+t} = (T_r + T'_s) + r W'_s$, where $T'_s := \sum_{t=1}^s t Q_{r+t} \sim T_s$ and $W'_s := \sum_{t=1}^s Q_{r+t}$. Although $T'_s$ and $W'_s$ are correlated, both are independent of a fresh copy $T''_r = \sum_{j=1}^r j Q''_j$ of $T_r$ (independent of $(Q_1, \dots, Q_m)$). Applying Ruzsa submodularity~\eqref{eq:rcv} with $U = T_r + T'_s$, $V = -r W'_s$, and $Y = T''_r$, and subtracting $2\ent{T_r} = \ent{T_r} + \ent{T''_r}$, gives
+\[
+  \ent{T_m} - \ent{T_r} \le \big(\ent{T_r - T''_r + T'_s} - \ent{T_r}\big) + \big(\ent{T''_r + r W'_s} - \ent{T''_r}\big).
+\]
+In the first term, $T_r$, $-T''_r$, and $T'_s$ are jointly independent, so~\eqref{eq:kv1} ($n = 2$) and part~\textup{(a)} give
+\[
+  \ent{T_r - T''_r + T'_s} - \ent{T_r} \le \big(\ent{T_r - T''_r} - \ent{T_r}\big) + \big(\ent{T_r + T'_s} - \ent{T_r}\big) \le r\,\dist{S}{S} + s\,\dist{S}{-S}.
+\]
+In the second term, $T''_r, r Q_{r+1}, \dots, r Q_{r+s}$ are jointly independent and $r Q''_r$ appears as a summand of $T''_r$; applying~\eqref{eq:kv1}, removing $\sum_{j=1}^{r-1} j Q''_j$, and applying homomorphism contraction~\eqref{eq:hom-sum} for $\phi_r(x) = rx$ yields
+\[
+  \ent{T''_r + r W'_s} - \ent{T''_r} \le \sum_{t=1}^s \big(\ent{T''_r + r Q_{r+t}} - \ent{T''_r}\big) \le \sum_{t=1}^s \big(\ent{r(Q''_r + Q_{r+t})} - \ent{r Q''_r}\big) \le s\,\dist{S}{-S}.
+\]
+Adding the two estimates proves~\textup{(b)}.
+
+\textup{(c)} Define $m_0 := q$ and $m_{t+1} := \lceil m_t / 2 \rceil$, $s_t := m_t - m_{t+1} = \lfloor m_t / 2 \rfloor \le m_{t+1}$. Since $2^{\ell-1} < m \le 2^\ell$ implies $2^{\ell-2} < \lceil m/2 \rceil \le 2^{\ell-1}$, this sequence reaches $m_L = 1$ in exactly $L = \lceil \log_2 q \rceil$ steps. Moreover, $\sum_{t=0}^{L-1} s_t = m_0 - m_L = q - 1$, and because $m_{t+1} \le s_t + 1$ for every $t$, we have $\sum_{t=0}^{L-1} m_{t+1} \le q - 1 + L$. Summing~\textup{(b)} from $t = 0$ to $L - 1$ (with $T_1 \sim S$) and adding $\ent{Z_2} - \ent{T_q} = \ent{T_q - \wt{T}_q} - \ent{T_q} \le q\,\dist{S}{S}$ from~\textup{(a)} gives
+\[
+  \ent{Z_2} - \ent{S} \le 2(q - 1)\,\dist{S}{-S} + (2q - 1 + L)\,\dist{S}{S}.
+\]
+Because $W = Q_0 + Q_1 + \dots + Q_{p-1}$ sums $p \ge 3$ independent copies of $S$, we have $\dist{S}{-S} = \ent{Q_1 + Q_2} - \ent{S} \le \ent{W} - \ent{S} = \Delta$, and Lemma~\ref{lem:ruzsa}(ii) gives $\dist{S}{S} \le 2\dist{S}{-S} \le 2\Delta$. Substituting $q = (p - 1)/2$ yields
+\[
+  \ent{Z_2} - \ent{S} \le \big(2(q - 1) + 2(2q - 1 + L)\big)\Delta = (6q - 4 + 2L)\Delta = (3p - 7 + 2L)\Delta. \qedhere
+\]
+\end{proof}
+
+\medskip\noindent\textbf{Step 3: Sharp endgame and exact $\Delta$-cancellation.}
+For each $(z, w) \in \supp(Z_3, W)$, define the conditional variable $U_{z,w} := (Z_2 \mid Z_3 = z, W = w)$. Minimality of $\Phi$ at the diagonal $p$-tuple $(U_{z,w}, \dots, U_{z,w})$, averaged over $(Z_3, W)$, gives
+\begin{equation}\label{eq:R0}
+  k \le \Ee_{z,w}\,\mdist{U_{z,w}, \dots, U_{z,w}} + \eta\left(p\tau(Z_2 \mid Z_3, W) - \sum_{r=0}^{p-1}\tau(X_r)\right).
+\end{equation}
+We bound each term on the right-hand side of~\eqref{eq:R0}.
+
+\emph{Endgame multidistance bound.} Fix $w \in \supp(W)$ and apply Lemma~\ref{lem:bsg} to $A := (Z_1 \mid W = w)$ and $B := (Z_2 \mid W = w)$, whose sum by~\eqref{eq:Z-sum} is $A + B = (-Z_3 \mid W = w)$. On the event $\{Z_3 = z, W = w\}$, we have $Z_1 = -U_{z,w} - z$, so translation invariance of $\dist{\cdot}{\cdot}$ gives $\dist{(Z_1 \mid Z_3 = z, W = w)}{(Z_2 \mid Z_3 = z, W = w)} = \dist{-U_{z,w}}{U_{z,w}}$. Averaging Lemma~\ref{lem:bsg} over $W = w$ and applying data processing (as $Z_1, Z_2, Z_3$ are functions of $(P_i)_i, (Q_j)_j, (R_r)_r$, respectively) yields
+\[
+  \Ee_{z,w}\,\dist{-U_{z,w}}{U_{z,w}} \le \cmut{Z_1}{Z_2}{W} + \cmut{Z_2}{Z_3}{W} + \cmut{Z_1}{Z_3}{W} \le \calI_1 + \calI_2 + \calI_3.
+\]
+Applying Madiman's bound $\mdist{U_{z,w}, \dots, U_{z,w}} \le (p - 1)\dist{-U_{z,w}}{U_{z,w}}$ from~\eqref{eq:madiman-multi} directly (avoiding the extra factor of~$2$ incurred by passing through $\dist{U_{z,w}}{U_{z,w}}$) gives
+\begin{equation}\label{eq:R1}
+  \Ee_{z,w}\,\mdist{U_{z,w}, \dots, U_{z,w}} \le (p - 1)(\calI_1 + \calI_2 + \calI_3).
+\end{equation}
+
+\emph{Endgame penalty bound.} Using one-sided conditioning admissibility twice (first on $Z_3$ given $W$, then on $W$) and data processing $\cmut{Z_2}{Z_3}{W} \le \calI_2$,
+\[
+  \tau(Z_2 \mid Z_3, W) \le \tau(Z_2 \mid W) + \frac{1}{2}\cmut{Z_2}{Z_3}{W} \le \tau(Z_2) + \frac{1}{2}\mut{Z_2}{W} + \frac{1}{2}\calI_2.
+\]
+Because $q \ge 1$, the term $+1 \cdot Q_1$ appears in $Z_2$ and is independent of $\sum_{j \ne 1} j Q_j$; one-sided convolution admissibility gives $\tau(Z_2) \le \tau(Q_1) + \frac{1}{2}(\ent{Z_2} - \ent{Q_1}) = \tau(S) + \frac{1}{2}(\ent{Z_2} - \ent{S})$. Similarly, for each $r \in \{0, \dots, p-1\}$, convolution admissibility on $S \sim X_r + \sum_{s \ne r} X_s$ yields $\tau(S) \le \tau(X_r) + \frac{1}{2}(\ent{S} - \ent{X_r})$; averaging over $r$ gives $\tau(S) \le \frac{1}{p}\sum_{r=0}^{p-1}\tau(X_r) + \frac{1}{2}k$. Chaining these estimates and multiplying by $p$ gives
+\begin{equation}\label{eq:R2}
+  p\tau(Z_2 \mid Z_3, W) - \sum_{r=0}^{p-1}\tau(X_r) \le \frac{p}{2}\Big(k + (\ent{Z_2} - \ent{S}) + \mut{Z_2}{W} + \calI_2\Big).
+\end{equation}
+Moreover, because $Q_0$ has coefficient $0$ in $Z_2$ and is independent of $(Q_j)_{j \ne 0}$, conditioning further on $(Q_j)_{j \ne 0}$ gives $\ent{W \mid Z_2} \ge \ent{W \mid (Q_j)_{j \ne 0}} = \ent{Q_0} = \ent{S}$, whence
+\begin{equation}\label{eq:R4}
+  \mut{Z_2}{W} = \ent{W} - \ent{W \mid Z_2} \le \ent{W} - \ent{S} = \Delta.
+\end{equation}
+
+\emph{Exact $\Delta$-cancellation and contradiction.} Substituting~\eqref{eq:R1}, \eqref{eq:R2}, \eqref{eq:HZ2-bound}, and~\eqref{eq:R4} into~\eqref{eq:R0} gives
+\[
+  k \le \frac{p\eta}{2} k + \lambda \Delta + (p - 1)\calI_1 + \left(p - 1 + \frac{p\eta}{2}\right)\calI_2 + (p - 1)\calI_3,
+\]
+where
+\[
+  \lambda := \frac{p\eta}{2}(3p - 6 + 2L).
+\]
+Notice that for every odd $p \ge 3$ ($q = (p-1)/2 \ge 1$), we have $L = \lceil \log_2 q \rceil \le q = \frac{p-1}{2}$, hence $2L \le p - 1 < 3p + 1$, which implies $2(\frac{3}{2}p^2 - 3p + pL) < \frac{9}{2}p^2 - \frac{11}{2}p + pL = \eta^{-1}$; therefore $0 < \lambda < \frac{1}{2} < 2 \le p - 1$. Splitting $(p - 1)\calI_1 = (p - 1 - \lambda)\calI_1 + \lambda\calI_1$ with both weights strictly positive, applying $\calI_1 \le (1 + \frac{p\eta}{2})k - \Delta$ from~\eqref{eq:step1-dual} to $\lambda\calI_1$, and applying $\calI_s \le p\eta k$ from~\eqref{eq:step1-dual} to the remaining terms cancels $\lambda\Delta$ identically:
+\begin{align*}
+  k &\le \left[\frac{p\eta}{2} + \lambda\left(1 + \frac{p\eta}{2}\right) + \left(3(p - 1) - \lambda + \frac{p\eta}{2}\right)p\eta\right] k \\
+  &= \left[\left(\frac{9}{2}p^2 - \frac{11}{2}p + pL\right)\eta + \frac{1}{4}p^2(8 - 3p - 2L)\eta^2\right] k.
+\end{align*}
+At $\eta = \eta_p = (\frac{9}{2}p^2 - \frac{11}{2}p + pL)^{-1}$, the linear term equals $1$, while $8 - 3p - 2L \le 8 - 9 - 0 = -1 < 0$ for every odd $p \ge 3$. Since $k > 0$, this yields $k < k$, a contradiction. Thus $k = 0$, proving~\eqref{eq:oddp-multi}.
+
+\medskip\noindent\textbf{Deduction of parts (a)--(c).}
+Setting $X_0 = \dots = X_{p-1} = X$ in~\eqref{eq:oddp-multi} and multiplying by $2/p$ gives
+\[
+  2\tau(U_H) \le 2\tau(X) + \frac{2}{p\eta_p}\mdist{X, \dots, X}.
+\]
+Applying both inequalities of~\eqref{eq:madiman-multi} yields $B(p) \le 2/\eta_p = 9p^2 - 11p + 2pL$ and $B_+(p) \le \frac{p-1}{p}\cdot \frac{2}{\eta_p}$. Since $2L \le p - 1$, we have $B(p) \le 10p^2 - 12p < 10p^2$ and $1 + B_+(p) \le 1 + (p - 1)(10p - 12) = 10p^2 - 22p + 13 < 10p^2$, establishing~\textup{(a)}. Proposition~\ref{prop:covering}(b) then yields~\textup{(b)}. At $p = 3$, $q = 1$, $L = 0$, $\eta_3 = 1/24$, $B(3) \le 48$, $B_+(3) \le 32$, and covering bound $3 K^{33}$, proving~\textup{(c)}.
+\end{proof}
+
+\begin{remark}[Quadratic micro-improvement at $p = 3$]\label{rem:p3-quad}
+In the contradiction inequality above, keeping the negative quadratic term allows any $\eta > 0$ satisfying $(\frac{9}{2}p^2 - \frac{11}{2}p + pL)\eta + \frac{1}{4}p^2(8 - 3p - 2L)\eta^2 < 1$ (and $\lambda < p - 1$). At $p = 3$ ($L = 0$), this condition is $24\eta - \frac{9}{4}\eta^2 < 1$, which holds for all $\eta < \eta_3^* := (16 - 6\sqrt{7})/3 \approx 0.041831$. Letting $\eta \uparrow \eta_3^*$ on finite $G_0$ sharpens Theorem~\ref{thm:oddp}(c) slightly to $B(3) \le 2/\eta_3^* = 24 + 9\sqrt{7} < 47.812$, $B_+(3) \le \frac{4}{3\eta_3^*} = 16 + 6\sqrt{7} < 31.875$, and covering bound $3 K^{17 + 6\sqrt{7}} \le 3 K^{32.875}$.
+\end{remark}
+
+\section{Unified \texorpdfstring{$O(m^2)$}{O(m squared)} bound and the \texorpdfstring{$U^3(\Ff_p^n)$}{U3} inverse theorem}\label{sec:unified}
+
+\begin{proof}[Proof of Corollary~\ref{cor:unified}]
+The prime-factorization formula for $B(m)$ follows from Corollary~\ref{cor:2groups}(d). We verify analytically that $B(m) < 10m^2$ and $1 + 2 B(m) < 20m^2$ for every integer $m \ge 2$ (using Liao's $B(2) \le 8$ and Theorem~\ref{thm:oddp}(a)).
+\begin{itemize}
+  \item For $m = 2$: $B(2) \le 8 < 40$ and $1 + 2 B(2) \le 17 < 80 = 20 \cdot 2^2$.
+  \item For every odd prime $p \ge 3$: Theorem~\ref{thm:oddp}(a) gives $B(p) \le 10p^2 - 12p < 10p^2$ and $1 + 2 B(p) \le 20p^2 - 24p + 1 < 20p^2$.
+  \item For every composite integer $m = q_1 \cdots q_t$ ($t \ge 2$ primes, not necessarily distinct): first, we check $B(q) + 2 + f(q) < 10q^2$ for every prime $q \ge 2$. At $q = 2$, $8 + 2 + 3 = 13 < 40$. For odd primes $q \ge 3$, Lemma~\ref{lem:bukh} gives $f(q) \le 5\lfloor\log_2 q\rfloor$, so $B(q) + 2 + f(q) \le 10q^2 - (12q - 2 - 5\log_2 q) < 10q^2$ because $12q - 2 - 5\log_2 q$ is strictly increasing on $[3, \infty)$ and equals $34 - 5\log_2 3 > 26$ at $q = 3$. Second, for any $t \ge 2$ real numbers $x_1, \dots, x_t \ge 4$, induction on $t$ shows $\sum_{j=1}^t x_j \le \frac{1}{2}\prod_{j=1}^t x_j$: for $t = 2$, $\frac{1}{2}x_1 x_2 - x_1 - x_2 = \frac{1}{2}(x_1 - 2)(x_2 - 2) - 2 \ge 0$; for $t \to t + 1$ with $P := \prod_{j=1}^t x_j \ge 16$ and $x := x_{t+1} \ge 4$, $\frac{1}{2}P + x \le \frac{1}{2}Px \iff x \le \frac{1}{2}P(x - 1)$, which holds since $\frac{1}{2}P(x - 1) \ge 8(x - 1) \ge x$. Applying this with $x_j = q_j^2 \ge 4$ gives
+  \[
+    B(m) \le \sum_{j=1}^t \big(B(q_j) + 2 + f(q_j)\big) - \big(2 + f(\pmax(m))\big) < 10\sum_{j=1}^t q_j^2 \le 5\prod_{j=1}^t q_j^2 = 5m^2.
+  \]
+  Hence $1 + 2 B(m) < 10m^2 + 1 < 20m^2$.
+\end{itemize}
+Finally, Proposition~\ref{prop:covering}(b) covers any finite nonempty $A \subseteq G$ with $|A + A| \le K|A|$ by at most $\pmax(m) K^{1 + 2 B(m)} \le m K^{20m^2}$ translates of a finite subgroup $H \le G$ with $|H| \le |A|$.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:u3}}\label{sec:u3-proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:u3}]
+We verify the direct substitution of Theorem~\ref{thm:oddp}(b) into the Bogolyubov-free deduction of~\cite[Appendix~C]{GGMT26} (building on Green and Tao~\cite{GT08}). Let $p \ge 3$ be an odd prime and let $f : \Ff_p^n \to \Cc$ be $1$-bounded with $\|f\|_{U^3(\Ff_p^n)} \ge \eta$ ($0 < \eta \le \frac{1}{2}$). By~\cite[Proposition~5.4]{GT08}, identifying $\Ff_p^n$ with its Pontryagin dual, there exist a subset $H' \subseteq \Ff_p^n$ and a map $\xi : H' \to \Ff_p^n$ whose graph $\Gamma' := \{(h, \xi_h) : h \in H'\} \subseteq \Ff_p^n \times \Ff_p^n$ satisfies
+\[
+  |\Gamma'| \gg \eta^{O(1)} p^n, \qquad |\Gamma' + \Gamma'| \ll \eta^{-O(1)} p^n, \qquad \text{and} \qquad \left|\Ee_{x \in \Ff_p^n}\, f(x+h)\overline{f(x)}\, e_p(-\xi_h \cdot x)\right| \gg \eta^{O(1)}
+\]
+for all $(h, \xi_h) \in \Gamma'$, with absolute implied constants. Hence $\Gamma' \subseteq \Ff_p^{2n}$ has doubling constant $K := |\Gamma' + \Gamma'|/|\Gamma'| \ll \eta^{-O(1)}$.
+
+Applying Theorem~\ref{thm:oddp}(b) to $\Gamma' \subseteq \Ff_p^{2n}$ (noting that no support containment $H \subseteq \ell\Gamma' - \ell\Gamma'$ is needed) covers $\Gamma'$ by at most $p K^{10 p^2}$ translates of a subspace $H \le \Ff_p^n \times \Ff_p^n$ with $|H| \le |\Gamma'| = |H'| \le p^n$. Because $0 < \eta \le \frac{1}{2}$ and $p < 2^p \le \eta^{-p} \le \eta^{-p^2}$, the prefactor $p$ absorbs cleanly into the exponent:
+\[
+  p K^{10 p^2} \ll \eta^{-p^2} \cdot \big(\eta^{-O(1)}\big)^{10 p^2} = \eta^{-O(p^2)}.
+\]
+Following~\cite[Appendix~C]{GGMT26} verbatim with $\eta^{-O(p^2)}$ in place of $\eta^{-O(p^3)}$, let $H_1 := \{y \in \Ff_p^n : (0, y) \in H\}$ and $H_0 := \{x \in \Ff_p^n : \exists\, y \in \Ff_p^n \text{ with } (x, y) \in H\}$. Then $|H| = |H_0|\,|H_1|$ and $H'$ is covered by $O(\eta^{-O(p^2)})$ translates of $H_0$, whence $|H_0| \gg \eta^{O(p^2)} p^n$ and $|H_1| = |H|/|H_0| \ll \eta^{-O(p^2)}$. Choosing a complementing subspace to $\{0\} \times H_1$ in $H$ yields a linear map $M_0 : H_0 \to \Ff_p^n$, extended to $\Ff_p^n \to \Ff_p^n$; since $p$ is odd, write $M_0 = 2M$. Covering $H$ by $|H_1|$ translates of the graph $\{(x, 2Mx) : x \in \Ff_p^n\}$ covers $\Gamma'$ by $O(\eta^{-O(p^2)})$ translates of this graph, yielding $\xi_0 \in \Ff_p^n$ with
+\[
+  \Ee_{h \in \Ff_p^n}\, \mathbf{1}_{H'}(h)\,\mathbf{1}_{\xi_h = 2Mh + \xi_0} \gg \eta^{O(p^2)}.
+\]
+The symmetry argument of~\cite[\S6, Step~2]{GT08} and averaging step~\cite[\S6, Step~3]{GT08} preserve polynomial exponents up to an absolute multiplicative constant independent of $p$ (and every subspace $W \le \Ff_p^n$ is complemented, so~\cite[Theorem~2.3(ii)]{GT08} applies directly as noted in~\cite[Appendix~C]{GGMT26}), yielding a subspace $W \le \Ff_p^n$ of density $|W|/p^n \gg \eta^{O(p^2)}$ with $\Ee_{y \in \Ff_p^n} \|f\|_{u^3(y+W)} \gg \eta^{O(p^2)}$ and hence $\|f\|_{u^3(\Ff_p^n)} \gg \eta^{O(p^2)}$. By definition of the $u^3$ norm, there exists a quadratic polynomial $\phi : \Ff_p^n \to \Ff_p$ with $|\Ee_{x \in \Ff_p^n} f(x) e_p(-\phi(x))| \gg \eta^{O(p^2)}$.
+\end{proof}
+
+\section{Formal verification in Lean~4}\label{sec:lean4}
+
+To provide machine-checked assurance alongside the analytic proofs of Sections~\ref{sec:prelim}--\ref{sec:unified}, we formalized the complete bounded-torsion PFR development in Lean~4.33.1 against Mathlib (revision \texttt{0df444a3}) as the standalone library \texttt{PFRTorsion}. The project compiles with \texttt{-DwarningAsError=true}, \texttt{autoImplicit = false}, and \texttt{relaxedAutoImplicit = false}, totaling $9{,}638$ library lines across $6$ modules plus $171$ audit lines ($9{,}809$ total lines of Lean source). A clean from-scratch offline rebuild (\texttt{rm -rf .lake/build \&\& lake build PFRTorsion --offline}) completes in $88.26\,\mathrm{s}$ ($2{,}243$ jobs, exit~$0$, zero warnings).
+
+A static hygiene scan across all $7$ \texttt{.lean} files confirms zero occurrences of \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{@[extern}, \texttt{partial def}, or \texttt{set\_option}. The standalone audit script \texttt{scripts/audit\_axioms.lean} executes \texttt{\#print axioms} across $40$ headline theorems, core supporting lemmas, and concrete non-vacuity witnesses (\texttt{nonvacuity\_torsion\_9} and \texttt{nonvacuity\_f3\_covering}) together with verbatim signature checks under \texttt{-DwarningAsError=true} (exit~$0$, zero warnings): all $40/40$ audited declarations depend strictly on the three standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}, with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{Lean.trustCompiler}. Table~\ref{tab:lean-modules} summarizes the module inventory.
+
+\begin{table}[t]
+\centering
+\caption{Module inventory of the Lean~4.33.1 formalization \texttt{PFRTorsion} ($9{,}638$ library LOC plus $171$ audit LOC, total $9{,}809$ LOC; clean rebuild $88.26\,\mathrm{s}$, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}, $0$ warnings, $40/40$ declarations strictly standard axioms).}
+\label{tab:lean-modules}
+\scriptsize
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{5.2cm} r >{\raggedright\arraybackslash}p{9.9cm} @{}}
+\toprule
+File & LOC & Main kernel-checked contents \\
+\midrule
+\texttt{PFRTorsion.lean} & $5$ & Root library entrypoint importing all $5$ submodules. \\
+\texttt{PFRTorsion/Entropy.lean} & $1{,}514$ & Finite-type \texttt{Dist}, base-$2$ Shannon entropy \texttt{H}, KL nonnegativity, chain rule, submodularity, data processing. \\
+\texttt{PFRTorsion/Ruzsa.lean} & $1{,}830$ & Ruzsa distance, multidistance, fibring identity, Ruzsa submodularity, KVM inequality, homomorphism contraction, zero-distance subgroups, entropic BSG (constant~$1$), Bukh self-dilate bounds \texttt{bukhF}. \\
+\texttt{PFRTorsion/PenaltyAndEnsemble.lean} & $2{,}250$ & One/two-sided admissible penalties, compact simplex attainment (\texttt{exists\_min\_phi}), Liao KL penalty \texttt{tauA}, composition-series subgroup shrinking, covering bridges, $G^N$ chain-power ensemble lemma. \\
+\texttt{PFRTorsion/Theorem1Factorization.lean} & $1{,}367$ & Theorem~\ref{thm:factor} prime-factorization proof, prime powers, $2$-groups ($13a - 5$, $2K^{13a-4}$, $2K^{26a-9}$), and matching $\Omega(\log m)$ lower bound on $\Zz/2^{2h}\Zz$. \\
+\texttt{PFRTorsion/Theorem2OddTorsion.lean} & $2{,}672$ & Multidistance chain rule, $p \times p$ Latin-square array, balanced dilate bound, exact $\Delta$-cancellation, Theorem~\ref{thm:oddp} ($O(p^2)$), $\Ff_3^n$ covering record ($3K^{33}$), and Corollary~\ref{cor:unified} unified $O(m^2)$ bound. \\
+\midrule
+\texttt{scripts/audit\_axioms.lean} & $171$ & Standalone \texttt{\#print axioms} audit ($40/40$ standard axioms), verbatim signature checks, and concrete non-vacuity witnesses. \\
+\midrule
+\textbf{Total} & $\mathbf{9{,}809}$ & $9{,}638$ library LOC plus $171$ audit LOC; $0$ \texttt{sorry}, $0$ \texttt{native\_decide}, $0$ warnings. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{External hypothesis boundary and verbatim formalized signatures}
+
+The formalization maintains a transparent boundary on external inputs:
+{\raggedright
+\begin{itemize}
+  \item \emph{100\% unconditional (zero external hypotheses):} {\small\texttt{theorem\_1\_prime\_factorization\_asym}}, {\small\texttt{theorem\_1\_prime\_factorization}}, {\small\texttt{corollary\_prime\_power}}, {\small\texttt{corollary\_prime\_factorization}}, {\small\texttt{corollary\_two\_groups}}, {\small\texttt{corollary\_two\_group\_lower\_bound}}, {\small\texttt{theorem\_2\_odd\_torsion\_multi}}, {\small\texttt{theorem\_2\_odd\_torsion\_pfr}}, {\small\texttt{theorem\_2\_odd\_torsion\_covering}}, {\small\texttt{theorem\_2\_odd\_prime\_covering}}, and {\small\texttt{corollary\_f3\_world\_record}}.
+  \item \emph{Explicit hypothesis parameter {\normalfont\small\texttt{hB\_2 : ValidDiagBound 2 8}} (Liao~\cite{Lia24}):} {\small\texttt{corollary\_two\_groups\_B2\_eight}}, {\small\texttt{corollary\_two\_groups\_covering\_diff}}, {\small\texttt{corollary\_two\_groups\_covering\_add}}, and {\small\texttt{corollary\_unified\_all\_torsion}} take Liao's Lean-verified characteristic-$2$ bound $B(2) \le 8$ explicitly as a theorem hypothesis rather than postulating an axiom. The Bogolyubov-free $U^3(\Ff_p^n)$ deduction of Corollary~\ref{cor:u3} via~\cite[Appendix~C]{GGMT26} is proved analytically in Section~\ref{sec:u3-proof} and is outside the scope of \texttt{PFRTorsion}.
+\end{itemize}
+}
+
+To permit direct inspection of statement fidelity without reading proof scripts, the verbatim Lean~4 signatures of our six headline declarations (checked identically in \texttt{scripts/audit\_axioms.lean}) are reproduced below, grouped into Theorem~\ref{thm:factor} / Corollary~\ref{cor:2groups} and Theorem~\ref{thm:oddp} / Corollary~\ref{cor:unified}:
+
+\smallskip
+\newsavebox{\leanstmtboxA}
+\begin{lrbox}{\leanstmtboxA}
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\scriptsize\linespread{0.93}\selectfont
+\begin{alltt}
+theorem theorem_1_prime_factorization.\{u\} \{m\(\sb{1}\) m\(\sb{2}\) : \(\Nn\)\} (hm\(\sb{1}\) : 1 \(\le\) m\(\sb{1}\)) (hm\(\sb{2}\) : 1 \(\le\) m\(\sb{2}\))
+    \{B\(\sb{1}\) B\(\sb{2}\) : \(\Rr\)\} (hB\(\sb{1}\) : ValidDiagBound.\{u\} m\(\sb{1}\) B\(\sb{1}\)) (hB\(\sb{2}\) : ValidDiagBound.\{u\} m\(\sb{2}\) B\(\sb{2}\)) :
+    ValidDiagBound.\{u\} (m\(\sb{1}\) * m\(\sb{2}\)) (B\(\sb{1}\) + B\(\sb{2}\) + 2 + (bukhF (min m\(\sb{1}\) m\(\sb{2}\)) : \(\Rr\)))
+
+theorem corollary_two_groups.\{u\} \{a : \(\Nn\)\} (ha : 1 \(\le\) a) \{B\(\sb{2}\) : \(\Rr\)\}
+    (hB\(\sb{2}\) : ValidDiagBound.\{u\} 2 B\(\sb{2}\)) :
+    ValidDiagBound.\{u\} (2 ^ a) ((B\(\sb{2}\) + 5) * (a : \(\Rr\)) - 5)
+
+theorem corollary_two_group_lower_bound \{h : \(\Nn\)\} (hh : 1 \(\le\) h) :
+    let m := 2 ^ (2 * h); let A := lowerBoundSet h; let hA := lowerBoundSet_nonempty h
+    A.card = 2 ^ h \(\land\) (A + A).card = 2 ^ (h + 1) - 1 \(\land\) (A - A).card = 2 ^ (h + 1) - 1 \(\land\)
+    ruzsaDist (Dist.uniform A hA) (Dist.uniform A hA) < 1 \(\land\)
+    ruzsaDist (Dist.uniform A hA) (Dist.uniform A hA).neg < 1 \(\land\)
+    (\(\forall\) H : AddSubgroup (ZMod m), (h : \(\Rr\)) \(\le\) 2 * tauA A hA (Dist.uniformSubgroup H)) \(\land\)
+    (\(\forall\) B : \(\Rr\), ValidDiagBound.\{0\} m B \(\to\) (h : \(\Rr\)) \(\le\) B) \(\land\)
+    (\(\forall\) B : \(\Rr\), ValidSumBound.\{0\} m B \(\to\) (h : \(\Rr\)) \(\le\) B) \(\land\)
+    (\(\forall\) (H : AddSubgroup (ZMod m)) (X : Finset (ZMod m)),
+      (Dist.subgroupFinset H).card \(\le\) A.card \(\to\)
+      (\(\forall\) a \(\in\) A, \(\exists\) x \(\in\) X, a - x \(\in\) H) \(\to\) 2 ^ h \(\le\) X.card)
+\end{alltt}
+\end{minipage}
+\end{lrbox}
+\noindent\fbox{\usebox{\leanstmtboxA}}
+
+\smallskip
+\newsavebox{\leanstmtboxB}
+\begin{lrbox}{\leanstmtboxB}
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\scriptsize\linespread{0.93}\selectfont
+\begin{alltt}
+theorem theorem_2_odd_torsion_pfr.\{u\} \{p : \(\Nn\)\} (hp3 : 3 \(\le\) p) (hodd : Odd p) :
+    ValidDiagBound.\{u\} p (oddTorsionBound p) \(\land\)
+    oddTorsionBound p \(\le\) 10 * (p : \(\Rr\)) ^ 2 - 12 * (p : \(\Rr\)) \(\land\)
+    oddTorsionBound p < 10 * (p : \(\Rr\)) ^ 2 \(\land\)
+    ValidSumBound.\{u\} p (oddTorsionSumBound p) \(\land\) 1 + oddTorsionSumBound p < 10 * (p : \(\Rr\)) ^ 2
+
+theorem corollary_f3_world_record.\{u\} :
+    oddTorsionL 3 = 0 \(\land\) oddTorsionEta 3 = 1 / 24 \(\land\) oddTorsionBound 3 = 48 \(\land\)
+    oddTorsionSumBound 3 = 32 \(\land\) ValidDiagBound.\{u\} 3 48 \(\land\) ValidSumBound.\{u\} 3 32 \(\land\)
+    (\(\forall\) (n : \(\Nn\)) (A : Finset (Fin n \(\to\) ZMod 3)) (_hA : A.Nonempty) (K : \(\Rr\)),
+      1 \(\le\) K \(\to\) ((A + A).card : \(\Rr\)) \(\le\) K * (A.card : \(\Rr\)) \(\to\)
+      \(\exists\) (H' : AddSubgroup (Fin n \(\to\) ZMod 3)) (X : Finset (Fin n \(\to\) ZMod 3)),
+        (Dist.subgroupFinset H').card \(\le\) A.card \(\land\) (X.card : \(\Rr\)) \(\le\) 3 * K ^ (33 : \(\Rr\)) \(\land\)
+        \(\forall\) a \(\in\) A, \(\exists\) x \(\in\) X, a - x \(\in\) H')
+
+theorem corollary_unified_all_torsion (hB\(\sb{2}\) : ValidDiagBound.\{0\} 2 8) \{m : \(\Nn\)\} (hm : 2 \(\le\) m) :
+    \(\exists\) B_m : \(\Rr\), ValidDiagBound.\{0\} m B_m \(\land\) B_m < 10 * (m : \(\Rr\)) ^ 2 \(\land\)
+      (\(\neg\) m.Prime \(\to\) B_m < 5 * (m : \(\Rr\)) ^ 2) \(\land\) 1 + 2 * B_m < 20 * (m : \(\Rr\)) ^ 2 \(\land\)
+      (\(\forall\) (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G], HasTorsion m G \(\to\)
+        \(\forall\) (A : Finset G) (_hA : A.Nonempty) (K : \(\Rr\)),
+          1 \(\le\) K \(\to\) ((A + A).card : \(\Rr\)) \(\le\) K * (A.card : \(\Rr\)) \(\to\)
+          \(\exists\) (H' : AddSubgroup G) (X : Finset G), (Dist.subgroupFinset H').card \(\le\) A.card \(\land\)
+            (X.card : \(\Rr\)) \(\le\) (m : \(\Rr\)) * K ^ (20 * (m : \(\Rr\)) ^ 2) \(\land\)
+            \(\forall\) a \(\in\) A, \(\exists\) x \(\in\) X, a - x \(\in\) H')
+\end{alltt}
+\end{minipage}
+\end{lrbox}
+\noindent\fbox{\usebox{\leanstmtboxB}}
+\smallskip
+
+\noindent Here \texttt{ValidDiagBound m B} encodes Definition~\ref{def:Bm} for arbitrary finite abelian groups of torsion $m$ and two-sided-admissible penalties, \texttt{ValidSumBound m B} encodes the sum-doubling analogue $B_+(m)$, \texttt{bukhF} is the exact recursive Bukh self-dilate function of Lemma~\ref{lem:bukh}, and \texttt{oddTorsionBound}/\texttt{oddTorsionSumBound} encode $2/\eta_p$ and $\frac{p-1}{p}(2/\eta_p)$ from Theorem~\ref{thm:oddp}. The complete Lean~4.33.1 archive (GitHub commit \texttt{9d99183}, including \texttt{VERIFICATION.md} and \texttt{scripts/audit\_axioms.lean}) and the self-contained statement-fidelity summary are publicly available at:
+{\raggedright
+\begin{itemize}
+  \item Lean~4.33.1 archive: \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/pfr-bounded-torsion-exponents/verify/lean4}
+  \item Statement check: \url{https://github.com/Toolbloxindex/solved-problems/blob/main/research/pfr-bounded-torsion-exponents/verify/lean4/STATEMENT_CHECK.md}
+\end{itemize}
+}
+
+\section{Computational verification and concluding remarks}\label{sec:verify}
+
+Independently of the Lean~4.33.1 formalization in Section~\ref{sec:lean4}, we wrote a standalone clean-room isolated Python verification script (\texttt{verify\_pfr\_bounds.py}, run under \texttt{python3 -I}) that independently checks all algebraic cone identities in exact \texttt{fractions.Fraction} arithmetic and stress-tests every intermediate inequality across finite abelian groups. It passes $43{,}964$ assertions with zero failures across six modules:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Theorem~\ref{thm:factor} exact rational cone and $2$-group sharpness:} verifies exact zero-residual positive-multiplier certificates for Theorem~\ref{thm:factor}, the binary closed form of $f(a)$ for $2 \le a \le 5000$, the exact recurrence $B(2^a) = a B(2) + 5(a-1)$ for $1 \le a \le 50$ across Liao ($8$), Song--Yue ($857363397/200000000$), Uyar ($806147/200000$), and Iqbal ($3986800651/1000000000$), and exact subgroup enumeration of the $\frac{1}{2}\log_2 m$ lower bound on $\Zz/2^{2h}\Zz$ ($1 \le h \le 10$).
+  \item \emph{Theorem~\ref{thm:oddp} exact rational contradiction cone and global bounds:} certifies the $9$-row strictly positive rational linear combination for $18$ odd moduli $p \in [3, 1009]$ with exact cancellation of all $8$ auxiliary coordinates and strict negativity of the $k$-coefficient (including $-1/256$ at $p = 3$, $\eta_3 = 1/24$, plus the quadratic root $\eta_3^* = (16 - 6\sqrt{7})/3$), and checks $B(p) < 10p^2$, $1 + B_+(p) < 10p^2$ for all odd $p \le 5001$ and $B(m) < 10m^2$, $1 + 2 B(m) < 20m^2$ for all $2 \le m \le 5000$.
+  \item \emph{Proper intermediate subgroup and non-product chain-power tests on $(\Zz/4\Zz)^2$:} tests Step~2 of Theorem~\ref{thm:factor} with the proper subgroup $\{0\} < K < G[2]$ (verifying both summands of~\eqref{eq:t1-quot-id} strictly positive, $\mut{Z + U_K}{D} = \mut{q(Z)}{D}$, and two-sided admissibility of $\bar{\tau}$ to $< 10^{-10}$), and verifies $M_{\tau^{[2]}} = 2 M_\tau$ exhaustively over all $15$ subgroups of $(\Zz/4\Zz)^2$, including twisted non-product subgroups.
+  \item \emph{Full $3^9 = 19{,}683$-state Latin-square test on $\Zz/3\Zz$:} evaluates the exact joint distribution of $(Y_{i,j})_{0 \le i,j \le 2}$ on $15$ random trials, verifying Lemma~\ref{lem:cor44} in all three orientations, the zero-loss telescoping bound~\eqref{eq:sum-Aj}, \eqref{eq:R1}, \eqref{eq:R2}, \eqref{eq:R4}, and strict $\Phi$-decrement at $\eta_3 = 1/24$.
+  \item \emph{Finite-group stress tests and Liao KL penalty checks:} verifies Claims~\ref{cl:dilates}(a)--(b) individually across all valid $(r, s)$ pairs on $\Ff_3, \Ff_5, \Ff_7, \Zz/9\Zz, \Ff_{11}, \Zz/15\Zz$, Theorem~\ref{thm:factor} intermediate inequalities on $\Zz/4\Zz, \Zz/6\Zz, \Zz/8\Zz, \Zz/9\Zz, (\Zz/4\Zz)^2$, and Liao's exact subgroup formula~\eqref{eq:kl-subgroup} (with attainment at $T = U_H - t^*$) and two-sided admissibility on $\Zz/3\Zz, \Zz/4\Zz, \Zz/6\Zz$.
+  \item \emph{Exact rational dual for $f(2) \le 3$, Table~\ref{tab:bounds}, and Figure~\ref{fig:exponents} reproduction:} verifies every entry of Table~\ref{tab:bounds} (Liao, Uyar, Iqbal, and Shmalo covering exponents plus all exact rational speedup ratios, including $54{,}138\times$ / $79{,}182\times$ / $79{,}589\times$ at $m = 1024$ and $104\times$ at $m = 2000$) and every plotted odd-prime coordinate of Figure~\ref{fig:exponents}.
+\end{enumerate}
+
+Two natural open problems remain. First, while Corollary~\ref{cor:2groups} settles the optimal exponent for $2$-groups (and smooth torsion) up to a constant factor as $\Theta(\log m)$, for odd primes $p$ there remains a gap between the $\Omega(\log p)$ lower bound (from intervals in $\Zz/p\Zz$ of length $\approx \sqrt{p}$) and the $O(p^2)$ upper bounds of~\cite{Shm26} and Theorem~\ref{thm:oddp}; closing this gap to $O(p)$ or $O(\log p)$ would simultaneously improve the $U^3(\Ff_p^n)$ inverse theorem. Second, it would be interesting to investigate whether an explicit iterative version of Theorems~\ref{thm:factor} and~\ref{thm:oddp} can also recover GGMT's secondary support containment $H \subseteq \ell A - \ell A$ with $\Theta(\log m)$ and $O(p^2)$ exponents.
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, literature verification, exposition, Lean~4 formalization, and independent verification scripting. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+
+\noindent\textbf{Data availability.} The standalone Python verification suite (\texttt{verify\_pfr\_bounds.py}) and the complete Lean~4.33.1 formalization (\texttt{PFRTorsion}, including \texttt{STATEMENT\_CHECK.md}, \texttt{VERIFICATION.md}, and \texttt{scripts/\allowbreak audit\_axioms.lean}, GitHub commit \texttt{9d99183}) are publicly available at \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/pfr-bounded-torsion-exponents/verify/lean4}.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Buk08}
+B.~Bukh,
+\emph{Sums of dilates},
+Combin. Probab. Comput. \textbf{17} (2008), no.~5, 627--639,
+doi:10.1017/S096354830800919X, arXiv:0711.1610v3.
+
+\bibitem{GGMT25}
+W.~T. Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann. of Math. (2) \textbf{201} (2025), no.~2, 515--549,
+arXiv:2311.05762v2.
+
+\bibitem{GGMT26}
+W.~T. Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{Marton's Conjecture in abelian groups with bounded torsion},
+Ann. Fac. Sci. Toulouse Math. (6) \textbf{35} (2026), no.~1, 1--33,
+arXiv:2404.02244v2.
+
+\bibitem{GMT25}
+B.~Green, F.~Manners, and T.~Tao,
+\emph{Sumsets and entropy revisited},
+Random Structures Algorithms \textbf{66} (2025), e21252,
+doi:10.1002/rsa.21252, arXiv:2306.13403v3.
+
+\bibitem{GT08}
+B.~Green and T.~Tao,
+\emph{An inverse theorem for the Gowers $U^3(G)$ norm},
+Proc. Edinb. Math. Soc. (2) \textbf{51} (2008), no.~1, 73--153,
+arXiv:math/0503014v4.
+
+\bibitem{Iqb26}
+R.~Iqbal,
+\emph{Upper bound $C_{18} \le 4986800651/1000000000 = 4.986800651$ for Marton's conjecture (PFR)},
+standalone Lean~4.36.0 formalization and exact rational certificate in \texttt{teorth/optimizationproblems} (\texttt{constants/18a.md}), 10 December 2026,
+\url{https://github.com/teorth/optimizationproblems/blob/main/constants/18a.md}.
+
+\bibitem{KV83}
+V.~A. Kaimanovich and A.~M. Vershik,
+\emph{Random walks on discrete groups: boundary and entropy},
+Ann. Probab. \textbf{11} (1983), no.~3, 457--490.
+
+\bibitem{Lia24}
+J.-J. Liao,
+\emph{Improved Exponent for Marton's Conjecture in $\mathbb{F}_2^n$},
+preprint, arXiv:2404.09639v1 (2024).
+
+\bibitem{Mad08}
+M.~Madiman,
+\emph{On the entropy of sums},
+in \emph{Proceedings of the 2008 IEEE Information Theory Workshop (ITW)}, Porto, 2008, pp.~303--307,
+doi:10.1109/ITW.2008.4578674.
+
+\bibitem{MMT12}
+M.~Madiman, A.~Marcus, and P.~Tetali,
+\emph{Entropy and set cardinality inequalities for partition-determined functions},
+Random Structures Algorithms \textbf{40} (2012), no.~4, 399--424,
+doi:10.1002/rsa.20385, arXiv:0901.0055v3.
+
+\bibitem{Rag26}
+R.~Raghavan,
+\emph{Improved Bounds for the Freiman--Ruzsa Theorem},
+preprint, arXiv:2512.11217v2 (2025/2026).
+
+\bibitem{Ruz99}
+I.~Z. Ruzsa,
+\emph{An analog of Freiman's theorem in groups},
+Ast\'erisque \textbf{258} (1999), 323--326.
+
+\bibitem{Shm26}
+Y.~Shmalo,
+\emph{Explicit quadratic bounds in bounded-torsion entropic Freiman--Ruzsa theory},
+Zenodo preprint, v1.0, 2 December 2026 (Hebrew University of Jerusalem, \texttt{yspennstate/quadratic-torsion-marton-pfr}),
+doi:10.5281/zenodo.24738727.
+
+\bibitem{SY26}
+Z.~Song and S.~Yue,
+\emph{An Improvement to the Upper Bound for Marton's Covering Conjecture},
+preprint, arXiv:2608.30336v2 (2026).
+
+\bibitem{Tao10}
+T.~Tao,
+\emph{Sumset and inverse sumset theorems for Shannon entropy},
+Combin. Probab. Comput. \textbf{19} (2010), no.~4, 603--639,
+doi:10.1017/S0963548309990642, arXiv:0906.4387v5.
+
+\bibitem{Uya26}
+A.~Uyar,
+\emph{A Machine-Checked Sub-Five Covering Exponent for Marton's Conjecture over $\Ff_2^n$ in Lean~4},
+Zenodo preprint, v2.0, 5 December 2026 (Lean~4.34.0 formalization),
+doi:10.5281/zenodo.24866019.
+
+\end{thebibliography}
+
+\end{document}
