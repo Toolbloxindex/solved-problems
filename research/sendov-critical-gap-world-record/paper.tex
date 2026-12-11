@@ -1,0 +1,1034 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do.}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Cc}{\mathbb{C}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Qq}{\mathbb{Q}}
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\Dd}{\mathbb{D}}
+\newcommand{\cD}{\overline{\mathbb{D}}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+
+\definecolor{navy}{HTML}{1B4F72}
+\definecolor{tealband}{HTML}{0E6B6B}
+\definecolor{crimson}{HTML}{A62626}
+\definecolor{amber}{HTML}{B06A00}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{lunebg}{HTML}{EBF4FA}
+
+\hypersetup{
+  pdftitle={Quantitative Sendov Critical-Gap Bounds: Exact Rouche-Balayage Asymptotics, Certified Finite-Degree Witnesses, and a Matching Dual Barrier},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Sendov conjecture, critical-gap constant, Miller quadratic refinement, Rouche theorem, balayage, Schur-Cohn stability, exact rational certification}
+}
+
+\title[Quantitative Sendov Critical-Gap Bounds and Dual Barrier]{Quantitative Sendov Critical-Gap Bounds: Exact Rouch\'e--Balayage Asymptotics, Certified Finite-Degree Witnesses, and a Matching Dual Barrier}
+
+\author{Tom\'{a}s Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 30C15; Secondary 30C10, 26C10, 31A15}
+
+\keywords{Sendov's conjecture, critical-gap constant, Miller's quadratic refinement, Rouch\'e's theorem, balayage, Schur--Cohn stability, exact rational certification}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, literature verification, exposition, and verification scripting. All exact rational interval certificates, integer Schur--Cohn recursions, threshold inequalities, 65-digit root verifications, and dual barrier checks in this manuscript are independently reproduced by the standalone isolated Python suite \texttt{verify\_sendov\_gap.py} ($103{,}535$ assertions, zero failures, standard library only; Section~\ref{sec:verify}). Formal verification in Lean~4 has not yet been carried out and is planned as separate follow-up work. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Following the August--November 2026 resolution of Sendov's conjecture for all polynomial degrees, the central quantitative problem in the Sendov family is determining Miller's critical-gap constants $c_n := \inf_{0 < a < 1} (1 - r_n(a))/(a(1 - a))$, where $r_n(a)$ is the maximal distance from a zero $a \in [0, 1]$ to the nearest critical point over monic degree-$n$ complex polynomials with all zeros in the closed unit disk. We establish four rigorously certified advances using zero floating-point arithmetic in the proof certificates. First, via an explicit Rouch\'e--antiderivative family with five conjugate critical pairs outside the shifted unit circle, we prove $c_n < 231/1000$ for every integer $n \ge 495{,}926{,}561{,}231{,}892{,}393$ and $\inf_{n \ge 2} c_n \le \limsup_{n \to \infty} c_n \le 29545/127912 \approx 0.230979$. This unconditionally disproves $c = 0.233$ (and every $c \ge 0.231$) in Miller's Conjecture~13 and lowers the certified upper bound on $\inf_{n \ge 2} c_n$ by more than $0.056$ below Hughes's bound $7600/26477 \approx 0.287042$. Second, exact integer Schur--Cohn witnesses certify $c_{30} \le 235458217/835523196 \approx 0.281809 < 141/500$ (improving the degree-$30$ record) and $c_9 \le 739995707/2224539591 \approx 0.332651 < 1/3$ (the first certified separation of $c_9$ below $1/3$). Third, we prove an explicit all-large-degree $3$-critical-point bound $c_n^{(3\text{-crit})} < 2667/10000$ for all $n \ge 2{,}397{,}560$ with limit superior at most $31971/119878 \approx 0.266696$, within $3 \times 10^{-5}$ of Miller's Conjecture~11 benchmark $4/15$. Fourth, an exact $18$-point rational dual measure certifies $c_{\mathrm{bal}} \ge 5977559/25977559 \approx 0.230105 > 23/100$ for the single-arc Rouch\'e--balayage class, trapping its optimum inside an interval of width less than $0.000875$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, 2026 frontier, and main results}\label{sec:intro}
+
+Sendov's conjecture, formulated by Blagovest Sendov in 1958 and popularized under an erroneous attribution to Ljubomir Ilieff in Hayman's 1967 monograph~\cite{Hay67,HL19}, asserts that if a complex polynomial $p$ of degree $n \ge 2$ has all its zeros in the closed unit disk $\cD := \{z \in \Cc : |z| \le 1\}$, then every zero $a$ of $p$ lies within distance $1$ of at least one critical point of $p$. Classical pre-2026 progress settled the boundary case $|a| = 1$ together with degrees $3$ and $4$~\cite{Rub68}, degree $5$~\cite{MS69}, degree $6$~\cite{Bro91}, at most six distinct zeros~\cite{Bor96}, and degree at most $8$~\cite{BX99} (see also~\cite{RS02}); established uniform radius bounds and the exact origin maximum $r_n(0) = n^{-1/(n-1)}$~\cite{BRS85}; treated near-boundary and near-origin regimes~\cite{Mil05,Deg14,Cha20}; and culminated in Tao's qualitative theorem~\cite{Tao22} proving Sendov's conjecture for all sufficiently large degrees $n \ge n_0$ with an unspecified threshold $n_0$. (Although Meng~\cite{Men17} posted a preprint claiming degree $9$, subsequent literature~\cite{Tao22,Zha26eff} continued to treat $n \le 8$ as the established peer-reviewed boundary.)
+
+Between July and December 2026, a rapid sequence of preprints and formalizations settled Sendov's conjecture for all degrees $n \ge 2$ and resolved several major classical strengthenings. Zhang~\cite{Zha26eff} made Tao's threshold explicit at $n \ge 10^{200000}$. On 5~August 2026, Mazur and GPT-5.6 Pro~\cite{Maz26} released an all-degree computer-assisted proof and Lean~4 formalization via polar forcing and rational certificates on $5 \le m \le 499$, which Tao~\cite{Tao26} independently streamlined and formalized in Lean~4 for both Sendov's conjecture and the Phelps--Rodriguez conjecture~\cite{PR72} (mechanically checked by Palomar under standard axioms, \texttt{PALOMAR-2026-08-13-000001}). Reduced-computer and inductive refinements followed from An~\cite{An26,An26ind}, completely computer-free all-degree proofs were posted in late November 2026 by Zhang~\cite{Zha26cf} (via a $D$-companion matrix factorization) and Borrego-Morell~\cite{BM26elem} (via polar--origin inequalities yielding the strict interior bound $r_n(a) < 1$ for $|a| < 1$), and parallel works resolved the Tang--Zhang reciprocal-distance inequalities~\cite{Zha26tz,Zha26tzfull}, Schmeisser's convex-hull conjecture~\cite{Zha26schm}, higher-derivative Sendov conjectures~\cite{ILRT26}, Borcea's $2$-variance conjecture~\cite{BF26,Zha26borcea}, and Borcea's $q$-variance conjecture for $q \ge 17/10$ in all degrees $n \ge 2$ and $q \ge 1$ for all $n \ge 300$~\cite{Yi26}. Traditional journal peer review remains pending across this 2026 preprint wave.
+
+With the classical radius-$1$ conjecture settled across all degrees, the primary open quantitative frontier in the Sendov family is Miller's quadratic critical-gap program~\cite{Mil04,Mil05,Mil25}. For an integer $n \ge 2$ and $a \in [0, 1]$, let $S_n(a)$ denote the set of monic complex polynomials
+\[
+  p(z) = (z - a)\prod_{k=1}^{n-1}(z - z_k), \qquad |z_k| \le 1 \quad (1 \le k \le n - 1),
+\]
+and define the nearest critical distance, extremal radius, and Sendov critical-gap constant by
+\[
+  d(p, a) := \min_{p'(w) = 0} |w - a|, \qquad
+  r_n(a) := \sup_{p \in S_n(a)} d(p, a), \qquad
+  c_n := \inf_{0 < a < 1} \frac{1 - r_n(a)}{a(1 - a)}.
+\]
+Equivalently, $c_n$ is the supremum of all real constants $c$ such that $d(p, a) \le 1 - c\,a(1 - a)$ holds for every $a \in [0, 1]$ and every $p \in S_n(a)$. Let $c_n^{(3\text{-crit})}$ denote the corresponding constant when $p$ is restricted to polynomials in $S_n(a)$ having at most $3$ distinct critical points.
+
+Miller~\cite{Mil04,Mil25} proved $c_2 = 1/2$ and $c_3 = 1/3$ (using Rahman's exact cubic radius~\cite{Rah72}), established $c_4 \ge 1/3$ for real quartics, proved $r_n(a) \le 1 - \frac{3}{10}(1 - a) + O((1 - a)^2)$ as $a \to 1^-$ for every fixed degree~\cite{Mil05} (initially conjecturing $c_n \ge 3/10$ for all $n$ in~\cite{Mil04}), and later ran numerical optimizations up to degree $400$ ($c_{50} \approx 0.265988$, $c_{100} \approx 0.251352$, $c_{200} \approx 0.242770$, $c_{400} \approx 0.237738$) in~\cite{Mil25}, leading to five quantitative conjectures:
+\begin{itemize}
+  \item \emph{Conjecture~1}~\cite{Mil25}: $\inf_{n \ge 2} c_n > 0$;
+  \item \emph{Conjecture~10}~\cite{Mil25}: $c \ge 3/10$ for polynomials with at most $2$ distinct critical points;
+  \item \emph{Conjecture~11}~\cite{Mil25}: $c \ge 4/15 = 0.266666\dots$ for polynomials with at most $3$ distinct critical points;
+  \item \emph{Conjecture~12}~\cite{Mil25}: $c \approx 0.24483$ for polynomials with at most $4$ distinct critical points;
+  \item \emph{Conjecture~13}~\cite{Mil25}: there is a universal constant $c \approx 0.233$ such that $d(p, a) \le 1 - c\,a(1 - a)$ for every $p \in S_n(a)$ and every $n \ge 2$.
+\end{itemize}
+
+Two December 2026 preprints define the immediate quantitative baseline prior to the present paper. First, Hughes~\cite{Hug26} (pure-kernel Lean~4 formalization, \texttt{PALOMAR-2026-12-06-000012}) reproved $c_3 = 1/3$, established the complex quartic lower bound $c_4 \ge 31/100$ (so $c_4 \in [31/100, 1/3]$ with~\cite{Mil05}), certified rational upper bounds for finite degrees including $c_4 \le 3077500/8630697$, $c_5 \le 318000/999799$, $c_6 \le 96250/262461$, $c_8 \le 213125/621072$, $c_{11} \le 1056975/3253639$, $c_{12} \le 690425/2092479 \approx 0.329956$ (real $3$-critical-point witness, sharper than his nonreal $\Qq[i]$ witness $c_{12,\Qq[i]} \le 16496/43395$), $c_{15} \le 7150/22899$, $c_{20} \le 835000/2749359$, $c_{25} \le 27086/92391$, and his headline record $c_{30} \le 7600/26477 \approx 0.28704158 < 3/10$ (refuting Miller's 2004 constant $3/10$), and proved all-degree structural barriers showing that the Mazur--Tao two-channel boundary method cannot exceed $3/(2n)$ and Borcea's $2$-variance inequality cannot exceed $1/n$. At degree $9$, Hughes's unnumbered auxiliary bounds are $250740441/649000000 \approx 0.386349$ and $4300/9323 \approx 0.461225$, both strictly above $1/3$; moreover, direct evaluation of Miller's boundary expansion~\cite[Theorem~1]{Mil05} for degree $9$ ($k = 3$, $u_1 = -1/2$, $u_2 = \cos(8\pi/9)$) yields
+\[
+  \lim_{a \to 1^-} \frac{1 - r_9(a)}{a(1 - a)} = \frac{1}{3} + \frac{1}{24\bigl(1 - \cos(8\pi/9)\bigr)} \approx 0.354814 > \frac{1}{3},
+\]
+so certifying $c_9 < 1/3$ genuinely requires an interior witness polynomial. Second, Borrego-Morell~\cite{BM26miller} (posted 7--8~December 2026) presented a proof of Miller's qualitative Conjecture~1 ($\inf_{n \ge 2} c_n > 0$) by contradiction using weak convergence of counting measures and beta-integral expansions; as noted explicitly in~\cite[Section~5]{BM26miller}, the argument is purely nonconstructive and neither produces an explicit positive constant nor settles Miller's numerical prediction $c \approx 0.233$.
+
+Thus, prior to this paper, no rigorously certified upper bound below $0.287$ existed for any degree $n$, no explicit all-large-degree upper bound on $\limsup_{n \to \infty} c_n$ or $\limsup_{n \to \infty} c_n^{(3\text{-crit})}$ had been proved, no certified witness separated $c_9$ from $1/3$, and no certified dual lower bound existed for the limiting Rouch\'e--balayage variational class.
+
+\subsection{Statement of the main theorem}\label{sec:main-theorem}
+
+We resolve all four problems simultaneously via exact, zero-floating-point rational and integer certificates.
+
+\begin{theorem}[Quantitative Sendov critical-gap bounds and single-arc dual barrier]\label{thm:main}
+For each integer $n \ge 2$, let $c_n$ be the Sendov critical-gap constant and let $c_n^{(3\text{-crit})}$ be its restriction to polynomials in $S_n(a)$ having at most $3$ distinct critical points.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(All-large-degree upper bound and refutation of $c = 0.233$ in Miller's Conjecture~13.)}
+  Define the integer multiplicities $m = (45, 5, 2, 1, 1)$ (so $M := \sum_{k=1}^5 m_k = 54$) and exact rational parameters
+  \[
+    u = \left(\frac{3905}{100000},\; \frac{23677}{100000},\; \frac{36972}{100000},\; \frac{43584}{100000},\; \frac{48639}{100000}\right), \qquad
+    r_k := 2u_k + \frac{1}{200000},
+  \]
+  $\gamma := 196734/10000$, $t := 5909/1000$, and $\lambda := t + \gamma = 255824/10000$. For every integer
+  \[
+    n \ge N_0 := 495{,}926{,}561{,}231{,}892{,}393,
+  \]
+  the unique monic real degree-$n$ polynomial $p_n$ defined by $p_n(a_n) = 0$ at $a_n := 1 - \lambda/n$ and
+  \[
+    p_n'(z) := n\left(z + \frac{\gamma}{n}\right)^{n - 109} \prod_{k=1}^5 (z^2 - 2u_k z + r_k)^{m_k}
+  \]
+  has all $n$ zeros strictly inside the open unit disk $\Dd$, satisfies $d(p_n, a_n) = 1 - t/n$, and certifies
+  \begin{equation}\label{eq:part1-bound}
+    c_n \le \frac{29545}{127912\left(1 - \dfrac{255824}{10000\,n}\right)} < \frac{231}{1000} = 0.231.
+  \end{equation}
+  In particular,
+  \begin{equation}\label{eq:part1-limsup}
+    \inf_{n \ge 2} c_n \le \limsup_{n \to \infty} c_n \le \frac{29545}{127912} \approx 0.2309791106 < \frac{231}{1000} < \frac{233}{1000},
+  \end{equation}
+  unconditionally disproving $c = 0.233$ and every $c \ge 0.231$ in Miller's Conjecture~13~\cite{Mil25} (refuting his three-digit empirical estimate $c \approx 0.233$ by more than $0.00202$) and lowering the certified upper bound on $\inf_{n \ge 2} c_n$ from $7600/26477 \approx 0.287042$~\cite{Hug26} by more than $0.056062$.
+
+  \item \textup{(Certified finite-degree witnesses at $n = 30$ and $n = 9$.)}
+  Exact integer Schur--Cohn certification over $\Zz[z]$ establishes two explicit monic witnesses strictly inside $S_n(a)$:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item At degree $30$ with $a = 45399/50000$, the unique monic polynomial $p_{30} \in \Qq[z]$ satisfying $p_{30}(a) = 0$ and
+    \[
+      p_{30}'(z) = 30\left(z + \frac{214}{3125}\right)^{11}\left(z^2 + \frac{1059}{10000}z + \frac{411}{12500}\right)^8\left(z^2 - \frac{12197}{25000}z + \frac{57203}{100000}\right)
+    \]
+    has all $30$ zeros strictly in $\Dd$ and $d(p_{30}, a)^2 = 1191828453/1250000000 \ge (9764541783/10^{10})^2$, certifying
+    \begin{equation}\label{eq:part2-c30}
+      c_{30} \le \frac{235458217}{835523196} \approx 0.2818093120 < \frac{141}{500} = 0.282 < \frac{7600}{26477} \approx 0.28704158.
+    \end{equation}
+    \item At degree $9$ with $a = 66597/100000$, the unique monic polynomial $p_9 \in \Qq[z]$ satisfying $p_9(a) = 0$ and
+    \[
+      p_9'(z) = 9\left(z^2 + \frac{23583}{50000}z + \frac{1997}{20000}\right)^3\left(z^2 - \frac{36657}{50000}z + \frac{90221}{100000}\right)
+    \]
+    has all $9$ zeros strictly in $\Dd$ and $d(p_9, a)^2 = 8574767951/10^{10} \ge (9260004293/10^{10})^2$, certifying
+    \begin{equation}\label{eq:part2-c9}
+      c_9 \le \frac{739995707}{2224539591} \approx 0.3326511742 < \frac{1}{3}.
+    \end{equation}
+  \end{enumerate}
+
+  \item \textup{(Explicit all-large-degree $3$-critical-point upper bound.)}
+  Setting $m = (1)$ ($M = 1$), $u_1 := 18741/100000$, $r_1 := 2u_1 + 10^{-6} = 374821/1000000$, $\gamma := 87907/100000$, $t := 31971/100000$, and $\lambda := 119878/100000$, the corresponding degree-$n$ polynomials $p_n$ have exactly $3$ distinct critical points, lie strictly in $S_n(1 - \lambda/n)$, and certify for every integer $n \ge N_0^{(3)} := 2{,}397{,}560$ that
+  \begin{equation}\label{eq:part3-bound}
+    c_n^{(3\text{-crit})} \le \frac{31971}{119878\left(1 - \dfrac{119878}{100000\,n}\right)} < \frac{2667}{10000},
+    \qquad
+    \limsup_{n \to \infty} c_n^{(3\text{-crit})} \le \frac{31971}{119878} \approx 0.2666961411,
+  \end{equation}
+  within $2.95 \times 10^{-5}$ of Miller's Conjecture~11 benchmark $4/15 = 0.266666\dots$.
+
+  \item \textup{(Matching dual lower barrier for the single-arc Rouch\'e--balayage class.)}
+  Let $\Gamma := \{w \in \cD : |1 - w| = 1,\; \Ima(w) \ge 0\}$ be the upper Sendov boundary arc, parameterized by $u = \Rea(w) \in (0, 1/2]$ with squared unit-circle factor $g_x(u) := 8(1 - x)u^2 - 4(1 - x)(1 + 2x)u + 1$ at $x = \cos\theta$. For any finite nonnegative Borel measure $\mu$ on $(0, 1/2]$, define the scale-normalized Rouch\'e potential functional
+  \begin{equation}\label{eq:part4-functional}
+    \begin{aligned}
+      \Phi_\mu(\theta) &:= -\cos\theta - \frac{1}{2}\int_{(0, 1/2]} \log g_{\cos\theta}(u)\,d\mu(u) \in (-\infty, +\infty], \\
+      t(\mu) &:= \sup_{\theta \in [0, \pi]} \Phi_\mu(\theta), \qquad
+      c(\mu) := \frac{t(\mu)}{t(\mu) + 1},
+    \end{aligned}
+  \end{equation}
+  with the standard convention $\infty/(\infty + 1) := 1$ whenever $t(\mu) = +\infty$ (which occurs in particular when $\mu(\{1/2\}) > 0$). Then the class infimum $c_{\mathrm{bal}} := \inf_{\mu \ge 0} c(\mu)$ satisfies the unconditional exact lower bound
+  \begin{equation}\label{eq:part4-dual}
+    c_{\mathrm{bal}} \ge \frac{5977559}{25977559} \approx 0.2301047223 > \frac{23}{100} = 0.2300.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+All exact rational bounds established in Theorem~\ref{thm:main} satisfy the strict $14$-term rational chain verified in Section~\ref{sec:verify}:
+\begin{multline}\label{eq:master-chain}
+  \frac{23}{100} < \frac{5977559}{25977559} \le c_{\mathrm{bal}} \le \frac{29545}{127912} < \frac{231}{1000} < \frac{233}{1000} < \frac{4}{15} \\
+  < \frac{31971}{119878} < \frac{2667}{10000} < \frac{235458217}{835523196} < \frac{141}{500} < \frac{7600}{26477} < \frac{3}{10} < \frac{739995707}{2224539591} < \frac{1}{3}.
+\end{multline}
+(The inequality $c_{\mathrm{bal}} \le 29545/127912$ follows directly by evaluating $c(\mu)$ at the five-atom boundary measure $\mu = \gamma^{-1}\sum_{k=1}^5 m_k \delta_{u_k}$ of Part~(1), or by taking $\varepsilon_k \to 0^+$ in Lemma~\ref{lem:master-rouche}; in fact $c(\mu) \approx 0.230871 < 29545/127912$.) In particular, Theorem~\ref{thm:main} pins the single-arc Rouch\'e--balayage constant inside $[5977559/25977559, 29545/127912] \subset [0.2301047, 0.2309792]$, a certified primal-dual interval of width
+\[
+  \frac{29545}{127912} - \frac{5977559}{25977559} \approx 0.00087439 < 0.000875.
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Theorem~\ref{thm:main} against the December 2026 Sendov critical-gap frontier.}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Prior certified frontier (Dec 2026) & Theorem~\ref{thm:main} (this work) & Margin / significance \\
+\midrule
+$\inf_{n \ge 2} c_n$ & $\le 7600/26477 \approx 0.287042$~\cite{Hug26} & $\le 29545/127912 \approx 0.230979$ & $-0.056062$; refutes $c = 0.233$~\cite{Mil25} \\
+$\limsup c_n$ & None certified (numerics $\approx 0.233$~\cite{Mil25}) & $\le 29545/127912 < 231/1000$ & All $n \ge 4.96 \times 10^{17}$ certified \\
+$c_{30}$ & $\le 7600/26477 \approx 0.287042$~\cite{Hug26} & $\le 235458217/835523196 \approx 0.281809$ & $-0.005232$; breaks $0.282$ \\
+$c_9$ & Aux.\ $0.386349$~\cite{Hug26}; slope $0.354814$~\cite{Mil05} & $\le 739995707/2224539591 \approx 0.332651$ & First certified $c_9 < 1/3$ \\
+$c_n^{(3\text{-crit})}$ & Numerics to $n = 3200$ ($0.266883$~\cite{Mil25}) & $< 2667/10000$ ($n \ge 2{,}397{,}560$) & $\limsup \le 31971/119878$ (near $4/15$) \\
+$c_{\mathrm{bal}}$ on $\Gamma$ & None certified & $\ge 5977559/25977559 \approx 0.230105$ & Primal--dual width $0.0008744$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\footnotesize]
+  % ==================== PANEL (a): COMPLEX-PLANE GEOMETRY ====================
+  \begin{scope}[shift={(0,0)}]
+    \def\R{2.35}
+    \node[anchor=south, font=\footnotesize\bfseries] at (0.0, 2.74) {(a) Single-arc Rouch\'e--balayage geometry ($M = 54$)};
+
+    % Shaded lune {w in D : |1 - w| > 1}
+    \begin{scope}
+      \clip (0,0) circle (\R);
+      \fill[lunebg] (-\R,-\R) rectangle (\R,\R);
+      \fill[white] (\R,0) circle (\R);
+    \end{scope}
+
+    % Axes
+    \draw[slate!45, thin] (-2.62, 0) -- (2.74, 0);
+    \draw[slate!45, thin] (0, -2.58) -- (0, 2.62);
+    \node[slate, anchor=north west, inner sep=1pt, font=\scriptsize] at (2.46, -0.06) {$\Rea z$};
+    \node[slate, anchor=west, inner sep=1pt, font=\scriptsize] at (0.06, 2.55) {$\Ima z$};
+
+    % Unit circle |z| = 1
+    \draw[navy, thick] (0,0) circle (\R);
+    \node[navy, anchor=south east, font=\scriptsize] at (-1.52, 1.84) {$|z| = 1$};
+
+    % Boundary arc Gamma and conjugate Gamma-bar (clipped to unit disk)
+    \begin{scope}
+      \clip (0,0) circle (\R);
+      \draw[tealband, very thick] (\R,0) arc (180:120:\R);
+      \draw[tealband, very thick, dashed] (\R,0) arc (180:240:\R);
+      \draw[slate!50, dotted, thick] (\R,0) circle (\R);
+    \end{scope}
+
+    % Labels for Gamma and lune (cleanly separated from all markers)
+    \node[tealband, anchor=west, font=\scriptsize] at (1.02, 1.24) {$\Gamma$};
+    \node[tealband, anchor=west, font=\scriptsize] at (1.02, -1.32) {$\overline{\Gamma}$};
+    \node[slate!85, align=center, font=\scriptsize] at (-1.02, 0.78) {Lune\\$|1 - w| > 1$};
+
+    % Zero a_n near 1 and boundary point 1
+    \fill[slate] (\R, 0) circle (1.3pt);
+    \node[slate, anchor=south west, inner sep=1.5pt, font=\scriptsize] at (\R, 0.05) {$1$};
+    \fill[crimson] (2.00, 0) circle (2.2pt);
+    \draw[crimson, ->, thin] (1.42, -0.52) -- (1.95, -0.09);
+    \node[crimson, anchor=north, inner sep=1pt, font=\scriptsize] at (1.20, -0.54) {$a_n = 1 - \lambda/n$};
+
+    % Dominant critical point w_0 = -delta_n
+    \fill[crimson] (-0.26, -0.08) rectangle (-0.10, 0.08);
+    \draw[crimson, ->, thin] (-0.92, -0.82) -- (-0.23, -0.11);
+    \node[crimson, anchor=north, align=center, inner sep=1pt, font=\scriptsize] at (-0.94, -0.84) {$w_0 = -\delta_n$\\(mult.\ $n - 109$)};
+
+    % Exact 5 conjugate pairs of Part 1 on Gamma (u_k, +-v_k) scaled by R=2.35
+    % (0.03905, 0.2767), (0.23677, 0.6461), (0.36972, 0.7764), (0.43584, 0.8257), (0.48639, 0.8580)
+    \fill[navy] (0.092 - 0.028, 0.650) circle (3.1pt);
+    \fill[navy] (0.092 - 0.028, -0.650) circle (3.1pt);
+    \fill[navy] (0.556 - 0.028, 1.518) circle (2.3pt);
+    \fill[navy] (0.556 - 0.028, -1.518) circle (2.3pt);
+    \fill[navy] (0.869 - 0.024, 1.825) circle (1.8pt);
+    \fill[navy] (0.869 - 0.024, -1.825) circle (1.8pt);
+    \fill[navy] (1.024 - 0.020, 1.940) circle (1.6pt);
+    \fill[navy] (1.024 - 0.020, -1.940) circle (1.6pt);
+    \fill[navy] (1.143 - 0.016, 2.016) circle (1.5pt);
+    \fill[navy] (1.143 - 0.016, -2.016) circle (1.5pt);
+
+    % Non-overlapping annotations for critical pairs
+    \draw[navy!75, thin] (0.14, 0.64) -- (0.36, 0.56);
+    \node[navy, anchor=west, font=\scriptsize] at (0.36, 0.54) {$w_1\;(45)$};
+    \node[navy, anchor=east, font=\scriptsize] at (0.42, 1.54) {$w_2\;(5)$};
+    \draw[navy!75, thin] (1.03, 1.97) -- (1.36, 2.26);
+    \node[navy, anchor=west, font=\scriptsize] at (1.36, 2.28) {$w_3,w_4,w_5\;(2,1,1)$};
+  \end{scope}
+
+  % ==================== PANEL (b): CRITICAL-GAP SPECTRUM & ZOOM ====================
+  \begin{scope}[shift={(4.30,0)}]
+    \node[anchor=south, font=\footnotesize\bfseries] at (4.15, 2.74) {(b) Certified critical-gap constants and dual window};
+
+    % === Top Track: global range c in [0.225, 0.340] -> x in [0.25, 8.05] ===
+    % Map: x(c) = 0.25 + (c - 0.225) / 0.115 * 7.80 = 0.25 + (c - 0.225) * 67.8261
+    \def\yTop{1.38}
+    \draw[slate, thick] (0.25, \yTop) -- (8.05, \yTop);
+    \draw[slate] (0.589, \yTop - 0.08) -- (0.589, \yTop + 0.08);
+    \node[slate, anchor=north east, font=\scriptsize] at (0.64, \yTop - 0.10) {0.23};
+    \foreach \c/\lbl in {0.25/0.25, 0.27/0.27, 0.29/0.29, 0.31/0.31, 0.33/0.33}{
+      \pgfmathsetmacro{\tx}{0.25 + (\c - 0.225)*67.8261}
+      \draw[slate] (\tx, \yTop - 0.08) -- (\tx, \yTop + 0.08);
+      \node[slate, anchor=north, font=\scriptsize] at (\tx, \yTop - 0.10) {\lbl};
+    }
+
+    % Shaded primal-dual window [0.230105, 0.230979] -> x in [0.596, 0.656]
+    \fill[tealband!35] (0.596, \yTop - 0.14) rectangle (0.656, \yTop + 0.14);
+    \draw[tealband, thick] (0.596, \yTop - 0.15) -- (0.596, \yTop + 0.15);
+    \draw[tealband, thick] (0.656, \yTop - 0.15) -- (0.656, \yTop + 0.15);
+
+    % Miller 0.233 -> x = 0.793
+    \fill[crimson] (0.793, \yTop) circle (2.2pt);
+    \draw[crimson, thin] (0.793, \yTop + 0.08) -- (0.793, \yTop + 0.50);
+    \node[crimson, anchor=south, align=center, font=\scriptsize] at (1.02, \yTop + 0.50) {Miller~\cite{Mil25}\\$0.233$ (refuted)};
+
+    % 4/15 = 0.26667 & Part 3 = 0.26670 -> x = 3.077
+    \fill[navy] (3.077, \yTop) circle (2.3pt);
+    \draw[navy, thin] (3.077, \yTop + 0.08) -- (3.077, \yTop + 0.50);
+    \node[navy, anchor=south, align=center, font=\scriptsize] at (3.10, \yTop + 0.50) {Part~(3) $3$-crit\\$0.26670$ ($\approx 4/15$)};
+
+    % Part 2a c_30 = 0.28181 -> x = 4.103
+    \fill[tealband] (4.103, \yTop) circle (2.4pt);
+    \draw[tealband, thin] (4.103, \yTop - 0.08) -- (4.103, \yTop - 0.54);
+    \node[tealband, anchor=north, align=center, font=\scriptsize] at (3.95, \yTop - 0.54) {Part~(2a)\\$c_{30} \le 0.2818$};
+
+    % Hughes c_30 = 0.28704 -> x = 4.458
+    \fill[amber] (4.458, \yTop) circle (2.2pt);
+    \draw[amber, thin] (4.458, \yTop + 0.08) -- (5.12, \yTop + 0.50);
+    \node[amber, anchor=south, align=center, font=\scriptsize] at (5.20, \yTop + 0.50) {Hughes~\cite{Hug26}\\$c_{30} \le 0.2870$};
+
+    % 3/10 = 0.30 -> x = 5.337
+    \draw[slate, thick] (5.337, \yTop - 0.13) -- (5.337, \yTop + 0.13);
+    \node[slate, anchor=north, font=\scriptsize] at (5.42, \yTop - 0.42) {$3/10$};
+
+    % Part 2b c_9 = 0.33265 -> x = 7.552
+    \fill[tealband] (7.552, \yTop) circle (2.4pt);
+    \draw[tealband, thin] (7.552, \yTop + 0.08) -- (7.18, \yTop + 0.50);
+    \node[tealband, anchor=south, align=center, font=\scriptsize] at (7.18, \yTop + 0.50) {Part~(2b)\\$c_9 \le 0.3327$};
+
+    % 1/3 = 0.33333 -> x = 7.598
+    \draw[slate, thick] (7.598, \yTop - 0.14) -- (7.598, \yTop + 0.14);
+    \node[slate, anchor=north, font=\scriptsize] at (7.68, \yTop - 0.42) {$1/3$};
+
+    % Clean non-crossing vertical zoom callout from [0.2298, 0.2336] -> x in [0.576, 0.833]
+    \draw[tealband!80, dashed] (0.576, \yTop - 0.20) rectangle (0.833, \yTop + 0.20);
+    \draw[tealband!80, dashed, ->, thick] (0.705, \yTop - 0.20) -- (0.705, -0.34);
+    \node[tealband!85!black, anchor=west, font=\scriptsize] at (0.78, 0.40) {$28\times$ zoom};
+
+    % === Bottom Magnified Inset: c in [0.2298, 0.2336] -> x in [0.35, 8.05] ===
+    % Map: x(c) = 0.35 + (c - 0.2298) / 0.0038 * 7.70 = 0.35 + (c - 0.2298) * 2026.316
+    \draw[tealband!45, rounded corners=2pt, fill=tealband!4] (0.10, -2.62) rectangle (8.30, -0.34);
+    \node[tealband!90!black, anchor=west, font=\scriptsize\bfseries] at (0.26, -0.57) {Magnified primal--dual window: $c \in [0.2298,\, 0.2336]$};
+
+    \def\yBot{-1.42}
+    \draw[slate, thick] (0.35, \yBot) -- (8.05, \yBot);
+    \draw[slate] (0.755, \yBot - 0.08) -- (0.755, \yBot + 0.08);
+    \node[slate, anchor=north east, font=\scriptsize] at (0.86, \yBot - 0.10) {0.230};
+    \draw[slate] (2.782, \yBot - 0.08) -- (2.782, \yBot + 0.08);
+    \node[slate, anchor=north west, font=\scriptsize] at (2.82, \yBot - 0.10) {0.231};
+    \draw[slate] (4.808, \yBot - 0.08) -- (4.808, \yBot + 0.08);
+    \node[slate, anchor=north, font=\scriptsize] at (4.808, \yBot - 0.10) {0.232};
+    \draw[slate] (6.834, \yBot - 0.08) -- (6.834, \yBot + 0.08);
+    \node[slate, anchor=north west, font=\scriptsize] at (6.88, \yBot - 0.10) {0.233};
+
+    % Primal-dual interval [0.2301047, 0.2309791] -> x in [0.967, 2.739]
+    \fill[tealband!28] (0.967, \yBot - 0.18) rectangle (2.739, \yBot + 0.18);
+    \draw[tealband, very thick] (0.967, \yBot - 0.20) -- (0.967, \yBot + 0.20);
+    \draw[navy, very thick] (2.739, \yBot - 0.20) -- (2.739, \yBot + 0.20);
+
+    % 231/1000 = 0.2310 -> x = 2.782
+    \draw[navy, dashed, thin] (2.782, \yBot - 0.16) -- (2.782, \yBot + 0.22);
+
+    % Miller 0.233 -> x = 6.834
+    \fill[crimson] (6.834, \yBot) circle (2.6pt);
+    \draw[crimson, thick] (6.834, \yBot - 0.18) -- (6.834, \yBot + 0.18);
+
+    % Width bracket for primal-dual window
+    \draw[tealband, <->, thick] (0.967, \yBot + 0.34) -- (2.739, \yBot + 0.34);
+    \node[tealband, anchor=south, font=\scriptsize] at (1.853, \yBot + 0.34) {width $0.000874$};
+
+    % Separation arrow from c_lim to Miller 0.233
+    \draw[crimson, <->, thick] (2.82, \yBot + 0.34) -- (6.79, \yBot + 0.34);
+    \node[crimson, anchor=south, font=\scriptsize] at (4.805, \yBot + 0.34) {gap $> 0.00202$};
+
+    % Cleanly separated bottom annotations with non-crossing pointers
+    \draw[tealband!80, ->, thin] (1.16, -1.96) -- (0.98, \yBot - 0.22);
+    \node[tealband, anchor=north west, align=left, font=\scriptsize] at (0.24, -1.96) {Part~(4) dual\\$c_{\mathrm{bal}} \ge 0.230105$};
+
+    \draw[navy!80, ->, thin] (2.96, -1.96) -- (2.70, \yBot - 0.22);
+    \node[navy, anchor=north west, align=left, font=\scriptsize] at (2.90, -1.96) {Part~(1) upper\\$\limsup c_n \le 0.230979$};
+
+    \draw[crimson!80, ->, thin] (6.68, -1.96) -- (6.82, \yBot - 0.22);
+    \node[crimson, anchor=north, align=center, font=\scriptsize] at (6.68, -1.96) {Miller Conj.~13\\$c = 0.233$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric and quantitative summary of Theorem~\ref{thm:main}. Left: the five conjugate critical-point pairs $w_k, \overline{w_k}$ of Part~(1) placed at squared distance $1 + 1/200000$ from $1$ along the Sendov boundary arc $\Gamma \cup \overline{\Gamma}$, together with the multiplicity-$(n - 109)$ real critical point $w_0 = -\delta_n$ closest to $a_n = 1 - \lambda/n$. Right: certified critical-gap constants across $[0.225, 0.340]$ and a $28\times$ magnified view of the primal--dual bracket $[0.230105, 0.230979]$ strictly below $0.231$ and separated from Miller's $0.233$ prediction by more than $0.00202$.}
+\label{fig:geometry-spectrum}
+\end{figure}
+
+\subsection{Structure of the paper}\label{sec:structure}
+
+Every analytic lemma below is proved with explicit constants and zero asymptotic $O(\cdot)$ notation. Section~\ref{sec:rouche} develops the general effective Rouch\'e--antiderivative framework (Lemmas~\ref{lem:Q-geom} through~\ref{lem:exp-bounds}) and proves Parts~(1) and~(3) of Theorem~\ref{thm:main}. Section~\ref{sec:schur-cohn} establishes the exact $\Zz[z]$ Schur--Cohn stability criterion (Lemma~\ref{lem:schur-cohn}) and proves Part~(2) at degrees $30$ and $9$. Section~\ref{sec:dual} establishes weak logarithmic-potential duality and two-region exact rational certification on $\Gamma$ (Lemmas~\ref{lem:weak-duality} and~\ref{lem:two-region-dual}), proving Part~(4). Section~\ref{sec:verify} summarizes the standalone zero-float verification suite \texttt{verify\_sendov\_gap.py}, and Section~\ref{sec:open} discusses open problems and remaining obstructions.
+
+\section{Effective Rouch\'e--antiderivative framework (proof of Parts~(1) and~(3))}\label{sec:rouche}
+
+Let $m_1, \dots, m_r \in \Zz_{\ge 1}$ with $M := \sum_{k=1}^r m_k \ge 1$. Fix rational parameters $u_k, r_k \in \Qq$ ($1 \le k \le r$) satisfying
+\begin{equation}\label{eq:param-cond}
+  0 < u_k < \frac{1}{2}, \qquad
+  2u_k < r_k < 1, \qquad
+  \varepsilon_k := r_k - 2u_k > 0, \qquad
+  \varepsilon_{\min} := \min_{1 \le k \le r} \varepsilon_k > 0.
+\end{equation}
+Define the monic real degree-$2M$ polynomial
+\[
+  Q(z) := \prod_{k=1}^r (z^2 - 2u_k z + r_k)^{m_k} = \sum_{j=0}^{2M} c_j z^{2M - j}, \qquad c_0 = 1.
+\]
+Fix rational parameters $\gamma > 0$, $t > 0$, and $\eta > 0$, and set $\lambda := t + \gamma$. For every integer $n > 2M + \lambda$, put $\delta_n := \gamma/n$ and $a_n := 1 - \lambda/n \in (0, 1)$, and define the monic real degree-$n$ polynomials $q_n$ and $p_n$ by
+\[
+  p_n'(z) := n(z + \delta_n)^{n - 1 - 2M} Q(z), \qquad
+  q_n(z) := \int_{-\delta_n}^z p_n'(w)\,dw, \qquad
+  p_n(z) := q_n(z) - q_n(a_n).
+\]
+
+\begin{lemma}[Geometry and unit-circle modulus of $Q$]\label{lem:Q-geom}
+Every root of $Q$ lies strictly in $\Dd$ and has squared distance $1 + \varepsilon_k > 1$ from $1$. For every $\theta \in \Rr$ with $x = \cos\theta \in [-1, 1]$,
+\[
+  |Q(e^{i\theta})|^2 = \prod_{k=1}^r f_k(x)^{m_k} > 0, \qquad
+  f_k(x) := 4r_k x^2 - 4u_k(1 + r_k)x + (1 - r_k)^2 + 4u_k^2,
+\]
+and $Q(1) = \prod_{k=1}^r (1 + \varepsilon_k)^{m_k} > 1$.
+\end{lemma}
+
+\begin{proof}
+Because $0 < u_k < 1/2$ and $r_k > 2u_k$, the discriminant of $z^2 - 2u_k z + r_k$ is $4(u_k^2 - r_k) < 4u_k(u_k - 2) < 0$. Hence its roots form a nonreal conjugate pair $w_k, \overline{w_k} = u_k \pm i v_k$ with $v_k := \sqrt{r_k - u_k^2} > 0$, satisfying $|w_k|^2 = u_k^2 + v_k^2 = r_k < 1$ and
+\[
+  |1 - w_k|^2 = (1 - u_k)^2 + v_k^2 = 1 - 2u_k + r_k = 1 + \varepsilon_k > 1.
+\]
+Evaluating at $z = 1$ gives $Q(1) = \prod_{k=1}^r (1 - 2u_k + r_k)^{m_k} = \prod_{k=1}^r (1 + \varepsilon_k)^{m_k} > 1$. For $z = e^{i\theta}$ and $x = \cos\theta$,
+\begin{align*}
+  |e^{2i\theta} - 2u_k e^{i\theta} + r_k|^2
+  &= \bigl|e^{i\theta} + r_k e^{-i\theta} - 2u_k\bigr|^2
+   = \bigl((1 + r_k)x - 2u_k\bigr)^2 + (1 - r_k)^2(1 - x^2) \\
+  &= 4r_k x^2 - 4u_k(1 + r_k)x + (1 - r_k)^2 + 4u_k^2 = f_k(x).
+\end{align*}
+Since $4r_k > 0$, the global minimum of the convex quadratic $f_k$ over $\Rr$ is attained at $x_k^* := u_k(1 + r_k)/(2r_k)$ and equals $(1 - r_k)^2(r_k - u_k^2)/r_k > 0$, whence $|Q(e^{i\theta})|^2 > 0$ for all $\theta \in \Rr$.
+\end{proof}
+
+\begin{lemma}[Exact integration-by-parts representation and uniform defect bounds]\label{lem:ibp}
+Set $M_{Q'} := \sum_{j=0}^{2M - 1} (2M - j)|c_j| > 0$ and $q_{\min} := \min_{|z| = 1} |Q(z)| > 0$. For every integer $n > \max(2M, \gamma)$ and every $z \in \Cc$,
+\[
+  q_n(z) = \frac{n}{n - 2M}(z + \delta_n)^{n - 2M}\wt{H}_n(z), \qquad
+  \wt{H}_n(z) := Q(z) - (z + \delta_n)\int_0^1 s^{n - 2M} Q'\bigl(sz - (1 - s)\delta_n\bigr)\,ds.
+\]
+If additionally $n \ge \max(6\gamma, 2M + \lambda)$, then for every $z \in \cD$,
+\[
+  |\wt{H}_n(z) - Q(z)| \le \frac{(|z| + \delta_n)M_{Q'}}{n - 2M + 1} < \frac{2M_{Q'}}{n - 2M + 1},
+\]
+and at $z = a_n \in (0, 1)$,
+\[
+  |\wt{H}_n(a_n) - Q(1)| < \frac{(\lambda + 2)M_{Q'}}{n - 2M + 1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Integrating $q_n(z) = \int_{-\delta_n}^z n(w + \delta_n)^{n - 1 - 2M} Q(w)\,dw$ by parts with $u = Q(w)$ and $dv = n(w + \delta_n)^{n - 1 - 2M}\,dw$ makes the lower boundary term vanish (because $n - 2M > 0$) and gives
+\[
+  q_n(z) = \frac{n}{n - 2M}(z + \delta_n)^{n - 2M} Q(z) - \frac{n}{n - 2M}\int_{-\delta_n}^z (w + \delta_n)^{n - 2M} Q'(w)\,dw.
+\]
+Substituting $w = -\delta_n + s(z + \delta_n) = sz - (1 - s)\delta_n$ ($s \in [0, 1]$, $dw = (z + \delta_n)\,ds$) yields the stated representation. Expanding $Q'$ shows that $\wt{H}_n$ is a polynomial of degree $2M$ with leading coefficient $(n - 2M)/n > 0$.
+
+Now suppose $n \ge \max(6\gamma, 2M + \lambda)$, so $0 < \delta_n = \gamma/n \le 1/6 < 1$. For every $w \in \cD$, the triangle inequality yields $|Q'(w)| \le \sum_{j=0}^{2M - 1} (2M - j)|c_j||w|^{2M - 1 - j} \le M_{Q'}$. For any $z \in \cD$ and $s \in [0, 1]$, convexity of $\cD$ ensures $w(s) := sz + (1 - s)(-\delta_n) \in \cD$, so $|Q'(w(s))| \le M_{Q'}$ and
+\[
+  |\wt{H}_n(z) - Q(z)|
+  \le |z + \delta_n| M_{Q'} \int_0^1 s^{n - 2M}\,ds
+  = \frac{|z + \delta_n| M_{Q'}}{n - 2M + 1}
+  \le \frac{(|z| + \delta_n)M_{Q'}}{n - 2M + 1}
+  < \frac{2M_{Q'}}{n - 2M + 1},
+\]
+since $|z| + \delta_n \le 7/6 < 2$ and $M_{Q'} \ge 2M > 0$. Evaluating at $z = a_n \in (0, 1)$ gives $|\wt{H}_n(a_n) - Q(a_n)| < 2M_{Q'}/(n - 2M + 1)$. By the Mean Value Theorem on $[a_n, 1] \subset [0, 1]$,
+\[
+  |Q(a_n) - Q(1)| \le (1 - a_n)\sup_{x \in [0, 1]} |Q'(x)| \le \frac{\lambda M_{Q'}}{n} < \frac{\lambda M_{Q'}}{n - 2M + 1},
+\]
+because $2M - 1 \ge 1$ implies $0 < n - 2M + 1 < n$. Adding the two estimates yields the second bound.
+\end{proof}
+
+\begin{lemma}[Effective exponential factor comparison]\label{lem:exp-factor}
+Set $C_{\exp} := 2M\lambda + 2\gamma^2$. If $n \ge \max(6\gamma, 2M + 2\lambda)$, then for every $\theta \in \Rr$,
+\[
+  \left|\frac{e^{i\theta} + \delta_n}{a_n + \delta_n}\right|^{n - 2M} \ge e^{t + \gamma\cos\theta}\left(1 - \frac{C_{\exp}}{n}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $x := \cos\theta \in [-1, 1]$ and $y := 2\delta_n x + \delta_n^2$. Since $0 < \delta_n = \gamma/n \le 1/6$, we have $|y| \le 2/6 + 1/36 = 13/36 < 1/2$. For every $|y| \le 1/2$, the Taylor remainder estimate gives
+\[
+  \log(1 + y) = y - \sum_{j=2}^\infty \frac{(-1)^j y^j}{j}
+  \ge y - \frac{y^2}{2}\sum_{s=0}^\infty |y|^s
+  = y - \frac{y^2}{2(1 - |y|)} \ge y - y^2.
+\]
+Expanding $y - y^2 = 2\delta_n x - \delta_n^2(4x^2 + 4\delta_n x + \delta_n^2 - 1)$ and noting $4x^2 + 4\delta_n x + \delta_n^2 - 1 \le 4 + 4/6 + 1/36 - 1 = 133/36 < 4$, we obtain
+\[
+  \log|e^{i\theta} + \delta_n| = \frac{1}{2}\log(1 + y) \ge \delta_n x - 2\delta_n^2.
+\]
+Because $0 < n - 2M < n$ (as $n \ge 2M + 2\lambda$), multiplying by $n - 2M$ gives
+\[
+  (n - 2M)\log|e^{i\theta} + \delta_n| \ge \gamma x - \frac{2M\gamma}{n}x - 2\frac{n - 2M}{n}\frac{\gamma^2}{n} \ge \gamma x - \frac{2M\gamma + 2\gamma^2}{n}.
+\]
+For the denominator, $a_n + \delta_n = 1 - t/n$ with $u := t/n \in (0, 1/2)$. Since $-\log(1 - u) = \sum_{j=1}^\infty u^j/j \ge u$, we obtain
+\[
+  -(n - 2M)\log(a_n + \delta_n) \ge (n - 2M)\frac{t}{n} = t - \frac{2Mt}{n}.
+\]
+Summing both estimates and substituting $t + \gamma = \lambda$ yields
+\[
+  \log\left|\frac{e^{i\theta} + \delta_n}{a_n + \delta_n}\right|^{n - 2M} \ge (t + \gamma x) - \frac{2M\lambda + 2\gamma^2}{n} = t + \gamma\cos\theta - \frac{C_{\exp}}{n}.
+\]
+Exponentiating and applying $e^{-v} \ge 1 - v$ (valid for all $v \in \Rr$) completes the proof.
+\end{proof}
+
+\begin{lemma}[Nearest critical point dominance]\label{lem:nearest-crit}
+If $n \ge \max(2M + 2,\; 2M + \lambda + 1,\; 2\lambda/\varepsilon_{\min})$, then $p_n$ has a critical point at $w_0 := -\delta_n$ of multiplicity $n - 1 - 2M \ge 1$, and every other critical point $w_k, \overline{w_k}$ satisfies $|a_n - w_k| > 1 > 1 - t/n = |a_n - w_0|$. Consequently, $d(p_n, a_n) = 1 - t/n$.
+\end{lemma}
+
+\begin{proof}
+Since $n \ge 2M + 2$, the multiplicity $n - 1 - 2M$ is at least $1$, and since $n > \lambda > t > 0$, we have $0 < 1 - t/n < 1$ and $|a_n - w_0| = a_n + \delta_n = 1 - t/n$. For every root $w_k = u_k \pm i\sqrt{r_k - u_k^2}$ of $Q$, substituting $a_n = 1 - \lambda/n$ and $r_k = 2u_k + \varepsilon_k$ gives
+\[
+  |a_n - w_k|^2 = (a_n - u_k)^2 + (r_k - u_k^2) = a_n^2 - 2a_n u_k + r_k = 1 + \varepsilon_k - \frac{2\lambda(1 - u_k)}{n} + \frac{\lambda^2}{n^2}.
+\]
+Because $u_k > 0$, $\lambda > 0$, and $n \ge 2\lambda/\varepsilon_{\min} \ge 2\lambda/\varepsilon_k$, it follows that $|a_n - w_k|^2 > 1 + \varepsilon_k - 2\lambda/n \ge 1 > (1 - t/n)^2$. Hence $d(p_n, a_n) = 1 - t/n$.
+\end{proof}
+
+\begin{lemma}[Master effective Rouch\'e theorem for $c_n$]\label{lem:master-rouche}
+Suppose there exists a rational number $q_{\min,\mathrm{lo}} \in (0, q_{\min}]$ such that the uniform limiting inequality
+\begin{equation}\label{eq:cond1}
+  |Q(e^{i\theta})|^2 e^{2(t + \gamma\cos\theta)} \ge (1 + \eta)^2 Q(1)^2 \qquad \text{holds for all } \theta \in [0, \pi].
+\end{equation}
+Set $B_1 := 2M_{Q'}/q_{\min,\mathrm{lo}}$ and $B_2 := (\lambda + 2)M_{Q'}/Q(1)$, and suppose $c_{\mathrm{target}} \in \Qq$ satisfies $c_{\lim} := t/\lambda < c_{\mathrm{target}}$. Define the explicit integer thresholds
+\begin{gather*}
+  N_1 := \bigl\lceil \max(6\gamma,\; 2M + 2\lambda,\; 2M + 2) \bigr\rceil, \qquad
+  N_2 := \lceil 2\lambda/\varepsilon_{\min} \rceil, \qquad
+  N_3 := \lfloor 2M_{Q'}/q_{\min,\mathrm{lo}} \rfloor + 2M, \\
+  N_4 := \left\lfloor 2M - 1 + \frac{(1 + \eta)(C_{\exp} + B_1) + B_2}{\eta} \right\rfloor + 1, \qquad
+  N_5 := \left\lfloor \frac{\lambda}{1 - t/(c_{\mathrm{target}}\lambda)} \right\rfloor + 1,
+\end{gather*}
+and set $N_0 := \max(N_1, N_2, N_3, N_4, N_5)$. Then for every integer $n \ge N_0$, the polynomial $p_n$ lies in $S_n(a_n)$ with all $n$ zeros strictly in $\Dd$, and
+\[
+  c_n \le \frac{t}{\lambda(1 - \lambda/n)} < c_{\mathrm{target}}.
+\]
+In particular, $\limsup_{n \to \infty} c_n \le t/\lambda$.
+\end{lemma}
+
+\begin{proof}
+Fix an integer $n \ge N_0$ and put $k := n - 2M + 1 \ge 3$. Note first that $N_1 \ge 2M + \lambda + 1$ holds automatically for every $\lambda > 0$, because $\max(2\lambda, 2) \ge \lambda + 1$.
+
+\emph{Step 1: All $n$ zeros of $q_n$ lie in $\Dd$.}
+Because $n \ge N_3 > 2M - 1 + 2M_{Q'}/q_{\min,\mathrm{lo}}$, we have $2M_{Q'}/k < q_{\min,\mathrm{lo}} \le |Q(z)|$ on $|z| = 1$. Lemma~\ref{lem:ibp} gives $|\wt{H}_n(z) - Q(z)| < |Q(z)|$ strictly on $|z| = 1$. By Rouch\'e's theorem, $\wt{H}_n$ has the same number of zeros in $\Dd$ as $Q$, namely all $2M$ of them (Lemma~\ref{lem:Q-geom}). Since $|-\delta_n| = \gamma/n \le 1/6 < 1$, all $n$ zeros of $q_n(z) = \frac{n}{n - 2M}(z + \delta_n)^{n - 2M}\wt{H}_n(z)$ lie strictly in $\Dd$.
+
+\emph{Step 2: All $n$ zeros of $p_n$ lie in $\Dd$.}
+Because $Q \in \Rr[z]$, conjugate symmetry gives $|Q(e^{-i\theta})| = |Q(e^{i\theta})|$ and $\cos(-\theta) = \cos\theta$, so~\eqref{eq:cond1} extends automatically from $\theta \in [0, \pi]$ to all $\theta \in \Rr$, i.e., to the entire unit circle $|z| = 1$. Since $n \ge N_4$, we have $\eta k > (1 + \eta)(C_{\exp} + B_1) + B_2$. In particular $k > C_{\exp} + B_1$, so $u := C_{\exp}/n < C_{\exp}/k < 1$ (as $n > k$) and $v := B_1/k < 1$. Hence $1 - u > 0$, $1 - v > 0$, and
+\[
+  (1 - u)(1 - v)(1 + \eta) > (1 - u - v)(1 + \eta) > \left(1 - \frac{C_{\exp} + B_1}{k}\right)(1 + \eta) > 1 + \frac{B_2}{k}.
+\]
+By Lemma~\ref{lem:ibp}, $|\wt{H}_n(e^{i\theta})| > |Q(e^{i\theta})|(1 - B_1/k) > 0$ on $|z| = 1$ and $|\wt{H}_n(a_n)| < Q(1)(1 + B_2/k)$. Combining these bounds with Lemma~\ref{lem:exp-factor} and the positive square root of~\eqref{eq:cond1} gives, for every $z = e^{i\theta}$ on $|z| = 1$,
+\begin{align*}
+  |q_n(e^{i\theta})|
+  &> \frac{n}{n - 2M}(a_n + \delta_n)^{n - 2M}(1 - u)e^{t + \gamma\cos\theta}|Q(e^{i\theta})|(1 - v) \\
+  &\ge \frac{n}{n - 2M}(a_n + \delta_n)^{n - 2M}(1 - u)(1 - v)(1 + \eta)Q(1) \\
+  &> \frac{n}{n - 2M}(a_n + \delta_n)^{n - 2M}\left(1 + \frac{B_2}{k}\right)Q(1) > |q_n(a_n)|.
+\end{align*}
+Thus $|q_n(z)| > |q_n(a_n)|$ strictly on $|z| = 1$. Applying Rouch\'e's theorem to $p_n(z) = q_n(z) - q_n(a_n)$ shows that all $n$ zeros of $p_n$ lie strictly inside $\Dd$, so $p_n \in S_n(a_n)$.
+
+\emph{Step 3: Critical-gap bound.}
+Since $n \ge \max(N_1, N_2)$, Lemma~\ref{lem:nearest-crit} yields $d(p_n, a_n) = 1 - t/n$. Because $a_n = 1 - \lambda/n \in (0, 1)$,
+\[
+  c_n \le \frac{1 - d(p_n, a_n)}{a_n(1 - a_n)} = \frac{t/n}{(1 - \lambda/n)(\lambda/n)} = \frac{t}{\lambda(1 - \lambda/n)}.
+\]
+Since $n \ge N_5$, we have $1 - \lambda/n > t/(c_{\mathrm{target}}\lambda) > 0$, whence $t/(\lambda(1 - \lambda/n)) < c_{\mathrm{target}}$. Letting $n \to \infty$ gives $\limsup_{n \to \infty} c_n \le t/\lambda$.
+\end{proof}
+
+To certify~\eqref{eq:cond1} and compute a rigorous rational floor $q_{\min,\mathrm{lo}} \le q_{\min}$ with zero floating-point operations, we combine a first-order logarithmic convexity estimate with exact rational Taylor bounds for the exponential function.
+
+\begin{lemma}[First-order exact interval certificate for~\eqref{eq:cond1}]\label{lem:primal-interval}
+Let $[a, b] \subset [-1, 1]$ have midpoint $x_0 := (a + b)/2$ and half-width $h := (b - a)/2 > 0$. For $1 \le k \le r$, set $W_k := |f_k'(x_0)/f_k(x_0)|\,h$. If $\max_{1 \le k \le r} W_k < 1/2$, then for every $x \in [a, b]$,
+\[
+  \prod_{k=1}^r f_k(x)^{m_k}\cdot e^{2(t + \gamma x)}
+  \ge \left(\prod_{k=1}^r f_k(x_0)^{m_k}\right)\cdot \exp\bigl(2(t + \gamma x_0) - E(x_0, h)\bigr),
+\]
+where
+\[
+  E(x_0, h) := \left|2\gamma + \sum_{k=1}^r m_k\frac{f_k'(x_0)}{f_k(x_0)}\right| h + \sum_{k=1}^r m_k\frac{W_k^2}{2(1 - W_k)}.
+\]
+Moreover, $\min_{x \in [a, b]} f_k(x)$ equals $\min(f_k(a), f_k(b), f_k(x_k^*))$ if $x_k^* := u_k(1 + r_k)/(2r_k) \in (a, b)$, and $\min(f_k(a), f_k(b))$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Write $x = x_0 + \delta$ with $|\delta| \le h$. Because $f_k$ is quadratic with $f_k'' \equiv 8r_k > 0$, we have $f_k(x) = f_k(x_0) + f_k'(x_0)\delta + 4r_k\delta^2 \ge f_k(x_0)(1 + w_k)$, where $w_k := (f_k'(x_0)/f_k(x_0))\delta$ satisfies $|w_k| \le W_k < 1/2$. Using
+\[
+  \log(1 + w) = w - \sum_{j=2}^\infty \frac{(-1)^j w^j}{j}
+  \ge w - \frac{1}{2}\sum_{j=2}^\infty |w|^j
+  = w - \frac{|w|^2}{2(1 - |w|)}
+  \ge w - \frac{W_k^2}{2(1 - W_k)},
+\]
+multiplying by $m_k$, summing over $k = 1, \dots, r$, adding $2(t + \gamma x) = 2(t + \gamma x_0) + 2\gamma\delta$, and bounding the linear term in $\delta$ by $|\cdot|\,h$ yields the exponentiated lower bound. The exact minimum of the convex quadratic $f_k$ on $[a, b]$ is immediate.
+\end{proof}
+
+\begin{lemma}[Exact rational exponential bounds]\label{lem:exp-bounds}
+For any $h \in (0, 1/2]$ and integer $K \ge 1$,
+\[
+  L(h, K) := \sum_{j=0}^K \frac{h^j}{j!} < e^h \le \sum_{j=0}^{K - 1} \frac{h^j}{j!} + \frac{h^K}{K!\left(1 - \dfrac{h}{K + 1}\right)} =: U(h, K).
+\]
+Consequently, for any rational $z \neq 0$, setting $m := \lfloor 2|z| \rfloor + 1$ and $h := |z|/m \in (0, 1/2)$: if $z > 0$, then $L(h, K)^m < e^z \le U(h, K)^m$; if $z < 0$, then $U(h, K)^{-m} \le e^z$.
+\end{lemma}
+
+\begin{proof}
+Positivity of all series terms gives $L(h, K) < e^h$. For the upper bound, $(K + s)! \ge K!(K + 1)^s$ for $s \ge 0$ and $0 < h/(K + 1) \le 1/4 < 1$ imply
+\[
+  \sum_{j=K}^\infty \frac{h^j}{j!} \le \frac{h^K}{K!}\sum_{s=0}^\infty \left(\frac{h}{K + 1}\right)^s = \frac{h^K}{K!(1 - h/(K + 1))}.
+\]
+Raising to the $m$-th power (and taking reciprocals when $z < 0$) yields both bounds.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Parts~(1) and~(3) of Theorem~\ref{thm:main}]
+Using Lemmas~\ref{lem:primal-interval} and~\ref{lem:exp-bounds} with exact $128$-bit outward-downward dyadic rounding (\texttt{frac\_floor\_rel} and \texttt{frac\_pow\_lo} in \texttt{verify\_sendov\_gap.py}), the standalone zero-float verifier constructs exact gap-free dyadic partitions of $[-1, 1]$ on which~\eqref{eq:cond1} holds strictly ($87$ subintervals for Part~(1) and $26$ subintervals for Part~(3)), computes exact rational floors $q_{\min,\mathrm{lo}} \le q_{\min}$ via exact quadratic minimization and integer square roots, expands $Q(z)$ in both descending and ascending order to certify $M_{Q'}$, and checks all five thresholds $N_1, \dots, N_5$ in exact \texttt{Fraction} arithmetic. Table~\ref{tab:rouche-certs} records the certified constants for both families.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact certified constants and thresholds for Parts~(1) and~(3) of Theorem~\ref{thm:main}.}
+\label{tab:rouche-certs}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Part~(1): All-large-$n$ family ($M = 54$) & Part~(3): $3$-critical-point family ($M = 1$) \\
+\midrule
+Gap-free partition of $[-1, 1]$ & $87$ exact dyadic subintervals & $26$ exact dyadic subintervals \\
+Margin $\eta$ and $c_{\mathrm{target}}$ & $\eta = 1/500$, $c_{\mathrm{target}} = 231/1000$ & $\eta = 1/50000$, $c_{\mathrm{target}} = 2667/10000$ \\
+$Q(1)$ and $M_{Q'}$ & $Q(1) \approx 1.0002700358$, $M_{Q'} \approx 8.727148 \times 10^7$ & $Q(1) = 1.000001$, $M_{Q'} = 2.37482$ \\
+Certified $q_{\min,\mathrm{lo}}$ & $1.763290 \times 10^{-7}$ & $0.5951675$ \\
+$C_{\exp}$, $B_1$, $B_2$ & $3536.98453512$, $9.898710 \times 10^{14}$, $2.406507 \times 10^9$ & $3.9430881298$, $7.980341$, $7.596519$ \\
+Thresholds $(N_1, N_2, N_3)$ & $(160,\; 10{,}232{,}960,\; 989{,}870{,}974{,}005{,}325)$ & $(6,\; 2{,}397{,}560,\; 9)$ \\
+Thresholds $(N_4, N_5)$ & $(495{,}926{,}561{,}231{,}892{,}393,\; 282{,}897)$ & $(976{,}011,\; 82{,}851)$ \\
+Explicit threshold $N_0$ & $N_0 = 495{,}926{,}561{,}231{,}892{,}393$ & $N_0^{(3)} = 2{,}397{,}560$ \\
+Asymptotic bound $c_{\lim} = t/\lambda$ & $29545/127912 \approx 0.2309791106 < 231/1000$ & $31971/119878 \approx 0.2666961411 < 2667/10000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Applying Lemma~\ref{lem:master-rouche} directly yields~\eqref{eq:part1-bound}--\eqref{eq:part1-limsup} for Part~(1), and yields~\eqref{eq:part3-bound} for Part~(3) (where $p_n'$ vanishes only at $-\delta_n$ and the conjugate pair $w_1, \overline{w_1}$, so $p_n$ has exactly $3$ distinct critical points).
+\end{proof}
+
+\section{Exact integer Schur--Cohn certification (proof of Part~(2))}\label{sec:schur-cohn}
+
+To certify finite-degree witnesses without numerical root finding, we use the classical Schur--Cohn recursion~\cite{Sch17,Coh22} in a strictly degree-preserving integer formulation over $\Zz[z]$.
+
+\begin{lemma}[{Exact $\Zz[z]$ Schur--Cohn stability criterion}]\label{lem:schur-cohn}
+Let $P(z) = \sum_{j=0}^d b_j z^j \in \Zz[z]$ have degree $d \ge 1$ and $b_d > 0$, with reciprocal $P^*(z) := z^d P(1/z) = \sum_{j=0}^d b_{d - j} z^j$. Suppose $b_d^2 > b_0^2$, and define the degree-$(d - 1)$ integer polynomial
+\[
+  P_{\mathrm{next}}(z) := \frac{b_d P(z) - b_0 P^*(z)}{z} = \sum_{k=0}^{d - 1} (b_d b_{k + 1} - b_0 b_{d - 1 - k}) z^k,
+\]
+whose leading coefficient is $b_d^2 - b_0^2 > 0$. If all $d - 1$ zeros of $P_{\mathrm{next}}$ lie strictly inside $\Dd$, then all $d$ zeros of $P$ lie strictly inside $\Dd$. Dividing $P_{\mathrm{next}}$ by any positive integer content divisor leaves its root set unchanged.
+\end{lemma}
+
+\begin{proof}
+Set $Q(z) := z P_{\mathrm{next}}(z) = b_d P(z) - b_0 P^*(z)$. Its leading term is $(b_d^2 - b_0^2)z^d$ with $b_d^2 - b_0^2 > 0$, so $\deg Q = d$ strictly (no degree drop can occur). By hypothesis, all $d$ zeros of $Q$ (namely $0$ and the $d - 1$ zeros of $P_{\mathrm{next}}$) lie strictly inside $\Dd$, whence $Q(z) \neq 0$ on $|z| = 1$. Taking the degree-$d$ reciprocal gives $Q^*(z) = b_d P^*(z) - b_0 P(z)$, and eliminating $P^*$ yields the identity
+\[
+  (b_d^2 - b_0^2)P(z) = b_d Q(z) + b_0 Q^*(z).
+\]
+Since $Q$ has real coefficients, $|Q^*(z)| = |z^d \overline{Q(z)}| = |Q(z)| > 0$ for every $|z| = 1$. Because $b_d > |b_0|$, it follows that $|b_0 Q^*(z)| < b_d |Q(z)|$ strictly on $|z| = 1$. By Rouch\'e's theorem, $(b_d^2 - b_0^2)P$ has the same number of zeros in $\Dd$ as $b_d Q$, namely all $d$ of them. For the base case $d = 1$, $b_1^2 > b_0^2$ implies $|-b_0/b_1| < 1$. Induction on $d = 1, \dots, n$ finishes the proof.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Part~(2) of Theorem~\ref{thm:main}]
+For each witness ($n = 30$ and $n = 9$), the unique monic polynomial $p \in \Qq[z]$ with prescribed $p'$ and $p(a) = 0$ is constructed in exact \texttt{Fraction} arithmetic by termwise integration and choosing $p(0)$ so that $p(a) = 0$ identically; clearing denominators by the least common multiple and dividing by the integer content yields a primitive polynomial $P \in \Zz[z]$ with positive leading coefficient and the same zero set. Running Lemma~\ref{lem:schur-cohn} for $n$ steps (\texttt{exact\_schur\_cohn} in \texttt{verify\_sendov\_gap.py}) verifies $b_d^2 > b_0^2$ at every step, proving unconditionally that all $n$ zeros of $p$ lie strictly in $\Dd$ and hence $p \in S_n(a)$.
+
+Because $p'$ is explicitly factored into linear real factors $(z - w_0)$ and irreducible real quadratics $(z^2 - 2u_k z + r_k)$ with $r_k > u_k^2$, the exact squared critical distances to $a$ are $(a - w_0)^2$ and $a^2 - 2a u_k + r_k$. Defining $R_{\mathrm{lo}} := \lfloor 10^{10}\sqrt{d_{\min}^2} \rfloor / 10^{10}$ via exact integer square root guarantees $R_{\mathrm{lo}}^2 \le d_{\min}^2 < (R_{\mathrm{lo}} + 10^{-10})^2$, whence $d(p, a) \ge R_{\mathrm{lo}}$ and $c_n \le (1 - R_{\mathrm{lo}})/(a(1 - a))$. Table~\ref{tab:finite-witnesses} summarizes both exact certificates. This establishes~\eqref{eq:part2-c30} and~\eqref{eq:part2-c9}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $\Zz[z]$ Schur--Cohn witness certificates for Part~(2) of Theorem~\ref{thm:main}.}
+\label{tab:finite-witnesses}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Witness & Basepoint $a$ & Exact $d_{\min}^2$ & Certified $R_{\mathrm{lo}}$ & Exact $a(1 - a)$ & Certified bound on $c_n$ \\
+\midrule
+$p_{30}$ & $45399/50000$ & $1191828453/1250000000$ & $9764541783/10^{10}$ & $835523196/10^{10}$ & $c_{30} \le \dfrac{235458217}{835523196} < \dfrac{141}{500}$ \\[6pt]
+$p_9$ & $66597/100000$ & $8574767951/10^{10}$ & $9260004293/10^{10}$ & $2224539591/10^{10}$ & $c_9 \le \dfrac{739995707}{2224539591} < \dfrac{1}{3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact rational dual barrier on the single-arc class (proof of Part~(4))}\label{sec:dual}
+
+Taking the boundary limit $\varepsilon_k \to 0^+$ ($r_k = 2u_k$) and $\eta \to 0^+$ in Condition~\eqref{eq:cond1} identifies the single-arc Rouch\'e--balayage variational problem. Specifically, for $w \in \Gamma = \{w \in \cD : |1 - w| = 1,\; \Ima(w) \ge 0\}$ with $u := \Rea(w) \in (0, 1/2]$ and $r = |w|^2 = 2u$, Lemma~\ref{lem:Q-geom} gives
+\[
+  |e^{2i\theta} - 2u e^{i\theta} + 2u|^2 = 8u x^2 - 4u(1 + 2u)x + (1 - 2u)^2 + 4u^2 = 8(1 - x)u^2 - 4(1 - x)(1 + 2x)u + 1 =: g_x(u),
+\]
+where $x = \cos\theta \in [-1, 1]$. Taking $\frac{1}{2}\log$ of~\eqref{eq:cond1} and normalizing by $\gamma > 0$ with $\mu := \gamma^{-1}\sum_{k=1}^r m_k \delta_{u_k}$ yields $t/\gamma \ge \sup_{\theta \in [0, \pi]} \Phi_\mu(\theta) = t(\mu)$ and $t/\lambda = (t/\gamma)/(t/\gamma + 1) \ge t(\mu)/(t(\mu) + 1) = c(\mu)$.
+
+Notice that for all $(u, x) \in [0, 1/2] \times [-1, 1]$, we have $g_x(u) = |e^{2i\theta} - 2u e^{i\theta} + 2u|^2 \le (1 + 2u + 2u)^2 \le 9$, so $-\frac{1}{2}\log g_{\cos\theta}(u) \ge -\frac{1}{2}\log 9$ is uniformly bounded below. Hence the Lebesgue integral in~\eqref{eq:part4-functional} is unambiguously defined in $(-\infty, +\infty]$ (never $\infty - \infty$) for every finite nonnegative Borel measure $\mu$ on $(0, 1/2]$ and every $\theta \in [0, \pi]$. With the convention $\infty/(\infty + 1) := 1$, any measure with $\mu(\{1/2\}) > 0$ has $g_{1/2}(1/2) = 0$, hence $\Phi_\mu(\pi/3) = +\infty$, $t(\mu) = +\infty$, and $c(\mu) = 1 \ge c_{\mathrm{dual}}$. Moreover, for every fixed $x \in [-1, 1/2)$ and every $u \in [0, 1/2]$, $g_x(u) > 0$ strictly: at $u = 0$, $g_x(0) = 1$; for $u \in (0, 1/2)$, $|w| = \sqrt{2u} < 1$ implies $e^{i\theta} \neq w, \overline{w}$; and at $u = 1/2$, $g_x(1/2) = (1 - 2x)^2 > 0$.
+
+\begin{lemma}[Weak logarithmic-potential duality]\label{lem:weak-duality}
+Let $\nu = \sum_{j=1}^K p_j \delta_{x_j}$ be a finite discrete probability measure ($p_j > 0$, $\sum_{j=1}^K p_j = 1$) supported on $[-1, 1/2)$. If
+\begin{equation}\label{eq:dual-cond}
+  \sum_{j=1}^K p_j \log g_{x_j}(u) \le 0 \qquad \text{for all } u \in [0, 1/2],
+\end{equation}
+then for every finite nonnegative Borel measure $\mu$ on $(0, 1/2]$, we have $t(\mu) \ge t_{\mathrm{dual}} := \sum_{j=1}^K p_j(-x_j)$. Consequently, whenever $t_{\mathrm{dual}} > 0$,
+\[
+  c_{\mathrm{bal}} = \inf_{\mu \ge 0} \frac{t(\mu)}{t(\mu) + 1} \ge \frac{t_{\mathrm{dual}}}{t_{\mathrm{dual}} + 1} =: c_{\mathrm{dual}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $\theta_j := \arccos x_j \in (\pi/3, \pi]$. Because each $x_j \in [-1, 1/2)$, the function $u \mapsto \log g_{x_j}(u)$ is continuous and bounded on $[0, 1/2]$. Since $\mu$ is finite, the finite sum and $\mu$-integral interchange validly, giving
+\[
+  t(\mu) = \sup_{\theta \in [0, \pi]} \Phi_\mu(\theta)
+  \ge \sum_{j=1}^K p_j \Phi_\mu(\theta_j)
+  = \sum_{j=1}^K p_j(-x_j) - \frac{1}{2}\int_{(0, 1/2]} \left(\sum_{j=1}^K p_j \log g_{x_j}(u)\right) d\mu(u)
+  \ge t_{\mathrm{dual}},
+\]
+where the final inequality uses~\eqref{eq:dual-cond} and $\mu \ge 0$. Since $s \mapsto s/(s + 1)$ is strictly increasing on $(-1, +\infty]$ (under $\infty/(\infty + 1) = 1$), $c(\mu) \ge c_{\mathrm{dual}}$ holds for all $\mu \ge 0$.
+\end{proof}
+
+\begin{lemma}[Two-region exact certification of~\eqref{eq:dual-cond}]\label{lem:two-region-dual}
+Write $p_j = a_j/D$ with $a_j \in \Zz_{> 0}$ and $\sum_{j=1}^K a_j = D$, and set $b_j := -4(1 - x_j)(1 + 2x_j)$ and $c_j := 8(1 - x_j) > 0$, so $g_{x_j}(u) = 1 + b_j u + c_j u^2$. Suppose $B_{\mathrm{sum}} := \sum_{j=1}^K p_j b_j < 0$ and $C_{\mathrm{sum}} := \sum_{j=1}^K p_j c_j > 0$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Analytic region $[0, u_0]$.)} Inequality~\eqref{eq:dual-cond} holds for all $u \in [0, u_0]$, where $u_0 := -B_{\mathrm{sum}}/C_{\mathrm{sum}} > 0$.
+  \item \textup{(First-order interval bound on $[u_L, u_R] \subset [u_0, 1/2]$.)} Let $m := (u_L + u_R)/2$ and $h := (u_R - u_L)/2 > 0$. Then for every $u \in [u_L, u_R]$,
+  \[
+    \prod_{j=1}^K g_{x_j}(u)^{a_j} \le \left(\prod_{j=1}^K g_{x_j}(m)^{a_j}\right)\cdot \exp\bigl(E_{\mathrm{dual}}(m, h)\bigr),
+  \]
+  where
+  \[
+    E_{\mathrm{dual}}(m, h) := \left|\sum_{j=1}^K a_j\frac{2c_j m + b_j}{g_{x_j}(m)}\right| h + \left(\sum_{j=1}^K a_j\frac{c_j}{g_{x_j}(m)}\right) h^2 \ge 0.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), because $g_{x_j}(u) = 1 + (b_j u + c_j u^2) > 0$, the elementary inequality $\log(1 + w) \le w$ (valid for all $w > -1$) yields
+\[
+  \sum_{j=1}^K p_j \log g_{x_j}(u) \le \sum_{j=1}^K p_j(b_j u + c_j u^2) = u(B_{\mathrm{sum}} + C_{\mathrm{sum}} u) \le 0 \qquad \text{for all } u \in [0, u_0].
+\]
+For~(2), write $u = m + \delta$ with $|\delta| \le h$. Expanding $g_{x_j}(m + \delta) = g_{x_j}(m) + (2c_j m + b_j)\delta + c_j\delta^2$, dividing by $g_{x_j}(m) > 0$, and applying $\log(1 + w) \le w$ together with $c_j > 0$ and $\delta^2 \le h^2$ gives
+\[
+  \log g_{x_j}(m + \delta) \le \log g_{x_j}(m) + \frac{2c_j m + b_j}{g_{x_j}(m)}\,\delta + \frac{c_j}{g_{x_j}(m)}\,h^2.
+\]
+Multiplying by $a_j > 0$, summing over $j = 1, \dots, K$, bounding the linear term in $\delta$ by $|\cdot|\,h$, and exponentiating yields the stated upper bound.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Part~(4) of Theorem~\ref{thm:main}]
+Take $D = 100000$ and the $18$-point rational probability measure $\nu$ supported on $[-19/20, 999/2000] \subset [-1, 1/2)$ with exact integer weights $a_j$ listed in Table~\ref{tab:dual-atoms}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $18$-point rational dual probability measure $\nu = D^{-1}\sum_{j=1}^{18} a_j \delta_{x_j}$ ($D = 100000$) certifying Part~(4) of Theorem~\ref{thm:main}.}
+\label{tab:dual-atoms}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rrrcrrrcrrr@{}}
+\toprule
+$j$ & $x_j$ & $a_j$ & \phantom{a} & $j$ & $x_j$ & $a_j$ & \phantom{a} & $j$ & $x_j$ & $a_j$ \\
+\midrule
+$1$ & $-19/20$ & $1584$ && $7$ & $1/5$ & $7081$ && $13$ & $19/40$ & $1478$ \\
+$2$ & $-9/10$ & $32077$ && $8$ & $3/10$ & $5528$ && $14$ & $97/200$ & $1228$ \\
+$3$ & $-1/2$ & $108$ && $9$ & $9/25$ & $2547$ && $15$ & $123/250$ & $806$ \\
+$4$ & $-2/5$ & $23604$ && $10$ & $2/5$ & $3947$ && $16$ & $62/125$ & $708$ \\
+$5$ & $0$ & $13872$ && $11$ & $11/25$ & $2655$ && $17$ & $249/500$ & $100$ \\
+$6$ & $1/10$ & $298$ && $12$ & $23/50$ & $1769$ && $18$ & $999/2000$ & $610$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Exact rational summation confirms $\sum_{j=1}^{18} a_j = 100000$ together with
+\begin{gather*}
+  t_{\mathrm{dual}} = \frac{5977559}{20000000}, \qquad
+  c_{\mathrm{dual}} = \frac{5977559}{25977559} \approx 0.2301047223 > \frac{23}{100}, \\
+  B_{\mathrm{sum}} = -\frac{76488771}{25000000000} < 0, \qquad
+  C_{\mathrm{sum}} = \frac{25977559}{2500000} > 0, \qquad
+  u_0 = -\frac{B_{\mathrm{sum}}}{C_{\mathrm{sum}}} = \frac{76488771}{259775590000} \approx 2.9444 \times 10^{-4}.
+\end{gather*}
+By Lemma~\ref{lem:two-region-dual}(1), \eqref{eq:dual-cond} holds on $[0, u_0]$. Using Lemma~\ref{lem:two-region-dual}(2), Lemma~\ref{lem:exp-bounds}, and exact $128$-bit outward-upward dyadic rounding (\texttt{frac\_ceil\_rel} and \texttt{frac\_pow\_hi} in \texttt{verify\_sendov\_gap.py}), the standalone zero-float verifier certifies $\prod_{j=1}^{18} g_{x_j}(u)^{a_j} \le 1$ across a gap-free dyadic partition of $[u_0, 1/2]$ into $118$ subintervals. Lemma~\ref{lem:weak-duality} therefore yields $c_{\mathrm{bal}} \ge 5977559/25977559 > 23/100$, completing the proof of~\eqref{eq:part4-dual} and Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Independent zero-float verification and reproducibility}\label{sec:verify}
+
+All computational certificates supporting Theorem~\ref{thm:main} are independently reproduced by the standalone Python~3 script \texttt{verify\_sendov\_gap.py}, which requires only the Python standard library (\texttt{cmath}, \texttt{decimal}, \texttt{fractions}, \texttt{math}, \texttt{time}) and runs in approximately $5.7$ seconds under isolated execution (\texttt{python3 -I verify\_sendov\_gap.py}). It passes $103{,}535$ counted assertions with zero failures across three suites:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Suite~A ($103{,}475$ zero-float exact rational and integer assertions):} No floating-point operation enters any calculation, bound, or assertion. Verifies $128$-bit outward dyadic rounding across $120$ orders of magnitude; exact gap-free dyadic partitions of $[-1, 1]$ ($87$ intervals for Part~(1), $26$ intervals for Part~(3)) and $[u_0, 1/2]$ ($118$ intervals for Part~(4)); independent descending and ascending expansions of $Q(z)$ and $M_{Q'}$; all five thresholds $(N_1, \dots, N_5)$ and Lemma~\ref{lem:master-rouche} inequalities; exact $\Zz[z]$ Schur--Cohn stability for $p_{30}$ and $p_9$ together with exact $d_{\min}^2$ and tight floor $R_{\mathrm{lo}}$ checks; all $18$ dual atoms, exact $t_{\mathrm{dual}}, c_{\mathrm{dual}}, B_{\mathrm{sum}}, C_{\mathrm{sum}}, u_0$; and the full $14$-term strict rational chain~\eqref{eq:master-chain} plus primal-dual width $< 875/10^6$ and improvement margins over~\cite{Hug26}.
+  \item \emph{Suite~B (Independent $65$-digit Aberth--Ehrlich root finding and adversarial Schur--Cohn unit tests):} Reconstructs $p_{30}$ and $p_9$ directly from their critical factors, computes all roots to $65$ decimal digits via Aberth--Ehrlich iteration (converging in $3$ iterations with max residual $< 10^{-50}$ and Vieta sum/product errors $< 10^{-50}$), confirms strict interior margins $\max_k |z_k| \approx 0.99997180$ ($1 - \max|z_k| \approx 2.82 \times 10^{-5}$) for $p_{30}$ and $\max_k |z_k| \approx 0.99994911$ ($1 - \max|z_k| \approx 5.09 \times 10^{-5}$) for $p_9$, confirms Argument Principle winding numbers $30.000000$ and $9.000000$ on $|z| = 1$, and passes $12$ adversarial edge-case tests of \texttt{exact\_schur\_cohn} (roots on $|z| = 1$, at $1 + 10^{-6}$, and mixed inside/outside roots with $|b_0| < |b_d|$).
+  \item \emph{Suite~C (Independent $65$-digit Rouch\'e, finite-$n$, dual-potential, and benchmark checks):} Confirms Condition~\eqref{eq:cond1} directly on complex unit-circle points and by $65$-digit golden-section refinement of the tightest log-margins ($+2.7496 \times 10^{-3}$ at $x \approx +0.330943$ for Part~(1), $+4.0091 \times 10^{-5}$ at $x \approx +0.070305$ for Part~(3)); directly evaluates the exact degree-$2{,}397{,}560$ polynomial of Part~(3) at $65$-digit precision confirming $|a_n - w_1|^2 > 1 > |a_n - w_0|^2$ and $\log|q_n(e^{i\theta})| > \log|q_n(a_n)|$; checks $\sum_{j=1}^{18} p_j \log g_{x_j}(u) < 0$ at $u_0$, interior local maxima, and $u = 1/2$, together with $7$ adversarial test measures $\mu$ confirming $c(\mu) \ge c_{\mathrm{dual}}$; and independently verifies Miller's degree-$9$ boundary slope $0.354814 > 1/3$ and the continuous single-arc $M = 1$ optimum $0.266668298 > 4/15$.
+\end{enumerate}
+
+\section{Open problems and remaining obstructions}\label{sec:open}
+
+Theorem~\ref{thm:main} resolves the refutation of $c = 0.233$ in Miller's Conjecture~13 and pins the single-arc Rouch\'e--balayage optimum inside $[0.230105, 0.230979]$, while sharpening four concrete open problems on the quantitative Sendov frontier.
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact value of $\inf_{n \ge 2} c_n$ and multi-scale configurations outside $\Gamma$.}
+  Fine-grid linear programming places the continuous single-arc optimum at $c_{\mathrm{bal}} \approx 0.2301964$, with the dual contact set filling $[\pi/3, \pi]$. Two barriers remain toward determining $\inf_{n \ge 2} c_n$. First, Part~(4) certifies $c(\mu) > 23/100$ only for measures supported on the boundary arc $\Gamma$; although two-dimensional lune linear programs place all active mass on $\Gamma$ (yielding $\approx 0.230204$), proving rigorously that no multi-scale critical-point configuration outside the single-arc Rouch\'e regime can push $\inf_{n \ge 2} c_n$ below $0.2301$ remains open. Second, even with Borrego-Morell's qualitative existence proof of $\inf_{n \ge 2} c_n > 0$~\cite{BM26miller}, establishing an explicit universal lower bound approaching $0.230$ must bypass the structural $O(1/n)$ ceilings proved by Hughes~\cite{Hug26} (at most $3/(2n)$ for two-channel boundary estimates and $1/n$ for Borcea's $2$-variance bound).
+
+  \item \emph{Lowering the explicit degree threshold $N_0$.}
+  In Part~(1), the threshold $N_0 = 495{,}926{,}561{,}231{,}892{,}393 \approx 4.96 \times 10^{17}$ is governed solely by $N_4$, scaling like $B_1/\eta = 2M_{Q'}/(\eta q_{\min,\mathrm{lo}})$ with $M_{Q'} \approx 8.73 \times 10^7$ and $q_{\min,\mathrm{lo}} \approx 1.76 \times 10^{-7}$. This factor of roughly $10^{15}$ arises from keeping the degree-$108$ polynomial $Q$ fixed independently of $n$ and bounding $|Q'|$ globally by its coefficient $\ell^1$-norm. Replacing the global $\ell^1$-norm bound by a pointwise logarithmic-derivative estimate on $|\wt{H}_n(e^{i\theta})/Q(e^{i\theta}) - 1|$ and allowing $n$-dependent radii $r_{k,n}$ should bring $N_0$ into the $10^3$--$10^5$ range, whereas certifying intermediate degrees below $0.231$ requires direct high-degree Schur--Cohn witnesses.
+
+  \item \emph{Sharp finite-degree constants and the $3$-critical-point infimum.}
+  Even at degree $4$, the gap $c_4 \in [31/100, 1/3]$ remains open~\cite{Hug26}. At degree $9$, Part~(2b) proves $c_9 < 1/3$, while raising the lower bound for $c_9$ past Borcea's $1/9$ variance barrier requires higher-order Schur--Cohn inequalities beyond Cohn's second inequality. For Miller's Conjecture~11 (at most $3$ distinct critical points, conjectured $c \ge 4/15 = 0.26666667$), exact equal-peak optimization of the continuous single-arc $M = 1$ limit yields $c_{\min}^{(M=1)} \approx 0.266668298$, strictly above $4/15$ by $+1.63 \times 10^{-6}$; determining whether $\inf_{n \ge 2} c_n^{(3\text{-crit})}$ equals $4/15$ or this slightly larger transcendental constant remains open.
+
+  \item \emph{Borcea's $q$-variance conjecture for $1 \le q < 2$ and formal verification.}
+  Following the resolution of Borcea's $2$-variance conjecture~\cite{BF26,Zha26borcea}, Yi~\cite{Yi26} proved Borcea's $q$-variance conjecture in Lean~4 for all $q \ge 17/10$ in every degree $n \ge 2$ and for all $q \ge 1$ in every degree $n \ge 300$, leaving open the low-degree range $4 \le n \le 299$ at the mean-deviation endpoint $q = 1$ (and small degrees for $1 \le q < 17/10$). Finally, because traditional journal refereeing remains pending across the 2026 Sendov literature, encoding our zero-float rational interval certificates and exact $\Zz[z]$ Schur--Cohn recursions into a pure-kernel Lean~4 formalization is a natural next step.
+\end{enumerate}
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, literature verification, exposition, and verification scripting. Formal verification in Lean~4 has not yet been carried out. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+\noindent\textbf{Data availability.} The standalone zero-float Python verification suite \texttt{verify\_sendov\_gap.py} reproducing all numerical tables, rational certificates, Schur--Cohn recursions, and $65$-digit cross-checks is provided alongside this manuscript.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{An26}
+S.~An,
+\emph{Geometry-Guided Proof Distillation for Sendov's Conjecture},
+preprint, \href{https://arxiv.org/abs/2609.04246v2}{arXiv:2609.04246v2} (2026).
+
+\bibitem{An26ind}
+S.~An,
+\emph{A New Proof of Sendov's Conjecture by Mathematical Induction},
+preprint, \href{https://hexagonmath.org/abs/2611.01502v1}{hexagon:2611.01502v1} (2026).
+
+\bibitem{BRS85}
+B.~D.~Bojanov, Q.~I.~Rahman, and J.~Szynal,
+\emph{On a conjecture of Sendov about the critical points of a polynomial},
+Math.\ Z.\ \textbf{190} (1985), no.~2, 281--285,
+doi:\href{https://doi.org/10.1007/BF01160464}{10.1007/BF01160464}.
+
+\bibitem{Bor96}
+J.~Borcea,
+\emph{On the Sendov conjecture for polynomials with at most six distinct roots},
+J.\ Math.\ Anal.\ Appl.\ \textbf{200} (1996), no.~1, 182--206,
+doi:\href{https://doi.org/10.1006/jmaa.1996.0198}{10.1006/jmaa.1996.0198}.
+
+\bibitem{BM26elem}
+J.~A.~Borrego-Morell,
+\emph{An Elementary Proof of Sendov's Conjecture via the Polar--Origin Inequalities},
+preprint, \href{https://arxiv.org/abs/2611.37234v2}{arXiv:2611.37234v2} (2026).
+
+\bibitem{BM26miller}
+J.~A.~Borrego-Morell,
+\emph{A Positive Answer to Miller's Quadratic Refinement of Sendov's Conjecture},
+preprint, \href{https://arxiv.org/abs/2612.11434v2}{arXiv:2612.11434v2} (2026).
+
+\bibitem{BF26}
+L.~Bouthat and S.~Fallat,
+\emph{A proof of Borcea's quadratic variance conjecture},
+preprint, \href{https://arxiv.org/abs/2610.12499v1}{arXiv:2610.12499v1} (2026).
+
+\bibitem{Bro91}
+J.~E.~Brown,
+\emph{On the Sendov conjecture for sixth degree polynomials},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{113} (1991), no.~4, 939--946,
+doi:\href{https://doi.org/10.1090/S0002-9939-1991-1068112-8}{10.1090/S0002-9939-1991-1068112-8}.
+
+\bibitem{BX99}
+J.~E.~Brown and G.~Xiang,
+\emph{Proof of the Sendov conjecture for polynomials of degree at most eight},
+J.\ Math.\ Anal.\ Appl.\ \textbf{232} (1999), no.~2, 272--292,
+doi:\href{https://doi.org/10.1006/jmaa.1999.6267}{10.1006/jmaa.1999.6267}.
+
+\bibitem{Cha20}
+T.~P.~Chalebgwa,
+\emph{Sendov's conjecture: a note on a paper of D\'egot},
+Anal.\ Math.\ \textbf{46} (2020), no.~3, 447--463,
+doi:\href{https://doi.org/10.1007/s10476-020-0050-x}{10.1007/s10476-020-0050-x}.
+
+\bibitem{Coh22}
+A.~Cohn,
+\emph{\"Uber die Anzahl der Wurzeln einer algebraischen Gleichung in einem Kreise},
+Math.\ Z.\ \textbf{14} (1922), 110--148,
+doi:\href{https://doi.org/10.1007/BF01215894}{10.1007/BF01215894}.
+
+\bibitem{Deg14}
+J.~D\'egot,
+\emph{Sendov conjecture for high degree polynomials},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), no.~4, 1337--1349,
+doi:\href{https://doi.org/10.1090/S0002-9939-2014-11888-0}{10.1090/S0002-9939-2014-11888-0}.
+
+\bibitem{Hay67}
+W.~K.~Hayman,
+\emph{Research Problems in Function Theory},
+Athlone Press, London, 1967.
+
+\bibitem{HL19}
+W.~K.~Hayman and E.~F.~Lingham,
+\emph{Research Problems in Function Theory},
+Fiftieth Anniversary Edition, Problem Books in Mathematics, Springer, Cham, 2019,
+doi:\href{https://doi.org/10.1007/978-3-030-25165-9}{10.1007/978-3-030-25165-9}.
+
+\bibitem{Hug26}
+T.~B.~Hughes,
+\emph{Quantitative Sendov Critical-Gap Bounds: Complex Quartic Lower Bound $31/100$, Certified Refutation of the $3/10$ Conjecture, and All-Degree Structural Barriers},
+preprint, \href{https://hexagonmath.org/abs/2612.00974v1}{hexagon:2612.00974v1},
+doi:\href{https://doi.org/10.5281/zenodo.24793723}{10.5281/zenodo.24793723},
+Palomar record \texttt{PALOMAR-2026-12-06-000012} (2026).
+
+\bibitem{ILRT26}
+M.~Ismoilov, Z.~Li, K.~Rakhimov, and C.~Tan,
+\emph{Higher-Derivative Conjectures of Sendov},
+preprint, \href{https://arxiv.org/abs/2611.23039v1}{arXiv:2611.23039v1} (2026).
+
+\bibitem{Maz26}
+L.~Mazur and GPT-5.6 Pro,
+\emph{A computer-assisted proof of Sendov's conjecture},
+ProofAtlas formalization record (5~August 2026),
+\url{https://www.proofatlas.ai/formalizations/sendov-conjecture/}.
+
+\bibitem{MS69}
+A.~Meir and A.~Sharma,
+\emph{On Ilyeff's conjecture},
+Pacific J.\ Math.\ \textbf{31} (1969), no.~2, 459--467,
+doi:\href{https://doi.org/10.2140/pjm.1969.31.459}{10.2140/pjm.1969.31.459}.
+
+\bibitem{Men17}
+Z.~Meng,
+\emph{Proof of the Sendov conjecture for polynomials of degree nine},
+preprint, \href{https://arxiv.org/abs/1705.07235v3}{arXiv:1705.07235v3} (2017/2018).
+
+\bibitem{Mil04}
+M.~J.~Miller,
+\emph{The best possible quadratic refinement of Sendov's conjecture},
+preprint, \href{https://arxiv.org/abs/math/0312130v2}{arXiv:math/0312130v2} (2004).
+
+\bibitem{Mil05}
+M.~J.~Miller,
+\emph{A quadratic approximation to the Sendov radius near the unit circle},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{357} (2005), no.~3, 851--873,
+doi:\href{https://doi.org/10.1090/S0002-9947-04-03766-3}{10.1090/S0002-9947-04-03766-3},
+\href{https://arxiv.org/abs/math/0310004v1}{arXiv:math/0310004v1}.
+
+\bibitem{Mil25}
+M.~J.~Miller,
+\emph{Seeking a quadratic refinement of Sendov's conjecture},
+J.\ Math.\ Anal.\ Appl.\ \textbf{568} (2027), no.~1, 131257,
+doi:\href{https://doi.org/10.1016/j.jmaa.2026.131257}{10.1016/j.jmaa.2026.131257},
+\href{https://arxiv.org/abs/2506.12951v2}{arXiv:2506.12951v2}.
+
+\bibitem{PR72}
+D.~Phelps and R.~S.~Rodriguez,
+\emph{Some properties of extremal polynomials for the Ilieff conjecture},
+K\=odai Math.\ Sem.\ Rep.\ \textbf{24} (1972), no.~2, 172--175,
+doi:\href{https://doi.org/10.2996/kmj/1138846519}{10.2996/kmj/1138846519}.
+
+\bibitem{Rah72}
+Q.~I.~Rahman,
+\emph{On the zeros of a polynomial and its derivative},
+Pacific J.\ Math.\ \textbf{41} (1972), no.~2, 525--528,
+doi:\href{https://doi.org/10.2140/pjm.1972.41.525}{10.2140/pjm.1972.41.525}.
+
+\bibitem{RS02}
+Q.~I.~Rahman and G.~Schmeisser,
+\emph{Analytic Theory of Polynomials},
+London Math.\ Soc.\ Monographs New Series~26, Oxford University Press, Oxford, 2002.
+
+\bibitem{Rub68}
+Z.~Rubinstein,
+\emph{On a problem of Ilyeff},
+Pacific J.\ Math.\ \textbf{26} (1968), no.~1, 159--161,
+doi:\href{https://doi.org/10.2140/pjm.1968.26.159}{10.2140/pjm.1968.26.159}.
+
+\bibitem{Sch17}
+I.~Schur,
+\emph{\"Uber Potenzreihen, die im Innern des Einheitskreises beschr\"ankt sind},
+J.\ Reine Angew.\ Math.\ \textbf{147} (1917), 205--232,
+doi:\href{https://doi.org/10.1515/crll.1917.147.205}{10.1515/crll.1917.147.205}.
+
+\bibitem{Tao22}
+T.~Tao,
+\emph{Sendov's conjecture for sufficiently high degree polynomials},
+Acta Math.\ \textbf{229} (2022), no.~2, 347--392,
+doi:\href{https://doi.org/10.4310/ACTA.2022.v229.n2.a3}{10.4310/ACTA.2022.v229.n2.a3},
+\href{https://arxiv.org/abs/2012.04125v2}{arXiv:2012.04125v2}.
+
+\bibitem{Tao26}
+T.~Tao,
+\emph{A digestion of the proof of Sendov's conjecture},
+blog exposition and Lean~4 repository \url{https://github.com/teorth/sendov},
+Palomar record \texttt{PALOMAR-2026-08-13-000001} (12--13~August 2026).
+
+\bibitem{Yi26}
+T.~Yi,
+\emph{Borcea's variance conjecture below the quadratic exponent},
+Zenodo preprint and Lean~4 formalization (1~December 2026),
+doi:\href{https://doi.org/10.5281/zenodo.24711644}{10.5281/zenodo.24711644}.
+
+\bibitem{Zha26eff}
+T.~Zhang,
+\emph{Sendov's conjecture holds for every degree $n \ge 10^{200000}$},
+preprint, \href{https://arxiv.org/abs/2609.20256v1}{arXiv:2609.20256v1} (2026).
+
+\bibitem{Zha26tz}
+T.~Zhang,
+\emph{Beyond Sendov's conjecture: the quadratic Tang--Zhang inequality},
+preprint, \href{https://arxiv.org/abs/2609.19126v1}{arXiv:2609.19126v1} (2026).
+
+\bibitem{Zha26borcea}
+T.~Zhang,
+\emph{Borcea's $2$-variance conjecture},
+preprint, \href{https://arxiv.org/abs/2610.02035v1}{arXiv:2610.02035v1} (2026).
+
+\bibitem{Zha26schm}
+T.~Zhang,
+\emph{A proof of Schmeisser's conjecture and its refinements},
+preprint, \href{https://arxiv.org/abs/2611.19084v3}{arXiv:2611.19084v3} (2026).
+
+\bibitem{Zha26cf}
+T.~Zhang,
+\emph{A proof of Sendov's theorem without computer-assisted verification},
+preprint, \href{https://hexagonmath.org/abs/2611.01092v1}{hexagon:2611.01092v1} (2026).
+
+\bibitem{Zha26tzfull}
+T.~Zhang,
+\emph{Proof of the Tang--Zhang conjecture},
+preprint, \href{https://hexagonmath.org/abs/2612.00883v1}{hexagon:2612.00883v1} (2026).
+
+\end{thebibliography}
+
+\end{document}
