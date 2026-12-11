@@ -1,0 +1,943 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{amsaddr}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{problem}{Open Problem}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Nn}{\mathbb{N}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Pin}{\mathrm{Pin}}
+\newcommand{\PinDS}{\mathrm{PinDS}}
+\newcommand{\GTS}{\mathrm{GTS}}
+
+\hypersetup{
+  pdftitle={Extremal von Neumann and Renyi entropies of graphs: resolution of conjectures of Dairyko et al.},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Laplacian spectrum, von Neumann entropy, Renyi entropy, generalized tree shift, Stieltjes integral, Matrix-Tree Theorem, pineapple graphs, Brouwer's conjecture}
+}
+
+\title[Extremal von Neumann and R\'enyi entropies of graphs]{Extremal von Neumann and R\'enyi entropies of graphs:\\ resolution of conjectures of Dairyko et al.}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{thomas.correia.dc@gmail.com}
+
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 05C50, 94A17; Secondary 05C05, 05C35, 81P45}
+
+\keywords{Laplacian matrix, von Neumann entropy, R\'enyi entropy, generalized tree shift, Stieltjes representation, Matrix-Tree Theorem, pineapple graphs, Brouwer's conjecture}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof exploration, Lean~4 formalization, exposition, and verification scripting. The core theorems are formally verified in Lean~\texttt{v4.33.1} against Mathlib4 (\texttt{DairykoEntropy}, commit \texttt{d32b017}, $16{,}139$ lines across $15$ files, $32$ exported theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero custom axioms; \href{https://github.com/Toolbloxindex/solved-problems/tree/main/research/dairyko-hogben-lin-graph-entropies/verify/lean4}{Lean~4 archive}, \href{https://github.com/Toolbloxindex/solved-problems/blob/main/research/dairyko-hogben-lin-graph-entropies/verify/lean4/STATEMENT_CHECK.md}{statement fidelity card}; exact scope in Section~\ref{sec:nogo}). Every theorem, corollary, numerical constant, Stieltjes identity, exhaustive census (including tricyclic $n \le 18$ and threshold $n \le 14$), and no-go construction is independently checked by an isolated Python~3 suite (\texttt{verify\_dairyko\_entropies.py}, $332{,}882$ assertions, zero failures). Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We resolve major portions of the extremal graph-entropy conjectures of Dairyko, Hogben, Lin, Lockhart, Roberson, Severini, and Young (\emph{Linear Algebra Appl.}~521, 2017) for the trace-normalized combinatorial Laplacian density matrix. Because Laplacian eigenvalue majorization fails in both directions on the six-vertex double star, we introduce four majorization-bypassing methods across $\alpha \in (0, \infty]$.
+
+First, a real-axis Stieltjes integral identity comparing shifted Laplacian characteristic polynomials proves that coefficientwise dominance implies strict R\'enyi entropy ordering for all $\alpha \in (0, 2]$. Combined with Csikv\'ari's generalized tree shift poset and Stevanovi\'c and Ili\'c's unicyclic bounds, this resolves Conjecture~1.3 (the path uniquely maximizes entropy among trees for all $\alpha \in (0, 2]$, integer $\alpha \ge 2$ via subdivision closed walks, and $\alpha = \infty$) and identifies the unicyclic extremals. Second, a Simplex-Ball $\ell_\alpha$-maximization lemma with the $\alpha = 2$ trace bound proves Conjecture~3.3 for all connected graphs across $[2, \infty]$. Third, a Kirchhoff Matrix-Tree variational theorem proves Conjectures~1.2 and~3.3 across $(0, \infty]$ whenever spanning trees meet the edge-density threshold, covering all trees, unicyclic, bicyclic, and tricyclic graphs on at most $18$ vertices. Fourth, an exact rank-one Stieltjes identity gives the Holevo deficit for edge addition, while an $\alpha \to 0^+$ expansion refutes star minimality on $(0, 1)$ via pineapples from $13$ vertices, shutting down at $\alpha = 1$. We isolate the open window $[1, 2)$ and establish a four-invariant spectral-moment no-go barrier. Core theorems are machine-checked in Lean~4.33.1 with Mathlib4 (zero \texttt{sorry}, zero custom axioms) alongside a $332{,}882$-assertion Python suite.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, conjectures, and baseline extremals}\label{sec:intro}
+
+Let $G = (V, E)$ be a simple graph on $n \ge 2$ vertices with $m = |E| \ge 1$ edges, vertex degrees $d_1 \ge d_2 \ge \cdots \ge d_n$, degree sum $d_G = \sum_{i=1}^n d_i = 2m$, and combinatorial Laplacian $L(G) = D(G) - A(G)$ with eigenvalues $\mu_1(G) \ge \mu_2(G) \ge \cdots \ge \mu_n(G) = 0$. Following Braunstein, Ghosh, and Severini~\cite{BGS06} and Passerini and Severini~\cite{PS09}, the trace-normalized Laplacian density matrix is $\rho(G) = \frac{1}{2m} L(G)$, whose eigenvalues $p_i = \mu_i(G)/(2m)$ form a discrete probability distribution on $\{1, \ldots, n\}$ with at least one zero entry. The \emph{von Neumann entropy} and \emph{R\'enyi $\alpha$-entropy} of $G$ (measured in bits, with $0 \log_2 0 = 0$) are
+\[
+  S(G) := -\sum_{i=1}^n p_i \log_2 p_i,
+  \qquad
+  S_\alpha(G) := \frac{1}{1 - \alpha}\log_2\!\left(\sum_{i=1}^n p_i^\alpha\right)
+  \quad (\alpha \in (0, \infty) \setminus \{1\}),
+\]
+with continuous limits $S_1(G) := \lim_{\alpha \to 1} S_\alpha(G) = S(G)$ and $S_\infty(G) := \lim_{\alpha \to \infty} S_\alpha(G) = -\log_2 p_1 = -\log_2(\mu_1(G)/(2m))$. (Dairyko et al.~\cite{DHLLRSY17} write $H_\alpha(G)$ for $S_\alpha(G)$; we use $S_\alpha(G)$ uniformly for all $\alpha \in (0, \infty]$.)
+
+In their foundational study, Dairyko, Hogben, Lin, Lockhart, Roberson, Severini, and Young~\cite{DHLLRSY17} posed three central extremal conjectures on graph entropies and resolved an edge-addition question of Passerini and Severini~\cite{PS09}:
+\begin{itemize}
+  \item \textbf{Conjecture~1.2 of~\cite{DHLLRSY17}:} For all connected graphs $G$ on $n$ vertices, the minimum von Neumann entropy is attained by the star: $S(K_{1,n-1}) \le S(G)$.
+  \item \textbf{Conjecture~1.3 of~\cite{DHLLRSY17}:} For all trees $T$ on $n$ vertices, the maximum von Neumann entropy is attained by the path: $S(T) \le S(P_n)$.
+  \item \textbf{Conjecture~3.3 of~\cite{DHLLRSY17}:} Let $\alpha > 1$. For any connected graph $G$ on $n$ vertices, $S_\alpha(K_{1,n-1}) \le S_\alpha(G)$.
+  \item \textbf{Proposition~4.1 of~\cite{DHLLRSY17}:} Adding an edge can strictly decrease $S(G)$, witnessed by joining the two hubs of $K_{2,n-2}$ ($n \ge 5$).
+\end{itemize}
+Prior to the present work, Conjecture~1.2 was proved only for almost all graphs via the R\'enyi-Quantum Star Test ($m/\binom{n}{2} \ge 1/\sqrt{n-1}$, \cite[Theorem~2.3]{DHLLRSY17}) and checked computationally for connected graphs on $n \le 8$ vertices and trees on $n \le 15$ vertices; Conjecture~1.3 was known only at $\alpha = 2$ (\cite[Proposition~3.5]{DHLLRSY17}) and checked for trees on $n \le 15$ vertices; and Conjecture~3.3 was proved only at $\alpha = 2$ (\cite[Theorem~3.8]{DHLLRSY17}: $\tr_2(G) := \sum_{i=1}^n p_i^2 \le \frac{1}{4} + \frac{3}{4(n-1)}$) and at the elementary limit $\alpha = \infty$. Subsequent studies by Lin and Zhou~\cite{LZ18} established conjugate-degree lower bounds via Bai's proof of the Grone--Merris conjecture~\cite{Bai11}, without settling any of the three conjectures.
+
+Table~\ref{tab:status} and Figure~\ref{fig:phase} summarize the exact landscape established in this paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Resolution status of Conjectures~1.2, 1.3, and~3.3 and Proposition~4.1 of Dairyko et al.~\cite{DHLLRSY17}.}
+\label{tab:status}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{9.0cm} @{}}
+\toprule
+Item in~\cite{DHLLRSY17} & Statement & Status established in this paper \\
+\midrule
+Conjecture~1.3 (trees max) & $S(T) \le S(P_n)$ for all $n$-vertex trees & \textbf{Completely proved} for all $n$ (Corollary~\ref{cor:trees}), extended to all $\alpha \in (0, 2]$ (Theorem~\ref{thm:stieltjes}), all integer $\alpha \ge 2$ (Theorem~\ref{thm:subdiv}), and $\alpha = \infty$ (Proposition~\ref{prop:baseline}), with strict GTS monotonicity. Free unicyclic counterpart ($K_{1,n-1}+e$ min, $C_n$ max on $(0, 2]$; Corollary~\ref{cor:unicyclic}). \\
+\addlinespace[3pt]
+Conjecture~3.3 ($\alpha \ge 2$ min) & $S_\alpha(K_{1,n-1}) \le S_\alpha(G)$ for all connected $G$ & \textbf{Completely proved} for all connected graphs across $\alpha \in [2, \infty]$ with unique equality at $K_{1,n-1}$ (Theorem~\ref{thm:simplex-ball}). \\
+\addlinespace[3pt]
+Conjectures~1.2 \&~3.3 (Kirchhoff) & $S_\alpha(K_{1,n-1}) \le S_\alpha(G)$ for $\tau(G) \ge (m/(n-1))^{n-1}$ & \textbf{Completely proved} simultaneously for all $\alpha \in (0, \infty]$ (Theorem~\ref{thm:kirchhoff}), unconditionally covering all trees, unicyclic graphs, bicyclic graphs, and tricyclic graphs on $n \le 18$ vertices (Corollary~\ref{cor:classes}). \\
+\addlinespace[3pt]
+Sub-unit regime $\alpha \in (0, 1)$ & Star minimality for connected graphs & \textbf{Disproved} throughout $(0, 1)$ via pineapples $\Pin(k, n - k)$ starting at $n = 13$ (Theorem~\ref{thm:pineapple}); unconditionally shuts down at $\alpha = 1$ for all finite $n \ge 4$, $3 \le k \le n$. \\
+\addlinespace[3pt]
+Proposition~4.1 (edge addition) & Adding $e$ can strictly lower $S(G)$ & Exact rank-one Stieltjes update and Holevo deficit for $\alpha \in (0, 2)$ (Theorem~\ref{thm:rank-one}), explaining $K_{2,n-2}+e$ in closed form. \\
+\addlinespace[3pt]
+Open window $\alpha \in [1, 2)$ & Connected $G$ failing Kirchhoff, $S_2$, and GMB tests & Remaining open window (including threshold graphs outside the Kirchhoff and $S_2$ regimes; verified for all threshold graphs on $n \le 14$ in Proposition~\ref{prop:threshold}); 4-invariant spectral-moment no-go barrier proved in Section~\ref{sec:nogo}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0, every node/.style={font=\scriptsize}]
+  % Main axis for alpha in (0, inf]
+  \draw[thick] (0,0) -- (12.0,0);
+  % Colored regime bars
+  \fill[red!18] (0,0.08) rectangle (3.5,0.58);
+  \fill[orange!22!yellow!28] (3.5,0.08) rectangle (7.0,0.58);
+  \fill[green!18!teal!22] (7.0,0.08) rectangle (12.0,0.58);
+  % Lower bar for trees (Conj 1.3)
+  \fill[blue!15] (0,-0.68) rectangle (7.0,-0.18);
+  \fill[blue!8] (7.0,-0.68) rectangle (12.0,-0.18);
+
+  % Ticks
+  \foreach \x/\lbl in {0/$0$, 3.5/$1$, 7.0/$2$, 12.0/$\infty$} {
+    \draw[thick] (\x,-0.75) -- (\x,0.68);
+    \node[above] at (\x,0.68) {\small $\alpha = \text{\lbl}$};
+  }
+  \foreach \x/\lbl in {8.5/$3$, 9.6/$4$, 10.7/$5$} {
+    \fill[blue!65!black] (\x,-0.43) circle (2.2pt);
+    \node[below] at (\x,-0.74) {\tiny $\alpha=\text{\lbl}$};
+  }
+  \fill[blue!65!black] (12.0,-0.43) circle (2.2pt);
+
+  % Labels inside bars
+  \node[align=center] at (1.75,0.33) {\textbf{Disproved (connected)}\\$\Pin(k,n{-}k)$ (Thm.~\ref{thm:pineapple})};
+  \node[align=center] at (5.25,0.33) {\textbf{Open window} $[1,2)$\\(Kirchhoff Thm.~\ref{thm:kirchhoff} solved)};
+  \node[align=center] at (9.5,0.33) {\textbf{Completely proved (all connected)}\\Simplex-Ball $\ell_\alpha$ (Thm.~\ref{thm:simplex-ball})};
+
+  \node[align=center] at (3.5,-0.43) {\textbf{Trees max ($P_n$) \& min ($K_{1,n-1}$): proved on $(0,2]$} (Thm.~\ref{thm:stieltjes})};
+  \node[align=center] at (9.5,-0.43) {Trees: min proved (Thm.~\ref{thm:simplex-ball},\ref{thm:kirchhoff}); max at $\alpha \in \Nn_{\ge 2}, \infty$ (Thm.~\ref{thm:subdiv})};
+
+  % Side annotations
+  \node[left,font=\scriptsize\bfseries] at (-0.15,0.33) {Connected min:};
+  \node[left,font=\scriptsize\bfseries] at (-0.15,-0.43) {Trees (Conj.~1.3):};
+\end{tikzpicture}
+\caption{Phase diagram across R\'enyi order $\alpha \in (0, \infty]$ for connected-graph star minimality (top) and tree path maximality (bottom). The Kirchhoff Matrix-Tree variational theorem (Theorem~\ref{thm:kirchhoff}) additionally settles star minimality uniformly across the entire half-line $(0, \infty]$ for all trees, unicyclic graphs, bicyclic graphs, and tricyclic graphs on $n \le 18$ vertices.}
+\label{fig:phase}
+\end{figure}
+
+We begin by recording two elementary baseline facts that frame all subsequent sections.
+
+\begin{proposition}[Unrestricted extremals and the $\alpha = \infty$ min-entropy limit]\label{prop:baseline}
+Let $n \ge 3$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Over all $n$-vertex graphs $G$ with $m \ge 1$ edges and every $\alpha \in (0, \infty]$, $S_\alpha(G) \le \log_2(n - 1)$ with equality if and only if $G \cong K_n$, and $S_\alpha(G) \ge 0$ with equality if and only if $G \cong K_2 \dot{\cup} \overline{K}_{n-2}$.
+  \item Over all connected $n$-vertex graphs $G$, $S_\infty(G) \ge \log_2\bigl(\frac{2n-2}{n}\bigr) = S_\infty(K_{1,n-1})$, with equality if and only if $G \cong K_{1,n-1}$.
+  \item Over all $n$-vertex trees $T$, $S_\infty(T) \le \log_2\bigl(\frac{2n-2}{2 + 2\cos(\pi/n)}\bigr) = S_\infty(P_n)$, with equality if and only if $T \cong P_n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For $\alpha \in (0, \infty)$, $S_\alpha$ is strictly Schur-concave on the $(n - 1)$-simplex $\Delta_{n-1}$ (for $\alpha \in (0, 1)$, $x \mapsto x^\alpha$ is strictly concave and $1/(1 - \alpha) > 0$; for $\alpha = 1$, $-x\log_2 x$ is strictly concave; for $\alpha > 1$, $x \mapsto x^\alpha$ is strictly convex and $1/(1 - \alpha) < 0$), and the limit $\alpha = \infty$ satisfies $p_1 \in [1/(n - 1), 1]$. Every $n$-vertex graph with $m \ge 1$ has at most $n - 1$ positive Laplacian eigenvalues summing to $2m$, so $(1, 0, \ldots, 0) \succ p \succ (1/(n - 1), \ldots, 1/(n - 1))$. Equality on the right holds if and only if all $n - 1$ positive Laplacian eigenvalues coincide (uniquely $K_n$); equality on the left holds if and only if $\operatorname{rank}(L(G)) = 1$ (uniquely $K_2 \dot{\cup} \overline{K}_{n-2}$). This recovers~\cite[Proposition~1.1 and Corollary~3.2]{DHLLRSY17} and extends them to $(0, 1)$.
+
+(b) By Anderson and Morley~\cite{AM85}, $\mu_1(G) \le \max_{u \sim v}(d_u + d_v) \le n$ for every simple $n$-vertex graph, while connectedness gives $m \ge n - 1$. Hence $p_1(G) = \mu_1(G)/(2m) \le \frac{n}{2n-2} = p_1(K_{1,n-1})$, proving $S_\infty(G) \ge S_\infty(K_{1,n-1})$. Equality forces both $m = n - 1$ (so $G$ is a tree) and $\mu_1(G) = n$. Since $\mu_1(G) = n$ if and only if the complement $\overline{G}$ is disconnected (as $L(\overline{G}) = nI - J - L(G)$), $G$ must contain a spanning complete bipartite subgraph $K_{a, n-a}$ with $1 \le a \le n - 1$. Acyclicity forces $\min(a, n - a) = 1$, uniquely pinning down $G \cong K_{1,n-1}$.
+
+(c) Every $n$-vertex tree has $2m = 2(n - 1)$. For $n = 3$, $P_3 \cong K_{1,2}$ is the unique tree. For $n \ge 4$, any tree $T \not\cong P_n$ has maximum degree $\Delta(T) \ge 3$, so by Grone and Merris~\cite{GM94}, $\mu_1(T) \ge \Delta(T) + 1 \ge 4 > 2 + 2\cos(\pi/n) = \mu_1(P_n)$, giving $S_\infty(T) < S_\infty(P_n)$.
+\end{proof}
+
+\section{Majorization breakdown, the Master Stieltjes Theorem, and Conjecture~1.3}\label{sec:stieltjes}
+
+If the majorization chain $\spec(\rho(K_{1,n-1})) \succ \spec(\rho(T)) \succ \spec(\rho(P_n))$ held for every tree $T$, strict Schur-concavity of $S_\alpha$ would resolve Conjectures~1.2, 1.3, and~3.3 on trees immediately. We first show that majorization fails in \emph{both} directions already on balanced double stars, starting at $n = 6$.
+
+\begin{proposition}[Two-sided breakdown of eigenvalue majorization]\label{prop:majorization}
+For every integer $k \ge 2$, let $S_{k,k}$ denote the balanced double star on $n = 2k + 2$ vertices (two adjacent hubs, each carrying $k$ pendant leaves), and set $s_j(T) := \sum_{i=1}^j \mu_i(T)$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The Laplacian spectrum of $S_{k,k}$ is $\{0, k + 1, \mu_+, \mu_-, 1^{(2k-2)}\}$, where $\mu_\pm = \frac{1}{2}\bigl((k + 3) \pm \sqrt{(k + 3)^2 - 8}\bigr)$.
+  \item Although $s_1(K_{1,2k+1}) = 2k + 2 > \mu_+ = s_1(S_{k,k})$, for every $j \in \{2, \ldots, 2k\}$,
+  \[
+    s_j(S_{k,k}) - s_j(K_{1,2k+1}) = \frac{2k}{\sqrt{(k + 3)^2 - 8} + k + 1} > 0,
+  \]
+  which equals $0.561553$ ($k = 2$), $0.701562$ ($k = 4$), and $0.844289$ ($k = 10$), converging to $+1$ as $k \to \infty$.
+  \item Conversely, $\min_{1 \le j \le 2k+1} \bigl(s_j(S_{k,k}) - s_j(P_{2k+2})\bigr) < 0$ (explicitly $-0.170498$ at $j = 3$ for $k = 2$, $-0.994155$ at $j = 6$ for $k = 4$, and $-3.458613$ at $j = 14$ for $k = 10$).
+\end{enumerate}
+Hence $\spec(L(S_{k,k}))$ is incomparable under majorization with both $\spec(L(K_{1,2k+1}))$ and $\spec(L(P_{2k+2}))$.
+\end{proposition}
+
+\begin{proof}
+Leaf-difference eigenvectors within each $k$-leaf cluster give eigenvalue $1$ with multiplicity $2(k - 1)$. On the orthogonal complement, the four-part equitable partition (two hubs, two leaf sets) has quotient matrix splitting into symmetric and antisymmetric $2 \times 2$ blocks
+\[
+  \begin{pmatrix} k & -k \\ -1 & 1 \end{pmatrix}
+  \quad\text{and}\quad
+  \begin{pmatrix} k + 2 & -k \\ -1 & 1 \end{pmatrix},
+\]
+whose eigenvalues are $\{0, k + 1\}$ and $\{\mu_+, \mu_-\}$, proving~(a). Since $\mu_+ > k + 1 > 1 > \mu_- > 0$, we compute
+\[
+  s_2(S_{k,k}) - s_2(K_{1,2k+1})
+  = (\mu_+ + k + 1) - (2k + 3)
+  = \frac{\sqrt{(k + 3)^2 - 8} - (k + 1)}{2}
+  = \frac{2k}{\sqrt{(k + 3)^2 - 8} + k + 1} > 0,
+\]
+and indices $3, \ldots, 2k$ equal $1$ in both graphs, establishing~(b). For~(c), $S_{k,k}$ drops to eigenvalue $1$ at $j = 3$, whereas $P_{2k+2}$ retains eigenvalues $2 - 2\cos(\pi r/n) > 2$ across roughly $k$ top indices; comparing $s_j(S_{k,k}) = \mu_+ + k + j - 1$ against $s_j(P_{2k+2})$ at $j = k + 1$ gives $s_{k+1}(S_{k,k}) = 3k + 2 + O(1/k)$ while $s_{k+1}(P_{2k+2}) = \bigl(2 + \frac{4}{\pi}\bigr)k + O(1) \approx 3.273 k + O(1)$ (and direct checks verify $k = 2, 3, 4$).
+\end{proof}
+
+To bypass majorization completely, we pass from partial sums of eigenvalues to the unsigned Laplacian characteristic coefficients $c_k(G)$, defined by
+\[
+  \det(\lambda I - L(G)) = \sum_{k=0}^n (-1)^k c_k(G)\, \lambda^{n-k},
+\]
+so that $c_0(G) = 1$, $c_1(G) = 2m$, $c_2(G) = 2m^2 - m - \frac{1}{2}\sum_{i=1}^n d_i^2$, $c_{n-1}(G) = n\tau(G)$ (where $\tau(G)$ is the number of spanning trees of $G$), and $c_n(G) = 0$. The elementary symmetric ordering $c_k(G_1) \le c_k(G_2)$ for all $k$ is strictly weaker than majorization yet controls every R\'enyi entropy on $(0, 2]$ through a single real-axis Stieltjes integral identity.
+
+\begin{theorem}[Master Laplacian-Coefficient Stieltjes Theorem]\label{thm:stieltjes}
+Let $G_1$ and $G_2$ be connected $n$-vertex graphs with the same number of edges $m$ (so $c_0 = 1$ and $c_1 = 2m$ agree). Suppose $c_k(G_1) \le c_k(G_2)$ for all $k = 0, 1, \ldots, n - 1$, with strict inequality for at least one $k \in \{2, \ldots, n - 1\}$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every $\alpha \in (0, 2)$, $S_\alpha(G_1) < S_\alpha(G_2)$ strictly.
+  \item At $\alpha = 2$, $S_2(G_1) \le S_2(G_2)$, with strict inequality if and only if $c_2(G_1) < c_2(G_2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $a_i := \mu_i(G_1) > 0$ and $b_i := \mu_i(G_2) > 0$ ($i = 1, \ldots, n - 1$) be the positive Laplacian eigenvalues, so $\sum_{i=1}^{n-1} a_i = \sum_{i=1}^{n-1} b_i = 2m$. Form the unsigned shifted characteristic polynomial
+\[
+  Q_G(t) := \frac{\det(tI + L(G))}{t} = \prod_{i=1}^{n-1} (t + \mu_i(G)) = \sum_{k=0}^{n-1} c_k(G)\, t^{n-1-k} \qquad (t > 0).
+\]
+Because $c_k(G_j) \ge 0$ with $c_k(G_1) \le c_k(G_2)$ for all $k$ and strict inequality for some $k \ge 2$, we have $Q_{G_2}(t) > Q_{G_1}(t) > 0$ and hence
+\[
+  F(t) := \ln\frac{Q_{G_2}(t)}{Q_{G_1}(t)} = \sum_{i=1}^{n-1} \ln\frac{t + b_i}{t + a_i} > 0 \qquad (\forall\, t > 0).
+\]
+Since $c_0$ and $c_1$ coincide while connectedness gives $c_{n-1}(G_j) = n\tau(G_j) > 0$, the asymptotics of $F$ are
+\begin{equation}\label{eq:F-asymp}
+  F(t) = \frac{c_2(G_2) - c_2(G_1)}{t^2} + O(t^{-3}) \quad (t \to \infty),
+  \qquad
+  F(t) = \ln\frac{c_{n-1}(G_2)}{c_{n-1}(G_1)} + O(t) \quad (t \to 0^+).
+\end{equation}
+
+\emph{Case $\alpha = 1$.} For any cutoff $R > 0$, antidifferentiating termwise and using $(R + x)\ln(R + x) = R\ln R + x(\ln R + 1) + O(R^{-1})$ yields
+\[
+  \int_0^R \ln\frac{t + b_i}{t + a_i}\,dt
+  = \bigl[(t + b_i)\ln(t + b_i) - (t + a_i)\ln(t + a_i)\bigr]_0^R
+  = (b_i - a_i)(\ln R + 1) + (a_i \ln a_i - b_i \ln b_i) + O(R^{-1}).
+\]
+Summing over $i = 1, \ldots, n - 1$, the divergent term $(\ln R + 1)\sum_{i=1}^{n-1}(b_i - a_i)$ vanishes identically. Letting $R \to \infty$ (justified by $F(t) = O(t^{-2})$) gives the exact identity
+\begin{equation}\label{eq:stieltjes-1}
+  S(G_2) - S(G_1)
+  = \frac{1}{2m \ln 2}\left(\sum_{i=1}^{n-1} a_i \ln a_i - \sum_{i=1}^{n-1} b_i \ln b_i\right)
+  = \frac{1}{2m \ln 2}\int_0^\infty \ln\frac{Q_{G_2}(t)}{Q_{G_1}(t)}\,dt > 0.
+\end{equation}
+
+\emph{Case $0 < \alpha < 1$.} By~\eqref{eq:F-asymp}, $t^{\alpha-1} F(t) \in L^1(0, \infty)$ and $t^\alpha F(t) \to 0$ at both $0^+$ and $\infty$. Integrating by parts with $u = F(t)$ and $dv = t^{\alpha-1}\,dt$ eliminates the boundary term and produces
+\[
+  \int_0^\infty t^{\alpha-1} F(t)\,dt
+  = \frac{1}{\alpha}\int_0^\infty t^{\alpha-1}\sum_{i=1}^{n-1}\left(\frac{t}{t + a_i} - \frac{t}{t + b_i}\right) dt
+  = \frac{1}{\alpha}\int_0^\infty t^{\alpha-1}\sum_{i=1}^{n-1}\left(\frac{b_i}{t + b_i} - \frac{a_i}{t + a_i}\right) dt.
+\]
+Each term converges absolutely; applying Euler's Beta integral $\int_0^\infty \frac{t^{\alpha-1}}{t + x}\,dt = \frac{\pi}{\sin(\pi\alpha)} x^{\alpha-1}$ ($x > 0$, $\alpha \in (0, 1)$) gives
+\begin{equation}\label{eq:stieltjes-lt1}
+  \sum_{i=1}^{n-1} b_i^\alpha - \sum_{i=1}^{n-1} a_i^\alpha
+  = \frac{\alpha\sin(\pi\alpha)}{\pi}\int_0^\infty t^{\alpha-1}\ln\frac{Q_{G_2}(t)}{Q_{G_1}(t)}\,dt > 0.
+\end{equation}
+Because $2m$ is fixed and $1/(1 - \alpha) > 0$, this implies $S_\alpha(G_2) > S_\alpha(G_1)$ (recovering the Laplacian-like energy theorem of Ili\'c, Krtini\'c, and Ili\'c~\cite{IKI10} at $\alpha = 1/2$).
+
+\emph{Case $1 < \alpha < 2$.} By~\eqref{eq:F-asymp}, $t^{\alpha-1} F(t) = O(t^{\alpha-3}) \in L^1(0, \infty)$ and $t^\alpha F(t) = O(t^{\alpha-2}) \to 0$ at $\infty$ for every $\alpha < 2$. Integrating by parts and subtracting $\frac{b_i - a_i}{t}$ inside the sum (whose sum over $i$ is zero) gives
+\[
+  \int_0^\infty t^{\alpha-1} F(t)\,dt
+  = \frac{1}{\alpha}\int_0^\infty t^{\alpha-1}\sum_{i=1}^{n-1}\left(\frac{b_i}{t + b_i} - \frac{a_i}{t + a_i} - \frac{b_i - a_i}{t}\right) dt
+  = \frac{1}{\alpha}\int_0^\infty t^{\alpha-2}\sum_{i=1}^{n-1}\left(\frac{a_i^2}{t + a_i} - \frac{b_i^2}{t + b_i}\right) dt.
+\]
+Setting $\beta := \alpha - 1 \in (0, 1)$, each term converges absolutely and Euler's Beta integral yields the sign-flipped exact identity
+\begin{equation}\label{eq:stieltjes-gt1}
+  \sum_{i=1}^{n-1} a_i^\alpha - \sum_{i=1}^{n-1} b_i^\alpha
+  = \frac{\alpha\sin(\pi(\alpha - 1))}{\pi}\int_0^\infty t^{\alpha-1}\ln\frac{Q_{G_2}(t)}{Q_{G_1}(t)}\,dt > 0.
+\end{equation}
+Because $1/(1 - \alpha) < 0$, taking $\frac{1}{1 - \alpha}\log_2(\cdot)$ reverses the inequality, yielding $S_\alpha(G_2) > S_\alpha(G_1)$.
+
+\emph{Case $\alpha = 2$.} By Newton's identity (equivalently the $\alpha \to 2^-$ limit of~\eqref{eq:stieltjes-gt1}), $\sum_{i=1}^{n-1} a_i^2 - \sum_{i=1}^{n-1} b_i^2 = 2(c_2(G_2) - c_2(G_1)) \ge 0$, with strict inequality if and only if $c_2(G_1) < c_2(G_2)$.
+\end{proof}
+
+Recall that a \emph{generalized tree shift} (GTS), introduced by Csikv\'ari~\cite{Csi10}, selects two vertices $x, y$ of a tree $T$ connected by a bare path $P$ whose internal vertices all have degree $2$, and relocates all non-$P$ neighbors of $y$ onto $x$ to form $T' = \GTS_{x,y}(T)$. The move is \emph{proper} if both $x$ and $y$ have degree at least $2$ (at least one non-$P$ branch remains at $x$ and at least one is moved from $y$), in which case $T'$ is strictly higher than $T$ in the GTS poset ($T' >_{\GTS} T$).
+
+\begin{corollary}[Complete resolution of Conjecture~1.3 of~\cite{DHLLRSY17}]\label{cor:trees}
+For every proper generalized tree shift $T' >_{\GTS} T$ on $n$-vertex trees and every $\alpha \in (0, 2]$, $S_\alpha(T') < S_\alpha(T)$ strictly. Consequently, for every tree $T$ on $n$ vertices and every $\alpha \in (0, 2]$,
+\[
+  S_\alpha(K_{1,n-1}) \le S_\alpha(T) \le S_\alpha(P_n),
+\]
+with unique extremals $K_{1,n-1}$ and $P_n$. In particular, Conjecture~1.3 of Dairyko et al.~\cite{DHLLRSY17} holds for all $n$.
+\end{corollary}
+
+\begin{proof}
+By Mohar~\cite{Moh07}, Zhou and Gutman~\cite{ZG08}, and Csikv\'ari~\cite[Theorem~7.3]{Csi13}, every proper GTS $T \mapsto T'$ satisfies $c_k(T') \le c_k(T)$ for all $k = 0, \ldots, n - 1$. If $x$ has $a \ge 1$ non-path neighbors and $y$ has $b \ge 1$ non-path neighbors, then moving those $b$ branches from $y$ to $x$ changes their degrees from $(a + 1, b + 1)$ to $(a + b + 1, 1)$, increasing $\sum_{i=1}^n d_i^2$ by $2ab > 0$ and strictly lowering $c_2(T) = 2(n - 1)^2 - (n - 1) - \frac{1}{2}\sum_{i=1}^n d_i^2$ by $ab > 0$. Theorem~\ref{thm:stieltjes} therefore yields $S_\alpha(T') < S_\alpha(T)$ for every $\alpha \in (0, 2]$. Since $P_n$ is the unique minimal element and $K_{1,n-1}$ is the unique maximal element of Csikv\'ari's GTS poset~\cite{Csi10}, the extremal bounds and uniqueness follow immediately.
+\end{proof}
+
+\begin{corollary}[Unicyclic extremals on {$(0, 2]$}]\label{cor:unicyclic}
+For every connected unicyclic graph $G$ on $n \ge 3$ vertices and every $\alpha \in (0, 2]$,
+\[
+  S_\alpha(K_{1,n-1} + e) \le S_\alpha(G) \le S_\alpha(C_n),
+\]
+with unique extremals $K_{1,n-1} + e$ and $C_n$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:stieltjes} requires equal edge count $c_1(G_1) = c_1(G_2)$ but does not require equal spanning-tree counts $c_{n-1}$. By Stevanovi\'c and Ili\'c~\cite{SI09}, every $n$-vertex unicyclic graph $G$ ($m = n$) satisfies $c_k(K_{1,n-1} + e) \le c_k(G) \le c_k(C_n)$ for all $k = 0, \ldots, n - 1$. Moreover, $K_{1,n-1} + e$ uniquely maximizes $\sum d_i^2$ (hence uniquely minimizes $c_2$) and $C_n$ uniquely minimizes $\sum d_i^2 = 4n$ (hence uniquely maximizes $c_2$) among unicyclic graphs on $n$ vertices. Applying Theorem~\ref{thm:stieltjes} yields strict inequalities for every non-extremal $G$ and every $\alpha \in (0, 2]$.
+\end{proof}
+
+\begin{remark}[Sharpness of Theorem~\ref{thm:stieltjes} at $\alpha = 2$]\label{rem:sharp-2}
+The upper threshold $\alpha = 2$ in Theorem~\ref{thm:stieltjes} is exact and cannot be enlarged: $x \mapsto -x^\alpha$ ceases to be operator-concave above $\alpha = 2$, and the tail $t^{\alpha-1} F(t) \sim t^{\alpha-3}$ ceases to be integrable at $\infty$. Already on $n = 6$ vertices, the two GTS-incomparable trees $\mathrm{Spider}(2, 2, 1)$ and the broom $B(6, 2)$ (a $P_5$ with a leaf attached at distance~$1$ from an endpoint) satisfy
+\[
+  c\bigl(\mathrm{Spider}(2, 2, 1)\bigr) = (1, 10, 35, 52, 31, 6)
+  \;\le\;
+  (1, 10, 35, 52, 32, 6) = c\bigl(B(6, 2)\bigr)
+\]
+with equality at $c_2 = 35$ (hence $S_2$ ties), yet strictly reverse above $\alpha = 2$: at $\alpha = 2.5$, $S_{2.5}(\mathrm{Spider}(2, 2, 1)) = 1.671064 > 1.670351 = S_{2.5}(B(6, 2))$.
+\end{remark}
+
+Despite the breakdown of coefficient-only monotonicity above $\alpha = 2$, GTS monotonicity on trees extends to every integer $\alpha = k \ge 2$ by a purely combinatorial closed-walk proof on the subdivision tree.
+
+\begin{theorem}[Subdivision closed-walk extension to integer $\alpha = k \ge 2$]\label{thm:subdiv}
+For every proper generalized tree shift $T' >_{\GTS} T$ on $n$-vertex trees and every integer $k \ge 2$, $S_k(T') < S_k(T)$ strictly. Consequently, $S_k(K_{1,n-1}) \le S_k(T) \le S_k(P_n)$ for every integer $k \ge 2$, with unique extremals $K_{1,n-1}$ and $P_n$.
+\end{theorem}
+
+\begin{proof}
+Let $S(T)$ be the subdivision tree of $T$, obtained by inserting one degree-$2$ vertex $w_e$ on each edge $e \in E(T)$. In the bipartition $(V(T), E(T))$, the adjacency matrix of $S(T)$ is $A(S(T)) = \bigl(\begin{smallmatrix} 0 & B \\ B^T & 0 \end{smallmatrix}\bigr)$, where $B$ is the unsigned vertex-edge incidence matrix of $T$, so
+\[
+  A(S(T))^2 = \begin{pmatrix} B B^T & 0 \\ 0 & B^T B \end{pmatrix} = \begin{pmatrix} Q(T) & 0 \\ 0 & B^T B \end{pmatrix},
+\]
+with $Q(T) = D(T) + A(T)$ the signless Laplacian. Because $T$ is bipartite, $Q(T)$ is unitarily similar to $L(T)$, and $B^T B$ shares the nonzero spectrum of $B B^T = Q(T)$. Therefore, for every integer $k \ge 1$,
+\[
+  \Tr\bigl(L(T)^k\bigr) = \frac{1}{2}\Tr\bigl(A(S(T))^{2k}\bigr) = \frac{1}{2} W_{2k}\bigl(S(T)\bigr),
+\]
+where $W_{2k}$ counts closed walks of length $2k$.
+
+Now suppose $T' = \GTS_{x,y}(T)$ along a bare path $x P y$ (internal vertices of degree $2$), moving nontrivial branches $H_2$ from $y$ to $x$ while nontrivial branches $H_1$ remain at $x$. Subdivision commutes identically with the shift: in $S(T)$, the subdivided path $P_{\mathrm{sub}} = x P_{\mathrm{sub}} y$ has even length $2\ell \ge 2$ with all internal vertices of degree $2$, and relocating the subdivided branches $S(H_2)$ from $y$ to $x$ gives $S(T') \cong \GTS_{x,y}(S(T))$. (Non-strict monotonicity $W_{2k}(S(T')) \ge W_{2k}(S(T))$ already follows from Csikv\'ari~\cite{Csi10}; we establish strictness directly for every $k \ge 2$ by an exact decomposition covering all basepoints.)
+
+Identify each closed walk of length $2k$ in $S(T)$ (or $S(T')$) with its ordered cyclic sequence of $2k$ directed edges $(e_0, e_1, \ldots, e_{2k-1})$, where each edge lies in one of the three disjoint edge sets $E(S(H_1))$, $E(S(H_2))$, or $E(P_{\mathrm{sub}})$.
+\begin{itemize}
+  \item \emph{Walks visiting at most one of $E(S(H_1))$ and $E(S(H_2))$:} Reversing the bare path $P_{\mathrm{sub}}$ swaps its endpoints $x \leftrightarrow y$ and induces a length-preserving bijection between the induced subgraphs $S(H_2) \cup P_{\mathrm{sub}}$ in $S(T)$ and in $S(T')$, while $S(H_1) \cup P_{\mathrm{sub}}$ is identical in both trees. Hence these walks contribute identically to $W_{2k}(S(T))$ and $W_{2k}(S(T'))$.
+  \item \emph{Walks visiting both $E(S(H_1))$ and $E(S(H_2))$:} Partition the cyclic edge sequence $(e_0, \ldots, e_{2k-1})$ into maximal contiguous blocks (excursions) $E_1, \ldots, E_r$ inside $E(S(H_1))$ or $E(S(H_2))$ (each starting and ending at its attachment endpoint and having even length $\ge 2$) separated by maximal contiguous blocks $P_1, \ldots, P_r$ inside $E(P_{\mathrm{sub}})$ of even lengths $2s_1, \ldots, 2s_r \ge 0$ (since $x$ and $y$ lie in the same bipartition class of $S(T)$, and $s_j = 0$ denotes direct abutment of two excursions with no intervening $P_{\mathrm{sub}}$-edge). Let $M := A(P_{\mathrm{sub}})$, and for each $j$ let $u_j, v_j \in \{x, y\}$ be the exit and entry endpoints of $P_j$ in $S(T)$ (both equal to $x$ in $S(T')$).
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item If the starting edge $e_0$ lies at offset $t \in \{0, \ldots, |E_1| - 1\}$ inside an excursion block $E_1$, then for fixed $(E_1, \ldots, E_r)$, offset $t$, and lengths $(2s_1, \ldots, 2s_r)$, all $P_j$-segments are intact, so the number of realizations is $\prod_{j=1}^r (M^{2s_j})_{u_j, v_j}$ in $S(T)$ versus $\prod_{j=1}^r (M^{2s_j})_{xx}$ in $S(T')$.
+    \item If $e_0$ lies at offset $t \in \{0, \ldots, 2s_1 - 1\}$ inside a nonempty block $P_1$ ($2s_1 \ge 2$), then the walk starts at some basepoint $v_0 \in V(P_{\mathrm{sub}})$ ($v_0 = u_1$ when $t = 0$; arbitrary $v_0 \in V(P_{\mathrm{sub}})$ when $1 \le t \le 2s_1 - 1$), takes $2s_1 - t$ steps in $P_{\mathrm{sub}}$ to $v_1$, traverses $E_2, P_2, \ldots, E_r, P_r, E_1$ to $u_1$, and takes $t$ steps in $P_{\mathrm{sub}}$ back to $v_0$. Summing over $v_0 \in V(P_{\mathrm{sub}})$ collapses the split segment to
+    \[
+      \sum_{v_0 \in V(P_{\mathrm{sub}})} (M^t)_{u_1, v_0} (M^{2s_1 - t})_{v_0, v_1} = (M^{2s_1})_{u_1, v_1}
+    \]
+    (and $(M^{2s_1})_{xx}$ in $S(T')$), again yielding $\prod_{j=1}^r (M^{2s_j})_{u_j, v_j}$ versus $\prod_{j=1}^r (M^{2s_j})_{xx}$.
+  \end{enumerate}
+\end{itemize}
+By endpoint symmetry of the path $P_{\mathrm{sub}}$, $(M^{2s})_{xx} = (M^{2s})_{yy}$, and since $M$ is symmetric with nonnegative entries,
+\[
+  2\bigl((M^{2s})_{xx} - (M^{2s})_{xy}\bigr)
+  = (\mathbf{e}_x - \mathbf{e}_y)^T M^{2s} (\mathbf{e}_x - \mathbf{e}_y)
+  = \|M^s(\mathbf{e}_x - \mathbf{e}_y)\|_2^2 \ge 0
+  \qquad (\forall\, s \ge 0),
+\]
+so $(M^{2s})_{xx} \ge (M^{2s})_{u, v} \ge 0$ termwise for every choice of $u, v \in \{x, y\}$. At $s = 0$, strict inequality $(M^0)_{xx} = 1 > 0 = (M^0)_{xy}$ holds. In particular, the closed walk of length $2k$ in $S(T')$ starting at $x$ that takes one length-$2$ excursion into $S(H_1)$ followed by $k - 1$ length-$2$ excursions into $S(H_2)$ (all $s_j = 0$) contributes strictly positively to $W_{2k}(S(T')) - W_{2k}(S(T))$. Hence $\Tr(L(T')^k) > \Tr(L(T)^k)$, and because $2m = 2(n - 1)$ is fixed and $1/(1 - k) < 0$, we conclude $S_k(T') < S_k(T)$.
+\end{proof}
+
+\begin{remark}[Non-integer $\alpha > 2$ on trees]
+Maximizing $S_\alpha(T)$ at $P_n$ for non-integer $\alpha \in (2, \infty)$ remains open analytically (Open Problem~\ref{prob:nonint}), though our exhaustive check of all unlabeled trees up to $n = 12$ ($551$ trees at $n = 12$) and all $1{,}900$ ordered proper GTS moves on $n = 8, 9, 10$ ($186 + 470 + 1{,}244$) at $\alpha \in \{2.5, 3.5\}$ finds zero violations.
+\end{remark}
+
+\section{Complete proof of Conjecture~3.3 on $[2, \infty]$ via Simplex-Ball maximization}\label{sec:simplex-ball}
+
+For general connected graphs, the edge count $m$ varies from $n - 1$ to $\binom{n}{2}$, so fixed-$m$ coefficient comparisons no longer apply directly. We now prove Conjecture~3.3 of~\cite{DHLLRSY17} completely for all connected graphs and all $\alpha \in [2, \infty]$ by combining Dairyko et al.'s $\alpha = 2$ trace bound with a sharp variational lemma on the intersection of the probability simplex with an $\ell_2$-ball.
+
+\begin{lemma}[Simplex-Ball $\ell_\alpha$-Maximization Lemma]\label{lem:simplex-ball}
+Let $N \ge 2$, $\alpha > 2$, and $C \in (1/N, 1)$. On the compact feasible set
+\[
+  \mathcal{K}(N, C) := \left\{q \in \Rr^N_{\ge 0} : \sum_{i=1}^N q_i = 1,\; \sum_{i=1}^N q_i^2 \le C\right\},
+\]
+the objective $F(q) := \sum_{i=1}^N q_i^\alpha$ attains its unique (up to permutation of coordinates) global maximum at the full-support two-level vector $\hat{q} = (x_N, y_N, \ldots, y_N)$ satisfying $x_N > y_N > 0$, $x_N + (N - 1)y_N = 1$, and $x_N^2 + (N - 1)y_N^2 = C$.
+\end{lemma}
+
+\begin{proof}
+Since $\mathcal{K}(N, C)$ is compact and $F$ is continuous, a global maximizer $q \in \mathcal{K}(N, C)$ exists. We establish its structure in four steps.
+
+\emph{Step 1: The $\ell_2$ constraint is active.} Because $C < 1$, $q$ cannot be a standard basis vector, so $q$ has at least two positive entries $q_1 \ge q_2 > 0$. If $\sum_{i=1}^N q_i^2 < C$, then for sufficiently small $\varepsilon > 0$ the perturbed vector $(q_1 + \varepsilon, q_2 - \varepsilon, q_3, \ldots, q_N)$ remains in $\mathcal{K}(N, C)$ and strictly increases $q_1^\alpha + q_2^\alpha$ by strict convexity of $t \mapsto t^\alpha$, contradicting maximality. Hence $\sum_{i=1}^N q_i^2 = C$.
+
+\emph{Step 2: At most two distinct positive levels.} Let $S := \{i : q_i > 0\}$ with $k := |S| \ge 2$. Either all entries on $S$ are equal to $1/k$ (whence $C = 1/k > 1/N$ forces $k < N$), or $q|_S$ is non-constant. In the non-constant case, the constraint gradients $\mathbf{1}_S$ and $2q|_S$ are linearly independent, so Lagrange multipliers yield $\lambda, \mu \in \Rr$ such that $g(q_i) := \alpha q_i^{\alpha - 1} - 2\mu q_i - \lambda = 0$ for every $i \in S$. Because $\alpha > 2$, we have $g''(t) = \alpha(\alpha - 1)(\alpha - 2) t^{\alpha - 3} > 0$ on $(0, \infty)$; a strictly convex function has at most two positive roots, so every positive entry of $q$ takes one of two values $x > y > 0$.
+
+\emph{Step 3: The largest level $x$ has multiplicity $m_x = 1$.} Suppose for contradiction that $m_x \ge 2$. Since $C > 1/N$, the coordinates of $q$ are not all equal, so there exists at least one entry $y \in [0, x)$ (either the smaller positive level $y > 0$, or a zero entry $y = 0$ in the uniform-support case $x = 1/k, k < N$). Perturb two $x$-coordinates and one $y$-coordinate along the curve
+\[
+  (x, x, y) \;\longmapsto\; \bigl(x + s + \delta(s),\; x - s + \delta(s),\; y - 2\delta(s)\bigr).
+\]
+The coordinate sum is identically $2x + y$, while holding the sum of squares constant requires $3\delta^2 + 2(x - y)\delta + s^2 = 0$. Since $x - y > 0$, the unique smooth root vanishing at $s = 0$ is
+\[
+  \delta(s) = \frac{-(x - y) + \sqrt{(x - y)^2 - 3s^2}}{3} = -\frac{s^2}{2(x - y)} + O(s^4) < 0 \qquad (0 < |s| \ll 1).
+\]
+Because $\delta(s) < 0$, we have $y - 2\delta(s) > y \ge 0$, so the perturbed vector lies in $\mathcal{K}(N, C)$ even when $y = 0$. Set $f(s) := (x + s + \delta(s))^\alpha + (x - s + \delta(s))^\alpha + (y - 2\delta(s))^\alpha$.
+\begin{itemize}
+  \item If $y > 0$, Taylor expansion around $s = 0$ gives
+  \[
+    f(s) = 2x^\alpha + y^\alpha + \alpha s^2\left[(\alpha - 1) x^{\alpha - 2} - \frac{x^{\alpha - 1} - y^{\alpha - 1}}{x - y}\right] + O(s^4).
+  \]
+  By the Mean Value Theorem, $\frac{x^{\alpha - 1} - y^{\alpha - 1}}{x - y} = (\alpha - 1)\xi^{\alpha - 2}$ for some $\xi \in (y, x)$, and $\alpha > 2$ implies $\xi^{\alpha - 2} < x^{\alpha - 2}$, making the $s^2$-coefficient strictly positive.
+  \item If $y = 0$, then $(-2\delta(s))^\alpha = O(s^{2\alpha}) = o(s^2)$ because $2\alpha > 4 > 2$, leaving
+  \[
+    f(s) = 2x^\alpha + \alpha(\alpha - 2)x^{\alpha - 2} s^2 + o(s^2) > 2x^\alpha.
+  \]
+\end{itemize}
+Both cases contradict maximality of $q$. Thus $m_x = 1$ (which also rules out uniform support $x = 1/k$), so $q$ consists of one copy of $x$, $k - 1$ copies of $y > 0$, and $N - k$ zeros, with $x > y > 0$ and $1/C < k \le N$ by strict Cauchy--Schwarz.
+
+\emph{Step 4: Full support $k = N$.} For continuous real $t > 1/C$, the equations $x + (t - 1)y = 1$ and $x^2 + (t - 1)y^2 = C$ determine smooth positive functions
+\[
+  y(t) = \frac{1}{t}\left(1 - \sqrt{\frac{tC - 1}{t - 1}}\right) \in \left(0, \frac{1}{t}\right),
+  \qquad
+  x(t) = 1 - (t - 1)y(t) > y(t),
+\]
+since $tC > 1$ and $C < 1$ guarantee $\frac{tC - 1}{t - 1} \in (0, 1)$. Implicitly differentiating $x + (t - 1)y = 1$ and $x^2 + (t - 1)y^2 = C$ with respect to $t$ gives $x' + (t - 1)y' = -y$ and $2x x' + 2(t - 1)y y' = -y^2$, which solve directly to
+\[
+  x'(t) = \frac{y^2}{2(x - y)},
+  \qquad
+  (t - 1)y'(t) = -\frac{y(2x - y)}{2(x - y)}.
+\]
+Differentiating $\Phi(t) := x(t)^\alpha + (t - 1)y(t)^\alpha$ and substituting $r := x/y > 1$ yields the exact identity
+\[
+  \Phi'(t) = \alpha x^{\alpha - 1} x' + y^\alpha + \alpha y^{\alpha - 1}(t - 1)y'
+  = \frac{y^\alpha}{2(r - 1)}\, h_\alpha(r),
+\]
+where
+\[
+  h_\alpha(r) := \alpha r^{\alpha - 1} - 2(\alpha - 1)r + (\alpha - 2).
+\]
+Observe that $h_\alpha(1) = 0$ and $h'_\alpha(r) = (\alpha - 1)(\alpha r^{\alpha - 2} - 2) > 0$ for every $r > 1$ because $\alpha > 2$. Consequently $h_\alpha(r) > 0$ and $\Phi'(t) > 0$ strictly on $(1/C, \infty)$, so $\Phi(N)$ strictly exceeds $\Phi(k)$ for every integer $k < N$. Thus $\hat{q}$ is the unique global maximizer up to permutation.
+\end{proof}
+
+\begin{theorem}[Complete proof of Conjecture~3.3 on {$\alpha \in [2, \infty]$}]\label{thm:simplex-ball}
+Let $G$ be any connected graph on $n \ge 3$ vertices, and let $\alpha \in [2, \infty]$. Then
+\[
+  S_\alpha(G) \ge S_\alpha(K_{1,n-1}),
+\]
+with equality if and only if $G \cong K_{1,n-1}$.
+\end{theorem}
+
+\begin{proof}
+Set $N := n - 1 \ge 2$, let $p = (p_1, \ldots, p_N) \in \Delta_N$ be the positive eigenvalues of $\rho(G)$, and let $p^* = \bigl(\frac{n}{2n-2}, \frac{1}{2n-2}, \ldots, \frac{1}{2n-2}\bigr)$ be the positive spectrum of $\rho(K_{1,n-1})$. Its squared $\ell_2$-norm is
+\[
+  C_*(n) := \sum_{i=1}^N (p_i^*)^2 = \frac{n^2 + (n - 2)}{(2n - 2)^2} = \frac{n + 2}{4(n - 1)} = \frac{1}{4} + \frac{3}{4(n - 1)} \in \left(\frac{1}{N}, 1\right).
+\]
+By Theorem~3.8 of Dairyko et al.~\cite{DHLLRSY17} (which combines degree majorization on trees~\cite[Proposition~3.5]{DHLLRSY17} with the strict edge-addition step~\cite[Lemma~3.7]{DHLLRSY17}; equivalently, de Caen's bound~\cite{deC98} $\sum d_i^2 \le m(\frac{2m}{n-1} + n - 2)$ together with $m \ge n - 1$), every connected $n$-vertex graph satisfies $\sum_{i=1}^N p_i^2 = \tr_2(G) \le C_*(n)$, with strict inequality unless $G \cong K_{1,n-1}$. This settles $\alpha = 2$, while $\alpha = \infty$ is Proposition~\ref{prop:baseline}(b).
+
+For any finite $\alpha > 2$, we have $p \in \mathcal{K}(N, C_*(n))$ and $\hat{q} = p^*$. Lemma~\ref{lem:simplex-ball} yields $\Tr(\rho(G)^\alpha) = \sum_{i=1}^N p_i^\alpha \le \sum_{i=1}^N (p_i^*)^\alpha = \Tr(\rho(K_{1,n-1})^\alpha)$. Dividing $\log_2(\cdot)$ by $1 - \alpha < 0$ gives $S_\alpha(G) \ge S_\alpha(K_{1,n-1})$. Equality forces $p = p^*$ up to permutation, hence $p_1(G) = \frac{n}{2n-2}$, which by Proposition~\ref{prop:baseline}(b) uniquely forces $G \cong K_{1,n-1}$.
+\end{proof}
+
+\begin{remark}[Sharp collapse of $\mathcal{K}(N, C_*(n))$ below $\alpha = 2$]
+The Simplex-Ball mechanism terminates sharply at $\alpha = 2$. For $\alpha \in (1, 2)$, $g''(t)$ turns negative and $h'_\alpha(r)$ flips sign, so the minimum of $S_\alpha$ over $\mathcal{K}(N, C_*(n))$ collapses onto minimal support $k = \lceil 1/C_*(n) \rceil \le 4$ (with $n - 5$ zero eigenvalues), giving $S_\alpha \approx 2$ bits $\ll \frac{1}{2}\log_2 n$. For instance, at $n = 20$ and $\alpha = 1.5$, the four-support vector on $\mathcal{K}(19, C_*(20))$ achieves $S_{1.5} \approx 1.8435 < 2.2489 = S_{1.5}(K_{1,19})$.
+\end{remark}
+
+\section{Unified Kirchhoff Matrix-Tree variational theorem across $(0, \infty]$}\label{sec:kirchhoff}
+
+Replacing the $\ell_2$-ball constraint of Section~\ref{sec:simplex-ball} with Kirchhoff's Matrix-Tree determinant constraint yields a single unified variational theorem valid across the entire half-line $\alpha \in (0, \infty]$ simultaneously.
+
+\begin{theorem}[Unified Kirchhoff Matrix-Tree Variational Theorem]\label{thm:kirchhoff}
+Let $G$ be a connected graph on $n \ge 3$ vertices with $m$ edges and $\tau(G)$ spanning trees. If
+\begin{equation}\label{eq:kirchhoff-cond}
+  \tau(G) \ge \left(\frac{m}{n - 1}\right)^{n - 1},
+\end{equation}
+then for every $\alpha \in (0, \infty]$,
+\[
+  S_\alpha(G) \ge S_\alpha(K_{1,n-1}),
+\]
+with equality if and only if $G \cong K_{1,n-1}$.
+\end{theorem}
+
+\begin{proof}
+Set $N := n - 1 \ge 2$ and rescale the positive Laplacian eigenvalues of $G$ by setting $\tilde{\mu}_i := \frac{n - 1}{m}\mu_i(G)$ ($i = 1, \ldots, N$). Then $\tilde{\mu}/(2N) = \spec_+(\rho(G))$ (preserving $S_\alpha$ identically), and by Kirchhoff's Matrix-Tree Theorem $\prod_{i=1}^N \mu_i(G) = n\tau(G)$,
+\[
+  \sum_{i=1}^N \tilde{\mu}_i = 2N =: M,
+  \qquad
+  \prod_{i=1}^N \tilde{\mu}_i = n \cdot \frac{\tau(G)}{\bigl(\frac{m}{n - 1}\bigr)^{n - 1}} =: P(G) \ge n.
+\]
+By AM--GM, $P(G) \le (M/N)^N = 2^N$. If $P(G) = 2^N$, then all $\tilde{\mu}_i = 2$, so $G \cong K_n$ and $S_\alpha(K_n) = \log_2(n - 1) > S_\alpha(K_{1,n-1})$ strictly. Assume now $n \le P < 2^N$, and fix any finite $\alpha \in (0, \infty)$ (the case $\alpha = \infty$ is Proposition~\ref{prop:baseline}(b)).
+
+Consider the feasible manifold
+\[
+  \mathcal{M}(N, M, P) := \left\{\mu \in \Rr^N_{>0} : \sum_{i=1}^N \mu_i = M,\; \prod_{i=1}^N \mu_i = P\right\}.
+\]
+Every $\mu \in \mathcal{M}(N, M, P)$ satisfies $\mu_j = P / \prod_{i \neq j} \mu_i \ge P / M^{N - 1} > 0$, so $\mathcal{M}(N, M, P)$ is compact in $\Rr^N_{>0}$. Minimizing $S_\alpha(\mu/M)$ over $\mathcal{M}(N, M, P)$ is equivalent to maximizing $\Phi_\alpha(\mu) := \sum_{i=1}^N \phi_\alpha(\mu_i)$, where
+\[
+  \phi_\alpha(z) := \begin{cases}
+    -z^\alpha & (0 < \alpha < 1), \\
+    z \ln z & (\alpha = 1), \\
+    z^\alpha & (\alpha > 1).
+  \end{cases}
+\]
+Define the auxiliary function $w_\alpha(z) := z \phi'_\alpha(z)$. Across all three regimes simultaneously, $w_\alpha$ is strictly convex on $(0, \infty)$:
+\begin{equation}\label{eq:w-convex}
+  w''_\alpha(z) = \begin{cases}
+    \alpha^2(1 - \alpha)\, z^{\alpha - 2} > 0 & (0 < \alpha < 1), \\
+    z^{-1} > 0 & (\alpha = 1), \\
+    \alpha^2(\alpha - 1)\, z^{\alpha - 2} > 0 & (\alpha > 1).
+  \end{cases}
+\end{equation}
+
+Let $\mu \in \mathcal{M}(N, M, P)$ maximize $\Phi_\alpha$. Because $P < (M/N)^N$, the coordinates of $\mu$ are not all equal, so the gradients $(1, \ldots, 1)$ of $\sum \mu_i$ and $(1/\mu_1, \ldots, 1/\mu_N)$ of $\sum \ln \mu_i$ are linearly independent. Hence Lagrange multipliers yield $\lambda, \gamma \in \Rr$ such that $\phi'_\alpha(\mu_i) - \lambda - \gamma/\mu_i = 0$, or equivalently
+\[
+  w_\alpha(\mu_i) - \lambda \mu_i - \gamma = 0 \qquad (\forall\, i = 1, \ldots, N).
+\]
+By strict convexity~\eqref{eq:w-convex}, the equation $w_\alpha(z) = \lambda z + \gamma$ has at most two positive roots $0 < y < x$.
+
+We next show that the larger root $x$ has multiplicity $m_x = 1$. Suppose for contradiction that $m_x \ge 2$ and $m_y \ge 1$, and perturb two $x$-coordinates and one $y$-coordinate multiplicatively via
+\[
+  (x, x, y) \;\longmapsto\; \bigl(x e^{s + \delta(s)},\; x e^{-s + \delta(s)},\; y e^{-2\delta(s)}\bigr).
+\]
+The product $x^2 y$ is preserved identically for all $s$. Holding the sum constant gives the equation $H(s, \delta) := 2x\cosh(s)\, e^\delta + y e^{-2\delta} - (2x + y) = 0$, which satisfies $H(0, 0) = 0$ and $\partial_\delta H(0, 0) = 2(x - y) > 0$. By the Implicit Function Theorem, there is a unique smooth even solution $\delta(s)$ near $s = 0$ satisfying
+\[
+  \delta(s) = -\frac{x}{2(x - y)} s^2 + O(s^4).
+\]
+Setting $u(t) := \phi_\alpha(e^t)$, we have $u'(t) = w_\alpha(e^t)$ and $u''(t) = e^t w'_\alpha(e^t)$. Expanding $f(s) := u(\ln x + s + \delta) + u(\ln x - s + \delta) + u(\ln y - 2\delta)$ around $s = 0$ gives
+\begin{align*}
+  f(s)
+  &= \bigl(2\phi_\alpha(x) + \phi_\alpha(y)\bigr) + 2\bigl(w_\alpha(x) - w_\alpha(y)\bigr)\delta(s) + x w'_\alpha(x)\, s^2 + O(s^4) \\
+  &= \bigl(2\phi_\alpha(x) + \phi_\alpha(y)\bigr) + x\left[w'_\alpha(x) - \frac{w_\alpha(x) - w_\alpha(y)}{x - y}\right] s^2 + O(s^4).
+\end{align*}
+By strict convexity~\eqref{eq:w-convex} and $x > y$, the tangent slope $w'_\alpha(x)$ strictly exceeds the secant slope $\frac{w_\alpha(x) - w_\alpha(y)}{x - y}$, contradicting maximality of $\mu$.
+
+Therefore the unique (up to permutation) global minimizer of $S_\alpha(\mu/M)$ on $\mathcal{M}(N, M, P)$ is $\mu^*(P) = (x_*(P), y_*(P), \ldots, y_*(P))$ with $x_*(P) = 2N - (N - 1)y_*(P) > y_*(P)$, where $y_*(P) \in [1, 2)$ is the unique root of
+\[
+  q(y) := \bigl(2N - (N - 1)y\bigr) y^{N - 1} = P.
+\]
+Indeed, $q'(y) = N(N - 1)(2 - y) y^{N - 2} > 0$ on $(0, 2)$, with $q(1) = N + 1 = n$ and $q(2) = 2^N$. As $P$ increases from $n$ to $2^N$, $y_*(P)$ strictly increases from $1$ to $2$ and $x_*(P)$ strictly decreases from $n$ to $2$, so $\mu^*(n) \succ \mu^*(P)$ strictly for all $P > n$. Since $\mu^*(n) = (n, 1, \ldots, 1) = \spec_+(L(K_{1,n-1}))$, strict Schur-concavity of $S_\alpha$ yields
+\[
+  S_\alpha(G) \ge S_\alpha\!\left(\frac{\mu^*(P(G))}{2N}\right) \ge S_\alpha\!\left(\frac{\mu^*(n)}{2N}\right) = S_\alpha(K_{1,n-1}).
+\]
+Equality forces $P(G) = n$ and $\tilde{\mu} = (n, 1, \ldots, 1)$, hence $\mu_1(G) = \frac{m}{n - 1} n$. By Anderson--Morley ($\mu_1(G) \le n$), this forces $m = n - 1$ and $\mu_1(G) = n$, uniquely pinning down $G \cong K_{1,n-1}$ by Proposition~\ref{prop:baseline}(b).
+\end{proof}
+
+\begin{corollary}[Trees, unicyclic, bicyclic, and tricyclic graphs]\label{cor:classes}
+For every $\alpha \in (0, \infty]$, the inequality $S_\alpha(G) \ge S_\alpha(K_{1,n-1})$ (with unique equality at $K_{1,n-1}$) holds unconditionally for:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item every tree $G$ on $n \ge 3$ vertices (providing an independent all-$\alpha$ proof without Zhou--Gutman or Theorem~3.8 of~\cite{DHLLRSY17});
+  \item every connected unicyclic graph $G$ on $n \ge 3$ vertices;
+  \item every connected bicyclic graph $G$ on $n \ge 4$ vertices;
+  \item every connected tricyclic graph $G$ on $4 \le n \le 18$ vertices.
+\end{enumerate}
+Moreover, the tricyclic cutoff $n \le 18$ is sharp for condition~\eqref{eq:kirchhoff-cond}, which fails at $n = 19$ on $\Pin(4, 15)$ (and at $n = 20$ on $\Pin(4, 16)$).
+\end{corollary}
+
+\begin{proof}
+We check~\eqref{eq:kirchhoff-cond} in each cyclomatic class $c(G) := m - n + 1 \in \{0, 1, 2, 3\}$ (Table~\ref{tab:kirchhoff}).
+\begin{itemize}
+  \item \emph{Trees ($c = 0$, $m = n - 1$):} $\tau(G) = 1 = (m/(n - 1))^{n - 1}$.
+  \item \emph{Unicyclic ($c = 1$, $m = n$):} $\tau(G)$ equals the cycle length $g \ge 3 > e > (1 + \frac{1}{n - 1})^{n - 1}$.
+  \item \emph{Bicyclic ($c = 2$, $m = n + 1$):} Removing bridges preserves $\tau(G)$ and $c(G)$. Either the two cycles share at most one vertex, giving $\tau(G) = g_1 g_2 \ge 3 \cdot 3 = 9$, or they form a theta graph $\Theta(p, q, r)$ consisting of three internally disjoint paths of lengths $p \le q \le r$ between two vertices, where simplicity forces $q \ge 2$ and hence $\tau(G) = pq + qr + rp \ge 1 \cdot 2 + 2 \cdot 2 + 2 \cdot 1 = 8$ (attained at $\Theta(1, 2, 2) \cong K_4 - e$). Thus $\tau(G) \ge 8 > e^2 > (1 + \frac{2}{n - 1})^{n - 1}$.
+  \item \emph{Tricyclic ($c = 3$, $m = n + 2$, $n \ge 4$):} We prove that every simple connected tricyclic graph satisfies $\tau(G) \ge 16$, with equality if and only if its unique $2$-connected block is $K_4$. Deleting bridges leaves $2$-connected blocks $B_1, \ldots, B_r$ with cyclomatic numbers $c_i \ge 1$ summing to $3$ and $\tau(G) = \prod_{i=1}^r \tau(B_i)$. If $r = 3$ ($c_i = 1, 1, 1$), $\tau \ge 3^3 = 27$; if $r = 2$ ($c_1 = 2, c_2 = 1$), $\tau \ge 8 \cdot 3 = 24$. If $r = 1$, suppress all degree-$2$ vertices of the $2$-connected block $B$ to obtain a $2$-connected loopless multigraph $H$ with $v = |V(H)|$, $e = |E(H)| = v + 2$, and minimum degree $\delta(H) \ge 3$, where each edge $f \in E(H)$ represents a bare path of length $\ell_f \ge 1$ in $B$ (simplicity of $B$ requires that among any parallel edges in $H$, at most one has $\ell_f = 1$). Since $3v \le \sum_{u} d_u = 2e = 2v + 4$ and $2$-connectedness requires $v \ge 2$, we have $v \in \{2, 3, 4\}$, leaving exactly four homeomorphic types, each evaluated via the weighted Matrix-Tree identity $\tau(B) = \sum_{T \subset H} \prod_{f \notin T} \ell_f$:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item $v = 2, e = 4$, degree sequence $(4, 4)$: $\Theta(p_1, p_2, p_3, p_4)$ with $p_1 \ge 1$ and $p_2, p_3, p_4 \ge 2$, giving $\tau \ge 4 + 4 + 4 + 8 = 20$;
+    \item $v = 3, e = 5$, degree sequence $(4, 3, 3)$: unique triangle with two doubled sides of lengths $(a_1, a_2)$, $(b_1, b_2)$ (each pair $\ge (1, 2)$) and single side $c \ge 1$, giving $\tau = (a_1 + a_2)(b_1 + b_2)c + (a_1 + a_2)b_1 b_2 + (b_1 + b_2)a_1 a_2 \ge 9 + 6 + 6 = 21$;
+    \item $v = 4, e = 6$, cubic multigraph with parallel edges: $2$-connectedness forces the doubled $C_4$ (two doubled edges of lengths $\ge (1, 2)$ joined by two single edges of lengths $\ge 1$), giving $\tau \ge 18 + 12 = 30$;
+    \item $v = 4, e = 6$, simple cubic graph: uniquely $K_4$, where every $\ell_f \ge 1$ gives $\tau \ge \tau(K_4) = 16$, with equality if and only if $B \cong K_4$.
+  \end{enumerate}
+  Because $(1 + \frac{3}{n - 1})^{n - 1}$ increases strictly with $n$, at $n = 18$ we have $(20/17)^{17} \approx 15.844490 < 16$, whereas at $n = 19$ we have $(7/6)^{18} \approx 16.034012 > 16$. Theorem~\ref{thm:kirchhoff} therefore covers all tricyclic graphs on $4 \le n \le 18$ vertices, while $\Pin(4, 15)$ has ratio $16/(7/6)^{18} \approx 0.997879 < 1$.
+\end{itemize}
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Cyclomatic graph classes resolved across all $\alpha \in (0, \infty]$ by Theorem~\ref{thm:kirchhoff}.}
+\label{tab:kirchhoff}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Graph class & Edges $m$ & $\tau_{\min}$ & Threshold $\bigl(\frac{m}{n-1}\bigr)^{n-1}$ & All-$\alpha$ conclusion \\
+\midrule
+Trees ($n \ge 3$) & $n - 1$ & $1$ & $1$ & Proved $\forall\, \alpha \in (0, \infty]$ \\
+Unicyclic ($n \ge 3$) & $n$ & $3$ ($K_3$) & $< e \approx 2.7183$ & Proved $\forall\, \alpha \in (0, \infty]$ \\
+Bicyclic ($n \ge 4$) & $n + 1$ & $8$ ($K_4 - e$) & $< e^2 \approx 7.3891$ & Proved $\forall\, \alpha \in (0, \infty]$ \\
+Tricyclic ($n \ge 4$) & $n + 2$ & $16$ ($K_4$) & $(20/17)^{17} \approx 15.8445$ ($n = 18$) & Proved $\forall\, n \le 18$, $\forall\, \alpha \in (0, \infty]$ \\
+& & & $(7/6)^{18} \approx 16.0340$ ($n = 19$) & Crosses $16$ at $n = 19$ ($\Pin(4, 15)$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact rank-one Stieltjes update and Holevo deficit for edge addition}\label{sec:rank-one}
+
+Adding a non-edge $e = \{u, v\} \notin E(G)$ to a graph $G$ updates the Laplacian by the positive semidefinite rank-one perturbation $L(G + e) = L(G) + b_e b_e^T$, where $b_e := \mathbf{e}_u - \mathbf{e}_v$ has $\|b_e\|_2^2 = 2$. Let $\{(\mu_i(G), v_i)\}_{i=1}^n$ be an orthonormal eigenbasis of $L(G)$ (retaining all zero eigenvalues so disconnected graphs and bridges are treated uniformly), and define the \emph{$t$-regularized effective resistance} of $e$ by
+\[
+  R_e(t) := b_e^T (tI + L(G))^{-1} b_e = \sum_{i=1}^n \frac{\langle v_i, b_e\rangle^2}{t + \mu_i(G)} \qquad (t > 0).
+\]
+Since $e \notin E(G)$, we have $b_e^T L(G) b_e = d_u + d_v$, so as $t \to \infty$,
+\[
+  R_e(t) = \frac{2}{t} - \frac{d_u + d_v}{t^2} + O(t^{-3}),
+\]
+and $\frac{2}{t} - R_e(t) = \sum_{i=1}^n \frac{\langle v_i, b_e\rangle^2 \mu_i(G)}{t(t + \mu_i(G))} > 0$ for all $t > 0$ whenever $d_u + d_v > 0$. As $t \to 0^+$, $R_e(0^+) = R_{\mathrm{eff}}(u, v) \in (0, \infty)$ if $u$ and $v$ belong to the same connected component, whereas $R_e(t) \sim \bigl(\frac{1}{n_u} + \frac{1}{n_v}\bigr)\frac{1}{t}$ if $e$ bridges two components of sizes $n_u$ and $n_v$.
+
+\begin{theorem}[Exact Sherman--Morrison Stieltjes update and Holevo deficit]\label{thm:rank-one}
+Let $G$ be a simple graph with $m \ge 1$ edges and $e = \{u, v\} \notin E(G)$ with $d_u + d_v > 0$. Let $h_b(q) := -q\log_2 q - (1 - q)\log_2(1 - q)$ denote binary entropy. Then:
+\begin{equation}\label{eq:rank-one-alpha}
+  \Tr\bigl(L(G + e)^\alpha\bigr) - \Tr\bigl(L(G)^\alpha\bigr) = \begin{cases}
+    \displaystyle \frac{\alpha \sin(\pi\alpha)}{\pi} \int_0^\infty t^{\alpha - 1} \ln\bigl(1 + R_e(t)\bigr)\,dt & (0 < \alpha < 1), \\[10pt]
+    \displaystyle 2^\alpha + \frac{\alpha \sin(\pi(\alpha - 1))}{\pi} \int_0^\infty t^{\alpha - 1} \ln\!\left(\frac{1 + 2/t}{1 + R_e(t)}\right) dt & (1 < \alpha < 2),
+  \end{cases}
+\end{equation}
+and at $\alpha = 1$, setting $I_e := \int_0^\infty \ln\!\left(\frac{1 + 2/t}{1 + R_e(t)}\right) dt > 0$,
+\begin{equation}\label{eq:holevo-deficit}
+  S(G + e) = \frac{m}{m + 1} S(G) + h_b\!\left(\frac{1}{m + 1}\right) - \frac{I_e}{(2m + 2)\ln 2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By the Matrix Determinant Lemma, $\det(tI + L(G + e)) = \det(tI + L(G))(1 + R_e(t))$ for all $t > 0$. Compare the $(n + 1)$-dimensional positive semidefinite operators $A := L(G + e) \oplus (0)$ and $B := L(G) \oplus (2)$, which share the exact trace $\Tr(A) = \Tr(B) = 2m + 2$. Their shifted characteristic ratio is
+\[
+  \frac{\det(tI + B)}{\det(tI + A)}
+  = \frac{\det(tI + L(G))(t + 2)}{\det(tI + L(G + e))\, t}
+  = \frac{1 + 2/t}{1 + R_e(t)} > 1 \qquad (\forall\, t > 0).
+\]
+At infinity, $\ln\frac{1 + 2/t}{1 + R_e(t)} = \frac{d_u + d_v}{t^2} + O(t^{-3})$. At $t \to 0^+$, it behaves as $\ln(2/(t(1 + R_{\mathrm{eff}})))$ when $e$ is an internal edge and stays bounded as $\ln\frac{2}{1/n_u + 1/n_v}$ when $e$ is a bridge; in both cases $t^{\alpha - 1}\ln\frac{1 + 2/t}{1 + R_e(t)} \in L^1(0, \infty)$ for all $\alpha \in (0, 2)$ and $t^\alpha \ln\frac{1 + 2/t}{1 + R_e(t)} \to 0$ at $0^+$ and $\infty$.
+
+Applying the exact same integration-by-parts derivation as in Theorem~\ref{thm:stieltjes} to the equal-trace spectra of $A$ and $B$:
+\begin{itemize}
+  \item For $0 < \alpha < 1$, integrating $t^{\alpha - 1}\ln(1 + R_e(t))$ directly (without adding the $(2)$ atom, since $\ln(1 + R_e(t)) = O(t^{-1})$ already makes $t^{\alpha - 1}\ln(1 + R_e(t)) \in L^1(0, \infty)$) gives the top branch of~\eqref{eq:rank-one-alpha}.
+  \item For $1 < \alpha < 2$, the equal-trace identity~\eqref{eq:stieltjes-gt1} gives $\Tr(A^\alpha) - \Tr(B^\alpha) = \frac{\alpha\sin(\pi(\alpha - 1))}{\pi}\int_0^\infty t^{\alpha - 1}\ln\frac{1 + 2/t}{1 + R_e(t)}\,dt$, which rearranges to the bottom branch of~\eqref{eq:rank-one-alpha} since $\Tr(B^\alpha) = \Tr(L(G)^\alpha) + 2^\alpha$.
+  \item For $\alpha = 1$, the equal-trace identity~\eqref{eq:stieltjes-1} yields
+  \[
+    \Tr\bigl(L(G + e)\ln L(G + e)\bigr) - \Tr\bigl(L(G)\ln L(G)\bigr) - 2\ln 2 = I_e.
+  \]
+  Substituting into $S(G + e) = \log_2(2m + 2) - \frac{1}{(2m + 2)\ln 2}\Tr(L(G + e)\ln L(G + e))$ and simplifying
+  \[
+    \log_2(2m + 2) - \frac{2m}{2m + 2}\log_2(2m) - \frac{2}{2m + 2}\log_2 2 = h_b\!\left(\frac{1}{m + 1}\right)
+  \]
+  gives~\eqref{eq:holevo-deficit}.
+\end{itemize}
+\end{proof}
+
+Equation~\eqref{eq:holevo-deficit} clarifies both the Passerini--Severini bound~\cite[Theorem~1.6]{DHLLRSY17} and Dairyko et al.'s edge-addition counterexample~\cite[Proposition~4.1]{DHLLRSY17}. Writing $\rho(G + e) = \frac{m}{m + 1}\rho(G) + \frac{1}{m + 1}\rho(e)$ as a mixture with the pure edge state $\rho(e) = \frac{1}{2} b_e b_e^T$ ($S(\rho(e)) = 0$), concavity and the Holevo bound bracket $\frac{m}{m + 1}S(G) \le S(G + e) \le \frac{m}{m + 1}S(G) + h_b\bigl(\frac{1}{m + 1}\bigr)$; thus $\frac{I_e}{(2m + 2)\ln 2}$ is the \emph{exact Holevo deficit}, and $S(G + e) < S(G)$ occurs if and only if
+\[
+  \frac{I_e}{2\ln 2} > (m + 1)h_b\!\left(\frac{1}{m + 1}\right) - S(G).
+\]
+In $K_{2,n-2}$, the hub-hub vector $b_e$ is an exact eigenvector of $L(K_{2,n-2})$ with eigenvalue $\mu_2 = n - 2$, giving $R_e(t) = \frac{2}{t + n - 2}$ and exact closed-form integral
+\[
+  I_e = \int_0^\infty \ln\frac{(t + 2)(t + n - 2)}{t(t + n)}\,dt
+  = n\ln n - (n - 2)\ln(n - 2) - 2\ln 2
+  = 2\ln n + 2 - 2\ln 2 + O(n^{-1})
+\]
+(at $n = 8$, $2\ln 2 + I_e = 8\ln 8 - 6\ln 6 = 5.884976$). Consequently $\frac{I_e}{2\ln 2} = \log_2 n + O(1)$ exceeds $(m + 1)h_b\bigl(\frac{1}{m + 1}\bigr) - S(K_{2,n-2}) = \frac{1}{2}\log_2 n + O(1)$, driving $S(K_{2,n-2} + e) < S(K_{2,n-2})$ for every $n \ge 5$ ($-0.024798$ bits at $n = 5$, peaking at $-0.053105$ bits at $n = 9$; negative for all $n \ge 5$ at $\alpha \in \{0.5, 1, 1.5, 2\}$ and for $n \ge 7$ at $\alpha = 5$, while $S_\infty$ increases strictly for all $n \ge 4$). At the same time, \eqref{eq:holevo-deficit} illustrates why edgewise operator-convexity arguments cannot settle Conjecture~1.2: iterating $S(G + e) \ge \frac{m}{m + 1}S(G)$ loses up to $\frac{1}{m + 1}S(G)$ per added edge.
+
+\section{Exact $\alpha \to 0^+$ expansion, pineapple refutation on $(0, 1)$, and $\alpha = 1$ shutdown}\label{sec:pineapple}
+
+Dairyko et al.~\cite{DHLLRSY17} stated Conjecture~3.3 strictly for $\alpha > 1$. We now prove that $\alpha = 1$ is a genuine phase boundary: star minimality is false throughout $\alpha \in (0, 1)$ over connected graphs, whereas the counterexample mechanism shuts down unconditionally for every finite pineapple at $\alpha = 1$.
+
+For any connected $n$-vertex graph $G$ with $m$ edges and positive normalized Laplacian eigenvalues $p_1, \ldots, p_N$ ($N := n - 1$), set $L_1 := \sum_{i=1}^N \ln p_i = \ln\frac{n\tau(G)}{(2m)^N}$ (by Kirchhoff's Matrix-Tree Theorem). Expanding $\frac{1}{(1 - \alpha)\ln 2}\ln\bigl(\sum_{i=1}^N e^{\alpha \ln p_i}\bigr)$ around $\alpha = 0^+$ gives
+\begin{equation}\label{eq:alpha0-exp}
+  S_\alpha(G) = \log_2 N
+  + \frac{\alpha}{\ln 2}\left(\ln N + \frac{L_1}{N}\right)
+  + \frac{\alpha^2}{\ln 2}\left(\ln N + \frac{L_1}{N} + \frac{1}{2}\Var(\ln p)\right)
+  + O(\alpha^3),
+\end{equation}
+where $\Var(\ln p) = \frac{1}{N}\sum_{i=1}^N (\ln p_i)^2 - (L_1/N)^2$. Comparing against $K_{1,n-1}$ ($m = N$, $\tau = 1$) yields the exact first-order slope difference
+\begin{equation}\label{eq:slope-0}
+  \left.\frac{\partial}{\partial \alpha}\bigl(S_\alpha(G) - S_\alpha(K_{1,n-1})\bigr)\right|_{\alpha = 0^+}
+  = \frac{1}{(n - 1)\ln 2} \ln\!\left(\frac{\tau(G)}{\bigl(\frac{m}{n - 1}\bigr)^{n - 1}}\right).
+\end{equation}
+Thus condition~\eqref{eq:kirchhoff-cond} of Theorem~\ref{thm:kirchhoff} is not merely sufficient, it is \emph{sharp} as a universal-in-$\alpha$ criterion: any connected graph violating~\eqref{eq:kirchhoff-cond} strictly beats $K_{1,n-1}$ for all sufficiently small $\alpha > 0$.
+
+Define the \emph{pineapple graph} $\Pin(k, r) := K_1 \vee (K_{k-1} \cup \overline{K}_r)$ on $n = k + r$ vertices ($3 \le k \le n$), obtained by attaching $r = n - k$ pendant leaves to a single vertex of $K_k$.
+
+\begin{theorem}[Sharp refutation on $(0, 1)$ and unconditional finite-$(n, k)$ shutdown at $\alpha = 1$]\label{thm:pineapple}
+Let $n \ge 4$ and $3 \le k \le n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The pineapple graph $\Pin(k, n - k)$ has exact Laplacian spectrum $\{n, k^{(k-2)}, 1^{(n-k)}, 0\}$, edge count $m = \binom{k}{2} + (n - k)$, and spanning-tree count $\tau(\Pin(k, n - k)) = k^{k-2}$.
+  \item At $n = 13$, three pineapples violate~\eqref{eq:kirchhoff-cond} and strictly beat $K_{1,12}$ for small $\alpha > 0$: $\Pin(6, 7)$ ($\alpha \in (0, 0.039523)$), $\Pin(5, 8)$ ($\alpha \in (0, 0.019962)$), and $\Pin(7, 6)$ ($\alpha \in (0, 0.000468)$).
+  \item For every fixed $\alpha \in (0, 1)$ and every $\gamma \in \bigl(\frac{1}{2}, \frac{1}{1 + \alpha}\bigr)$, setting $k = \lfloor n^\gamma \rfloor$ yields
+  \[
+    S_\alpha\bigl(\Pin(k, n - k)\bigr) = \frac{1 - 2\alpha\gamma}{1 - \alpha}\log_2 n + o(1)
+    \;<\;
+    \log_2 n - \frac{\alpha}{1 - \alpha} + o(1) = S_\alpha(K_{1,n-1}),
+  \]
+  refuting star minimality across the entire open interval $\alpha \in (0, 1)$ by $\Omega(\log n)$ bits.
+  \item At $\alpha = 1$, every finite pineapple strictly exceeds the star:
+  \[
+    S\bigl(\Pin(k, n - k)\bigr) > S(K_{1,n-1}) \qquad (\forall\, n \ge 4,\; \forall\, 3 \le k \le n).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Because $\Pin(k, n - k) = K_1 \vee (K_{k-1} \cup \overline{K}_{n-k})$ is a join with $K_1$, its Laplacian eigenvalues are $0$, $n$, and $1 + \mu_i(K_{k-1} \cup \overline{K}_{n-k})$, giving $\{n, k^{(k-2)}, 1^{(n-k)}, 0\}$. Pendant edges are bridges, so Cayley's formula gives $\tau = \tau(K_k) = k^{k-2}$.
+
+(b) Direct evaluation gives ratios $\tau/(m/12)^{12}$ equal to $0.898893$ for $\Pin(6, 7)$ ($m = 22$, $\tau = 1{,}296$, $(22/12)^{12} \approx 1{,}441.7741$; at $\alpha = 0.01$, $\Delta S_{0.01} = -0.00009622$ bits), $0.963418$ for $\Pin(5, 8)$ ($m = 18$, $\tau = 125$), and $0.998389$ for $\Pin(7, 6)$ ($m = 27$, $\tau = 16{,}807$), all strictly below $1$ (whereas on $n = 12$ the minimum pineapple ratio is $1.040618$ at $\Pin(5, 7)$). By~\eqref{eq:slope-0}, each strictly beats $K_{1,12}$ near $\alpha = 0^+$.
+
+(c) Fix $\alpha \in (0, 1)$ and $\gamma \in \bigl(\frac{1}{2}, \frac{1}{1 + \alpha}\bigr)$, which is nonempty precisely because $\alpha < 1$. With $k = \lfloor n^\gamma \rfloor$, we have $2m = k(k - 1) + 2(n - k) = (1 + o(1)) n^{2\gamma}$ (since $2\gamma > 1$), while $\sum_{i=1}^{n-1} \mu_i^\alpha = n^\alpha + (k - 2)k^\alpha + (n - k) = (1 + o(1)) n$ (since $\alpha < 1$ and $\gamma(1 + \alpha) < 1$). Therefore
+\[
+  S_\alpha\bigl(\Pin(k, n - k)\bigr)
+  = \frac{1}{1 - \alpha}\log_2\!\left(\frac{(1 + o(1))n}{(1 + o(1))n^{2\alpha\gamma}}\right)
+  = \frac{1 - 2\alpha\gamma}{1 - \alpha}\log_2 n + o(1).
+\]
+Because $2\gamma > 1$, the leading coefficient satisfies $\frac{1 - 2\alpha\gamma}{1 - \alpha} < 1$ (approaching $\frac{1}{1 + \alpha} < 1$ as $\gamma \to \frac{1}{1 + \alpha}$), whereas $S_\alpha(K_{1,n-1}) = \frac{1}{1 - \alpha}\log_2\bigl(\frac{n^\alpha + n - 2}{(2n - 2)^\alpha}\bigr) = \log_2 n - \frac{\alpha}{1 - \alpha} + o(1)$. Concrete finite witnesses include $\Pin(14, 36)$ at $\alpha = 0.5$ ($-0.022509$ bits), $\Pin(672, 9328)$ at $\alpha = 0.5$ ($-1.737469$ bits), and $\Pin(214, 9786)$ at $\alpha = 0.9$ ($-0.062552$ bits).
+
+(d) Set $D := 2(n - 1) \ge 6$ and $\Delta := (k - 1)(k - 2) \ge 2$, so that $2m = D + \Delta$. Multiplying $(S(\Pin(k, n - k)) - S(K_{1,n-1}))\ln 2$ by $D + \Delta$ produces
+\[
+  \Psi(n, k) := (D + \Delta)\ln\!\left(1 + \frac{\Delta}{D}\right) + \frac{\Delta\, n\ln n}{D} - k(k - 2)\ln k.
+\]
+We prove $\Psi(n, k) > 0$ for all $n \ge 4$ and $3 \le k \le n$ by splitting into three ranges of $k$:
+\begin{itemize}
+  \item \emph{$k = 3$:} $\Pin(3, n - 3) = K_{1,n-1} + e$ is unicyclic, so Corollary~\ref{cor:classes}(b) already proves $S > S(K_{1,n-1})$.
+  \item \emph{$k = 4$:} For $4 \le n \le 18$, $\Pin(4, n - 4)$ is tricyclic, covered by Corollary~\ref{cor:classes}(d). For $n \ge 19$, using $(1 + u)\ln(1 + u) > u$ for $u > 0$ gives $(D + 6)\ln(1 + 6/D) > 6$, while $\frac{n}{D} = \frac{n}{2n - 2} > \frac{1}{2}$, so $\Psi(n, 4) > 6 + 3\ln n - 8\ln 4 \ge 6 + 3\ln 19 - 8\ln 4 > 3.7 > 0$.
+  \item \emph{$k \ge 5$ (any $n \ge k$):} Set $x := \frac{2\Delta}{D} = \frac{\Delta}{n - 1} > 0$, and consider $f(x) := (x + 2)\ln(1 + x/2) - \frac{x}{2}\ln x$. Then $f(0^+) = 0$ and, by AM--GM ($x + 2 \ge 2\sqrt{2x}$),
+  \[
+    f'(x) = \frac{1}{2} + \ln\frac{x + 2}{2\sqrt{x}} \ge \frac{1 + \ln 2}{2} \qquad (\forall\, x > 0),
+  \]
+  so $f(x) \ge \frac{1 + \ln 2}{2} x$. (At the critical scaling $k = c\sqrt{n}$, $f(c^2)/((c^2 + 2)\ln 2)$ is the exact asymptotic limit $\log_2(1 + c^2/2) - \frac{c^2}{2(c^2 + 2)}\log_2(c^2) > 0$.) Substituting into $(D + \Delta)\ln(1 + \Delta/D) = (n - 1)\bigl(f(x) + \frac{x}{2}\ln x\bigr)$ gives
+  \[
+    (D + \Delta)\ln\!\left(1 + \frac{\Delta}{D}\right)
+    \ge \frac{1 + \ln 2}{2}\Delta + \frac{\Delta}{2}\ln\Delta - \frac{\Delta}{2}\ln(n - 1).
+  \]
+  Because $\frac{n\ln n}{D} = \frac{n}{2(n - 1)}\ln n > \frac{1}{2}\ln(n - 1)$, we obtain $\Psi(n, k) > (k - 2)\, g(k)$, where
+  \begin{align*}
+    g(k) &:= \frac{1 + \ln 2}{2}(k - 1) + \frac{k - 1}{2}\ln\bigl((k - 1)(k - 2)\bigr) - k\ln k \\
+         &\phantom{:}= \frac{1 + \ln 2}{2}(k - 1) - \ln k + \frac{k - 1}{2}\ln\!\left(1 - \frac{1}{k}\right) + \frac{k - 1}{2}\ln\!\left(1 - \frac{2}{k}\right).
+  \end{align*}
+  At $k = 5$, $g(5) = 2 + \ln\frac{576}{3125} > 0.30 > 0$ (since $e^2 > 7 > 3125/576$). For all $k \ge 6$, applying the elementary bound $\ln(1 - u) \ge -\frac{u}{1 - u}$ ($u \in (0, 1)$) gives
+  \[
+    g(k) \ge h(k) := \frac{1 + \ln 2}{2}(k - 1) - \ln k - \frac{3}{2} - \frac{1}{k - 2}.
+  \]
+  Since $h(6) = \frac{5(1 + \ln 2)}{2} - \ln 6 - \frac{7}{4} > 0.69 > 0$ and $h'(k) = \frac{1 + \ln 2}{2} - \frac{1}{k} + \frac{1}{(k - 2)^2} > 0.84 - \frac{1}{6} > 0$ for all $k \ge 6$, we conclude $g(k) > 0$ and hence $\Psi(n, k) > 0$ for every $k \ge 5$ and $n \ge k$.
+\end{itemize}
+\end{proof}
+
+\subsection*{Runner-up crossover at $n = 14$ and second log-moment benchmark}
+
+Among all connected graphs for $\alpha = 1$, a sharp structural crossover governs the tightest non-star competitor between the double star $S_{n-3,1}$ (tree with non-unit eigenvalues given by the three roots of $x^3 - (n + 2)x^2 + (3n - 2)x - n = 0$, satisfying $\mu_1 = n - 1 + n^{-2} + O(n^{-3})$ and $\mu_{2,3} \to \varphi^{\pm 2} = \frac{3 \pm \sqrt{5}}{2}$, where $\varphi = \frac{1 + \sqrt{5}}{2}$) and the unicyclic graph $K_{1,n-1} + e$ (spectrum $\{n, 3, 1^{(n-3)}, 0\}$). Expanding both entropy gaps as $n \to \infty$ gives
+\begin{align*}
+  S(K_{1,n-1} + e) - S(K_{1,n-1}) &= \frac{\log_2 n + \frac{2 - 3\ln 3}{\ln 2}}{2n} + O\!\left(\frac{\log n}{n^2}\right) \approx \frac{\log_2 n - 1.869497}{2n}, \\
+  S(S_{n-3,1}) - S(K_{1,n-1}) &= \frac{\log_2 n + \frac{1 - 2\sqrt{5}\ln \varphi}{\ln 2}}{2n} + O\!\left(\frac{\log n}{n^2}\right) \approx \frac{\log_2 n - 1.662049}{2n}.
+\end{align*}
+Consequently, $S_{n-3,1}$ is the closer runner-up for $4 \le n \le 13$ ($+0.086125$ vs.\ $+0.086782$ bits at $n = 13$), whereas $K_{1,n-1} + e$ overtakes it for all $n \ge 14$ ($+0.083535$ vs.\ $+0.083549$ bits at $n = 14$). By contrast, at large $\alpha$ ($\alpha \ge 5$ and $\alpha = \infty$), $S_{n-3,1}$ remains the closer runner-up for every $n \ge 4$ because $p_1(S_{n-3,1}) = \frac{1}{2} + \frac{1}{2n^2(n - 1)} + O(n^{-4}) > \frac{1}{2} = p_1(K_{1,n-1} + e)$.
+
+On the tree-maximization side near $\alpha \to 0^+$, the second-order expansion~\eqref{eq:alpha0-exp} is governed by the second log-moment $L_2(G) := \sum_{i=1}^{n-1}(\ln \mu_i(G))^2$ (distinct from R\'enyi $2$-entropy $S_2(G)$): for $n = 200$, the balanced spider with arms $(66, 66, 67)$ closely approaches $P_{200}$ in normalized second log-moment, with $L_2/n = 2.898520$ versus $2.919738$ (while $S_2(P_{200})/200 = 0.035270$).
+
+\section{The remaining open window $\alpha \in [1, 2)$, spectral-moment no-go barrier, and verification}\label{sec:nogo}
+
+Combining Theorems~\ref{thm:simplex-ball} and~\ref{thm:kirchhoff} with earlier criteria, any connected $n$-vertex graph $G$ automatically satisfies Conjecture~1.2 ($S(G) \ge S(K_{1,n-1})$) if it passes at least one of three known sufficient tests:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Kirchhoff Matrix-Tree Test (Theorem~\ref{thm:kirchhoff}):} $\tau(G) \ge (m/(n - 1))^{n - 1}$, valid across all $\alpha \in (0, \infty]$ and covering all trees, unicyclic, bicyclic, and tricyclic ($n \le 18$) graphs.
+  \item \emph{R\'enyi-Quantum Star Test (\cite[Theorems~2.2--2.3]{DHLLRSY17}):} $S_2(G) \ge S(K_{1,n-1})$, i.e.\ $\frac{4m^2}{2m + \sum d_i^2} \ge \frac{2n - 2}{n^{n/(2n - 2)}}$, covering all graphs of density $m/\binom{n}{2} \ge 1/\sqrt{n - 1}$ and hence almost all graphs.
+  \item \emph{Grone--Merris--Bai (GMB) Conjugate-Degree Test (Bai~\cite{Bai11}; Lin and Zhou~\cite[Theorem~4.2]{LZ18}):} Since $\mu(G) \prec d^*(G)$ (where $d^*_k := |\{v : d_v \ge k\}|$ for $k = 1, \ldots, n - 1$), Schur-concavity gives $S_\alpha(G) \ge S_\alpha(d^*(G)/(2m))$ for all $\alpha > 0$, certifying $G$ whenever $S_\alpha(d^*(G)/(2m)) \ge S_\alpha(K_{1,n-1})$.
+\end{enumerate}
+
+A connected threshold graph attains equality $\mu(G) = d^*(G)$, so the GMB test is exact on threshold graphs; however, proving $S_\alpha(d^*(G)/(2m)) \ge S_\alpha(K_{1,n-1})$ for arbitrary connected threshold graphs on $\alpha \in [1, 2)$ remains open beyond pineapples (Theorem~\ref{thm:pineapple}(d)) and finite computation. We record our exhaustive verification on small orders explicitly.
+
+\begin{proposition}[Exhaustive verification on connected threshold graphs for $n \le 14$]\label{prop:threshold}
+Among all $\sum_{n=4}^{14} 2^{n-2} = 8{,}188$ connected threshold graphs on $4 \le n \le 14$ vertices ($4{,}096$ at $n = 14$), every graph satisfies $S_\alpha(G) \ge S_\alpha(K_{1,n-1})$ for $\alpha \in \{0.5, 1.0, 1.1, 1.5, 2.0\}$ (with minimum non-star gap $+0.083535$ bits at $n = 14, \alpha = 1$, attained by $K_{1,13} + e$). At $\alpha = 0.01$, exactly $5$ connected threshold graphs on $n = 14$ vertices strictly beat $K_{1,13}$ (via the pineapple mechanism of Theorem~\ref{thm:pineapple}).
+\end{proposition}
+
+Thus the remaining open window for Conjectures~1.2 and~3.3 is $\alpha \in [1, 2)$ on sparse connected graphs of cyclomatic number at least~$3$ that fail the Kirchhoff, $S_2$, and GMB tests simultaneously, together with connected threshold graphs outside the Kirchhoff and $S_2$ regimes.
+
+\subsection*{Explicit failure of all three tests and a four-invariant spectral-moment no-go barrier}
+
+Explicit sparse graphs fail all three sufficient tests simultaneously starting by $n = 20$. Let $\PinDS(k, r_1, r_2)$ denote the graph on $n = k + 1 + r_1 + r_2$ vertices obtained by attaching $r_1$ pendant leaves to one vertex $u$ of $K_k$, adding an adjacent hub $v$ joined to $u$, and attaching $r_2$ pendant leaves to $v$. As verified in Section~\ref{sec:nogo} (Module~9):
+\begin{itemize}
+  \item $\PinDS(4, 7, 8)$ ($n = 20$, $m = 22$, $\tau = 16$) has Kirchhoff ratio $0.9872 < 1$, $S_2 - S(K_{1,19}) = -0.22429$ bits, and $S(d^*/(2m)) - S(K_{1,19}) = -0.27875$ bits, yet its true entropy satisfies $S(G) - S(K_{1,19}) = +0.41614$ bits.
+  \item $\PinDS(6, 21, 22)$ ($n = 50$, $m = 59$, $\tau = 1{,}296$) has Kirchhoff ratio $0.1447 < 1$, $S_2 - S(K_{1,49}) = -0.56236$ bits, and $S(d^*/(2m)) - S(K_{1,49}) = -0.21525$ bits, yet its true entropy satisfies $S(G) - S(K_{1,49}) = +0.55425$ bits.
+\end{itemize}
+
+More fundamentally, two explicit synthetic-spectrum constructions prove that Conjecture~1.2 \emph{cannot} be settled by scalar trace-moment bounds or even by a joint four-invariant relaxation fixing $\Tr(\rho)$, $\Tr(\rho^2)$, $\det_+(\rho)$, and the Anderson--Morley ceiling $p_1 \le \frac{n}{2m}$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Three-invariant trace-moment failure ($n = 20, 50$):} Minimizing $S(p)$ over $p \in \Delta_{n-1}$ subject to $\sum p_i^2 = \Tr(\rho(G)^2)$, $\sum p_i^3 \le \Tr(\rho(G)^3)$, and $p_i \le \frac{n}{2m}$ drops to $2.7719 < 2.9732 = S(K_{1,19})$ on $\PinDS(4, 7, 8)$ and to $3.1782 < 3.7352 = S(K_{1,49})$ on $\PinDS(6, 21, 22)$.
+  \item \emph{Four-invariant determinant-plus-moment failure ($n = 2{,}000$ and $n \to \infty$):} Consider $G = \Pin(63, 1937)$ on $n = 2{,}000$ vertices ($k = 63 \approx \sqrt{2n}$, $m = 3{,}890$, $S(K_{1,1999}) = 6.479428$, $S(G) = 7.154056$, Anderson--Morley cap $\frac{n}{2m} = 0.257069$). The three-level probability vector $p_{\mathrm{syn}} \in \Rr^{1999}_{>0}$ placing $r = 7$ copies at $x_3 = 0.10005084$ (well below $0.257069$), $s = 15$ copies at $x_2 = 7.2999 \times 10^{-8}$, and $1{,}977$ copies at $x_1 = 1.5156 \times 10^{-4}$ matches all four exact graph invariants ($\sum p_i = 1$, $\sum p_i^2 = \Tr(\rho(G)^2)$, $\prod p_i = \frac{n\tau(G)}{(2m)^{n-1}}$ to $< 10^{-10}$ in log-product, and $p_i \le \frac{n}{2m}$), yet achieves
+  \[
+    S(p_{\mathrm{syn}}) = 6.127849 \;<\; 6.479428 = S(K_{1,1999}) \qquad (\text{deficit } -0.351578 \text{ bits}).
+  \]
+  Along $k = \operatorname{round}(\sqrt{2n})$, even a two-level vector ($r = 8$) with strictly \emph{larger} determinant ($\prod p_{\mathrm{syn},i} > \prod p_i(G)$) produces deficits of $-0.9850$ bits at $n = 10{,}000$ and $-1.3548$ bits at $n = 50{,}000$.
+\end{enumerate}
+
+The obstruction missed by all four scalar invariants is transparent in $p_{\mathrm{syn}}$: placing $7$ eigenvalues at $0.10005$ concentrates $\sum_{i=1}^7 p_{\mathrm{syn},i} \approx 0.7004$ ($70.04\%$ of total spectral mass) into $O(1)$ modes, leaving only $30\%$ of the trace on the remaining $1{,}992$ modes and pulling entropy down to roughly $0.30\log_2 n < 0.50\log_2 n \approx S(K_{1,n-1})$. For any genuine graph Laplacian, however, Brouwer's conjecture asserts
+\[
+  \sum_{i=1}^k \mu_i(G) \le m + \binom{k + 1}{2}
+  \quad\Longleftrightarrow\quad
+  \sum_{i=1}^k p_i \le \frac{1}{2} + \frac{k(k + 1)}{4m}
+\]
+for every $k = 1, \ldots, n$ (proved for trees, threshold graphs, $k = 1, 2$, and recently $k = 3$ by Wang, Lin, Zhang, and Ye~\cite{WLZY26}). At $k = 7$ and $m = 3{,}890$, Brouwer's ceiling is $0.503599$, directly forbidding the $0.7004$ top-mass concentration of $p_{\mathrm{syn}}$ and forcing at least half the trace into the small-eigenvalue tail that generates the $\frac{1}{2}\log_2 n$ entropy floor of the star.
+
+\subsection*{Open problems}
+
+\begin{problem}[Connected graphs on $\alpha \in [1, 2)$]\label{prob:open-window}
+Prove Conjecture~1.2 ($\alpha = 1$) and Conjecture~3.3 on $\alpha \in (1, 2)$ for all connected graphs, either by augmenting the variational framework of Theorems~\ref{thm:simplex-ball} and~\ref{thm:kirchhoff} with Brouwer-type partial-sum ceilings (or the proved GMB conjugate-degree majorization coupled jointly with $\Tr(\rho^2)$ and $\tau(G)$), or by extending Theorem~\ref{thm:stieltjes} to unequal edge counts via the rescaled shifted polynomial $\tilde{Q}_G(t) = \prod_{i=1}^{n-1}(t + \frac{n - 1}{m}\mu_i(G))$.
+\end{problem}
+
+\begin{problem}[Connected threshold graphs on $\alpha \in [1, 2)$]\label{prob:threshold}
+Exploiting the exact identity $\mu(G) = d^*(G)$ and the Ferrers-diagram constraints on conjugate degree sequences of connected threshold graphs, prove $S_\alpha(G) \ge S_\alpha(K_{1,n-1})$ for all connected threshold graphs and all $\alpha \in [1, 2)$ (extending Proposition~\ref{prop:threshold} and Theorem~\ref{thm:pineapple}(d)).
+\end{problem}
+
+\begin{problem}[Tree maximality for non-integer $\alpha > 2$]\label{prob:nonint}
+Extend Theorem~\ref{thm:subdiv} from integer $\alpha = k \ge 2$ to all real $\alpha \in (2, \infty)$, proving $S_\alpha(T) \le S_\alpha(P_n)$ (and strict GTS monotonicity) for every tree $T$.
+\end{problem}
+
+\subsection*{Clean-room computational verification suite}
+
+Every theorem, corollary, numerical constant, Stieltjes integral identity, exhaustive census, and no-go construction in this manuscript has been independently verified by a standalone isolated Python~3 script (\texttt{verify\_dairyko\_entropies.py}, run under \texttt{python3 -I} using only the standard library and \texttt{numpy}), passing $332{,}882 / 332{,}882$ assertions with zero failures (Table~\ref{tab:verify}).
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the clean-room verification suite \texttt{verify\_dairyko\_entropies.py} ($332{,}882$ assertions, $0$ failures).}
+\label{tab:verify}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Mod. & Results verified & Independent verification scope \\
+\midrule
+$1$ & Prop.~\ref{prop:majorization}, $L_2/n$, $n = 14$ crossover & $S_{k,k}$ ($k = 2, 4, 10$); Spider $[66, 66, 67]$ vs.\ $P_{200}$ ($L_2/n$); $S_{n-3,1}$ vs.\ $K_{1,n-1}{+}e$ \\
+$2$ & Theorem~\ref{thm:pineapple} (pineapples) & Exact spectra \& Bareiss $\tau = k^{k-2}$ ($n \le 15$); $n = 13$ cutoffs; $\alpha \in [1, 2)$ ($n \le 300$) \\
+$3$ & Theorem~\ref{thm:stieltjes}, Remark~\ref{rem:sharp-2} & Stieltjes quadrature err $< 10^{-11}$ ($\alpha \in (0, 2)$); $\mathrm{Spider}(2,2,1)$ vs.\ $B(6,2)$ ($\alpha = 2.5$) \\
+$4$ & Cor.~\ref{cor:trees}, Theorem~\ref{thm:subdiv} & All trees $n = 4\text{--}12$ ($551$ at $n = 12$); all $1{,}900$ GTS moves $n = 8\text{--}10$; exact $W_{2k}(S(T))$ \\
+$5$ & Lemma~\ref{lem:simplex-ball}, Theorem~\ref{thm:simplex-ball} & Exact $\Phi'(t)$ derivatives; $2{,}000+$ adversarial vectors on $\mathcal{K}$; $\alpha = 1.5$ collapse ($n = 20$) \\
+$6$ & Theorem~\ref{thm:kirchhoff}, Corollary~\ref{cor:classes} & Adversarial checks on $\mathcal{M}(N, M, P)$; exact $\mathbb{Q}$ tricyclic cutoff ($n = 18, 19$); 4 types \\
+$7$ & Connected \& Prop.~\ref{prop:threshold} & All connected $n = 4, 5, 6$ ($6, 21, 110$ spectra); all $8{,}188$ threshold graphs ($n \le 14$) \\
+$8$ & Theorem~\ref{thm:rank-one} & Internal ($K_{2,6}{+}e$) \& bridge ($P_5 \cup K_1 {+} e$) integrals err $< 10^{-11}$; $K_{2,n-2}{+}e$ ($n \le 29$) \\
+$9$ & Section~\ref{sec:nogo} no-go barrier & $\PinDS(4, 7, 8)$, $\PinDS(6, 21, 22)$; 4-invariant $p_{\mathrm{syn}}$ ($n = 2{,}000$) \& 2-level ($n \le 5{\times}10^4$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Machine-checked formalization in Lean~4.33.1}
+
+The core results of this manuscript are formally verified in Lean~\texttt{v4.33.1} against Mathlib4 (commit \texttt{0df444a3\allowbreak 60eaa60a\allowbreak b8c11dca\allowbreak 51a86af6\allowbreak 92955474}) in the standalone archive \texttt{DairykoEntropy} (commit \texttt{d32b017}), archived publicly at
+{\raggedright
+\begin{itemize}
+  \item Lean~4 archive: \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/dairyko-hogben-lin-graph-entropies/verify/lean4}
+  \item One-screen statement fidelity card: \url{https://github.com/Toolbloxindex/solved-problems/blob/main/research/dairyko-hogben-lin-graph-entropies/verify/lean4/STATEMENT_CHECK.md}
+\end{itemize}
+}
+The formalization comprises $16{,}105$ library lines across $14$ Lean files plus $34$ lines in \texttt{scripts/audit\_axioms.lean} ($16{,}139$ total lines across $15$ \texttt{.lean} files), compiled under \texttt{-DwarningAsError=true} with $0$ \texttt{sorry}, $0$ custom axioms, and $0$ warnings. The kernel axiom audit confirms that all $32$ exported theorems depend strictly on the standard Lean~4 foundation \texttt{[propext, Classical.choice, Quot.sound]}.
+
+The exact scope verified in Lean~4 is as follows:
+\begin{itemize}
+  \item \emph{Conjecture~1.3 on trees} (\texttt{main\_conjecture1\_3\_trees}): all trees on $n \ge 3$ vertices for every real $\alpha \in (0, 2]$, every integer $k \ge 2$, and $\alpha = \infty$, with strict inequality if and only if non-isomorphic to $K_{1,n-1}$ or $P_n$ (Proposition~\ref{prop:baseline}(c), Theorems~\ref{thm:stieltjes} and~\ref{thm:subdiv}, Corollary~\ref{cor:trees}).
+  \item \emph{Conjecture~3.3 on $[2, \infty]$} (\texttt{main\_conjecture3\_3\_ge\_two\_and\_inf}): all connected graphs on $n \ge 3$ vertices for every $\alpha \in [2, \infty]$, with equality if and only if isomorphic to $K_{1,n-1}$ (Proposition~\ref{prop:baseline}(b), Lemma~\ref{lem:simplex-ball}, Theorem~\ref{thm:simplex-ball}).
+  \item \emph{Kirchhoff Variational Theorem~\ref{thm:kirchhoff} and sparse classes} (\texttt{main\_conjecture3\_3\_\allowbreak kirchhoff\_\allowbreak and\_sparse}): all connected graphs satisfying $\tau(G) \ge (m/(n - 1))^{n - 1}$ across all $\alpha > 0$, unconditionally covering all trees, unicyclic, and bicyclic graphs ($n \ge 4$, Corollary~\ref{cor:classes}(a)--(c)). Tricyclic graphs ($n \le 18$, Corollary~\ref{cor:classes}(d)) and connected threshold graphs ($n \le 14$, Proposition~\ref{prop:threshold}) are verified by the exact Python suite above rather than in Lean~4.
+  \item \emph{Pineapple $(0, 1)$ disproof} (\texttt{main\_conjecture3\_3\_\allowbreak disproof\_\allowbreak open\_unit\_interval}): disproves Conjectures~1.2 and~3.3 for every $\alpha \in (0, 1)$ via $\Pin(k, r)$ and certifies concrete $n = 13$ witnesses $\Pin(6, 7)$, $\Pin(5, 8)$, and $\Pin(7, 6)$ (Theorem~\ref{thm:pineapple}(a)--(c)).
+  \item \emph{Rank-One Stieltjes Theorem~\ref{thm:rank-one} and Proposition~4.1 of~\cite{DHLLRSY17}} (\texttt{main\_rank\_one\_\allowbreak stieltjes\_\allowbreak and\_prop4\_1}): exact rank-one update formulas on $(0, 1)$, $\alpha = 1$ (Holevo deficit), and $(1, 2)$, together with $S(K_{2,3} + e) < S(K_{2,3})$.
+  \item \emph{Non-vacuity controls} (\texttt{NonVacuity.lean}): five concrete sanity witnesses checking $K_{1,3} < P_4$, majorization incomparability of $S_{2,2}$ vs.\ $P_6$, $C_4$, the $\Pin(6, 7)$ phase transition, and $K_{2,3} + e$.
+\end{itemize}
+
+\section*{Acknowledgments}
+
+AI mathematical reasoning tools assisted with proof exploration, Lean~4 formalization, exposition, and computational verification scripting. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+\begin{thebibliography}{DHLLRSY17}
+\raggedright
+
+\bibitem[AM85]{AM85}
+W.~N.~Anderson, Jr.\ and T.~D.~Morley,
+\emph{Eigenvalues of the Laplacian of a graph},
+Linear and Multilinear Algebra \textbf{18} (1985), no.~2, 141--145.
+
+\bibitem[Bai11]{Bai11}
+H.~Bai,
+\emph{The Grone--Merris conjecture},
+Trans. Amer. Math. Soc. \textbf{363} (2011), no.~8, 4463--4474.
+\href{https://doi.org/10.1090/S0002-9947-2011-05393-6}{doi:10.1090/S0002-9947-2011-05393-6}.
+
+\bibitem[BGS06]{BGS06}
+S.~L.~Braunstein, S.~Ghosh, and S.~Severini,
+\emph{The Laplacian of a graph as a density matrix: a basic combinatorial approach to separability of mixed states},
+Ann. Comb. \textbf{10} (2006), no.~3, 291--317.
+\href{https://doi.org/10.1007/s00026-006-0289-3}{doi:10.1007/s00026-006-0289-3}.
+
+\bibitem[Csi10]{Csi10}
+P.~Csikv\'ari,
+\emph{On a poset of trees},
+Combinatorica \textbf{30} (2010), no.~2, 125--137.
+\href{https://doi.org/10.1007/s00493-010-2516-0}{doi:10.1007/s00493-010-2516-0}.
+
+\bibitem[Csi13]{Csi13}
+P.~Csikv\'ari,
+\emph{On a poset of trees~II},
+J. Graph Theory \textbf{74} (2013), no.~1, 81--103.
+\href{https://doi.org/10.1002/jgt.21693}{doi:10.1002/jgt.21693}.
+
+\bibitem[DHLLRSY17]{DHLLRSY17}
+M.~Dairyko, L.~Hogben, J.~C.-H.~Lin, J.~Lockhart, D.~Roberson, S.~Severini, and M.~Young,
+\emph{Note on von Neumann and R\'enyi entropies of a graph},
+Linear Algebra Appl. \textbf{521} (2017), 240--253.
+\href{https://doi.org/10.1016/j.laa.2017.01.037}{doi:10.1016/j.laa.2017.01.037};
+\href{https://arxiv.org/abs/1609.00420}{arXiv:1609.00420}.
+
+\bibitem[deC98]{deC98}
+D.~de~Caen,
+\emph{An upper bound on the sum of squares of degrees in a graph},
+Discrete Math. \textbf{185} (1998), no.~1--3, 245--248.
+\href{https://doi.org/10.1016/S0012-365X(97)00213-6}{doi:10.1016/S0012-365X(97)00213-6}.
+
+\bibitem[GM94]{GM94}
+R.~Grone and R.~Merris,
+\emph{The Laplacian spectrum of a graph~II},
+SIAM J. Discrete Math. \textbf{7} (1994), no.~2, 221--229.
+\href{https://doi.org/10.1137/S0895480191222653}{doi:10.1137/S0895480191222653}.
+
+\bibitem[IKI10]{IKI10}
+A.~Ili\'c, \DJ.~Krtini\'c, and M.~Ili\'c,
+\emph{On Laplacian-like energy of trees},
+MATCH Commun. Math. Comput. Chem. \textbf{64} (2010), 111--122;
+\href{https://arxiv.org/abs/1103.4814}{arXiv:1103.4814}.
+
+\bibitem[LZ18]{LZ18}
+H.~Lin and B.~Zhou,
+\emph{On the von Neumann entropy of a graph},
+Discrete Appl. Math. \textbf{247} (2018), 448--455.
+\href{https://doi.org/10.1016/j.dam.2018.04.004}{doi:10.1016/j.dam.2018.04.004}.
+
+\bibitem[Moh07]{Moh07}
+B.~Mohar,
+\emph{On the Laplacian coefficients of acyclic graphs},
+Linear Algebra Appl. \textbf{422} (2007), no.~2--3, 736--741.
+\href{https://doi.org/10.1016/j.laa.2006.12.005}{doi:10.1016/j.laa.2006.12.005}.
+
+\bibitem[PS09]{PS09}
+F.~Passerini and S.~Severini,
+\emph{Quantifying complexity in networks: the von Neumann entropy},
+Int. J. Agent Technol. Syst. \textbf{1} (2009), no.~4, 58--67.
+\href{https://doi.org/10.4018/jats.2009071005}{doi:10.4018/jats.2009071005}.
+
+\bibitem[SI09]{SI09}
+D.~Stevanovi\'c and A.~Ili\'c,
+\emph{On the Laplacian coefficients of unicyclic graphs},
+Linear Algebra Appl. \textbf{430} (2009), no.~8--9, 2290--2300.
+\href{https://doi.org/10.1016/j.laa.2008.12.006}{doi:10.1016/j.laa.2008.12.006}.
+
+\bibitem[WLZY26]{WLZY26}
+K.~Wang, Z.~Lin, S.~Zhang, and C.~Ye,
+\emph{A proof of Brouwer's conjecture for $k = 3$},
+Linear Algebra Appl. \textbf{736} (2026), 189--213.
+\href{https://doi.org/10.1016/j.laa.2026.01.026}{doi:10.1016/j.laa.2026.01.026}.
+
+\bibitem[ZG08]{ZG08}
+B.~Zhou and I.~Gutman,
+\emph{A connection between ordinary and Laplacian spectra of bipartite graphs},
+Linear and Multilinear Algebra \textbf{56} (2008), no.~3, 305--310.
+\href{https://doi.org/10.1080/03081080601002254}{doi:10.1080/03081080601002254}.
+
+\end{thebibliography}
+
+\end{document}
