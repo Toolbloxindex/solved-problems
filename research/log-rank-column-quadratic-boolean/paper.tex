@@ -1,0 +1,884 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18mm,bottom=18mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\numberwithin{equation}{section}
+
+\newcommand{\Ff}{\mathbb{F}}
+\newcommand{\Qq}{\mathbb{Q}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Cc}{\mathbb{C}}
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\Ee}{\mathbb{E}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\rankR}{\operatorname{rank}_{\Rr}}
+\newcommand{\rankF}{\operatorname{rank}_{\Ff_2}}
+\newcommand{\rankP}{\operatorname{rank}_{+}}
+\newcommand{\colR}{\operatorname{col}_{\Rr}}
+\newcommand{\spanF}{\operatorname{span}_{\Ff_2}}
+\newcommand{\affF}{\operatorname{aff}_{\Ff_2}}
+\newcommand{\degF}{\deg_{\Ff_2}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Ncol}{N_{\mathrm{col}}}
+\newcommand{\Nrow}{N_{\mathrm{row}}}
+\newcommand{\VC}{\operatorname{VC}}
+\newcommand{\Par}{\operatorname{Par}_1}
+\newcommand{\Cov}{\operatorname{Cov}_0}
+\newcommand{\srr}{\operatorname{srr}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\alt}{\operatorname{alt}}
+\newcommand{\RM}{\mathrm{RM}}
+\newcommand{\mmax}{m_{\max}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+\newcommand{\wh}[1]{\widehat{#1}}
+
+\hypersetup{
+  pdftitle={Quantitative Log-Rank Upper Bound for General Column-Quadratic Boolean Matrices},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Log-rank conjecture, communication complexity, quadratic Boolean functions, Dickson normal form, Walsh-Hadamard transform, Reed-Muller codes, Gram matrix packing}
+}
+
+\title[Quantitative Log-Rank Bound for Column-Quadratic Boolean Matrices]{Quantitative Log-Rank Upper Bound for General Column-Quadratic Boolean Matrices}
+
+\author{Tom\'{a}s Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 68Q11, 94D10; Secondary 05D05, 15A03, 94B05}
+
+\keywords{Log-rank conjecture, communication complexity, quadratic Boolean functions, Dickson normal form, Walsh--Hadamard transform, Reed--Muller codes, Gram matrix packing}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, literature verification, exposition, and independent verification scripting. Every algebraic lemma, exact integer certificate, Reed--Muller and Kerdock benchmark, adversarial rank-shift and shared-subspace stress test, and table value in this manuscript was independently verified by a standalone clean-room isolated Python suite (\texttt{verify\_column\_quadratic.py}, $471{,}345$ assertions, zero failures; Section~\ref{sec:verify}). Formal verification in Lean~4 has not yet been carried out. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove an unconditional, ambient-dimension-free, non-asymptotic quadratic log-rank upper bound for arbitrary column-quadratic Boolean matrices. Let $M \in \{0,1\}^{\Ff_2^a \times Y}$ be a nonempty Boolean matrix on the full hypercube $\Ff_2^a$ whose columns are arbitrary $\Ff_2$-polynomials of degree at most~$2$, with real rank $r = \rankR(M)$ and sign-matrix rank $r' = \rankR(J - 2M) \in [\max(1,r-1),\, r+1]$ (for the all-ones matrix $J = \mathbf{1}\mathbf{1}^\top$). Setting $k_0 = \lfloor \frac{1}{2}\log_2 r' \rfloor$, we establish the exact integer column bound
+\[
+  \Ncol(M) \le \Phi(r') := \left\lfloor \frac{r'(4^{k_0+1}-1)}{4^{k_0+1}-r'} \right\rfloor \sum_{d=0}^{\min(2k_0,\, r'-1)} \binom{r'}{d+1} 2^{\frac{d(d+1)}{2}+1} < 2^{\frac{3}{2}(\log_2 r')^2 + \frac{37}{8}},
+\]
+together with the zero-constant thresholds $D^{B \to A}(M) < \frac{3}{2}(\log_2 r')^2$ for all $r' \ge 4096$ and $D(M) < \frac{3}{2}(\log_2 r)^2$ for all $r \ge 16384$ (and symmetrically for row-quadratic matrices). Equivalently, any set of codewords of the second-order Reed--Muller code $\RM(2,a)$, or real quadratic phase states in $\Rr^{2^a}$, spanning an $r'$-dimensional real subspace has cardinality at most $\Phi(r')$, independent of $a$. The proof combines constructive Dickson symplectic normal form, exact Walsh--Hadamard duality, Welch--Alon Gram matrix packing via greedy quadratic-rank clustering, and a shifted Fourier row-basis projection with projective-Parseval injectivity. The quadratic exponent~$2$ is sharp and the leading constant~$3/2$ is within a factor of~$3$ of the Reed--Muller family $\RM(2,a)$, while a bent-lifted non-XOR family shows the theorem governs non-XOR, non-AND matrices of unbounded ambient dimension, sensitivity, alternation number, and per-column Fourier sparsity.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+\subsection{Background and 2026 frontier of the Log-Rank Conjecture}\label{sec:frontier}
+
+For a nonempty Boolean matrix $M \in \{0,1\}^{X \times Y}$ representing a two-party Boolean function $f : X \times Y \to \{0,1\}$, let $r := \rankR(M)$ denote its rank over $\Rr$, let $D(M)$ denote its deterministic two-party communication complexity in the standard protocol-tree model (where both Alice, holding $x \in X$, and Bob, holding $y \in Y$, learn $f(x,y)$), let $D^{B \to A}(M) = \lceil \log_2 \Ncol(M) \rceil$ and $D^{A \to B}(M) = \lceil \log_2 \Nrow(M) \rceil$ denote its exact one-way deterministic communication complexities, let $R(M)$ and $Q(M)$ denote its bounded-error (error at most~$1/3$) randomized and entanglement-assisted quantum communication complexities, and let $Q_E^*(M)$ denote its exact quantum communication complexity with unlimited prior entanglement. The Log-Rank Conjecture of Lov\'asz and Saks~\cite{LS88,LS93} asks whether there exist absolute constants $K, c > 0$ such that
+\[
+  D(M) \le K(1 + \log_2 r)^c
+\]
+for every nonempty Boolean matrix $M$ (the additive shift avoids the degeneracy $\log_2 r = 0$ at $r = 1$).
+
+Mehlhorn and Schmidt~\cite{MS82} established the baseline bounds $\log_2 r \le D(M) \le r + 1$. Linear upper bounds were successively sharpened to $r/2 + O(1)$ by Kotlov and Lov\'asz~\cite{KL96} and to $\log_2(4/3)\, r + O(1) \approx 0.415\, r + O(1)$ by Kotlov~\cite{Kot97}. Ben-Sasson, Lovett, and Ron-Zewi~\cite{BSLRZ14} proved $D(M) = O(r/\log r)$ conditionally on the characteristic-$2$ Polynomial Freiman--Ruzsa conjecture, which became unconditional following Gowers, Green, Manners, and Tao~\cite{GGMT25}. Via the dyadic reduction of Nisan and Wigderson~\cite{NW95} from monochromatic rectangle density $2^{-\alpha(s)}$ to $D(M) = O\bigl((\log r)^2 + \sum_{i=0}^{\lceil \log_2 r \rceil} \alpha(\lceil r/2^i \rceil)\bigr)$, Lovett~\cite{Lov16} proved $\alpha(r) = O(\sqrt{r}\log r)$ and $D(M) = O(\sqrt{r}\log r)$. The verified peer-reviewed general upper-bound record as of December~2026 is due to Sudakov and Tomon~\cite{ST25}, who removed the logarithmic factor via a sparsity-sensitive discrepancy lower bound $\disc(M) \ge c m n \min\{p,\, p^{1/2}/\sqrt{r}\}$ for binary $m \times n$ matrices of density $p \le 1/2$, implying monochromatic submatrices of relative size $2^{-O(\sqrt{r})}$ and $D(M) = O(\sqrt{r})$. On 25~November~2026, an unreviewed AI-generated manuscript obtained by Google Research's Cogentic system~\cite{Cog26sys,Cog26lr} was posted to a public GitHub repository claiming $D(M) \le C' r^{1/2 - \varepsilon}$ with $\varepsilon = 5 \times 10^{-6}$, $C = 2^{38}$, and $C' = 750 C$; as of 11~December~2026, that manuscript has not undergone peer review and its announced companion Lean~4 formalization has not been publicly released, leaving Sudakov and Tomon's $O(\sqrt{r})$ as the verified peer-reviewed general frontier.
+
+On the lower-bound side, super-logarithmic separations began with Alon and Seymour~\cite{AS89} (a graph with chromatic number~$32$ and adjacency rank~$29$), Razborov~\cite{Raz92} ($D(M) \ge \frac{4}{3}\log_2 r - O(1)$), Raz and Spieker~\cite{RS95} ($\Omega(\log r \log\log\log r)$), Nisan and Wigderson~\cite{NW95} (exponent $\log_2 3 \approx 1.585$), and Kushilevitz (in~\cite{NW95}, exponent $\log_3 6 \approx 1.631$). Near-quadratic separations were obtained by G\"o\"os, Pitassi, and Watson~\cite{GPW18} ($\Omega((\log r)^2/(\log\log r)^2)$) and Balodis, Ben-David, G\"o\"os, Jain, and Kothari~\cite{BBGJK23} ($\Omega((\log r)^2/(\log\log r)^7)$ as traced in~\cite{Son26}). In~2026, Song~\cite{Son26} eliminated one $\log\log r$ factor via a multicolor Index lift to obtain $\Omega((\log r)^2/\log\log r)$, and Pabbaraju~\cite{Pab26} removed all iterated-logarithmic losses via a log-free unambiguous DNF and constant-size gadget lifting, establishing $D(M) = \Omega((\log r)^2)$ and an optimal refutation of the Alon--Saks--Seymour conjecture. No construction beats exponent~$2$.
+
+For related models, Gavinsky and Lovett~\cite{GL14} proved $D(M) = O(R(M)(\log r)^2)$, so the Log-Rank Conjecture is equivalent to $R(M) \le \operatorname{polylog}(r)$, while Buhrman and de~Wolf~\cite{BdW01} proved $Q_E^*(M) \ge \frac{1}{2}\log_2 r$. In contrast, the log-approximate-rank conjectures for both randomized and quantum communication were exponentially refuted on $\mathrm{SINK} \circ \mathrm{XOR}$ by Chattopadhyay, Mande, and Sherif~\cite{CMS20}, Anshu, Boddu, and Touchette~\cite{ABT19}, and Sinha and de~Wolf~\cite{SdW19}. Recent 2026 work further refuted the randomized monochromatic rectangle conjecture~\cite{WW26} and established exponential quantum-versus-randomized communication separations for total functions~\cite{Gav26,LG26}. Table~\ref{tab:frontier} summarizes the verified December~2026 frontier across general bounds, structural relaxations, and structured matrix classes.
+
+\begin{table}[t]
+\centering
+\caption{December~2026 frontier of the Log-Rank Conjecture across general bounds, relaxations, and structured Boolean matrix classes.}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.1cm} @{}}
+\toprule
+\textbf{Domain} & \textbf{Best verified result (Dec.~2026)} & \textbf{Primary source} & \textbf{Remaining open gap} \\
+\midrule
+General upper bound (peer-reviewed) & $D(M) = O(\sqrt{r})$; mono.\ rectangle density $2^{-O(\sqrt{r})}$ & Sudakov--Tomon~\cite{ST25} & Verified $o(\sqrt{r})$ (Cogentic~\cite{Cog26lr} $O(r^{1/2-5\cdot 10^{-6}})$ unreviewed) \\
+\addlinespace[2pt]
+General lower bound & $D(M) = \Omega((\log r)^2)$ (log-free preprint) & Pabbaraju~\cite{Pab26}; Song~\cite{Son26} & Any exponent $c > 2$ (blocked for $\Par$ and $\rankP$ methods) \\
+\addlinespace[2pt]
+Signed rectangle rank and set systems & $\srr(M) = O(r\log r)$; LRC equiv.\ to cross-intersecting conjecture & Hambardzumyan--Lovett--Shirley~\cite{HLS26} & Quasipolynomial $p(M)$ vs.\ $\srr(M)$; whether $\srr(M) = O(r)$ \\
+\addlinespace[2pt]
+Nonnegative integer low-rank matrices & Rank-$r$ nonnegative integer matrix (avg.\ $\varepsilon \le 1/2$) has $0$-submatrix of size $n 2^{-O(\sqrt{\varepsilon r})}$ & Hunter--Milojevi\'c--Sudakov--Tomon~\cite{HMST24} & Eliminating $\sqrt{r}$ dependence in general \\
+\addlinespace[2pt]
+Factorization norm $\gamma_2$ and VC-dim. & $\gamma_2(M) \le \gamma$ forces mono.\ rectangle density $2^{-O(\gamma^3)}$; $\VC \le 2$ gives no linear pure pair & Balla--Hambardzumyan--Tomon~\cite{BHT25}; Li~\cite{Li26} & Bridging $\gamma_2 \le \sqrt{r}$ without reverting to $\sqrt{r}$ \\
+\addlinespace[2pt]
+Triangle-free Rank--Ramsey $\nu_2(n)$ & $\Omega(\sqrt{n\log n}) \le \nu_2(n)$ and $\nu_{2,\mathbb{K}}(n) \le (4(2/3)^{3/4}+o(1))n^{3/4}$ over all fields $\mathbb{K}$ & Beniamini--Linial--Shraibman~\cite{BLS26}; Lu--Wu--Zhou~\cite{LWZ26} & Closing the $[1/2, 3/4]$ exponent gap for $\nu_2(n)$ \\
+\addlinespace[2pt]
+AND-functions $f(x \wedge y)$ & $D(f_\wedge) = O((\log r)^5 \log n)$; $D(f_\wedge) = O(Q(f_\wedge)^7(\log n)^2)$ & Knop et al.~\cite{KLMW21}; Bhattacharya et al.~\cite{BBCDL26} & Removing $\log n$ in the ultra-sparse regime $r = n^{o(1)}$ \\
+\addlinespace[2pt]
+XOR-functions $f(x \oplus y)$ of $\Ff_2$-deg.\ $d$ & $D_\oplus(f) = O(4^d \log_2 \|\wh{f}\|_1) = O(4^d \log_2 r)$ ($d \ge 2$) & Zhang~\cite{Zha26} (impr.\ TWXZ~\cite{TWXZ13}) & General XOR stays $O(\sqrt{r})$~\cite{MS24}; greedy folding refuted~\cite{HHLO24,Tar26} \\
+\addlinespace[2pt]
+Small-alternation and perm.-invariant & LRC holds for small-alternation XOR/AND and total permutation-invariant $f$ & Lin--Zhang~\cite{LZ17}; Guan et al.~\cite{GHYY25} & Asymmetric, unbounded-alternation non-XOR matrices \\
+\addlinespace[2pt]
+\textbf{General column-quadratic ($\degF \le 2$)} & \textbf{$\Ncol(M) \le \Phi(r') < 2^{\frac{3}{2}(\log_2 r')^2 + \frac{37}{8}}$; $D(M) < \frac{3}{2}(\log_2 r)^2$ ($r \ge 16384$)} & \textbf{Theorem~\ref{thm:main} (this paper)} & \textbf{Column-cubic ($\degF \le 3$) and two-way $D(M)$ tightness (Sec.~\ref{sec:obstructions})} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among structured function classes, degree-$d$ XOR functions $F(x,y) = f(x \oplus y)$ admit $D_\oplus(f) = O(4^d \log_2 r)$~\cite{TWXZ13,Zha26}, because every column is a translate of the same polynomial $f$, shares the exact same alternating form $M_f$, and (for $d = 2$) has rank $r = \|\wh{f}\|_0 = 2^{2k}$. In contrast, consider a general \emph{column-quadratic} Boolean matrix $M \in \{0,1\}^{\Ff_2^a \times Y}$ whose columns are arbitrary, unrelated $\Ff_2$-polynomials of degree at most~$2$ on the full hypercube $\Ff_2^a$. Here columns may have completely different quadratic forms, unbounded alternating ranks $2k_y \gg r$, unbounded ambient dimension $a \gg r$, unbounded sensitivity, unbounded alternation number, and unbounded per-column Fourier sparsity. Prior work did not yield any ambient-dimension-free quasipolynomial bound on $\Ncol(M)$ or $D(M)$ for this class.
+
+\subsection{Definitions and main results}\label{sec:results}
+
+Let $a \ge 0$ be an integer, let $Y$ be a finite nonempty set, and let $M \in \{0,1\}^{\Ff_2^a \times Y}$ be a Boolean matrix. We say that $M$ is \emph{column-quadratic} if for every $y \in Y$, the column function $f_y : \Ff_2^a \to \{0,1\}$ defined by $f_y(x) = M_{x,y}$ has polynomial degree at most~$2$ over $\Ff_2$ (with the convention that on $\Ff_2^0 = \{0\}$ every function is constant of degree at most~$0$). Write $r := \rankR(M)$, let $A := J - 2M \in \{-1,+1\}^{\Ff_2^a \times Y}$ be the associated sign matrix with $A_{x,y} = (-1)^{f_y(x)}$ (where $J$ is the all-ones matrix), and let $r' := \rankR(A)$. Since $A$ is nonempty with $\pm 1$ entries and $\rankR(J) = 1$, subadditivity of rank yields
+\begin{equation}\label{eq:rank-shift}
+  \max(1,\, r - 1) \le r' \le r + 1.
+\end{equation}
+Denote by $\Ncol(M)$ the number of pairwise distinct columns of $M$. In the one-way Bob-to-Alice model (Bob holds $y \in Y$ and sends a message to Alice, who holds $x \in \Ff_2^a$ and outputs $M_{x,y}$), exact complexity is $D^{B \to A}(M) = \lceil \log_2 \Ncol(M) \rceil$. In the two-way deterministic protocol-tree model (both players learn $M_{x,y}$), Alice replies with one bit after learning the output, so $D(M) \le D^{B \to A}(M) + 1$.
+
+\begin{theorem}[Exact column bound and quantitative log-rank theorem]\label{thm:main}
+Let $a \ge 0$ and let $M \in \{0,1\}^{\Ff_2^a \times Y}$ be any nonempty column-quadratic Boolean matrix with real rank $r = \rankR(M)$ and sign-matrix rank $r' = \rankR(J - 2M) \ge 1$. Set $k_0 := \lfloor \frac{1}{2}\log_2 r' \rfloor$ (so $4^{k_0} \le r' < 4^{k_0+1}$), $L := \log_2 r'$, and $L_+ := \log_2(r + 1)$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact integer column bound:} The number of distinct columns of $M$ satisfies
+  \begin{equation}\label{eq:Phi-def}
+    \Ncol(M) \le \Phi(r') := \left\lfloor \frac{r'(4^{k_0+1}-1)}{4^{k_0+1}-r'} \right\rfloor \sum_{d=0}^{\min(2k_0,\, r'-1)} \binom{r'}{d+1} 2^{\frac{d(d+1)}{2}+1}.
+  \end{equation}
+  \item \emph{Explicit subleading bound:} For every $r' \ge 2$ (respectively every $r \ge 1$),
+  \[
+    \log_2 \Ncol(M) < \frac{3}{2}L^2 - L\log_2 L + 4.1\, L + 2, \qquad
+    \log_2 \Ncol(M) < \frac{3}{2}L_+^2 - L_+\log_2 L_+ + 4.1\, L_+ + 2.
+  \]
+  \item \emph{Universal non-asymptotic communication bounds:} For every $r' \ge 1$ (equivalently every $r \ge 0$),
+  \[
+    \log_2 \Ncol(M) < \frac{3}{2}L^2 + \log_2\!\left(\frac{512}{21}\right) < \frac{3}{2}L^2 + \frac{37}{8},
+  \]
+  and consequently
+  \[
+    D^{B \to A}(M) \le \frac{3}{2}L^2 + 6 \le \frac{3}{2}L_+^2 + 6, \qquad
+    D(M) \le D^{B \to A}(M) + 1 \le \frac{3}{2}L^2 + 7 \le \frac{3}{2}L_+^2 + 7.
+  \]
+  \item \emph{Zero-constant threshold bounds:} For all $r' \ge 4096$, $D^{B \to A}(M) < \frac{3}{2}(\log_2 r')^2$, and for all $r \ge 4096$, $D^{B \to A}(M) < \frac{3}{2}(\log_2(r+1))^2$. Moreover, for all $r' \ge 16384$, $D(M) < \frac{3}{2}(\log_2 r')^2$, and for all $r \ge 16384$, $D(M) < \frac{3}{2}(\log_2 r)^2$.
+\end{enumerate}
+By transposition, the identical bounds hold for every row-quadratic Boolean matrix $M \in \{0,1\}^{X \times \Ff_2^b}$ with $\Nrow(M)$ and $D^{A \to B}(M)$ in place of $\Ncol(M)$ and $D^{B \to A}(M)$.
+\end{theorem}
+
+Theorem~\ref{thm:main} admits a direct reformulation in coding theory and quantum information theory, bounding the number of second-order Reed--Muller codewords or real quadratic phase states that can occupy a low-dimensional real subspace independently of the block length or qubit count.
+
+\begin{corollary}[Ambient-dimension-free subspace packing in $\RM(2,a)$ and real quadratic phase states]\label{cor:coding}
+Let $a \ge 0$ and let $\mathcal{C} \subseteq \RM(2,a)$ be any set of codewords of the second-order Reed--Muller code on $\Ff_2^a$. Equivalently, let $\mathcal{S} = \{|\psi_q\rangle : q \in \mathcal{C}\} \subset \Rr^{2^a}$ be the corresponding family of normalized real quadratic phase states $|\psi_q\rangle := 2^{-a/2} \sum_{x \in \Ff_2^a} (-1)^{q(x)} |x\rangle$ (equivalently, real CSS graph states up to phase signs). If $\dim_{\Rr}\operatorname{span}_{\Rr}(\mathcal{S}) = r' \ge 1$, then
+\[
+  |\mathcal{C}| = |\mathcal{S}| \le \Phi(r') < 2^{\frac{3}{2}(\log_2 r')^2 + \frac{37}{8}},
+\]
+with no dependence on the ambient dimension $a$.
+\end{corollary}
+
+The next proposition shows that Theorem~\ref{thm:main} is sharp in its quadratic exponent~$2$, within a factor of~$3$ in its leading constant, and genuinely covers non-XOR, non-AND matrices with unbounded classical complexity parameters.
+
+\begin{proposition}[Factor-of-$3$ sharpness and bent-lifted non-XOR separation]\label{prop:sharp}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Sharpness via the Reed--Muller family:} For every integer $a \ge 1$, let $M^{(2)}_a \in \{0,1\}^{\Ff_2^a \times Y_a}$ be the matrix whose columns are all $\Ff_2$-degree-at-most-$2$ functions on $\Ff_2^a$. Then $r = r' = 2^a$ and
+  \[
+    D^{B \to A}\!\left(M^{(2)}_a\right) = \log_2 \Ncol\!\left(M^{(2)}_a\right) = \VC\!\left(M^{(2)}_a\right) = \frac{1}{2}(\log_2 r)^2 + \frac{1}{2}\log_2 r + 1.
+  \]
+  Hence the exponent~$2$ on $\log_2 r'$ in Theorem~\ref{thm:main} is exact, and the leading constant~$3/2$ is within a factor of~$3$ of optimal.
+  \item \emph{Non-triviality via the bent-lifted non-XOR family:} For every $a_0 \ge 1$ and $K \ge 1$, let $\wt{M}_{a_0,K} \in \{0,1\}^{\Ff_2^{a_0 + 2K} \times Y_{a_0}}$ have columns $\wt{q}(x',z) := q(x') \oplus \sum_{i=1}^K z_{2i-1}z_{2i}$ for $q$ ranging over all quadratic polynomials on $\Ff_2^{a_0}$. Then $\wt{M}_{a_0,K}$ is column-quadratic with fixed ranks $r' = 2^{a_0}$ and $r = 2^{a_0} + 1$, distinct column count $\Ncol(\wt{M}_{a_0,K}) = 2^{\frac{1}{2}a_0^2 + \frac{1}{2}a_0 + 1}$, ambient dimension $a_0 + 2K$, sensitivity $s(\wt{q}) \ge 2K$, alternation number $\alt(\wt{q}) \ge K$, and Fourier sparsity $\|\wh{(-1)^{\wt{q}}}\|_0 \ge 2^{2K}$ on every column. Sending $K \to \infty$ at fixed $a_0$ shows that Theorem~\ref{thm:main} governs non-XOR, non-AND matrices of arbitrarily large ambient dimension, sensitivity, alternation number, and per-column Fourier sparsity.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Proof architecture}\label{sec:architecture}
+
+Figure~\ref{fig:pipeline} illustrates the five-step proof pipeline leading from an arbitrary column-quadratic matrix $M \in \{0,1\}^{\Ff_2^a \times Y}$ to Theorem~\ref{thm:main}. Because ambient dimension $a$ can be arbitrarily larger than $r'$, every step must eliminate all dependence on $a$. First, Lemmas~\ref{lem:dickson} and~\ref{lem:fourier} establish via Dickson's symplectic normal form that each quadratic sign column $(-1)^{q(x)}$ has a completely flat Walsh--Hadamard spectrum of magnitude $2^{-k}$ supported on a $2k$-dimensional affine subspace $\calA_q \subseteq \Ff_2^a$, with quadratic phase $\psi_q$ on every affine sub-domain $B \subseteq \calA_q$ and bias dichotomy $|\Ee_x[(-1)^{q(x)}]| \in \{0, 2^{-k}\}$. Second, choosing $k_0 = \lfloor \frac{1}{2}\log_2 r' \rfloor$, Lemma~\ref{lem:cluster} greedily partitions the columns into clusters whose pairwise centers differ by alternating rank at least $2k_0 + 2$, forcing pairwise inner products at most $\varepsilon = 2^{-(k_0+1)}$ inside the $r'$-dimensional column space of $A$; the Welch--Alon Gram matrix packing bound (Lemma~\ref{lem:gram}) caps the number of clusters by $\mmax(r')$. Third, inside each cluster $C_j$, Lemma~\ref{lem:proj} shifts by the cluster center $f_{y_j}$, applies the Walsh--Hadamard transform (preserving exact $\Qq$-rank $r_j \le r'$), and extracts a row basis $S_j \subseteq \Ff_2^a$ of size $r_j$. Intersecting $S_j$ with $\calA_{q_y}$ and taking its $\Ff_2$-affine hull $B_y \subseteq \calA_{q_y}$ preserves $S_j \cap B_y = S_j \cap \calA_{q_y}$ even when $B_y$ is a proper subspace of $\calA_{q_y}$, and Parseval's identity forces the signature $y \mapsto (B_y, h_y)$ to be injective even across columns with different alternating ranks $k_y$. Finally, Lemma~\ref{lem:analytic} reduces the exact sum $\Phi(r')$ to explicit non-asymptotic bounds and zero-constant thresholds via super-geometric domination and exact integer certificates.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rectangle, rounded corners=3pt, draw=blue!55!black, fill=blue!4,
+    line width=0.7pt, align=center, font=\footnotesize,
+    minimum height=1.35cm, inner sep=5pt
+  },
+  corebox/.style={
+    rectangle, rounded corners=3pt, draw=teal!65!black, fill=teal!6,
+    line width=0.9pt, align=center, font=\footnotesize,
+    minimum height=1.45cm, inner sep=5pt
+  },
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.8pt, draw=black!75}
+]
+\node[box, text width=3.9cm] (s1) {\textbf{1. Sign Transform}\\ $M \in \{0,1\}^{\Ff_2^a \times Y}$,\; $A = J - 2M$,\\ rank $r' \in [\max(1,r{-}1),\, r{+}1]$};
+\node[box, text width=4.2cm, right=0.55cm of s1] (s2) {\textbf{2. Dickson \& WHT Duality}\\ (Lemmas~\ref{lem:dickson}--\ref{lem:fourier}):\\ Flat spec.\ $2^{-k}$ on affine $\calA_q$,\\ bias $\in \{0,\, 2^{-k}\}$};
+\node[box, text width=4.4cm, right=0.55cm of s2] (s3) {\textbf{3. Greedy Gram Clustering}\\ (Lemmas~\ref{lem:gram}--\ref{lem:cluster}):\\ Centers $\rankF \ge 2k_0{+}2$,\\ Welch--Alon $m \le \mmax(r')$};
+
+\node[corebox, text width=7.2cm, below=0.6cm of s1.south west, anchor=north west] (s4) {\textbf{4. Shifted Fourier Row-Basis Projection}\\ \textbf{\& Projective-Parseval} (Lemma~\ref{lem:proj}):\\ $\wh{A}^{(j)} = 2^{-a} H_a D_j A^{(j)}$,\; row basis $|S_j| = r_j \le r'$,\\ $B_y = \affF(S_j \cap \calA_{q_y}) \subseteq \calA_{q_y}$,\; injective $y \mapsto (B_y, h_y)$};
+\node[box, text width=5.85cm, right=0.55cm of s4] (s5) {\textbf{5. Exact Count \& Analytic Reduction}\\ (Lemma~\ref{lem:analytic} $\Rightarrow$ Theorem~\ref{thm:main}):\\ $\Ncol(M) \le \Phi(r') < 2^{\frac{3}{2}(\log_2 r')^2 + \frac{37}{8}}$,\\ $D(M) < \frac{3}{2}(\log_2 r)^2$ ($r \ge 16384$)};
+
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3.south) -- ++(0,-0.28) -| (s4.north);
+\draw[arr] (s4) -- (s5);
+\end{tikzpicture}
+\caption{Five-step ambient-dimension-free proof pipeline for Theorem~\ref{thm:main}. Every bound depends solely on the sign-matrix rank $r' = \rankR(J - 2M)$ and never on the hypercube dimension~$a$.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Structural lemmas: Dickson duality, Gram clustering, and projective-Parseval injectivity}\label{sec:structural}
+
+Throughout Sections~\ref{sec:structural} and~\ref{sec:analytic}, we identify $\{0,1\}$ with $\Ff_2$ for Boolean polynomials and embed $\{0,1\} \subset \Qq \subset \Rr$ for matrix ranks. Because deduplicating identical columns of $M$ preserves $r$, $r'$, $\Ncol(M)$, $D^{B \to A}(M)$, and $D(M)$, we assume without loss of generality that the columns $\{f_y : y \in Y\}$ of $M$ are pairwise distinct, so $|Y| = \Ncol(M) \ge 1$. For $u, x \in \Ff_2^a$, write $\langle u, x \rangle := \sum_{t=1}^a u_t x_t \pmod 2$.
+
+\begin{lemma}[Constructive Dickson symplectic normal form~\cite{Dic01,MS77}]\label{lem:dickson}
+Let $q : \Ff_2^a \to \Ff_2$ have $\degF(q) \le 2$. Define $B_q : \Ff_2^a \times \Ff_2^a \to \Ff_2$ by
+\[
+  B_q(x, z) := q(x + z) + q(x) + q(z) + q(0) \pmod 2.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $B_q$ is a symmetric alternating bilinear form over $\Ff_2$ ($B_q(x,x) = 0$ for all $x \in \Ff_2^a$) represented by a symmetric zero-diagonal matrix $M_q \in \Ff_2^{a \times a}$ with $B_q(x,z) = x^\top M_q z$, and the map $q \mapsto M_q$ is $\Ff_2$-linear ($M_{q_1 + q_2} = M_{q_1} + M_{q_2}$).
+  \item $\rankF(M_q) = 2k$ is even for some integer $0 \le k \le \lfloor a/2 \rfloor$.
+  \item There exist $2k$ linearly independent vectors $u_1, v_1, \dots, u_k, v_k \in \Ff_2^a$, a vector $w_0 \in \Ff_2^a$, and a scalar $c_0 \in \Ff_2$ such that for every $x \in \Ff_2^a$,
+  \[
+    q(x) = \sum_{i=1}^k \langle u_i, x \rangle \langle v_i, x \rangle + \langle w_0, x \rangle + c_0 \pmod 2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $q(x) = c_0 + \sum_{i=1}^a \ell_i x_i + \sum_{1 \le i < j \le a} q_{ij} x_i x_j \pmod 2$. In $q(x+z) + q(x) + q(z) + q(0)$, all constant and linear terms cancel modulo~$2$, while $(x_i + z_i)(x_j + z_j) + x_i x_j + z_i z_j = x_i z_j + x_j z_i \pmod 2$. Hence $B_q(x,z) = x^\top M_q z$ where $(M_q)_{ij} = (M_q)_{ji} = q_{ij}$ for $i < j$ and $(M_q)_{ii} = 0$. Consequently $B_q$ is bilinear, $B_q(x,x) = \sum_{i<j} q_{ij}(2 x_i x_j) = 0 \pmod 2$, and $q \mapsto M_q$ is $\Ff_2$-linear.
+
+We construct a hyperbolic decomposition of $\Ff_2^a$ by induction on $\dim W$, initialized at $W = \Ff_2^a$. If $B_q|_{W \times W} \equiv 0$, halt. Otherwise choose $e, f \in W$ with $B_q(e,f) = 1$. Because $B_q$ is alternating, $e \neq 0$, $f \neq 0$, and $e \neq f$, so $H := \spanF\{e,f\}$ has dimension~$2$. Let $W' := \{w \in W : B_q(w,e) = B_q(w,f) = 0\}$. For any $w \in W$, put $w' := w + B_q(w,f)e + B_q(w,e)f$. Using $B_q(e,e) = B_q(f,f) = 0$ and $B_q(e,f) = B_q(f,e) = 1$, we obtain $B_q(w',e) = B_q(w,e) + B_q(w,e) = 0$ and $B_q(w',f) = B_q(w,f) + B_q(w,f) = 0$, so $w' \in W'$ and $w \in H + W'$. If $\alpha e + \beta f \in H \cap W'$, then $0 = B_q(\alpha e + \beta f, f) = \alpha$ and $0 = B_q(\alpha e + \beta f, e) = \beta$, so $H \cap W' = \{0\}$. Thus $W = H \oplus W'$ is a $B_q$-orthogonal direct sum with $\dim W' = \dim W - 2$.
+
+Repeating until $B_q$ vanishes identically on the residual subspace $R$ yields
+\[
+  \Ff_2^a = \spanF\{e_1, f_1\} \oplus \cdots \oplus \spanF\{e_k, f_k\} \oplus R,
+\]
+with $B_q(e_i, f_j) = \delta_{ij}$, $B_q(e_i, e_j) = B_q(f_i, f_j) = 0$, and $B_q(R, \Ff_2^a) = 0$. Clearly $R \subseteq \ker(M_q)$; conversely, if $x = \sum_{i=1}^k (\alpha_i e_i + \beta_i f_i) + r_x \in \ker(M_q)$ with $r_x \in R$, then $0 = B_q(x, f_j) = \alpha_j$ and $0 = B_q(x, e_j) = \beta_j$, so $x \in R$. Therefore $R = \ker(M_q)$ and $\rankF(M_q) = a - \dim R = 2k$.
+
+Set $u_i := M_q f_i$ and $v_i := M_q e_i$ for $i = 1, \dots, k$. For any $x = \sum_{i=1}^k (\alpha_i e_i + \beta_i f_i) + r_x$ ($r_x \in R$), symmetry of $M_q$ gives $\langle u_i, x \rangle = f_i^\top M_q x = B_q(f_i, x) = \alpha_i$ and $\langle v_i, x \rangle = e_i^\top M_q x = B_q(e_i, x) = \beta_i$. If $\sum_{i=1}^k (c_i u_i + d_i v_i) = 0$, taking dot products with $e_j$ and $f_j$ forces $c_j = 0$ and $d_j = 0$ for all $j$, proving $\Ff_2$-linear independence of $\{u_1, v_1, \dots, u_k, v_k\}$. Finally, $q_{\mathrm{std}}(x) := \sum_{i=1}^k \langle u_i, x \rangle \langle v_i, x \rangle = \sum_{i=1}^k \alpha_i \beta_i$ has $\degF(q_{\mathrm{std}}) \le 2$ and satisfies $B_{q_{\mathrm{std}}}(x,z) = \sum_{i=1}^k (\alpha_i \beta'_i + \beta_i \alpha'_i) = B_q(x,z)$. Thus $h := q + q_{\mathrm{std}}$ has $\degF(h) \le 2$ and $M_h = M_q + M_{q_{\mathrm{std}}} = 0$, meaning all degree-$2$ coefficients of $h$ vanish, so $h(x) = \langle w_0, x \rangle + c_0$ for some $w_0 \in \Ff_2^a$ and $c_0 \in \Ff_2$. The argument holds verbatim in the degenerate cases $k = 0$ and $a = 0$ with empty sum~$0$.
+\end{proof}
+
+\begin{lemma}[Exact Fourier duality and correlation bound for quadratic functions]\label{lem:fourier}
+For $g : \Ff_2^a \to \Rr$, define its Walsh--Hadamard transform $\wh{g}(\alpha) := 2^{-a} \sum_{x \in \Ff_2^a} g(x)(-1)^{\langle \alpha, x \rangle}$ for $\alpha \in \Ff_2^a$. Let $q : \Ff_2^a \to \Ff_2$ have $\degF(q) \le 2$, alternating rank $\rankF(M_q) = 2k$, and Dickson normal form $q(x) = \sum_{i=1}^k \langle u_i, x \rangle \langle v_i, x \rangle + \langle w_0, x \rangle + c_0$ from Lemma~\ref{lem:dickson}. Let $g(x) := (-1)^{q(x)}$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item The Fourier support $\calA_q := \{\alpha \in \Ff_2^a : \wh{g}(\alpha) \neq 0\}$ is the $2k$-dimensional affine subspace $w_0 + \spanF\{u_1, v_1, \dots, u_k, v_k\}$ of cardinality $2^{2k}$.
+  \item For each $\alpha(\lambda, \mu) := w_0 + \sum_{i=1}^k (\lambda_i u_i + \mu_i v_i) \in \calA_q$ ($\lambda, \mu \in \Ff_2^k$),
+  \[
+    \wh{g}(\alpha(\lambda, \mu)) = 2^{-k}(-1)^{c_0 + \sum_{i=1}^k \lambda_i \mu_i},
+  \]
+  and $\wh{g}(\alpha) = 0$ for all $\alpha \notin \calA_q$.
+  \item Define the phase map $\psi_q : \calA_q \to \Ff_2$ by $\wh{g}(\alpha) = 2^{-k}(-1)^{\psi_q(\alpha)}$. For any $d$-dimensional affine subspace $B \subseteq \calA_q$ and any affine bijection $\iota_B : \Ff_2^d \xrightarrow{\sim} B$, the pullback $h(\theta) := \psi_q(\iota_B(\theta))$ satisfies $\degF(h) \le 2$.
+  \item The bias satisfies $|\Ee_{x \in \Ff_2^a}[(-1)^{q(x)}]| = |\wh{g}(0)| \in \{0, 2^{-k}\}$; in particular, $|\Ee_x[(-1)^{q(x)}]| \le 2^{-\rankF(M_q)/2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $s, t \in \Ff_2$, direct evaluation over the four pairs $(s,t) \in \Ff_2^2$ confirms the exact identity
+\[
+  (-1)^{st} = \frac{1}{2}\bigl(1 + (-1)^s + (-1)^t - (-1)^{s+t}\bigr) = \frac{1}{2}\sum_{\lambda, \mu \in \Ff_2} (-1)^{\lambda \mu}(-1)^{\lambda s + \mu t}.
+\]
+Setting $s_i = \langle u_i, x \rangle$ and $t_i = \langle v_i, x \rangle$, multiplying over $i = 1, \dots, k$, and multiplying by $(-1)^{c_0 + \langle w_0, x \rangle}$ yields
+\[
+  g(x) = 2^{-k} \sum_{\lambda, \mu \in \Ff_2^k} (-1)^{c_0 + \sum_{i=1}^k \lambda_i \mu_i} (-1)^{\langle \alpha(\lambda,\mu), x \rangle}.
+\]
+Because $u_1, v_1, \dots, u_k, v_k$ are linearly independent over $\Ff_2$, the map $(\lambda,\mu) \mapsto \alpha(\lambda,\mu)$ is a bijection from $\Ff_2^{2k}$ onto the $2k$-dimensional affine subspace $\calA_q = w_0 + \spanF\{u_1, v_1, \dots, u_k, v_k\}$. By orthogonality of the Walsh characters $\chi_\alpha(x) = (-1)^{\langle \alpha, x \rangle}$ on $\Ff_2^a$, the Fourier coefficients of $g$ are uniquely read off as claims~(1) and~(2) (including $k = 0$, where $\calA_q = \{w_0\}$ and $\wh{g}(w_0) = (-1)^{c_0}$).
+
+For claim~(3), when $d = 0$ the pullback $h : \Ff_2^0 \to \Ff_2$ is a single constant bit of degree~$0$. For $d \ge 1$, composing $\iota_B : \Ff_2^d \xrightarrow{\sim} B \subseteq \calA_q$ with the inverse of the affine bijection $(\lambda,\mu) \mapsto \alpha(\lambda,\mu)$ gives an affine-linear map $\theta \in \Ff_2^d \mapsto (\lambda(\theta), \mu(\theta)) \in \Ff_2^{2k}$. Substituting affine-linear functions of $\theta$ into $c_0 + \sum_{i=1}^k \lambda_i \mu_i$ and reducing $\theta_t^2 = \theta_t$ modulo~$2$ produces a polynomial in $\theta$ of $\Ff_2$-degree at most~$2$. For claim~(4), $\Ee_x[(-1)^{q(x)}] = \wh{g}(0)$ equals~$0$ if $0 \notin \calA_q$ and $\pm 2^{-k}$ if $0 \in \calA_q$.
+\end{proof}
+
+The next lemma recalls the classical Welch--Alon packing bound for nearly orthogonal unit vectors~\cite{Wel74,Alo03} and pairs it with the exact dyadic parameter specialization needed for our clustering threshold.
+
+\begin{lemma}[Rank-constrained Gram matrix packing bound~\cite{Wel74,Alo03}]\label{lem:gram}
+Let $v_1, \dots, v_m \in \Rr^N$ ($m \ge 1$) be unit vectors ($\|v_u\|_2 = 1$) lying in a linear subspace of dimension at most $r' \ge 1$. Suppose $|\langle v_u, v_w \rangle| \le \varepsilon$ for all $1 \le u \neq w \le m$, where $\varepsilon \in [0, 1)$ satisfies $r'\varepsilon^2 < 1$. Then
+\[
+  m \le \left\lfloor \frac{r'(1 - \varepsilon^2)}{1 - r'\varepsilon^2} \right\rfloor.
+\]
+In particular, setting $k_0 := \lfloor \frac{1}{2}\log_2 r' \rfloor$ and $\varepsilon := 2^{-(k_0+1)}$ (so $4^{k_0} \le r' \le 4^{k_0+1} - 1$ and $\varepsilon^2 = 4^{-(k_0+1)} < 1/r'$), the integer
+\[
+  \mmax(r') := \left\lfloor \frac{r'(4^{k_0+1}-1)}{4^{k_0+1}-r'} \right\rfloor
+\]
+satisfies $m \le \mmax(r')$, $\mmax(r') \le (r')^2$ for all integers $r' \ge 1$, and $\mmax(r') < \frac{4}{4-t} r' \le 2r'$ whenever $r' = t \cdot 4^{k_0}$ with $t \in [1, 2]$.
+\end{lemma}
+
+\begin{proof}
+Let $\Gamma \in \Rr^{m \times m}$ be the Gram matrix $\Gamma_{u,w} = \langle v_u, v_w \rangle$. Then $\Gamma$ is symmetric positive semidefinite with $\Gamma_{u,u} = 1$ for all $u \in [m]$ and $s := \rankR(\Gamma) \le r'$. Since $m \ge 1$ and $\tr(\Gamma) = m > 0$, we have $1 \le s \le r'$. Let $\sigma_1, \dots, \sigma_s > 0$ be the positive eigenvalues of $\Gamma$. Then $\sum_{i=1}^s \sigma_i = \tr(\Gamma) = m$ and
+\[
+  \sum_{i=1}^s \sigma_i^2 = \tr(\Gamma^2) = \sum_{u,w=1}^m \Gamma_{u,w}^2 = m + \sum_{u \neq w} \Gamma_{u,w}^2 \le m + m(m-1)\varepsilon^2.
+\]
+By the Cauchy--Schwarz inequality (following~\cite{Wel74} and~\cite[Proposition~9.1]{Alo03}),
+\[
+  m^2 = \left(\sum_{i=1}^s \sigma_i\right)^2 \le s \sum_{i=1}^s \sigma_i^2 \le r'\bigl(m + m(m-1)\varepsilon^2\bigr).
+\]
+Dividing by $m > 0$ and rearranging yields $m(1 - r'\varepsilon^2) \le r'(1 - \varepsilon^2)$. Since $1 - r'\varepsilon^2 > 0$ and $m$ is an integer, $m \le \lfloor r'(1-\varepsilon^2)/(1 - r'\varepsilon^2) \rfloor$.
+
+Substituting $\varepsilon^2 = 4^{-(k_0+1)}$ gives $m \le \mmax(r')$. To prove $\mmax(r') \le (r')^2$, factor the exact difference
+\[
+  r'(4^{k_0+1} - r') - (4^{k_0+1} - 1) = (r' - 1)(4^{k_0+1} - r' - 1) \ge 0,
+\]
+which holds since $1 \le r' \le 4^{k_0+1} - 1$; dividing by $4^{k_0+1} - r' > 0$ and multiplying by $r'$ gives $\mmax(r') \le (r')^2$. Finally, if $r' = t \cdot 4^{k_0}$ with $t \in [1,2]$, then
+\[
+  \mmax(r') \le \frac{r'(4^{k_0+1}-1)}{4^{k_0+1} - t \cdot 4^{k_0}} < \frac{4^{k_0+1} r'}{(4 - t)4^{k_0}} = \frac{4}{4 - t} r' \le 2r'. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Greedy quadratic-rank clustering]\label{lem:cluster}
+Let $M \in \{0,1\}^{\Ff_2^a \times Y}$ have pairwise distinct column-quadratic functions $\{f_y : y \in Y\}$, and let $A = J - 2M$ have $r' = \rankR(A) \ge 1$ and $k_0 = \lfloor \frac{1}{2}\log_2 r' \rfloor$. There exists a partition $Y = C_1 \sqcup \cdots \sqcup C_m$ with centers $y_j \in C_j$ ($j \in [m]$) such that $m \le \mmax(r')$ and, for every $j \in [m]$ and every $y \in C_j$, the shifted quadratic function $q_{j,y} := f_y \oplus f_{y_j}$ satisfies $\rankF(M_{q_{j,y}}) \le 2k_0$.
+\end{lemma}
+
+\begin{proof}
+Initialize $U_0 := Y$. For $j = 1, 2, \dots$ while $U_{j-1} \neq \emptyset$, select an arbitrary center $y_j \in U_{j-1}$, define $C_j := \{y \in U_{j-1} : \rankF(M_{f_y \oplus f_{y_j}}) \le 2k_0\}$, and set $U_j := U_{j-1} \setminus C_j$. Because $y_j \in C_j$ (as $M_0 = 0$ has rank $0 \le 2k_0$) and $Y$ is finite, the procedure terminates in $m \ge 1$ steps with a valid partition.
+
+For any two distinct centers $y_u, y_w$ with $1 \le u < w \le m$, we have $y_w \in U_u = U_{u-1} \setminus C_u$, so $\rankF(M_{f_{y_w} \oplus f_{y_u}}) > 2k_0$. By Lemma~\ref{lem:dickson}(2), alternating rank over $\Ff_2$ is even, hence $\rankF(M_{f_{y_w} \oplus f_{y_u}}) \ge 2k_0 + 2$. Define unit vectors $v_u := 2^{-a/2} A_{\cdot, y_u} \in \Rr^{2^a}$ for $u \in [m]$. Each $v_u$ lies in $\colR(A)$, which has dimension $r'$, and for all $u \neq w$, Lemma~\ref{lem:fourier}(4) yields
+\[
+  |\langle v_u, v_w \rangle| = \left| 2^{-a} \sum_{x \in \Ff_2^a} (-1)^{(f_{y_u} \oplus f_{y_w})(x)} \right| \le 2^{-(k_0 + 1)}.
+\]
+Applying Lemma~\ref{lem:gram} with $\varepsilon = 2^{-(k_0+1)}$ gives $m \le \mmax(r')$.
+\end{proof}
+
+\begin{lemma}[Shifted Fourier row-basis projection and projective-Parseval injectivity]\label{lem:proj}
+For every cluster $C_j$ produced by Lemma~\ref{lem:cluster},
+\[
+  |C_j| \le \sum_{d=0}^{\min(2k_0,\, r'-1)} \binom{r'}{d+1} 2^{\frac{d(d+1)}{2}+1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $j \in [m]$ and center $y_j \in C_j$. For each $y \in C_j$, write $q_y := f_y \oplus f_{y_j}$ and $g_y(x) := (-1)^{q_y(x)} = (-1)^{f_{y_j}(x)} A_{x,y}$. By Lemma~\ref{lem:cluster}, $\rankF(M_{q_y}) = 2k_y$ for an integer $0 \le k_y \le k_0$. Let $A^{(j)} \in \{\pm 1\}^{\Ff_2^a \times C_j}$ be the submatrix of $A$ restricted to columns $C_j$, let $D_j := \diag\bigl((-1)^{f_{y_j}(x)}\bigr)_{x \in \Ff_2^a}$, and let $H_a \in \{\pm 1\}^{\Ff_2^a \times \Ff_2^a}$ be the Walsh--Hadamard matrix $(H_a)_{\alpha,x} = (-1)^{\langle \alpha, x \rangle}$. Define the shifted Fourier matrix
+\[
+  \wh{A}^{(j)} := 2^{-a} H_a D_j A^{(j)} \in \Qq^{\Ff_2^a \times C_j},
+\]
+whose $y$-th column is the Fourier vector $\wh{g}_y = (\wh{g}_y(\alpha))_{\alpha \in \Ff_2^a}$. Because $D_j$ and $2^{-a}H_a$ are invertible ($D_j^2 = I$ and $H_a^2 = 2^a I$) and $C_j$ is nonempty with nonzero columns,
+\[
+  1 \le r_j := \rankR(\wh{A}^{(j)}) = \rankR(A^{(j)}) \le r'.
+\]
+Select a row basis $S_j \subseteq \Ff_2^a$ of $\wh{A}^{(j)}$ of cardinality $|S_j| = r_j \le r'$. Then for every $\beta \in \Ff_2^a$, there exist fixed scalars $\{c_{\beta,\alpha}\}_{\alpha \in S_j} \subset \Qq$ (independent of $y \in C_j$) such that
+\begin{equation}\label{eq:row-basis}
+  \wh{g}_y(\beta) = \sum_{\alpha \in S_j} c_{\beta,\alpha}\, \wh{g}_y(\alpha) \qquad \text{for all } y \in C_j.
+\end{equation}
+
+For each $y \in C_j$, let $\calA_{q_y} = \supp(\wh{g}_y) \subseteq \Ff_2^a$ be the $2k_y$-dimensional affine support subspace from Lemma~\ref{lem:fourier}, and set $I_y := S_j \cap \calA_{q_y}$. Note that $I_y \neq \emptyset$: if $\wh{g}_y(\alpha) = 0$ for all $\alpha \in S_j$, then~\eqref{eq:row-basis} would force $\wh{g}_y \equiv 0$, contradicting Parseval's identity $\sum_{\beta \in \Ff_2^a} \wh{g}_y(\beta)^2 = \Ee_x[g_y(x)^2] = 1$.
+
+Let $B_y := \affF(I_y)$ be the affine hull of $I_y$ over $\Ff_2$, and put $d_y := \dim_{\Ff_2}(B_y)$. Because $I_y \subseteq \calA_{q_y}$ and $\calA_{q_y}$ is an affine subspace of dimension $2k_y$, we have $I_y \subseteq B_y \subseteq \calA_{q_y}$. Intersecting with $S_j$ yields
+\[
+  I_y \subseteq S_j \cap B_y \subseteq S_j \cap \calA_{q_y} = I_y,
+\]
+so $S_j \cap B_y = I_y$ holds even when $B_y$ is a proper subspace of $\calA_{q_y}$. Furthermore, $B_y$ admits an affine basis $\{s_0, s_1, \dots, s_{d_y}\} \subseteq I_y \subseteq S_j$ of size $d_y + 1$, whence $0 \le d_y \le \min(2k_y,\, r_j - 1) \le \min(2k_0,\, r' - 1)$.
+
+For every $d$-dimensional affine subspace $B \subseteq \Ff_2^a$ that is the affine hull of some $(d+1)$-element subset of $S_j$, fix once and for all a canonical affine bijection $\iota_B : \Ff_2^d \xrightarrow{\sim} B$ depending only on $B$. For each $y \in C_j$, since $B_y \subseteq \calA_{q_y}$, define the restricted phase function $h_y : \Ff_2^{d_y} \to \Ff_2$ by $h_y(\theta) := \psi_{q_y}(\iota_{B_y}(\theta))$, so that $\wh{g}_y(\iota_{B_y}(\theta)) = 2^{-k_y}(-1)^{h_y(\theta)}$ for all $\theta \in \Ff_2^{d_y}$. By Lemma~\ref{lem:fourier}(3), $\degF(h_y) \le 2$.
+
+We now prove that the signature map $y \mapsto (B_y, h_y)$ is injective on $C_j$. Suppose $y, y' \in C_j$ satisfy $B_y = B_{y'} =: B$ (of dimension $d$) and $h_y = h_{y'}$. For every $\alpha \in S_j \setminus B$, we have $S_j \cap \calA_{q_y} = S_j \cap B = S_j \cap \calA_{q_{y'}}$, so $\alpha \notin \calA_{q_y}$ and $\alpha \notin \calA_{q_{y'}}$, giving $\wh{g}_y(\alpha) = 0 = \wh{g}_{y'}(\alpha)$. For every $\alpha = \iota_B(\theta) \in S_j \cap B$, we have
+\[
+  \wh{g}_{y'}(\alpha) = 2^{-k_{y'}}(-1)^{h_{y'}(\theta)} = 2^{-k_{y'}}(-1)^{h_y(\theta)} = 2^{k_y - k_{y'}} \wh{g}_y(\alpha).
+\]
+Hence $\wh{g}_{y'}(\alpha) = 2^{k_y - k_{y'}} \wh{g}_y(\alpha)$ holds for every $\alpha \in S_j$. Substituting into the linear relation~\eqref{eq:row-basis} implies that $\wh{g}_{y'}(\beta) = 2^{k_y - k_{y'}} \wh{g}_y(\beta)$ holds for every $\beta \in \Ff_2^a$. Applying Parseval's identity to both sides gives
+\[
+  1 = \sum_{\beta \in \Ff_2^a} \wh{g}_{y'}(\beta)^2 = 2^{2(k_y - k_{y'})} \sum_{\beta \in \Ff_2^a} \wh{g}_y(\beta)^2 = 2^{2(k_y - k_{y'})}.
+\]
+Hence $k_y = k_{y'}$, so $\wh{g}_{y'} = \wh{g}_y$. Inverting the Walsh--Hadamard transform yields $g_{y'} = g_y$, that is, $f_{y'} \oplus f_{y_j} = f_y \oplus f_{y_j}$, so $f_{y'} = f_y$. Since the columns indexed by $Y$ are pairwise distinct, $y' = y$.
+
+To bound $|C_j|$, count the image of $y \mapsto (B_y, h_y)$. For each $d \in \{0, 1, \dots, \min(2k_0, r' - 1)\}$, every $d$-dimensional subspace $B_y$ is the affine hull of a $(d+1)$-subset of $S_j$, giving at most $\binom{r_j}{d+1} \le \binom{r'}{d+1}$ choices for $B$. For each fixed $B$ of dimension $d$, the polynomial $h_y : \Ff_2^d \to \Ff_2$ of $\Ff_2$-degree at most~$2$ is uniquely determined by $1 + d + \binom{d}{2} = \frac{d(d+1)}{2} + 1$ binary coefficients, giving at most $2^{\frac{d(d+1)}{2}+1}$ choices for $h_y$. Summing over $d$ yields the stated bound on $|C_j|$.
+\end{proof}
+
+\begin{remark}[Subtlety of shared affine hulls with distinct alternating ranks]\label{rem:sameB}
+A subtle feature of Lemma~\ref{lem:proj} is that two distinct columns $y, y' \in C_j$ can project onto the exact same affine hull $B_y = B_{y'}$ while having strictly different alternating ranks $k_y \neq k_{y'}$ (so $B_y = \calA_{q_y}$ is full for one column while $B_{y'} \subsetneq \calA_{q_{y'}}$ is proper for the other). The signature $(B_y, h_y)$ intentionally omits $k_y$ and still remains injective: if $h_y = h_{y'}$ held as well, then $\wh{g}_y$ and $\wh{g}_{y'}$ would be proportional on $S_j$ and hence globally by~\eqref{eq:row-basis}, which Parseval's identity forbids whenever $k_y \neq k_{y'}$. Section~\ref{sec:verify} exhibits an explicit $a = 6$, $r' = 17$ matrix where this shared-subspace different-rank configuration occurs and confirms $h_y \neq h_{y'}$.
+\end{remark}
+
+Combining Lemma~\ref{lem:cluster} and Lemma~\ref{lem:proj} immediately establishes Part~(1) of Theorem~\ref{thm:main}:
+\[
+  \Ncol(M) = \sum_{j=1}^m |C_j| \le \mmax(r') \sum_{d=0}^{\min(2k_0,\, r'-1)} \binom{r'}{d+1} 2^{\frac{d(d+1)}{2}+1} = \Phi(r').
+\]
+
+\section{Analytic reduction and completion of the proofs}\label{sec:analytic}
+
+\begin{lemma}[Analytic reduction of $\Phi(r')$ with explicit constants]\label{lem:analytic}
+For every integer $r' \ge 1$ with $k_0 = \lfloor \frac{1}{2}\log_2 r' \rfloor$ and $L = \log_2 r'$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Universal bound:} $\log_2 \Phi(r') < \frac{3}{2}L^2 + \log_2(512/21) < \frac{3}{2}L^2 + \frac{37}{8}$.
+  \item \emph{Subleading bound:} For all $r' \ge 2$, $\log_2 \Phi(r') < \frac{3}{2}L^2 - L\log_2 L + 4.1\, L + 2$.
+  \item \emph{Threshold bounds:} For all $r' \ge 4095$, $\log_2 \Phi(r') < \frac{3}{2}L^2 - 1$. For all $r' \ge 16383$, $\log_2 \Phi(r') < \frac{3}{2}L^2 - 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $T(r', d) := \binom{r'}{d+1} 2^{\frac{d(d+1)}{2}+1}$. Note first the exact integer inequalities $512/21 > 24 > 16 = 2^4$ and $21^8 = 37{,}822{,}859{,}361 > 34{,}359{,}738{,}368 = 2^{35}$, which imply $\log_2(21) > 35/8$ and therefore
+\[
+  4 < \log_2\!\left(\frac{512}{21}\right) = 9 - \log_2(21) < \frac{37}{8} = 4.625.
+\]
+(In fact $21^{23} > 2^{101}$ tightens the upper bound to $106/23 < 4.61$.)
+
+\medskip
+\noindent\emph{Step A (Small ranks $k_0 = 0$, i.e., $r' \in \{1, 2, 3\}$).}
+Direct integer evaluation gives $\Phi(1) = 1 \cdot 2 = 2$, $\Phi(2) = 3 \cdot 4 = 12$, and $\Phi(3) = 9 \cdot 6 = 54$. At $r' = 1$ ($L = 0$), $\log_2 \Phi(1) = 1 < 4 < \log_2(512/21) < 37/8$. At $r' = 2$ ($L = 1$), since $12^5 = 248{,}832 < 262{,}144 = 2^{18}$, we have $\log_2 12 < 18/5 = 3.6$, so $\log_2 \Phi(2) - \frac{3}{2}L^2 < 2.1 < 4 < \log_2(512/21) < 37/8$, while $\frac{3}{2}(1) - 0 + 4.1(1) + 2 = 7.6 > 3.6$. At $r' = 3$, since $3^2 = 9 > 8 = 2^3$ and $3^5 = 243 < 256 = 2^8$, we have $1.5 < L = \log_2 3 < 1.6$. Because $54 < 64 = 2^6$, we obtain
+\[
+  \log_2 \Phi(3) - \frac{3}{2}L^2 < 6 - \frac{3}{2}(1.5)^2 = 2.625 < 4 < \log_2\!\left(\frac{512}{21}\right) < \frac{37}{8};
+\]
+also $\log_2 L < 1$, so $\frac{3}{2}L^2 - L\log_2 L + 4.1 L + 2 > 3.375 - 1.6 + 6.15 + 2 = 9.925 > 6 > \log_2 \Phi(3)$.
+
+\medskip
+\noindent\emph{Step B (Geometric domination of the $d$-sum for $k_0 \ge 1$).}
+For $k_0 \ge 1$, induction confirms $4^{k_0} \ge 2k_0 + 1$, so $r' \ge 4^{k_0}$ implies $\min(2k_0,\, r' - 1) = 2k_0$. For $0 \le d \le 2k_0 - 1$,
+\[
+  \frac{T(r', d+1)}{T(r', d)} = \frac{r' - d - 1}{d + 2} \cdot 2^{d+1}.
+\]
+If $k_0 = 1$ ($4 \le r' \le 15$), the ratio is $r' - 1 \ge 3$ at $d = 0$ and $\frac{4(r' - 2)}{3} \ge \frac{8}{3}$ at $d = 1$, whence $\sum_{d=0}^2 T(r',d) \le T(r',2)\bigl(1 + \frac{3}{8} + \frac{3}{8}\cdot\frac{1}{3}\bigr) = \frac{3}{2} T(r',2)$. If $k_0 \ge 2$ ($r' \ge 4^{k_0} \ge 16$), the ratio is $r' - 1 \ge 15$ at $d = 0$. For $1 \le d \le 2k_0 - 1$, the sequence $2^{d+1}/(d+2)$ is strictly increasing (hence at least $4/3$) and $r' - d - 1 \ge 4^{k_0} - 2k_0 \ge 4^2 - 4 = 12$ (since $4^{k_0+1} - 2(k_0+1) > 4^{k_0} - 2k_0$), giving a ratio at least $\frac{4}{3} \cdot 12 = 16 > 15$. Summing the geometric series yields $\sum_{d=0}^{2k_0} T(r', d) < \frac{15}{14} T(r', 2k_0)$. Setting $c_g := \frac{3}{2}$ for $k_0 = 1$ and $c_g := \frac{15}{14}$ for $k_0 \ge 2$, and applying $\binom{r'}{2k_0+1} \le (r')^{2k_0+1}/(2k_0+1)!$, we obtain
+\begin{equation}\label{eq:geom-dom}
+  \sum_{d=0}^{2k_0} T(r', d) \le c_g \frac{(r')^{2k_0+1}}{(2k_0+1)!} 2^{2k_0^2 + k_0 + 1}.
+\end{equation}
+
+\medskip
+\noindent\emph{Step C (Case~1: $4^{k_0} \le r' \le 2 \cdot 4^{k_0}$, $k_0 \ge 1$).}
+Write $r' = t \cdot 4^{k_0}$ with $t = 2^u \in [1,2]$, so $u \in [0,1]$ and $L = 2k_0 + u$. Combining Lemma~\ref{lem:gram} ($\mmax(r') < \frac{4}{4 - 2^u} r'$) with~\eqref{eq:geom-dom} yields
+\[
+  \Phi(r') < \frac{4 c_g}{4 - 2^u} \cdot \frac{(r')^{2k_0+2}}{(2k_0+1)!} 2^{2k_0^2 + k_0 + 1}.
+\]
+Taking $\log_2$ and subtracting $\frac{3}{2}L^2 = 6k_0^2 + 6k_0 u + \frac{3}{2}u^2$, the $k_0^2$ terms cancel identically ($4k_0^2 + 2k_0^2 - 6k_0^2 = 0$), leaving
+\[
+  \log_2 \Phi(r') - \frac{3}{2}L^2 < \log_2(4 c_g) + 5k_0 + 1 - \log_2\bigl((2k_0+1)!\bigr) + \psi_{k_0}(u),
+\]
+where $\psi_{k_0}(u) := -\log_2(4 - 2^u) - (4k_0 - 2)u - \frac{3}{2}u^2$. On $u \in [0,1]$,
+\[
+  \psi'_{k_0}(u) = \frac{2^u}{4 - 2^u} - (4k_0 - 2) - 3u \le \frac{2}{4 - 2} - 2 - 3u = -1 - 3u < 0,
+\]
+so $\psi_{k_0}(u) \le \psi_{k_0}(0) = -\log_2 3$. For $k_0 = 1$ ($c_g = 3/2$), $\frac{4 c_g}{3} = 2$, so $\log_2 \Phi(r') - \frac{3}{2}L^2 < \log_2(2 \cdot 2^6 / 6) = \log_2(64/3) < \log_2(512/21)$ (since $64 \cdot 21 = 1344 < 1536 = 3 \cdot 512$). For $k_0 \ge 2$ ($c_g = 15/14$), $\frac{4c_g}{3} \cdot 2 = \frac{20}{7}$, yielding
+\begin{equation}\label{eq:E1}
+  \log_2 \Phi(r') - \frac{3}{2}L^2 < E_1(k_0) := \log_2\!\left(\frac{20}{7} \cdot \frac{2^{5k_0}}{(2k_0+1)!}\right).
+\end{equation}
+For every $k_0 \ge 2$, $(2k_0+2)(2k_0+3) \ge 42 > 32 = 2^5$, so $E_1(k_0)$ is strictly decreasing in $k_0 \ge 2$. Evaluating at $k_0 = 2$ gives $\frac{20 \cdot 2^{10}}{7 \cdot 5!} = \frac{512}{21}$, so $E_1(k_0) \le E_1(2) = \log_2(512/21) < 37/8$ for all $k_0 \ge 2$. Evaluating at $k_0 = 6$ gives $20 \cdot 2^{31} = 42{,}949{,}672{,}960 < 43{,}589{,}145{,}600 = 7 \cdot 13!$, so $E_1(k_0) \le E_1(6) < -1$ for all $k_0 \ge 6$. Evaluating at $k_0 = 7$ gives $E_1(7) = E_1(6) + \log_2(32/210) < -1 - 2 = -3$, so $E_1(k_0) \le E_1(7) < -3$ for all $k_0 \ge 7$.
+
+\medskip
+\noindent\emph{Step D (Case~2: $2 \cdot 4^{k_0} < r' \le 4^{k_0+1} - 1$, $k_0 \ge 1$).}
+Here $L \in (2k_0 + 1,\, 2k_0 + 2)$. Combining Lemma~\ref{lem:gram} ($\mmax(r') \le (r')^2$) with~\eqref{eq:geom-dom} and $c_g \le 3/2 < 2$ gives
+\[
+  \Phi(r') < (r')^2 \cdot 2 \cdot \frac{(r')^{2k_0+1}}{(2k_0+1)!} 2^{2k_0^2 + k_0 + 1} = \frac{(r')^{2k_0+3}}{(2k_0+1)!} 2^{2k_0^2 + k_0 + 2}.
+\]
+Thus $\log_2 \Phi(r') - \frac{3}{2}L^2 < q(L) + 2k_0^2 + k_0 + 2 - \log_2((2k_0+1)!)$, where $q(L) := -\frac{3}{2}L^2 + (2k_0+3)L$. The concave quadratic $q(L)$ attains its maximum at $L^* = \frac{2k_0+3}{3} < 2k_0 + 1$ (since $(2k_0+1) - L^* = \frac{4k_0}{3} > 0$), so $q(L) < q(2k_0+1)$ on $(2k_0+1,\, 2k_0+2)$. At $L = 2k_0 + 1$, the $k_0^2$ terms cancel identically ($-6k_0^2 + 4k_0^2 + 2k_0^2 = 0$), leaving
+\begin{equation}\label{eq:E2}
+  \log_2 \Phi(r') - \frac{3}{2}L^2 < E_2(k_0) := 3k_0 + \frac{7}{2} - \log_2\bigl((2k_0+1)!\bigr).
+\end{equation}
+For all $k_0 \ge 1$, $E_2(k_0+1) - E_2(k_0) = 3 - \log_2((2k_0+2)(2k_0+3)) \le 3 - \log_2(20) < 0$, so $E_2(k_0)$ is strictly decreasing. At $k_0 = 1$, $2^{13} = 8192 < 9216 = (3!)^2 \cdot 2^8$, giving $E_2(k_0) \le E_2(1) < 4 < \log_2(512/21)$. At $k_0 = 5$ (which covers $r' = 4095$, since $2 \cdot 4^5 = 2048 < 4095 < 4^6$), $11! = 39{,}916{,}800 > 33{,}554{,}432 = 2^{25}$, so $E_2(5) < 18.5 - 25 = -6.5 < -3$. For all $k_0 \ge 6$ (including $r' = 16383$ at $k_0 = 6$), $E_2(k_0) \le E_2(6) < E_2(5) < -3$.
+
+Combining Steps~A, C, and~D proves claims~(1) and~(3): $r' = 4095$ lies in Case~2 at $k_0 = 5$ with $E_2(5) < -1$; all $r' \ge 4096$ have $k_0 \ge 6$ with $\max(E_1(6), E_2(6)) < -1$; $r' = 16383$ lies in Case~2 at $k_0 = 6$ with $E_2(6) < -3$; and all $r' \ge 16384$ have $k_0 \ge 7$ with $\max(E_1(7), E_2(7)) < -3$.
+
+\medskip
+\noindent\emph{Step E (Explicit subleading bound, claim~(2)).}
+We first verify $n! > (n/3)^n$ for every integer $n \ge 1$ by induction. For $n = 1$, $1! = 1 > 1/3$. Assuming $n! > (n/3)^n$, the binomial theorem and $j! \ge j(j-1)$ ($j \ge 2$) give
+\[
+  \left(1 + \frac{1}{n}\right)^n = 2 + \sum_{j=2}^n \frac{1}{j!}\prod_{i=0}^{j-1}\left(1 - \frac{i}{n}\right) \le 2 + \sum_{j=2}^n \frac{1}{j(j-1)} = 3 - \frac{1}{n} < 3,
+\]
+whence $(n+1)!/((n+1)/3)^{n+1} = \frac{n!}{(n/3)^n} \cdot \frac{3}{(1+1/n)^n} > 1$. Sending $n \to \infty$ also confirms $e \le 3$.
+
+Put $n := 2k_0 + 1$ and $g(x) := x\log_2(x/3)$, with derivative $g'(x) = \log_2(ex/3)$. Since $3^5 = 243 < 256 = 2^8$, we have $\log_2 3 < 1.6$ and $\frac{5}{2} + \log_2 3 < 4.1$. Also, for every real $x \ge 1$, $2^x \ge 2^{\lfloor x \rfloor} \ge \lfloor x \rfloor + 1 > x$, so $\log_2 x < x$. In Case~1 ($k_0 \ge 1$, $L \in [2k_0,\, 2k_0+1]$), we have $2k_0 \le L \le n$ and $\log_2(4c_g/3) + 1 \le 2$ (equal to~$2$ at $k_0 = 1$ and $\log_2(20/7) < 2$ for $k_0 \ge 2$). Moreover $g(n) \ge g(L)$: for $k_0 = 1$, $L \in [2,3]$ gives $g(L) \le 0 = g(3)$; for $k_0 \ge 2$, $3 < 4 \le L \le n$ and $g'(x) > 0$ on $[3, \infty)$. Substituting $\log_2(n!) > g(n) \ge g(L)$ into Step~C yields
+\[
+  \log_2 \Phi(r') - \frac{3}{2}L^2 < 2 + \frac{5}{2}L - L\log_2(L/3) = -L\log_2 L + \left(\frac{5}{2} + \log_2 3\right)L + 2 < -L\log_2 L + 4.1\,L + 2.
+\]
+In Case~2 ($k_0 \ge 1$, $L \in (2k_0+1,\, 2k_0+2)$), we have $3 \le n < L < n + 1$ and $3k_0 + \frac{7}{2} < \frac{3}{2}L + 2$. Because $e \le 3$, $g'(\xi) = \log_2(\frac{e}{3}\xi) \le \log_2 \xi < \log_2 L$ on $(n, L)$. By the Mean Value Theorem on $[n, L]$, $g(L) - g(n) = (L - n)g'(\xi) < \log_2 L < L$. Substituting $\log_2(n!) > g(n) > g(L) - L$ into~\eqref{eq:E2} yields
+\[
+  \log_2 \Phi(r') - \frac{3}{2}L^2 < \frac{3}{2}L + 2 - g(L) + L = -L\log_2 L + \left(\frac{5}{2} + \log_2 3\right)L + 2 < -L\log_2 L + 4.1\,L + 2.
+\]
+Combined with Step~A ($r' \in \{2, 3\}$), this establishes claim~(2) for all $r' \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For any matrix $M \in \{0,1\}^{\Ff_2^a \times Y}$ with $\Ncol(M)$ distinct columns, Bob sends the index of his column in $\lceil \log_2 \Ncol(M) \rceil$ bits, after which Alice computes $M_{x,y}$ locally and (in the two-way protocol-tree model) replies with one bit so both players learn $M_{x,y}$. Thus $D^{B \to A}(M) = \lceil \log_2 \Ncol(M) \rceil$ and $D(M) \le D^{B \to A}(M) + 1$.
+
+Part~(1) follows directly from Lemmas~\ref{lem:cluster} and~\ref{lem:proj}. For Part~(2), the bound in $L$ for $r' \ge 2$ is Lemma~\ref{lem:analytic}(2). For $r \ge 1$, put $L_+ = \log_2(r+1) \ge 1$ and $F(x) := \frac{3}{2}x^2 - x\log_2 x + 4.1 x + 2$. Since $e \le 3 < 4$, we have $\ln 2 > 1/2$ and $1/\ln 2 < 2$; combined with $\log_2 x < x$ on $[1,\infty)$, this gives $F'(x) = 3x - \log_2 x - \frac{1}{\ln 2} + 4.1 > 2x + 2.1 > 0$, so $F$ is strictly increasing on $[1,\infty)$. Since $r' \le r + 1$, if $r' \ge 2$ then $\log_2 \Ncol(M) < F(\log_2 r') \le F(L_+)$; if $r' = 1$ then $\log_2 \Ncol(M) \le 1 < 7.6 = F(1) \le F(L_+)$.
+
+For Part~(3), Lemma~\ref{lem:analytic}(1) yields $\log_2 \Ncol(M) < \frac{3}{2}L^2 + \log_2(512/21) < \frac{3}{2}L^2 + 37/8$. Using $\lceil z \rceil < z + 1$ gives $D^{B \to A}(M) < \frac{3}{2}L^2 + 45/8 < \frac{3}{2}L^2 + 6$ and $D(M) \le D^{B \to A}(M) + 1 < \frac{3}{2}L^2 + 7$; monotonicity of $x \mapsto \frac{3}{2}x^2$ on $[0,\infty)$ and $r' \le r + 1$ replace $L$ with $L_+$. In the degenerate case $r = 0$, $M = 0$ has $r' = 1$, $L = L_+ = 0$, $\Ncol(M) = 1$, and $D(M) = D^{B \to A}(M) = 0$.
+
+For Part~(4), if $r' \ge 4096$, Lemma~\ref{lem:analytic}(3) gives $\log_2 \Ncol(M) < \frac{3}{2}L^2 - 1$, hence $D^{B \to A}(M) < \log_2 \Ncol(M) + 1 < \frac{3}{2}L^2$. If $r \ge 4096$, then $r' \ge r - 1 \ge 4095$, so Lemma~\ref{lem:analytic}(3) again yields $\log_2 \Ncol(M) < \frac{3}{2}(\log_2 r')^2 - 1 \le \frac{3}{2}(\log_2(r+1))^2 - 1$, hence $D^{B \to A}(M) < \frac{3}{2}(\log_2(r+1))^2$. Similarly, if $r' \ge 16384$, Lemma~\ref{lem:analytic}(3) gives $\log_2 \Ncol(M) < \frac{3}{2}L^2 - 3$, so $D(M) \le D^{B \to A}(M) + 1 < \log_2 \Ncol(M) + 2 < \frac{3}{2}L^2 - 1 < \frac{3}{2}L^2$. Finally, if $r \ge 16384$, then $r' \ge r - 1 \ge 16383$, so Lemma~\ref{lem:analytic}(3) gives $D(M) < \frac{3}{2}(\log_2(r+1))^2 - 1$. Using $\ln(1 + 1/r) < 1/r$ and $\ln 2 > 1/2$, we obtain $\log_2(r+1) - \log_2 r < 2/r$ and $\log_2(r+1) + \log_2 r < 2\log_2 r + 1$. For $r \ge 16384 = 2^{14}$, the function $h(r) := r - 6(2\log_2 r + 1)$ has derivative $1 - \frac{12}{r \ln 2} > 1 - \frac{24}{r} > 0$ and $h(16384) = 16384 - 174 = 16210 > 0$, so $2\log_2 r + 1 < r/6$ and
+\[
+  \frac{3}{2}\Bigl((\log_2(r+1))^2 - (\log_2 r)^2\Bigr) < \frac{3}{2} \cdot \frac{2}{r} \cdot \frac{r}{6} = \frac{1}{2} < 1.
+\]
+Therefore $D(M) < \frac{3}{2}(\log_2 r)^2 - \frac{1}{2} < \frac{3}{2}(\log_2 r)^2$. Transposing $M$ swaps columns and rows while preserving $r$, $r'$, and $D(M)$, yielding the row-quadratic statement.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:coding}]
+If $\mathcal{C} = \emptyset$, the statement is vacuous ($r' = 0$). For nonempty $\mathcal{C} \subseteq \RM(2,a)$, form the column-quadratic Boolean matrix $M \in \{0,1\}^{\Ff_2^a \times \mathcal{C}}$ with columns $M_{x,q} = q(x)$. The columns of $A = J - 2M$ are $2^{a/2}|\psi_q\rangle$, which are pairwise distinct and satisfy $\rankR(A) = \dim_{\Rr}\operatorname{span}_{\Rr}(\mathcal{S}) = r' \ge 1$. Applying Theorem~\ref{thm:main}(1) and~(3) yields $|\mathcal{C}| = |\mathcal{S}| = \Ncol(M) \le \Phi(r') < 2^{\frac{3}{2}(\log_2 r')^2 + \frac{37}{8}}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sharp}]
+For Part~(1) (Reed--Muller family $M^{(2)}_a$, $a \ge 1$), every polynomial $q(x) = c_0 + \sum_{i=1}^a \ell_i x_i + \sum_{1 \le i < j \le a} q_{ij} x_i x_j$ over $\Ff_2$ is uniquely recovered from its values on the Hamming-weight-at-most-$2$ set $W_{\le 2} := \{x \in \Ff_2^a : |x| \le 2\}$ via $c_0 = q(0)$, $\ell_i = q(e_i) \oplus c_0$, and $q_{ij} = q(e_i \oplus e_j) \oplus q(e_i) \oplus q(e_j) \oplus c_0$. Thus all $2^{1 + a + \binom{a}{2}}$ polynomials define distinct columns and shatter $W_{\le 2}$. Since any matrix with $\Ncol$ distinct columns has VC-dimension at most $\log_2 \Ncol$, we obtain $\VC(M^{(2)}_a) = \log_2 \Ncol(M^{(2)}_a) = D^{B \to A}(M^{(2)}_a) = \frac{1}{2}a^2 + \frac{1}{2}a + 1$. For the ranks, $A^{(2)}_a$ has $2^a$ rows and contains all $2^a$ pairwise orthogonal Walsh characters $\chi_\alpha(x) = (-1)^{\langle \alpha, x \rangle}$, so $r' = \rankR(A^{(2)}_a) = 2^a$. Moreover, $M^{(2)}_a$ contains the constant-$1$ column $\mathbf{1}$ and the columns $\frac{1}{2}(\mathbf{1} - \chi_\alpha)$ for all $\alpha \in \Ff_2^a$, whose real span contains every $\chi_\alpha$ and hence all of $\Rr^{2^a}$; thus $r = \rankR(M^{(2)}_a) = 2^a$ and $a = \log_2 r$.
+
+For Part~(2) (bent-lifted non-XOR family $\wt{M}_{a_0,K}$, $a_0 \ge 1$, $K \ge 1$), let $a = a_0 + 2K$, write $x = (x',z) \in \Ff_2^{a_0} \times \Ff_2^{2K}$, and put $\beta_K(z) := \sum_{i=1}^K z_{2i-1}z_{2i} \pmod 2$. Each column $\wt{q}(x',z) = q(x') \oplus \beta_K(z)$ has $\Ff_2$-degree at most~$2$, and distinct $q$ yield distinct $\wt{q}$ (evaluate at $z = 0$), so $\Ncol(\wt{M}_{a_0,K}) = 2^{\frac{1}{2}a_0^2 + \frac{1}{2}a_0 + 1}$. Setting $b_z := (-1)^{\beta_K(z)}$ gives $\wt{A}_{a_0,K} = A^{(2)}_{a_0} \otimes b$, so $r' = \rankR(A^{(2)}_{a_0}) \cdot \rankR(b) = 2^{a_0}$. Because $K \ge 1$, $\beta_K(0^{2K}) = 0$ and $\beta_K(1,1,0,\dots,0) = 1$, so $b$ is not proportional to $\mathbf{1}_{2^{2K}}$ and $\mathbf{1}_{2^{a_0}} \otimes \mathbf{1}_{2^{2K}} \notin \Rr^{2^{a_0}} \otimes b$. Since both $q$ and $q \oplus 1$ appear in $M^{(2)}_{a_0}$, both $\frac{1}{2}(\mathbf{1} - c_q \otimes b)$ and $\frac{1}{2}(\mathbf{1} + c_q \otimes b)$ appear as columns of $\wt{M}_{a_0,K}$ for every sign column $c_q$ of $A^{(2)}_{a_0}$. Adding and subtracting them yields $\colR(\wt{M}_{a_0,K}) = (\Rr^{2^{a_0}} \otimes b) \oplus \Rr(\mathbf{1}_{2^{a_0}} \otimes \mathbf{1}_{2^{2K}})$, hence $r = \rankR(\wt{M}_{a_0,K}) = 2^{a_0} + 1$.
+
+Finally, at $x = (0^{a_0}, 1^{2K})$, flipping any coordinate $z_t$ ($1 \le t \le 2K$) flips the unique product $z_{2i-1}z_{2i}$ containing $z_t$ from~$1$ to~$0$, so $s(\wt{q}) \ge 2K$. Along the monotone path from $(0^{a_0}, 0^{2K})$ to $(0^{a_0}, 1^{2K})$ that flips $z_1, z_2, \dots, z_{2K}$ in order, $q(0^{a_0})$ stays constant while $\beta_K$ flips value at every even step $2i$ ($1 \le i \le K$), so $\alt(\wt{q}) \ge K$. And the alternating matrix $M_{\wt{q}} = M_q \oplus M_{\beta_K}$ has block-diagonal $\Ff_2$-rank $\rankF(M_q) + 2K \ge 2K$, so Lemma~\ref{lem:fourier}(1) yields $\|\wh{(-1)^{\wt{q}}}\|_0 \ge 2^{2K}$.
+\end{proof}
+
+\begin{remark}[Necessity of the full hypercube row domain]\label{rem:domain}
+The hypothesis that rows range over the full hypercube $\Ff_2^a$ (or equivalently an affine subspace isomorphic to $\Ff_2^{a'}$) is strictly essential for Theorem~\ref{thm:main}. If rows are restricted to an arbitrary proper subset $X \subsetneq \Ff_2^a$, then taking $X = \{e_1, \dots, e_a\}$ and all $2^a$ linear functions $f_y(x) = \langle y, x \rangle$ ($y \in \Ff_2^a$) yields a matrix $M \in \{0,1\}^{X \times \Ff_2^a}$ of degree~$1$ with $r = a$, $r' \le a + 1$, and $\Ncol(M) = 2^a$. Already at $a = 100$, $\log_2 \Ncol(M) = 100 > \log_2 \Phi(101) \approx 63.38$, violating Theorem~\ref{thm:main} exponentially as $a \to \infty$. Full hypercube orthogonality of Walsh characters is precisely what enforces the flat Fourier spectrum and Parseval normalization in Lemmas~\ref{lem:fourier} and~\ref{lem:proj}.
+\end{remark}
+
+\section{Clean-room computational verification}\label{sec:verify}
+
+Although every proof in Sections~\ref{sec:structural} and~\ref{sec:analytic} is completely self-contained and analytic, we built a standalone, zero-dependency Python~3 verification script (\texttt{verify\_column\_quadratic.py}, executed under \texttt{python3 -I}) that independently verifies every algebraic step in exact \texttt{int} and \texttt{fractions.Fraction} arithmetic and stress-tests the full pipeline across extremal and adversarial matrix families. It passes $471{,}345$ assertions with zero failures in under~$1$ second across six modules:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{End-to-end constructive pipeline on $12$ core matrix families:} verifies exact $\Qq$-ranks $r, r'$, constructive Dickson normal form (Lemma~\ref{lem:dickson}), exact $\Qq$-valued Walsh--Hadamard duality (Lemma~\ref{lem:fourier}), exact PSD Gram matrix Frobenius inequalities (Lemma~\ref{lem:gram}), greedy clustering (Lemma~\ref{lem:cluster}), shifted Fourier row-basis projection and signature injectivity (Lemma~\ref{lem:proj}), and exhaustive $(x,y)$ one-way protocol decoding across Reed--Muller $M^{(2)}_1, M^{(2)}_2, M^{(2)}_3$, bent-lifted $\wt{M}_{1,1}, \wt{M}_{2,1}, \wt{M}_{2,2}, \wt{M}_{3,1}$, a $4$-center multi-cluster matrix on $\Ff_2^6$, a multi-cluster matrix exercising both proper ($d_y < 2k_y$) and full ($d_y = 2k_y$) affine hulls simultaneously, and degenerate edge cases ($r = 0$, $a = 0$, $r' = 1$).
+  \item \emph{Exhaustive Lemma~\ref{lem:dickson}--\ref{lem:fourier} audit on $\Ff_2^4$:} checks every one of the $2^{11} = 2{,}048$ quadratic functions on $\Ff_2^4$, confirming exact rank parity, flat spectrum, affine support closure, and bias dichotomy across the exact rank distribution $\{0: 32,\; 2: 1{,}120,\; 4: 896\}$.
+  \item \emph{Adversarial rank-shift, Kerdock, shared-subspace, and random stress tests:} tests extreme rank shifts ($r' = r - 1$ via bent complement pairs and $r' = r + 1$ via zero-row/zero-column lifts), constructs a maximal Kerdock set $K(4)$~\cite{Ker72,MS77} of $8$ pairwise rank-$4$ alternating forms on $\Ff_2^4$ ($m = 8 \le 15 = \mmax(8)$) together with the full $256$-codeword Kerdock code, tests $30$ seeded random column-quadratic matrices on $\Ff_2^4$--$\Ff_2^6$, and executes an explicit shared-subspace different-rank matrix ($a = 6$, $r' = 17$, $k_0 = 2$, $m = 1$) containing $y_0 \equiv 0$, $y_1(x) = x_0 x_1$ ($k_1 = 1$, $|\calA_1| = 4$), $y_2(x) = x_0 x_1 \oplus x_0 \oplus x_2 x_3$ ($k_2 = 2$, $|\calA_2| = 16$), and $14$ linear characters $\alpha \in \{16,\dots,29\}$: here $y_1$ and $y_2$ share the identical $2$-dimensional affine hull $B_1 = B_2 = \{0,1,2,3\}$ (full for $y_1$, proper for $y_2$) while projective-Parseval forces $h_1 \neq h_2$.
+  \item \emph{Pure-integer certificates (zero floating point):} verifies exact values of $\Phi(r')$, the Lemma~\ref{lem:gram} factorization for $1 \le r' \le 500$, the Lemma~\ref{lem:analytic} Step~B super-geometric ratios for $4 \le r' < 300$, every integer certificate in Steps~A and~C--E, $n! > (n/3)^n$ for $1 \le n \le 50$, and exact power-of-$4$ integer inequalities $\Phi(4^{k_0}) < 16 \cdot 2^{6k_0^2}$ ($0 \le k_0 \le 30$), $2\Phi(4^{k_0}) < 2^{6k_0^2}$ ($6 \le k_0 \le 30$), and $8\Phi(4^{k_0}) < 2^{6k_0^2}$ ($7 \le k_0 \le 30$).
+  \item \emph{Exhaustive $\Phi(r')$ scan over $r' \in [1, 25000]$ and power-of-$4$ walls to $4^{30} > 10^{18}$:} confirms zero violations of strict monotonicity $\Phi(r') < \Phi(r'+1)$ or Lemma~\ref{lem:analytic} Claims~(1)--(3), locating the global maximum excess $\log_2 \Phi(r') - \frac{3}{2}(\log_2 r')^2 \approx 3.622638$ at $r' = 64$ and the exact last failing ranks for $\Phi(r')$ itself: $r' = 1110$ for excess $\ge -1$, $r' = 4344$ for excess $\ge -3$, $r' = 1097$ for $\lceil \log_2 \Phi(r') \rceil \ge \frac{3}{2}L^2$, and $r' = 4175$ for $\lceil \log_2 \Phi(r') \rceil + 1 \ge \frac{3}{2}L^2$ (matching the clean analytic power-of-$4$ thresholds $4095, 4096, 16383, 16384$ in Theorem~\ref{thm:main}).
+  \item \emph{Scope boundary and Section~\ref{sec:obstructions} obstruction witnesses:} verifies the $X = \{e_1,\dots,e_{100}\}$ exponential violation ($100 > 63.38$), the block-diagonal one-way barrier ($s = 1,\dots,5$), and the exact two-magnitude Walsh--Hadamard spectrum $(3/4,\, \pm 1/4)$ of the cubic monomial $x_1 x_2 x_3$.
+\end{enumerate}
+
+Table~\ref{tab:phi-bench} reports verified exact values and analytic margins of $\Phi(r')$ across key ranks, illustrating the power-of-$4$ sawtooth behavior and the factor-of-$3$ proximity to $\RM(2,a)$.
+
+\begin{table}[t]
+\centering
+\caption{Verified exact benchmarks of $\Phi(r')$, $\log_2 \Phi(r')$, excess $\log_2 \Phi(r') - \frac{3}{2}L^2$ ($L = \log_2 r'$), one-way bound $\lceil \log_2 \Phi(r') \rceil$, and the Reed--Muller lower bound $\frac{1}{2}L^2 + \frac{1}{2}L + 1$ at powers of~$2$.}
+\label{tab:phi-bench}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{} r c r r r r r r @{}}
+\toprule
+$r'$ & $k_0$ & $\mmax(r')$ & $\log_2 \Phi(r')$ & $\frac{3}{2}L^2$ & Excess & $\lceil \log_2 \Phi(r') \rceil$ & $\RM(2,a)$ \\
+\midrule
+$1$ & $0$ & $1$ & $1.0000$ & $0.0000$ & $+1.0000$ & $1$ & -- \\
+$2$ & $0$ & $3$ & $3.5850$ & $1.5000$ & $+2.0850$ & $4$ & $2$ \\
+$3$ & $0$ & $9$ & $5.7549$ & $3.7682$ & $+1.9867$ & $6$ & -- \\
+$4$ & $1$ & $5$ & $8.9069$ & $6.0000$ & $+2.9069$ & $9$ & $4$ \\
+$8$ & $1$ & $15$ & $13.9069$ & $13.5000$ & $+0.4069$ & $14$ & $7$ \\
+$16$ & $2$ & $21$ & $27.5237$ & $24.0000$ & $+3.5237$ & $28$ & $11$ \\
+$64$ & $3$ & $85$ & $57.6226$ & $54.0000$ & $+3.6226$ & $58$ & $22$ \\
+$256$ & $4$ & $341$ & $98.7395$ & $96.0000$ & $+2.7395$ & $99$ & $37$ \\
+$1024$ & $5$ & $1{,}365$ & $151.0865$ & $150.0000$ & $+1.0865$ & $152$ & $56$ \\
+$4095$ & $5$ & $16{,}769{,}025$ & $186.7255$ & $215.9873$ & $-29.2618$ & $187$ & -- \\
+$4096$ & $6$ & $5{,}461$ & $214.8516$ & $216.0000$ & $-1.1484$ & $215$ & $79$ \\
+$16383$ & $6$ & $268{,}402{,}689$ & $256.4559$ & $293.9963$ & $-37.5404$ & $257$ & -- \\
+$16384$ & $7$ & $21{,}845$ & $290.1556$ & $294.0000$ & $-3.8444$ & $291$ & $106$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Exact small-rank integer values verified by the script are $\Phi(1) = 2$, $\Phi(2) = 12$, $\Phi(3) = 54$, $\Phi(4) = 480$, $\Phi(8) = 15{,}360$, $\Phi(16) = 192{,}950{,}016$, and $\Phi(64) = 221{,}892{,}395{,}973{,}186{,}560$.
+
+\section{Honest remaining obstructions and open questions}\label{sec:obstructions}
+
+The general Log-Rank Conjecture remains open in both directions: Theorem~\ref{thm:main} establishes an unconditional $O((\log r)^2)$ bound only for column-quadratic (and row-quadratic) Boolean matrices on full hypercubes, and yields neither a general $o(\sqrt{r})$ upper bound nor any separation with exponent strictly exceeding~$2$. Five concrete obstructions clarify exactly where the full conjecture and adjacent generalizations stall.
+
+\subsection{Why exponent~\texorpdfstring{$2$}{2} resists current lower-bound constructions}
+
+Every super-linear separation between $D(M)$ and $\log \rankR(M)$ approaching or attaining exponent~$2$, including~\cite{GPW18,BBGJK23,Son26,Pab26}, bounds the real rank from above through the monotone $1$-partition number $\Par(M)$ or the nonnegative rank $\rankP(M)$, using $\rankR(M) \le \rankP(M) \le \Par(M)$. However, Lov\'asz~\cite{Lov90} proved (with Yannakakis~\cite{Yan91} establishing the parallel polytope-extension and biclique-partition framework) that for every Boolean matrix $M$,
+\[
+  D(M) = O\bigl((\log \rankP(M))^2\bigr) \le O\bigl((\log \Par(M))^2\bigr).
+\]
+Consequently, no construction whose rank upper bound factors through $\rankP(M)$ or $\Par(M)$ can beat exponent~$2$. Surpassing exponent~$2$ requires an explicit Boolean matrix family that genuinely exploits signed cancellations, simultaneously achieving $\log \rankP(M) = \omega(\log \rankR(M))$ and $D(M) = \omega((\log \rankR(M))^2)$.
+
+\subsection{Why column-counting cannot reach the full Log-Rank Conjecture}
+
+Theorem~\ref{thm:main} succeeds because column-quadratic structure collapses $\Ncol(M)$ from $2^{\Theta(r)}$ down to $2^{O((\log r)^2)}$, enabling a one-way protocol. For general Boolean matrices, one-way column-counting and row-counting both fail exponentially even on elementary matrices satisfying the Log-Rank Conjecture. For any even rank $r = 2s$ ($s \ge 1$), let $M_1 \in \{0,1\}^{2^s \times s}$ list all $2^s$ binary vectors of length~$s$ as its rows ($\rankR(M_1) = s$), let $M_2 := M_1^\top \in \{0,1\}^{s \times 2^s}$, and define $M := \diag(M_1, M_2)$. Then $\rankR(M) = 2s = r$ and $D(M) \le \lceil \log_2(r/2) \rceil + 3 = O(\log r)$ (players spend $2$~bits to identify their blocks, then the player on the length-$s$ side sends their index and the other replies with the output bit), yet $\Nrow(M) = \Ncol(M) = 2^{r/2} + r/2$, forcing $D^{A \to B}(M) = D^{B \to A}(M) = r/2 + 1$.
+
+\subsection{Breakdown of the proof architecture at cubic degree}
+
+Extending Theorem~\ref{thm:main} from column-quadratic ($\degF \le 2$) to column-cubic ($\degF \le 3$) Boolean matrices encounters three simultaneous structural failures. First, Lemmas~\ref{lem:dickson} and~\ref{lem:fourier} rely on Dickson's normal form, which gives every quadratic polynomial a flat Fourier spectrum of uniform magnitude $2^{-k}$ on a single $2k$-dimensional affine subspace and forces the rigid bias dichotomy $|\Ee[(-1)^q]| \in \{0, 2^{-k}\}$. Cubic polynomials over $\Ff_2^a$ have no analogous hyperbolic normal form: their Fourier spectra are neither flat nor affine-supported, and inverse Gowers $U^3$ theorems over $\Ff_2^a$ recover only approximate correlation with quadratic phases, breaking the sharp Gram packing threshold $\varepsilon = 2^{-(k_0+1)}$ in Lemmas~\ref{lem:gram} and~\ref{lem:cluster}.
+
+Second, projective-Parseval injectivity in Lemma~\ref{lem:proj} depends critically on every nonzero entry of $\wh{g}_y$ sharing the identical magnitude $2^{-k_y}$, so that support-plus-sign data on $S_j$ determines $\wh{g}_y|_{S_j}$ up to a single global scalar $2^{-k_y}$ fixed uniquely by Parseval's identity. Already for the simplest cubic monomial $q(x) = x_1 x_2 x_3$ on $\Ff_2^3$, the Fourier spectrum of $(-1)^{q(x)}$ takes two distinct nonzero magnitudes ($\wh{g}(0) = 3/4$ and $|\wh{g}(\alpha)| = 1/4$ for the $7$ nonzero frequencies $\alpha \neq 0$), so support-plus-sign data on a row basis no longer fixes $\wh{g}_y|_{S_j}$ up to a scalar. Third, the degree-$d$ Reed--Muller matrix $M^{(d)}_a$ has $r = r' = 2^a$ and $\log_2 \Ncol(M^{(d)}_a) = \sum_{i=0}^d \binom{a}{i} = \frac{1}{d!}(\log_2 r)^d + O((\log_2 r)^{d-1})$, so any column-degree-$d$ extension must control $\Theta_d((\log r)^d)$ degrees of freedom and likely requires combining partition-rank or bias-rank structure with non-projective linear-algebraic encoding.
+
+\subsection{The general upper-bound barrier}
+
+For general Boolean matrices, Hambardzumyan, Lovett, and Shirley~\cite{HLS26} proved $\srr(M) = O(r\log r)$, showing that arbitrary real coefficients can be eliminated and isolating the full conjecture in whether removing signed cancellations from a $\pm 1$-sum of $t$ combinatorial rectangles incurs at most quasipolynomial blowup. On the analytic side, the discrepancy bound $\disc(M) = \Omega(1/\sqrt{r})$ is tight in general (attained by blowups of Hadamard or random $r \times r$ matrices), capping black-box discrepancy reductions at Sudakov and Tomon's $O(\sqrt{r})$ bound~\cite{ST25}. Even if the unreviewed Cogentic claim $O(r^{1/2 - 5\times 10^{-6}})$~\cite{Cog26lr} eventually passes independent verification, improving the exponent~$1/2$ by a tiny constant still leaves an exponential gulf to $(\log r)^{O(1)}$.
+
+\subsection{Two-way complexity and complex stabilizer subspace packing}
+
+Two sharp open questions arise directly from our results. First, while Proposition~\ref{prop:sharp} shows that Theorem~\ref{thm:main}'s quadratic exponent~$2$ is exact for $\log_2 \Ncol(M)$, $D^{B \to A}(M)$, and $\VC(M)$, it remains open whether the two-way deterministic communication complexity $D(M)$ of a column-quadratic Boolean matrix can ever reach $\Omega((\log r)^2)$. Both $M^{(2)}_a$ and $\wt{M}_{a_0,K}$ admit $O(\log r)$-bit two-way protocols: for $\wt{M}_{a_0,K}$, Alice sends $x' \in \Ff_2^{a_0}$ and the single bit $\beta_K(z)$ to Bob, who evaluates $q(x') \oplus \beta_K(z)$ and replies with one bit, using $a_0 + 2 = O(\log r)$ bits total. By contrast, in a multi-cluster column-quadratic matrix with $m = \Theta(r)$ distinct bent centers on $a \gg r$ variables, Alice cannot identify which bent center applies before receiving information from Bob; determining whether multi-cluster matrices force $D(M) = \Omega((\log r)^2)$ or always collapse to $D(M) = O(\log r)$ is open.
+
+Second, Corollary~\ref{cor:coding} bounds the number of real quadratic phase states $2^{-a/2}\sum_{x \in \Ff_2^a} (-1)^{q(x)}|x\rangle$ in an $r'$-dimensional subspace of $\Rr^{2^a}$ by $\Phi(r')$ independently of $a$. Arbitrary complex $n$-qubit stabilizer states have amplitudes supported on affine subspaces of $\Ff_2^n$ with $\Zz/4\Zz$-valued quadratic phases $i^{\ell(x)}(-1)^{q(x)}$, where inner-product magnitudes still belong to $\{0, 2^{-k/2}\}$ and Fourier supports remain affine. Extending Lemmas~\ref{lem:dickson}--\ref{lem:proj} to obtain an ambient-dimension-free bound $2^{O((\log r')^2)}$ on the number of distinct complex $n$-qubit stabilizer states (up to global phase) contained in an $r'$-dimensional subspace of $\Cc^{2^n}$ is a natural next step.
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, literature verification, exposition, and independent verification scripting. Formal verification in Lean~4 has not yet been carried out. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+
+\noindent\textbf{Data availability.} The standalone clean-room Python verification script (\texttt{verify\_column\_quadratic.py}) reproducing all $471{,}345$ exact algebraic, integer, and adversarial checks and all numerical entries of Table~\ref{tab:phi-bench} accompanies this manuscript.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Alo03}
+N.~Alon,
+\emph{Problems and results in extremal combinatorics, I},
+Discrete Math. \textbf{273} (2003), no.~1--3, 31--53,
+doi:10.1016/S0012-365X(03)00227-9.
+
+\bibitem{AS89}
+N.~Alon and P.~D. Seymour,
+\emph{A counterexample to the rank-coloring conjecture},
+J. Graph Theory \textbf{13} (1989), no.~4, 523--525.
+
+\bibitem{ABT19}
+A.~Anshu, N.~G. Boddu, and D.~Touchette,
+\emph{Quantum log-approximate-rank conjecture is also false},
+in \emph{Proc. 60th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2019, pp.~982--994,
+doi:10.1109/FOCS.2019.00063.
+
+\bibitem{BHT25}
+I.~Balla, L.~Hambardzumyan, and I.~Tomon,
+\emph{Factorization norms and an inverse theorem for MaxCut},
+in \emph{Proc. 66th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2025,
+arXiv:2506.23989.
+
+\bibitem{BBGJK23}
+K.~Balodis, S.~Ben-David, M.~G\"o\"os, S.~Jain, and R.~Kothari,
+\emph{Unambiguous DNFs and Alon--Saks--Seymour},
+SIAM J. Comput. (2023), FOCS21--FOCS157 (preliminary version in FOCS~2021, pp.~116--124),
+doi:10.1137/22M1480616.
+
+\bibitem{BSLRZ14}
+E.~Ben-Sasson, S.~Lovett, and N.~Ron-Zewi,
+\emph{An additive combinatorics approach relating rank to communication complexity},
+J. ACM \textbf{61} (2014), no.~4, Art.~22,
+doi:10.1145/2629400.
+
+\bibitem{BLS26}
+G.~Beniamini, N.~Linial, and A.~Shraibman,
+\emph{The Rank--Ramsey problem and the log-rank conjecture},
+Combin. Probab. Comput. \textbf{35} (2026), no.~4, 568--597.
+
+\bibitem{BBCDL26}
+S.~K. Bhattacharya, F.~Byramji, A.~Chattopadhyay, Y.~Dahiya, and S.~Lovett,
+\emph{Quantum-classical equivalence for AND-functions},
+preprint, arXiv:2606.03249 (2026).
+
+\bibitem{BdW01}
+H.~Buhrman and R.~de~Wolf,
+\emph{Communication complexity lower bounds by polynomials},
+in \emph{Proc. 16th Annual IEEE Conference on Computational Complexity (CCC)}, 2001, pp.~120--130.
+
+\bibitem{Cog26sys}
+Y.~Cai, V.~Gupta, Y.~Jiang, C.~Liaw, A.~Mehta, G.~Velegkas, and D.~Wang,
+\emph{Cogentic: Multi-agent orchestration for automated proof discovery},
+preprint, arXiv:2609.40324 (2026).
+
+\bibitem{CMS20}
+A.~Chattopadhyay, N.~S. Mande, and S.~Sherif,
+\emph{The log-approximate-rank conjecture is false},
+J. ACM \textbf{67} (2020), no.~4, Art.~24, 1--28.
+
+\bibitem{Dic01}
+L.~E. Dickson,
+\emph{Linear Groups: With an Exposition of the Galois Field Theory},
+B.~G. Teubner, Leipzig, 1901.
+
+\bibitem{Gav26}
+D.~Gavinsky,
+\emph{On the quantum communication complexity of total functions},
+preprint, arXiv:2608.18784v2 (2026).
+
+\bibitem{GL14}
+D.~Gavinsky and S.~Lovett,
+\emph{En route to the log-rank conjecture: New reductions and equivalent formulations},
+in \emph{Automata, Languages, and Programming (ICALP 2014)}, Part~I, Lecture Notes in Comput. Sci., vol.~8572, Springer, 2014, pp.~514--524.
+
+\bibitem{Cog26lr}
+Google Research (Cogentic),
+\emph{Breaking the square-root barrier for the log-rank conjecture},
+unreviewed manuscript posted 25~November~2026,
+\url{https://github.com/google-research/google-research/tree/master/cogentic_research_papers/logrank_conjecture}.
+
+\bibitem{GPW18}
+M.~G\"o\"os, T.~Pitassi, and T.~Watson,
+\emph{Deterministic communication vs.\ partition number},
+SIAM J. Comput. \textbf{47} (2018), no.~6, 2435--2450,
+doi:10.1137/16M1059369.
+
+\bibitem{GGMT25}
+W.~T. Gowers, B.~Green, F.~Manners, and T.~Tao,
+\emph{On a conjecture of Marton},
+Ann. of Math. (2) \textbf{201} (2025), no.~2, 515--549,
+arXiv:2311.05762.
+
+\bibitem{GHYY25}
+Z.~Guan, Y.~Huang, P.~Yao, and Z.~Ye,
+\emph{Quantum and classical communication complexity of permutation-invariant functions},
+preprint, arXiv:2401.00454v2 (2025).
+
+\bibitem{HLS26}
+L.~Hambardzumyan, S.~Lovett, and M.~Shirley,
+\emph{The log-rank conjecture: New equivalent formulations},
+in \emph{Proc. 41st Computational Complexity Conference (CCC)}, 2026,
+arXiv:2510.02583v3.
+
+\bibitem{HHLO24}
+H.~Hatami, K.~Hosseini, S.~Lovett, and A.~Ostuni,
+\emph{Refuting approaches to the log-rank conjecture for XOR functions},
+preprint, arXiv:2312.09400v2 (2024).
+
+\bibitem{HMST24}
+Z.~Hunter, A.~Milojevi\'c, B.~Sudakov, and I.~Tomon,
+\emph{Disjoint pairs in set systems and combinatorics of low rank matrices},
+preprint, arXiv:2411.13510 (2024).
+
+\bibitem{Ker72}
+A.~M. Kerdock,
+\emph{A class of low-rate nonlinear binary codes},
+Information and Control \textbf{20} (1972), no.~2, 182--187,
+doi:10.1016/S0019-9958(72)90376-2.
+
+\bibitem{KLMW21}
+A.~Knop, S.~Lovett, S.~McGuire, and W.~Yuan,
+\emph{Log-rank and lifting for AND-functions},
+in \emph{Proc. 53rd Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, 2021, pp.~197--208,
+doi:10.1145/3406325.3450999.
+
+\bibitem{Kot97}
+A.~Kotlov,
+\emph{Rank and chromatic number of a graph},
+J. Graph Theory \textbf{26} (1997), no.~1, 1--8.
+
+\bibitem{KL96}
+A.~Kotlov and L.~Lov\'asz,
+\emph{The rank and size of graphs},
+J. Graph Theory \textbf{23} (1996), no.~2, 185--189.
+
+\bibitem{LG26}
+F.~Le~Gall,
+\emph{Improved separations between quantum and classical communication complexity of total functions},
+preprint, arXiv:2609.16726v3 (2026).
+
+\bibitem{Li26}
+S.~Li,
+\emph{A note on matchings and co-matchings in bipartite graphs},
+preprint, arXiv:2607.23928v2 (2026).
+
+\bibitem{LZ17}
+C.~Lin and S.~Zhang,
+\emph{Sensitivity conjecture and log-rank conjecture for functions with small alternating numbers},
+in \emph{Proc. 44th International Colloquium on Automata, Languages, and Programming (ICALP)}, LIPIcs, vol.~80, 2017, Art.~51,
+doi:10.4230/LIPIcs.ICALP.2017.51.
+
+\bibitem{Lov90}
+L.~Lov\'asz,
+\emph{Communication complexity: A survey},
+in \emph{Paths, Flows, and VLSI-Layout} (B.~Korte, L.~Lov\'asz, H.~J. Pr\"omel, and A.~Schrijver, eds.), Springer-Verlag, Berlin, 1990, pp.~235--265.
+
+\bibitem{LS88}
+L.~Lov\'asz and M.~Saks,
+\emph{Lattices, M\"obius functions and communication complexity},
+in \emph{Proc. 29th Annual Symposium on Foundations of Computer Science (FOCS)}, 1988, pp.~81--90,
+doi:10.1109/SFCS.1988.21924.
+
+\bibitem{LS93}
+L.~Lov\'asz and M.~E. Saks,
+\emph{Communication complexity and combinatorial lattice theory},
+J. Comput. System Sci. \textbf{47} (1993), no.~2, 322--349.
+
+\bibitem{Lov16}
+S.~Lovett,
+\emph{Communication is bounded by root of rank},
+J. ACM \textbf{63} (2016), no.~1, Art.~1, 1--9,
+doi:10.1145/2724704.
+
+\bibitem{LWZ26}
+Y.~Lu, Q.~Wu, and Q.~Zhou,
+\emph{Triangle-free Rank--Ramsey graphs from ordered incidence lifts},
+preprint, arXiv:2610.22902 (2026).
+
+\bibitem{MS77}
+F.~J. MacWilliams and N.~J.~A. Sloane,
+\emph{The Theory of Error-Correcting Codes},
+North-Holland Mathematical Library, vol.~16, North-Holland, Amsterdam, 1977.
+
+\bibitem{MS24}
+N.~S. Mande and S.~Sanyal,
+\emph{On parity decision trees for Fourier-sparse Boolean functions},
+ACM Trans. Comput. Theory \textbf{16} (2024), no.~2, 1--26,
+doi:10.1145/3647629.
+
+\bibitem{MS82}
+K.~Mehlhorn and E.~M. Schmidt,
+\emph{Las Vegas is better than determinism in VLSI and distributed computing},
+in \emph{Proc. 14th Annual ACM Symposium on Theory of Computing (STOC)}, 1982, pp.~330--337,
+doi:10.1145/800070.802208.
+
+\bibitem{NW95}
+N.~Nisan and A.~Wigderson,
+\emph{On rank vs.\ communication complexity},
+Combinatorica \textbf{15} (1995), no.~4, 557--565.
+
+\bibitem{Pab26}
+C.~Pabbaraju,
+\emph{Optimal unambiguous DNFs and Alon--Saks--Seymour},
+preprint, arXiv:2608.02533v2 (2026).
+
+\bibitem{RS95}
+R.~Raz and B.~Spieker,
+\emph{On the ``log rank''-conjecture in communication complexity},
+Combinatorica \textbf{15} (1995), no.~4, 567--588.
+
+\bibitem{Raz92}
+A.~A. Razborov,
+\emph{The gap between the chromatic number of a graph and the rank of its adjacency matrix is superlinear},
+Discrete Math. \textbf{108} (1992), no.~1--3, 393--396.
+
+\bibitem{SdW19}
+M.~Sinha and R.~de~Wolf,
+\emph{Exponential separation between quantum communication and logarithm of approximate rank},
+in \emph{Proc. 60th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2019, pp.~966--981,
+doi:10.1109/FOCS.2019.00065.
+
+\bibitem{Son26}
+Z.~Song,
+\emph{Alphabet-preserving lifting for the log-rank conjecture},
+preprint, arXiv:2608.01812 (2026).
+
+\bibitem{ST25}
+B.~Sudakov and I.~Tomon,
+\emph{Matrix discrepancy and the log-rank conjecture},
+Math. Program. \textbf{212} (2025), no.~1--2, 567--579,
+doi:10.1007/s10107-024-02117-9, arXiv:2311.18524.
+
+\bibitem{Tar26}
+Y.~Tarannikov,
+\emph{On a Boolean function without bold folding in the spectrum support and implications for greedy approaches to PDT depth},
+preprint, arXiv:2607.04806 (2026).
+
+\bibitem{TWXZ13}
+H.~Y. Tsang, C.~H. Wong, N.~Xie, and S.~Zhang,
+\emph{Fourier sparsity, spectral norm, and the log-rank conjecture},
+in \emph{Proc. 54th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2013, pp.~658--667,
+arXiv:1304.1245.
+
+\bibitem{WW26}
+H.~Wang and P.~Wu,
+\emph{Efficient randomized communication without large monochromatic rectangles},
+preprint, arXiv:2609.20763 (2026).
+
+\bibitem{Wel74}
+L.~R. Welch,
+\emph{Lower bounds on the maximum cross correlation of signals},
+IEEE Trans. Inform. Theory \textbf{20} (1974), no.~3, 397--399,
+doi:10.1109/TIT.1974.1055219.
+
+\bibitem{Yan91}
+M.~Yannakakis,
+\emph{Expressing combinatorial optimization problems by linear programs},
+J. Comput. System Sci. \textbf{43} (1991), no.~3, 441--466.
+
+\bibitem{Zha26}
+S.~Zhang,
+\emph{Parity decision trees of depth $O(4^d \log \|\widehat{f}\|_1)$ for Boolean functions $f$ of $\mathbb{F}_2$-degree $d$},
+preprint, arXiv:2611.03452 (2026).
+
+\end{thebibliography}
+
+\end{document}

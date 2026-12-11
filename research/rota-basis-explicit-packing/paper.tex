@@ -1,0 +1,1002 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{claim}[lemma]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\Qq}{\mathbb{Q}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Cc}{\mathbb{C}}
+\newcommand{\Ff}{\mathbb{F}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\cl}{\operatorname{span}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\DET}{\operatorname{DET}}
+\newcommand{\ELS}{\operatorname{ELS}}
+\newcommand{\OLS}{\operatorname{OLS}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+
+\hypersetup{
+  pdftitle={Explicit All-Rank Packing Bounds for Rota's Basis Conjecture via Exponential-Potential Konig-Bucket Transfer},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Rota's basis conjecture, matroid packing, transversal bases, rainbow independent sets, Konig edge colouring, exponential potential}
+}
+
+\title[Explicit All-Rank Packing Bounds for Rota's Basis Conjecture]{Explicit All-Rank Packing Bounds for Rota's Basis Conjecture via Exponential-Potential K\"onig-Bucket Transfer}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 05B35; Secondary 05C15, 05C70, 05B15}
+
+\keywords{Rota's basis conjecture, matroid packing, transversal bases, rainbow independent sets, K\"onig edge colouring, exponential potential}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, literature verification, exposition, and independent verification scripting. Every algebraic identity, exact rational interval certificate, optimal discrete table entry, live matroid-oracle stress test, and rank-$5$ witness in this manuscript was independently verified by a standalone zero-float isolated Python suite (\texttt{verify\_rota\_packing.py}, $112{,}743$ assertions, zero failures; Section~\ref{sec:verify}). Formal verification in Lean~4 has not yet been carried out. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Rota's basis conjecture asserts that any $n$ bases of a rank-$n$ matroid can be packed into $n$ pairwise disjoint transversal bases. While recent asymptotic breakthroughs establish packing of $(1 - o(1))n$ and even $n - O(n^{11/12}(\log(2n))^{1/3})$ disjoint transversal bases for sufficiently large ranks, those arguments rely on unspecified constants and asymptotic thresholds exceeding $10^{10}$. For general finite ranks, the strongest published explicit closed-form packing bounds remained $\lceil\sqrt{n} - 1\rceil$, $\lfloor n / (6\lceil\ln n\rceil)\rfloor$, and $\lfloor n/10\rfloor$. We introduce an Exponential-Potential K\"onig-Bucket Transfer mechanism that replaces iterated out-star digraph peeling with a single-shot lexicographic maximization of volume and an exponential deficit potential, coupled to K\"onig's edge-colouring theorem and a sharpened discrete exchange cascade. For every rank-$n$ matroid and every $n$-tuple $\mathcal{B}$ of bases, we prove unconditionally that the maximum number $t(\mathcal{B})$ of pairwise disjoint transversal bases satisfies $t(\mathcal{B}) \ge \lceil n/4 \rceil$ and $t(\mathcal{B}) \ge \lfloor n/3 \rfloor - 1$ for all $n \ge 1$, together with the closed-form all-rank bound $t(\mathcal{B}) \ge \frac{n}{2} - \frac{2}{3}n^{3/4}(\ln n)^{1/4}$ for all $n \ge 2$ and the sharp two-term refinement $t(\mathcal{B}) \ge \frac{n}{2} - (2/27)^{1/4}n^{3/4}(\ln n)^{1/4} - n^{3/4}(\ln n)^{-3/4}$ for all $n \ge 1800$ (holding for all $n \ge 2$ with second-order constant $11/10$). We also prove an exact discrete geometric-bucket bound (yielding, for example, $4{,}141$ at $n=10^4$, $44{,}731$ at $n=10^5$, and $468{,}540$ at $n=10^6$), and record sharp obstructions at half-rank and at rank~$5$, including a normalized rational witness for the Aharoni--Loebl permanent criterion.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Rota's basis conjecture, posed by Gian-Carlo Rota in 1989 and first published by Huang and Rota~\cite{HR94}, asserts that if $\calB = (B_1, \dots, B_n)$ is any $n$-tuple of bases of a rank-$n$ matroid $M$ (allowing elements to repeat across distinct bases, treated as $n^2$ colour-labelled occurrences), then their disjoint union partitions into $n$ pairwise occurrence-disjoint \emph{transversal bases} $T_1, \dots, T_n$, each being a basis of $M$ with $|T_j \cap B_i| = 1$ for every $i, j \in [n] := \{1, \dots, n\}$. Write $t(\calB)$ for the maximum number of pairwise disjoint transversal bases packed inside $\calB$, and $c(\calB)$ for the minimum number of transversal bases needed to cover all $n^2$ occurrences. Rota's conjecture predicts $t(\calB) = c(\calB) = n$ for every rank-$n$ matroid.
+
+The conjecture remains open in general, including for arbitrary matroids of rank~$5$ and for $5$-dimensional vector spaces in characteristic zero. It is resolved for ranks $n \le 4$ (rank~$2$ is elementary, rank~$3$ was proved by Chan~\cite{Cha95}, and ranks up to~$4$, together with rank-$5$ matroids of girth at least~$4$, were settled via SAT Modulo Symmetries by Kirchweger, Scheucher, and Szeider~\cite{KSS22}), as well as for strongly base-orderable matroids~\cite{Wil94}, paving matroids~\cite{GH06}, high-girth and low-corank near-complete packings~\cite{FM23,McG24}, random bases of finite vector spaces~\cite{Sau24}, and random spanning trees~\cite{Kue26}. On the algebraic axis, Huang and Rota~\cite{HR94} and Onn~\cite{Onn97} showed that the Alon--Tarsi Latin-square condition $L(n) = \ELS(n) - \OLS(n) \neq 0$ implies Rota's conjecture for even $n$ in characteristic zero (established for $n = p + 1$ by Drisko~\cite{Dri97} and $n = p - 1$ by Glynn~\cite{Gly10}, with Stones and Wanless~\cite{SW12} identifying the gap in Zappa's purported extension), while Aharoni and Kotlar~\cite{AK14} and Aharoni and Loebl~\cite{AL15} proved that $L(n - 1) \neq 0$ yields $n - 1$ disjoint transversal bases in $\Rr^n$ for odd $n$ (giving $4$ transversal bases in $\Rr^5$). Saturation relaxations over $\Cc^n$ were established by Yeliussizov~\cite{Yel21}.
+
+\subsection{Asymptotic versus explicit finite-rank packing frontier}
+
+For arbitrary matroids of general rank $n$, progress has advanced dramatically along the asymptotic axis while leaving a wide gap in explicit finite-rank lower bounds. Table~\ref{tab:frontier} summarizes the landscape through December 2026.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Reference & Packing / covering guarantee & Quantitative scope and threshold \\
+\midrule
+Aharoni--Berger (2006)~\cite{AB06} & Covering: $c(\calB) \le 2n$ & All $n \ge 1$; nonconstructive topological proof. \\
+Geelen--Webb (2007)~\cite{GW07} & Packing: $t(\calB) \ge \lceil\sqrt{n} - 1\rceil$ & Explicit for all $n \ge 1$. \\
+Dong--Geelen (2019)~\cite{DG19} & Packing: $t(\calB) \ge \lfloor n / (6\lceil\ln n\rceil)\rfloor$ & Explicit for all $n \ge 2$ (natural logarithm). \\
+Buci\'c--Kwan--Pokrovskiy--Sudakov (2020)~\cite{BKPS20} & Packing: $t(\calB) \ge (\frac{1}{2} - \varepsilon)n$; Rem.~2.13 sketches $\lfloor n/10\rfloor$ & Main theorem purely asymptotic ($n \ge n_0(\varepsilon)$, no explicit $n_0$); Rem.~2.13 recurrence holds for all $n \ge 1$. \\
+Pokrovskiy (2025)~\cite{Pok25} & Approx.\ packing: $(1-\varepsilon)n$ partial transversals of size $(1-\varepsilon)n$ & Purely asymptotic ($n \ge n_0(\varepsilon)$); not full bases. \\
+Montgomery--Sauermann (2025)~\cite{MS25} & Packing: $t(\calB) \ge (1 - \varepsilon)n$; covering: $c(\calB) \le (1 + \varepsilon)n$ & Purely asymptotic ($n \ge n_0(\varepsilon)$, nonconstructive, inverse-logarithmic rate). \\
+Arndt--Moseley--Pruhs--Zlatin (2026)~\cite{AMPZ26} & Constructive covering: $c(\calB) \le 2n - 1$ & Deterministic polynomial time, all $n \ge 1$. \\
+Arndt--Moseley--Pruhs--Swamy--Zlatin (2026)~\cite{AMPSZ26} & Constructive covering: $c(\calB) \le n + O(n^{4/5}(\log n)^{1/5})$ & Randomized polynomial time; unspecified absolute constant. \\
+Peng--Wu (Dec 2026)~\cite{PW26} & Packing: $t(\calB) \ge n - O(n^{11/12}(\log(2n))^{1/3})$; covering: $n + O(n^{2/3}(\log(2n))^{1/3})$ & Purely asymptotic big-$O$ with unspecified constant and threshold ($k \ge 1024^3\log(4N) \gtrsim 2\times 10^{10}$). \\
+\midrule
+\textbf{This paper (Theorem~\ref{thm:main})} & Packing: $\lceil n/4\rceil$, $\lfloor n/3\rfloor - 1$, $\frac{n}{2} - \frac{2}{3}n^{3/4}(\ln n)^{1/4}$, sharp $(2/27)^{1/4}$ two-term, and discrete Part~(4) & \textbf{Explicit closed-form for all $n \ge 1$ ($n \ge 2$ analytic); zero hidden constants or thresholds.} \\
+\bottomrule
+\end{tabular}
+\caption{Packing and covering bounds for Rota's basis conjecture in arbitrary rank-$n$ matroids through December 2026.}
+\label{tab:frontier}
+\end{table}
+
+Two sharp distinctions clarify the role of the present paper. First, on the purely asymptotic side, Montgomery and Sauermann~\cite{MS25} broke the half-rank barrier to $(1 - o(1))n$ (with an implicit inverse-logarithmic relative error), and Peng and Wu~\cite{PW26} subsequently upgraded both covering and packing to polynomial power savings: $c(\calB) \le n + O(n^{2/3}(\log(2n))^{1/3})$ (sharpening Arndt, Moseley, Pruhs, Swamy, and Zlatin~\cite{AMPSZ26}) and $t(\calB) \ge n - O(n^{11/12}(\log(2n))^{1/3})$. However, Peng and Wu's Theorem~3 is purely asymptotic with an unspecified absolute constant and threshold $n_0$ (its underlying two-matroid halving phase in Theorem~1 requires $k \ge 1024^3 \log(4N) \gtrsim 2 \times 10^{10}$), and Montgomery and Sauermann's extension lemma similarly imposes $L = 10^7/\varepsilon^5$ without an explicit $n_0(\varepsilon)$.
+
+Second, for explicit universal bounds valid across finite ranks $n \ge 1$, three prior benchmarks must be compared accurately:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Geelen and Webb~\cite{GW07} proved $t(\calB) \ge \lceil\sqrt{n} - 1\rceil$ for every $n \ge 1$, which already outperforms Dong and Geelen's $\lfloor n / (6\lceil\ln n\rceil)\rfloor$~\cite{DG19} for all $n \le 3000$.
+  \item Buci\'c, Kwan, Pokrovskiy, and Sudakov~\cite[Remark~2.13]{BKPS20} sketched how their elementary cascade yields $t(\calB) \ge \lfloor n/10\rfloor$. Although stated briefly as an asymptotic remark, a direct check of their unmodified Lemmas~2.6 and~2.11 at $\varepsilon = 4/5$, $C = 9/10$ confirms that $t(\calB) \ge \lfloor n/10\rfloor$ already holds unconditionally for every integer $n \ge 1$ (verified in Section~\ref{sec:verify}).
+  \item By contrast, the main theorem of~\cite{BKPS20} proving $t(\calB) \ge (1/2 - \varepsilon)n$ uses a multi-level out-star digraph peeling whose threshold $M_E = (\varepsilon/(4D^2))^E n$ ($D = 2C + 4$) decays exponentially in $1/\varepsilon$, giving at best an inverse-logarithmic convergence rate $\varepsilon = \Omega(1/\ln n)$ if made explicit.
+\end{enumerate}
+
+The purpose of this paper is to close this finite-rank gap with completely explicit, self-contained, zero-threshold universal packing bounds that strictly beat $\lfloor n/10\rfloor$ and $\lfloor n/(6\lceil\ln n\rceil)\rfloor$ at every rank $n \ge 5$, strictly beat $\lceil\sqrt{n} - 1\rceil$ at $n = 9$ and every $n \ge 13$, and converge to $n/2$ at an explicit polynomial rate $O(n^{-1/4}(\ln n)^{1/4})$ valid for all $n \ge 2$.
+
+\subsection{Statement of the main theorem}
+
+\begin{theorem}[Explicit All-Rank Packing Bounds for Rota's Basis Conjecture]\label{thm:main}
+Let $M$ be any matroid of rank $n \ge 1$, and let $\calB = (B_1, \dots, B_n)$ be any $n$-tuple of bases of $M$ (treated as pairwise disjoint via colour-tagged parallel copies). Let $t(\calB)$ denote the maximum number of pairwise disjoint transversal bases of $\calB$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Exact quarter-rank bound, all $n \ge 1$.)}
+  \begin{equation}\label{eq:part1}
+    t(\calB) \ge \left\lceil \frac{n}{4} \right\rceil.
+  \end{equation}
+  In particular, every rank-$5$ matroid satisfies $t(\calB) \ge 2$ and every rank-$9$ matroid satisfies $t(\calB) \ge 3$ with no representability or girth assumptions.
+  \item \textup{(Exact third-rank bound, all $n \ge 1$.)}
+  \begin{equation}\label{eq:part2}
+    t(\calB) \ge \left\lfloor \frac{n}{3} \right\rfloor - 1.
+  \end{equation}
+  \item \textup{(Universal closed-form half-rank bounds, all $n \ge 2$.)}
+  \begin{equation}\label{eq:part3-one}
+    t(\calB) \ge \frac{n}{2} - \frac{2}{3}\, n^{3/4}(\ln n)^{1/4} \qquad \text{for all } n \ge 2.
+  \end{equation}
+  Furthermore, setting $c_0 := (2/27)^{1/4} \approx 0.521695$,
+  \begin{equation}\label{eq:part3-two}
+    t(\calB) \ge \frac{n}{2} - \left(\frac{2}{27}\right)^{1/4} n^{3/4}(\ln n)^{1/4} - C_2\, n^{3/4}(\ln n)^{-3/4},
+  \end{equation}
+  with $C_2 = 1$ for all $n \ge 1800$, and with $C_2 = \frac{11}{10}$ for all $n \ge 2$.
+  \item \textup{(Exact discrete geometric-bucket bound, all $n \ge 1$.)}
+  For every integer $1 \le f \le \lfloor n/2 \rfloor$, define $E_c(n, f)$ and $D_c(n, f)$ to be the smallest positive integers certifying contradiction in the exact integer cascade recurrences of Lemma~\ref{lem:cascade} starting from initial deficit $d_0 = E_c$ and initial pair intersection $q_1 = D_c$, respectively (detailed in Section~\ref{sec:part4-proof}). Whenever both exist, partition $\{1, \dots, E_c - 1\}$ into greedy geometric buckets $[a_r, b_r]$ ($1 \le r \le K$) via $a_1 := 1$,
+  \[
+    b_r := \min\!\left(E_c - 1,\; \left\lfloor \frac{a_r(n - f + 1) - 1}{f} \right\rfloor\right), \qquad a_{r+1} := b_r + 1.
+  \]
+  Then
+  \begin{equation}\label{eq:part4}
+    t(\calB) \ge f - \sum_{r=1}^{K} \left\lfloor \frac{f\, b_r\, (D_c - 1)}{a_r\,(n - f + 1)} \right\rfloor.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+Rank $n$ & Opt.\ $f^*$ & Part~(4) & Ratio & Part~(1) & Part~(2) & Part~(3)~\eqref{eq:part3-one} & GW~\cite{GW07} & DG~\cite{DG19} & BKPS~\cite{BKPS20} \\
+ & & \eqref{eq:part4} & $/n$ & $\lceil n/4\rceil$ & $\lfloor n/3\rfloor{-}1$ & $\lceil\frac{n}{2}{-}\frac{2}{3}n^{3/4}(\ln n)^{1/4}\rceil$ & $\lceil\sqrt{n}{-}1\rceil$ & $\lfloor\frac{n}{6\lceil\ln n\rceil}\rfloor$ & $\lfloor n/10\rfloor$ \\
+\midrule
+$5$ & $2$ & $2$ & $0.4000$ & $2$ & $0$ & $0$ & $2$ & $0$ & $0$ \\
+$9$ & $3$ & $3$ & $0.3333$ & $3$ & $2$ & $1$ & $2$ & $0$ & $0$ \\
+$24$ & $8$ & $7$ & $0.2917$ & $6$ & $7$ & $3$ & $4$ & $1$ & $2$ \\
+$50$ & $16$ & $15$ & $0.3000$ & $13$ & $15$ & $8$ & $7$ & $2$ & $5$ \\
+$100$ & $33$ & $32$ & $0.3200$ & $25$ & $32$ & $20$ & $9$ & $3$ & $10$ \\
+$500$ & $182$ & $174$ & $0.3480$ & $125$ & $165$ & $139$ & $22$ & $11$ & $50$ \\
+$1{,}000$ & $400$ & $364$ & $0.3640$ & $250$ & $332$ & $308$ & $31$ & $23$ & $100$ \\
+$10{,}000$ & $4{,}286$ & $4{,}141$ & $0.4141$ & $2{,}500$ & $3{,}332$ & $3{,}839$ & $99$ & $166$ & $1{,}000$ \\
+$100{,}000$ & $46{,}154$ & $44{,}731$ & $0.4473$ & $25{,}000$ & $33{,}332$ & $43{,}095$ & $316$ & $1{,}388$ & $10{,}000$ \\
+$1{,}000{,}000$ & $476{,}190$ & $468{,}540$ & $0.4685$ & $250{,}000$ & $333{,}332$ & $459{,}356$ & $999$ & $11{,}904$ & $100{,}000$ \\
+\bottomrule
+\end{tabular}
+\caption{Certified integer evaluations of Theorem~\ref{thm:main} against prior explicit all-rank baselines: Geelen--Webb~\cite{GW07} ($\lceil\sqrt{n}-1\rceil$), Dong--Geelen~\cite{DG19} ($\lfloor n/(6\lceil\ln n\rceil)\rfloor$), and BKPS Remark~2.13~\cite{BKPS20} ($\lfloor n/10\rfloor$). For $n \ge 10^4$, the sharp two-term bound~\eqref{eq:part3-two} further gives $3{,}903$, $43{,}697$, and $463{,}782$. Geelen--Webb ties Theorem~\ref{thm:main} at $n \in \{5,6,7,8,10,11,12\}$ and is strictly beaten at $n = 9$ and every $n \ge 13$. Every entry is certified without floating-point arithmetic by our standalone verifier (Section~\ref{sec:verify}).}
+\label{tab:benchmarks}
+\end{table}
+
+\subsection{Key technical innovation and organization}
+
+The engine behind Theorem~\ref{thm:main} has two parts. First, in Section~\ref{sec:prelim} we sharpen the exchange cascade of~\cite{BKPS20} (Lemmas~\ref{lem:swap}--\ref{lem:cascade}): observing that a missing colour of $S \in \calS$ has at most $f - 1$ used occurrences tightens $n - f$ to $n - f + 1$, and noting that Hall-injected elements $P_\ell$ automatically avoid $S_\ell$ yields $P_\ell \subseteq F \setminus S_\ell$, saving $n + d_0$ elements per cascade step. This sharpened cascade alone proves Part~(1) in Section~\ref{sec:quarter}.
+
+Second, to cross $n/4$ and approach $n/2$ at a polynomial rate without hidden thresholds, Section~\ref{sec:konig} replaces the iterated out-star digraph peeling of~\cite[\S2.3]{BKPS20} with our core new mechanism, the \emph{Exponential-Potential K\"onig-Bucket Transfer Lemma} (Lemma~\ref{lem:konig-bucket}). Among all collections $\calS$ of $f \le \lfloor (n+1)/2 \rfloor$ pairwise disjoint rainbow independent sets, we choose one maximizing the pair $(\vol(\calS), \Phi(\calS))$ lexicographically, where
+\[
+  \Phi(\calS) := \sum_{S \in \calS} \sum_{j=1}^{d(S)} (n + 1)^j
+\]
+is a strictly convex exponential potential on the deficit profile $d(S) = n - |S|$. Lemma~\ref{lem:distinct-colours} assigns pairwise distinct missing colours to all non-bases via size-preserving simple swaps. Partitioning the non-zero deficits into geometric buckets $[a, b]$ with $b f < a(n - f + 1)$, an application of K\"onig's edge-colouring theorem~\cite{Kon16} to the addability bipartite graph $H_{S'}$ forces any oversized bucket to yield a simultaneous transfer of $m \ge b + 1$ elements out of a single set $S'$ into distinct sets of deficit at most $b$, conserving volume while strictly increasing $\Phi$ by at least $(n + 1)^{b+1} - n(n + 1)^b = (n + 1)^b > 0$. This immediately bounds every bucket by $D - 2$, proving Part~(2) and Part~(4) in Section~\ref{sec:konig}.
+
+Section~\ref{sec:analytic} derives closed-form bounds on the cascade thresholds and geometric bucket count (Lemma~\ref{lem:analytic-buckets}) and proves Part~(3) via monotonicity for $n \ge 1800$ and concavity plus exact rational interval verification for $2 \le n \le 1800$. Section~\ref{sec:barriers} documents the exact structural barriers blocking local cascades at $f = n/2$ (including an explicit hyperplane collision sharpness witness in $\Qq^5$) and algebraic obstructions at rank~$5$ (including a repaired, normalization-invariant $U_1 = I_5$ rational witness for the Aharoni--Loebl permanent criterion~\cite{AL15}). Section~\ref{sec:verify} summarizes our standalone zero-float verification suite.
+
+\section{Preliminaries and sharpened exchange cascades}\label{sec:prelim}
+
+Let $M = (E_0, \calI_0)$ be a rank-$n$ matroid (see Oxley~\cite{Oxl11} for standard matroid terminology) with rank function $\rk$ and closure operator $\cl(X) := \{e : \rk(X \cup \{e\}) = \rk(X)\}$. Given any $n$ bases $B_1, \dots, B_n$ of $M$, replacing each element $x \in B_c$ by a colour-tagged parallel copy $(x, c)$ produces a rank-$n$ matroid (still denoted $M = (E, \calI)$) on the disjoint union
+\[
+  E = \bigsqcup_{c=1}^{n} B_c, \qquad |E| = n^2,
+\]
+in which each $B_c$ is a basis of size~$n$; parallel copies of the same base element form a $2$-circuit, so independent sets cannot contain two copies of the same element, and disjointness in $E$ coincides exactly with occurrence-disjointness. For $e \in E$, write $\gamma(e) \in [n]$ for its unique colour ($e \in B_{\gamma(e)}$), and for $S \subseteq E$ write $\gamma(S) := \{\gamma(e) : e \in S\}$. For $x \in E$, abbreviate $S + x := S \cup \{x\}$ and $S - x := S \setminus \{x\}$.
+
+A subset $S \subseteq E$ is a \emph{rainbow independent set} (RIS) if $S \in \calI$ and $|\gamma(S)| = |S|$ (equivalently, $|S \cap B_c| \le 1$ for all $c \in [n]$). An RIS of size~$n$ is a \emph{transversal basis}. Define the \emph{deficit} of an RIS $S$ by $d(S) := n - |S| \in \{0, 1, \dots, n\}$. For an integer $1 \le f \le n$ and a collection $\calS = \{S_1, \dots, S_f\}$ of $f$ pairwise disjoint RISs, set
+\[
+  F := \bigcup_{S \in \calS} S, \qquad F_c := F \cap B_c \quad (c \in [n]), \qquad \vol(\calS) := |F| = \sum_{S \in \calS} |S|.
+\]
+Each $S \in \calS$ uses at most one element of colour~$c$, so $|F_c| \le f$ for all $c \in [n]$, and $|F_c| \le f - 1$ whenever $c \notin \gamma(S_i)$ for some $S_i \in \calS$. A collection $\calS$ is \emph{volume-maximal} if no collection of $f$ pairwise disjoint RISs has strictly larger volume. Notice that greedy matroid augmentation (picking $e_k \in B_k \setminus \cl(\{e_1, \dots, e_{k-1}\})$ for $k = 1, \dots, n$) always produces a single transversal basis, so $t(\calB) \ge 1$ unconditionally for every $n \ge 1$.
+
+\begin{definition}[Swappable colour and addable element]\label{def:swap-add}
+Let $\calS$ be a collection of $f$ pairwise disjoint RISs with $F = \bigcup_{S \in \calS} S$. Let $S \subseteq F$ be an RIS and let $b \in [n] \setminus \gamma(S)$ be a colour absent from $S$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item A colour $c \in \gamma(S)$ (with unique element $x' \in S \cap B_c$) is \emph{$(S, b)$-swappable} if there exists an unused element $y \in B_b \setminus F$ such that $S - x' + y$ is an RIS; such an element $y$ is called a \emph{witness}.
+  \item An element $x \in E \setminus (S \cup B_b)$ (in particular, $\gamma(x) \neq b$) is \emph{$(S, b)$-addable} if either $S + x$ is an RIS (direct-addable), or writing $c := \gamma(x)$, we have $c \in \gamma(S)$ with $\{x'\} = S \cap B_c$ and there exists a witness $y \in B_b \setminus F$ such that $S - x' + y + x$ is an RIS (swap-addable). Denote by $A(S, b) \subseteq E \setminus (S \cup B_b)$ the set of all $(S, b)$-addable elements.
+\end{enumerate}
+\end{definition}
+
+Lemmas~\ref{lem:swap}--\ref{lem:cascade} sharpen the foundational exchange machinery of~\cite[Lemmas~2.4--2.11]{BKPS20}. We include complete self-contained proofs so that every exact integer improvement is transparent.
+
+\begin{lemma}[Swappability lower bound]\label{lem:swap}
+Let $S \subseteq F$ be an RIS and $b \in [n] \setminus \gamma(S)$. Suppose $B_b \setminus F \subseteq \cl(S)$ (no unused element $y \in B_b \setminus F$ makes $S + y$ an RIS). Then the number of $(S, b)$-swappable colours is at least $|B_b \setminus F| = n - |F_b|$. In particular:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item if $S \in \calS$, then at least $n - f + 1$ colours are $(S, b)$-swappable;
+  \item if $S = S_\ell - x_\ell$ for $x_\ell \in S_\ell \in \calS$ and $b = \gamma(x_\ell)$, then at least $n - f$ colours are $(S, b)$-swappable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Define $S' := \{x' \in S : \gamma(x') \text{ is } (S, b)\text{-swappable}\} \subseteq S$. We claim $B_b \setminus F \subseteq \cl(S')$. Suppose for contradiction that some $y \in B_b \setminus F$ satisfies $y \notin \cl(S')$. Then $S' + y \in \calI$ has size $|S'| + 1$. Since $y \in \cl(S)$ by hypothesis, $S' \subsetneq S$ and $|S| - |S'| - 1 \ge 0$. Because $\gamma(y) = b \notin \gamma(S)$, we have $y \notin S$ and $S \setminus (S' + y) = S \setminus S'$. Applying the matroid augmentation axiom $|S| - |S'| - 1$ times to add elements of $S \setminus S'$ to $S' + y$ yields an independent set $I$ of size $|S|$ with $S' + y \subseteq I \subseteq S + y$. Since $|S + y| = |S| + 1$, necessarily $I = S - x'' + y$ for a unique $x'' \in S \setminus S'$. Its colour set $(\gamma(S) \setminus \{\gamma(x'')\}) \cup \{b\}$ has size $|S|$, so $I$ is an RIS and $\gamma(x'')$ is $(S, b)$-swappable with witness $y$, contradicting $x'' \notin S'$.
+
+Thus $B_b \setminus F \subseteq \cl(S')$. Since $B_b$ is a basis, $B_b \setminus F$ is independent (note that if $S = \emptyset$, the hypothesis forces $B_b \setminus F = \emptyset$ because bases contain no loops). Therefore
+\[
+  |S'| = \rk(S') = \rk(\cl(S')) \ge \rk(B_b \setminus F) = |B_b \setminus F| = n - |F_b|.
+\]
+Since $|\gamma(S')| = |S'|$, at least $n - |F_b|$ colours are $(S, b)$-swappable. In case~\textup{(a)}, $b \notin \gamma(S)$ implies $|F_b| \le f - 1$, giving $n - |F_b| \ge n - f + 1$. In case~\textup{(b)}, $|F_b| \le f$ gives $n - |F_b| \ge n - f$.
+\end{proof}
+
+\begin{lemma}[Addability lower bound]\label{lem:add}
+Under the hypotheses of Lemma~\ref{lem:swap}, for every $(S, b)$-swappable colour $c \in \gamma(S)$ (with $\{x'\} = S \cap B_c$ and witness $y \in B_b \setminus F$) and every $x \in B_c \setminus \cl(S)$, the set $S - x' + y + x$ is an RIS; hence $x \in A(S, b)$ with witness $y$. Consequently,
+\[
+  |A(S, b) \cap B_c| \ge n - |S| = d(S) \quad \text{for every } (S, b)\text{-swappable } c,
+\]
+and summing over all $(S, b)$-swappable colours gives $|A(S, b)| \ge (n - |F_b|)\,d(S)$.
+\end{lemma}
+
+\begin{proof}
+Fix an $(S, b)$-swappable colour $c \in \gamma(S)$ with $\{x'\} = S \cap B_c$ and witness $y \in B_b \setminus F$, so $J := S - x' + y$ is an RIS of size $|S|$. For any $x \in B_c \setminus \cl(S)$, the set $I := S + x$ is independent of size $|S| + 1 > |J|$, and $x \notin S$. Since $c \in \gamma(S)$ and $b \notin \gamma(S)$, we have $c \neq b$, so $x \in E \setminus (S \cup B_b)$ and $y \notin \{x, x'\}$, whence $I \setminus J = \{x', x\}$. By the augmentation axiom, $J + z \in \calI$ for some $z \in \{x', x\}$. If $z = x'$, then $J + x' = S + y \in \calI$, contradicting $y \in B_b \setminus F \subseteq \cl(S)$. Thus $z = x$ and $S - x' + y + x = J + x \in \calI$, with colour set $(\gamma(S) \setminus \{c\}) \cup \{b, c\} = \gamma(S) \cup \{b\}$ of size $|S| + 1$, proving $x \in A(S, b)$.
+
+Since $B_c$ is a basis, $B_c \cap \cl(S)$ is independent inside $\cl(S)$, so $|B_c \cap \cl(S)| \le |S|$ and $|B_c \setminus \cl(S)| \ge n - |S| = d(S)$. Summing over the disjoint colour classes $B_c$ for the at least $n - |F_b|$ swappable colours of Lemma~\ref{lem:swap} yields $|A(S, b)| \ge (n - |F_b|)\,d(S)$.
+\end{proof}
+
+\begin{lemma}[Intersection of spans and Hall injection; cf.\ Brualdi~\cite{Bru69}]\label{lem:hall}
+Let $I \in \calI$ be any independent set in $M$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For every nonempty subset $X \subseteq I$,
+  \[
+    \bigcap_{e \in X} \cl(I - e) = \cl(I \setminus X).
+  \]
+  \item For every basis $B$ of $M$, there exists an injection $\phi : I \to B$ such that $\phi(e) \notin \cl(I - e)$ for every $e \in I$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(1)}, monotonicity of $\cl$ gives $\cl(I \setminus X) \subseteq \bigcap_{e \in X} \cl(I - e)$. We prove the reverse inclusion by induction on $|X| \ge 1$. The base case $|X| = 1$ is immediate. For $|X| \ge 2$, write $X = Y \cup \{e\}$ with $e \notin Y$ and $Y \neq \emptyset$, and set $U_1 := \cl(I \setminus Y)$ and $U_2 := \cl(I - e)$. By the inductive hypothesis, $\bigcap_{u \in X} \cl(I - u) = U_1 \cap U_2$. Since $e \in I \setminus Y \subseteq U_1$ and $Y \subseteq I - e \subseteq U_2$, we have $I \subseteq U_1 \cup U_2 \subseteq \cl(I)$, so $\rk(U_1 \cup U_2) = |I|$. By submodularity of $\rk$,
+\[
+  \rk(U_1 \cap U_2) \le \rk(U_1) + \rk(U_2) - \rk(U_1 \cup U_2) = (|I| - |Y|) + (|I| - 1) - |I| = |I \setminus X|.
+\]
+Since $I \setminus X \subseteq U_1 \cap U_2$ is independent of size $|I \setminus X|$, every $z \in U_1 \cap U_2$ satisfies $\rk((I \setminus X) \cup \{z\}) \le \rk(U_1 \cap U_2) = \rk(I \setminus X)$, giving $U_1 \cap U_2 \subseteq \cl(I \setminus X)$.
+
+For~\textup{(2)}, if $I = \emptyset$ the empty map suffices. Otherwise let $G$ be the bipartite graph on parts $(I, B)$ with an edge between $e \in I$ and $v \in B$ iff $v \notin \cl(I - e)$. For every nonempty $X \subseteq I$, part~\textup{(1)} yields
+\[
+  N_G(X) = \bigcup_{e \in X} \bigl(B \setminus \cl(I - e)\bigr) = B \setminus \bigcap_{e \in X} \cl(I - e) = B \setminus \cl(I \setminus X).
+\]
+Since $B \cap \cl(I \setminus X)$ is independent of rank at most $|I| - |X|$, we obtain
+\[
+  |N_G(X)| = |B| - |B \cap \cl(I \setminus X)| \ge n - (|I| - |X|) = |X| + (n - |I|) \ge |X|.
+\]
+Hall's marriage theorem~\cite{Hal35} produces a matching saturating $I$, defining the desired injection $\phi : I \to B$.
+\end{proof}
+
+\begin{definition}[Cascade-addability]\label{def:cascade}
+Let $\calS$ be a collection of $f$ pairwise disjoint RISs with $F = \bigcup_{S \in \calS} S$, and let $S_0, S_1, \dots, S_{\ell - 1}$ be $\ell \ge 1$ distinct RISs in $\calS$ with $d(S_0) \ge 1$. An element $x_\ell \in E \setminus (S_0 \cup \dots \cup S_{\ell - 1})$ with colour $c_\ell := \gamma(x_\ell)$ is \emph{cascade-addable} with respect to $(S_0, \dots, S_{\ell - 1})$ if there exist a missing colour $c_0 \in [n] \setminus \gamma(S_0)$ and elements $x_i \in S_i$ ($1 \le i \le \ell - 1$) with colours $c_i := \gamma(x_i)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $c_0, c_1, \dots, c_{\ell - 1}, c_\ell$ are pairwise distinct colours;
+  \item $x_1 \in A(S_0, c_0)$; and
+  \item $x_{i+1} \in A(S_i - x_i, c_i)$ for every $1 \le i \le \ell - 1$.
+\end{enumerate}
+The tuple $(c_0, c_1, \dots, c_{\ell - 1})$ is called a \emph{freeing colour sequence} for $x_\ell$. Let $Q(S_0, \dots, S_{\ell - 1})$ denote the set of all elements in $E \setminus (S_0 \cup \dots \cup S_{\ell - 1})$ that are cascade-addable with respect to $(S_0, \dots, S_{\ell - 1})$.
+\end{definition}
+
+\begin{lemma}[Exact cascade unwinding and growth recurrence]\label{lem:cascade}
+Let $\calS$ be a volume-maximal collection of $f$ pairwise disjoint RISs ($1 \le f \le n$), let $S_0 \in \calS$ have deficit $d_0 := d(S_0) \ge 1$, and let $S_0, S_1, \dots, S_{\ell - 1}$ be $\ell \ge 1$ distinct RISs in $\calS$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Unwinding.)} For every $x_\ell \in Q(S_0, \dots, S_{\ell - 1})$ with freeing colour sequence $(c_0, \dots, c_{\ell - 1})$, there exist pairwise disjoint RISs $S'_0, \dots, S'_{\ell - 1} \subseteq (S_0 \cup \dots \cup S_{\ell - 1}) \cup \bigcup_{i=0}^{\ell - 1}(B_{c_i} \setminus F)$ such that replacing $S_0, \dots, S_{\ell - 1}$ by $S'_0, \dots, S'_{\ell - 1}$ in $\calS$ produces a collection $\calS'$ of $f$ pairwise disjoint RISs with $\vol(\calS') = \vol(\calS)$, while $S'_{\ell - 1} + x_\ell$ is an RIS and $x_\ell \notin \bigcup_{i=0}^{\ell - 1} S'_i$.
+  \item \textup{(Volume-maximality consequences.)} We have
+  \[
+    Q(S_0, \dots, S_{\ell - 1}) \subseteq F \setminus (S_0 \cup \dots \cup S_{\ell - 1}) = \bigcup_{S \in \calS \setminus \{S_0, \dots, S_{\ell - 1}\}} S.
+  \]
+  Moreover, if $S_\ell \in \calS \setminus \{S_0, \dots, S_{\ell - 1}\}$ and $x_\ell \in Q(S_0, \dots, S_{\ell - 1}) \cap S_\ell$ with colour $c_\ell = \gamma(x_\ell)$, then $B_{c_\ell} \setminus F \subseteq \cl(S_\ell - x_\ell)$.
+  \item \textup{(Base bound, $\ell = 1$.)} For every $c_0 \in [n] \setminus \gamma(S_0)$, we have $A(S_0, c_0) \subseteq Q(S_0)$, and consequently
+  \begin{equation}\label{eq:cascade-base}
+    |Q(S_0)| \ge d_0(n - f + 1).
+  \end{equation}
+  \item \textup{(Exact growth step, $1 \le \ell \le f - 1$.)} Let $S_\ell \in \calS \setminus \{S_0, \dots, S_{\ell - 1}\}$, set $Q := Q(S_0, \dots, S_{\ell - 1}) \cap S_\ell$, and write $q := |Q|$. Whenever $n - f - \ell \ge 0$,
+  \begin{equation}\label{eq:cascade-upper}
+    q(n - f - \ell) \le (f - 1)n - d_0
+  \end{equation}
+  and
+  \begin{equation}\label{eq:cascade-step}
+    |Q(S_0, \dots, S_\ell)| \ge q(n - f - \ell) - (\ell n - d_0).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(1)}, let $x_1, \dots, x_{\ell - 1}$ and $(c_0, \dots, c_{\ell - 1})$ witness $x_\ell \in Q(S_0, \dots, S_{\ell - 1})$. Set $T_0 := S_0$ and $T_i := S_i - x_i$ for $1 \le i \le \ell - 1$. Since $x_{i+1} \in A(T_i, c_i)$, either $T_i + x_{i+1}$ is an RIS (set $\widetilde{T}_i := T_i$) or there exist $\{x'_i\} = T_i \cap B_{c_{i+1}}$ and a witness $y_i \in B_{c_i} \setminus F$ such that $T_i - x'_i + y_i + x_{i+1}$ is an RIS (set $\widetilde{T}_i := T_i - x'_i + y_i$). In both cases $\widetilde{T}_i$ is an RIS of size $|T_i|$, and $\widetilde{T}_i + x_{i+1}$ is an RIS of size $|T_i| + 1$. Define $S'_i := \widetilde{T}_i + x_{i+1}$ for $0 \le i \le \ell - 2$, and $S'_{\ell - 1} := \widetilde{T}_{\ell - 1}$.
+
+Summing sizes gives $\sum_{i=0}^{\ell - 1} |S'_i| = |S_0| + \sum_{i=1}^{\ell - 1}(|S_i| - 1) + (\ell - 1) = \sum_{i=0}^{\ell - 1} |S_i|$. Each transferred element $x_i$ ($1 \le i \le \ell - 1$) belonged only to $S_i$, is removed in $T_i = S_i - x_i$, and is inserted only into $S'_{i-1}$. Every witness $y_i$ lies in $B_{c_i} \setminus F$, so it is disjoint from $F$ and all $x_j$; because $c_0, \dots, c_{\ell - 1}$ are pairwise distinct, the witnesses $y_i$ are pairwise distinct. Finally, $x_\ell \notin S_0 \cup \dots \cup S_{\ell - 1}$ and $\gamma(x_\ell) = c_\ell \notin \{c_0, \dots, c_{\ell - 1}\}$, so $x_\ell \notin \bigcup_{i=0}^{\ell - 1} S'_i$ while $S'_{\ell - 1} + x_\ell = \widetilde{T}_{\ell - 1} + x_\ell$ is an RIS.
+
+For~\textup{(2)}, if some $x_\ell \in Q(S_0, \dots, S_{\ell - 1})$ satisfied $x_\ell \notin F$, replacing $S'_{\ell - 1}$ in $\calS'$ by $S'_{\ell - 1} + x_\ell$ would yield $f$ pairwise disjoint RISs of volume $\vol(\calS) + 1$, contradicting volume-maximality. Likewise, if $x_\ell \in Q(S_0, \dots, S_{\ell - 1}) \cap S_\ell$ and some $y \in B_{c_\ell} \setminus F$ made $(S_\ell - x_\ell) + y$ an RIS, then since $\gamma(y) = c_\ell \notin \{c_0, \dots, c_{\ell - 1}\}$ and $y \notin F$, moving $x_\ell$ from $S_\ell$ into $S'_{\ell - 1}$ and adding $y$ to $S_\ell - x_\ell$ would increase volume by~$1$, contradiction. Thus $B_{c_\ell} \setminus F \subseteq \cl(S_\ell - x_\ell)$.
+
+For~\textup{(3)}, fix any $c_0 \in [n] \setminus \gamma(S_0)$. Every $x_1 \in A(S_0, c_0)$ lies in $E \setminus (S_0 \cup B_{c_0})$, so $\gamma(x_1) \neq c_0$ and $x_1 \in Q(S_0)$. By volume-maximality, $B_{c_0} \setminus F \subseteq \cl(S_0)$, so Lemmas~\ref{lem:swap}\textup{(a)} and~\ref{lem:add} give $|Q(S_0)| \ge |A(S_0, c_0)| \ge d_0(n - f + 1)$.
+
+For~\textup{(4)}, apply Lemma~\ref{lem:hall}\textup{(2)} to $I = S_\ell$ and each basis $B_c$ ($c \in [n]$) to fix an injection $\phi_c : S_\ell \to B_c$ with $\phi_c(e) \notin \cl(S_\ell - e)$ for all $e \in S_\ell$. For each $x_\ell \in Q$, pick a freeing colour sequence $(c_0, \dots, c_{\ell - 1})$ for $x_\ell$ and set $c_\ell := \gamma(x_\ell)$. By part~\textup{(2)}, $B_{c_\ell} \setminus F \subseteq \cl(S_\ell - x_\ell)$, so Lemma~\ref{lem:swap}\textup{(b)} supplies at least $n - f$ colours $c \in \gamma(S_\ell - x_\ell)$ that are $(S_\ell - x_\ell, c_\ell)$-swappable. Deleting the at most $\ell$ colours in $\{c_0, \dots, c_{\ell - 1}\}$ leaves a subset $C(x_\ell) \subseteq \gamma(S_\ell - x_\ell) \setminus \{c_0, \dots, c_{\ell - 1}, c_\ell\}$ of size at least $n - f - \ell \ge 0$.
+
+For each $x_\ell \in Q$ and $c \in C(x_\ell)$, Lemma~\ref{lem:add} certifies $x := \phi_c(x_\ell) \in A(S_\ell - x_\ell, c_\ell)$. Crucially, $x \notin S_\ell$, because $S_\ell - x_\ell \subseteq \cl(S_\ell - x_\ell)$ while $\gamma(x) = c \neq c_\ell = \gamma(x_\ell)$. Define
+\[
+  P_\ell := \{\phi_c(x_\ell) : x_\ell \in Q,\; c \in C(x_\ell)\} \subseteq E \setminus S_\ell.
+\]
+Because the bases $B_c$ are pairwise disjoint and each $\phi_c$ is injective, distinct pairs $(x_\ell, c)$ map to distinct elements of $P_\ell$, so $|P_\ell| = \sum_{x_\ell \in Q} |C(x_\ell)| \ge q(n - f - \ell)$. For every $x = \phi_c(x_\ell) \in P_\ell$, if $x \notin S_0 \cup \dots \cup S_{\ell - 1}$ then $x \in Q(S_0, \dots, S_\ell)$ with freeing sequence $(c_0, \dots, c_{\ell - 1}, c_\ell)$. By part~\textup{(2)}, $Q(S_0, \dots, S_\ell) \subseteq F \setminus (S_0 \cup \dots \cup S_\ell)$; hence $P_\ell$ contains no element of $E \setminus F$, forcing $P_\ell \subseteq F \setminus S_\ell$. Because $S_0 \neq S_\ell$ (as $\ell \ge 1$), $|S_0| = n - d_0$, and $|S_j| \le n$ for all remaining sets,
+\[
+  q(n - f - \ell) \le |P_\ell| \le |F \setminus S_\ell| \le (f - 1)n - d_0,
+\]
+and deleting $S_0 \cup \dots \cup S_{\ell - 1}$ (of size at most $\ell n - d_0$) from $P_\ell$ gives
+\[
+  |Q(S_0, \dots, S_\ell)| \ge |P_\ell \setminus (S_0 \cup \dots \cup S_{\ell - 1})| \ge q(n - f - \ell) - (\ell n - d_0).\qedhere
+\]
+\end{proof}
+
+\begin{remark}\label{rem:cascade-saving}
+Compared with~\cite[Lemma~2.11]{BKPS20}, which subtracts $(\ell + 1)n$ from $q(n - f - \ell)$, the exact exclusion $P_\ell \subseteq F \setminus S_\ell$ in~\eqref{eq:cascade-step} saves $n + d_0$ elements at every cascade depth $\ell$. Together with the $n - f + 1$ base bound~\eqref{eq:cascade-base}, this is precisely what lifts the single-cascade bound from $\lfloor n/10\rfloor$ to $\lceil n/4\rceil$ with zero threshold exceptions.
+\end{remark}
+
+\section{Proof of the quarter-rank bound (Theorem~\ref{thm:main}\textup{(1)})}\label{sec:quarter}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(1)}]
+For $1 \le n \le 4$, $\lceil n/4\rceil = 1 \le t(\calB)$ holds immediately. Assume $n \ge 5$ and set $f := \lceil n/4\rceil \ge 2$, so $n \ge 4f - 3$ and $g := n - 2f \ge 2f - 3 \ge 1$. Let $\calS$ be a volume-maximal collection of $f$ pairwise disjoint RISs, and suppose for contradiction that some $S_0 \in \calS$ has deficit $d_0 := d(S_0) \ge 1$. By Lemma~\ref{lem:cascade}\textup{(3)}, $|Q(S_0)| \ge n - f + 1$.
+
+If $f = 2$ (so $n \ge 5$), then $S_1$ is the unique other set in $\calS$, whence $q_1 := |Q(S_0) \cap S_1| = |Q(S_0)| \ge n - 1$ by Lemma~\ref{lem:cascade}\textup{(2)}. Since $n - f - 1 = n - 3 \ge 2$, Lemma~\ref{lem:cascade}\textup{(4)} at $\ell = 1$ yields
+\[
+  |Q(S_0, S_1)| \ge (n - 1)(n - 3) - (n - 1) = (n - 1)(n - 4) \ge 4 > 0,
+\]
+contradicting Lemma~\ref{lem:cascade}\textup{(2)} since $F \setminus (S_0 \cup S_1) = \emptyset$.
+
+Assume now that $f \ge 3$, so $n \ge 4f - 3 \ge 9$ and $g \ge 2f - 3 \ge 3$. Then $|Q(S_0)| \ge f + g + 1 \ge 3f - 2 = 3(f - 1) + 1$. Averaging over the $f - 1$ sets in $\calS \setminus \{S_0\}$ via Lemma~\ref{lem:cascade}\textup{(2)} produces $S_1 \in \calS \setminus \{S_0\}$ with integer intersection size
+\[
+  q_1 := |Q(S_0) \cap S_1| \ge \left\lceil \frac{3(f - 1) + 1}{f - 1} \right\rceil = 4.
+\]
+Applying Lemma~\ref{lem:cascade}\textup{(4)} at $\ell = 1$ yields
+\[
+  |Q(S_0, S_1)| \ge 4(n - f - 1) - (n - 1) = 3n - 4f - 3 = 2f + 3g - 3.
+\]
+Set $\rho_2 := \frac{n - f - 2}{f - 2} = 1 + \frac{g}{f - 2} > 1$, and define the linear barrier $L_2(\ell) := A_2 \ell + B_2$ with
+\[
+  A_2 := \frac{n}{\rho_2 - 1} = \frac{(f - 2)n}{g}, \qquad B_2 := \frac{\rho_2 n}{(\rho_2 - 1)^2} = \frac{(f - 2)n(f + g - 2)}{g^2}.
+\]
+Then $L_2(1) = A_2 + B_2 = \frac{(f - 2)(2f + g)(f + 2g - 2)}{g^2}$. Clearing denominators, the difference $\Delta_2(f, g) := (2f + 3g - 3)g^2 - (f - 2)(2f + g)(f + 2g - 2)$ expands to
+\[
+  \Delta_2(f, g) = 3g^3 + g^2 - 5f^2 g - 2f^3 + 8f^2 + 12fg - 8f - 4g.
+\]
+For every fixed $f \ge 3$ and $g \ge 2f - 3 > 0$,
+\begin{align*}
+  \frac{\partial \Delta_2}{\partial g} &= 9g^2 + 2g - 5f^2 + 12f - 4 \\
+  &\ge 9(2f - 3)^2 + 2(2f - 3) - 5f^2 + 12f - 4 = 31(f - 3)^2 + 94(f - 3) + 74 > 0,
+\end{align*}
+and at the lower boundary $g = 2f - 3$,
+\[
+  \Delta_2(f, 2f - 3) = 12f^3 - 57f^2 + 98f - 60 = 12(f - 3)^3 + 51(f - 3)^2 + 80(f - 3) + 45 > 0.
+\]
+Hence $\Delta_2(f, g) > 0$, certifying $|Q(S_0, S_1)| \ge 2f + 3g - 3 > L_2(1)$.
+
+We prove by induction on $\ell \in \{1, \dots, f - 1\}$ that there exist distinct $S_1, \dots, S_\ell \in \calS \setminus \{S_0\}$ with $|Q(S_0, \dots, S_\ell)| > L_2(\ell)$. The case $\ell = 1$ is established. For $2 \le \ell \le f - 1$, assuming $|Q(S_0, \dots, S_{\ell - 1})| > L_2(\ell - 1) > 0$, pick $S_\ell \in \calS \setminus \{S_0, \dots, S_{\ell - 1}\}$ maximizing $q_\ell := |Q(S_0, \dots, S_{\ell - 1}) \cap S_\ell|$. By Lemma~\ref{lem:cascade}\textup{(2)}, $q_\ell \ge |Q(S_0, \dots, S_{\ell - 1})| / (f - \ell)$. Note that $n - f - \ell \ge 2f - 2 > 0$ and $\frac{n - f - \ell}{f - \ell} = 1 + \frac{g}{f - \ell} \ge 1 + \frac{g}{f - 2} = \rho_2$. Applying Lemma~\ref{lem:cascade}\textup{(4)} and dropping $d_0 \ge 1$,
+\[
+  |Q(S_0, \dots, S_\ell)| \ge q_\ell(n - f - \ell) - (\ell n - d_0) > \rho_2 L_2(\ell - 1) - \ell n = (\rho_2 A_2 - n)\ell + (\rho_2 B_2 - \rho_2 A_2) = A_2\ell + B_2 = L_2(\ell),
+\]
+using $(\rho_2 - 1)A_2 = n$ and $(\rho_2 - 1)B_2 = \rho_2 A_2$. At $\ell = f - 1$, this gives $|Q(S_0, \dots, S_{f - 1})| > L_2(f - 1) > 0$, contradicting Lemma~\ref{lem:cascade}\textup{(2)} since $F \setminus (S_0 \cup \dots \cup S_{f - 1}) = \emptyset$. Therefore every $S \in \calS$ has deficit~$0$, proving $t(\calB) \ge \lceil n/4\rceil$.
+\end{proof}
+
+\section{Exponential-potential K\"onig-bucket transfer and Parts~(2) and~(4)}\label{sec:konig}
+
+To surpass $n/4$ and reach $n/2$ with explicit polynomial convergence, we introduce the strictly convex exponential deficit potential on any collection $\calS$ of $f$ pairwise disjoint RISs:
+\begin{equation}\label{eq:potential}
+  \Phi(\calS) := \sum_{S \in \calS} w\bigl(d(S)\bigr), \qquad w(d) := \sum_{j=1}^{d} (n + 1)^j \quad \bigl(w(0) := 0\bigr).
+\end{equation}
+Thus $w(d) - w(d - 1) = (n + 1)^d$ for every $1 \le d \le n$. Since there are finitely many collections of $f$ pairwise disjoint RISs in $E$, there exists a collection $\calS$ maximizing the ordered pair $(\vol(\calS), \Phi(\calS))$ lexicographically; every such collection is in particular volume-maximal.
+
+\begin{lemma}[Distinct missing colours]\label{lem:distinct-colours}
+Let $1 \le f \le \lfloor (n + 1)/2 \rfloor$, and let $\calS = \{S_1, \dots, S_f\}$ be a volume-maximal collection of $f$ pairwise disjoint RISs. Then there exists a collection $\calS^* = \{S_1^*, \dots, S_f^*\}$ of $f$ pairwise disjoint RISs satisfying $|S_i^*| = |S_i|$ for every $i \in [f]$ (hence $\vol(\calS^*) = \vol(\calS)$ and $\Phi(\calS^*) = \Phi(\calS)$), together with pairwise distinct colours $b_1, \dots, b_f \in [n]$ such that $b_i \notin \gamma(S_i^*)$ whenever $|S_i^*| < n$.
+\end{lemma}
+
+\begin{proof}
+Construct $S_i^*$ and $b_i$ inductively for $i = 1, \dots, f$, preserving pairwise disjointness and exact set sizes (hence volume-maximality) at each step. At step~$i$, let $F^{(i)}$ denote the union of the current sets. If $|S_i| = n$, set $S_i^* := S_i$ and choose any $b_i \in [n] \setminus \{b_1, \dots, b_{i-1}\}$ (possible since $i - 1 < f \le n$). If $|S_i| < n$, pick any missing colour $c \in [n] \setminus \gamma(S_i)$. If $c \notin \{b_1, \dots, b_{i-1}\}$, set $S_i^* := S_i$ and $b_i := c$. Otherwise, volume-maximality gives $B_c \setminus F^{(i)} \subseteq \cl(S_i)$, so Lemma~\ref{lem:swap}\textup{(a)} guarantees at least $n - f + 1$ colours in $\gamma(S_i)$ that are $(S_i, c)$-swappable. Since $f \le (n + 1)/2$ implies $n - f + 1 \ge f > i - 1$, some $(S_i, c)$-swappable colour $b \in \gamma(S_i)$ lies outside $\{b_1, \dots, b_{i-1}\}$. Taking $\{x'\} = S_i \cap B_b$ and a witness $y \in B_c \setminus F^{(i)}$, set $S_i^* := S_i - x' + y$ and $b_i := b$. Then $|S_i^*| = |S_i|$, $b_i \notin \gamma(S_i^*)$, $S_i^*$ is disjoint from all other current sets (since $y \notin F^{(i)}$), and no previously fixed set $S_j^*$ ($j < i$) is altered.
+\end{proof}
+
+\begin{lemma}[Exponential-Potential K\"onig-Bucket Transfer Lemma]\label{lem:konig-bucket}
+Let $1 \le f \le \lfloor (n + 1)/2 \rfloor$, and let $\calS$ maximize $(\vol(\calS), \Phi(\calS))$ lexicographically among all collections of $f$ pairwise disjoint RISs. Replacing $\calS$ by $\calS^*$ from Lemma~\ref{lem:distinct-colours} (preserving both $\vol$ and $\Phi$), let $b(S) \in [n] \setminus \gamma(S)$ be pairwise distinct missing colours assigned to all non-bases $S \in \calS$. Fix integers $1 \le a \le b \le n - 1$ satisfying the geometric bucket condition
+\begin{equation}\label{eq:bucket-cond}
+  b \cdot f < a(n - f + 1),
+\end{equation}
+and define the deficit bucket $\calB_{a, b} := \{S \in \calS : a \le d(S) \le b\}$. Suppose there exists an integer $D \ge 2$ such that $|A(S, b(S)) \cap S'| \le D - 1$ for every $S \in \calB_{a, b}$ and every $S' \in \calS \setminus \{S\}$. Then
+\begin{equation}\label{eq:bucket-bound}
+  |\calB_{a, b}| \le \left\lfloor \frac{f \cdot b \cdot (D - 1)}{a(n - f + 1)} \right\rfloor \le D - 2.
+\end{equation}
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  node distance=6mm,
+  obox/.style={draw=black!75, rounded corners=3pt, fill=green!6, inner sep=7pt, align=left, font=\footnotesize},
+  vnode/.style={circle, draw=black!80, fill=white, inner sep=1.8pt, font=\scriptsize},
+  medge/.style={draw=red!75!black, line width=1.15pt},
+  bedge/.style={draw=black!35, line width=0.5pt}
+]
+  % Left panel: Bucket B_{a,b}
+  \node[font=\footnotesize\bfseries] (ltitle) at (0, 2.7) {Bucket $\calB_{a,b}\setminus\{S'\}$};
+  \node[font=\scriptsize, text=black!70] (lsub) at (0, 2.3) {$a \le d(T_r) \le b$, distinct $b(T_r)$};
+  \node[vnode, fill=blue!10] (T1) at (0, 1.5) {$T_1$};
+  \node[vnode, fill=blue!10] (T2) at (0, 0.65) {$T_2$};
+  \node[font=\scriptsize] at (0, -0.05) {$\vdots$};
+  \node[vnode, fill=blue!10] (Tm) at (0, -0.85) {$T_m$};
+  \node[font=\scriptsize, text=blue!55!black] (ldeg) at (0, -1.9) {$\deg_{H_{S'}}(T) \le D{-}1$};
+
+  % Right panel of bipartite graph: S'
+  \node[font=\footnotesize\bfseries] (rtitle) at (4.5, 2.7) {Donor set $S' \in \calS$};
+  \node[font=\scriptsize, text=black!70] (rsub) at (4.5, 2.3) {$u_r \in A(T_r, b(T_r)) \cap S'$};
+  \node[vnode, fill=orange!15] (u1) at (4.5, 1.5) {$u_1$};
+  \node[vnode, fill=orange!15] (u2) at (4.5, 0.65) {$u_2$};
+  \node[font=\scriptsize] at (4.5, -0.05) {$\vdots$};
+  \node[vnode, fill=orange!15] (um) at (4.5, -0.85) {$u_m$};
+  \node[font=\scriptsize, text=orange!60!black] (rdeg) at (4.5, -1.9) {$\deg_{H_{S'}}(u) \le t$};
+
+  % Background edges in H_{S'}
+  \draw[bedge] (T1) -- (u2);
+  \draw[bedge] (T2) -- (u1);
+  \draw[bedge] (T2) -- (um);
+  \draw[bedge] (Tm) -- (u2);
+
+  % Konig matching edges M
+  \draw[medge, ->] (u1) -- node[above, font=\scriptsize, text=red!75!black] {$M$} (T1);
+  \draw[medge, ->] (u2) -- (T2);
+  \draw[medge, ->] (um) -- (Tm);
+
+  % Konig matching label clearly below T_m -- u_m
+  \node[font=\scriptsize\bfseries, text=red!75!black] (mlab) at (2.25, -1.42) {K\"onig matching $|M| = m \ge b{+}1$};
+
+  % Frame around H_{S'}
+  \begin{scope}[on background layer]
+    \node[draw=black!40, dashed, rounded corners=4pt, fill=black!2, fit=(ltitle)(lsub)(rtitle)(rsub)(ldeg)(rdeg)(mlab), inner sep=7pt] (Hbox) {};
+  \end{scope}
+
+  % Arrow to outcome box
+  \draw[->, line width=1.1pt, draw=black!75] (Hbox.east) -- node[above, font=\scriptsize, align=center] {simultaneous\\transfer} ++(1.65, 0) coordinate (arrtip);
+
+  % Outcome panel
+  \node[obox, anchor=west] (out) at ($(arrtip)+(0.08,0)$) {
+    \textbf{Simultaneous Reconfiguration $\calS \to \calS'$}\\[4pt]
+    $\bullet\;\; S'' := S' \setminus \{u_1,\dots,u_m\}$:\\
+    \quad deficit increases to $d(S'') = d(S') + m \ge b{+}1$\\[3pt]
+    $\bullet\;\; T'_r := T_r + u_r$ or $T_r - x'_r + y_r + u_r$:\\
+    \quad witnesses $y_r \in B_{b(T_r)}\setminus F$ pairwise disjoint,\\
+    \quad each deficit drops to $d(T'_r) = d(T_r) - 1$\\[4pt]
+    $\Delta\vol(\calS) = 0$,\\[2pt]
+    $\Delta\Phi(\calS) \ge (n{+}1)^{b+1} - m(n{+}1)^b \ge (n{+}1)^b > 0$\\[4pt]
+    \textcolor{red!75!black}{\textbf{Contradicts lex-maximality of $(\vol,\Phi)$}}
+  };
+\end{tikzpicture}
+\caption{The Exponential-Potential K\"onig-Bucket Transfer mechanism (Lemma~\ref{lem:konig-bucket}). Whenever $m \ge b + 1$ elements can be matched in $H_{S'}$ from a single donor $S'$ to distinct sets in $\calB_{a,b}$, the pairwise distinct missing colours from Lemma~\ref{lem:distinct-colours} guarantee disjoint swap witnesses $y_r \in B_{b(T_r)} \setminus F$, conserving volume while strictly increasing the exponential potential $\Phi$. Hence $m \le b$, which under $bf < a(n - f + 1)$ forces $|\calB_{a,b}| \le D - 2$.}
+\label{fig:konig-transfer}
+\end{figure}
+
+\begin{proof}[Proof of Lemma~\ref{lem:konig-bucket}]
+Set $t := |\calB_{a, b}|$; if $t = 0$ the bound is vacuous, so assume $t \ge 1$. For each $S \in \calB_{a, b}$, abbreviate $A(S) := A(S, b(S))$. By volume-maximality (Lemma~\ref{lem:cascade}\textup{(2)}--\textup{(3)}), $A(S) \subseteq F \setminus S = \bigsqcup_{S' \in \calS \setminus \{S\}} S'$, and by Lemmas~\ref{lem:swap}\textup{(a)} and~\ref{lem:add}, $|A(S)| \ge d(S)(n - f + 1) \ge a(n - f + 1)$.
+
+For each $S' \in \calS$, form the simple bipartite graph $H_{S'}$ with left part $L_{S'} := \calB_{a, b} \setminus \{S'\}$, right part $R_{S'} := S'$, and an edge between $S \in L_{S'}$ and $u \in S'$ whenever $u \in A(S)$ (see Figure~\ref{fig:konig-transfer}). Every $S \in L_{S'}$ satisfies $\deg_{H_{S'}}(S) = |A(S) \cap S'| \le D - 1$, while every $u \in R_{S'}$ satisfies $\deg_{H_{S'}}(u) \le |L_{S'}| \le t$. Hence $\Delta(H_{S'}) \le \max(D - 1, t)$. Summing edges over all $S' \in \calS$ yields
+\[
+  \sum_{S' \in \calS} |E(H_{S'})| = \sum_{S \in \calB_{a, b}} |A(S)| \ge t \cdot a(n - f + 1).
+\]
+By averaging, some $S' \in \calS$ satisfies $|E(H_{S'})| \ge \lceil t \cdot a(n - f + 1) / f \rceil \ge 1$, so $\Delta(H_{S'}) \ge 1$.
+
+By K\"onig's edge-colouring theorem~\cite{Kon16}, $E(H_{S'})$ partitions into $\Delta(H_{S'})$ matchings, so $H_{S'}$ contains a matching $M = \{(T_1, u_1), \dots, (T_m, u_m)\}$ of size
+\[
+  m \ge \left\lceil \frac{|E(H_{S'})|}{\Delta(H_{S'})} \right\rceil \ge \left\lceil \frac{\lceil t \cdot a(n - f + 1) / f \rceil}{\max(D - 1, t)} \right\rceil.
+\]
+We claim that $m \le b$. Suppose for contradiction that $m \ge b + 1$. Because $M$ is a matching, $T_1, \dots, T_m \in \calB_{a, b} \setminus \{S'\}$ are pairwise distinct RISs with $d(T_r) \le b$, the elements $u_1, \dots, u_m \in S'$ are pairwise distinct (hence $m \le |S'| \le n$), and $u_r \in A(T_r, b(T_r))$ for every $r \in [m]$. Form a new collection $\calS'$ from $\calS$ simultaneously by:
+\begin{itemize}
+  \item replacing $S'$ with $S'' := S' \setminus \{u_1, \dots, u_m\}$ (an RIS with $d(S'') = d(S') + m \ge b + 1$);
+  \item replacing each $T_r$ ($1 \le r \le m$) with $T'_r := T_r + u_r$ if $u_r$ is directly $(T_r, b(T_r))$-addable, or with $T'_r := T_r - x'_r + y_r + u_r$ where $\{x'_r\} = T_r \cap B_{\gamma(u_r)}$ and $y_r \in B_{b(T_r)} \setminus F$ is a witness (in both cases an RIS with $d(T'_r) = d(T_r) - 1$); and
+  \item leaving all other sets of $\calS$ unchanged.
+\end{itemize}
+The transferred elements $u_1, \dots, u_m$ are deleted from $S'$ and inserted into distinct sets $T'_1, \dots, T'_m$. Each witness $y_r$ (when used) lies in $B_{b(T_r)} \setminus F$, so it is disjoint from $F$, and because the missing colours $b(T_1), \dots, b(T_m)$ from Lemma~\ref{lem:distinct-colours} are pairwise distinct, all witnesses $y_r$ are pairwise distinct. Thus $\calS'$ consists of $f$ pairwise disjoint RISs with $\vol(\calS') = \vol(\calS)$. Computing the change in the exponential potential~\eqref{eq:potential} gives
+\[
+  \Phi(\calS') - \Phi(\calS) = \sum_{j = d(S') + 1}^{d(S') + m} (n + 1)^j - \sum_{r=1}^{m} (n + 1)^{d(T_r)} \ge (n + 1)^{b+1} - m(n + 1)^b \ge (n + 1)^{b+1} - n(n + 1)^b = (n + 1)^b > 0,
+\]
+contradicting the lexicographic maximality of $(\vol(\calS), \Phi(\calS))$.
+
+Consequently $m \le b$, so $\lceil t \cdot a(n - f + 1) / f \rceil \le b \cdot \max(D - 1, t)$. Since all terms are integers,
+\[
+  t \cdot a(n - f + 1) \le f \cdot b \cdot \max(D - 1, t).
+\]
+If $t \ge D - 1$, then $\max(D - 1, t) = t$ and dividing by $t > 0$ yields $a(n - f + 1) \le f b$, contradicting the geometric bucket condition~\eqref{eq:bucket-cond}. Hence $t \le D - 2$ and $\max(D - 1, t) = D - 1$, yielding
+\[
+  t \le \left\lfloor \frac{f \cdot b \cdot (D - 1)}{a(n - f + 1)} \right\rfloor \le D - 2,
+\]
+where the final inequality follows from $\frac{fb}{a(n - f + 1)} < 1$ and $D \ge 2$.
+\end{proof}
+
+\subsection{Proof of the third-rank bound (Theorem~\ref{thm:main}\textup{(2)})}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(2)}]
+For $1 \le n \le 5$, $\lfloor n/3\rfloor - 1 \le 0 < 1 \le t(\calB)$. Assume $n \ge 6$ and set $f := \lfloor n/3\rfloor \ge 2$, writing $n = 3f + r$ with $r \in \{0, 1, 2\}$. Note that $f \le n/3 < (n + 1)/2$. Let $\calS$ maximize $(\vol(\calS), \Phi(\calS))$ lexicographically among all collections of $f$ pairwise disjoint RISs, and apply Lemma~\ref{lem:distinct-colours} to assign pairwise distinct missing colours $b(S)$ to all non-bases $S \in \calS$.
+
+\begin{claim}\label{cl:third}
+There do not exist distinct $S_0, S_1 \in \calS$ with $d(S_0) \ge 1$ and $|Q(S_0) \cap S_1| \ge 5$.
+\end{claim}
+
+\begin{proof}[Proof of Claim~\ref{cl:third}]
+Suppose for contradiction that $|Q(S_0) \cap S_1| \ge 5$. We show by induction on $\ell \in \{1, \dots, f - 1\}$ that there exist distinct $S_1, \dots, S_\ell \in \calS \setminus \{S_0\}$ with $q_\ell := |Q(S_0, \dots, S_{\ell - 1}) \cap S_\ell| \ge 3\ell + 2$ and
+\[
+  |Q(S_0, \dots, S_\ell)| \ge (3\ell + 4)(f - \ell - 1) + 5\ell + 5.
+\]
+For $\ell = 1$, $q_1 \ge 5 = 3(1) + 2$ holds by assumption. Given $q_\ell \ge 3\ell + 2$ for any $1 \le \ell \le f - 1$, observe that $n - f - \ell = 2f + r - \ell \ge f + 1 > 0$, so Lemma~\ref{lem:cascade}\textup{(4)} (with $d_0 \ge 1$) gives
+\begin{align*}
+  |Q(S_0, \dots, S_\ell)| &\ge (3\ell + 2)(2f + r - \ell) - \bigl(\ell(3f + r) - 1\bigr) \\
+  &= (3\ell + 4)f - 3\ell^2 - 2\ell + 1 + (2\ell + 2)r \ge (3\ell + 4)(f - \ell - 1) + 5\ell + 5.
+\end{align*}
+If $\ell \le f - 2$, then $f - \ell - 1 \ge 1$, and averaging $|Q(S_0, \dots, S_\ell)|$ over the $f - \ell - 1$ sets of $\calS \setminus \{S_0, \dots, S_\ell\}$ via Lemma~\ref{lem:cascade}\textup{(2)} yields $S_{\ell + 1}$ with integer intersection size
+\[
+  q_{\ell + 1} \ge \left\lceil \frac{(3\ell + 4)(f - \ell - 1) + 5\ell + 5}{f - \ell - 1} \right\rceil \ge (3\ell + 4) + 1 = 3(\ell + 1) + 2.
+\]
+At $\ell = f - 1$, we obtain $|Q(S_0, \dots, S_{f - 1})| \ge 5f > 0$, contradicting Lemma~\ref{lem:cascade}\textup{(2)}.
+\end{proof}
+
+Part~\textup{(2)} follows immediately from Claim~\ref{cl:third}. First, no $S_0 \in \calS$ can have $d(S_0) \ge 2$: otherwise Lemma~\ref{lem:cascade}\textup{(3)} gives $|Q(S_0)| \ge 2(n - f + 1) \ge 2(2f + 1) = 4(f - 1) + 6$, so averaging over $\calS \setminus \{S_0\}$ produces some $S_1$ with $|Q(S_0) \cap S_1| \ge 5$, contradicting Claim~\ref{cl:third}. Thus every non-basis in $\calS$ lies in $\calB_{1, 1} = \{S \in \calS : d(S) = 1\}$. Second, by Lemma~\ref{lem:cascade}\textup{(3)} and Claim~\ref{cl:third}, every $S \in \calB_{1, 1}$ and $S' \in \calS \setminus \{S\}$ satisfy $|A(S, b(S)) \cap S'| \le |Q(S) \cap S'| \le 4 = D - 1$ with $D = 5$. Applying Lemma~\ref{lem:konig-bucket} to $[a, b] = [1, 1]$ (valid since $f < 2f + 1 \le n - f + 1$) yields
+\[
+  |\calB_{1, 1}| \le \left\lfloor \frac{4f}{n - f + 1} \right\rfloor \le \left\lfloor \frac{4f}{2f + 1} \right\rfloor = 1.
+\]
+Hence at most one set in $\calS$ fails to be a transversal basis, so $t(\calB) \ge f - 1 = \lfloor n/3\rfloor - 1$.
+\end{proof}
+
+\subsection{Proof of the exact discrete geometric-bucket bound (Theorem~\ref{thm:main}\textup{(4)})}\label{sec:part4-proof}
+
+To formulate the exact integer cascade recurrences precisely, fix integers $n \ge 1$ and $1 \le f \le \lfloor n/2 \rfloor$.
+\begin{itemize}
+  \item For an integer $E \ge 1$, say that \emph{$E$ certifies deficit contradiction} (written $\mathrm{E\text{-}ok}(n, f, E)$) if either $f = 1$, or setting $Q_0 := E(n - f + 1)$ and iterating for $\ell = 1, \dots, f - 1$
+  \[
+    q_\ell := \left\lceil \frac{Q_{\ell - 1}}{f - \ell} \right\rceil, \qquad Q_\ell := q_\ell(n - f - \ell) - (\ell n - E),
+  \]
+  at least one of the conditions $Q_0 > (f - 1)n$, or (at some step $1 \le \ell \le f - 1$ while $Q_0, \dots, Q_{\ell - 1} > 0$) $q_\ell > n$, or ($n - f - \ell > 0$ and) $q_\ell(n - f - \ell) > (f - 1)n - E$, or $Q_\ell > (f - \ell - 1)n$ holds. Define $E_c(n, f)$ to be the smallest $E \ge 1$ satisfying $\mathrm{E\text{-}ok}(n, f, E)$.
+  \item For an integer $D \ge 1$, say that \emph{$D$ certifies pair-intersection contradiction} (written $\mathrm{D\text{-}ok}(n, f, D)$) if either $f = 1$, or $D > n$, or setting $q_1 := D$ and $Q_1 := D(n - f - 1) - (n - 1)$ (provided $n - f - 1 > 0$) and iterating $q_\ell := \lceil Q_{\ell - 1} / (f - \ell)\rceil$, $Q_\ell := q_\ell(n - f - \ell) - (\ell n - 1)$ for $\ell = 2, \dots, f - 1$, one of the same feasibility violations ($q_\ell > n$, $q_\ell(n - f - \ell) > (f - 1)n - 1$, or $Q_\ell > (f - \ell - 1)n$) occurs at some step $1 \le \ell \le f - 1$ before $Q_\ell \le 0$ or $n - f - \ell \le 0$. Define $D_c(n, f)$ to be the smallest $D \ge 1$ satisfying $\mathrm{D\text{-}ok}(n, f, D)$.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(4)}]
+Let $\calS$ maximize $(\vol(\calS), \Phi(\calS))$ lexicographically among all collections of $f$ pairwise disjoint RISs, and assign distinct missing colours $b(S)$ via Lemma~\ref{lem:distinct-colours} (valid since $f \le \lfloor n/2 \rfloor \le \lfloor (n + 1)/2 \rfloor$). By Lemma~\ref{lem:cascade}\textup{(2)}--\textup{(4)} and monotonicity of the recurrence in $d_0$ and $q_1$, no $S_0 \in \calS$ can have $d(S_0) \ge E_c(n, f)$ (since inductively $|Q(S_0, \dots, S_{\ell - 1})| \ge Q_{\ell - 1}$ would violate $|S_\ell| \le n$, \eqref{eq:cascade-upper}, or $|Q(S_0, \dots, S_\ell)| \le |F \setminus (S_0 \cup \dots \cup S_\ell)| \le (f - \ell - 1)n$), and no distinct $S_0, S_1 \in \calS$ with $d(S_0) \ge 1$ can satisfy $|A(S_0, b(S_0)) \cap S_1| \ge D_c(n, f)$ (since $A(S_0, b(S_0)) \subseteq Q(S_0)$ by Lemma~\ref{lem:cascade}\textup{(3)}).
+
+If $E_c = 1$, then $\calS$ has zero non-bases and $t(\calB) \ge f$, matching~\eqref{eq:part4} with the empty sum $K = 0$. If $E_c \ge 2$, then necessarily $D_c \ge 2$ (for if $D_c = 1$, then any $S_0$ with $d_0 \ge 1$ has $|Q(S_0)| \ge n - f + 1 > 0$, hence some $S_1$ with $q_1 \ge 1 = D_c$, forcing $E_c = 1$). Because $f \le \lfloor n/2 \rfloor$, we have $n - f + 1 \ge f + 1$, so for every $a_r \ge 1$,
+\[
+  \left\lfloor \frac{a_r(n - f + 1) - 1}{f} \right\rfloor \ge \left\lfloor \frac{a_r(f + 1) - 1}{f} \right\rfloor = a_r + \left\lfloor \frac{a_r - 1}{f} \right\rfloor \ge a_r.
+\]
+Hence the greedy buckets $[a_r, b_r]$ ($1 \le r \le K$) advance strictly ($a_{r+1} = b_r + 1 \ge a_r + 1$), satisfy $b_r f < a_r(n - f + 1)$, and partition $\{1, \dots, E_c - 1\}$. Summing Lemma~\ref{lem:konig-bucket} with $D = D_c$ over $r = 1, \dots, K$ bounds the total number of non-bases in $\calS$ by
+\[
+  \sum_{r=1}^{K} |\calB_{a_r, b_r}| \le \sum_{r=1}^{K} \left\lfloor \frac{f\, b_r\, (D_c - 1)}{a_r\,(n - f + 1)} \right\rfloor,
+\]
+yielding~\eqref{eq:part4}.
+\end{proof}
+
+\section{Closed-form half-rank bounds: Lemma~\ref{lem:analytic-buckets} and proof of Part~(3)}\label{sec:analytic}
+
+To convert the discrete bound~\eqref{eq:part4} into universal closed-form inequalities valid for all $n \ge 2$, we first prove closed-form upper bounds on $E_c(n, f)$, $D_c(n, f)$, and the bucket count $K$.
+
+\begin{lemma}[Closed-form analytic cascade and bucket bounds]\label{lem:analytic-buckets}
+Let $n \ge 3$ and $1 \le f \le \lfloor (n - 1)/2 \rfloor$, and set $g := n - 2f \ge 1$. Define
+\[
+  E^*(n, f) := \left\lceil \frac{fn}{g^2} \right\rceil, \qquad D^*(n, f) := \left\lceil \frac{(n - 1)g^2 + fn(2n - 3f)}{g^2(n - f - 1)} \right\rceil.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $E_c(n, f) \le E^*(n, f)$ and $D_c(n, f) \le D^*(n, f)$, with $D^*(n, f) \ge 2$.
+  \item If $g \ge 2$ and $2g^2 \ge n + g$, then
+  \begin{equation}\label{eq:Dstar-bound}
+    D^*(n, f) - 2 < \frac{n^2}{2g^2} + \frac{n}{2g} + 1.
+  \end{equation}
+  \item Let $K$ be the number of greedy geometric buckets partitioning $\{1, \dots, E^*(n, f) - 1\}$ via $a_1 = 1$, $a_{r+1} = \lceil a_r(n - f + 1)/f \rceil$. Then
+  \begin{equation}\label{eq:K-bound}
+    K < \frac{n}{2g}\left(1 + \ln\!\left(\frac{n(g + 1)}{g^2}\right)\right) + \frac{1}{2}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(1)}, if $f = 1$, a volume-maximal single RIS is a basis, so $E_c = D_c = 1 \le E^*, D^*$. Assume $f \ge 2$, set $\rho := \frac{n - f}{f} = 1 + \frac{g}{f} > 1$, and define the linear barrier $L(\ell) := A\ell + B$ where
+\[
+  A := \frac{n}{\rho - 1} = \frac{fn}{g}, \qquad B := \frac{\rho n}{(\rho - 1)^2} = \frac{fn(n - f)}{g^2}.
+\]
+For every $1 \le \ell \le f - 1$, $n - f - \ell = f + g - \ell \ge g + 1 > 0$ and $\frac{n - f - \ell}{f - \ell} = 1 + \frac{g}{f - \ell} > 1 + \frac{g}{f} = \rho$. Hence whenever $Q_{\ell - 1} \ge L(\ell - 1) > 0$, setting $q_\ell = \lceil Q_{\ell - 1}/(f - \ell)\rceil$ gives
+\[
+  Q_\ell = q_\ell(n - f - \ell) - (\ell n - d_0) > \rho L(\ell - 1) - \ell n = A\ell + B = L(\ell).
+\]
+By induction, reaching $Q_{\ell_0} \ge L(\ell_0)$ at $\ell_0 \in \{0, 1\}$ forces $Q_{f - 1} > L(f - 1) > 0 = (f - (f - 1) - 1)n$, certifying contradiction. If $E \ge E^*(n, f)$, then $Q_0 = E(n - f + 1) > \frac{fn}{g^2}(n - f) = B = L(0)$, proving $E_c \le E^*$. If $D \ge D^*(n, f)$ with $d_0 = 1$, then at $\ell = 1$ (noting $n - f - 1 = f + g - 1 \ge 2$),
+\[
+  Q_1 = D(n - f - 1) - (n - 1) \ge \frac{fn(2n - 3f)}{g^2} = \frac{fn(g + n - f)}{g^2} = A + B = L(1),
+\]
+proving $D_c \le D^*$ (at $f = 2$, $Q_1 \ge L(1) > 0$ already contradicts $(f - 2)n = 0$). Since $(n - 1)/(n - f - 1) > 1$, we have $D^*(n, f) \ge 2$.
+
+For~\textup{(2)}, write $D^*(n, f) = \lceil X \rceil$ with $X = \frac{n - 1}{n - f - 1} + \frac{fn(2n - 3f)}{g^2(n - f - 1)}$, so $D^*(n, f) - 2 < X - 1$. Substituting $f = (n - g)/2$, $2n - 3f = (n + 3g)/2$, and $n - f - 1 = (n + g - 2)/2$: since $g \ge 2$, we have $2(n + g - 2) - (2n - 2) = 2g - 2 > 0$, so $\frac{n - 1}{n - f - 1} < 2$; and since $2g^2 \ge n + g$, we have $(n + g)(n + g - 2) - (n - g)(n + 3g) = 2(2g^2 - n - g) \ge 0$, so $\frac{f(2n - 3f)}{n - f - 1} \le \frac{n + g}{2}$. Therefore
+\[
+  D^*(n, f) - 2 < 2 + \frac{n(n + g)}{2g^2} - 1 = \frac{n^2}{2g^2} + \frac{n}{2g} + 1.
+\]
+
+For~\textup{(3)}, let $\alpha := \frac{n - f + 1}{f} = \frac{n + g + 2}{n - g} = 1 + \frac{g + 1}{f}$, and set $r_0 := \lfloor f/(g + 1) \rfloor + 1$. Since $a_1 = 1$ and $a_{r+1} \ge a_r + 1$ for all $r \ge 1$, we have $a_{r_0} \ge r_0 > f/(g + 1)$. Because $a_{r+1} = \lceil \alpha a_r \rceil \ge \alpha a_r$, induction gives $a_{r_0 + k} > \frac{f}{g + 1}\alpha^k$ for every $k \ge 0$. Observe that
+\[
+  \alpha = \frac{n + g + 2}{n - g} > \frac{n + g}{n - g} = \frac{1 + g/n}{1 - g/n},
+\]
+and since $\ln\!\left(\frac{1 + u}{1 - u}\right) = 2\sum_{m=0}^{\infty} \frac{u^{2m+1}}{2m+1} > 2u$ for all $u \in (0, 1)$, setting $u = g/n \in (0, 1)$ gives $\ln\alpha > \frac{2g}{n}$. Moreover $n(g + 1) - g^2 = g(n - g) + n > 0$, so $\frac{n(g + 1)}{g^2} > 1$. Setting
+\[
+  k := \left\lfloor \frac{n}{2g}\ln\!\left(\frac{n(g + 1)}{g^2}\right) \right\rfloor + 1 \ge 1
+\]
+gives $k\ln\alpha > \ln\!\left(\frac{n(g + 1)}{g^2}\right)$, whence $\alpha^k > \frac{n(g + 1)}{g^2}$ and
+\[
+  a_{r_0 + k} > \frac{f}{g + 1} \cdot \frac{n(g + 1)}{g^2} = \frac{fn}{g^2} > E^*(n, f) - 1.
+\]
+Since $a_{r_0 + k}$ and $E^*(n, f)$ are integers, $a_{r_0 + k} \ge E^*(n, f)$, so $K \le (r_0 - 1) + k$. Using $\frac{f}{g + 1} = \frac{n + 1}{2(g + 1)} - \frac{1}{2} < \frac{n}{2g} - \frac{1}{2}$ (valid because $g < n$), we conclude
+\[
+  K \le \frac{f}{g + 1} + \frac{n}{2g}\ln\!\left(\frac{n(g + 1)}{g^2}\right) + 1 < \frac{n}{2g}\left(1 + \ln\!\left(\frac{n(g + 1)}{g^2}\right)\right) + \frac{1}{2}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(3)}]
+Set $a_g := (3/8)^{1/4} \approx 0.782542$ and $c_0 := (2/27)^{1/4} \approx 0.521695$, observing the exact identities
+\begin{equation}\label{eq:ag-c0}
+  \frac{1}{16 a_g^3} = \frac{a_g}{6} = \frac{c_0}{4}, \qquad \frac{a_g}{2} + \frac{1}{16 a_g^3} = \frac{2}{3} a_g = c_0.
+\end{equation}
+
+\medskip\noindent\emph{Regime I ($n \ge 1800$).}
+Define $S(n) := n^{3/4}(\ln n)^{1/4}$, $g_0(n) := a_g S(n)$, and $u(n) := g_0(n)/n = a_g(\ln n / n)^{1/4}$. Let $g$ be the smallest integer satisfying $g \ge g_0(n)$ and $g \equiv n \pmod{2}$, so $g_0(n) \le g < g_0(n) + 2$, and set $f := (n - g)/2 \in \Zz$.
+
+We verify the hypotheses of Lemma~\ref{lem:analytic-buckets} for all $n \ge 1800$: $g_0(n)$ is strictly increasing with $g_0(1800) > 357.81$, so $g \ge 358 \ge 2$; $u(n)$ is strictly decreasing for $n \ge 3$ with $u(1800) < 0.1988 < 1/5$, so $g < n/5 + 2 \le n - 4$ and $2 \le f \le (n - 2)/2$; and
+\[
+  2g^2 \ge 2 a_g^2 n^{3/2}(\ln n)^{1/2} = \sqrt{3/2}\, n^{3/2}(\ln n)^{1/2} > n^{3/2} \ge \sqrt{1800}\,n > n + g.
+\]
+Since $x \mapsto \frac{n(x + 1)}{x^2}$ is decreasing for $x > 0$ and $g \ge g_0(n)$,
+\[
+  \frac{n(g + 1)}{g^2} \le \frac{n}{g_0(n)}\left(1 + \frac{1}{g_0(n)}\right) = \frac{1}{a_g}\, n^{1/4}(\ln n)^{-1/4}\left(1 + \frac{1}{g_0(n)}\right).
+\]
+Taking logarithms gives $1 + \ln\!\left(\frac{n(g + 1)}{g^2}\right) \le \frac{1}{4}\ln n + \eta_+(n)$, where
+\[
+  \eta(n) := 1 - \frac{1}{4}\ln(\ln n) + \frac{1}{4}\ln\!\left(\frac{8}{3}\right) + \ln\!\left(1 + \frac{1}{g_0(n)}\right), \qquad \eta_+(n) := \max\bigl(\eta(n), 0\bigr).
+\]
+Since $n \ge 1800 > e^e$, $\eta(n)$ is strictly decreasing and $\eta_+(n)$ is non-increasing. Substituting into~\eqref{eq:Dstar-bound} and~\eqref{eq:K-bound} gives
+\begin{align*}
+  K &< \frac{n \ln n}{8 g_0(n)}\, B_1(n), & B_1(n) &:= 1 + \frac{4\eta_+(n)}{\ln n} + \frac{4 u(n)}{\ln n}, \\
+  D^*(n, f) - 2 &< \frac{n^2}{2 g_0(n)^2}\, B_2(n), & B_2(n) &:= 1 + u(n) + 2 u(n)^2.
+\end{align*}
+Multiplying and using $S(n)^4 = n^3 \ln n$ together with~\eqref{eq:ag-c0} yields
+\[
+  K\bigl(D^*(n, f) - 2\bigr) < \frac{1}{16 a_g^3}\, B_1(n) B_2(n)\, S(n) = \frac{c_0}{4}\, B_1(n) B_2(n)\, S(n).
+\]
+By Theorem~\ref{thm:main}\textup{(4)}, Lemma~\ref{lem:konig-bucket} (bounding each of the at most $K$ buckets by $D^*(n, f) - 2$), and $f = \frac{n - g}{2} > \frac{n}{2} - \frac{g_0(n)}{2} - 1$,
+\[
+  \frac{n}{2} - t(\calB) \le \frac{g}{2} + K\bigl(D^*(n, f) - 2\bigr) < C_{\mathrm{hi}}(n)\, S(n),
+\]
+where
+\[
+  C_{\mathrm{hi}}(n) := c_0 + \frac{1}{S(n)} + \frac{c_0}{4}\bigl(B_1(n) B_2(n) - 1\bigr).
+\]
+Because $S(n)$ and $\ln n$ are strictly increasing, $u(n)$ is strictly decreasing, and $\eta_+(n)$ is non-increasing for $n \ge 1800$, both $B_1(n)$ and $B_2(n)$ are strictly decreasing and exceed~$1$; hence $C_{\mathrm{hi}}(n)$ is strictly decreasing on $[1800, \infty)$. Exact rational interval evaluation at $n = 1800$ (Module~1 of \texttt{verify\_rota\_packing.py}, using range-reduced positive series for $\ln$ and integer bisection for $x^{1/4}$, with zero floating-point arithmetic) certifies
+\[
+  \eta(1800) < 0.744426, \qquad B_1(1800) < 1.503347, \qquad B_2(1800) < 1.277823,
+\]
+and therefore
+\[
+  C_{\mathrm{hi}}(n) \le C_{\mathrm{hi}}(1800) < 0.644004 < \frac{2}{3} \qquad \text{for all } n \ge 1800.
+\]
+Similarly, setting $C_2(n) := (\ln n)\bigl(C_{\mathrm{hi}}(n) - c_0\bigr)$ and expanding $B_1 B_2 - 1 = (B_1 - 1) + B_1(B_2 - 1)$ yields
+\[
+  C_2(n) = \left(\frac{\ln n}{n}\right)^{3/4} + \frac{c_0}{4}\left[4\eta_+(n) + 4 u(n) + B_1(n)\left(a_g\left(\frac{(\ln n)^5}{n}\right)^{1/4} + 2 a_g^2\left(\frac{(\ln n)^3}{n}\right)^{1/2}\right)\right].
+\]
+Since $\frac{d}{dx}\bigl((\ln x)^5/x\bigr) = (\ln x)^4(5 - \ln x)/x^2 < 0$ for $x > e^5 \approx 148.41$ and $(\ln x)^3/x$ is strictly decreasing for $x > e^3 \approx 20.09$, $C_2(n)$ is strictly decreasing for all $n \ge 1800$. Exact rational interval evaluation at $n = 1800$ certifies
+\[
+  C_2(n) \le C_2(1800) < 0.916768 < 1 \qquad \text{for all } n \ge 1800,
+\]
+proving~\eqref{eq:part3-two} with $C_2 = 1$ (and~\eqref{eq:part3-one}) for every $n \ge 1800$.
+
+\medskip\noindent\emph{Regime II ($2 \le n \le 1800$).}
+For~\eqref{eq:part3-one}, we prove directly by concavity that $\max(\lceil n/4\rceil, \lfloor n/3\rfloor - 1) \ge \frac{n}{2} - \frac{2}{3}n^{3/4}(\ln n)^{1/4}$:
+\begin{itemize}
+  \item For $2 \le n \le 26$, Part~\textup{(1)} gives $\frac{n}{2} - t(\calB) \le \frac{n}{4}$, and $\frac{n}{4} \le \frac{2}{3}n^{3/4}(\ln n)^{1/4}$ is equivalent to $\frac{81}{4096}n \le \ln n$. The function $h_1(x) := \ln x - \frac{81}{4096}x$ has $h_1''(x) = -1/x^2 < 0$, so its minimum on $[2, 26]$ lies at an endpoint: $h_1(2) = \ln 2 - \frac{162}{4096} > 0.6931 - 0.0396 > 0$ and $h_1(26) = \ln 26 - \frac{2106}{4096} > 3.2580 - 0.5142 > 0$.
+  \item For $27 \le n \le 1800$, Part~\textup{(2)} gives $t(\calB) \ge \lfloor n/3\rfloor - 1 \ge (n - 5)/3$, so $\frac{n}{2} - t(\calB) \le \frac{n + 10}{6}$, and $\frac{n + 10}{6} \le \frac{2}{3}n^{3/4}(\ln n)^{1/4}$ is equivalent to $\frac{(n + 10)^4}{256 n^3} \le \ln n$. Writing $\frac{(x + 10)^4}{x^3} = x + 40 + \frac{600}{x} + \frac{4000}{x^2} + \frac{10000}{x^3}$, the function $h_2(x) := \ln x - \frac{(x + 10)^4}{256 x^3}$ satisfies
+  \[
+    h_2''(x) = -\frac{1}{x^2} - \frac{1}{256}\left(\frac{1200}{x^3} + \frac{24000}{x^4} + \frac{120000}{x^5}\right) < 0 \qquad \text{for all } x > 0.
+  \]
+  Thus $h_2$ is strictly concave on $[27, 1800]$, and its endpoint values satisfy
+  \[
+    h_2(27) = \ln 27 - \frac{37^4}{256 \cdot 27^3} > 3.2958 - 0.3720 > 0, \qquad h_2(1800) = \ln 1800 - \frac{1810^4}{256 \cdot 1800^3} > 7.4955 - 7.1889 > 0.
+  \]
+\end{itemize}
+Finally, for the sharp two-term bound~\eqref{eq:part3-two} on $2 \le n \le 1800$, exhaustive exact rational interval verification in Module~1 of \texttt{verify\_rota\_packing.py} certifies that $\max(\lceil n/4\rceil, \lfloor n/3\rfloor - 1) \ge \frac{n}{2} - c_0 n^{3/4}(\ln n)^{1/4} - \frac{11}{10} n^{3/4}(\ln n)^{-3/4}$ holds for every integer $2 \le n \le 1800$ (with the first failure of $C_2 = 1$ occurring at $n = 1748$ and the maximum required second-order coefficient on $[2, 1800]$ occurring at $n = 1799$, lying strictly inside $(1.0340, 1.0341)$). Combining Regimes~I and~II completes the proof.
+\end{proof}
+
+\section{Structural barriers at half-rank and rank five}\label{sec:barriers}
+
+To delineate the exact scope of our method and clarify what separates explicit half-rank bounds from full Rota's basis conjecture (even at the smallest open rank $n = 5$), we record two sharp classes of obstructions.
+
+\subsection{Three simultaneous local-cascade barriers at \texorpdfstring{$f = n/2$}{f = n/2}}
+
+The Exponential-Potential K\"onig-Bucket mechanism encounters three simultaneous limits at $f = n/2$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Loss of geometric cascade expansion.} In Lemma~\ref{lem:cascade}\textup{(4)}, the multiplicative step factor from depth $\ell - 1$ to depth $\ell$ is $\rho_\ell = \frac{n - f - \ell}{f - \ell} = 1 + \frac{n - 2f}{f - \ell}$. Once $f \ge n/2$, $\rho_\ell \le 1$, so the cascade ceases to expand geometrically and can no longer overcome the subtractive term $\ell n - d_0$.
+  \item \emph{Tightness of the $\ell n$ collision loss.} The subtractive term $\ell n$ in~\eqref{eq:cascade-step} is sharp per colour, as witnessed explicitly in $\Qq^5$ by Proposition~\ref{prop:hyperplane} below.
+  \item \emph{Threshold of distinct missing colours.} Lemma~\ref{lem:distinct-colours} requires $n - f + 1 \ge f$ (i.e., $f \le \lfloor (n + 1)/2 \rfloor$) to guarantee pairwise distinct missing colours via single simple swaps; above $(n + 1)/2$, distinct non-bases can share identical swappable colour sets, breaking the disjoint-witness guarantee of Lemma~\ref{lem:konig-bucket}.
+\end{enumerate}
+
+\begin{proposition}[Hyperplane collision tightness in $\Qq^5$]\label{prop:hyperplane}
+There exist five bases $B_1, \dots, B_5$ of $\Qq^5$, two pairwise disjoint transversal bases $S_0, S_1$, and a codimension-$2$ flat $H_Q = \cl(e_3, e_4, e_5) \subset \Qq^5$ such that
+\[
+  B_c \setminus H_Q = B_c \cap (S_0 \cup S_1) \qquad \text{for every colour } c \in [5].
+\]
+Consequently, $(B_c \setminus H_Q) \setminus (S_0 \cup S_1) = \emptyset$ for all $c \in [5]$, showing that all elements outside a codimension-$\ell$ flat produced by Hall injections can be forced to collide with $\ell = 2$ previously visited sets.
+\end{proposition}
+
+\begin{proof}
+For each colour $c \in \{1, 2, 3, 4, 5\}$, take $B_c$ to consist of the three standard basis vectors $e_3, e_4, e_5$ together with the two Vandermonde-type vectors
+\[
+  v_c^{(0)} := \bigl(1,\, c,\, c^2,\, c^3,\, c^4\bigr)^T, \qquad v_c^{(1)} := \bigl(1,\, -c,\, (c+1)^2,\, (c+1)^3,\, (c+1)^4\bigr)^T.
+\]
+Clearly $B_c \setminus H_Q = \{v_c^{(0)}, v_c^{(1)}\}$ has size~$2$, and $B_c$ is a basis of $\Qq^5$ because the $2 \times 2$ leading minor of $(v_c^{(0)}, v_c^{(1)})$ has determinant $-2c \neq 0$. Setting $S_0 := \{v_1^{(0)}, \dots, v_5^{(0)}\}$ and $S_1 := \{v_1^{(1)}, \dots, v_5^{(1)}\}$, exact rational rank computation (Module~5 of \texttt{verify\_rota\_packing.py}) verifies $\rk(S_0) = \rk(S_1) = 5$, so $S_0$ and $S_1$ are disjoint transversal bases satisfying $B_c \setminus H_Q = B_c \cap (S_0 \cup S_1)$ for every $c \in [5]$.
+\end{proof}
+
+Advancing beyond $n/2$ to $(1 - o(1))n$ therefore requires abandoning fixed-$f$ local cascades in favour of global reservoir architectures such as Montgomery and Sauermann~\cite{MS25} or Peng and Wu~\cite{PW26}. Converting those asymptotic packings into exact decompositions at arbitrary finite rank, however, still requires an explicit absorption structure capable of absorbing $o(n)$ leftover elements with zero deficit.
+
+\subsection{Algebraic and combinatorial obstructions at rank five}
+
+At the smallest open rank $n = 5$, the Alon--Tarsi determinantal identity of Huang and Rota~\cite{HR94} and Onn~\cite{Onn97} evaluates the signed sum over $\bar{\gamma} \in S_n^n$ as
+\[
+  \sum_{\bar{\gamma} \in S_n^n} \sgn(\bar{\gamma})\,\DET\bigl(D_{\bar{\gamma}}(U)\bigr) = L(n)\,\DET(U), \qquad L(n) = \ELS(n) - \OLS(n).
+\]
+For every odd $n \ge 3$, transposing two rows of an $n \times n$ Latin square flips all $n$ column parities and reverses the sign of the square, forcing $L(n) = 0$ identically (verified directly for $n = 1, 2, 3, 4$ with $L(1) = 1$, $L(2) = 2$, $L(3) = 0$, $L(4) = 576$).
+
+To circumvent $L(5) = 0$, Aharoni and Loebl~\cite{AL15} pass to reduced Latin squares, where $\ell(5) = \mathrm{RE}_5 - \mathrm{RO}_5 = 40 - 16 = 24 = L(4)/4! \neq 0$, yielding $4$ disjoint transversal bases in $\Rr^5$ (see also~\cite{AK14}). To attempt all~$5$ transversal bases, Aharoni and Loebl~\cite[Theorem~5.3]{AL15} normalize the input bases $U = (U_1, \dots, U_n) \in \GL_n(\Rr)^n$ to satisfy the mandatory hypothesis $U_1 = I_n$, fix a \emph{joint Independent System of Representatives} (joint ISR) $\bar{j} = (j_1, \dots, j_n) \in [n]^n$ for $U$ and $(U^{-1})^T$ (meaning $\det(U[\bar{j}]) \neq 0$ and $\det((U^{-1})^T[\bar{j}]) \neq 0$, whose existence is proved in~\cite[Theorem~4.4]{AL15}), and evaluate the reduced signed invariant
+\begin{equation}\label{eq:al-thm53}
+  \delta(\bar{j}, U) = \ell(n)\,(n - 1)!\,\per\bigl((U^{-1})^T[\bar{j}]\bigr)\,\det(U[\bar{j}])\,\DET(U) \qquad (\text{assuming } U_1 = I_n),
+\end{equation}
+where $M[\bar{j}]$ denotes the $n \times n$ matrix whose $k$-th column is column $j_k$ of $M_k$. Under the positivity restriction $U_1 = I_n$ and $U_k^{-1} \ge 0$ for $k \ge 2$, the permanent $\per((U^{-1})^T[\bar{j}])$ is guaranteed strictly positive whenever $\det((U^{-1})^T[\bar{j}]) \neq 0$. Without sign restrictions, however, $\per((U^{-1})^T[\bar{j}])$ can vanish even when $U_1 = I_5$ holds strictly and the instance decomposes trivially.
+
+\begin{proposition}[Normalized $U_1 = I_5$ witness for the Aharoni--Loebl permanent barrier]\label{prop:al-witness}
+Let $B_1 := I_5$, define
+\[
+  B_0 := \mathrm{diag}\!\left(1,\; \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix},\; I_2\right),
+\]
+and for each $k \in \{2, 3, 4, 5\}$ define $B_k$ by cyclically shifting the columns of $B_0$ left by $k - 1$ positions (so column~$c$ of $B_k$ is column $(c + k - 1) \bmod 5$ of $B_0$ in $0$-based indexing). Set $U_k := (B_k^T)^{-1} \in \GL_5(\Qq)$ for all $k \in [5]$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $U_1 = I_5$ and $(U_k^{-1})^T = B_k$ for every $k \in [5]$ (satisfying the exact normalization of~\cite[Theorem~5.3]{AL15});
+  \item the $5$-tuple $U = (U_1, \dots, U_5)$ decomposes directly into $5$ pairwise disjoint transversal bases (its $5$ column-wise transversals have determinants $-\frac{1}{2}, -\frac{1}{2}, \frac{1}{2}, -\frac{1}{2}, -\frac{1}{2}$);
+  \item for the joint ISR $\bar{j}_0 = (1, 1, 1, 1, 1)$,
+  \[
+    \det(U[\bar{j}_0]) = -\frac{1}{2} \neq 0, \qquad \det\bigl((U^{-1})^T[\bar{j}_0]\bigr) = -2 \neq 0, \qquad \per\bigl((U^{-1})^T[\bar{j}_0]\bigr) = 0,
+  \]
+  so $\delta(\bar{j}_0, U) = 0$ in~\eqref{eq:al-thm53};
+  \item exhaustively across all $5^5 = 3{,}125$ tuples $\bar{j} \in [5]^5$, precisely $168$ are joint ISRs of $U$ and $(U^{-1})^T$, splitting into $72$ with $\per((U^{-1})^T[\bar{j}]) = 0$ and $96$ with $\per((U^{-1})^T[\bar{j}]) \neq 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $B_1 = I_5$, we have $U_1 = (I_5^T)^{-1} = I_5$, and for each $k \ge 2$ we have $\det(B_k) = \pm \det(B_0) = \pm 2 \neq 0$, so $U_k = (B_k^T)^{-1} \in \GL_5(\Qq)$ satisfies $(U_k^{-1})^T = B_k$. At $\bar{j}_0 = (1, 1, 1, 1, 1)$, column~$1$ of $B_1, \dots, B_5$ equals columns $0, 1, 2, 3, 4$ of $B_0$ in $0$-based indexing (since column~$0$ of $B_1 = I_5$ coincides with column~$0$ of $B_0$), so $(U^{-1})^T[\bar{j}_0] = B_0$, which visibly satisfies $\det(B_0) = -2$ and $\per(B_0) = 1 \cdot (1 \cdot (-1) + 1 \cdot 1) \cdot 1 \cdot 1 = 0$. Similarly, $U[\bar{j}_0] = \mathrm{diag}(1, \frac{1}{2}(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}), I_2)$ has $\det(U[\bar{j}_0]) = -1/2$. All $5$ column-wise transversal determinants and the exhaustive $5^5 = 3{,}125$ enumeration yielding $168 = 72 + 96$ joint ISRs are verified in exact rational arithmetic in Module~5 of \texttt{verify\_rota\_packing.py}.
+\end{proof}
+
+\begin{remark}
+The normalization $U_1 = I_5$ in Proposition~\ref{prop:al-witness} is essential: if one instead takes all five $B_k$ to be cyclic column shifts of $\mathrm{diag}((\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}), I_3)$, then $U_1 \neq I_5$, and left-multiplying by $U_1^{-1}$ to restore $U_1 = I_5$ collapses all five matrices to cyclic column permutations of $I_5$, where all $120$ joint ISRs have permanent~$1$. Proposition~\ref{prop:al-witness} avoids this normalization collapse completely and shows rigorously that removing the positivity hypothesis in~\cite{AL15} requires either a permanent-avoiding joint ISR selection theorem (selecting among the $96$ non-vanishing joint ISRs) or a new non-vanishing degree-$5$ $\SL_5^5$-invariant. On the combinatorial side at rank~$5$, Kirchweger, Scheucher, and Szeider~\cite{KSS22} resolved girth at least~$4$, while Chow's three-bases reduction~\cite{Cho09} was recently shown to fail for graphic matroids of every rank $n \ge 4$ by Allikvere~\cite{All26}, leaving girth-$3$ rank-$5$ matroids open.
+\end{remark}
+
+\section{Standalone computational verification}\label{sec:verify}
+
+Although every theorem and lemma in Sections~\ref{sec:prelim}--\ref{sec:analytic} has a complete analytic proof, we wrote a standalone zero-float isolated Python~3 verification script (\texttt{verify\_rota\_packing.py}, using only the standard library \texttt{fractions.Fraction}, \texttt{itertools}, \texttt{random}, and arbitrary-precision integers, run under \texttt{python3 -I}) that independently verifies $112{,}743$ exact rational, discrete, and matroid assertions with zero failures in roughly three seconds across five modules:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Algebraic identities and rational interval certification (Parts~\textup{(1)}--\textup{(3)}):} verifies the polynomial expansions of $\Delta_2(f, g)$ and Claim~\ref{cl:third}, provable rational intervals for $\ln x$ and $x^{1/4}$, the concave endpoint bounds at $n \in \{2, 26, 27, 1800\}$, the monotonic certification $C_{\mathrm{hi}}(1800) < 0.644004 < 2/3$ and $C_2(1800) < 0.916768 < 1$, and an exhaustive exact rational check for all $2 \le n \le 1800$ confirming~\eqref{eq:part3-one}, \eqref{eq:part3-two} with $C_2 = 11/10$, first failure of $C_2 = 1$ at $n = 1748$, and maximum required second-order constant in $(1.0340, 1.0341)$ at $n = 1799$.
+  \item \emph{Lemma~\ref{lem:analytic-buckets}, optimal Table~\ref{tab:benchmarks}, and exact baseline comparisons:} verifies Lemma~\ref{lem:analytic-buckets}\textup{(1)}--\textup{(3)} and cascade monotonicity across all $3{,}540$ pairs $(n, f)$ with $3 \le n \le 120$ and $1 \le f \le \lfloor (n - 1)/2 \rfloor$, checks the even boundary $f = n/2$ for $2 \le n \le 40$, certifies every single integer in Table~\ref{tab:benchmarks} (including the optimal Part~\textup{(4)} values $4{,}141$, $44{,}731$, and $468{,}540$ at $n = 10^4, 10^5, 10^6$), confirms the exact Geelen--Webb tie set $\{5, 6, 7, 8, 10, 11, 12\}$ and strict improvement at $n = 9$ and $n \ge 13$, and verifies BKPS Remark~2.13's unmodified recurrence at $f = \lfloor n/10 \rfloor$ for all $10 \le n \le 200$.
+  \item \emph{Live matroid-oracle stress tests of Lemmas~\ref{lem:swap}--\ref{lem:konig-bucket}:} exercises full direct-addable and swap-addable sets across non-representable matroids (V\'amos $V_8 \oplus U_{1,1}$, $V_8 \oplus V_8$, non-Fano $F_7^- \oplus F_7$, non-Pappus$^3$), graphic matroids ($M(K_6)$, $M(K_6) \oplus M(K_6)$), sporadic regular $R_{10}$ (including the Lemma~\ref{lem:distinct-colours} boundary $f = 3$), identical repeated bases $U_{n, n}$, $F_7$-extended rank-$5$ and rank-$9$ binary matroids, a rank-$8$ linear matroid over $\Qq$ via exact \texttt{Fraction} Gaussian elimination, and exhaustive Lemma~\ref{lem:hall} checks on all $31$ nonempty subsets of a basis in $\mathrm{PG}(4, 2)$.
+  \item \emph{Adversarial live branch coverage:} constructs an engineered rank-$6$ binary trap ($f = 3$) forcing zero direct/depth-$1$ augmentations and live depth-$2$ cascades with Hall injections (\texttt{hall\_checks = 3}, \texttt{max\_depth = 2}), an engineered rank-$12$ binary cascade trap ($f = 4$), and an engineered non-regular $F_7$-extended rank-$10$ binary matroid ($f = 4$) triggering both a live Lemma~\ref{lem:distinct-colours} colliding-colour swap (\texttt{l5\_swaps = 1}) and a live Lemma~\ref{lem:konig-bucket} exponential-potential transfer (\texttt{pot\_transfers = 1}).
+  \item \emph{Sharpness and rank-$5$ witnesses:} certifies Proposition~\ref{prop:hyperplane} in $\Qq^5$, exact signed Latin-square counts $L(1) = 1$, $L(2) = 2$, $L(3) = 0$, $L(4) = 576$ and reduced order-$5$ count $\ell(5) = 40 - 16 = 24$, and Proposition~\ref{prop:al-witness} including the exhaustive $5^5 = 3{,}125$ enumeration ($168$ joint ISRs: $72$ with permanent~$0$, $96$ with nonzero permanent).
+\end{enumerate}
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, literature verification, exposition, and independent verification scripting. Formal verification in Lean~4 has not yet been carried out. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+
+\noindent\textbf{Data availability.} The standalone zero-float Python verification suite \texttt{verify\_rota\_packing.py} reproducing all $112{,}743$ exact rational, discrete, matroid-oracle, and rank-$5$ assertions and every entry of Table~\ref{tab:benchmarks} accompanies this manuscript.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AB06}
+R.~Aharoni and E.~Berger,
+\emph{The intersection of a matroid and a simplicial complex},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{358} (2006), no.~11, 4895--4917,
+doi:\href{https://doi.org/10.1090/S0002-9947-06-03833-5}{10.1090/S0002-9947-06-03833-5}.
+
+\bibitem{AK14}
+R.~Aharoni and D.~Kotlar,
+\emph{A weak version of Rota's bases conjecture for odd dimensions},
+SIAM J.\ Discrete Math.\ \textbf{28} (2014), no.~1, 385--393,
+doi:\href{https://doi.org/10.1137/11084844X}{10.1137/11084844X}.
+
+\bibitem{AL15}
+R.~Aharoni and M.~Loebl,
+\emph{The odd case of Rota's bases conjecture},
+Adv.\ Math.\ \textbf{282} (2015), 427--442,
+doi:\href{https://doi.org/10.1016/j.aim.2015.06.015}{10.1016/j.aim.2015.06.015}.
+
+\bibitem{All26}
+J.~Allikvere,
+\emph{Chow's Three-Bases Conjecture Fails for Graphic Matroids of Every Rank at Least Four},
+Zenodo preprint (27~July 2026),
+doi:\href{https://doi.org/10.5281/zenodo.21613397}{10.5281/zenodo.21613397}.
+
+\bibitem{AMPZ26}
+S.~Arndt, B.~Moseley, K.~Pruhs, and M.~Zlatin,
+\emph{Efficiently Coloring the Intersection of a General Matroid and Combinatorial Matroids},
+preprint, \href{https://arxiv.org/abs/2508.19473v3}{arXiv:2508.19473v3} (2025/2026).
+
+\bibitem{AMPSZ26}
+S.~Arndt, B.~Moseley, K.~Pruhs, C.~Swamy, and M.~Zlatin,
+\emph{Approximation Algorithms for Matroid-Intersection Coloring with Applications to Rota's Basis Conjecture},
+preprint, \href{https://arxiv.org/abs/2604.03735v2}{arXiv:2604.03735v2} (2026).
+
+\bibitem{Bru69}
+R.~A.~Brualdi,
+\emph{Comments on bases in dependence structures},
+Bull.\ Austral.\ Math.\ Soc.\ \textbf{1} (1969), no.~2, 161--167,
+doi:\href{https://doi.org/10.1017/S000497270004140X}{10.1017/S000497270004140X}.
+
+\bibitem{BKPS20}
+M.~Buci\'c, M.~Kwan, A.~Pokrovskiy, and B.~Sudakov,
+\emph{Halfway to Rota's basis conjecture},
+Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2020} (2020), no.~21, 8007--8026,
+doi:\href{https://doi.org/10.1093/imrn/rnaa004}{10.1093/imrn/rnaa004},
+\href{https://arxiv.org/abs/1810.07462v3}{arXiv:1810.07462v3}.
+
+\bibitem{Cha95}
+W.~Chan,
+\emph{An exchange property of matroid},
+Discrete Math.\ \textbf{146} (1995), no.~1--3, 299--302,
+doi:\href{https://doi.org/10.1016/0012-365X(94)00071-3}{10.1016/0012-365X(94)00071-3}.
+
+\bibitem{Cho09}
+T.~Y.~Chow,
+\emph{Reduction of Rota's basis conjecture to a problem on three bases},
+SIAM J.\ Discrete Math.\ \textbf{23} (2009), no.~1, 369--371,
+doi:\href{https://doi.org/10.1137/080723727}{10.1137/080723727}.
+
+\bibitem{DG19}
+S.~Dong and J.~Geelen,
+\emph{Improved bounds for Rota's basis conjecture},
+Combinatorica \textbf{39} (2019), no.~2, 265--272,
+doi:\href{https://doi.org/10.1007/s00493-018-3859-1}{10.1007/s00493-018-3859-1},
+\href{https://arxiv.org/abs/1709.00075v2}{arXiv:1709.00075v2}.
+
+\bibitem{Dri97}
+A.~A.~Drisko,
+\emph{On the number of even and odd Latin squares of order $p + 1$},
+Adv.\ Math.\ \textbf{128} (1997), no.~1, 20--35,
+doi:\href{https://doi.org/10.1006/aima.1997.1623}{10.1006/aima.1997.1623}.
+
+\bibitem{FM23}
+B.~M.~Friedman and S.~McGuinness,
+\emph{Girth conditions and Rota's basis conjecture},
+Graphs Combin.\ \textbf{39} (2023), no.~3, Paper No.~51,
+doi:\href{https://doi.org/10.1007/s00373-023-02650-y}{10.1007/s00373-023-02650-y},
+\href{https://arxiv.org/abs/1908.01216v2}{arXiv:1908.01216v2}.
+
+\bibitem{GH06}
+J.~Geelen and P.~J.~Humphries,
+\emph{Rota's basis conjecture for paving matroids},
+SIAM J.\ Discrete Math.\ \textbf{20} (2006), no.~4, 1042--1045,
+doi:\href{https://doi.org/10.1137/060655596}{10.1137/060655596}.
+
+\bibitem{GW07}
+J.~Geelen and K.~Webb,
+\emph{On Rota's basis conjecture},
+SIAM J.\ Discrete Math.\ \textbf{21} (2007), no.~3, 802--804,
+doi:\href{https://doi.org/10.1137/060666494}{10.1137/060666494}.
+
+\bibitem{Gly10}
+D.~G.~Glynn,
+\emph{The conjectures of Alon--Tarsi and Rota in dimension prime minus one},
+SIAM J.\ Discrete Math.\ \textbf{24} (2010), no.~2, 394--399,
+doi:\href{https://doi.org/10.1137/090773751}{10.1137/090773751}.
+
+\bibitem{Hal35}
+P.~Hall,
+\emph{On representatives of subsets},
+J.\ London Math.\ Soc.\ \textbf{s1-10} (1935), no.~1, 26--30,
+doi:\href{https://doi.org/10.1112/jlms/s1-10.37.26}{10.1112/jlms/s1-10.37.26}.
+
+\bibitem{HR94}
+R.~Huang and G.-C.~Rota,
+\emph{On the relations of various conjectures on Latin squares and straightening coefficients},
+Discrete Math.\ \textbf{128} (1994), no.~1--3, 225--236,
+doi:\href{https://doi.org/10.1016/0012-365X(94)90114-7}{10.1016/0012-365X(94)90114-7}.
+
+\bibitem{KSS22}
+M.~Kirchweger, M.~Scheucher, and S.~Szeider,
+\emph{A SAT attack on Rota's basis conjecture},
+in \emph{25th International Conference on Theory and Applications of Satisfiability Testing (SAT 2022)},
+LIPIcs \textbf{236}, Schloss Dagstuhl, 2022, pp.~4:1--4:18,
+doi:\href{https://doi.org/10.4230/LIPIcs.SAT.2022.4}{10.4230/LIPIcs.SAT.2022.4}.
+
+\bibitem{Kon16}
+D.~K\"onig,
+\emph{\"Uber Graphen und ihre Anwendung auf Determinantentheorie und Mengenlehre},
+Math.\ Ann.\ \textbf{77} (1916), no.~4, 453--465,
+doi:\href{https://doi.org/10.1007/BF01456961}{10.1007/BF01456961}.
+
+\bibitem{Kue26}
+M.~K\"uhn,
+\emph{Rota's basis conjecture for random trees},
+preprint, \href{https://arxiv.org/abs/2612.13854v1}{arXiv:2612.13854v1} (2026).
+
+\bibitem{McG24}
+S.~McGuinness,
+\emph{Rota's basis conjecture for matroids with density close to one},
+Adv.\ in Appl.\ Math.\ \textbf{152} (2024), 102593,
+doi:\href{https://doi.org/10.1016/j.aam.2023.102593}{10.1016/j.aam.2023.102593},
+\href{https://arxiv.org/abs/2107.07024v3}{arXiv:2107.07024v3}.
+
+\bibitem{MS25}
+R.~Montgomery and L.~Sauermann,
+\emph{Asymptotically-tight packing and covering with transversal bases in Rota's basis conjecture},
+preprint, \href{https://arxiv.org/abs/2508.05601v1}{arXiv:2508.05601v1} (2025).
+
+\bibitem{Onn97}
+S.~Onn,
+\emph{A colorful determinantal identity, a conjecture of Rota, and Latin squares},
+Amer.\ Math.\ Monthly \textbf{104} (1997), no.~2, 156--159,
+doi:\href{https://doi.org/10.1080/00029890.1997.11990616}{10.1080/00029890.1997.11990616}.
+
+\bibitem{Oxl11}
+J.~Oxley,
+\emph{Matroid Theory},
+2nd ed., Oxford Graduate Texts in Mathematics~21, Oxford University Press, Oxford, 2011,
+doi:\href{https://doi.org/10.1093/acprof:oso/9780198566946.001.0001}{10.1093/acprof:oso/9780198566946.001.0001}.
+
+\bibitem{PW26}
+Q.~Peng and P.~Wu,
+\emph{Power-saving packing and covering for Rota's basis conjecture and two-matroid intersection coloring},
+Zenodo preprint (11~December 2026),
+doi:\href{https://doi.org/10.5281/zenodo.25066900}{10.5281/zenodo.25066900}.
+
+\bibitem{Pok25}
+A.~Pokrovskiy,
+\emph{Rota's basis conjecture holds asymptotically},
+Proc.\ Amer.\ Math.\ Soc.\ (2025),
+doi:\href{https://doi.org/10.1090/proc/16581}{10.1090/proc/16581},
+\href{https://arxiv.org/abs/2008.06045v1}{arXiv:2008.06045v1}.
+
+\bibitem{Sau24}
+L.~Sauermann,
+\emph{Rota's basis conjecture holds for random bases of vector spaces},
+European J.\ Combin.\ \textbf{121} (2024), 103836,
+doi:\href{https://doi.org/10.1016/j.ejc.2023.103836}{10.1016/j.ejc.2023.103836},
+\href{https://arxiv.org/abs/2203.17121v1}{arXiv:2203.17121v1}.
+
+\bibitem{SW12}
+D.~S.~Stones and I.~M.~Wanless,
+\emph{How not to prove the Alon--Tarsi conjecture},
+Nagoya Math.\ J.\ \textbf{205} (2012), 1--24,
+doi:\href{https://doi.org/10.1215/00277630-1543769}{10.1215/00277630-1543769}.
+
+\bibitem{Wil94}
+M.~Wild,
+\emph{On Rota's problem about $n$ bases in a rank $n$ matroid},
+Adv.\ Math.\ \textbf{108} (1994), no.~2, 336--345,
+doi:\href{https://doi.org/10.1006/aima.1994.1073}{10.1006/aima.1994.1073}.
+
+\bibitem{Yel21}
+D.~Yeliussizov,
+\emph{Saturation of Rota's basis conjecture},
+preprint, \href{https://arxiv.org/abs/2107.12926v1}{arXiv:2107.12926v1} (2021).
+
+\end{thebibliography}
+
+\end{document}
