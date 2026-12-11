@@ -1,0 +1,34 @@
+import DairykoEntropy
+
+#print axioms DairykoEntropy.graphMinEntropy_ge_star
+#print axioms DairykoEntropy.theorem1_laplacian_coeff_stieltjes
+#print axioms DairykoEntropy.theorem2_spectral_moments_trees
+#print axioms DairykoEntropy.theorem2_integer_renyi_trees
+#print axioms DairykoEntropy.theorem3_conjecture3_3_ge_two
+#print axioms DairykoEntropy.kirchhoff_matrix_tree
+#print axioms DairykoEntropy.theorem4_kirchhoff_variational
+#print axioms DairykoEntropy.cor_trees_star_min
+#print axioms DairykoEntropy.cor_unicyclic_star_min
+#print axioms DairykoEntropy.cor_bicyclic_star_min
+#print axioms DairykoEntropy.pineapple_n13_counterexamples
+#print axioms DairykoEntropy.pineapple_refutes_open_unit_interval
+#print axioms DairykoEntropy.theorem5_rankOne_lt_one
+#print axioms DairykoEntropy.theorem5_rankOne_holevo_one
+#print axioms DairykoEntropy.theorem5_rankOne_gt_one
+#print axioms DairykoEntropy.proposition4_1_K23_addEdge
+#print axioms DairykoEntropy.charpoly_adjMatrix_forest
+#print axioms DairykoEntropy.lapCoeff_tree_eq_matchingCount_subdiv
+#print axioms DairykoEntropy.lapCoeff_tree_extremal
+#print axioms DairykoEntropy.conjecture1_3_trees_le_two
+#print axioms DairykoEntropy.conjecture1_3_trees_vn
+#print axioms DairykoEntropy.conjecture1_3_trees_inf
+#print axioms DairykoEntropy.main_conjecture1_3_trees
+#print axioms DairykoEntropy.main_conjecture3_3_ge_two_and_inf
+#print axioms DairykoEntropy.main_conjecture3_3_kirchhoff_and_sparse
+#print axioms DairykoEntropy.main_conjecture3_3_disproof_open_unit_interval
+#print axioms DairykoEntropy.main_rank_one_stieltjes_and_prop4_1
+#print axioms DairykoEntropy.nonvac_K13_vs_P4
+#print axioms DairykoEntropy.nonvac_doubleStar_majorization_incomparable
+#print axioms DairykoEntropy.nonvac_C4_unicyclic
+#print axioms DairykoEntropy.nonvac_Pin67_phase_transition
+#print axioms DairykoEntropy.nonvac_K23_addEdge_decrease
