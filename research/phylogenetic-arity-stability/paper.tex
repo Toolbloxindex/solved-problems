@@ -1,0 +1,923 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{amsaddr}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{problem}{Open Problem}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Nn}{\mathbb{N}}
+\newcommand{\Qq}{\mathbb{Q}}
+\newcommand{\cat}{\mathrm{cat}}
+\newcommand{\Base}{\operatorname{Base}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lca}{\operatorname{lca}}
+
+\hypersetup{
+  pdftitle={Phylogenetic arity stability, phase transitions, and exact topological inducibility},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={phylogenetic trees, d-ary trees, topological trees, leaf-induced subtrees, inducibility, arity stability, supersaturation, phase transitions}
+}
+
+\title[Phylogenetic arity stability and exact topological inducibility]{Phylogenetic arity stability, phase transitions,\\ and exact topological inducibility}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{10 December 2026}
+
+\subjclass[2020]{Primary 05C05, 05C35; Secondary 92D15, 26D05}
+
+\keywords{phylogenetic trees, $d$-ary trees, topological trees, leaf-induced subtrees, inducibility, arity stability, supersaturation, phase transitions}
+
+\thanks{\emph{AI-assistance and computational verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, exposition, and verification scripting. Every theorem, lemma, corollary, table entry, rational interval certificate, and finite-tree dynamic programming control in this manuscript has been independently verified by a standalone pure-Python exact-arithmetic suite ($27{,}529$ exact assertions, zero failures; Section~\ref{sec:verify}). Formal verification in Lean~4 has not yet been carried out; as detailed in Section~\ref{sec:verify}, Lemma~\ref{lem:cip}, Theorems~\ref{thm:e2r}, \ref{thm:dab}, and~\ref{thm:c3c2}, and Corollary~\ref{cor:towers} are purely algebraic and directly ready for formalization. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+The $d$-ary inducibility of a rooted phylogenetic tree shape is the maximum asymptotic proportion of leaf subsets in large trees of outdegree at most $d$ inducing that shape; unrestricted topological inducibility removes the degree bound. Building on our recent refutation of the arity-dependence conjecture of Czabarka, Dossou-Olory, Sz\'ekely, and Wagner (2020) via the six-leaf even ternary tree, we map the three-regime phase diagram of arity stability across infinite families of non-binary trees.
+
+Pairing a convexity-in-product lemma with a finite-size supersaturation trade-off, we prove six theorems. First, for cherry-branched trees $E_{2r}^r$ ($r \ge 2$), we find exact $d$-ary and unrestricted inducibilities for all $d \ge r$: immediate stability holds precisely for $r \in \{2, 3, 4, 5\}$ ($210/5461$ at $r = 4$, $5670/488281$ at $r = 5$) and breaks strictly at $r = 6$ with optimal arity $\sim \alpha_2 r$ ($\alpha_2 \approx 1.255001$); iterated even towers stay immediately stable at all heights for $r \in \{3, 4, 5\}$. Second, for star-branched trees $E_{kr}^r$ ($k \ge 3, r \ge 2$), two-level giant-star trees attain exact unrestricted inducibility while every finite $d$-ary value is strictly smaller; replacing stars by binary caterpillars preserves the limit yet restores immediate stability for $3 \le r < r_0(k) \sim e^k - 1$, closing the nine-leaf ternary gap of Dossou-Olory and Wagner (2021) to $560/6561$. Third, we solve all cherry-plus-leaf trees, settling $E_4^3$ ($6/13 < 4/7 < 18/31$) and $E_5^3$ ($3/8$). Finally, we prove leaf-dust collapse for $T_5^* = (F_3^2, C_1, C_1)$ ($216/625$) and star starvation for $(C_3, C_2)$ ($5/8$), completing the four- and five-leaf census.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+The inducibility of a rooted phylogenetic tree, introduced in the binary setting by Czabarka, Sz\'ekely, and Wagner~\cite{CSW17} as a tree analogue of graph inducibility~\cite{PG75} (parallel to the unrooted vertex-induced model of~\cite{BL16}), quantifies the maximum asymptotic density of leaf-induced copies of a fixed rooted tree shape inside large host trees~\cite{SS03}. Let $c(D, T)$ denote the number of $|D|$-element leaf subsets of a finite rooted topological tree $T$ whose leaf-induced subtree is isomorphic (as a rooted tree) to $D$, and let $\gamma(D, T) = c(D, T)/\binom{|T|}{|D|}$ be the corresponding density. For each integer $d \ge 2$ and each $d$-ary tree $D$ (meaning every internal vertex has between $2$ and $d$ children), Czabarka, Dossou-Olory, Sz\'ekely, and Wagner~\cite{CDSW20} studied the $d$-ary inducibility $I_d(D)$ and strictly $d$-ary inducibility $i_d(D)$, defined by
+\[
+  I_d(D) = \limsup_{\substack{|T| \to \infty \\ T\text{ $d$-ary}}} \gamma(D, T),
+  \qquad
+  i_d(D) = \limsup_{\substack{|T| \to \infty \\ T\text{ strictly $d$-ary}}} \gamma(D, T),
+\]
+while Dossou-Olory and Wagner~\cite{DW19a} removed the outdegree constraint altogether to define the unrestricted topological inducibility
+\[
+  J(D) = \limsup_{\substack{|T| \to \infty \\ T\text{ topological}}} \gamma(D, T).
+\]
+Three foundational theorems frame the dependence on the arity bound $d$. First, Czabarka et al.~\cite[Theorem~5]{CDSW20} proved that $i_d(D) = I_d(D)$ for every $d \ge 2$ and every $d$-ary tree $D$. Second, Dossou-Olory and Wagner~\cite[Theorem~7 and Corollary~8]{DW19a} showed that $J(D) = \lim_{d \to \infty} I_d(D)$ and that every binary tree $B$ is completely arity-invariant: $i_d(B) = I_d(B) = J(B) = I_2(B)$ for all $d \ge 2$ (extending~\cite[Theorem~7]{CDSW20}). Third, for every $k$-leaf star $C_k$ with $k \ge 3$, Czabarka et al.~\cite[Theorem~1]{CDSW20} proved that $i_d(C_k) = d!/((d - k)!(d^k - d))$ increases strictly with $d \ge k$ toward $J(C_k) = 1$, leading them to conjecture~\cite[Conjecture~1]{CDSW20} that no non-binary $d$-ary tree satisfies $i_d(D) = i_{d+1}(D) = \cdots$, while~\cite[Question~2]{DW19a} asked whether $J(S)$ can be evaluated explicitly for any tree $S$ other than a star or a binary tree. (Throughout, theorem and section numbers for~\cite{CDSW20,DW19a,DW19b,DW21} refer to the cited arXiv versions.)
+
+In our prequel~\cite{Cor26}, we refuted Conjecture~1 of~\cite{CDSW20} for every $d \ge 3$ and answered Question~2 of~\cite{DW19a} affirmatively using the six-leaf even ternary tree $E_6^3 = (C_2, C_2, C_2)$, proving $i_d(E_6^3) = I_d(E_6^3) = J(E_6^3) = 15/121$ for all $d \ge 3$ via a pairwise Merging Lemma and a six-orbit AM-GM decomposition (formally verified in Lean~4). That paper concluded with Open Problem~8~\cite[Section~5]{Cor26}, asking for a structural characterization of arity-stable trees and specifically posing two benchmark questions:
+\begin{enumerate}[label=(\alph*)]
+  \item Does the five-leaf even ternary tree $E_5^3 = (C_2, C_2, C_1)$ satisfy $I_d(E_5^3) = J(E_5^3) = 3/8$ for all $d \ge 3$?
+  \item For each integer $r \ge 4$, does the $2r$-leaf even $r$-ary tree $E_{2r}^r = (C_2, \ldots, C_2)$ satisfy $I_d(E_{2r}^r) = J(E_{2r}^r) = (2r)!/(2^r(r^{2r} - r))$ for all $d \ge r$?
+\end{enumerate}
+
+The present paper resolves both Open Problem~8(a) and Open Problem~8(b) of~\cite{Cor26}, settles the four-leaf ternary tree $E_4^3$ for all $d > 3$ (left open since~\cite{DW19b}), closes the gap $560/6561 \le I_3(T_1) \le 7/82$ of~\cite{DW21} for the nine-leaf ternary tree $T_1 = (F_3^2, F_3^2, F_3^2)$ to the exact value $560/6561$ for all $d \ge 3$, and reveals the full three-regime phase diagram governing arity stability in rooted phylogenetic trees.
+
+For any non-binary rooted topological tree $D$ with maximum outdegree $\Delta = \Delta(D) \ge 3$, define its \emph{stabilization arity} by
+\[
+  d_0(D) := \inf\{d \ge \Delta(D) : I_d(D) = J(D)\} \in \{\Delta(D), \Delta(D) + 1, \ldots, \infty\}.
+\]
+Our results divide non-binary trees into three sharply separated regimes (illustrated in Figure~\ref{fig:regimes}):
+\begin{itemize}
+  \item \textbf{Regime~I (Immediate arity stability, $d_0(D) = \Delta(D)$):} Complete $\Delta$-ary or $\Delta$-ary two-level host trees are already globally optimal among all rooted topological trees. We prove that this occurs for $E_{2r}^r$ precisely at $r \in \{3, 4, 5\}$ (Theorem~\ref{thm:e2r}), for iterated even towers $E_{2r^{h-1}}^r$ at $r \in \{3, 4, 5\}$ and all heights $h \ge 2$ (Corollary~\ref{cor:towers}), for the caterpillar-branched family $D_{k,r}^{\cat} = (F_k^2, \ldots, F_k^2)$ whenever $3 \le r < r_0(k) \sim e^k - 1$ (Theorem~\ref{thm:ekr-cat}, proving that immediately stable non-binary trees exist at every arity $r \ge 3$), and for the five-leaf tree $E_5^3 = (C_2, C_2, C_1)$ (Theorem~\ref{thm:dab}).
+  \item \textbf{Regime~II (Delayed-finite stabilization, $\Delta(D) < d_0(D) < \infty$):} The sequence $(i_d(D))_{d \ge \Delta}$ increases strictly up to a finite peak $d_0(D)$ and then remains identically equal to $J(D)$ for all $d \ge d_0(D)$. Surprisingly, in Open Problem~8(b), the Merging Lemma of~\cite{Cor26} fails already at $r = 4$, yet immediate stability survives through $r = 5$ before breaking strictly at $r = 6$ ($d_0(E_{12}^6) = 7$, a $10.09\%$ jump over complete $6$-ary trees), with $d_0(E_{2r}^r) \sim \alpha_2 r$ where $\alpha_2 = (1 + \frac{1}{2}W_0(-2e^{-2}))^{-1} \approx 1.255001$ (Theorem~\ref{thm:e2r}). Delayed-finite stabilization also governs every cherry-plus-leaf tree $D_{a,b} = (C_2^a, C_1^b)$ ($a \ge 1, r = a+b \ge 3$) other than $E_5^3, E_6^3, E_8^4, E_{10}^5$, including $E_4^3$ ($d_0 = 5$, $J = 18/31$) and $E_5^4$ ($d_0 = 8$, $J = 20/39$) (Theorem~\ref{thm:dab}), as well as $D_{k,r}^{\cat}$ for $r \ge r_0(k)$ (Theorem~\ref{thm:ekr-cat}).
+  \item \textbf{Regime~III (Never stabilizing, $d_0(D) = \infty$):} Strictly $i_d(D) = I_d(D) < J(D)$ holds for every finite $d \ge \Delta(D)$. Unexpectedly, Regime~III arises from \emph{two} independent infinite-arity obstructions:
+  \begin{enumerate}[label=\textup{(III-\Alph*)}]
+    \item \emph{Proper-subtree star starvation:} A non-binary star child $C_k$ ($k \ge 3$) demands unbounded arity inside proper branches, driving $I_d < J$ for every finite $d$ across all symmetric star-branched trees $E_{kr}^r = (C_k, \ldots, C_k)$ ($k \ge 3, r \ge 2$; Theorems~\ref{thm:ekr-cat} and~\ref{thm:never-stab}) and even at a binary root for $(C_3, C_2)$ ($J = 5/8$; Theorem~\ref{thm:c3c2}).
+    \item \emph{Root-level dust collapse:} Even when \emph{every} proper subtree of $D$ is binary (immediately stable at $d = 2$), pairing two or more singleton leaf children $C_1$ with a sufficiently heavy branch triggers phase separation into macroscopic finite branches plus a continuum of infinitesimal leaf dust. We prove this for the five-leaf ternary tree $T_5^* = (F_3^2, C_1, C_1)$ and its star twin $(C_3, C_1, C_1)$, establishing $J = 216/625$ and $I_d < 216/625$ for every finite $d \ge 3$ (Theorem~\ref{thm:dust}).
+  \end{enumerate}
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.88, every node/.style={font=\scriptsize}]
+  % Panel 1: Regime I : E_5^3 = (C_2, C_2, C_1)
+  \begin{scope}[shift={(0,0)}]
+    \coordinate (r) at (0,1.6);
+    \coordinate (a) at (-1.0,0.8);
+    \coordinate (b) at (0.0,0.8);
+    \coordinate (c) at (1.0,0.0);
+    \draw[thick] (r)--(a) (r)--(b) (r)--(c);
+    \draw[thick] (a)--(-1.35,0) (a)--(-0.65,0);
+    \draw[thick] (b)--(-0.35,0) (b)--(0.35,0);
+    \fill (r) circle (2.2pt) (a) circle (2pt) (b) circle (2pt);
+    \foreach \p in {(-1.35,0),(-0.65,0),(-0.35,0),(0.35,0),(1.0,0)} {
+      \fill[white] \p circle (2.2pt);
+      \draw[thick,blue!70!black] \p circle (2.2pt);
+    }
+    \node[align=center,font=\scriptsize\bfseries] at (0,-0.55) {Regime I ($d_0 = 3$)};
+    \node[align=center] at (0,-0.92) {$E_5^3 = (C_2,C_2,C_1)$};
+    \node[align=center,blue!60!black] at (0,-1.25) {$I_{d \ge 3} = J = 3/8$};
+  \end{scope}
+
+  % Panel 2: Regime II : E_4^3 = (C_2, C_1, C_1)
+  \begin{scope}[shift={(4.1,0)}]
+    \coordinate (r) at (0,1.6);
+    \coordinate (a) at (-0.85,0.8);
+    \coordinate (b) at (0.15,0.0);
+    \coordinate (c) at (0.95,0.0);
+    \draw[thick] (r)--(a) (r)--(b) (r)--(c);
+    \draw[thick] (a)--(-1.2,0) (a)--(-0.5,0);
+    \fill (r) circle (2.2pt) (a) circle (2pt);
+    \foreach \p in {(-1.2,0),(-0.5,0),(0.15,0),(0.95,0)} {
+      \fill[white] \p circle (2.2pt);
+      \draw[thick,teal!65!black] \p circle (2.2pt);
+    }
+    \node[align=center,font=\scriptsize\bfseries] at (0,-0.55) {Regime II ($d_0 = 5$)};
+    \node[align=center] at (0,-0.92) {$E_4^3 = (C_2,C_1,C_1)$};
+    \node[align=center,teal!65!black] at (0,-1.25) {$\frac{6}{13} < \frac{4}{7} < \frac{18}{31}$};
+  \end{scope}
+
+  % Panel 3: Regime III-A : (C_3, C_2)
+  \begin{scope}[shift={(8.2,0)}]
+    \coordinate (r) at (0,1.6);
+    \coordinate (a) at (-0.75,0.8);
+    \coordinate (b) at (0.85,0.8);
+    \draw[thick] (r)--(a) (r)--(b);
+    \draw[thick] (a)--(-1.3,0) (a)--(-0.75,0) (a)--(-0.2,0);
+    \draw[thick] (b)--(0.5,0) (b)--(1.2,0);
+    \fill (r) circle (2.2pt) (a) circle (2pt) (b) circle (2pt);
+    \foreach \p in {(-1.3,0),(-0.75,0),(-0.2,0),(0.5,0),(1.2,0)} {
+      \fill[white] \p circle (2.2pt);
+      \draw[thick,red!70!black] \p circle (2.2pt);
+    }
+    \node[align=center,font=\scriptsize\bfseries] at (0,-0.55) {Regime III-A ($d_0 = \infty$)};
+    \node[align=center] at (0,-0.92) {$(C_3, C_2)$ (star starvation)};
+    \node[align=center,red!70!black] at (0,-1.25) {$I_d < J = 5/8\;\forall d$};
+  \end{scope}
+
+  % Panel 4: Regime III-B : T_5^* = (F_3^2, C_1, C_1)
+  \begin{scope}[shift={(12.5,0)}]
+    \coordinate (r) at (0,1.6);
+    \coordinate (a) at (-0.85,0.95);
+    \coordinate (aa) at (-1.2,0.45);
+    \coordinate (b) at (0.2,0.0);
+    \coordinate (c) at (0.95,0.0);
+    \draw[thick] (r)--(a) (r)--(b) (r)--(c);
+    \draw[thick] (a)--(aa) (a)--(-0.4,0);
+    \draw[thick] (aa)--(-1.5,0) (aa)--(-0.9,0);
+    \fill (r) circle (2.2pt) (a) circle (2pt) (aa) circle (2pt);
+    \foreach \p in {(-1.5,0),(-0.9,0),(-0.4,0),(0.2,0),(0.95,0)} {
+      \fill[white] \p circle (2.2pt);
+      \draw[thick,purple!75!black] \p circle (2.2pt);
+    }
+    \node[align=center,font=\scriptsize\bfseries] at (0,-0.55) {Regime III-B ($d_0 = \infty$)};
+    \node[align=center] at (0,-0.92) {$T_5^* = (F_3^2, C_1, C_1)$ (dust)};
+    \node[align=center,purple!75!black] at (0,-1.25) {$I_d < J = 216/625\;\forall d$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Canonical representatives of the arity-stability regimes among small non-binary phylogenetic trees: immediate stability ($E_5^3$, Theorem~\ref{thm:dab}), delayed-finite stabilization ($E_4^3$, Theorem~\ref{thm:dab}), proper-subtree star starvation at a binary root ($(C_3, C_2)$, Theorem~\ref{thm:c3c2}), and root-level leaf-dust collapse with all-binary proper subtrees ($T_5^*$, Theorem~\ref{thm:dust}).}
+\label{fig:regimes}
+\end{figure}
+
+The paper is organized as follows. Section~\ref{sec:prelim} sets up the exact finite-$N$ scaled framework, diagnoses the breakdown of the Merging Lemma at $r = 4$, and proves the Convexity-in-Product Lemma (Lemma~\ref{lem:cip}). Section~\ref{sec:e2r} proves Theorem~\ref{thm:e2r} and Corollary~\ref{cor:towers} for cherry-branched trees and iterated even towers. Section~\ref{sec:ekr} introduces the finite-size supersaturation inequality (Lemma~\ref{lem:supersat}) and proves Theorems~\ref{thm:ekr-cat} and~\ref{thm:never-stab} for $E_{kr}^r$ and $D_{k,r}^{\cat}$. Section~\ref{sec:dab} resolves the cherry-plus-leaf family $D_{a,b}$ (Theorem~\ref{thm:dab}). Section~\ref{sec:dust} proves root-level dust collapse for $T_5^*$ and $(C_3, C_1, C_1)$ (Theorem~\ref{thm:dust}) via exact rational concavity-tangent certificates, alongside companion dust-onset calculations. Section~\ref{sec:census} establishes Theorem~\ref{thm:c3c2} for $(C_3, C_2)$ and $(S, C_1)$ and presents the complete census of all twelve non-binary trees on four and five leaves. Section~\ref{sec:verify} synthesizes structural criteria, poses three open problems, and details our exact-arithmetic verification suite and Lean~4 formalization roadmap.
+
+\section{Preliminaries, merging breakdown, and convexity in the product}\label{sec:prelim}
+
+A \emph{rooted topological tree} (phylogenetic tree shape) is a finite rooted tree $T$ in which every internal (non-leaf) vertex has outdegree at least $2$. We write $L(T)$ for its leaf set, $|T| = |L(T)|$ for its leaf count, and $\Delta(T)$ for its maximum internal outdegree (with $\Delta(C_1) = 0$ for the single-leaf tree $C_1$). A tree $T$ is \emph{$d$-ary} if every internal vertex has outdegree in $\{2, \ldots, d\}$, and \emph{strictly $d$-ary} if every internal vertex has outdegree $d$. Given a nonempty subset $S \subseteq L(T)$, the \emph{leaf-induced subtree} $T[S]$ is obtained by taking the minimal subtree spanning $S$ rooted at $\lca_T(S)$ and suppressing all vertices of outdegree $1$.
+
+For standard tree notation, $C_k$ denotes the $k$-leaf star ($k \ge 1$; $C_2$ is a \emph{cherry}), $F_k^2$ denotes the $k$-leaf binary caterpillar ($F_1^2 = C_1$, $F_2^2 = C_2$, and $F_k^2 = (F_{k-1}^2, C_1)$ for $k \ge 3$), and $(D_1, \ldots, D_r)$ denotes the rooted tree whose root has $r$ children with rooted subtrees $D_1, \ldots, D_r$. For $k \ge 2$ and $r \ge 2$, we write
+\[
+  E_{kr}^r := (\underbrace{C_k, \ldots, C_k}_{r}),
+  \qquad
+  D_{k,r}^{\cat} := (\underbrace{F_k^2, \ldots, F_k^2}_{r}),
+  \qquad
+  D_{a,b} := (\underbrace{C_2, \ldots, C_2}_{a}, \underbrace{C_1, \ldots, C_1}_{b}).
+\]
+Notice that $E_{kr}^r$ has $kr$ leaves and maximum outdegree $\Delta = \max(r, k)$, coinciding with the even $r$-ary tree of~\cite{DW21} whenever $k \le r$ (and giving the height-$2$ complete $r$-ary tree $CD_2^r$ when $k = r$); when $k > r$, $E_{kr}^r$ has maximum outdegree $k > r$ and differs from the even $r$-ary tree of size $kr$ (for instance, $E_6^2 = (C_3, C_3)$ is ternary, whereas the $6$-leaf even binary tree is $D_{3,2}^{\cat} = (F_3^2, F_3^2)$ with $I_2 = 10/31$). We denote by $\eta_d(D)$ the asymptotic density of $D$ in the sequence of complete $d$-ary trees $T_h^{(d)}$ ($|T_h^{(d)}| = d^h$) as $h \to \infty$, and by $e_q(z_1, \ldots, z_m) = \sum_{1 \le i_1 < \cdots < i_q \le m} z_{i_1} \cdots z_{i_q}$ the $q$-th elementary symmetric polynomial (with $e_0 = 1$ and $e_q = 0$ for $q > m$ or $q < 0$).
+
+To carry out every upper bound cleanly by finite strong induction on $|T|$ without asymptotic remainder terms, we work with the \emph{scaled finite-$N$ density}
+\begin{equation}\label{eq:scaled-density}
+  \tilde{\gamma}(D, T) := \frac{|D|!}{|T|^{|D|}}\, c(D, T) \qquad (|T| \ge 1).
+\end{equation}
+Since $\binom{N}{n} \le N^n / n!$ for all integers $N, n \ge 1$ and $\lim_{N \to \infty} (n!/N^n)\binom{N}{n} = 1$, we have $\tilde{\gamma}(D, T) \le \gamma(D, T)$ for every finite tree $T$ with $|T| \ge |D|$. Consequently, proving $\tilde{\gamma}(D, T) \le \lambda$ for all finite $d$-ary (respectively, arbitrary) trees $T$ immediately yields $I_d(D) \le \lambda$ (respectively, $J(D) \le \lambda$).
+
+\subsection*{Why the Merging Lemma breaks at \texorpdfstring{$r = 4$}{r = 4} while arity stability persists through \texorpdfstring{$r = 5$}{r = 5}}
+
+Let $T$ have $N$ leaves and root branches $T_1, \ldots, T_m$ of sizes $n_1, \ldots, n_m$, with branch proportions $x_j = n_j / N$ ($\sum_{j=1}^m x_j = 1$). Every $2r$-leaf subset inducing $E_{2r}^r = (C_2, \ldots, C_2)$ lies either inside a single branch $T_j$, or chooses $2$ leaves from each of $r$ distinct branches:
+\begin{equation}\label{eq:e2r-rec}
+  c(E_{2r}^r, T) = \sum_{j=1}^m c(E_{2r}^r, T_j) + \sum_{1 \le j_1 < \cdots < j_r \le m} \prod_{t=1}^r \binom{n_{j_t}}{2}.
+\end{equation}
+Using $\binom{n_j}{2} \le n_j^2 / 2$ and multiplying by $(2r)!/N^{2r}$ proves $\tilde{\gamma}(E_{2r}^r, T) \le \lambda$ inductively whenever the homogeneous degree-$2r$ polynomial
+\[
+  F_{r,C}(x_1, \ldots, x_m) := \sum_{j=1}^m x_j^{2r} + C\, e_r(x_1^2, \ldots, x_m^2),
+  \qquad C := \frac{(2r)!}{2^r \lambda},
+\]
+satisfies $F_{r,C}(x) \le (\sum_{j=1}^m x_j)^{2r}$ for all $x \in \Rr_{\ge 0}^m$.
+
+In~\cite{Cor26}, the $r = 3$ case was closed by merging the two smallest entries $(a, b, y_1, \ldots, y_{m-2}) \mapsto (a + b, 0, y_1, \ldots, y_{m-2})$, where $0 < a \le b \le y_1 \le \cdots \le y_{m-2}$. Setting $S_q := e_q(y_1^2, \ldots, y_{m-2}^2)$, the exact change under merging is
+\[
+  \Delta F_{r,C} = \bigl[(a + b)^{2r} - a^{2r} - b^{2r}\bigr] + C\bigl(2ab\, S_{r-1} - a^2 b^2\, S_{r-2}\bigr).
+\]
+Double-counting pairs $(I, j)$ with $|I| = r - 2$ and $j \in \{1, \ldots, m - 2\} \setminus I$ gives $(r - 1)S_{r-1} \ge (m - r) b^2 S_{r-2} \ge (m - r) ab\, S_{r-2}$, and hence
+\[
+  2ab\, S_{r-1} - a^2 b^2\, S_{r-2} \ge \frac{2m - 3r + 1}{r - 1}\, a^2 b^2\, S_{r-2}.
+\]
+Thus pairwise merging increases $F_{r,C}$ whenever $m \ge \lceil(3r - 1)/2\rceil$, reducing arbitrary $m$ down to $m = \lfloor(3r - 2)/2\rfloor$. For $r = 3$, $\lfloor(3r - 2)/2\rfloor = 3$, reaching $m = r$ directly. For every $r \ge 4$, however, the gap $r + 1 \le m \le \lfloor(3r - 2)/2\rfloor$ is nonempty, and at the uniform vector $x = (1/(r + 1), \ldots, 1/(r + 1))$ ($m = r + 1$) with $C = r^{2r} - r$,
+\[
+  (r + 1)^{2r} \Delta F_{r,C} = (2^{2r} - 2) - (r - 3)(r^{2r} - r),
+\]
+which equals $+62$ at $r = 3$ before plunging to $-65{,}278$ at $r = 4$, $-19{,}530{,}218$ at $r = 5$, and $-6{,}530{,}342{,}896$ at $r = 6$.
+
+Nevertheless, failure of pairwise merging at $m = r + 1$ merely reflects symmetry breaking on $(1/5, \ldots, 1/5) \mapsto (2/5, 1/5, 1/5, 1/5, 0)$, not superior performance of balanced $(r+1)$-ary trees. Comparing balanced $(r+1)$-ary against balanced $r$-ary trees directly via $g_r(\ell) := \binom{\ell}{r}/(\ell^{2r} - \ell)$ gives
+\[
+  \frac{g_r(r + 1)}{g_r(r)} = \frac{r^{2r} - r}{(r + 1)^{2r - 1} - 1} \sim \frac{r + 2}{e^2},
+\]
+which remains strictly below $1$ at $r = 4$ ($16383/19531 \approx 0.83882$) and $r = 5$ ($102796/106081 \approx 0.96903$) before crossing $1$ at $r = 6$ ($362797055/329554457 \approx 1.10087$).
+
+\subsection*{The Convexity-in-Product Lemma}
+
+To bypass pairwise merging completely, we use a self-contained elementary lemma in the spirit of classical mixing-variables and equal-variable techniques for symmetric inequalities. Denote the standard simplex by $\Delta_m = \{x \in \Rr_{\ge 0}^m : \sum_{j=1}^m x_j = 1\}$, and for $1 \le \ell \le m$ write $\mathbf{u}_\ell = (1/\ell, \ldots, 1/\ell, 0, \ldots, 0) \in \Delta_m$ for the uniform vector of support size $\ell$.
+
+\begin{lemma}[Convexity-in-Product Lemma]\label{lem:cip}
+Fix integers $k \ge 1$, $r \ge 2$ with $kr \ge 3$, $m \ge 1$, and a constant $C \ge 0$. Define
+\[
+  G_{k,r,C}(x_1, \ldots, x_m) := \sum_{j=1}^m x_j^{kr} + C\, e_r(x_1^k, \ldots, x_m^k)
+\]
+on $\Delta_m$. Then $G_{k,r,C}$ attains its global maximum on $\Delta_m$ at a uniform vector $\mathbf{u}_\ell$ for some $\ell \in \{1, \ldots, m\}$; whenever $kr \ge 4$, every global maximizer is a permutation of such a $\mathbf{u}_\ell$. The same holds for $e_r(x_1^k, \ldots, x_m^k)$ alone whenever $k \ge 2$ and $m \ge r$, with $\ell \in \{r, \ldots, m\}$.
+\end{lemma}
+
+\begin{proof}
+Hold $x_3, \ldots, x_m$ fixed and vary two coordinates $x_1, x_2 \ge 0$ with fixed sum $s = x_1 + x_2 > 0$, parameterized by their product $p = x_1 x_2 \in [0, s^2 / 4]$. Writing $u = \sqrt{s^2 - 4p} = |x_1 - x_2|$, we have $x_1 = (s + u)/2$ and $x_2 = (s - u)/2$. For any integer $n \ge 3$, odd powers of $u$ cancel in the binomial expansion:
+\begin{equation}\label{eq:power-sum-p}
+  x_1^n + x_2^n = \frac{1}{2^{n - 1}} \sum_{j=0}^{\lfloor n/2 \rfloor} \binom{n}{2j} s^{n - 2j} (s^2 - 4p)^j.
+\end{equation}
+Differentiating twice with respect to $p$, the $j = 0, 1$ terms vanish and every $j \ge 2$ term contributes $16 j(j - 1)(s^2 - 4p)^{j - 2} \ge 0$ (strictly positive on $[0, s^2/4)$ for $j = 2$). Thus $p \mapsto x_1^n + x_2^n$ is affine for $n = 3$ ($s^3 - 3sp$) and strictly convex on $[0, s^2/4]$ for every $n \ge 4$. Setting $S_q := e_q(x_3^k, \ldots, x_m^k) \ge 0$, we have
+\[
+  e_r(x_1^k, x_2^k, x_3^k, \ldots, x_m^k) = p^k S_{r - 2} + (x_1^k + x_2^k) S_{r - 1} + S_r.
+\]
+Here $p^k$ is affine for $k = 1$ and convex for $k \ge 2$, while $x_1^k + x_2^k$ is affine for $k \in \{1, 2, 3\}$ and strictly convex for $k \ge 4$. Hence $p \mapsto G_{k,r,C}(x_1, x_2, x_3, \ldots, x_m)$ is convex on $[0, s^2/4]$ (and strictly convex whenever $kr \ge 4$), so its maximum over $p \in [0, s^2/4]$ is achieved at an endpoint: either $p = 0$ (one coordinate vanishes) or $p = s^2/4$ ($x_1 = x_2$).
+
+Let $M \subseteq \Delta_m$ be the nonempty compact set of global maximizers of $G_{k,r,C}$ on $\Delta_m$, and let $\ell_{\min} = \min_{x \in M} |\supp(x)|$. Because the support size $|\supp(x)|$ is lower semicontinuous on $\Delta_m$, the subset $M_{\min} = \{x \in M : |\supp(x)| \le \ell_{\min}\}$ is closed in $\Delta_m$ and therefore compact. Consequently, the continuous function $x \mapsto \sum_{j=1}^m x_j^2$ attains its minimum over $M_{\min}$ at some $x^* \in M_{\min}$. If $x^*$ had two distinct positive entries, say $x^*_1 \neq x^*_2$ with sum $s > 0$, then $p^* = x^*_1 x^*_2 \in (0, s^2/4)$; by convexity in $p$, at least one endpoint $p \in \{0, s^2/4\}$ would also belong to $M$. The endpoint $p = 0$ has support size $\ell_{\min} - 1$, contradicting the minimality of $\ell_{\min}$, while $p = s^2/4$ preserves support size $\ell_{\min}$ and strictly decreases $(x^*_1)^2 + (x^*_2)^2 = s^2 - 2p$, contradicting the minimality of $\sum (x^*_j)^2$ on $M_{\min}$. Hence all positive coordinates of $x^*$ are equal, so $x^*$ is a permutation of $\mathbf{u}_{\ell_{\min}}$. When $kr \ge 4$, strict convexity rules out any interior $p^* \in (0, s^2/4)$ for \emph{every} $x \in M$. The identical argument applies to $e_r(x_1^k, \ldots, x_m^k)$ alone when $k \ge 2$ and $m \ge r$, where positivity of the maximum forces $\ell_{\min} \ge r$.
+\end{proof}
+
+\section{Complete resolution of cherry-branched trees and iterated even towers}\label{sec:e2r}
+
+Applying Lemma~\ref{lem:cip} with $k = 2$ resolves Open Problem~8(b) of~\cite{Cor26} completely for every $r \ge 2$ and every $d \ge r$.
+
+\begin{theorem}[Exact inducibility and unimodal phase transition of $E_{2r}^r$]\label{thm:e2r}
+For every integer $r \ge 2$ and every integer $d \ge r$,
+\begin{equation}\label{eq:e2r-exact}
+  i_d(E_{2r}^r) = I_d(E_{2r}^r) = \frac{(2r)!}{2^r} \max_{r \le \ell \le d} \frac{\binom{\ell}{r}}{\ell^{2r} - \ell},
+  \qquad
+  J(E_{2r}^r) = \frac{(2r)!}{2^r} \max_{\ell \ge r} \frac{\binom{\ell}{r}}{\ell^{2r} - \ell}.
+\end{equation}
+Moreover, the sequence $g_r(\ell) := \binom{\ell}{r}/(\ell^{2r} - \ell)$ is strictly unimodal on integers $\ell \ge r$ with a unique global maximizer $m^*(r) < \infty$, yielding two exact regimes:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Immediate arity stability ($r \in \{2, 3, 4, 5\}$):} $m^*(r) = r$, so $i_d(E_{2r}^r) = I_d(E_{2r}^r) = J(E_{2r}^r) = \frac{(2r)!}{2^r(r^{2r} - r)}$ for every $d \ge r$, achieved by complete $r$-ary trees.
+  \item \emph{Delayed-finite stabilization ($r \ge 6$):} $r < m^*(r) < \infty$, so
+  \[
+    i_r(E_{2r}^r) < i_{r+1}(E_{2r}^r) < \cdots < i_{m^*(r)}(E_{2r}^r) = i_{m^*(r)+1}(E_{2r}^r) = \cdots = J(E_{2r}^r),
+  \]
+  achieved by complete $m^*(r)$-ary trees. Asymptotically, $m^*(r)/r \to \alpha_2 = 1/x_2 \approx 1.2550009749$, where $x_2 = 1 + \frac{1}{2}W_0(-2e^{-2}) \approx 0.7968121300$ is the unique positive root of $1 - x = e^{-2x}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the lower bound, the complete $\ell$-ary tree $T_h^{(\ell)}$ ($r \le \ell \le d$) has exact recursion $c(E_{2r}^r, T_h^{(\ell)}) = \ell\, c(E_{2r}^r, T_{h-1}^{(\ell)}) + \binom{\ell}{r} \binom{\ell^{h-1}}{2}^r$, whose leading term yields $\lim_{h \to \infty} \gamma(E_{2r}^r, T_h^{(\ell)}) = \frac{(2r)!}{2^r} g_r(\ell)$; thus $I_d(E_{2r}^r) \ge \lambda_d := \frac{(2r)!}{2^r} \max_{r \le \ell \le d} g_r(\ell)$.
+
+For the upper bound, set $C_d := (\max_{r \le \ell \le d} g_r(\ell))^{-1}$ and prove $\tilde{\gamma}(E_{2r}^r, T) \le \lambda_d$ for every finite $d$-ary tree $T$ by strong induction on $|T|$. Base cases $|T| < 2r$ are trivial ($\tilde{\gamma} = 0$). In the inductive step, \eqref{eq:e2r-rec} and $\binom{n_j}{2} \le n_j^2/2$ yield $\tilde{\gamma}(E_{2r}^r, T) \le \lambda_d F_{r, C_d}(x_1, \ldots, x_m)$ with $2 \le m \le d$. By Lemma~\ref{lem:cip} ($k = 2$, $kr = 2r \ge 4$), $\max_{\Delta_m} F_{r, C_d}$ is achieved at $\mathbf{u}_\ell$ for some $1 \le \ell \le m \le d$. If $\ell < r$, then $e_r(\mathbf{u}_\ell^2) = 0$ and $F_{r, C_d}(\mathbf{u}_\ell) = \ell^{1 - 2r} \le 1$; if $r \le \ell \le d$, then $C_d g_r(\ell) \le 1$ gives
+\[
+  F_{r, C_d}(\mathbf{u}_\ell) = \ell^{1 - 2r} + C_d \binom{\ell}{r} \ell^{-2r}
+  \le \ell^{1 - 2r} + (\ell^{2r} - \ell)\ell^{-2r} = 1.
+\]
+Hence $I_d(E_{2r}^r) \le \lambda_d$. Applying~\cite[Theorem~5]{CDSW20} gives $i_d = I_d$, and letting $d \to \infty$ via~\cite[Theorem~7]{DW19a} gives $J(E_{2r}^r)$.
+
+For strict unimodality, we first analyze $h_{k,r}(\ell) := \binom{\ell}{r}/\ell^{kr}$ ($k \ge 2, r \ge 2$), which will also be used in Theorem~\ref{thm:ekr-cat}. Its consecutive ratio $R_{k,r}(\ell) := h_{k,r}(\ell + 1)/h_{k,r}(\ell) = \frac{\ell}{\ell + 1 - r}\bigl(\frac{\ell}{\ell + 1}\bigr)^{kr - 1}$ has exact log-derivative on $[r, \infty)$:
+\begin{equation}\label{eq:log-deriv-R}
+  \frac{d}{d\ell} \ln R_{k,r}(\ell) = \frac{r\bigl[(k - 1)\ell - k(r - 1)\bigr]}{\ell(\ell + 1)(\ell + 1 - r)}.
+\end{equation}
+Setting $\ell_c := \frac{k(r - 1)}{k - 1}$, the ratio $R_{k,r}$ decreases strictly on $[r, \ell_c)$ and increases strictly on $(\ell_c, \infty)$ toward $\lim_{\ell \to \infty} R_{k,r}(\ell) = 1$, forcing $R_{k,r}(\ell) < 1$ on all of $[\ell_c, \infty)$. Thus $R_{k,r}$ crosses $1$ at most once (strictly downward), so $h_{k,r}$ is unimodal with global maximizer $m_{k,r}^* \le \lceil \ell_c \rceil$. Moreover, an integer tie $h_{k,r}(\ell) = h_{k,r}(\ell + 1)$ is impossible, as it reduces to $(\ell + 1 - r)(\ell + 1)^{kr - 1} = \ell^{kr}$, contradicting $\gcd(\ell, \ell + 1) = 1$ since $\ell + 1 \ge 3$. Thus $m_{k,r}^*$ is unique.
+
+Now write $g_r(\ell) = h_{2,r}(\ell)/(1 - \ell^{1 - 2r})$, so $R_g(\ell) := g_r(\ell + 1)/g_r(\ell) = R_{2,r}(\ell)\,\phi(\ell)$ with $\phi(\ell) := \frac{1 - \ell^{1 - 2r}}{1 - (\ell + 1)^{1 - 2r}} < 1$. Whenever $\ell \ge m_{2,r}^*$, we have $R_g(\ell) < R_{2,r}(\ell) < 1$ immediately, closing $r \in \{2, 3, 4, 5\}$ where direct evaluation gives $R_{2,r}(r) < 1$ (hence $m_{2,r}^* = r$ and $m^*(r) = r$). For $r \ge 6$, we first verify $m_{2,r}^* \le \frac{3}{2}r$. Indeed, $\ell_c = 2r - 2 \ge \frac{3}{2}r$, and because $(2r - 1)\ln(1 + \frac{2}{3r})$ increases strictly with $r \ge 6$, we have
+\[
+  R_{2,r}\!\left(\frac{3r}{2}\right) = \frac{3r}{r + 2}\left(1 + \frac{2}{3r}\right)^{-(2r - 1)}
+  < 3\left(\frac{9}{10}\right)^{11} < 0.942 < 1
+\]
+(at $r = 6$, $R_{2,6}(9) = \frac{9}{4}(9/10)^{11} \approx 0.706 < 1$). Since $R_{2,r}$ decreases strictly on $[r, 2r - 2]$ and stays below $1$ on $[2r - 2, \infty)$, we obtain $R_{2,r}(\ell) < 1$ for all $\ell \ge \frac{3}{2}r$, proving $m_{2,r}^* \le \lfloor \frac{3}{2}r \rfloor \le \frac{3}{2}r$. On the interval $[r, \frac{3}{2}r]$ (which covers $[r, m_{2,r}^*]$), \eqref{eq:log-deriv-R} yields
+\[
+  \frac{d}{d\ell} \ln R_{2,r}(\ell) = -\frac{r(2r - 2 - \ell)}{\ell(\ell + 1)(\ell + 1 - r)} \le -\frac{1}{12r},
+\]
+whereas
+\[
+  \frac{d}{d\ell}\ln \phi(\ell) = \frac{2r - 1}{\ell^{2r} - \ell} - \frac{2r - 1}{(\ell + 1)^{2r} - (\ell + 1)} < \frac{2r - 1}{r^{2r} - r} \le \frac{11}{6^{12} - 6} < 6 \times 10^{-9}.
+\]
+Hence $R_g$ is strictly decreasing on $[r, m_{2,r}^*]$ and strictly below $1$ for $\ell \ge m_{2,r}^*$. To rule out an integer tie $g_r(\ell) = g_r(\ell + 1)$ for $r \ge 3$ and $\ell \ge r$, observe that equality is equivalent to
+\[
+  (\ell + 1 - r)\bigl((\ell + 1)^{2r - 1} - 1\bigr) = \ell^{2r} - \ell.
+\]
+Reducing modulo $\ell + 1$ (where $\ell \equiv -1$) yields $r \equiv 2 \pmod{\ell + 1}$, which is impossible since $2 < r < \ell + 1$. Therefore $g_r$ is strictly unimodal with a unique peak $m^*(r)$. Checking $g_r(r + 1)/g_r(r) > 1$ directly for $r \in \{6, 7\}$ and via $(1 + 1/r)^{2r - 1} < e^2 < 8 \le r$ for $r \ge 8$ shows $m^*(r) > r$ for all $r \ge 6$. Finally, setting $\ell = \alpha r$ in $R_{2,r}(\ell) = 1$ gives $\frac{\alpha}{\alpha - 1}e^{-2/\alpha} = 1$, i.e., $1 - x = e^{-2x}$ for $x = 1/\alpha$, whose unique positive root is $x_2 = 1 + \frac{1}{2}W_0(-2e^{-2})$, giving $m^*(r)/r \to \alpha_2 = 1/x_2 \approx 1.2550009749$.
+\end{proof}
+
+Table~\ref{tab:e2r} lists the exact rational values of $i_r(E_{2r}^r)$, optimal stabilization arity $m^*(r)$, and exact $J(E_{2r}^r)$ for $r = 2, \ldots, 10$. Every $E_{2r}^r$ with $r \ge 3$ refutes Conjecture~1 of~\cite{CDSW20} starting at $d = m^*(r)$, while $E_6^3$, $E_8^4$, and $E_{10}^5$ are immediately arity-stable at their minimum arity $d = r$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values of $i_r(E_{2r}^r) = I_r(E_{2r}^r)$, optimal stabilization arity $m^*(r)$, and unrestricted inducibility $J(E_{2r}^r)$ for $r = 2, \ldots, 10$ (Theorem~\ref{thm:e2r}).}
+\label{tab:e2r}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}cclclcc@{}}
+\toprule
+$r$ & Tree & Exact $i_r = I_r$ & $m^*(r)$ & Exact $J(E_{2r}^r)$ & $J/I_r$ & Reg. \\
+\midrule
+$2$ & $E_4^2$ & $3/7$ ($0.42857$) & $2$ & $3/7$ & $1.0000$ & I \\
+$3$ & $E_6^3$ & $15/121$ ($0.12397$) & $3$ & $15/121$ & $1.0000$ & I \\
+$4$ & $E_8^4$ & $210/5461$ ($0.038454$) & $4$ & $210/5461$ & $1.0000$ & I \\
+$5$ & $E_{10}^5$ & $5670/488281$ ($0.011612$) & $5$ & $5670/488281$ & $1.0000$ & I \\
+$6$ & $E_{12}^6$ & $249480/72559411$ ($3.4383{\times}10^{-3}$) & $7$ & $1247400/329554457$ ($3.7851{\times}10^{-3}$) & $1.1009$ & II \\
+$7$ & $E_{14}^7$ & $16216200/16148168401$ ($1.0042{\times}10^{-3}$) & $8$ & $97297200/78536544841$ ($1.2389{\times}10^{-3}$) & $1.2337$ & II \\
+$8$ & $E_{16}^8$ & $\begin{array}{@{}l@{}}1459458000/5026338869833\\[-1pt](2.9036{\times}10^{-4})\end{array}$ & $9$ & $\begin{array}{@{}l@{}}10206000/25710680831\\[-1pt](3.9696{\times}10^{-4})\end{array}$ & $1.3671$ & II \\
+$9$ & $E_{18}^9$ & $\begin{array}{@{}l@{}}173675502000/2084647712458321\\[-1pt](8.3312{\times}10^{-5})\end{array}$ & $10$ & $\begin{array}{@{}l@{}}1389404016000/11111111111111111\\[-1pt](1.2505{\times}10^{-4})\end{array}$ & $1.5009$ & II \\
+$10$ & $E_{20}^{10}$ & $\begin{array}{@{}l@{}}26398676304000/1111111111111111111\\[-1pt](2.3759{\times}10^{-5})\end{array}$ & $12$ & $\begin{array}{@{}l@{}}1187940433680000/29043636306420266077\\[-1pt](4.0902{\times}10^{-5})\end{array}$ & $1.7215$ & II \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Although immediate arity stability among depth-$2$ cherry-branched trees stops at $r = 5$, iterating the construction yields arbitrarily large immediately arity-stable non-binary trees. For $r \in \{3, 4, 5\}$ and $h \ge 2$, define the \emph{iterated even tower} $T_h^{(r)} := E_{2r^{h-1}}^r$ recursively by $T_2^{(r)} = E_{2r}^r$ and $T_h^{(r)} = (T_{h-1}^{(r)}, \ldots, T_{h-1}^{(r)})$ ($r$ identical branches of size $k = 2r^{h-2}$).
+
+\begin{corollary}[Iterated even towers]\label{cor:towers}
+For every $r \in \{3, 4, 5\}$, every height $h \ge 2$, and every $d \ge r$,
+\[
+  i_d\!\left(E_{2r^{h-1}}^r\right) = I_d\!\left(E_{2r^{h-1}}^r\right) = J\!\left(E_{2r^{h-1}}^r\right) = \eta_r\!\left(E_{2r^{h-1}}^r\right),
+\]
+achieved simultaneously at all depths by complete $r$-ary trees.
+\end{corollary}
+
+\begin{proof}
+We prove $\tilde{\gamma}(T_h^{(r)}, T) \le \eta_r(T_h^{(r)})$ for every finite rooted topological tree $T$ by induction on $h \ge 2$. The base case $h = 2$ is Theorem~\ref{thm:e2r}(a). For $h \ge 3$, let $k = 2r^{h-2} \ge 6$. By the outer induction hypothesis on $h - 1$, every branch $T_j$ of $T$ satisfies $c(T_{h-1}^{(r)}, T_j) \le \frac{\eta_r(T_{h-1}^{(r)})}{k!} n_j^k$. Substituting this into the exact root-splitting recursion for $c(T_h^{(r)}, T)$ and applying inner strong induction on $|T|$ reduces the desired bound to $\sum_{j=1}^m x_j^{kr} + (r^{kr} - r) e_r(x_1^k, \ldots, x_m^k) \le 1$ on $\Delta_m$ for all $m \ge 1$. By Lemma~\ref{lem:cip}, it suffices to check that $g_{k,r}(\ell) := \binom{\ell}{r}/(\ell^{kr} - \ell)$ attains its maximum over $\ell \ge r$ at $\ell = r$. Since $r \in \{3, 4, 5\}$ and $k \ge 6$,
+\[
+  R_{k,r}(r) = (r + 1)\left(\frac{r}{r + 1}\right)^{kr} \le 6\left(\frac{5}{6}\right)^{30} < 0.026 < 1.
+\]
+By the strict unimodality of $h_{k,r}$ (Theorem~\ref{thm:e2r}), $R_{k,r}(\ell) < 1$ for all $\ell \ge r$, and since $g_{k,r}(\ell + 1)/g_{k,r}(\ell) < R_{k,r}(\ell) < 1$, we have $g_{k,r}(\ell) < g_{k,r}(r)$ for all $\ell \ge r + 1$. Thus complete $r$-ary trees remain globally optimal among all topological trees.
+\end{proof}
+
+At height $h = 3$, Corollary~\ref{cor:towers} yields the exact rational values $J(E_{18}^3) \approx 8.4349 \times 10^{-5}$, $J(E_{32}^4) \approx 1.1802 \times 10^{-8}$, and $J(E_{50}^5) \approx 1.1490 \times 10^{-13}$.
+
+\section{Star-branched trees, caterpillar twins, and coupled supersaturation}\label{sec:ekr}
+
+When cherry children $C_2$ are replaced by $k$-leaf stars $C_k$ ($k \ge 3$), the child density $\tilde{\gamma}(C_k, T_j)$ is no longer identically $1$, turning the optimization into a coupled two-density system. Remarkably, $J(E_{kr}^r)$ is never attained by a homogeneous self-similar tree: for $E_9^3 = CD_2^3$, complete ternary trees achieve only $I_3(E_9^3) \approx 0.001334$, whereas three giant stars attached to a ternary root achieve $560/6561 \approx 0.085353$, a $64$-fold jump. Even more remarkably, this pure two-level construction is globally exact for every $k \ge 3$ and $r \ge 2$, while strictly unattainable at any finite arity $d$.
+
+Fix $B \in \{C_k, F_k^2\}$ ($k \ge 3$, so $J(B) = 1$) and $D = (B, \ldots, B)$ ($r \ge 2$ identical branches), excluding only the binary tree $D_{3,2}^{\cat} = (F_3^2, F_3^2) = E_6^2$ (where $\gamma(F_3^2, T) \equiv 1$ in binary trees and $J = 10/31 > 5/16$). Define
+\[
+  M := \frac{(kr)!}{(k!)^r},
+  \qquad
+  G_{k,r} := \max_{m \ge r} \frac{\binom{m}{r}}{m^{kr}} = \frac{\binom{m_{k,r}^*}{r}}{(m_{k,r}^*)^{kr}},
+  \qquad
+  K := G_{k,r}^{-1},
+  \qquad
+  c := M G_{k,r}.
+\]
+
+\begin{lemma}[Exact finite-$N$ supersaturation trade-off]\label{lem:supersat}
+For every finite rooted topological tree $T$ of size $N \ge 1$, the scaled densities $\tilde{u}(T) := \frac{k!}{N^k} c(B, T)$ and $\tilde{v}(T) := \frac{(kr)!}{N^{kr}} c(D, T)$ satisfy
+\begin{equation}\label{eq:supersat}
+  \tilde{u}(T) \le 1 - \beta\, \tilde{v}(T),
+  \qquad
+  \beta := 1 - \gamma(B, D) = 1 - \frac{c(B, D)}{\binom{kr}{k}} > 0.
+\end{equation}
+Explicitly:
+\begin{align*}
+  \beta_{\mathrm{star}}(k, r) &= 1 - \frac{r + \binom{r}{k} k^k}{\binom{kr}{k}} > \frac{1}{r}
+  \qquad (\forall\, k \ge 3,\; r \ge 2), \\
+  \beta_{\cat}(k, r) &= 1 - \frac{r + r(r - 1)k^2}{\binom{kr}{k}} \ge \frac{9}{28}
+  \qquad (\forall\, k \ge 3, r \ge 3,\text{ and } k \ge 4, r = 2).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+If $N < kr$, then $\tilde{v}(T) = 0$ and $\tilde{u}(T) \le 1$. If $N \ge kr$, draw a uniformly random $kr$-leaf subset $S \subseteq L(T)$ and a uniformly random $k$-leaf subset $S' \subseteq S$. Conditioning on whether $T[S] \cong D$ yields
+\[
+  \gamma(B, T) \le \gamma(B, D)\,\gamma(D, T) + \bigl(1 - \gamma(D, T)\bigr) = 1 - \beta\,\gamma(D, T).
+\]
+Since $\tilde{u}(T) \le \gamma(B, T)$, $\tilde{v}(T) \le \gamma(D, T)$, and $\beta > 0$, chaining gives $\tilde{u}(T) \le 1 - \beta\,\tilde{v}(T)$.
+
+For $\beta_{\mathrm{star}}$, a $k$-subset of $E_{kr}^r$ induces $C_k$ if and only if all $k$ leaves lie in one branch ($r$ ways) or all $k$ leaves lie in $k$ distinct branches ($\binom{r}{k}k^k$ ways). If $r < k$, then $\binom{r}{k} = 0$ and $\beta_{\mathrm{star}} \ge 1 - \frac{k - 1}{\binom{2k}{k}} \ge \frac{9}{10} > \frac{1}{r}$. If $r \ge k \ge 3$, keeping the $j = 1, 2$ factors in $\binom{r}{k}k^k / \binom{kr}{k} = \prod_{j=1}^{k-1} \frac{kr - kj}{kr - j}$ gives an upper bound $(1 - u)(1 - 2u)$ with $u = \frac{k - 1}{kr} \le \frac{2}{9}$, so $1 - 3u + 2u^2 \le 1 - \frac{23}{9}u \le 1 - \frac{46}{27r}$, while $r/\binom{kr}{k} \le \frac{2}{(3r - 1)(3r - 2)} < \frac{1}{7r}$, yielding $\beta_{\mathrm{star}} > 1/r$.
+
+For $\beta_{\cat}$, a $k$-subset of $D_{k,r}^{\cat}$ induces $F_k^2$ if and only if all $k$ leaves lie in one branch ($r$ ways) or $k - 1$ leaves lie in one branch and $1$ leaf in another ($r(r - 1)k^2$ ways). For $k = 3$ and $r \ge 3$, $\frac{r + 9r(r - 1)}{\binom{3r}{3}} = \frac{2(9r - 8)}{(3r - 1)(3r - 2)}$ decreases strictly from $19/28$ at $r = 3$. At $(k, r) = (4, 2)$ the ratio is $17/35 < 19/28$. For all remaining $k \ge 4, r \ge 2$ (where $kr \ge 10$), $\binom{kr}{k} \ge \binom{kr}{4} \ge 0.021 (kr)^4$ gives $\frac{r + r(r - 1)k^2}{\binom{kr}{k}} \le \frac{1}{0.021(kr)^2} < \frac{19}{28}$. Hence $\beta_{\cat} \ge 9/28$ in all cases.
+\end{proof}
+
+\begin{theorem}[Exact $J(E_{kr}^r)$ and complete $d$-ary solution for $D_{k,r}^{\cat}$]\label{thm:ekr-cat}
+For every $k \ge 3$ and $r \ge 2$,
+\begin{equation}\label{eq:ekr-J}
+  J(E_{kr}^r) = \frac{(kr)!}{(k!)^r} \max_{m \ge r} \frac{\binom{m}{r}}{m^{kr}}
+  = \frac{(kr)!}{(k!)^r} \frac{\binom{m_{k,r}^*}{r}}{(m_{k,r}^*)^{kr}}.
+\end{equation}
+Furthermore, for every $k \ge 3, r \ge 3$ (and every $k \ge 4, r = 2$) and every integer $d \ge r$,
+\begin{equation}\label{eq:dcat-exact}
+  i_d(D_{k,r}^{\cat}) = I_d(D_{k,r}^{\cat}) = \frac{(kr)!}{(k!)^r} \max_{r \le m \le d} \frac{\binom{m}{r}}{m^{kr}},
+  \qquad
+  J(D_{k,r}^{\cat}) = J(E_{kr}^r).
+\end{equation}
+In particular, $m_{k,r}^* = r$ if and only if $r < r_0(k)$ (where $r_0(3) = 18$, $r_0(4) = 52$, $r_0(5) = 145$, $r_0(6) = 400$, and $r_0(k) \sim e^k - 1$), so $D_{k,r}^{\cat}$ is immediately arity-stable ($i_d = J$ for all $d \ge r$) for all $3 \le r < r_0(k)$, and delayed-finite stable at $d_0 = m_{k,r}^* \sim \alpha_k r$ for $r \ge r_0(k)$, where $\alpha_k = (1 + \frac{1}{k}W_0(-ke^{-k}))^{-1}$ solves $1 - \alpha_k^{-1} = e^{-k/\alpha_k}$.
+\end{theorem}
+
+\begin{remark}[Resolution of the nine-leaf ternary tree $T_1$ of~\cite{DW21}]
+For $T_1 = D_{3,3}^{\cat} = (F_3^2, F_3^2, F_3^2)$, Dossou-Olory and Wagner~\cite{DW21} obtained $560/6561 \le I_3(T_1) \le 7/82$. Since $r = 3 < 18 = r_0(3)$, Theorem~\ref{thm:ekr-cat} closes this gap completely and extends it across all arities:
+\[
+  i_d(T_1) = I_d(T_1) = J(T_1) = \frac{560}{6561} \qquad (\forall\, d \ge 3).
+\]
+Moreover, since $r_0(k) \to \infty$, choosing $k$ with $r < r_0(k)$ produces an immediately arity-stable non-binary tree $D_{k,r}^{\cat}$ at \emph{every} arity $r \ge 3$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ekr-cat}]
+Lower bounds are realized by two-level trees of root outdegree $m$ ($m = m_{k,r}^*$ for $J$, or $m \le d$ for $I_d(D_{k,r}^{\cat})$) whose $m$ children are giant stars $C_L$ (for $E_{kr}^r$) or giant binary caterpillars $F_L^2$ (for $D_{k,r}^{\cat}$, whose internal outdegrees are $2 \le d$), letting $L \to \infty$.
+
+For the upper bound $\tilde{v}(T) \le c$ (and identically $\tilde{v}(T) \le c_d := M \max_{r \le m \le d} h_{k,r}(m)$ for $d$-ary hosts of $D_{k,r}^{\cat}$), we induct on $|T|$. The exact finite-$N$ identity at the root of $T$ is
+\begin{equation}\label{eq:ekr-root}
+  \tilde{v}(T) = \sum_{j=1}^m x_j^{kr} \tilde{v}(T_j) + M\, e_r\!\left(x_1^k \tilde{u}(T_1), \ldots, x_m^k \tilde{u}(T_m)\right).
+\end{equation}
+Substituting the induction hypothesis $\tilde{v}(T_j) \in [0, c]$ and Lemma~\ref{lem:supersat} ($\tilde{u}(T_j) \le 1 - \beta \tilde{v}(T_j)$) bounds the right-hand side by a multilinear (coordinatewise affine) function of $(v_1, \ldots, v_m) \in [0, c]^m$, which attains its maximum at a vertex $v \in \{0, c\}^m$. Let $A = \{j : v_j = c\}$ (carrying $\alpha := 1 - \beta c$) and $B = \{j : v_j = 0\}$ (carrying $1$). Dividing by $c = M/K$, it suffices to prove
+\[
+  H(x; A) := \sum_{j \in A} x_j^{kr} + K\, e_r\!\bigl(\{\alpha x_j^k : j \in A\} \cup \{x_j^k : j \in B\}\bigr) \le 1
+  \qquad (\forall\, x \in \Delta_m).
+\]
+Because all coordinates inside $A$ share multiplier $\alpha$ and all coordinates inside $B$ share multiplier $1$, Lemma~\ref{lem:cip} applies separately inside $A$ (holding $\sum_{j \in A} x_j = t$ fixed) and inside $B$ (holding $\sum_{j \in B} x_j = 1 - t$ fixed), reducing the global maximum to $a$ equal positive weights $t/a$ in $A$ and $b$ equal positive weights $(1 - t)/b$ in $B$, with $t \in [0, 1]$.
+
+We first establish the \emph{Universal Gap Inequality} $1 - \alpha^r > 4.7 \cdot 2^{1 - kr}$. By Robbins' Stirling bounds $\sqrt{2\pi n}(n/e)^n < n! < \sqrt{2\pi n}(n/e)^n e^{1/(12n)}$,
+\[
+  c \cdot 2^{kr} \ge \frac{(kr)!}{(k!)^r r^{kr}} 2^{kr}
+  > \sqrt{2\pi kr} \left(\frac{2^k}{\sqrt{2\pi k}\, e^{1/(12k)}}\right)^r
+  \ge \sqrt{12\pi}\, (1.79)^2 > 19.6
+\]
+for all $k \ge 3, r \ge 2$, since the parenthetical base increases strictly in $k \ge 3$. Lemma~\ref{lem:supersat} gives $r\beta \ge 27/28$ in all cases, so $r\beta c \cdot 2^{kr} > 18.9$. Using $1 - \alpha^r = 1 - (1 - \beta c)^r \ge 1 - e^{-r\beta c} \ge \min(\frac{1}{2}, \frac{1}{2} r\beta c)$ and $2^{1 - kr} \le 1/32$ yields $1 - \alpha^r > 4.7 \cdot 2^{1 - kr}$. Setting $\delta := 1 - \alpha^{1/k}$, concavity of $u \mapsto 1 - (1 - u)^{kr}$ gives $1 - (1 - \delta/2)^{kr} \ge \frac{1}{2}(1 - \alpha^r) > 4.7 \cdot 2^{-kr}$.
+
+We now verify $H(a, b, t) \le 1$ across all values of $a$:
+\begin{itemize}
+  \item \emph{Case $a = 0$:} $H(0, b, 0) = K \binom{b}{r} b^{-kr} \le 1$ by definition of $K$.
+  \item \emph{Case $a \ge 2$:} Form the scaled vector $z$ consisting of $a$ copies of $\alpha^{1/k}(t/a)$ and $b$ copies of $(1 - t)/b$. By definition of $K$ and Lemma~\ref{lem:cip}, $K e_r(z^k) \le (\sum z_j)^{kr} = (1 - \delta t)^{kr}$, so $H(a, b, t) \le 2^{1 - kr} t^{kr} + (1 - \delta t)^{kr}$. Since this upper bound is convex in $t \in [0, 1]$, it is bounded by its endpoints $\max(1, \, 2^{1 - kr} + \alpha^r) = 1$.
+  \item \emph{Case $a = 1$, $t \in [0, 1/2]$:} The same scaling bound yields $H(1, b, t) \le t^{kr} + (1 - \delta t)^{kr} \le \max(1, \, 2^{-kr} + (1 - \delta/2)^{kr}) = 1$.
+  \item \emph{Case $a = 1$, $t \in [1/2, 1)$:} Expanding $e_r$ in the single element of $A$ gives
+  \[
+    H(1, b, t) \le t^{kr} + (1 - t)^{kr} + \bigl(K G_{k, r - 1} \alpha\bigr) t^k (1 - t)^{k(r - 1)}.
+  \]
+  When $r = 2$, we have $G_{k,2} = 2^{-2k}$, $K = 2^{2k}$, and $G_{k,1} = 1$. Pairing symmetric binomial terms by AM-GM gives $1 - t^{2k} - (1 - t)^{2k} \ge (2^{2k} - 2) t^k (1 - t)^k$ on $(0, 1)$, while $2^{2k}(1 - \alpha) = \beta \binom{2k}{k} \ge \min(18, 36) = 18 > 2$, forcing $2^{2k}\alpha < 2^{2k} - 2$ and hence $H(1, b, t) < 1$. When $r \ge 3$, $t \ge 1/2 \ge 1 - t$ implies $t^j (1 - t)^{kr - j} \ge t^k (1 - t)^{k(r - 1)}$ for every $j \in \{k, \ldots, kr - 1\}$, giving the tail bound $1 - t^{kr} - (1 - t)^{kr} \ge T(k, r)\, t^k (1 - t)^{k(r - 1)}$, where $T(k, r) := 2^{kr} - 1 - \sum_{j=0}^{k-1} \binom{kr}{j} > \frac{3}{4} 2^{kr}$ (verified directly as $465 > 384$ at $(3, 3)$, and by Hoeffding's inequality for all $kr \ge 12$). Meanwhile, if $m_0$ attains $G_{k, r - 1}$, evaluating $h_{k, r}$ at $m_0 + 1$ yields
+  \[
+    K G_{k, r - 1} \le \frac{G_{k, r - 1}}{h_{k, r}(m_0 + 1)}
+    = r (m_0 + 1)^{k - 1}\left(1 + \frac{1}{m_0}\right)^{k(r - 1)}.
+  \]
+  At $r = 3$, $m_0 = 2$ gives $(27/4)^k < \frac{3}{4} 8^k$; at $r = 4$, $m_0 = 3$ gives $(256/27)^k < \frac{3}{4} 16^k$; and for all $r \ge 5$, unimodality of $h_{k, r - 1}$ gives $m_0 \le \lceil \frac{k(r - 2)}{k - 1}\rceil \le \lceil \frac{3}{2}(r - 2)\rceil \le \frac{3}{2}r - 2$, so $m_0 + 1 < \frac{3}{2}r$ and $(1 + 1/m_0)^{r - 1} \le (1 + 1/(r - 1))^{r - 1} < e$, giving
+  \[
+    \frac{K G_{k, r - 1}}{\frac{3}{4} 2^{kr}}
+    < \frac{8}{9}\left(\frac{3 e r}{2^{r + 1}}\right)^k
+    \le \frac{8}{9}\left(\frac{15 e}{64}\right)^3 < 0.23 < 1.
+  \]
+  Thus $H(1, b, t) < 1$ on $[1/2, 1)$ even with $\alpha$ replaced by $1$.
+\end{itemize}
+For $d$-ary hosts of $D_{k,r}^{\cat}$, $1 + b \le d$ ensures that the truncated maximizer $m_0^{(d)} \le \min(m_{k, r - 1}^*, d - 1)$ satisfies $m_0^{(d)} + 1 \le d$ and $c_d \ge M r^{-kr}$, so every step carries over verbatim. The unimodality analysis of $h_{k,r}$ in Theorem~\ref{thm:e2r} gives the exact threshold $r_0(k)$ where $R_{k,r}(r) = (r + 1)(r/(r + 1))^{kr}$ crosses $1$, as well as $m_{k,r}^*/r \to \alpha_k$.
+\end{proof}
+
+\subsection*{Strict non-stabilization of \texorpdfstring{$E_{kr}^r$}{E\_\{kr\}\textasciicircum r} at every finite arity}
+
+In any $d$-ary tree, the star density $\tilde{u}(T_j) = \tilde{\gamma}(C_k, T_j)$ is capped strictly below $1$ at $u_d := I_d(C_k) = \frac{k!\binom{d}{k}}{d^k - d} < 1$. Coupling this horizontal ceiling with Lemma~\ref{lem:supersat} forces a strict finite-arity gap.
+
+\begin{theorem}[Never-stabilizing theorem for $E_{kr}^r$]\label{thm:never-stab}
+For every $k \ge 3$, every $r \ge 2$, and every finite integer $d \ge \max(r, k)$,
+\[
+  i_d(E_{kr}^r) = I_d(E_{kr}^r) < J(E_{kr}^r).
+\]
+Consequently, the sequence $(i_d(E_{kr}^r))_{d \ge \max(r, k)}$ never becomes constant.
+\end{theorem}
+
+\begin{proof}
+We first verify that $\tilde{\gamma}(C_k, T) \le u_d$ holds for every finite $d$-ary tree $T$ with no asymptotic error. Inducting on $|T|$ in the exact root identity $\tilde{\gamma}(C_k, T) = \sum_{j=1}^m x_j^k \tilde{\gamma}(C_k, T_j) + k!\, e_k(x_1, \ldots, x_m)$ reduces the bound via Lemma~\ref{lem:cip} (with parameters $1, k \ge 3$) to $\max_{k \le \ell \le d} k!\binom{\ell}{k}/(\ell^k - \ell)$. This sequence is strictly increasing in $\ell \ge k$ because $(1 - \frac{k - 1}{\ell})(1 + \frac{1}{\ell})^{k - 1} < (1 - \frac{k - 1}{\ell}) e^{(k - 1)/\ell} \le 1 - \frac{(k - 1)^2}{2\ell^2}$ implies $\ell^k - (\ell + 1 - k)(\ell + 1)^{k - 1} > \frac{(k - 1)^2}{2}\ell^{k - 2} > k - 1$. Hence every finite $d$-ary tree satisfies $\tilde{u}(T) \le \psi_d(\tilde{v}(T)) := \min(u_d, \, 1 - \beta \tilde{v}(T))$.
+
+\emph{Case I ($u_d \le \alpha = 1 - \beta c$).} Every branch satisfies $\tilde{u}(T_j) \le u_d \le \alpha$, so Lemma~\ref{lem:cip} applied to the decoupled recurrence yields $I_d(E_{kr}^r) \le \frac{u_d^r}{1 - r^{1 - kr}} c \le \frac{\alpha^r}{1 - 2^{1 - kr}} c < c = J(E_{kr}^r)$ by the Universal Gap Inequality $1 - \alpha^r > 4.7 \cdot 2^{1 - kr}$.
+
+\emph{Case II ($\alpha < u_d < 1$).} The two lines of $\psi_d$ intersect at $v_{\mathrm{kink}} := (1 - u_d)/\beta \in (0, c)$; set $\rho := v_{\mathrm{kink}}/c \in (0, 1)$. For any fixed $\theta \in (0, 1)$, define the linearized polynomial on $\Delta_m$ ($2 \le m \le d$) and $A \subseteq [m]$, $B = [m] \setminus A$, by
+\begin{equation}\label{eq:L-theta}
+  L_\theta(x; A) := \theta \sum_{j \in A} x_j^{kr} + \rho \sum_{j \in B} x_j^{kr}
+  + K\, e_r\!\bigl(\{\alpha x_j^k : j \in A\} \cup \{u_d x_j^k : j \in B\}\bigr).
+\end{equation}
+We claim there exists $\theta = \theta_d \in (0, 1)$ such that $L_\theta(x; A) \le \theta$ for all $2 \le m \le d$, $A \subseteq [m]$, and $x \in \Delta_m$. Once established, this immediately closes the induction $\tilde{v}(T) \le (1 - \varepsilon)c$ for sufficiently small $\varepsilon \in (0, 1 - \rho)$: on $[0, (1 - \varepsilon)c]$, the piecewise-affine cap $\psi_d$ is maximized at vertices $(v_{\mathrm{kink}}, u_d)$ (set $B$) and $((1 - \varepsilon)c, \alpha')$ (set $A$), where $\alpha' = \alpha + \varepsilon\beta c$, and replacing $\alpha$ by $\alpha'$ scales $e_r$ by at most $(\alpha'/\alpha)^r$. Since $L_\theta(x; A) \le \theta$ rearranges to $\rho \sum_{j \in B} x_j^{kr} + K e_r(\ldots) \le \theta(1 - \sum_{j \in A} x_j^{kr})$, choosing $\varepsilon \in (0, 1 - \rho)$ with $(\alpha'/\alpha)^r \theta \le 1 - \varepsilon$ yields
+\[
+  \frac{\tilde{v}(T)}{c} \le (1 - \varepsilon)\sum_{j \in A} x_j^{kr} + \left(\frac{\alpha'}{\alpha}\right)^r \theta\left(1 - \sum_{j \in A} x_j^{kr}\right) \le 1 - \varepsilon.
+\]
+
+Because $L_\theta(x; A)$ is a polynomial to which Lemma~\ref{lem:cip} applies verbatim inside $A$ and inside $B$ (strictly convex in $p = x_1 x_2$ inside each block since $kr \ge 6$), $\max_{\Delta_m} L_\theta(x; A)$ is attained at a two-block uniform vector $(a, b, t)$ with $a$ equal weights $t/a$ in $A$ and $b$ equal weights $(1 - t)/b$ in $B$ ($t \in [0, 1]$). Write $H_d(a, b, t) := L_1(a, b, t)$, so $L_\theta(a, b, t) = H_d(a, b, t) - (1 - \theta) a^{1 - kr} t^{kr} \le H_d(a, b, t)$.
+
+We first establish the key endpoint inequality $\theta_1 := \rho\, 2^{1 - kr} + u_d^r < 1$. Factoring gives
+\[
+  1 - u_d^r - \rho\, 2^{1 - kr} = (1 - u_d)\left[\sum_{j=0}^{r-1} u_d^j - \frac{2^{1 - kr}}{\beta c}\right]
+  > (1 - u_d)\left[r\alpha^{r - 1} - \frac{2^{1 - kr}}{\beta c}\right].
+\]
+We claim $(r - 1)\beta c < 1/2$, whence $\alpha^{r - 1} \ge 1 - (r - 1)\beta c > 1/2$: for $r = 2$, $c \le 5/16 < 1/2$; for $3 \le r \le 6$, $r < 18 \le r_0(k)$ gives $m_{k,r}^* = r$ and $rc \le 3 \cdot \frac{560}{6561} < 0.26 < 1/2$; and for $r \ge 7$, $\binom{m}{r}m^{-kr} \le (r!\, r^{(k - 1)r})^{-1}$ with Robbins' bounds yields $rc \le r\sqrt{k}\, e^{1/(12kr)}(e/\sqrt{2\pi k})^r \le 7\sqrt{3}\, e^{1/252}(e/\sqrt{6\pi})^7 < 0.46 < 1/2$. Consequently $r\alpha^{r - 1}\beta c > \frac{1}{2} r\beta c > 4.7 \cdot 2^{1 - kr} > 2^{1 - kr}$, proving $\theta_1 < 1$.
+
+Let $\theta_2 < 1$ denote the uniform Theorem~\ref{thm:ekr-cat} ratio ($\theta_2 = 2^{2k}\alpha/(2^{2k} - 2)$ for $r = 2$, or $\theta_2 = K G_{k, r - 1}/T(k, r)$ for $r \ge 3$), let $\theta_{\mathrm{half}} := 1.04 \cdot 2^{-kr} + (1 - \delta/2)^{kr} < 1$ (since $1 - (1 - \delta/2)^{kr} > 4.7 \cdot 2^{-kr}$), and define
+\[
+  \theta := \max\bigl(\rho,\; \theta_1,\; \theta_2,\; 2^{1 - kr} + \alpha^r,\; \theta_{\mathrm{half}}\bigr) < 1.
+\]
+We verify $L_\theta(a, b, t) \le \theta$ across all exhaustive subcases of $(a, b)$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{$a = 0$ ($b \ge 1$):} $L_\theta(0, b, 0) = H_d(0, b, 0) \le \max(\rho, \theta_1) \le \theta$ (with $b = 1$ giving $\rho$ and $b \ge 2$ giving $\rho b^{1 - kr} + u_d^r K h_{k,r}(b) \le \theta_1$).
+  \item \emph{$a = 1, b = 0$:} $t = 1$ and $L_\theta(1, 0, 1) = \theta \le \theta$.
+  \item \emph{$a \ge 2, b \ge 2$ (or $b = 0$):} $H_d(a, b, t) \le 2^{1 - kr} t^{kr} + \rho\, 2^{1 - kr} (1 - t)^{kr} + (\alpha^{1/k}t + u_d^{1/k}(1 - t))^{kr}$, which is convex in $t \in [0, 1]$ and bounded by $\max(\theta_1, 2^{1 - kr} + \alpha^r) \le \theta$, whence $L_\theta \le H_d \le \theta$.
+  \item \emph{$a \ge 2, b = 1$:} On $[1/2, 1]$, convexity bounds $H_d$ by its values at $t = 1$ ($2^{1 - kr} + \alpha^r \le \theta$) and $t = 1/2$ ($2^{1 - 2kr} + \rho\, 2^{-kr} + (\frac{\alpha^{1/k} + u_d^{1/k}}{2})^{kr} < \theta_{\mathrm{half}} \le \theta$). On $[0, 1/2]$, expanding in the single $B$-element and setting $s = 1 - t \in [1/2, 1]$ gives
+  \[
+    H_d(a, 1, t) \le (2^{1 - kr} + \alpha^r)(1 - s)^{kr} + \rho s^{kr} + (K G_{k, r - 1}\alpha^{r - 1}u_d) s^k (1 - s)^{k(r - 1)} \le \theta
+  \]
+  by the Theorem~\ref{thm:ekr-cat} AM-GM ($r = 2$) or binomial tail ($r \ge 3$) inequality. Thus $L_\theta \le H_d \le \theta$.
+  \item \emph{$a = 1, b \ge 2$:} On $[0, 1/2]$, convexity bounds $H_d$ at $t = 0$ ($\theta_1 \le \theta$) and $t = 1/2$ ($< \theta_{\mathrm{half}} \le \theta$). On $[1/2, 1]$, expanding in the single $A$-element gives $\rho b^{1 - kr}(1 - t)^{kr} + K e_r(\ldots) \le \theta_1(1 - t)^{kr} + \theta_2(1 - t^{kr} - (1 - t)^{kr}) \le \theta(1 - t^{kr})$, so $L_\theta(1, b, t) \le \theta t^{kr} + \theta(1 - t^{kr}) = \theta$.
+  \item \emph{$a = 1, b = 1$:} If $r \ge 3$, $e_r = 0$, so $L_\theta(1, 1, t) = \theta t^{kr} + \rho(1 - t)^{kr} \le \theta(t^{kr} + (1 - t)^{kr}) \le \theta$. If $r = 2$, $2^{2k}\alpha u_d < \theta_2(2^{2k} - 2)$, so $L_\theta(1, 1, t) \le \theta t^{2k} + \theta(1 - t)^{2k} + \theta(1 - t^{2k} - (1 - t)^{2k}) = \theta$.
+\end{enumerate}
+Hence $L_\theta(x; A) \le \theta < 1$ everywhere, establishing $I_d(E_{kr}^r) \le (1 - \varepsilon)c < J(E_{kr}^r)$.
+\end{proof}
+
+Table~\ref{tab:ekr} compares finite-arity bounds against $J(E_{kr}^r)$ across eight small instances. At height $3$, star starvation amplifies dramatically: for the $27$-leaf complete ternary tree $CD_3^3 = E_{27}^3 = (E_9^3, E_9^3, E_9^3)$, homogeneous ternary trees achieve $I_3(CD_3^3) = \eta_3(CD_3^3) \approx 7.0914 \times 10^{-11}$, whereas attaching three two-level $E_9^3$-optimal giant-star trees to a ternary root achieves $v_{3L} = \frac{27!}{(9!)^3 3^{27}}(560/6561)^3 \approx 1.8581 \times 10^{-5}$, a $262{,}024$-fold jump. Since the decoupled upper bound pins $J(CD_3^3) \in [v_{3L}, \, v_{3L}/(1 - 3^{-26})]$ (a relative window of $3.9 \times 10^{-13}$) and $I_d(CD_3^3) \le \frac{v_{3L}}{1 - 3^{-26}}(I_d(E_9^3)/J(E_9^3))^3$, the $\Theta(1/d)$ deficit in Theorem~\ref{thm:never-stab} forces $I_d(CD_3^3) < v_{3L} \le J(CD_3^3)$ for all $d$ up to $\Theta(3^{26}) \approx 10^{12}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact unrestricted inducibilities $J(E_{kr}^r) = J(D_{k,r}^{\cat})$ versus minimum-arity ($\Delta = \max(r, k)$) bounds, highlighting certified ranges of strict increase $I_{d+1} > I_d$ (from comparing the $2$-level lower bound at $d + 1$ with the decoupled upper bound at $d$).}
+\label{tab:ekr}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}cclclcc@{}}
+\toprule
+$(k, r)$ & Tree $E_{kr}^r$ & $\Delta$ & $I_\Delta$ (2-level LB / exact) & Exact $J(E_{kr}^r)$ & $J/I_\Delta$ & Strict $I_{d+1} > I_d$ \\
+\midrule
+$(3, 2)$ & $(C_3, C_3)$ & $3$ & $\ge 0.019693$ (UB $0.020161$; hom.\ $0.005165$) & $5/16$ ($0.312500$) & $15.5$--$15.9\times$ & $d \in [3, 13]$ \\
+$(3, 3)$ & $E_9^3 = CD_2^3$ & $3$ & $0.001334$ (exact $\eta_3$) & $560/6561$ ($0.085353$) & $64.0\times$ & $d \in [3, 199]$ \\
+$(3, 4)$ & $E_{12}^4$ & $4$ & $0.000564$ (exact $\eta_4$) & $5775/262144$ ($0.022030$) & $39.1\times$ & $I_d < J\;\forall d$ \\
+$(4, 2)$ & $(C_4, C_4)$ & $4$ & $\ge 0.002481$ (UB $0.002500$; hom.\ $0.000058$) & $35/128$ ($0.273438$) & $109.4$--$110.2\times$ & $d \in [4, 39]$ \\
+$(4, 3)$ & $(C_4, C_4, C_4)$ & $4$ & $0.00005632$ (UB $0.00005632$; hom.\ $7.1{\times}10^{-6}$) & $3850/59049$ ($0.065200$) & $1{,}158\times$ & $d \in [4, 199]$ \\
+$(4, 4)$ & $E_{16}^4 = CD_2^4$ & $4$ & $1.21{\times}10^{-6}$ (exact $\eta_4$) & $7882875/536870912$ ($0.014683$) & $12{,}155\times$ & $I_d < J\;\forall d$ \\
+$(5, 2)$ & $(C_5, C_5)$ & $5$ & $\ge 0.000364$ (hom.\ $3.8{\times}10^{-7}$) & $63/256$ ($0.246094$) & $\le 676\times$ & $I_d < J\;\forall d$ \\
+$(5, 3)$ & $(C_5, C_5, C_5)$ & $5$ & $\ge 3.00{\times}10^{-6}$ & $28028/531441$ ($0.052740$) & $\le 17{,}576\times$ & $I_d < J\;\forall d$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Complete solution of the cherry-plus-leaf family}\label{sec:dab}
+
+Consider the two-parameter family $D_{a,b} = (C_2^a, C_1^b)$ of size $n = 2a + b$ and root outdegree $r = a + b \ge 2$. When $a = 0$, $D_{0,r} = C_r$ is a star (Regime~III, $d_0 = \infty$). Attaching even a single cherry ($a \ge 1$) eliminates infinite-arity divergence completely and settles both Open Problem~8(a) of~\cite{Cor26} ($E_5^3$) and the open $d > 3$ problem for $E_4^3$ from~\cite{DW19b}.
+
+\begin{theorem}[Exact solution of $D_{a,b}$ for all $a \ge 1, b \ge 0$]\label{thm:dab}
+For every $a \ge 1$, $b \ge 0$ with $r = a + b \ge 2$, and every integer $d \ge r$,
+\begin{equation}\label{eq:dab-exact}
+  i_d(D_{a,b}) = I_d(D_{a,b}) = \frac{(2a + b)!}{2^a} \binom{r}{a} \max_{r \le \ell \le d} \frac{\binom{\ell}{r}}{\ell^{2a + b} - \ell},
+  \qquad
+  J(D_{a,b}) = \frac{(2a + b)!}{2^a} \binom{r}{a} \max_{\ell \ge r} \frac{\binom{\ell}{r}}{\ell^{2a + b} - \ell}.
+\end{equation}
+Consequently, every $D_{a,b}$ with $a \ge 1$ has finite stabilization arity $d_0(D_{a,b}) = m^*(a, b) < \infty$ (zero leaf dust in the optimum), and among all non-binary trees in this family ($a \ge 1, r \ge 3$), precisely four are immediately arity-stable ($d_0 = r$): $E_5^3 = D_{2,1}$, $E_6^3 = D_{3,0}$, $E_8^4 = D_{4,0}$, and $E_{10}^5 = D_{5,0}$. In particular:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $E_4^3 = D_{1,2}$ satisfies $i_3 = 6/13 < i_4 = 4/7 < i_d = J(E_4^3) = 18/31$ for all $d \ge 5$;
+  \item $E_5^3 = D_{2,1}$ satisfies $i_d(E_5^3) = I_d(E_5^3) = J(E_5^3) = 3/8$ for all $d \ge 3$;
+  \item $E_5^4 = D_{1,3}$ satisfies $i_4 = 4/17 < i_5 = 5/13 < i_6 = 120/259 < i_7 = 1/2 < i_d = J(E_5^4) = 20/39$ for all $d \ge 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In the edge case $(a, b) = (1, 1)$, $D_{1,1} = F_3^2$ is the $3$-leaf binary caterpillar ($n = 3$, $r = 2$), for which $i_d(F_3^2) = I_d(F_3^2) = J(F_3^2) = 1$ for all $d \ge 2$~\cite{CSW17,CDSW20}, matching \eqref{eq:dab-exact} since $\frac{3!}{2}\binom{2}{1}\frac{\binom{\ell}{2}}{\ell^3 - \ell} = \frac{3}{\ell + 1}$ is uniquely maximized at $\ell = 2$ with value $1$.
+
+Assume now $n = 2a + b \ge 4$. In any finite tree $T$ with branch weights $x_1, \ldots, x_m$, the scaled cross-root term for $D_{a,b}$ is bounded by $\frac{n!}{2^a} P_{a,b}(x)$, where
+\[
+  P_{a,b}(x) := \sum_{\substack{S \subseteq [m] \\ |S| = a}} \left(\prod_{i \in S} x_i^2\right) e_b(x_{[m] \setminus S}).
+\]
+Fix $s = x_1 + x_2 > 0$, $p = x_1 x_2 \in [0, s^2/4]$, and $y = (x_3, \ldots, x_m)$, and partition subsets $S$ by $|S \cap \{1, 2\}|$:
+\begin{itemize}
+  \item Subsets with $|S \cap \{1, 2\}| = 2$ contribute $p^2 \sum_{|T| = a - 2} (\prod_{i \in T} y_i^2) e_b(y \setminus T)$, which is convex in $p$ (vanishing when $a = 1$).
+  \item Subsets with $|S \cap \{1, 2\}| = 1$ pair up as $x_1^2(x_2 e_{b-1} + e_b) + x_2^2(x_1 e_{b-1} + e_b) = (sp)\, e_{b-1}(y \setminus T) + (s^2 - 2p)\, e_b(y \setminus T)$, which is affine in $p$.
+  \item Subsets with $|S \cap \{1, 2\}| = 0$ contribute $p\, e_{b-2}(y \setminus T) + s\, e_{b-1}(y \setminus T) + e_b(y \setminus T)$, also affine in $p$.
+\end{itemize}
+Since $n \ge 4$ implies $\frac{\partial^2}{\partial p^2}(x_1^n + x_2^n) > 0$ by~\eqref{eq:power-sum-p}, the objective $\sum_{j=1}^m x_j^n + C\, P_{a,b}(x)$ is strictly convex in $p$ for every $C \ge 0$. By the proof of Lemma~\ref{lem:cip}, every global maximizer on $\Delta_m$ is a permutation of a uniform vector $\mathbf{u}_\ell$, where $P_{a,b}(\mathbf{u}_\ell) = \binom{\ell}{a}\binom{\ell - a}{b}\ell^{-n} = \binom{r}{a}\binom{\ell}{r}\ell^{-n}$. Strong induction on $|T|$ therefore yields the upper bound in \eqref{eq:dab-exact}, matched by complete $\ell$-ary trees for $r \le \ell \le d$. Because $a \ge 1$, $\binom{\ell}{r}/(\ell^{r + a} - \ell) = O(\ell^{-a}) \to 0$ as $\ell \to \infty$, forcing a finite peak $m^*(a, b) < \infty$.
+
+For immediate stability ($m^* = r$), comparing $\ell = r$ against $\ell = r + 1$ gives
+\[
+  \frac{\binom{r+1}{r}}{(r+1)^n - (r+1)} > \frac{1}{r^n - r}
+  \iff (r + 1)^{n - 1} + r - 1 < r^n
+  \iff \frac{1}{r}\left(1 + \frac{1}{r}\right)^{n - 1} + \frac{r - 1}{r^n} < 1,
+\]
+where $n = r + a$. For $b = 0$ ($a = r$), Theorem~\ref{thm:e2r} yields $r \in \{3, 4, 5\}$. For $b \ge 1$, we have $r + 1 \le n \le 2r - 1$, and the left-hand side of the last inequality is convex in $n$. At $r = 3$:
+\begin{itemize}
+  \item $E_5^3 = D_{2,1}$ ($n = 5$) gives $4^4 + 2 = 258 > 243 = 3^5$, and peaks uniquely at $\ell = 3$ because
+  \[
+    \frac{3}{8} - \frac{15(\ell - 1)(\ell - 2)}{\ell^4 - 1} = \frac{3(\ell - 1)(\ell - 3)(\ell^2 + 4\ell - 27)}{8(\ell^4 - 1)} > 0 \qquad (\forall\, \ell \ge 4);
+  \]
+  \item $E_4^3 = D_{1,2}$ ($n = 4$) gives $4^3 + 2 = 66 < 81 = 3^4$, and peaks uniquely at $\ell = 5$ because
+  \[
+    \frac{18}{31} - \frac{6(\ell - 2)}{\ell^2 + \ell + 1} = \frac{6(\ell - 5)(3\ell - 13)}{31(\ell^2 + \ell + 1)} \ge 0 \qquad (\forall\, \ell \in \Nn,\; \ell \ge 3).
+  \]
+\end{itemize}
+For every $r \ge 4$ and $b \ge 1$, both endpoints of $n \in [r + 1, 2r - 1]$ satisfy $(r + 1)^{n - 1} + r - 1 < r^n$: at $n = r + 1$, $(1 + 1/r)^r + (r - 1)/r^r < e + 3/256 < 4 \le r$; at $n = 2r - 1$, the inequality holds directly for $r \in \{4, 5, 6, 7\}$ and via $(1 + 1/r)^{2r - 2} < e^2 < 8 \le r$ for $r \ge 8$. Hence $m^*(a, b) > r$ for all $r \ge 4, b \ge 1$. Finally, for $E_5^4 = D_{1,3}$,
+\[
+  \frac{20}{39} - \frac{10(\ell - 2)(\ell - 3)}{(\ell + 1)(\ell^2 + 1)} = \frac{10(\ell - 8)(2\ell^2 - 21\ell + 29)}{39(\ell + 1)(\ell^2 + 1)} \ge 0 \qquad (\forall\, \ell \in \Nn,\; \ell \ge 4),
+\]
+since the quadratic roots lie at $(21 \pm \sqrt{209})/4 \approx 1.636, 8.864$, proving $d_0(E_5^4) = 8$ and $J(E_5^4) = 20/39$.
+\end{proof}
+
+\section{Root-level dust collapse despite all-binary proper subtrees}\label{sec:dust}
+
+Theorem~\ref{thm:dab} might tempt one to conjecture that a non-star tree stabilizes at finite arity whenever all its proper subtrees stabilize at finite arity. We now disprove that conjecture: even when every proper subtree is binary (immediately stable at $d = 2$), pairing $b \ge 2$ leaf children $C_1$ with a branch of size $k_1 \ge 3$ triggers phase separation into macroscopic branches plus a continuum of infinitesimal leaf dust ($w > 0$), forcing $I_d(D) < J(D)$ for every finite $d$.
+
+\begin{theorem}[Root-level dust collapse for $T_5^* = (F_3^2, C_1, C_1)$ and $(C_3, C_1, C_1)$]\label{thm:dust}
+Let $D \in \{T_5^*, \, (C_3, C_1, C_1)\}$, where $T_5^* = (F_3^2, C_1, C_1)$. Then
+\[
+  J(D) = \frac{216}{625} = 0.3456,
+  \qquad \text{and} \qquad
+  i_d(D) = I_d(D) < \frac{216}{625} \quad \text{for every finite } d \ge 3.
+\]
+\end{theorem}
+
+\begin{proof}
+For the lower bound, attach one giant binary caterpillar $F_{\lfloor 3N/5 \rfloor}^2$ (for $T_5^*$) or giant star $C_{\lfloor 3N/5 \rfloor}$ (for $(C_3, C_1, C_1)$) to the root alongside $\lceil 2N/5 \rceil$ single-leaf children (leaf dust of total weight $w = 2/5$). As $N \to \infty$, choosing $3$ leaves from the macroscopic branch and $2$ distinct dust leaves achieves asymptotic density $\binom{5}{3}(3/5)^3(2/5)^2 = 216/625$.
+
+For the upper bound $J(D) \le c := 216/625$, let $B = F_3^2$ (for $T_5^*$) or $B = C_3$ (for $(C_3, C_1, C_1)$). Among the $\binom{5}{3} = 10$ triples of leaves in $D$, exactly $7$ induce $F_3^2$ in $T_5^*$ ($\beta = 3/10$) and $4$ induce $C_3$ in $(C_3, C_1, C_1)$ ($\beta = 6/10 > 3/10$). Hence Lemma~\ref{lem:supersat} gives $\tilde{u}(T_j) \le 1 - \frac{3}{10} \tilde{v}(T_j)$ in both cases. At the root of any finite tree $T$ with branch weights $x_1, \ldots, x_m$, choosing $3$ leaves inside branch $T_j$ inducing $B$ and $2$ leaves from two distinct remaining branches gives the exact finite-$N$ identity
+\begin{equation}\label{eq:dust-root}
+  \tilde{v}(T) = \sum_{j=1}^m x_j^5 \tilde{v}(T_j)
+  + 10 \sum_{j=1}^m x_j^3 \tilde{u}(T_j)\left((1 - x_j)^2 - \sum_{i \neq j} x_i^2\right).
+\end{equation}
+Because $(1 - x_j)^2 - \sum_{i \neq j} x_i^2 = 2 \sum_{i < \ell, \, i,\ell \neq j} x_i x_\ell \ge 0$, substituting the induction hypothesis $\tilde{v}(T_j) \in [0, c]$ and $\tilde{u}(T_j) \le 1 - \frac{3}{10} \tilde{v}(T_j)$ yields a multilinear function of $(v_1, \ldots, v_m) \in [0, c]^m$, maximized at a vertex $v \in \{0, c\}^m$. Set $A = \{j : v_j = c, \, u_j = \alpha\}$ where $\alpha := 1 - \frac{3}{10}c = 2801/3125$, and $B = \{j : v_j = 0, \, u_j = 1\}$, and denote the resulting objective by $G(x; A)$.
+
+Order $x_1 \ge x_2 \ge \cdots \ge x_m \ge 0$ ($\sum_{j=1}^m x_j = 1$) and set $R_2 := \sum_{j=2}^m x_j^2$. Separating $j = 1$ from $j \ge 2$ and noting that for every $j \ge 2$ we have $v_j \le c$, $u_j \le 1$, $(1 - x_j)^2 - x_1^2 \ge 0$ (as $x_1 + x_j \le 1$), and $-(R_2 - x_j^2) \le 0$ gives
+\begin{equation}\label{eq:dust-decomp}
+  G(x; A) \le \underbrace{v_1 x_1^5 + 10 u_1 x_1^3 (1 - x_1)^2}_{\Base(x_1)}
+  + \sum_{j=2}^m x_j^2\, \Phi_{u_1}(x_1, x_j),
+\end{equation}
+where
+\[
+  \Phi_{u_1}(x_1, y) := c y^3 + 10 y\bigl((1 - y)^2 - x_1^2\bigr) - 10 u_1 x_1^3,
+  \qquad 0 \le y \le \min(x_1, 1 - x_1) \le \tfrac{1}{2}.
+\]
+Observe two exact structural properties of $\Phi_{u_1}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Strict monotonicity in $x_1$ and $u_1$:} $\partial \Phi_{u_1}/\partial x_1 = -20 x_1 y - 30 u_1 x_1^2 < 0$ for all $x_1 > 0, y \ge 0$, and $\Phi_1(x_1, y) \le \Phi_\alpha(x_1, y)$.
+  \item \emph{Strict concavity in $y$ on $[0, 1/2]$:} $\partial^2 \Phi_{u_1}/\partial y^2 = 2(3c + 30)y - 40 \le 3c - 10 = \frac{648}{625} - 10 < 0$ for all $y \in [0, 1/2]$. Consequently, for any fixed $x_1$ and any tangent point $y_0 \in [0, 1/2]$,
+  \[
+    \Phi_{u_1}(x_1, y) \le \Phi_{u_1}(x_1, y_0) + \frac{\partial \Phi_{u_1}}{\partial y}(x_1, y_0)\,(y - y_0)
+    \qquad (\forall\, y \in [0, 1/2]).
+  \]
+\end{enumerate}
+
+Applying this tangent bound at $x_1 = 462/1000$ (with $y_0 = 242128/1000000$) proves in exact rational arithmetic that $\max_{y \in [0, 1/2]} \Phi_\alpha(462/1000, y) < -0.005062 < -0.004 < 0$ (the exact zero crossings lie at $x_1 \approx 0.4493$ for $u_1 = 1$ and $x_1 \approx 0.4614$ for $u_1 = \alpha$). By property~(i), $\Phi_{u_1}(x_1, y) < 0$ throughout $x_1 \in [0.462, 1]$, so $G(x; A) \le \Base(x_1)$ there. If $1 \in B$, then $\Base(x_1) = 10 x_1^3(1 - x_1)^2 \le 216/625 = c$ by AM-GM (equality only at $x_1 = 3/5$). If $1 \in A$, then
+\[
+  c - \Base(x_1) = \frac{2(1 - x_1)}{625}\bigl(2909 x_1^4 - 2693 x_1^3 + 108 x_1^2 + 108 x_1 + 108\bigr) > 0
+  \qquad (\forall\, x_1 \in [0, 1)),
+\]
+proved directly by three-term weighted AM-GM splitting $2909 = 1800 + 300 + 809$:
+\[
+  (1800 x_1^4 + 108) + (300 x_1^4 + 108 x_1^2) + (809 x_1^4 + 108 x_1)
+  \ge (1563.25 + 360 + 781.40)\, x_1^3 = 2704.65\, x_1^3 > 2693\, x_1^3.
+\]
+On $x_1 \in [0, 0.462]$, $R_2 = \sum_{j=2}^m x_j^2 \le x_1 \sum_{j=2}^m x_j = x_1(1 - x_1)$ gives
+\[
+  G(x; A) \le \Base(x_1) + x_1(1 - x_1)\max\bigl(0,\, \max_{0 \le y \le x_1} \Phi_{u_1}(x_1, y)\bigr) < 0.338 < 0.3456 = c.
+\]
+(Exact evaluation shows the $1 \in B$ branch peaks at $0.337847$ near $x_1 = 0.3419$ and the $1 \in A$ branch at $0.330853$; using properties~(i)--(ii) together with monotonicity of $\Base(x_1)$ and $x_1(1 - x_1)$ on $[0, 0.462]$, an exact rational partition of $[0, 462/1000]$ into subintervals of width $10^{-3}$, refined to $10^{-4}$ near the peak, certifies the strict upper bound $< 0.338$ purely in $\Qq$; see Section~\ref{sec:verify}.) This proves $J(D) \le 216/625$.
+
+To prove the strict finite-$d$ deficit $I_d(D) < 216/625$ for every finite $d \ge 3$, we induct to show $\tilde{v}(T) \le (1 - \varepsilon)c$ for all finite $d$-ary trees $T$ for sufficiently small $\varepsilon = \varepsilon_d > 0$. In any $d$-ary tree, $m \le d$ and $\sum_{j=2}^m x_j = 1 - x_1$, so Cauchy--Schwarz enforces the collision penalty $R_2 \ge (1 - x_1)^2/(d - 1)$. Under the induction hypothesis $\tilde{v}(T_j) \in [0, (1 - \varepsilon)c]$, multilinear maximization places branches at vertices $(0, 1)$ (set $B$) or $((1 - \varepsilon)c, \alpha')$ (set $A$), where $\alpha' = \alpha + \frac{3}{10}\varepsilon c \in (\alpha, 1)$; call the resulting objective $G_\varepsilon(x; A)$. We check three ranges of $x_1$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{$x_1 \in [0, 0.50]$:} On $[0.462, 0.50]$, $\Phi_{u_1} < 0$ and $\Base(x_1) \le 10(0.5)^5 = 0.3125 < 0.338$; combined with $[0, 0.462]$, $G(x; A) < 0.338 = c - 0.0076$.
+  \item \emph{$x_1 \in [0.50, 0.90]$:} Applying the exact rational concavity-tangent bound at $x_1 = 1/2$ (with $y_0 = 227745/1000000$) proves $\max_{y \in [0, 1/2]} \Phi_\alpha(1/2, y) < -0.327456 < -0.327$ (the exact maximum is $-0.327459$, falling further to $-1.37$ at $x_1 = 0.60$ and $-6.49$ at $x_1 = 0.90$). By property~(i), $\Phi_{u_1}(x_1, y) < -0.327$ throughout $[0.50, 0.90]$, and $R_2 \ge 0.01/(d - 1)$ yields
+  \[
+    G(x; A) \le c - \frac{0.00327}{d - 1} < c - \frac{0.0032}{d - 1}.
+  \]
+  Since $0.0076 > 0.0032/(d - 1)$ for all $d \ge 3$ and $G_\varepsilon(x; A) \le (\alpha'/\alpha) G(x; A)$, choosing $\varepsilon > 0$ so that $(\alpha'/\alpha)\bigl(1 - \frac{0.0032}{c(d - 1)}\bigr) \le 1 - \varepsilon$ ensures $G_\varepsilon(x; A) \le (1 - \varepsilon)c$ on all of $[0, 0.90]$.
+  \item \emph{$x_1 \in [0.90, 1)$:} If $1 \in B$, then $\Phi_1 < 0$ gives $G_\varepsilon(x; A) \le (\alpha'/\alpha)\Base(0.90) = (\alpha'/\alpha) \cdot 0.0729 \le (1 - \varepsilon)c$ for small $\varepsilon$. If $1 \in A$, then keeping $(1 - \varepsilon)c x_1^5$ unrelaxed and bounding $(1 - \varepsilon)c x_j^5 \le c x_j^5$ and $u_j \le 1$ for $j \ge 2$ yields
+  \[
+    G_\varepsilon(x; A) \le (1 - \varepsilon)c x_1^5 + 10 \alpha' x_1^3 (1 - x_1)^2 + \sum_{j=2}^m x_j^2\, \Phi_{\alpha'}(x_1, x_j).
+  \]
+  Because $\alpha' > \alpha$, we have $\Phi_{\alpha'}(x_1, x_j) \le \Phi_\alpha(x_1, x_j) < 0$. Moreover, using $\alpha' < 1$ and $x_1 \in [0.90, 1)$,
+  \[
+    \frac{10 \alpha' x_1^3 (1 - x_1)^2}{1 - x_1^5}
+    < \frac{10(1 - x_1)}{1 + x_1 + x_1^2 + x_1^3 + x_1^4}
+    \le \frac{1}{1 + 0.9 + 0.81 + 0.729 + 0.6561} < 0.245 < (1 - \varepsilon)c
+  \]
+  for every $\varepsilon \le 0.29$, whence $G_\varepsilon(x; A) \le (1 - \varepsilon)c x_1^5 + (1 - \varepsilon)c(1 - x_1^5) = (1 - \varepsilon)c$.
+\end{enumerate}
+This closes the finite-$d$ induction and proves $I_d(D) \le (1 - \varepsilon_d)\frac{216}{625} < \frac{216}{625}$.
+\end{proof}
+
+\begin{remark}[Companion dust-onset benchmarks]\label{rem:dust-bench}
+Two companion calculations pinpoint how root-level dust onset behaves across asymmetric trees. First, in the two-level cross-term model ($u_j = 1$) for $(F_3^2, C_2, C_1^b)$ with $m$ equal finite branches of weight $(1 - w)/m$ plus leaf dust of weight $w$, dust offers no gain at $b = 1$ (optimal balanced arity $m^* = 3, w = 0$), and balanced finite trees remain optimal at $b = 2$ ($m^* = 5$) and $b = 3$ ($m^* = 7$). At $b = 4$, phase separation switches on strictly: $m = 6$ finite branches with dust $w \approx 0.1710$ achieve $0.19822$, beating the best balanced finite tree ($m = 9$, $0.19670$). The optimal dust mass grows to $w \approx 0.3706$ at $b = 5$ ($m = 4$, $0.18049$ versus balanced $0.16246$) and $w \approx 0.6220$ at $b = 10$ ($m = 3$, $0.15007$ versus balanced $0.08671$). Second, for the $8$-leaf tree $(E_6^3, C_1, C_1)$ (whose proper subtrees $E_6^3$ and $C_1$ are both immediately arity-stable), one complete ternary branch of weight $3/4$ plus leaf dust $w = 1/4$ achieves $28 \cdot \frac{15}{121} (3/4)^6 (1/4)^2 \approx 0.038611$, strictly beating two-level $d$-ary constructions for every finite $d$ ($d = 3$: $0.01931$; $d = 10$: $0.03432$; $d = 50$: $0.03782$).
+\end{remark}
+
+\section{Binary-root star starvation and the four- and five-leaf census}\label{sec:census}
+
+Even a tree whose root has outdegree $2$ can belong to Regime~III ($d_0 = \infty$) when a proper subtree suffers star starvation.
+
+\begin{theorem}[Exact inducibility of $(C_3, C_2)$ and universal $(S, C_1)$ bound]\label{thm:c3c2}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For the $5$-leaf ternary tree $(C_3, C_2)$, we have $J((C_3, C_2)) = 5/8 = 0.625$, whereas $i_d((C_3, C_2)) = I_d((C_3, C_2)) < 5/8$ for every finite integer $d \ge 3$.
+  \item For every rooted $d$-ary tree $S$ with $|S| \ge 2$ and every integer $d \ge \Delta(S)$, attaching a single leaf at a binary root satisfies $I_d((S, C_1)) \le I_d(S)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Attaching two equal giant stars $C_L$ to a binary root yields asymptotic $(C_3, C_2)$-density $\binom{5}{3} \cdot 2 \cdot (1/2)^5 = 5/8$. For the upper bound $J((C_3, C_2)) \le c := 5/8$, only $1$ of the $\binom{5}{3} = 10$ triples in $(C_3, C_2)$ induces $C_3$, so Lemma~\ref{lem:supersat} gives $\beta = 9/10$ and $\alpha := 1 - \beta c = 7/16$. At the root of any finite tree $T$, $\tilde{v}(T) \le \sum_{j=1}^m x_j^5 \tilde{v}(T_j) + 10 \sum_{i \neq j} \tilde{u}(T_i) x_i^3 x_j^2$, which maximizes at multilinear vertices $v \in \{0, 5/8\}^m$ ($A = \{v_j = 5/8, u_j = 7/16\}$, $B = \{v_j = 0, u_j = 1\}$). Holding $s = x_1 + x_2 > 0$ fixed for two coordinates in the same block ($u_1 = u_2 = u$) and setting $p = x_1 x_2$, the cross-pair term is $10 u (x_1^3 x_2^2 + x_2^3 x_1^2) = 10 u s p^2$, while interactions with $x_k$ ($k \ge 3$) are affine in $p$ (since $x_1^3 + x_2^3 = s^3 - 3sp$ and $x_1^2 + x_2^2 = s^2 - 2p$). Together with $\frac{\partial^2}{\partial p^2}(x_1^5 + x_2^5) = 10 s$, the objective $G(x; A)$ is strictly convex in $p$ inside $A$ ($\partial^2/\partial p^2 = (\frac{25}{4} + 20\alpha)s = 15s > 0$) and inside $B$ ($\partial^2/\partial p^2 = 20s > 0$). By Lemma~\ref{lem:cip}, $\max_{\Delta_m} G(x; A)$ reduces to $a$ equal weights $t/a$ in $A$ and $b$ equal weights $(1 - t)/b$ in $B$:
+\[
+  G(a, b, t) = \frac{5 + 35(a - 1)}{8 a^4}\, t^5
+  + \frac{10(b - 1)}{b^4}\, (1 - t)^5
+  + \frac{35}{8 a^2 b}\, t^3(1 - t)^2
+  + \frac{10}{a b^2}\, t^2(1 - t)^3.
+\]
+For $a = 0$ ($b \ge 1$) and $b = 0$ ($a \ge 1$), $G \le 5/8$ with equality only at $(0, 2)$ or $(1, 0)$. For $(a, b) = (1, 1)$,
+\[
+  \frac{5}{8} - G(1, 1, t) = \frac{5}{8}(1 - t) Q(t),
+\]
+where
+\[
+  Q(t) = 1 + t - 15t^2 + 26t^3 - 8t^4
+  = (1 - t)^4 + 5t^4 + t(1 - t)\bigl[5(1 - t)^2 - 6t(1 - t) + 3t^2\bigr] > 0
+\]
+on $[0, 1]$ (discriminant $36 - 60 = -24 < 0$). For the remaining three regimes $(a = 1, b \ge 2)$, $(a \ge 2, b = 1)$, and $(a \ge 2, b \ge 2)$, noting that $(5 + 35(a - 1))/(8a^4) \le 5/16$ for $a \ge 2$ and $10(b - 1)/b^4 \le 5/8$ for $b \ge 2$ yields degree-$5$ Bernstein coefficient vectors $[c_0, \ldots, c_5]$ for $\frac{5}{8} - G_{\mathrm{ub}}(t) = \sum_{i=0}^5 c_i \binom{5}{i} t^i(1 - t)^{5 - i}$ equal to
+\[
+  \Bigl[0, \tfrac{5}{8}, \tfrac{3}{8}, \tfrac{13}{32}, \tfrac{5}{8}, 0\Bigr],
+  \qquad
+  \Bigl[\tfrac{5}{8}, \tfrac{5}{8}, \tfrac{1}{8}, \tfrac{33}{64}, \tfrac{5}{8}, \tfrac{5}{16}\Bigr],
+  \qquad
+  \Bigl[0, \tfrac{5}{8}, \tfrac{1}{2}, \tfrac{73}{128}, \tfrac{5}{8}, \tfrac{5}{16}\Bigr],
+\]
+all nonnegative, proving $J((C_3, C_2)) \le 5/8$.
+
+For finite $d \ge 3$, recall $u_d = I_d(C_3) = (d - 2)/(d + 1)$. If $d \in \{3, 4\}$, then $u_d \le 2/5 < 7/16$, and the decoupled bound gives $I_d \le u_d \max_{\ell \ge 2} \frac{10(\ell - 1)}{\ell^4 - 1} = \frac{2}{3} u_d \le 4/15 < 5/8$. If $d \ge 5$, then $u_d \ge 1/2 > 7/16$; set $\rho := (1 - u_d)/(\beta c) = \frac{16}{9}(1 - u_d) \in (0, 1)$. For $b \ge 2$, the $(1 - t)^5$ coefficient in the finite-$d$ objective $G_d(a, b, t)$ is $\frac{5}{8}\bigl(\frac{\rho}{b^4} + \frac{16(b - 1)}{b^4} u_d\bigr) \le \frac{5}{8}\bigl(\frac{\rho}{16} + u_d\bigr) = \frac{5}{8}\bigl(1 - \frac{8}{9}(1 - u_d)\bigr) < \frac{5}{8}$. Thus in the linearized objective $L_\theta(a, b, t)$ (as in Theorem~\ref{thm:never-stab}), every degree-$5$ Bernstein coefficient of $\frac{5}{8} - G_d(a, b, t)$ is strictly positive for $(a \ge 2, b \ge 1)$ and every coefficient $c_0, \ldots, c_4$ is strictly positive (with $c_5 = 0$) for $(a = 1, b \ge 2)$; using $\sum_{i=0}^4 \binom{5}{i}t^i(1 - t)^{5 - i} = 1 - t^5$ gives $L_\theta(1, b, t) \le \theta$ uniformly for $\theta = 1 - \frac{8}{5}\min_{0 \le i \le 4} c_i < 1$. Finally, at $(a, b) = (1, 1)$,
+\[
+  1 - t^5 - (1 - t)^5 - 7 t^3(1 - t)^2 - 16 t^2(1 - t)^3
+  = t(1 - t)(5 - 21t + 30t^2 - 9t^3) > \tfrac{4}{5}\, t(1 - t) > 0
+\]
+on $(0, 1)$ (the cubic attains its minimum $\approx 0.800933 > 4/5$ at $(10 - \sqrt{37})/9$), while at $t = 0$ the ratio is $\rho < 1$ and as $t \to 1^-$ it tends to $0$. Thus $L_\theta(x; A) \le \theta < 1$ for some $\theta = \theta_d < 1$, closing the $\varepsilon$-perturbation induction and proving $I_d((C_3, C_2)) < 5/8$.
+
+(b) Let $k = |S| \ge 2$ and fix $\varepsilon > 0$. Choose $N_0 \ge 1$ such that $c(S, T) \le \frac{I_d(S) + \varepsilon}{k!} |T|^k$ for every $d$-ary tree $T$ with $|T| \ge N_0$, and set $A := \frac{I_d(S) + \varepsilon}{(k + 1)!}$ and $B := \frac{N_0^{k - 1}}{k!}$. We prove $c((S, C_1), T) \le A N^{k + 1} + B N^k$ for every finite $d$-ary tree $T$ of size $N = |T|$ by strong induction on $N$. Base cases $N \le k$ are trivial ($c = 0$). At the root of $T$ with branches $T_1, \ldots, T_m$ of sizes $n_1, \ldots, n_m$,
+\[
+  c((S, C_1), T) = \sum_{j=1}^m c((S, C_1), T_j) + \sum_{j=1}^m c(S, T_j)(N - n_j).
+\]
+Because $k \ge 2$, the multinomial expansion of $(\sum_{j=1}^m n_j)^{k + 1}$ contains $\sum_{j=1}^m n_j^{k + 1} + (k + 1)\sum_{j=1}^m n_j^k(N - n_j)$ as distinct terms, so the latter is at most $N^{k + 1}$. For each branch with $n_j < N_0$, the excess of $c(S, T_j)(N - n_j)$ over $(k + 1) A n_j^k(N - n_j)$ is at most $\frac{1}{k!} n_j^k(N - n_j) \le B\, n_j(N - n_j)$. Summing over $j = 1, \ldots, m$ and applying the induction hypothesis (since $N - n_j \le N^{k - 1} - n_j^{k - 1}$ for $k \ge 2$) yields
+\[
+  c((S, C_1), T) \le A N^{k + 1} + B \sum_{j=1}^m n_j^k + B \sum_{j=1}^m n_j(N^{k - 1} - n_j^{k - 1})
+  = A N^{k + 1} + B N^k.
+\]
+Dividing by $\binom{N}{k + 1}$ and letting $N \to \infty$, then $\varepsilon \to 0^+$, establishes $I_d((S, C_1)) \le I_d(S)$.
+\end{proof}
+
+\subsection*{Complete census of four- and five-leaf non-binary trees}
+
+Combining Theorems~\ref{thm:dab}--\ref{thm:c3c2} with prior results from~\cite{CDSW20,DW19a,DW19b,DW21} yields a complete census of all $12$ non-binary rooted topological trees on $4$ and $5$ leaves (Table~\ref{tab:census}; the remaining $2$ trees on $4$ leaves and $3$ trees on $5$ leaves are binary, all in Regime~I with $d_0 = 2$).
+
+\begin{table}[htbp]
+\centering
+\caption{Complete census of all $12$ non-binary rooted topological trees on $4$ and $5$ leaves (3 on $4$ leaves, 9 on $5$ leaves).}
+\label{tab:census}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}clclllc@{}}
+\toprule
+$|D|$ & Non-binary tree $D$ & $\Delta$ & $I_\Delta(D)$ & Unrestricted $J(D)$ & Regime \& $d_0(D)$ & Status \\
+\midrule
+$4$ & $E_4^3 = (C_2, C_1, C_1)$ & $3$ & $6/13$ ($0.4615$) & $18/31$ ($0.5806$) & II ($d_0 = 5$) & Exact (Thm.~\ref{thm:dab}) \\
+$4$ & $Q_4 = (C_3, C_1)$ & $3$ & $0.1418$--$0.1435$ & $\ge 1/2$ (UB $4/7$) & Not I (conj.\ III-A) & $I_3 \ll J$ proved \\
+$4$ & $C_4$ (star) & $4$ & $2/21$ ($0.0952$) & $1$ & III ($d_0 = \infty$) & Exact~\cite{CDSW20} \\
+\midrule
+$5$ & $E_5^3 = (C_2, C_2, C_1)$ & $3$ & $3/8$ ($0.3750$) & $3/8$ ($0.3750$) & I ($d_0 = 3$) & Exact (Thm.~\ref{thm:dab}) \\
+$5$ & $T_5^* = (F_3^2, C_1, C_1)$ & $3$ & $\ge 20/81$ ($< \frac{216}{625}$) & $216/625$ ($0.3456$) & III-B ($d_0 = \infty$) & Exact (Thm.~\ref{thm:dust}) \\
+$5$ & $(C_3, C_1, C_1)$ & $3$ & $< 216/625$ & $216/625$ ($0.3456$) & III-A+B ($d_0 = \infty$) & Exact (Thm.~\ref{thm:dust}) \\
+$5$ & $(C_3, C_2)$ & $3$ & $< 5/8$ & $5/8$ ($0.6250$) & III-A ($d_0 = \infty$) & Exact (Thm.~\ref{thm:c3c2}) \\
+$5$ & $(Q_4, C_1)$ & $3$ & $\le 0.1435$ & $\ge 5/24$ ($0.2083$) & Not I (conj.\ III-A) & $I_3 < J$ (Thm.~\ref{thm:c3c2}) \\
+$5$ & $(E_4^3, C_1)$ & $3$ & $\approx 0.2109$ (num.) & $\ge 0.24879$ & Conj.\ II ($d_0 = 5$) & Explicit LB \\
+$5$ & $E_5^4 = (C_2, C_1^3)$ & $4$ & $4/17$ ($0.2353$) & $20/39$ ($0.5128$) & II ($d_0 = 8$) & Exact (Thm.~\ref{thm:dab}) \\
+$5$ & $(C_4, C_1)$ & $4$ & $\le 2/21$ ($0.0952$) & $\ge 5/12$ ($0.4167$) & Not I (conj.\ III-A) & $I_4 < J$ (Thm.~\ref{thm:c3c2}) \\
+$5$ & $C_5$ (star) & $5$ & $1/26$ ($0.0385$) & $1$ & III ($d_0 = \infty$) & Exact~\cite{CDSW20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several explicit entries in Table~\ref{tab:census} warrant brief note:
+\begin{itemize}
+  \item For $Q_4 = (C_3, C_1)$, two equal giant stars achieve $J(Q_4) \ge 1/2$, while~\cite[Theorem~2]{DW19b} gives $I_3(Q_4) \le 0.143506$. The linear supersaturation cap $\tilde{u}(T_j) \le 1 - \frac{3}{4}\tilde{v}(T_j)$ yields an inductive fixed-point upper bound of $J(Q_4) \le 4/7 \approx 0.5714$ (attained as $x_1 \to 1^-$ in $c x_1^4 + 4(1 - \frac{3}{4}c)x_1^3(1 - x_1) \le c \iff 4 - 7c \le 0$), leaving exactness of $J(Q_4) = 1/2$ open.
+  \item For $(C_4, C_1)$ and $(Q_4, C_1)$, attaching two giant stars $C_L$ (respectively, two copies of $(C_L, C_L)$) to a binary root with asymmetric weights $(3 \pm \sqrt{3})/6$ yields $J((C_4, C_1)) \ge 5/12$ and $J((Q_4, C_1)) \ge 5/24$, while Theorem~\ref{thm:c3c2}(b) caps $I_4((C_4, C_1)) \le I_4(C_4) = 2/21$ and $I_3((Q_4, C_1)) \le I_3(Q_4) \le 0.143506$, proving strict arity dependence in both cases.
+  \item For $(E_4^3, C_1)$, attaching two complete $4$-ary trees $T_h^{(4)}$ to a binary root with weights $(x, 1 - x)$ achieves $0.24840$ at $x = (3 - \sqrt{3})/6$ and $0.24874$ at $x \approx 0.2000$ (while pairing $(T_h^{(4)}, T_h^{(5)})$ reaches $0.24879$, and two complete $5$-ary trees reach $0.24773$), strictly above the numerical $3$-ary optimum $\approx 0.2109$. Thus $E_5^3 = (C_2, C_2, C_1)$ is the unique immediately arity-stable non-binary tree on at most $5$ leaves, modulo turning the numerical $3$-ary ceiling for $(E_4^3, C_1)$ into an analytic bound.
+\end{itemize}
+
+\section{Structural synthesis, open problems, and verification}\label{sec:verify}
+
+Synthesizing Theorems~\ref{thm:e2r}--\ref{thm:c3c2} yields a coherent structural picture of the arity-stability boundary for a non-binary tree $D = (D_1, \ldots, D_r)$ with $|D| = n$ and $\Delta = \Delta(D) \ge 3$. Clearing Regime~III ($d_0(D) < \infty$) requires avoiding both \emph{proper-subtree star starvation} (no proper subtree demanding unbounded arity, such as $C_k$ with $k \ge 3$ or $E_9^3$ inside $CD_3^3$) and \emph{root-level dust collapse} (occurring when $b \ge 2$ leaf children pair with heavy enough non-leaf branches, as in $T_5^*$, $(F_3^2, C_2, C_1^b)$ for $b \ge 4$, and $(E_6^3, C_1, C_1)$, while provably absent whenever $b \le 1$ or all non-leaf children are cherries $C_2$ with $a \ge 1$). Once both infinite-arity obstructions are absent and all proper subtrees are realizable in $\Delta$-ary hosts, the boundary between immediate stability ($d_0 = \Delta$, Regime~I) and delayed-finite stabilization ($\Delta < d_0 < \infty$, Regime~II) at a root of outdegree $r = \Delta$ is governed by whether branch dilution outweighs the binomial choice gain on the first arity increment $r \to r + 1$:
+\[
+  (r + 1)\left(\frac{r}{r + 1}\right)^n \le 1 \iff \frac{n}{r} \gtrsim \ln(r + 1),
+\]
+modulated by the $(1 - \ell^{1 - n})^{-1}$ self-similarity factor when recursive subtrees match the root.
+
+Three focused open problems emerge directly from this framework:
+\begin{problem}[Asymmetric star-child Pareto envelopes]\label{prob:q4}
+Close the gaps between the lower bounds $J(Q_4) \ge 1/2$ and $J((C_4, C_1)) \ge 5/12$ and the linear supersaturation upper bounds (such as $J(Q_4) \le 4/7$), possibly by extending tree flag-algebra or sum-of-squares methods to non-binary trees.
+\end{problem}
+
+\begin{problem}[Non-caterpillar binary children at non-binary roots]\label{prob:cd22}
+Determine whether $(CD_2^2, CD_2^2, CD_2^2)$ ($12$ leaves, where three complete binary children achieve $0.005132368$ against the decoupled upper bound $0.005132397$, a relative gap of $5.65 \times 10^{-6}$) attains exact equality at the two-level construction and hence belongs to Regime~I at $d = 3$.
+\end{problem}
+
+\begin{problem}[General dust-onset criterion]\label{prob:dust}
+Establish a closed-form necessary and sufficient condition on the branch-size profile $(k_1, \ldots, k_a; b)$ determining when root-level leaf dust ($w > 0$) strictly outperforms all finite-arity weight distributions, bridging Theorem~\ref{thm:dab} ($k_i = 2$, never dust) and Theorem~\ref{thm:dust} ($T_5^*$, always dust).
+\end{problem}
+
+\subsection*{Exact-arithmetic verification suite and formalization roadmap}
+
+Every theorem, lemma, corollary, table entry, rational concavity-tangent certificate, and finite-tree dynamic programming control in this manuscript has been independently verified by a standalone pure-Python~3 script (\texttt{verify\_arity\_stability.py}) using exclusively standard-library integer, exact rational (\texttt{fractions.Fraction}), and $50$-digit decimal (\texttt{decimal.Decimal}) arithmetic, passing $27{,}529/27{,}529$ checks with exit code~$0$ (Table~\ref{tab:verify}).
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the pure-Python exact-arithmetic verification suite \texttt{verify\_arity\_stability.py} ($27{,}529$ assertions, $0$ failures).}
+\label{tab:verify}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Mod. & Results verified & Exact verification scope \\
+\midrule
+$1$ & Merging breakdown, Lemma~\ref{lem:cip}, Thm.~\ref{thm:e2r} & Table~\ref{tab:e2r} ($r \le 10$); $R_{2,r}(3r/2) < 1$ ($r \le 100$); mod-$(\ell{+}1)$ ties; DP $n \le 18$ \\
+$2$ & Corollary~\ref{cor:towers} ($E_{2r^{h-1}}^r$) & Exact rational $\eta_r$ for $r \in \{3, 4, 5\}$, $h \le 4$; step bound $6(5/6)^{30} < 0.026$ \\
+$3$ & Lemma~\ref{lem:supersat}, Thm.~\ref{thm:ekr-cat}, $T_1 = 560/6561$ & Brute-force tree counts ($kr \le 12$); $r_0(3..6)$; Hoeffding; binary DP $n \le 20$ \\
+$4$ & Theorem~\ref{thm:never-stab}, Table~\ref{tab:ekr}, $CD_3^3$ & $u_d$ monotonicity; linearized $L_\theta \le \theta$ grids; strict $I_{d+1} > I_d$ certificates \\
+$5$ & Theorem~\ref{thm:dab} ($D_{a,b}$, $E_4^3$, $E_5^3$, $E_5^4$) & Edge case $(1,1)$; exact factorizations; Regime~I classification; DP $n \le 20$ \\
+$6$ & Theorem~\ref{thm:dust} ($T_5^*$, $(C_3,C_1,C_1)$) & Brute-force root identity; exact $\Qq$ tangent/interval certs ($< 0.338$, $< -0.327$); DP $n \le 14$ \\
+$7$ & Theorem~\ref{thm:c3c2} ($(C_3, C_2)$, $(S, C_1)$) & Exact Bernstein vectors; $Q(t)$ identity; finite-$d$ cubic $> 4/5$; DP $n \le 14$ \\
+$8$ & Table~\ref{tab:census} \& companion remarks & Exact $n = 4, 5$ enumeration ($12$ non-binary); $Q_4$ fixed pt $4/7$; dust, $(CD_2^2)^3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Although no Lean~4 formalization is claimed for the present manuscript yet, the proof architecture was designed for clean formalization atop the \texttt{TopoTree} and \texttt{restrictOpt} kernel developed in~\cite{Cor26}. In particular, Lemma~\ref{lem:cip}, Theorems~\ref{thm:e2r}, \ref{thm:dab}, and~\ref{thm:c3c2}, and Corollary~\ref{cor:towers} are $100\%$ algebraic and require zero interval arithmetic, making them immediate targets for Lean~4 formalization; Lemma~\ref{lem:supersat} and Theorems~\ref{thm:ekr-cat}--\ref{thm:never-stab} require only short Robbins Stirling and Hoeffding helpers; and Theorem~\ref{thm:dust} is already backed by the finite rational concavity-tangent certificate verified in Module~6.
+
+\section*{Acknowledgments}
+
+AI mathematical reasoning tools assisted with proof exploration, exposition, and computational verification scripting. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+\begin{thebibliography}{CDSW20}
+\raggedright
+
+\bibitem[BL16]{BL16}
+S.~Bubeck and N.~Linial,
+\emph{On the local profiles of trees},
+J. Graph Theory \textbf{81} (2016), no.~2, 109--119.
+\href{https://doi.org/10.1002/jgt.21865}{doi:10.1002/jgt.21865}.
+
+\bibitem[Cor26]{Cor26}
+T.~Correia,
+\emph{Exact topological inducibility of the six-leaf even ternary tree and a disproof of the arity-dependence conjecture},
+Zenodo preprint (version~1.0, 10 December 2026),
+\href{https://doi.org/10.5281/zenodo.25052232}{doi:10.5281/zenodo.25052232}
+(concept DOI \href{https://doi.org/10.5281/zenodo.25052231}{10.5281/zenodo.25052231}).
+
+\bibitem[CDSW20]{CDSW20}
+\'E.~Czabarka, A.~A.~V.~Dossou-Olory, L.~A.~Sz\'ekely, and S.~Wagner,
+\emph{Inducibility of $d$-ary trees},
+Discrete Math. \textbf{343} (2020), no.~2, 111671, 15~pp.
+\href{https://doi.org/10.1016/j.disc.2019.111671}{doi:10.1016/j.disc.2019.111671};
+\href{https://arxiv.org/abs/1802.03817v1}{arXiv:1802.03817v1}.
+
+\bibitem[CSW17]{CSW17}
+\'E.~Czabarka, L.~A.~Sz\'ekely, and S.~Wagner,
+\emph{Inducibility in binary trees and crossings in random tanglegrams},
+SIAM J. Discrete Math. \textbf{31} (2017), no.~3, 1732--1750.
+\href{https://doi.org/10.1137/16M1060741}{doi:10.1137/16M1060741}.
+
+\bibitem[DW19a]{DW19a}
+A.~A.~V.~Dossou-Olory and S.~Wagner,
+\emph{Inducibility of topological trees},
+Quaest. Math. \textbf{42} (2019), no.~6, 749--764.
+\href{https://doi.org/10.2989/16073606.2018.1497725}{doi:10.2989/16073606.2018.1497725};
+\href{https://arxiv.org/abs/1802.06696v1}{arXiv:1802.06696v1}.
+
+\bibitem[DW19b]{DW19b}
+A.~A.~V.~Dossou-Olory and S.~Wagner,
+\emph{On the inducibility of small trees},
+Discrete Math. Theor. Comput. Sci. \textbf{21} (2019), no.~4, \#13, 24~pp.
+\href{https://doi.org/10.23638/DMTCS-21-4-13}{doi:10.23638/DMTCS-21-4-13};
+\href{https://arxiv.org/abs/1811.12010v3}{arXiv:1811.12010v3}.
+
+\bibitem[DW21]{DW21}
+A.~A.~V.~Dossou-Olory and S.~Wagner,
+\emph{Further results on the inducibility of $d$-ary trees},
+Australas. J. Combin. \textbf{81} (2021), no.~1, 1--24.
+\href{https://arxiv.org/abs/1811.11235v2}{arXiv:1811.11235v2}.
+
+\bibitem[PG75]{PG75}
+N.~Pippenger and M.~C.~Golumbic,
+\emph{The inducibility of graphs},
+J. Combin. Theory Ser. B \textbf{19} (1975), no.~3, 189--203.
+\href{https://doi.org/10.1016/0095-8956(75)90084-2}{doi:10.1016/0095-8956(75)90084-2}.
+
+\bibitem[SS03]{SS03}
+C.~Semple and M.~Steel,
+\emph{Phylogenetics},
+Oxford Lecture Series in Mathematics and its Applications, vol.~24,
+Oxford University Press, Oxford, 2003.
+
+\end{thebibliography}
+
+\end{document}

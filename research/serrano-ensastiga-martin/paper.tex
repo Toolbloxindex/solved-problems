@@ -1,0 +1,842 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\HS}{\mathcal{H}_S}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Herm}{\operatorname{Herm}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\SAS}{\mathrm{SAS}}
+\newcommand{\Neg}{\mathcal{N}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle\langle #2 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+
+\hypersetup{
+  pdftitle={Resolution of two conjectures on maximum entanglement and absolute separability of mixed symmetric qubit states},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={symmetric quantum states, entanglement negativity, absolute separability, Hilbert-Schmidt balls, semidefinite duality, interval arithmetic}
+}
+
+\title[Maximum entanglement and absolute separability of symmetric states]{Resolution of two conjectures on maximum entanglement and absolute separability of mixed symmetric qubit states}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands}
+\urladdr{https://www.tomdco.com}
+\thanks{\emph{ORCID:} \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}.
+\emph{AI-assistance and verification note:} AI mathematical reasoning tools assisted with proof discovery, exposition, and supporting computational scripts. Every algebraic theorem (Theorems~\ref{thm:conj2-inner}--\ref{thm:isotropic}) and the rational counterexample matrix $O_{\mathrm{rat}}$ have been independently checked in exact rational and radical-field arithmetic over $\QQ(\sqrt{2},\sqrt{3},\sqrt{5},\sqrt{7})$ with zero error, and the branch-and-bound refutation of Conjecture~1 (Theorem~\ref{thm:conj1-disproof}) has been independently certified in IEEE-754 outward-rounded interval arithmetic (\texttt{FE\_UPWARD}, $15{,}397{,}430$ boxes, zero heuristic margins; Section~\ref{sec:verify}). Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\date{10 December 2026}
+
+\subjclass[2020]{Primary 81P40; Secondary 81P42, 15A42, 90C22, 65G40}
+\keywords{symmetric quantum states, entanglement negativity, absolute separability, Hilbert--Schmidt balls, semidefinite duality, interval arithmetic}
+
+\begin{document}
+
+\begin{abstract}
+We resolve both open conjectures posed by Serrano-Ens\'astiga and Martin (\emph{SciPost Phys.}, 2023) on the maximum entanglement and absolute separability of mixed symmetric three-qubit states. First, we disprove Conjecture~1, which asserts that maximizing the bipartite negativity over $SU(4)$ always reduces to a three-parameter real orthogonal family $\tilde{U}_S(\alpha_1,\alpha_2,\alpha_3)$ up to eigenvalue permutations. At the full-rank rational spectrum $\lambda^* = (50, 35, 14, 1)/100$, an explicit rational special orthogonal matrix $O_{\mathrm{rat}} \in SO(4,\mathbb{Q})$ attains $\mathcal{N}(O_{\mathrm{rat}}\Lambda^* O_{\mathrm{rat}}^T) = 0.391094318570\ldots$, strictly exceeding the global maximum $0.391029715883\ldots$ over the entire $\tilde{U}_S$ manifold. Rigorous refutation is established by combining an exact algebraic rank-2 projector lower bound on $O_{\mathrm{rat}}$ with an IEEE-754 outward-rounded interval-arithmetic branch-and-bound certification over all twelve symmetry-reduced permutations and the compact cube $[0,\pi]^3$ using second-order Kato--Weyl and Davis--Kahan enclosures. Riemannian Hessian spectroscopy clarifies that the $\tilde{U}_S$ optimum at $\lambda^*$ is a saddle point on $SU(4)$ with top unstable eigenvalue $+0.001785$. Second, we prove Conjecture~2 completely: an explicit symbolic $SU(2)$-covariant two-copy semidefinite dual certificate establishes the exact inner Hilbert--Schmidt ball radius $r_{\mathrm{SAS}}^{(3)} = 1/(2\sqrt{19})$ (purity threshold $5/19$), and a complete convex-polytope reduction paired with a self-contained algebraic rank-2 sum-of-squares proof that $p_4 = (3,3,3,1)/10$ is symmetrically absolutely separable establishes the exact outer radius $R_{\mathrm{SAS}}^{(3)} = \sqrt{3}/10$ (purity threshold $7/25$). We also provide self-contained algebraic global proofs for two-qubit symmetric states over $SU(3)$ and for arbitrary-spin isotropic states over $SU(2j+1)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+A central problem in quantum information theory is to determine the maximum entanglement attainable by a mixed quantum state of fixed spectrum under unitary evolution, and dually to characterize the set of \emph{absolutely separable} states that remain separable across their entire unitary orbit. For unrestricted two-qubit evolutions in $SU(4)$, Verstraete, Audenaert, and De~Moor \cite{VADM01} obtained closed-form formulas for the maximal negativity and Wootters concurrence of any mixed state. When the system consists of indistinguishable bosons or a collective spin-$j$ ensemble of $N = 2j$ qubits, admissible global unitaries are restricted to the symmetry-preserving group $SU(2j+1)$ acting on the $(2j+1)$-dimensional symmetric subspace $\HS^{(N)} \coloneqq \Sym^N(\CC^2) \subset (\CC^2)^{\otimes N}$.
+
+Serrano-Ens\'astiga and Martin \cite{SEM23} initiated a systematic study of this symmetry-restricted optimization problem, focusing on the bipartite entanglement negativity $\Neg(\rho_S)$ across the $1\vert(N-1)$ cut and the geometry of symmetric absolutely separable ($\SAS_N$) states. For $N = 2$ ($j = 1$) and $N = 3$ ($j = 3/2$), positive partial transposition (PPT) is necessary and sufficient for full multipartite separability of symmetric states \cite{ESBL02}, so $\rho_S \in \SAS_N$ if and only if $\max_{U \in SU(N+1)} \Neg(U \rho_S U^\dagger) = 0$. In \cite{SEM23}, Serrano-Ens\'astiga and Martin proved the exact $j = 1$ maximum negativity over $SU(3)$ (\cite[Theorem~1]{SEM23}), derived necessary spectral conditions for $\SAS_3$ (\cite[Observation~1]{SEM23}), and formulated two main open conjectures for three symmetric qubits ($j = 3/2$):
+\begin{enumerate}
+  \item \emph{Conjecture~1 (\cite[Section~4]{SEM23}):} For every ordered three-qubit symmetric spectrum $\tau = (\tau_1 \ge \tau_2 \ge \tau_3 \ge \tau_4 \ge 0)$, the global maximum negativity over the $15$-dimensional group $SU(4)$ is achieved inside an explicit three-parameter real orthogonal family $\tilde{U}_S(\alpha_1, \alpha_2, \alpha_3) \in SO(4)$ up to permutations of the eigenvalues.
+  \item \emph{Conjecture~2 (\cite[Section~5]{SEM23}):} The maximal inscribed and minimal circumscribed Hilbert--Schmidt balls of $\SAS_3$ centered at the maximally mixed state $\rho_0 = I_4/4$ have exact radii $r_{\SAS}^{(3)} = \frac{1}{2\sqrt{19}}$ and $R_{\SAS}^{(3)} = \frac{\sqrt{3}}{10}$, equivalently:
+  \begin{equation}\label{eq:conj2-statement}
+    \Tr(\rho_S^2) \le \frac{5}{19} \implies \rho_S \in \SAS_3,
+    \qquad
+    \Tr(\rho_S^2) > \frac{7}{25} \implies \rho_S \notin \SAS_3.
+  \end{equation}
+\end{enumerate}
+
+Subsequent developments introduced absolute-separability witnesses via Glauber--Sudarshan $P$-functions \cite{SEDM24}, studied sufficient linear-map-inversion criteria for $\SAS_3$ including the linear inequality yielding $\lambda_{\max}(\rho_S) \le 3/10$ \cite[Theorem~8]{AMRS25}, and proved that symmetric absolute PPT differs from $\SAS_N$ for odd $N \ge 5$ \cite{LSEBM25}. Both Conjecture~1 and Conjecture~2 of \cite{SEM23}, however, remained unresolved.
+
+In this paper, we settle both conjectures completely and supplement them with self-contained global theorems for $j = 1$ and arbitrary-spin isotropic states. Throughout, following \cite{SEM23}, we normalize negativity as $\Neg(\rho) \coloneqq \|\rho^{T_A}\|_1 - 1 = -2\sum_{\mu_i(\rho^{T_A}) < 0} \mu_i(\rho^{T_A})$, so that maximally entangled Bell and GHZ states satisfy $\Neg = 1$.
+
+\begin{theorem}[Disproof of Conjecture~1 for $j = 3/2$]\label{thm:conj1-disproof}
+Conjecture~1 of \cite{SEM23} is false. Specifically, at the full-rank rational spectrum $\lambda^* = \frac{1}{100}(50, 35, 14, 1)$ with $\Lambda^* = \diag(\lambda^*)$, the explicit rational special orthogonal matrix $O_{\mathrm{rat}} = D^{-1} M_{\mathrm{int}} \in SO(4, \QQ)$ given in \eqref{eq:Orat-def} with $D = 3{,}435{,}544{,}641$ satisfies $O_{\mathrm{rat}}^T O_{\mathrm{rat}} = I_4$, $\det O_{\mathrm{rat}} = 1$, and
+\begin{equation}\label{eq:conj1-gap}
+  \max_{\pi \in \mathfrak{S}_4} \max_{\alpha \in \RR^3}
+  \Neg\!\left(\tilde{U}_S(\alpha)\,\Lambda^*_\pi\,\tilde{U}_S(\alpha)^T\right)
+  < 0.391094318560
+  < 0.391094318570
+  < \Neg\!\left(O_{\mathrm{rat}}\,\Lambda^*\,O_{\mathrm{rat}}^T\right),
+\end{equation}
+where $\Lambda^*_\pi = \diag(\lambda^*_{\pi(1)}, \dots, \lambda^*_{\pi(4)})$ and $\Neg(O_{\mathrm{rat}}\Lambda^* O_{\mathrm{rat}}^T) = 0.391094318570113091228199180726\ldots$ (strictly exceeding the global $\tilde{U}_S$ maximum $0.391029715883\ldots$ by $6.46 \times 10^{-5}$, while the unconstrained $SO(4)$ maximum reaches $0.391099868410\ldots$).
+\end{theorem}
+
+The violation occurs inside a narrow symmetry-broken real orthogonal phase (Phase~IIb, occupying roughly $2.0\%$ of the ordered eigenvalue simplex $\Delta_3$) in which the partial transpose has two negative eigenvalues and all four eigenstates violate the Majorana great-circle symmetry built into the first column of $\tilde{U}_S$. Our proof of the upper inequality in \eqref{eq:conj1-gap} combines exact second-order Kato--Weyl and Davis--Kahan perturbation bounds with a clean-room IEEE-754 outward-rounded interval-arithmetic branch-and-bound sweep over all twelve inequivalent permutations and $[0, \pi]^3$ ($15{,}397{,}430$ boxes, zero heuristic margins), while the lower inequality is certified both by exact arithmetic in $\QQ(\sqrt{2}, \sqrt{3})$ via a rational rank-2 projector and inside the same interval verifier.
+
+\begin{theorem}[Proof of Conjecture~2, Part~1: exact inner $\SAS_3$ ball radius]\label{thm:conj2-inner}
+For every symmetric three-qubit state $\rho_S \in \mathcal{B}(\Sym^3(\CC^2))$,
+\begin{equation}\label{eq:conj2-inner}
+  \Tr(\rho_S^2) \le \frac{5}{19} \implies \rho_S \in \SAS_3,
+\end{equation}
+and the constant $5/19$ is sharp, with tangency at $p_1 = \frac{1}{38}(13, 9, 9, 7)$. Equivalently, the maximal inscribed Hilbert--Schmidt ball of $\SAS_3$ centered at $\rho_0 = I_4/4$ has exact radius $r_{\SAS}^{(3)} = \frac{1}{2\sqrt{19}}$.
+\end{theorem}
+
+Theorem~\ref{thm:conj2-inner} is proved purely symbolically via an explicit $SU(2)$-covariant two-copy semidefinite dual certificate $B^* = \bigoplus_{J=0}^3 (B_J^* \otimes I_{2J+1}) \succeq 0$ whose slack operator $\mathcal{S}$ on $\Sym^2(\CC^6)$ splits into rational irrep blocks with strictly positive Sylvester minors. The same method yields an independent symbolic proof of the two-qubit inner radius $r_{\SAS}^{(2)} = \frac{1}{2\sqrt{6}}$ (Remark~\ref{rem:n2-sdp}).
+
+\begin{theorem}[Proof of Conjecture~2, Part~2: exact outer $\SAS_3$ ball radius]\label{thm:conj2-outer}
+For every symmetric three-qubit state $\rho_S \in \mathcal{B}(\Sym^3(\CC^2))$,
+\begin{equation}\label{eq:conj2-outer}
+  \Tr(\rho_S^2) > \frac{7}{25} \implies \rho_S \notin \SAS_3,
+\end{equation}
+with unique $\SAS_3$ maximizer of purity at $p_4 = \frac{1}{10}(3, 3, 3, 1)$ (attaining $\Tr(p_4^2) = 7/25$). Equivalently, the minimal circumscribed Hilbert--Schmidt ball of $\SAS_3$ centered at $\rho_0 = I_4/4$ has exact radius $R_{\SAS}^{(3)} = \frac{\sqrt{3}}{10}$.
+\end{theorem}
+
+Our proof of Theorem~\ref{thm:conj2-outer} maximizes $\sum_{i=1}^4 \tau_i^2$ subject to the necessary $\SAS_3$ inequality $\tau_1^2 \le 3\tau_3\tau_4$ and the full ordering $\tau_4 \le \tau_3 \le \tau_2 \le \tau_1$ by splitting cleanly at $r = \tau_1/\tau_4 = \sqrt{3}$: on $r \in [1, \sqrt{3}]$ the feasible region is a four-vertex convex polytope whose purity never exceeds $2 - \sqrt{3} < 7/25$, while on $r \in [\sqrt{3}, 3]$ exact rational factorizations establish $7/25$ with unique attainment at $p_4$; in Step~3 we give a short, self-contained algebraic proof via an exact rank-$2$ sum-of-squares identity that $(\ketbra{\psi}{\psi})^{T_A} \preceq 6\rho_0^{T_A}$ for all unit vectors $\ket{\psi} \in \HS^{(3)}$, certifying $p_4 \in \SAS_3$ directly and independently recovering the $\lambda_{\max}(\rho_S) \le 3/10$ threshold of \cite{AMRS25}.
+
+\begin{theorem}[Global algebraic optima for two symmetric qubits over $SU(3)$]\label{thm:j1}
+For any $\rho_S \in \mathcal{B}(\Sym^2(\CC^2))$ with ordered eigenvalues $\tau_1 \ge \tau_2 \ge \tau_3 \ge 0$ ($\sum_{i=1}^3 \tau_i = 1$), the Dicke-diagonal state $\rho_S^{\mathrm{opt}} = \diag(\tau_2, \tau_1, \tau_3)$ simultaneously maximizes both Wootters concurrence $C$ and negativity $\Neg$ over $SU(3)$:
+\begin{align}
+  \max_{U \in SU(3)} C(U\rho_S U^\dagger) &= \max\!\left\{0,\; \tau_1 - 2\sqrt{\tau_2\tau_3}\right\}, \label{eq:j1-conc}\\
+  \max_{U \in SU(3)} \Neg(U\rho_S U^\dagger) &= \max\!\left\{0,\; \sqrt{\tau_1^2 + (\tau_2 - \tau_3)^2} - \tau_2 - \tau_3\right\}. \label{eq:j1-neg}
+\end{align}
+\end{theorem}
+
+\begin{theorem}[Arbitrary-spin isotropic global optimality over $SU(N+1)$]\label{thm:isotropic}
+For every integer $N = 2j \ge 2$ and every symmetric $N$-qubit isotropic spectrum $\lambda_{\mathrm{iso}}(p) = \bigl(1 - \frac{N}{N+1}p,\, \frac{p}{N+1},\, \dots,\, \frac{p}{N+1}\bigr)$ ($p \in [0, 1]$),
+\begin{equation}\label{eq:iso-main}
+  \max_{U \in SU(N+1)} \Neg_{1\vert(N-1)}\!\left(U \Lambda_{\mathrm{iso}}(p) U^\dagger\right)
+  = \max\!\left\{0,\; 1 - p - \frac{2p}{N(N+1)}\right\},
+\end{equation}
+attained by any $U \in SU(N+1)$ mapping $\ket{e_1} \mapsto \ket{\mathrm{GHZ}_N} = \frac{1}{\sqrt{2}}(\ket{D_N^{(0)}} + \ket{D_N^{(N)}})$.
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the status and proof method of all results established here.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of resolved conjectures and global theorems.}\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Problem & System & Status & Certificate / Proof method \\
+\midrule
+Conj.~1 ($\tilde{U}_S$ optimality) & $j = 3/2$, $SU(4)$ & Disproved & $O_{\mathrm{rat}} \in SO(4,\QQ)$ + interval BnB (Thm.~\ref{thm:conj1-disproof}) \\
+Conj.~2, Part~1 (inner $\SAS_3$) & $j = 3/2$, $SU(4)$ & Proved & Symbolic $SU(2)$-covariant SDP, $c = 80$ (Thm.~\ref{thm:conj2-inner}) \\
+Conj.~2, Part~2 (outer $\SAS_3$) & $j = 3/2$, $SU(4)$ & Proved & Polytope + factorization + rank-2 SOS (Thm.~\ref{thm:conj2-outer}) \\
+$j = 1$ max $C$ and $\Neg$ & $j = 1$, $SU(3)$ & Proved & Singular values + majorization (Thm.~\ref{thm:j1}) \\
+Isotropic $1\vert(N-1)$ max $\Neg$ & $j = N/2$, $SU(N+1)$ & Proved & Weyl bound + rank-1 dual $P^*$ (Thm.~\ref{thm:isotropic}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dual Grassmannian formulation and symmetry structure of \texorpdfstring{$\tilde{U}_S$}{U\_S}}\label{sec:setup}
+
+The symmetric subspace $\HS^{(N)} = \Sym^N(\CC^2) \cong \CC^{N+1}$ is spanned by the orthonormal Dicke states
+\[
+  \ket{D_N^{(\alpha)}}
+  = \binom{N}{\alpha}^{-1/2}
+    \sum_{\sigma \in \mathfrak{S}_N / (\mathfrak{S}_{N-\alpha} \times \mathfrak{S}_\alpha)}
+    P_\sigma\!\left(\ket{0}^{\otimes(N-\alpha)} \ket{1}^{\otimes \alpha}\right),
+  \qquad \alpha = 0, 1, \dots, N.
+\]
+Splitting off the first qubit embeds $\HS^{(N)}$ isometrically into $\CC^2 \otimes \Sym^{N-1}(\CC^2) \cong \CC^2 \otimes \CC^N$ via the Clebsch--Gordan isometry $V_N \colon \CC^{N+1} \to \CC^{2N}$ ($V_N^\dagger V_N = I_{N+1}$):
+\begin{equation}\label{eq:VN-def}
+  V_N \ket{D_N^{(\alpha)}}
+  = \sqrt{\frac{N - \alpha}{N}}\,\ket{0}\otimes\ket{D_{N-1}^{(\alpha)}}
+  + \sqrt{\frac{\alpha}{N}}\,\ket{1}\otimes\ket{D_{N-1}^{(\alpha - 1)}},
+\end{equation}
+with out-of-range terms set to zero. For a density operator $\rho$ on $\CC^{N+1}$, denote its $1\vert(N-1)$ partial transpose on $\CC^2 \otimes \CC^N$ by $\rho^{T_A} \coloneqq (V_N \rho V_N^\dagger)^{T_A}$. The negativity obeys the variational representation
+\[
+  \Neg(\rho) = -2 \sum_{\mu_i(\rho^{T_A}) < 0} \mu_i(\rho^{T_A})
+  = \max_{0 \preceq P \preceq I_{2N}} \bigl(-2\Tr(P \rho^{T_A})\bigr).
+\]
+Introducing the self-adjoint linear map $H \colon \Herm(\CC^{2N}) \to \Herm(\CC^{N+1})$ by
+\begin{equation}\label{eq:H-map}
+  H(P) \coloneqq -V_N^\dagger P^{T_A} V_N,
+\end{equation}
+we obtain $-2\Tr(P(V_N \rho V_N^\dagger)^{T_A}) = 2\Tr(H(P)\rho)$. Exchanging the maxima over $U \in SU(N+1)$ and $0 \preceq P \preceq I_{2N}$ and applying von~Neumann's trace inequality $\max_{U \in SU(N+1)} \Tr(H(P) U \Lambda U^\dagger) = \langle \lambda, \mu^\downarrow(H(P)) \rangle$ (where $\mu^\downarrow(H)$ denotes the eigenvalues of $H$ in non-increasing order) yields the exact dual Grassmannian reformulation
+\begin{equation}\label{eq:dual-grass}
+  \Neg_{\max}^{(N)}(\lambda)
+  \coloneqq \max_{U \in SU(N+1)} \Neg(U \Lambda U^\dagger)
+  = \max_{r \in \{0, 1, \dots, r_{\max}(N)\}}
+    \max_{\substack{P = P^\dagger = P^2 \\ \rank(P) = r}}
+    2 \sum_{i=1}^{N+1} \lambda_i\,\mu_i^\downarrow\bigl(H(P)\bigr).
+\end{equation}
+By Rana's theorem \cite{Ran13}, the partial transpose of any state on $\CC^2 \otimes \CC^N$ has at most $r_{\max}(N) = N - 1$ negative eigenvalues. Thus $r_{\max}(2) = 1$ (projectors onto pure states in $\CC^4$) and $r_{\max}(3) = 2$ (rank-1 projectors on $\CC^6$ and rank-2 projectors in $\Gr(2, 6)$). Moreover, collective local rotations $D^{(j)}(u)$ ($u \in SU(2)$) intertwine the partial transpose with the twisted representation $W(u) \coloneqq u^* \otimes D^{(j-1/2)}(u)$ on $\CC^2 \otimes \CC^N$:
+\begin{equation}\label{eq:twisted-su2}
+  \bigl(V_N D^{(j)}(u)\,\rho\,D^{(j)}(u)^\dagger V_N^\dagger\bigr)^{T_A}
+  = W(u)\,(V_N \rho V_N^\dagger)^{T_A}\,W(u)^\dagger.
+\end{equation}
+This equivariance explains both why $SU(2)$-local orbits leave $\Neg(\rho)$ invariant and why the two-copy SDP in Section~\ref{sec:conj2} block-diagonalizes cleanly into $SU(2)$ irreducible representations.
+
+For $j = 3/2$ ($N = 3$), writing $c_k = \cos\alpha_k$ and $s_k = \sin\alpha_k$ ($k = 1, 2, 3$), the three-parameter orthogonal matrix of \cite[Conjecture~1]{SEM23} is
+\begin{equation}\label{eq:Utilde-def}
+  \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3) =
+  \begin{pmatrix}
+    0   & -c_1 s_2 & s_1 c_3 - c_1 c_2 s_3 & -c_1 c_2 c_3 - s_1 s_3 \\
+    c_1 &  s_1 c_2 & -s_1 s_2 s_3          & -s_1 s_2 c_3 \\
+    0   &  s_1 s_2 & c_1 c_3 + s_1 c_2 s_3 &  s_1 c_2 c_3 - c_1 s_3 \\
+    s_1 & -c_1 c_2 & c_1 s_2 s_3           &  c_1 s_2 c_3
+  \end{pmatrix}.
+\end{equation}
+
+\begin{lemma}[Factorization and discrete symmetry reduction of $\tilde{U}_S$]\label{lem:Utilde-sym}
+For all $(\alpha_1, \alpha_2, \alpha_3) \in \RR^3$, $\tilde{U}_S(\alpha_1, \alpha_2, \alpha_3) \in SO(4)$ admits the exact factorization $\tilde{U}_S(\alpha_1, \alpha_2, \alpha_3) = R_1(\alpha_1) R_2(\alpha_2) R_3(\alpha_3)$, where
+\begin{equation}\label{eq:R123}
+  R_1(\alpha_1) =
+  \begin{pmatrix}
+    c_1 & 0 & s_1 & 0 \\
+    0 & c_1 & 0 & -s_1 \\
+    -s_1 & 0 & c_1 & 0 \\
+    0 & s_1 & 0 & c_1
+  \end{pmatrix}, \quad
+  R_2(\alpha_2) =
+  \begin{pmatrix}
+    0 & -s_2 & -c_2 & 0 \\
+    1 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 1 \\
+    0 & -c_2 & s_2 & 0
+  \end{pmatrix}, \quad
+  R_3(\alpha_3) =
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 \\
+    0 & 1 & 0 & 0 \\
+    0 & 0 & s_3 & c_3 \\
+    0 & 0 & c_3 & -s_3
+  \end{pmatrix}.
+\end{equation}
+Consequently, $\tilde{U}_S$ satisfies the four exact identities
+\begin{align*}
+  \tilde{U}_S(\alpha_1 + \pi, \alpha_2, \alpha_3) &= -\tilde{U}_S(\alpha_1, \alpha_2, \alpha_3), \\
+  \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3 + \pi) &= \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3)\,\diag(1, 1, -1, -1), \\
+  \tilde{U}_S(\alpha_1, \alpha_2 + \pi, -\alpha_3) &= \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3)\,\diag(1, -1, 1, -1), \\
+  \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3 + \pi/2) &= \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3)\,\bigl(I_2 \oplus \left(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right)\bigr).
+\end{align*}
+In particular, for any fixed spectrum $\lambda$,
+\begin{equation}\label{eq:sym-reduction}
+  \max_{\pi \in \mathfrak{S}_4,\, \alpha \in \RR^3} \Neg\bigl(\tilde{U}_S(\alpha)\Lambda_\pi \tilde{U}_S(\alpha)^T\bigr)
+  = \max_{\substack{\pi \in \mathfrak{S}_4 \\ \pi(3) < \pi(4)}} \max_{\alpha \in [0, \pi]^3}
+    \Neg\bigl(\tilde{U}_S(\alpha)\Lambda_\pi \tilde{U}_S(\alpha)^T\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Direct matrix multiplication verifies $R_1(\alpha_1) R_2(\alpha_2) R_3(\alpha_3) = \tilde{U}_S(\alpha_1, \alpha_2, \alpha_3)$, with $\det R_1 = +1$ and $\det R_2 = \det R_3 = -1$, so $\det \tilde{U}_S = +1$ and $\tilde{U}_S^T \tilde{U}_S = I_4$. The four shift identities follow immediately from $R_1(\alpha_1 + \pi) = -R_1(\alpha_1)$, $R_3(\alpha_3 + \pi) = R_3(\alpha_3)\diag(1,1,-1,-1)$, $R_2(\alpha_2 + \pi) R_3(-\alpha_3) = R_2(\alpha_2) R_3(\alpha_3)\diag(1,-1,1,-1)$, and $R_3(\alpha_3 + \pi/2) = R_3(\alpha_3)(I_2 \oplus (\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}))$. The first three identities multiply columns of $\tilde{U}_S$ by $\pm 1$, leaving $\tilde{U}_S \Lambda_\pi \tilde{U}_S^T$ unchanged and reducing $(\alpha_1, \alpha_2, \alpha_3) \in \RR^3$ to $[0, \pi]^3$. The fourth swaps columns $3$ and $4$ up to signs, reducing the $24$ permutations $\mathfrak{S}_4$ to the $12$ permutations satisfying $\pi(3) < \pi(4)$.
+\end{proof}
+
+Two distinguished subfamilies lie inside $\tilde{U}_S$: \emph{Family~I} ($\alpha_2 = 0$), which yields $\ZZ_2$ parity-symmetric states block-diagonal on $\{\ket{D_3^{(0)}}, \ket{D_3^{(2)}}\} \oplus \{\ket{D_3^{(1)}}, \ket{D_3^{(3)}}\}$, and \emph{Family~II} ($\alpha_1 = 0, \alpha_3 = \pi/2$), which yields $\ZZ_3$-symmetric X-states block-diagonal on $\{\ket{D_3^{(0)}}, \ket{D_3^{(3)}}\} \oplus \{\ket{D_3^{(1)}}\} \oplus \{\ket{D_3^{(2)}}\}$.
+
+\section{Disproof of Conjecture~1 via exact rational witness and interval arithmetic}\label{sec:conj1}
+
+\subsection{Exact rational counterexample in \texorpdfstring{$SO(4, \QQ)$}{SO(4, Q)}}
+
+Fix the full-rank rational spectrum $\lambda^* = \frac{1}{100}(50, 35, 14, 1)$ and define the skew-symmetric rational matrix
+\[
+  S = \frac{1}{200}
+  \begin{pmatrix}
+       0 &  158 & -80 &  47 \\
+    -158 &    0 &  57 &  86 \\
+      80 &  -57 &   0 & -36 \\
+     -47 &  -86 &  36 &   0
+  \end{pmatrix}.
+\]
+Its exact Cayley transform $O_{\mathrm{rat}} \coloneqq (I_4 - S)(I_4 + S)^{-1}$ equals $D^{-1} M_{\mathrm{int}}$, where $D = 3{,}435{,}544{,}641$ and
+\begin{equation}\label{eq:Orat-def}
+  M_{\mathrm{int}} =
+  \begin{pmatrix}
+     719735359 & -2430817600 &  2269002400 &   477181200 \\
+    2513697600 &   556855359 &   274105200 & -2258112000 \\
+    -557322400 &  2243654800 &  2529975359 &   239992800 \\
+    2157698800 &   741632000 &  -422712800 &  2533495359
+  \end{pmatrix}.
+\end{equation}
+Exact rational arithmetic verifies $O_{\mathrm{rat}}^T O_{\mathrm{rat}} = I_4$ and $\det O_{\mathrm{rat}} = +1$ identically. Let $A_{\mathrm{rat}} \coloneqq (V_3 O_{\mathrm{rat}} \Lambda^* O_{\mathrm{rat}}^T V_3^T)^{T_A}$. Because the entries of $V_3$ belong to $\{0, 1, \sqrt{1/3}, \sqrt{2/3}\}$, every entry of $A_{\mathrm{rat}}$ lies in the exact algebraic number field $\QQ(\sqrt{2}, \sqrt{3})$. Diagonalizing $A_{\mathrm{rat}}$ in $80$-digit decimal arithmetic (Frobenius residual $1.018 \times 10^{-75}$) gives the six eigenvalues
+\begin{align*}
+  \mu_1 &\approx -0.1296110788916175, & \mu_2 &\approx -0.0659360803934390, \\
+  \mu_3 &\approx +0.2305736203154275, & \mu_4 &\approx +0.2533965629117428, \\
+  \mu_5 &\approx +0.3398433849842730, & \mu_6 &\approx +0.3717335910736132,
+\end{align*}
+yielding $\Neg(O_{\mathrm{rat}}\Lambda^* O_{\mathrm{rat}}^T) = -2(\mu_1 + \mu_2) = 0.391094318570113091228199180726\ldots$
+
+To certify the lower bound in \eqref{eq:conj1-gap} without relying on floating-point eigensolvers, let $Q_{\mathrm{rat}} \in \QQ^{6 \times 2}$ be the rational matrix obtained by rounding the two negative eigenvectors of $A_{\mathrm{rat}}$ to multiples of $10^{-8}$, and form the exact rational rank-2 orthogonal projector $P_{\mathrm{rat}} \coloneqq Q_{\mathrm{rat}}(Q_{\mathrm{rat}}^T Q_{\mathrm{rat}})^{-1} Q_{\mathrm{rat}}^T \in \QQ^{6 \times 6}$ ($P_{\mathrm{rat}}^2 = P_{\mathrm{rat}} = P_{\mathrm{rat}}^T$, hence $0 \preceq P_{\mathrm{rat}} \preceq I_6$). Evaluating $-2\Tr(P_{\mathrm{rat}} A_{\mathrm{rat}})$ exactly in $\QQ(\sqrt{2}, \sqrt{3})$ and enclosing $\sqrt{2}, \sqrt{3}, \sqrt{6}$ by verified $15$-digit rational brackets gives the rigorous variational lower bound
+\begin{equation}\label{eq:Orat-lb}
+  \Neg(O_{\mathrm{rat}}\Lambda^* O_{\mathrm{rat}}^T)
+  \ge -2\Tr(P_{\mathrm{rat}} A_{\mathrm{rat}})
+  > 0.391094318570113
+  > 0.391094318560 \eqqcolon T.
+\end{equation}
+Independently, enclosing $O_{\mathrm{rat}}$ directly in IEEE-754 outward-rounded interval arithmetic and applying Lemma~\ref{lem:polar-cert} below certifies $\Neg(O_{\mathrm{rat}}\Lambda^* O_{\mathrm{rat}}^T) \in [0.391094318570023,\, 0.391094318570199]$, strictly above $T$.
+
+\subsection{Exact analytic Kato--Weyl and Davis--Kahan perturbation bounds}
+
+For each permutation $\pi \in \mathfrak{S}_4$ with $\pi(3) < \pi(4)$ and $\alpha = (\alpha_1, \alpha_2, \alpha_3) \in [0, \pi]^3$, set $\rho_\pi(\alpha) \coloneqq \tilde{U}_S(\alpha)\Lambda_\pi \tilde{U}_S(\alpha)^T$, $A_\pi(\alpha) \coloneqq (V_3 \rho_\pi(\alpha) V_3^T)^{T_A} \in \Sym(\RR^6)$, and $f_\pi(\alpha) \coloneqq \Neg(\rho_\pi(\alpha))$. Define the skew-symmetric left-invariant generators $S_k(\alpha) \coloneqq (\partial_{\alpha_k}\tilde{U}_S)\tilde{U}_S^T \in \mathfrak{so}(4)$ for $k = 1, 2, 3$.
+
+\begin{lemma}[Frobenius derivative bounds]\label{lem:frob-bounds}
+For every $\alpha \in \RR^3$ and every $\pi \in \mathfrak{S}_4$:
+\begin{enumerate}
+  \item[\textup{(a)}] $S_1 = R_1' R_1^T$ is constant with singular values $(1, 1, 1, 1)$, while $S_2(\alpha_1) = R_1 (R_2' R_2^T) R_1^T$ and $S_3(\alpha_1, \alpha_2) = R_1 R_2 (R_3' R_3^T) R_2^T R_1^T$ have singular values $(1, 1, 0, 0)$. In particular $\|S_k\|_{\op} = 1$ for $k = 1, 2, 3$, and $\partial_{\alpha_k} S_j = 0$ identically whenever $1 \le j \le k \le 3$.
+  \item[\textup{(b)}] Writing $\lambda_1 \ge \lambda_2 \ge \lambda_3 \ge \lambda_4$ for the ordered eigenvalues of $\Lambda$, the partial derivatives satisfy $\|\partial_k A_\pi(\alpha)\|_F = \|[S_k, \rho_\pi]\|_F \le K_k(\pi)$, where
+  \begin{equation}\label{eq:K-constants}
+    K_1 = 2\sqrt{\sum_{i=1}^4 \left(\lambda_i - \frac{1}{4}\right)^2}, \qquad
+    K_2 = \sqrt{2}\,(\lambda_1 - \lambda_4), \qquad
+    K_3(\pi) = \sqrt{2}\,\lvert\lambda_{\pi(3)} - \lambda_{\pi(4)}\rvert.
+  \end{equation}
+  \item[\textup{(c)}] For all $j, k \in \{1, 2, 3\}$, $\|\partial_j \partial_k A_\pi(\alpha)\|_F \le 2 K_{\max(j,k)}(\pi)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows by differentiating $\tilde{U}_S = R_1(\alpha_1) R_2(\alpha_2) R_3(\alpha_3)$ in \eqref{eq:R123}: $R_1' R_1^T$ is orthogonal and skew-symmetric (singular values $(1,1,1,1)$), while $R_2' R_2^T$ and $R_3' R_3^T$ are rank-2 planar rotation generators (singular values $(1,1,0,0)$). Since $S_1$ is constant and $S_2$ depends only on $\alpha_1$, $\partial_{\alpha_k} S_j = 0$ for all $j \le k$.
+
+For part~(b), because $V_3$ is an isometry and $T_A$ preserves the Frobenius norm, $\|\partial_k A_\pi\|_F = \|\partial_k \rho_\pi\|_F = \|[S_k, \rho_\pi]\|_F$. For $k = 1$, subtracting $\frac{1}{4} I_4$ yields $\|[S_1, \rho_\pi]\|_F \le 2\|S_1\|_{\op}\|\rho_\pi - \frac{1}{4}I_4\|_F = K_1$. For $k = 2$, set $\tilde{\rho} = \rho_\pi - \frac{\lambda_1 + \lambda_4}{2} I_4$, so $\|\tilde{\rho}\|_{\op} = \frac{\lambda_1 - \lambda_4}{2}$. In a unitary eigenbasis where $i S_2 = \diag(1, -1, 0, 0)$, writing $\tilde{\rho}$ with $(1,2)$ entry $\beta$ and off-block columns $x, y \in \CC^2$ gives
+\[
+  \|[S_2, \tilde{\rho}]\|_F^2
+  = 8|\beta|^2 + 2\|x\|^2 + 2\|y\|^2
+  \le 4\bigl(|\beta|^2 + \|x\|^2\bigr) + 4\bigl(|\beta|^2 + \|y\|^2\bigr)
+  \le 8\|\tilde{\rho}\|_{\op}^2
+  = 2(\lambda_1 - \lambda_4)^2,
+\]
+proving $\|[S_2, \rho_\pi]\|_F \le K_2$. For $k = 3$, conjugating by $R_1 R_2$ reduces $[S_3, \rho_\pi]$ to a $2 \times 2$ commutator on the $\{3,4\}$ block of $\Lambda_\pi$, yielding $\|[S_3, \rho_\pi]\|_F = \sqrt{2}\,|\lambda_{\pi(3)} - \lambda_{\pi(4)}| = K_3(\pi)$ identically.
+
+For part~(c), assume without loss of generality by symmetry of mixed partials that $j \le k$. Since $\partial_j \rho_\pi = [S_j, \rho_\pi]$ and $\partial_k S_j = 0$, differentiating with respect to $\alpha_k$ gives $\partial_k \partial_j \rho_\pi = [S_j, \partial_k \rho_\pi]$, whence $\|\partial_j \partial_k A_\pi\|_F = \|[S_j, \partial_k \rho_\pi]\|_F \le 2\|S_j\|_{\op}\|\partial_k \rho_\pi\|_F \le 2 K_k(\pi) = 2 K_{\max(j,k)}(\pi)$.
+\end{proof}
+
+\begin{lemma}[Global Lipschitz bounds]\label{lem:lipschitz}
+For every $0 \preceq P \preceq I_6$, $\|H(P) + \frac{1}{2} I_4\|_{\op} \le 1$. Consequently, for every $\pi \in \mathfrak{S}_4$ and all $\alpha, \bar\alpha \in \RR^3$,
+\begin{equation}\label{eq:lipschitz}
+  f_\pi(\alpha) \le f_\pi(\bar\alpha) + \sum_{k=1}^3 L_k(\pi)\,|\alpha_k - \bar\alpha_k|,
+\end{equation}
+where $L_1 = 4\bigl((\lambda_1 + \lambda_2) - (\lambda_3 + \lambda_4)\bigr)$, $L_2 = 4(\lambda_1 - \lambda_4)$, and $L_3(\pi) = 4|\lambda_{\pi(3)} - \lambda_{\pi(4)}|$.
+\end{lemma}
+
+\begin{proof}
+For any unit vector $\ket{x} \in \HS^{(3)}$, the bipartite pure state $V_3\ket{x} \in \CC^2 \otimes \CC^3$ has Schmidt coefficients $\sqrt{s_1}, \sqrt{s_2}$ ($s_1 + s_2 = 1$), so $(V_3\ketbra{x}{x}V_3^\dagger)^{T_A}$ has eigenvalues $(s_1, s_2, \sqrt{s_1 s_2}, -\sqrt{s_1 s_2}, 0, 0)$. For any $0 \preceq P \preceq I_6$, its expectation value $-\bra{x}H(P)\ket{x} = \Tr\bigl(P(V_3\ketbra{x}{x}V_3^\dagger)^{T_A}\bigr)$ lies between the sum of its negative eigenvalues $-\sqrt{s_1 s_2} \ge -\frac{1}{2}$ and the sum of its positive eigenvalues $1 + \sqrt{s_1 s_2} \le \frac{3}{2}$. Thus $-\frac{3}{2} I_4 \preceq H(P) \preceq \frac{1}{2} I_4$, i.e., $\|H(P) + \frac{1}{2} I_4\|_{\op} \le 1$.
+
+Now write $f_\pi(\alpha) = \max_{0 \preceq P \preceq I_6} g_P(\alpha)$ with $g_P(\alpha) \coloneqq 2\Tr(H(P)\rho_\pi(\alpha))$. Since $\Tr([S_k, \rho_\pi]) = 0$, H\"older's inequality gives
+\[
+  |\partial_k g_P(\alpha)|
+  = 2\bigl|\Tr\bigl((H(P) + \tfrac{1}{2} I_4)[S_k, \rho_\pi]\bigr)\bigr|
+  \le 2\|H(P) + \tfrac{1}{2} I_4\|_{\op}\|[S_k, \rho_\pi]\|_1
+  \le 2\|[S_k, \rho_\pi]\|_1.
+\]
+Choosing $c \in [\lambda_3, \lambda_2]$ yields $\|[S_1, \rho_\pi]\|_1 \le 2\|S_1\|_{\op}\|\rho_\pi - c I_4\|_1 = 2((\lambda_1 + \lambda_2) - (\lambda_3 + \lambda_4)) = L_1/2$. For $k = 2$, $\|[S_2, \tilde{\rho}]\|_1 \le 2\|i S_2\|_1 \|\tilde{\rho}\|_{\op} = 2 \cdot 2 \cdot \frac{\lambda_1 - \lambda_4}{2} = L_2/2$. For $k = 3$, the $2 \times 2$ commutator on the $\{3,4\}$ block has trace norm $2|\lambda_{\pi(3)} - \lambda_{\pi(4)}| = L_3(\pi)/2$. As a pointwise supremum of functions with $|\partial_k g_P| \le L_k(\pi)$, $f_\pi$ obeys \eqref{eq:lipschitz} everywhere, including across eigenvalue zero-crossings.
+\end{proof}
+
+\begin{lemma}[Second-order Kato--Weyl box envelope]\label{lem:kato-weyl}
+Let $B = \prod_{k=1}^3 [\bar\alpha_k - h_k, \bar\alpha_k + h_k]$ and set $\delta_F \coloneqq \sum_{k=1}^3 K_k(\pi) h_k$. Order the eigenvalues of $A_\pi(\bar\alpha)$ as $\mu_1 \le \dots \le \mu_6$. If $\min_i |\mu_i| > \delta_F$, then no eigenvalue of $A_\pi(\alpha)$ crosses zero on $B$, the negative eigenvalue count $r = \#\{i : \mu_i < 0\}$ is constant on $B$, and $f_\pi \in C^\infty(B)$. If $r = 0$, then $f_\pi \equiv 0$ on $B$. If $1 \le r \le 5$ and $\gamma \coloneqq (\mu_{r+1} - \mu_r) - 2\delta_F > 0$, then for every $\alpha \in B$,
+\begin{equation}\label{eq:ub2}
+  f_\pi(\alpha) \le f_\pi(\bar\alpha)
+  + \sum_{k=1}^3 |\partial_k f_\pi(\bar\alpha)|\, h_k
+  + 2\sqrt{r}\sum_{j,k=1}^3 K_{\max(j,k)}(\pi)\, h_j h_k
+  + \frac{\delta_F^2}{\gamma}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $\alpha \in B$, the mean-value theorem and Lemma~\ref{lem:frob-bounds}(b) yield $\|A_\pi(\alpha) - A_\pi(\bar\alpha)\|_F \le \sum_{k=1}^3 K_k(\pi) h_k = \delta_F$. By Weyl's inequality, $|\mu_i(A_\pi(\alpha)) - \mu_i| \le \delta_F$ for all $i$. When $\min_i |\mu_i| > \delta_F$, zero stays strictly separated from the spectrum of $A_\pi(\alpha)$ on $B$, so the total negative spectral projection $P_-(\alpha) = \frac{1}{2\pi i}\oint_\Gamma (z I_6 - A_\pi(\alpha))^{-1}\,dz$ (with $\Gamma$ enclosing the $r$ negative eigenvalues) is real-analytic on $B$ even if two negative eigenvalues collide, and $f_\pi(\alpha) = -2\Tr(P_-(\alpha) A_\pi(\alpha))$.
+
+For any $\alpha \in B$, let $P_+ = I_6 - P_-$. Since $P_-(\partial_k P_-)P_- = 0$ and $P_+(\partial_k P_-)P_+ = 0$, differentiating $f_\pi = -2\Tr(P_- A_\pi)$ gives $\partial_k f_\pi = -2\Tr(P_- \partial_k A_\pi)$ and
+\[
+  \partial_j \partial_k f_\pi(\alpha)
+  = -2\Tr\bigl(P_- \partial_j \partial_k A_\pi\bigr)
+    - 2\Tr\bigl((\partial_j P_-)\,\partial_k A_\pi\bigr).
+\]
+By Cauchy--Schwarz and Lemma~\ref{lem:frob-bounds}(c), $2|\Tr(P_- \partial_j \partial_k A_\pi)| \le 2\|P_-\|_F \|\partial_j \partial_k A_\pi\|_F \le 4\sqrt{r}\,K_{\max(j,k)}(\pi)$. In an eigenbasis of $A_\pi(\alpha)$, the matrix elements of $\partial_j P_-$ between the negative subspace ($a \le r$) and the positive subspace ($b > r$) equal $(\partial_j A_\pi)_{ab}/(\mu_a(\alpha) - \mu_b(\alpha))$, where $\mu_b(\alpha) - \mu_a(\alpha) \ge (\mu_{r+1} - \mu_r) - 2\delta_F = \gamma$. Since $2\|P_-(\partial_j A_\pi)P_+\|_F^2 \le \|\partial_j A_\pi\|_F^2 \le K_j(\pi)^2$, Cauchy--Schwarz yields
+\[
+  2\bigl|\Tr\bigl((\partial_j P_-)\,\partial_k A_\pi\bigr)\bigr|
+  \le \frac{4}{\gamma}\,\|P_-(\partial_j A_\pi)P_+\|_F\,\|P_-(\partial_k A_\pi)P_+\|_F
+  \le \frac{2 K_j(\pi) K_k(\pi)}{\gamma}.
+\]
+Thus $|\partial_j \partial_k f_\pi(\alpha)| \le 4\sqrt{r}\,K_{\max(j,k)}(\pi) + 2 K_j(\pi) K_k(\pi)/\gamma$ everywhere on $B$. Applying Taylor's theorem with Lagrange remainder at $\bar\alpha$ gives \eqref{eq:ub2}.
+\end{proof}
+
+\subsection{Interval-arithmetic spectral certification and proof of Theorem~\ref{thm:conj1-disproof}}
+
+To eliminate all floating-point rounding ambiguity in evaluating $f_\pi(\bar\alpha)$, $\mu_i$, and $\partial_k f_\pi(\bar\alpha)$, we certify every untrusted approximate eigendecomposition via the following elementary polar-factor bound.
+
+\begin{lemma}[Polar-factor Weyl and Davis--Kahan certification]\label{lem:polar-cert}
+Let $A \in \Sym(\RR^6)$ satisfy $\|A\|_{\op} \le 1$, let $\tilde{D} = \diag(\tilde{\mu}_1, \dots, \tilde{\mu}_6)$ with $\tilde{\mu}_1 \le \dots \le \tilde{\mu}_6$, and let $\tilde{V} \in \RR^{6 \times 6}$ satisfy
+\[
+  \|\tilde{V}^T \tilde{V} - I_6\|_F \le \epsilon_{\mathrm{orth}} < \tfrac{1}{2},
+  \qquad
+  \|A \tilde{V} - \tilde{V}\tilde{D}\|_F \le \epsilon_{\mathrm{res}}.
+\]
+Set $\eta \coloneqq \epsilon_{\mathrm{res}} + (1 + \|\tilde{D}\|_{\op})\epsilon_{\mathrm{orth}}$. Then the ordered eigenvalues $\mu_1 \le \dots \le \mu_6$ of $A$ satisfy $|\mu_i - \tilde{\mu}_i| \le \eta$ for all $i = 1, \dots, 6$. Moreover, if $1 \le r \le 5$ and $\delta_{\mathrm{DK}} \coloneqq (\tilde{\mu}_{r+1} - \tilde{\mu}_r) - \eta > 0$, then the spectral projector $P_-$ onto the $r$ lowest eigenvalues of $A$ and the approximate projector $\tilde{P}_- \coloneqq \sum_{m=1}^r \tilde{v}_m \tilde{v}_m^T$ satisfy
+\begin{equation}\label{eq:dk-bound}
+  \|P_- - \tilde{P}_-\|_F \le \epsilon_P \coloneqq \frac{\sqrt{2}\,\eta}{\delta_{\mathrm{DK}}} + \bigl(1 + \sqrt{1 + \epsilon_{\mathrm{orth}}}\bigr)\epsilon_{\mathrm{orth}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\tilde{V}^T \tilde{V} = I_6 + E$ has eigenvalues $1 + \zeta_i$ with $|\zeta_i| \le \epsilon_{\mathrm{orth}} < 1/2$, the orthogonal polar factor $W \coloneqq \tilde{V}(\tilde{V}^T \tilde{V})^{-1/2} \in O(6)$ is well defined and satisfies
+\[
+  \|W - \tilde{V}\|_F^2 = \sum_{i=1}^6 \bigl(\sqrt{1 + \zeta_i} - 1\bigr)^2
+  = \sum_{i=1}^6 \frac{\zeta_i^2}{\bigl(1 + \sqrt{1 + \zeta_i}\bigr)^2}
+  \le \epsilon_{\mathrm{orth}}^2,
+\]
+so $\|W - \tilde{V}\|_F \le \epsilon_{\mathrm{orth}}$. Writing $A W - W\tilde{D} = (A\tilde{V} - \tilde{V}\tilde{D}) + A(W - \tilde{V}) - (W - \tilde{V})\tilde{D}$ gives $\|W^T A W - \tilde{D}\|_F = \|A W - W\tilde{D}\|_F \le \epsilon_{\mathrm{res}} + (1 + \|\tilde{D}\|_{\op})\epsilon_{\mathrm{orth}} = \eta$. Because $W^T A W$ is orthogonally similar to $A$, Weyl's inequality yields $|\mu_i - \tilde{\mu}_i| \le \eta$.
+
+For \eqref{eq:dk-bound}, let $P_W \coloneqq \sum_{m=1}^r w_m w_m^T$ be the exact spectral projector of $B \coloneqq W \tilde{D} W^T$ onto $\{\tilde{\mu}_1, \dots, \tilde{\mu}_r\}$. Because $\mu_{r+1} - \tilde{\mu}_r \ge \tilde{\mu}_{r+1} - \tilde{\mu}_r - \eta = \delta_{\mathrm{DK}} > 0$, evaluating $(I_6 - P_-)(A - B)P_W$ in eigenbases of $A$ and $B$ gives $\|(I_6 - P_-)P_W\|_F \le \|A - B\|_F/\delta_{\mathrm{DK}} \le \eta/\delta_{\mathrm{DK}}$, whence $\|P_- - P_W\|_F = \sqrt{2}\|(I_6 - P_-)P_W\|_F \le \sqrt{2}\,\eta/\delta_{\mathrm{DK}}$. Writing $W_r, \tilde{V}_r \in \RR^{6 \times r}$ for the first $r$ columns, $\|P_W - \tilde{P}_-\|_F \le (\|W_r\|_{\op} + \|\tilde{V}_r\|_{\op})\|W_r - \tilde{V}_r\|_F \le (1 + \sqrt{1 + \epsilon_{\mathrm{orth}}})\epsilon_{\mathrm{orth}}$, and the triangle inequality completes \eqref{eq:dk-bound}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj1-disproof}]
+By Lemma~\ref{lem:Utilde-sym}, it suffices to certify $f_\pi(\alpha) < T = 0.391094318560$ on $[0, \pi]^3$ for each of the $12$ permutations $\pi \in \mathfrak{S}_4$ with $\pi(3) < \pi(4)$. We implement Lemmas~\ref{lem:frob-bounds}--\ref{lem:polar-cert} in a clean-room C program (\texttt{certify\_conj1\_interval.c}, compiled with \texttt{gcc -O2 -fno-fast-math -frounding-math -ffp-contract=off}) executing permanently in IEEE-754 upward rounding mode (\texttt{FE\_UPWARD}), verified by hardware rounding self-tests at start and end:
+\begin{enumerate}
+  \item Every closed real interval $[a, b]$ is stored as $(-a, b)$ so that addition, subtraction, and multiplication use strictly upward-rounded hardware instructions with zero mid-loop rounding-mode switches. Square roots are self-certified via $(-r)r \le -x$.
+  \item Trigonometric evaluations $\sin(a), \cos(a)$ use exact range reduction to $[-\pi/4, \pi/4]$ followed by degree-$17$ and degree-$16$ Taylor polynomials with rigorous Lagrange remainder bounds ($10^{-18}$ and $10^{-17}$) evaluated purely in interval arithmetic, avoiding any reliance on \texttt{libm} transcendental rounding.
+  \item Each permutation begins with the root cube $[0, \pi_{\uparrow}]^3$ ($\pi_{\uparrow} = \texttt{0x1.921fb54442d19p+1} > \pi$). Any surviving box $[\mathrm{lo}, \mathrm{hi}]$ is bisected along $\arg\max_k (K_k h_k)$ at an exact floating-point midpoint $m \in (\mathrm{lo}_k, \mathrm{hi}_k)$, guaranteeing zero coverage gap.
+  \item At the exact center $c$ of each box, we enclose $A_\pi(c)$ in intervals (noting $\|A_\pi(c)\|_{\op} \le \|\rho_\pi(c)\|_F = \sqrt{0.3922} < 1$), obtain an untrusted approximate eigenpair $(\tilde{D}, \tilde{V})$ via cyclic Jacobi, and certify $\epsilon_{\mathrm{orth}}$, $\epsilon_{\mathrm{res}}$, $\eta$, $f_\pi(c) \le 2\sum_i \max(0, -\tilde{\mu}_i + \eta)$, and $|\partial_k f_\pi(c)| \le |4\Tr(H(\tilde{P}_-)(\partial_k \tilde{U}_S)\Lambda_\pi \tilde{U}_S^T)| + 2\epsilon_P K_k(\pi)$ strictly in interval arithmetic via Lemma~\ref{lem:polar-cert}. A box is pruned only if either the Lipschitz bound \eqref{eq:lipschitz} or the Kato--Weyl bound \eqref{eq:ub2} is strictly below $T$.
+\end{enumerate}
+All $12$ permutations prune to the empty set in $15{,}397{,}430$ certified boxes (maximum depth $31$, maximum $\epsilon_{\mathrm{orth}} = 2.291 \times 10^{-14}$, maximum $\epsilon_{\mathrm{res}} = 1.056 \times 10^{-14}$, maximum $\eta = 3.921 \times 10^{-14}$, runtime $65.93\,\mathrm{s}$). Combined with the lower bound \eqref{eq:Orat-lb}, this proves \eqref{eq:conj1-gap} and refutes Conjecture~1.
+\end{proof}
+
+Table~\ref{tab:counterexamples} compiles additional verified Phase~IIb counterexamples across both rank-$3$ and full-rank spectra, confirming that the failure of $\tilde{U}_S$ persists across an open region of $\Delta_3$ and is invariant under all $24$ Dicke-basis row permutations and transposition of $\tilde{U}_S$.
+
+\begin{table}[ht]
+\centering
+\caption{Verified Phase~IIb counterexamples to Conjecture~1 (four-decimal entries marked with ellipses are rounded from a uniform transition-zone scan).}\label{tab:counterexamples}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Spectrum $(\tau_1, \tau_2, \tau_3, \tau_4)$ & $\Neg_{r=1}^{\max}$ & $\Neg_{SO(4)}^{\max}$ & $\Neg_{\tilde{U}_S}^{\max}$ & Excess ($\Neg_{SO(4)} - \Neg_{\tilde{U}_S}$) \\
+\midrule
+$(0.5036\ldots, 0.3506\ldots, 0.1358\ldots, 0.01)$ & $0.38110409$ & $0.39905051$ & $0.39896106$ & $+8.945 \times 10^{-5}$ \\
+$(0.52, 0.348, 0.132, 0)$ & $0.41009590$ & $0.43051935$ & $0.43043839$ & $+8.096 \times 10^{-5}$ \\
+$(0.50, 0.35, 0.14, 0.01)$ (certified) & -- & $0.39109987$ & $0.39102972$ & $+7.015 \times 10^{-5}$ \\
+$(0.45, 0.38, 0.15, 0.02)$ & -- & $0.34254017$ & $0.34247607$ & $+6.410 \times 10^{-5}$ \\
+$(0.52, 0.35, 0.13, 0)$ & -- & $0.43371894$ & $0.43365571$ & $+6.324 \times 10^{-5}$ \\
+$(0.4429, 0.3629, 0.1942, 0)$ & $0.30771342$ & $0.31222492$ & $0.31217573$ & $+4.919 \times 10^{-5}$ \\
+$(0.45, 0.36, 0.18, 0.01)$ & $0.30829210$ & $0.31428208$ & $0.31424431$ & $+3.777 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Geometric obstruction, corrected Hessian spectroscopy, and phase structure}\label{sec:geometry}
+
+\subsection{Majorana great-circle obstruction}
+
+Why can no collective local rotation $D^{(3/2)}(u)$ ($u \in SU(2)$) map a Phase~IIb optimum into the $\tilde{U}_S$ orbit? The first column of $\tilde{U}_S(\alpha)$ is $(0, \cos\alpha_1, 0, \sin\alpha_1)^T$, which vanishes on both $\ket{D_3^{(0)}}$ and $\ket{D_3^{(2)}}$. Its Majorana polynomial $-\sqrt{3}\cos(\alpha_1) z - \sin(\alpha_1) z^3 = 0$ places one star at the North pole and the other two at equal latitude separated by $\pi$ in azimuth; thus every state in the $\tilde{U}_S$ orbit possesses at least one eigenstate whose three Majorana stars lie on an isosceles triangle inscribed in a great circle (invariant under a $\pi$-rotation about a diameter through one star).
+
+At the Phase~IIb spectrum $(0.4429, 0.3629, 0.1942, 0)$, minimizing the parity leakage $|(D^{(3/2)}(u)v_k)_0|^2$ $+\, |(D^{(3/2)}(u)v_k)_2|^2$ over $u \in SU(2)$ across the four eigenstates $v_k$ of the $SO(4)$ maximizer yields strictly positive minima
+\[
+  \bigl(4.581 \times 10^{-3},\; 7.176 \times 10^{-3},\; 4.861 \times 10^{-4},\; 5.620 \times 10^{-2}\bigr):
+\]
+two eigenstates have strictly scalene Majorana triangles (chordal edge lengths $[1.539, 1.699, 1.897]$ and $[0.932, 1.933, 1.949]$), while the other two are non-great-circle isosceles triangles. Similarly, the global $SO(4)$ maximizer $\rho_{SO(4)}$ breaks every Bloch-sphere $\pi$-rotation symmetry: $\min_{\hat{n} \in S^2} \|[\rho_{SO(4)}, e^{-i\pi\hat{n}\cdot \mathbf{J}}]\|_F$ equals $0.1317$ at $\lambda^*$ and $0.1792$ at $(0.52, 0.348, 0.132, 0)$.
+
+\subsection{Corrected Riemannian Hessian spectroscopy}
+
+Evaluating the Riemannian Hessian of $U \mapsto \Neg(U \Lambda U^\dagger)$ with respect to the Frobenius-orthonormal Lie-algebra bases of $\mathfrak{so}(4)$ (dimension $6$) and $\mathfrak{su}(4)$ (dimension $15$) clarifies the exact bifurcation mechanism into Phase~IIb and resolves a subtle real-slice artifact.
+
+At $(0.52, 0.348, 0.132, 0)$, the optimal $\tilde{U}_S$ state lies in Family~II ($\Neg = 0.430438388$) and is a stationary point of $SO(4)$, yet its $6 \times 6$ $SO(4)$ Hessian possesses a strictly positive unstable eigenvalue $+0.002564$: Family~II loses stability via a continuous symmetry-breaking bifurcation into Phase~IIb.
+
+At our certified counterexample spectrum $\lambda^* = (0.50, 0.35, 0.14, 0.01)$, the optimal $\tilde{U}_S$ state ($\Neg = 0.391029715883$) lies in Family~I ($\alpha_2 = 0$) with odd-parity eigenvalues $(0.35, 0.14)$ and even-parity eigenvalues $(0.50, 0.01)$. Crucially, there are \emph{two} distinct real Family~I representatives in $SO(4)$ attaining the same $\tilde{U}_S$ maximum:
+\begin{enumerate}
+  \item \emph{Peak~A:} obtained by $\rho_A = U_A \Lambda_\pi^* U_A^T$ with $U_A = \diag(1, 1, -1, -1)\,U_B$, whose $6 \times 6$ $SO(4)$ Hessian has eigenvalues
+  \[
+    \bigl[-0.594370,\; -0.584611,\; -0.253152,\; -0.028374,\; -0.007568,\; 0\bigr].
+  \]
+  Within the real subgroup $SO(4)$ alone, Peak~A appears as a strict local maximum modulo the one-dimensional real local-rotation zero mode $e^{-i\theta J_y}$.
+  \item \emph{Peak~B:} obtained at angles $(\alpha_1, \alpha_2, \alpha_3) \approx (0.72995085, 0, 0.01821355)$ with diagonal matrix $\Lambda_\pi^* = \diag(0.14, 0.35, 0.50, 0.01)$, whose $6 \times 6$ $SO(4)$ Hessian has eigenvalues
+  \[
+    \bigl[-0.601796,\; -0.594370,\; -0.253152,\; -0.035203,\; 0,\; +0.001785\bigr].
+  \]
+  Moving along the $+0.001785$ eigenvector inside $SO(4)$ increases negativity monotonically from $0.391029715883$ ($t = 0$) to $0.391031913246$ ($t = 0.05$).
+\end{enumerate}
+Peak~A and Peak~B are \emph{local-$SU(2)$-equivalent} via the collective $z$-rotation $D = e^{-i\frac{\pi}{2} J_z} \propto \diag(1, i, -1, -i) \in SU(2) \subset SU(4)$, satisfying $D \rho_B D^\dagger = \rho_A$ identically. Consequently, on the full $15$-dimensional group $SU(4)$, \emph{both} Peak~A and Peak~B share the exact same $15$-eigenvalue Hessian spectrum:
+\[\begin{aligned}
+  \bigl[-0.601796,\; &-0.594370,\; -0.584611,\; -0.315882,\; -0.253152, \\
+  &-0.035203,\; -0.028374,\; -0.007568,\; 0_{\times 6},\; +0.001785\bigr]
+\end{aligned}\]
+(agreeing between Peak~A and Peak~B to $9.68 \times 10^{-11}$). At Peak~A, the unstable $+0.001785$ direction points into the complex transverse space $SU(4)/SO(4)$, whereas the local-$SU(2)$ rotation $D$ rotates that exact mode into the real subgroup $SO(4)$ at Peak~B. Thus $\rho_{\tilde{U}_S}$ at $\lambda^*$ is a genuine \emph{saddle point} on $SU(4)$ rather than a first-order coexisting local maximum; evaluating only Peak~A inside $SO(4)$ masks this instability. By contrast, at the Phase~IIb global $SO(4)$ optimum $\rho_{SO(4)}$ ($\Neg = 0.391099868409$), the full $15 \times 15$ $SU(4)$ Hessian has signature $(9^-, 6^0, 0^+)$ with largest nonzero eigenvalue $-0.002951$, confirming strict local concavity in all nine non-gauge directions (five real and four complex transverse) while the six zero modes span the $3$-dimensional local $SU(2)$ orbit and the $3$-dimensional stabilizer torus $U(1)^3 \subset SU(4)$.
+
+\subsection{Four-phase simplex map and replacement conjecture}
+
+A uniform survey of $250$ ordered spectra in $\Delta_3$ partitions the three-qubit simplex into four phases: Phase~0 ($\SAS_3$, $r = 0$, $2.4\%$), Phase~I ($r = 1$, $\ZZ_2$-symmetric Family~I, $73.6\%$), Phase~IIa ($r = 2$, $\ZZ_3$-symmetric Family~II, $22.0\%$), and Phase~IIb ($r = 2$, symmetry-broken $SO(4)$, $2.0\%$). On the one-parameter two-pair slice $\lambda(p) = (p, p, \frac{1}{2}-p, \frac{1}{2}-p)$ ($p \in [\frac{1}{4}, \frac{1}{2}]$), the rank-$1$ branch $\diag(\frac{1}{2}-p, p, \frac{1}{2}-p, p)$ attains $\Neg_{\mathrm{I}}(p) = \max\bigl\{0,\, \frac{1}{3}(\sqrt{(\frac{1}{2}-p)^2 + 8p^2} - 5(\frac{1}{2}-p))\bigr\}$ (vanishing at $p_{\SAS} = \frac{3-\sqrt{3}}{4}$), while the rank-$2$ branch attains $\Neg_{\mathrm{II}}(p) = \max\{0,\, 4p - \frac{4}{3}\}$, intersecting at the golden-ratio threshold $p_* = \frac{5 + \sqrt{5}}{20}$ with $\Neg(p_*) = \frac{3\sqrt{5} - 5}{15}$.
+
+Across all high-precision multi-start tests in $j = 3/2$, complex unitaries in $SU(4)$ never exceeded $SO(4)$ beyond machine precision ($\le 3.89 \times 10^{-16}$), and the complex rank-$1$ dual sector never exceeded Family~I ($\le 9.96 \times 10^{-15}$). Together with the negative-definite complex transverse Hessian block at Phase~IIb optima, this motivates a sharpened replacement for Conjecture~1:
+
+\begin{conjecture}[Replacement Conjecture~1' for $j = 3/2$]\label{conj:1prime}
+For every symmetric three-qubit spectrum $\lambda = (\tau_1 \ge \tau_2 \ge \tau_3 \ge \tau_4 \ge 0)$:
+\begin{enumerate}
+  \item[\textup{(a)}] The global maximum negativity over $SU(4)$ is always achieved inside the real orthogonal subgroup $SO(4)$ (a five-parameter irreducible family modulo $e^{-i\theta J_y}$).
+  \item[\textup{(b)}] Whenever the global maximizer has a single negative partial-transpose eigenvalue ($r = 1$), the global maximum is achieved within the two-parameter $\ZZ_2$-symmetric Family~I ($\alpha_2 = 0$ slice of $\tilde{U}_S$).
+\end{enumerate}
+\end{conjecture}
+
+\section{Proof of Conjecture~2 on three-qubit SAS ball radii}\label{sec:conj2}
+
+\subsection{Proof of Theorem~\ref{thm:conj2-inner}: exact symbolic \texorpdfstring{$SU(2)$}{SU(2)}-covariant SDP certificate}
+
+Write any symmetric three-qubit state as $\rho_S = \rho_0 + \Delta$, where $\rho_0 = I_4/4$, $\Tr(\Delta) = 0$, and $r_{\mathrm{HS}} \coloneqq \|\Delta\|_F = \sqrt{\Tr(\rho_S^2) - 1/4}$. Because PPT is equivalent to full separability for three symmetric qubits \cite{ESBL02}, $\rho_S \in \SAS_3$ if and only if $\Tr(H(P)\,U\rho_S U^\dagger) \le 0$ for every $U \in SU(4)$ and every rank-1 projector $P = \ketbra{\psi}{\psi}$ on $\CC^6$.
+
+Decompose $H(P) = H_0(P) + \frac{1}{4}\Tr(H(P)) I_4$ into its traceless and trace parts. Since $\Tr(H(P)) = -\Tr(V_3^\dagger P^{T_A} V_3) = -4\Tr(P\rho_0^{T_A})$, Cauchy--Schwarz gives
+\begin{equation}\label{eq:cs-sas}
+  \Tr\bigl(H(P)\,U\rho_S U^\dagger\bigr)
+  = \Tr\bigl(H_0(P)\,U\Delta U^\dagger\bigr) - \Tr(P\rho_0^{T_A})
+  \le \|H_0(P)\|_F\, r_{\mathrm{HS}} - \Tr(P\rho_0^{T_A}).
+\end{equation}
+Because $\|H_0(P)\|_F^2 = \Tr(H(P)^2) - \frac{1}{4}(\Tr(H(P)))^2 = \Tr(H(P)^2) - 4(\Tr(P\rho_0^{T_A}))^2$, proving $r_{\SAS}^{(3)} \ge \frac{1}{2\sqrt{19}}$ (i.e., $r_{\mathrm{HS}}^{-2} \ge 76 = 80 - 4$) reduces to proving that for every rank-1 projector $P$ on $\CC^6$,
+\begin{equation}\label{eq:c80-goal}
+  \Tr\bigl(H(P)^2\bigr) \le 80\,\bigl(\Tr(P\rho_0^{T_A})\bigr)^2.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj2-inner}]
+We first establish \eqref{eq:c80-goal} via an explicit two-copy PSD certificate and then verify exact tightness at $p_1 = (13, 9, 9, 7)/38$.
+
+\emph{Step 1: Two-copy formulation.} By \eqref{eq:twisted-su2}, $\rho_0^{T_A}$ commutes with $W(u) = u^* \otimes D^{(1)}(u)$ on $\CC^2 \otimes \CC^3$. Setting $S_y \coloneqq \left(\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\right)$ (which satisfies $S_y u^* S_y^T = u$), define the $6 \times 6$ real orthogonal matrix
+\begin{equation}\label{eq:Qall}
+  Q_{\mathrm{all}} \coloneqq (S_y^T \otimes I_3)\,[V_3 \mid V_{\mathrm{lo}}],
+\end{equation}
+where $V_3 \colon \CC^4 \to \CC^6$ and $V_{\mathrm{lo}} \colon \CC^2 \to \CC^6$ are the real Condon--Shortley Clebsch--Gordan isometries for $\frac{1}{2} \otimes 1 = \frac{3}{2} \oplus \frac{1}{2}$. Then $Q_{\mathrm{all}}$ intertwines $W(u)$ with $D(u) \coloneqq D^{(3/2)}(u) \oplus D^{(1/2)}(u)$ on $\mathcal{H}_{3/2} \oplus \mathcal{H}_{1/2}$ and diagonalizes $\rho_0^{T_A}$:
+\begin{equation}\label{eq:rho0TA-diag}
+  Q_{\mathrm{all}}^T\,\rho_0^{T_A}\,Q_{\mathrm{all}}
+  = \diag\!\left(\tfrac{1}{12}, \tfrac{1}{12}, \tfrac{1}{12}, \tfrac{1}{12},\; \tfrac{1}{3}, \tfrac{1}{3}\right) \succ 0.
+\end{equation}
+For any rank-1 projector $P$ on $\CC^6$, define the normalized rank-1 density matrix
+\[
+  Q \coloneqq \frac{(\rho_0^{T_A})^{1/2} P (\rho_0^{T_A})^{1/2}}{\Tr(P\rho_0^{T_A})},
+  \qquad
+  \tilde{Q} \coloneqq Q_{\mathrm{all}}^T Q Q_{\mathrm{all}}.
+\]
+Because $Q_{\mathrm{all}}$ is real orthogonal, $\tilde{Q}$ is still rank-$1$, Hermitian, positive semidefinite, and trace-$1$; hence $\tilde{Q} \otimes \tilde{Q}$ is supported strictly inside the $21$-dimensional symmetric subspace $\Sym^2(\CC^6)$ (projector $\Pi_{\Sym^2}$) and satisfies $(\tilde{Q} \otimes \tilde{Q})^{T_2} = \tilde{Q} \otimes \tilde{Q}^T \succeq 0$.
+
+Define the two-copy operator on $\CC^6 \otimes \CC^6$ by $E_{ab} \coloneqq (V_3 \ketbra{b}{a} V_3^\dagger)^{T_A}$ ($a, b \in \{0,1,2,3\}$), $\Phi \coloneqq \sum_{a,b=0}^3 E_{ab} \otimes E_{ba}$, $M_{\mathrm{gen}} \coloneqq ((\rho_0^{T_A})^{-1/2} \otimes (\rho_0^{T_A})^{-1/2})\,\Phi\,((\rho_0^{T_A})^{-1/2} \otimes (\rho_0^{T_A})^{-1/2})$, and $M_{\mathrm{cg}} \coloneqq (Q_{\mathrm{all}} \otimes Q_{\mathrm{all}})^T M_{\mathrm{gen}} (Q_{\mathrm{all}} \otimes Q_{\mathrm{all}})$. Direct expansion gives
+\[
+  \frac{\Tr(H(P)^2)}{(\Tr(P\rho_0^{T_A}))^2}
+  = \Tr\bigl((Q \otimes Q) M_{\mathrm{gen}}\bigr)
+  = \Tr\bigl((\tilde{Q} \otimes \tilde{Q}) M_{\mathrm{cg}}\bigr).
+\]
+Consequently, exhibiting any $B_{\mathrm{cg}}^* \succeq 0$ on $\CC^6 \otimes \CC^6$ such that
+\begin{equation}\label{eq:slack-def}
+  \mathcal{S} \coloneqq \Pi_{\Sym^2}\!\left(80\, I_{36} - M_{\mathrm{cg}} - (B_{\mathrm{cg}}^*)^{T_2}\right)\Pi_{\Sym^2} \succeq 0
+\end{equation}
+proves \eqref{eq:c80-goal}, since
+\[
+  80 - \Tr\bigl((\tilde{Q} \otimes \tilde{Q}) M_{\mathrm{cg}}\bigr)
+  = \Tr\bigl((\tilde{Q} \otimes \tilde{Q})\mathcal{S}\bigr)
+    + \Tr\bigl((\tilde{Q} \otimes \tilde{Q}^T) B_{\mathrm{cg}}^*\bigr) \ge 0.
+\]
+
+\emph{Step 2: Exact $SU(2)$-covariant dual certificate.} Because $M_{\mathrm{cg}}$ commutes with $D(u) \otimes D(u)$, its restriction to $\Sym^2(\mathcal{H}_{3/2} \oplus \mathcal{H}_{1/2})$ decomposes into three total-spin blocks $J' \in \{1, 2, 3\}$ with orthonormal multiplicity bases:
+\begin{itemize}
+  \item $J' = 1$ (multiplicity $3$, dim $3 \times 3 = 9$): $\ket{\mathrm{hh}; 1, m}$, $\frac{1}{\sqrt{2}}(\ket{\mathrm{lh}; 1, m} - \ket{\mathrm{hl}; 1, m})$, and $\ket{\mathrm{ll}; 1, m}$;
+  \item $J' = 2$ (multiplicity $1$, dim $5$): $\frac{1}{\sqrt{2}}(\ket{\mathrm{hl}; 2, m} + \ket{\mathrm{lh}; 2, m})$;
+  \item $J' = 3$ (multiplicity $1$, dim $7$): $\ket{\mathrm{hh}; 3, m}$;
+\end{itemize}
+where $\mathrm{h}$ and $\mathrm{l}$ label $\mathcal{H}_{3/2}$ and $\mathcal{H}_{1/2}$ respectively. Exact algebraic evaluation in this basis yields
+\begin{equation}\label{eq:Mcg-blocks}
+  M_{\mathrm{cg}}^{(J'=1)} = \frac{1}{9}
+  \begin{pmatrix}
+    1424 & 80\sqrt{10} & -56\sqrt{10} \\
+    80\sqrt{10} & 176 & -80 \\
+    -56\sqrt{10} & -80 & 56
+  \end{pmatrix},
+  \qquad M_{\mathrm{cg}}^{(J'=2)} = (16),
+  \qquad M_{\mathrm{cg}}^{(J'=3)} = (16).
+\end{equation}
+
+To make $(B_{\mathrm{cg}}^*)^{T_2}$ commute with $D(u) \otimes D(u)$, we choose $B_{\mathrm{cg}}^*$ commuting with $D(u) \otimes D(u)^*$. Let $T_{\mathrm{all}} \coloneqq T_{3/2} \oplus T_{1/2}$ be the real orthogonal time-reversal operator defined by $(T_j)_{a, 2j-a} = (-1)^a$ ($a = 0, \dots, 2j$), which satisfies $T_{\mathrm{all}} D(u)^* T_{\mathrm{all}}^T = D(u)$. On the full tensor space $(\mathcal{H}_{3/2} \oplus \mathcal{H}_{1/2})^{\otimes 2}$, decompose $\hat{B} = \bigoplus_{J=0}^3 (B_J^* \otimes I_{2J+1})$ in the standard Clebsch--Gordan sectors ($J = 0$: $\{\mathrm{hh}, \mathrm{ll}\}$; $J = 1$: $\{\mathrm{hh}, \mathrm{hl}, \mathrm{lh}, \mathrm{ll}\}$; $J = 2$: $\{\mathrm{hh}, \mathrm{hl}, \mathrm{lh}\}$; $J = 3$: $\{\mathrm{hh}\}$), set $B_0^* = 0$, $B_3^* = 0$, and define
+\begin{equation}\label{eq:B1-B2}
+  B_1^* = \frac{1}{9}
+  \begin{pmatrix}
+    1280 & 160\sqrt{5} & -160\sqrt{5} & 0 \\
+    160\sqrt{5} & 262 & 62 & 0 \\
+    -160\sqrt{5} & 62 & 262 & 0 \\
+    0 & 0 & 0 & 0
+  \end{pmatrix},
+  \qquad
+  B_2^* =
+  \begin{pmatrix}
+    0 & 0 & 0 \\
+    0 & 18 & 18 \\
+    0 & 18 & 18
+  \end{pmatrix}.
+\end{equation}
+These matrices admit the exact Gram decompositions
+\[
+  B_1^* = \frac{40}{9}\,u u^T + 36\,w w^T \succeq 0,
+  \qquad
+  B_2^* = 36\,\tilde{w}\tilde{w}^T \succeq 0,
+\]
+where $u = (4\sqrt{2}, \sqrt{5/2}, -\sqrt{5/2}, 0)^T$, $w = (0, 1/\sqrt{2}, 1/\sqrt{2}, 0)^T$, and $\tilde{w} = (0, 1/\sqrt{2}, 1/\sqrt{2})^T$ (with $u \perp w$, $\|u\|^2 = 37$, $\|w\|^2 = \|\tilde{w}\|^2 = 1$, so the nonzero eigenvalues are $\{1480/9, 36\}$ for $B_1^*$ and $\{36\}$ for $B_2^*$). Defining $B_{\mathrm{cg}}^* \coloneqq (I_6 \otimes T_{\mathrm{all}})\,\hat{B}\,(I_6 \otimes T_{\mathrm{all}}^T)$ preserves positive semidefiniteness by orthogonal congruence ($B_{\mathrm{cg}}^* \succeq 0$), and $(B_{\mathrm{cg}}^*)^{T_2}$ commutes with $D(u) \otimes D(u)$.
+
+\emph{Step 3: Exact rational slack blocks.} Every entry of $Q_{\mathrm{all}}$, $M_{\mathrm{cg}}$, $B_{\mathrm{cg}}^*$, and the $36 \times 21$ Clebsch--Gordan basis $U_{\Sym^2}$ lies in $\QQ(\sqrt{2}, \sqrt{3}, \sqrt{5}, \sqrt{7})$. Evaluating the full $21 \times 21$ matrix $U_{\Sym^2}^T (80 I_{36} - M_{\mathrm{cg}} - (B_{\mathrm{cg}}^*)^{T_2}) U_{\Sym^2}$ exactly in this field yields identically zero cross-blocks and the three exact rational irrep blocks
+\begin{equation}\label{eq:S-blocks}
+  \mathcal{S}^{(J'=1)} =
+  \begin{pmatrix}
+    0 & 0 & 0 \\
+    0 & 407/9 & 80/9 \\
+    0 & 80/9 & 664/9
+  \end{pmatrix},
+  \qquad
+  \mathcal{S}^{(J'=2)} = \left(\frac{113}{3}\right),
+  \qquad
+  \mathcal{S}^{(J'=3)} = (0).
+\end{equation}
+By Sylvester's criterion, $\frac{407}{9} > 0$, $\frac{407 \cdot 664 - 80^2}{81} = \frac{263848}{81} > 0$, and $\frac{113}{3} > 0$, proving $\mathcal{S} \succeq 0$ identically and establishing $\Tr(\rho_S^2) \le \frac{5}{19} \implies \rho_S \in \SAS_3$.
+
+\emph{Step 4: Tightness.} For any ordered spectrum $\tau = (\tau_1, \tau_2, \tau_3, \tau_4)$, consider the symmetric X-state $\rho_X(\tau)$ with $2 \times 2$ blocks $\frac{1}{2}\left(\begin{smallmatrix} \tau_1 + \tau_4 & \tau_1 - \tau_4 \\ \tau_1 - \tau_4 & \tau_1 + \tau_4 \end{smallmatrix}\right)$ on $\{\ket{D_3^{(0)}}, \ket{D_3^{(3)}}\}$ and $\frac{1}{2}\left(\begin{smallmatrix} \tau_2 + \tau_3 & \tau_2 - \tau_3 \\ \tau_2 - \tau_3 & \tau_2 + \tau_3 \end{smallmatrix}\right)$ on $\{\ket{D_3^{(1)}}, \ket{D_3^{(2)}}\}$. Its partial transpose commutes with $\sigma_x \otimes \mathrm{flip}_3$ ($\mathrm{flip}_3 \ket{D_2^{(\alpha)}} = \ket{D_2^{(2-\alpha)}}$) and splits into two $3 \times 3$ blocks $B_{\mathrm{hi}}$ and $B_{\mathrm{lo}}$ on the $\pm 1$ eigenspaces, with exact determinant (\cite[Observation~1]{SEM23})
+\[
+  \det(B_{\mathrm{lo}}) = -\frac{1}{54}\Bigl[(3\tau_1 - 2\tau_2)^2 \tau_3 + 3(\tau_2^2 - \tau_3^2)\tau_4 - 9\tau_3 \tau_4^2\Bigr].
+\]
+Along the radial ray $\tau(\epsilon) = \rho_0 + (1 + \epsilon)(p_1 - \rho_0)$ through $p_1 = \frac{1}{38}(13, 9, 9, 7)$ ($\Tr(p_1^2) = \frac{5}{19}$), we have $\tau_2 = \tau_3 > 0$ and $3\tau_1 - 2\tau_2 - 3\tau_4 = \frac{24}{38}\epsilon > 0$, so $(3\tau_1 - 2\tau_2)^2 - 9\tau_4^2 > 0$ and hence $\det(B_{\mathrm{lo}}) < 0$ for every $\epsilon > 0$. Thus every Hilbert--Schmidt ball of radius strictly exceeding $\frac{1}{2\sqrt{19}}$ contains entangled states, proving $r_{\SAS}^{(3)} = \frac{1}{2\sqrt{19}}$.
+\end{proof}
+
+\begin{remark}[Two-qubit SDP certificate]\label{rem:n2-sdp}
+The same construction applies directly to $N = 2$ ($j = 1$): on $(\mathcal{H}_1 \oplus \mathcal{H}_0)^{\otimes 2}$, the single $J = 1$ block $B_1^* = \diag(36, 0, 0) + 12\,w w^T \succeq 0$ ($w = (0, 1/\sqrt{2}, 1/\sqrt{2})^T$) certifies $\Tr(H(P)^2) \le 27(\Tr(P\rho_0^{T_A}))^2$ with exact slack blocks $\mathcal{S}^{(J'=0)} = \diag(0, 24)$, $\mathcal{S}^{(J'=1)} = (12)$, and $\mathcal{S}^{(J'=2)} = (0)$, yielding an independent symbolic proof of $r_{\SAS}^{(2)} = 1/\sqrt{27 - 3} = \frac{1}{2\sqrt{6}}$ ($\Tr(\rho_S^2) \le \frac{3}{8}$).
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:conj2-outer}: complete convex reduction for the outer radius}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj2-outer}]
+Let $\rho_S \in \SAS_3$ have ordered eigenvalues $\tau_1 \ge \tau_2 \ge \tau_3 \ge \tau_4 \ge 0$ with $\sum_{i=1}^4 \tau_i = 1$.
+
+\emph{Step 1: Necessary spectral inequality.} The Dicke-diagonal state $\rho_{\mathrm{diag}} = \diag(\tau_3, \tau_1, \tau_4, \tau_2)$ lies in the $SU(4)$ orbit of $\rho_S$. By \eqref{eq:VN-def}, its partial transpose $\rho_{\mathrm{diag}}^{T_A}$ contains the $2 \times 2$ principal block $\left(\begin{smallmatrix} \tau_3 & \frac{\sqrt{2}}{3}\tau_1 \\ \frac{\sqrt{2}}{3}\tau_1 & \frac{2}{3}\tau_4 \end{smallmatrix}\right)$ on $\{\ket{0, D_2^{(0)}}, \ket{1, D_2^{(1)}}\}$, whose determinant is $\frac{2}{9}(3\tau_3 \tau_4 - \tau_1^2)$. Since $\rho_{\mathrm{diag}}^{T_A} \succeq 0$, we must have
+\begin{equation}\label{eq:nec-sas3}
+  \tau_1^2 \le 3\tau_3 \tau_4.
+\end{equation}
+Because $\tau_1 \ge \frac{1}{4} > 0$, \eqref{eq:nec-sas3} forces $\tau_4 > 0$, and $\tau_1^2 \le 3\tau_3\tau_4 \le 3\tau_1\tau_4$ implies $r \coloneqq \tau_1/\tau_4 \in [1, 3]$.
+
+\emph{Step 2a: Regime $r \in [1, \sqrt{3}]$.} When $1 \le \tau_1/\tau_4 \le \sqrt{3}$, the inequality $\frac{\tau_1^2}{3\tau_4} \le \tau_4$ holds automatically, so the active lower bound on $\tau_3$ is $\tau_3 \ge \tau_4$ rather than \eqref{eq:nec-sas3}. In this regime, $\tau$ belongs to the compact convex polytope
+\[
+  \mathcal{P} = \Bigl\{\tau \in \RR^4 : \tau_4 \le \tau_3 \le \tau_2 \le \tau_1 \le \sqrt{3}\,\tau_4,\; \sum_{i=1}^4 \tau_i = 1\Bigr\}.
+\]
+The convex purity function $P(\tau) = \sum_{i=1}^4 \tau_i^2$ achieves its maximum over $\mathcal{P}$ at one of the four extreme points of $\mathcal{P}$, obtained by setting each consecutive ratio to $1$ or $\sqrt{3}$:
+\begin{align*}
+  v_0 &= \frac{(1, 1, 1, 1)}{4}, & P(v_0) &= \frac{1}{4} = 0.25, \\
+  v_1 &= \frac{(\sqrt{3}, 1, 1, 1)}{\sqrt{3} + 3}, & P(v_1) &= \frac{6}{(\sqrt{3} + 3)^2} = 2 - \sqrt{3}, \\
+  v_2 &= \frac{(\sqrt{3}, \sqrt{3}, 1, 1)}{2\sqrt{3} + 2}, & P(v_2) &= \frac{8}{(2\sqrt{3} + 2)^2} = 2 - \sqrt{3}, \\
+  v_3 &= \frac{(\sqrt{3}, \sqrt{3}, \sqrt{3}, 1)}{3\sqrt{3} + 1}, & P(v_3) &= \frac{10}{(3\sqrt{3} + 1)^2} = \frac{70 - 15\sqrt{3}}{169}.
+\end{align*}
+Since $3 > \bigl(\frac{43}{25}\bigr)^2 = \frac{1849}{625}$, we have $2 - \sqrt{3} < \frac{7}{25}$, and since $268^2 = 71824 > 71148 = 154^2 \cdot 3$, we have $P(v_3) < 2 - \sqrt{3} < \frac{7}{25}$. Thus $P(\tau) \le 2 - \sqrt{3} < \frac{7}{25}$ strictly throughout $r \in [1, \sqrt{3}]$.
+
+\emph{Step 2b: Regime $r \in [\sqrt{3}, 3]$.} Here $\frac{\tau_1^2}{3\tau_4} \ge \tau_4$ holds automatically, so for fixed $(\tau_1, \tau_4)$ the sum $\tau_2 + \tau_3 = 1 - \tau_1 - \tau_4$ is fixed and the strictly convex quantity $\tau_2^2 + \tau_3^2$ is maximized at an endpoint of the feasible interval $\frac{\tau_1^2}{3\tau_4} \le \tau_3 \le \tau_2 \le \tau_1$: either
+\begin{itemize}
+  \item \textup{(E1)} $\tau_2 = \tau_1$ and $\tau_3 = 1 - \tau_4 - 2\tau_1$, or
+  \item \textup{(E2)} $\tau_3 = \frac{\tau_1^2}{3\tau_4}$ and $\tau_2 = 1 - \tau_4 - \tau_1 - \frac{\tau_1^2}{3\tau_4}$.
+\end{itemize}
+In case~\textup{(E1)}, set $\tau_1 = \frac{1 - \tau_4}{3} + s$ with $s \ge 0$ (required by $\tau_3 \le \tau_1$). Direct algebra yields
+\[
+  P_1(s, \tau_4) = 6s^2 + \frac{4\tau_4^2 - 2\tau_4 + 1}{3},
+  \qquad
+  3\tau_4\tau_3 - \tau_1^2 = -s^2 - \frac{2}{3}(1 + 8\tau_4)s + \frac{(1 - \tau_4)(10\tau_4 - 1)}{9}.
+\]
+Because $P_1$ is strictly increasing in $s \ge 0$ whereas $3\tau_4\tau_3 - \tau_1^2$ is strictly decreasing in $s$ (and $\tau_3 \ge \frac{\tau_1^2}{3\tau_4} \ge \tau_4$ remains feasible up to the boundary $3\tau_4\tau_3 = \tau_1^2$), increasing $s$ pushes the maximum onto the boundary $3\tau_4\tau_3 = \tau_1^2$, which lies inside case~\textup{(E2)}.
+
+In case~\textup{(E2)}, substituting $\tau_1 = r\tau_4$, $\tau_3 = \frac{r^2}{3}\tau_4$, and $\tau_2 = 1 - (1 + r + \frac{r^2}{3})\tau_4$ shows that $\tau_4 \le \tau_3 \le \tau_2 \le \tau_1$ holds if and only if $r \in [\sqrt{3}, 3]$ and $\tau_4 \in [L(r), U(r)]$, where
+\[
+  L(r) = \frac{3}{r^2 + 6r + 3} \quad (\tau_2 = \tau_1),
+  \qquad
+  U(r) = \frac{3}{2r^2 + 3r + 3} \quad (\tau_2 = \tau_3).
+\]
+For each fixed $r \in [\sqrt{3}, 3]$, the purity $P_2(r, \tau_4) = \sum_{i=1}^4 \tau_i^2$ is strictly convex in $\tau_4$, with quadratic coefficient $\frac{2}{9}(r^4 + 3r^3 + 12r^2 + 9r + 9) > 0$, so its maximum occurs at $\tau_4 = L(r)$ or $\tau_4 = U(r)$. Exact rational factorization yields
+\begin{align}
+  \frac{7}{25} - P_2\bigl(r, L(r)\bigr) &= \frac{6(3 - r)(r - 1)(3r^2 - 2r + 9)}{25(r^2 + 6r + 3)^2} \ge 0, \label{eq:E2-L}\\
+  \frac{7}{25} - P_2\bigl(r, U(r)\bigr) &= \frac{2(3 - r)(11r^3 - 9r^2 + 12r - 27)}{25(2r^2 + 3r + 3)^2} \ge 0 \label{eq:E2-U}
+\end{align}
+for all $r \in [\sqrt{3}, 3]$, because $3r^2 - 2r + 9 = 3(r - \frac{1}{3})^2 + \frac{26}{3} > 0$, while $g(r) \coloneqq 11r^3 - 9r^2 + 12r - 27$ satisfies $g'(r) = 33(r - \frac{3}{11})^2 + \frac{105}{11} > 0$ and $g(\sqrt{3}) = 9(5\sqrt{3} - 6) > 0$ ($5^2 \cdot 3 = 75 > 36$). Equality holds in \eqref{eq:E2-L}--\eqref{eq:E2-U} if and only if $r = 3$, forcing $L(3) = U(3) = \frac{1}{10}$ and hence $\tau = p_4 = \frac{1}{10}(3, 3, 3, 1)$ uniquely.
+
+\emph{Step 3: Self-contained proof of $p_4 \in \SAS_3$.} Every state in the $SU(4)$ orbit of $p_4 = \frac{1}{10}(3, 3, 3, 1)$ takes the form $\rho = \frac{3}{10}I_4 - \frac{1}{5}\ketbra{\psi}{\psi} = \frac{6}{5}\rho_0 - \frac{1}{5}\ketbra{\psi}{\psi}$ for a unit vector $\ket{\psi} = \sum_{\alpha=0}^3 \psi_\alpha \ket{D_3^{(\alpha)}} \in \HS^{(3)}$ ($\sum_{\alpha=0}^3 |\psi_\alpha|^2 = 1$). By \cite{ESBL02}, showing $p_4 \in \SAS_3$ is equivalent to proving $(\ketbra{\psi}{\psi})^{T_A} \preceq M_0 \coloneqq 6\,\rho_0^{T_A}$ for every unit vector $\ket{\psi} \in \HS^{(3)}$. From \eqref{eq:VN-def}, $V_3\ket{\psi} = \ket{0}\otimes\ket{u} + \ket{1}\otimes\ket{v}$ where
+\[
+  \ket{u} = \bigl(\psi_0,\; \sqrt{\tfrac{2}{3}}\,\psi_1,\; \sqrt{\tfrac{1}{3}}\,\psi_2\bigr)^T,
+  \qquad
+  \ket{v} = \bigl(\sqrt{\tfrac{1}{3}}\,\psi_1,\; \sqrt{\tfrac{2}{3}}\,\psi_2,\; \psi_3\bigr)^T \in \CC^3.
+\]
+Directly from \eqref{eq:VN-def}, $M_0 = \frac{3}{2}(V_3 V_3^\dagger)^{T_A}$ decomposes into two $1 \times 1$ blocks $(\frac{1}{2})$ on $\{\ket{0, D_2^{(2)}}\}$ and $\{\ket{1, D_2^{(0)}}\}$ and two determinant-$1$ blocks $\left(\begin{smallmatrix} 3/2 & 1/\sqrt{2} \\ 1/\sqrt{2} & 1 \end{smallmatrix}\right)$ on $\{\ket{0, D_2^{(0)}}, \ket{1, D_2^{(1)}}\}$ and $\left(\begin{smallmatrix} 1 & 1/\sqrt{2} \\ 1/\sqrt{2} & 3/2 \end{smallmatrix}\right)$ on $\{\ket{0, D_2^{(1)}}, \ket{1, D_2^{(2)}}\}$. Hence $M_0 \succ 0$ with exact block inverse
+\[
+  M_0^{-1} = \begin{pmatrix} A & C \\ C^T & B \end{pmatrix},
+  \qquad
+  A = \diag\!\bigl(1, \tfrac{3}{2}, 2\bigr),\quad
+  B = \diag\!\bigl(2, \tfrac{3}{2}, 1\bigr),\quad
+  C = \begin{pmatrix} 0 & -1/\sqrt{2} & 0 \\ 0 & 0 & -1/\sqrt{2} \\ 0 & 0 & 0 \end{pmatrix}.
+\]
+Setting $W \coloneqq \left(\begin{smallmatrix} u & 0 & v/\sqrt{2} \\ 0 & v & u/\sqrt{2} \end{smallmatrix}\right) \in \CC^{6 \times 3}$ and $w_4 \coloneqq \binom{v}{-u} \in \CC^6$, block expansion yields the exact identity
+\[
+  (\ketbra{\psi}{\psi})^{T_A}
+  = \begin{pmatrix} u u^\dagger & v u^\dagger \\ u v^\dagger & v v^\dagger \end{pmatrix}
+  = W W^\dagger - \frac{1}{2}\, w_4 w_4^\dagger
+  \preceq W W^\dagger.
+\]
+By Schur complements, $W W^\dagger \preceq M_0$ is equivalent to $G \coloneqq W^\dagger M_0^{-1} W \preceq I_3$. Substituting $\ket{u}$, $\ket{v}$, $M_0^{-1}$, and $\sum_{\alpha=0}^3 |\psi_\alpha|^2 = 1$ yields the exact Hermitian rank-$2$ sum-of-squares identity
+\begin{equation}\label{eq:p4-sos}
+  I_3 - W^\dagger M_0^{-1} W = q_1 q_1^\dagger + q_2 q_2^\dagger \succeq 0,
+  \qquad
+  q_1 \coloneqq \begin{pmatrix} \psi_2/\sqrt{3} \\ \psi_0 \\ -\sqrt{2/3}\,\psi_1 \end{pmatrix},
+  \quad
+  q_2 \coloneqq \begin{pmatrix} -\psi_3 \\ -\psi_1/\sqrt{3} \\ \sqrt{2/3}\,\psi_2 \end{pmatrix},
+\end{equation}
+as verified term by term across all six Hermitian entries (and identically across all $144$ sesquilinear coefficients of $\psi_a^*\psi_b$ in $\QQ(\sqrt{2}, \sqrt{3})$). Thus $(\ketbra{\psi}{\psi})^{T_A} \preceq W W^\dagger \preceq 6\,\rho_0^{T_A}$ for every unit vector $\ket{\psi} \in \HS^{(3)}$, certifying $p_4 \in \SAS_3$ directly (and immediately implying that any symmetric three-qubit state $\rho_S = \lambda_{\max} I_4 - \sum_i (\lambda_{\max} - \tau_i)\ketbra{\psi_i}{\psi_i}$ with $\lambda_{\max} \le \frac{3}{10}$ satisfies $\rho_S^{T_A} \succeq (6 - 20\lambda_{\max})\rho_0^{T_A} \succeq 0$, independently establishing the $\lambda_{\max} \le \frac{3}{10}$ threshold from the linear inequality of \cite[Theorem~8]{AMRS25} without relying on external reductions). Consequently $\max_{\rho_S \in \SAS_3} \Tr(\rho_S^2) = \frac{7}{25}$ and $R_{\SAS}^{(3)} = \sqrt{\frac{7}{25} - \frac{1}{4}} = \frac{\sqrt{3}}{10}$.
+\end{proof}
+
+\section{Global algebraic proofs for two qubits and arbitrary-spin isotropic states}\label{sec:global}
+
+\subsection{Proof of Theorem~\ref{thm:j1}: two symmetric qubits over \texorpdfstring{$SU(3)$}{SU(3)}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:j1}\textup{, part~\eqref{eq:j1-conc}} (concurrence)]
+The Pauli spin-flip $\sigma_y \otimes \sigma_y$ preserves $\Sym^2(\CC^2)$ and restricts in the Dicke basis to the real symmetric orthogonal matrix $\Sigma_y \coloneqq V_2^\dagger(\sigma_y \otimes \sigma_y)V_2 = \left(\begin{smallmatrix} 0 & 0 & -1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{smallmatrix}\right)$ ($\|\Sigma_y\|_{\op} = 1$, $|\det \Sigma_y| = 1$). For $\rho = U \Lambda U^\dagger$ ($U \in SU(3)$), the nonzero Wootters numbers $r_1 \ge r_2 \ge r_3 \ge 0$ are the singular values of $M \coloneqq \sqrt{\rho}\,\Sigma_y\,\sqrt{\rho}^*$. Submultiplicativity gives $r_1 = \|M\|_{\op} \le \|\sqrt{\rho}\|_{\op}\|\Sigma_y\|_{\op}\|\sqrt{\rho}^*\|_{\op} = \tau_1$, and the determinant gives $r_1 r_2 r_3 = |\det M| = \tau_1 \tau_2 \tau_3$. If $r_1 = 0$, then $r_1 - r_2 - r_3 = 0 \le \max\{0, \tau_1 - 2\sqrt{\tau_2\tau_3}\}$. If $r_1 > 0$, then $r_2 r_3 = (\tau_1/r_1)\tau_2\tau_3 \ge \tau_2\tau_3$, so AM--GM yields $r_2 + r_3 \ge 2\sqrt{r_2 r_3} \ge 2\sqrt{\tau_2\tau_3}$ and $r_1 - r_2 - r_3 \le \tau_1 - 2\sqrt{\tau_2\tau_3}$. Equality is attained at $\rho_S^{\mathrm{opt}} = \diag(\tau_2, \tau_1, \tau_3)$, where $\Sigma_y \rho_S^{\mathrm{opt}} \Sigma_y = \diag(\tau_3, \tau_1, \tau_2)$ gives $(r_1, r_2, r_3) = (\tau_1, \sqrt{\tau_2\tau_3}, \sqrt{\tau_2\tau_3})$.
+\end{proof}
+
+Notice that \eqref{eq:j1-conc} recovers \cite[Corollary~1]{SEM23} immediately: $\rho_S \in \SAS_2 \iff \tau_1 \le 2\sqrt{\tau_2\tau_3} \iff \sqrt{\tau_2} + \sqrt{\tau_3} \ge 1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:j1}\textup{, part~\eqref{eq:j1-neg}} (negativity)]
+Since $r_{\max}(2) = 1$, the dual formulation \eqref{eq:dual-grass} reduces \eqref{eq:j1-neg} to showing that $2\sum_{k=1}^3 \tau_k \mu_k^\downarrow(H(\ketbra{\psi}{\psi})) \le \max\{0, \sqrt{\tau_1^2 + (\tau_2 - \tau_3)^2} - \tau_2 - \tau_3\}$ for every unit vector $\ket{\psi} \in \CC^2 \otimes \CC^2$.
+
+\emph{Step 1: Unitary-similarity normal form.} Write $\ket{\psi} = \sum_{i,j=0}^1 \Psi_{ij}\ket{ij}$ ($\|\Psi\|_F = 1$) and set $A \coloneqq \sigma_y \Psi \sigma_y$. Because $\sigma_y u^* = u \sigma_y$ and $u^T \sigma_y = \sigma_y u^\dagger$ for all $u \in SU(2)$, the spectrum-preserving twisted $SU(2)$ gauge action $\ket{\psi} \mapsto (u^* \otimes u)\ket{\psi}$ transforms $\Psi \mapsto u^* \Psi u^T$ and therefore conjugates $A \mapsto u A u^\dagger$. Expanding $A = \frac{t}{2} I_2 + (\vec{x} + i\vec{y})\cdot\vec{\sigma}$ ($t \in \CC$, $\vec{x}, \vec{y} \in \RR^3$), absorb the phase of $t$ into the global phase of $\ket{\psi}$ so that $t \in \RR$, and pick $u \in SU(2)$ rotating $\vec{y} \mapsto (0, y_0, 0)$ ($y_0 \ge 0$) and $\vec{x} \mapsto (0, x_y, x_z)$ into the $yz$-plane. Inverting $\Psi = \sigma_y A \sigma_y$ and setting $a = \frac{t}{2} - x_z \in \RR$, $b = \frac{t}{2} + x_z \in \RR$, and $c e^{i\phi} = \sqrt{2}(y_0 - i x_y)$ ($c \ge 0$, $a^2 + b^2 + c^2 = 1$) reduces $\ket{\psi}$ without loss of generality to $\ket{\psi} = a\ket{00} + b\ket{11} + c e^{i\phi}\ket{\Psi^-}$.
+
+\emph{Step 2: Characteristic polynomial.} Setting $s \coloneqq \sin\phi \in [-1, 1]$, direct evaluation of $H(\ketbra{\psi}{\psi}) = -V_2^\dagger (\ketbra{\psi}{\psi})^{T_A} V_2$ gives
+\[
+  H(\ketbra{\psi}{\psi}) =
+  \begin{pmatrix}
+    -a^2 & i a c s & c^2/2 \\
+    -i a c s & -ab - c^2/2 & i b c s \\
+    c^2/2 & -i b c s & -b^2
+  \end{pmatrix}.
+\]
+Put $u \coloneqq a + b$ and $v \coloneqq a - b$, so $u^2 + v^2 = 2(a^2 + b^2) \le 2$, $c^2 = 1 - \frac{u^2 + v^2}{2}$, and $\Tr(H) = -\frac{1 + u^2}{2}$. The characteristic polynomial $p_{s^2}(x) = \det(x I_3 - H) = x^3 + c_2 x^2 + c_1(s^2) x + c_0(s^2)$ is affine in $s^2 \in [0, 1]$ with
+\begin{equation}\label{eq:j1-dpds2}
+  \frac{\partial p_{s^2}(x)}{\partial(s^2)} = -c^2\Bigl[(a^2 + b^2)x - ab(1 - u^2)\Bigr].
+\end{equation}
+
+\emph{Step 3: Case $u^2 \ge 1$.} Setting $U = u^2 \in [1, 2]$ and $V = v^2 \in [0, 2 - U] \subseteq [0, 1]$, exact expansion gives $c_2 = \frac{U + 1}{2} > 0$, $c_1(0) = \frac{(1 - V)(2U + V - 1)}{4} \ge 0$, $c_1(1) = \frac{(U - 1)(U + 1)}{4} \ge 0$, $c_0(0) = \frac{(U - 1)(V - 1)^2}{8} \ge 0$, and $c_0(1) = \frac{(U - 1)^3}{8} \ge 0$. By affinity in $s^2 \in [0, 1]$, $p_{s^2}(x) > 0$ for all $x > 0$, so all eigenvalues of $H$ are $\le 0$ and $2\langle \tau, \mu^\downarrow(H)\rangle \le 0$.
+
+\emph{Step 4: Case $u^2 \le 1$ (Schur majorization).} At $s^2 = 1$, $p_1(x)$ factors as
+\[
+  p_1(x) = \left(x - \frac{1 - u^2}{2}\right)\left(\left(x + \frac{1}{2}\right)^2 - \frac{u^2(2 - u^2)}{4}\right).
+\]
+Define $\theta \in [0, \pi/4]$ by $\sin(2\theta) = 1 - u^2 \in [0, 1]$ (so $\cos(2\theta) = |u|\sqrt{2 - u^2}$); the ordered roots of $p_1$ are $\mu_1(1) = \sin\theta\cos\theta \ge 0$, $\mu_2(1) = -\sin^2\theta \le 0$, and $\mu_3(1) = -\cos^2\theta \le -\frac{1}{2}$. For any $x > \mu_1(1) = \frac{1 - u^2}{2}$, we have $(a^2 + b^2)x - ab(1 - u^2) \ge \frac{1}{2}(1 - u^2)(a - b)^2 \ge 0$, so \eqref{eq:j1-dpds2} gives $p_{s^2}(x) \ge p_1(x) > 0$ and hence $\mu_1(s^2) \le \mu_1(1)$. Similarly, for any $x < \mu_3(1) = -\frac{1 + |u|\sqrt{2 - u^2}}{2}$, direct substitution yields
+\[
+  4\bigl[(a^2 + b^2)x - ab(1 - u^2)\bigr]
+  \le -u^2(v^2 + 2 - u^2) - (u^2 + v^2)|u|\sqrt{2 - u^2} \le 0,
+\]
+so \eqref{eq:j1-dpds2} gives $p_{s^2}(x) \le p_1(x) < 0$ and hence $\mu_3(s^2) \ge \mu_3(1)$. Since $\Tr(H)$ is independent of $s^2$, $\mu_1(s^2) + \mu_2(s^2) = \Tr(H) - \mu_3(s^2) \le \mu_1(1) + \mu_2(1)$, establishing exact Schur majorization $\mu^\downarrow(s^2) \prec \mu^\downarrow(1)$. By Hardy--Littlewood--P\'olya summation and Cauchy--Schwarz,
+\[
+  2\sum_{k=1}^3 \tau_k \mu_k^\downarrow(s^2)
+  \le 2\sum_{k=1}^3 \tau_k \mu_k^\downarrow(1)
+  = \tau_1 \sin(2\theta) + (\tau_2 - \tau_3)\cos(2\theta) - (\tau_2 + \tau_3)
+  \le \sqrt{\tau_1^2 + (\tau_2 - \tau_3)^2} - \tau_2 - \tau_3.
+\]
+At $\rho_S^{\mathrm{opt}} = \diag(\tau_2, \tau_1, \tau_3)$, the $\{\ket{00}, \ket{11}\}$ block of $(\rho_S^{\mathrm{opt}})^{T_A}$ is $\left(\begin{smallmatrix} \tau_2 & \tau_1/2 \\ \tau_1/2 & \tau_3 \end{smallmatrix}\right)$, whose negative eigenvalue attains equality.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:isotropic}: arbitrary-spin isotropic states}
+
+\begin{proof}[Proof of Theorem~\ref{thm:isotropic}]
+Every state in the $SU(N+1)$ orbit of $\Lambda_{\mathrm{iso}}(p)$ takes the form $\rho(p) = p\,\rho_0 + (1 - p)\ketbra{\psi}{\psi}$ for some unit vector $\ket{\psi} \in \HS^{(N)}$.
+
+\emph{Step 1: Exact spectrum of $\rho_0^{T_A}$.} Under the twisted $SU(2)$ representation $W(u) = u^* \otimes D^{((N-1)/2)}(u)$, $\CC^2 \otimes \CC^N$ decomposes into two irreducibles $\mathcal{H}_{N/2} \oplus \mathcal{H}_{(N-2)/2}$. By Schur's lemma and \eqref{eq:VN-def} (see also \cite{LSEBM25}), $\rho_0^{T_A}$ acts on $\mathcal{H}_{N/2}$ as $\frac{1}{N(N+1)} I_{N+1}$ and on $\mathcal{H}_{(N-2)/2}$ as $\frac{1}{N} I_{N-1}$, so $\lambda_{\min}(\rho_0^{T_A}) = \frac{1}{N(N+1)}$.
+
+\emph{Step 2: Weyl upper bound.} Across the $1\vert(N-1)$ cut, any pure state $V_N\ket{\psi} \in \CC^2 \otimes \CC^N$ has Schmidt rank at most $2$ with Schmidt coefficients $\sqrt{s_1}, \sqrt{s_2}$ ($s_1 + s_2 = 1$), so $(V_N\ketbra{\psi}{\psi}V_N^\dagger)^{T_A}$ has at most one negative eigenvalue, equal to $-\sqrt{s_1 s_2} \ge -\frac{1}{2}$. Adding $p\,\rho_0^{T_A} \succ 0$ implies that $\rho(p)^{T_A}$ has at most one negative eigenvalue, bounded below by Weyl's inequality:
+\[
+  \lambda_{\min}\bigl(\rho(p)^{T_A}\bigr)
+  \ge p\,\lambda_{\min}\bigl(\rho_0^{T_A}\bigr) + (1 - p)\,\lambda_{\min}\bigl((\ketbra{\psi}{\psi})^{T_A}\bigr)
+  \ge \frac{p}{N(N+1)} - \frac{1 - p}{2}.
+\]
+Multiplying by $-2$ gives $\Neg_{1\vert(N-1)}(\rho(p)) \le \max\bigl\{0,\, 1 - p - \frac{2p}{N(N+1)}\bigr\}$.
+
+\emph{Step 3: Primal attainment and exact rank-1 dual certificate.} Define the unit vector $\ket{\phi^*} \coloneqq \frac{1}{\sqrt{2}}\bigl(\ket{0, D_{N-1}^{(N-1)}} - \ket{1, D_{N-1}^{(0)}}\bigr) \in \CC^2 \otimes \CC^N$ and $P^* = \ketbra{\phi^*}{\phi^*}$. Direct inspection of \eqref{eq:VN-def} shows that both $\ket{0, D_{N-1}^{(N-1)}}$ and $\ket{1, D_{N-1}^{(0)}}$ are uncoupled diagonal eigenstates of $\rho_0^{T_A}$ with eigenvalue $\frac{1}{N(N+1)}$. Hence $\ket{\phi^*}$ is simultaneously an exact eigenvector of $\rho_0^{T_A}$ with eigenvalue $\frac{1}{N(N+1)}$ and an exact eigenvector of $(V_N\ketbra{\mathrm{GHZ}_N}{\mathrm{GHZ}_N}V_N^\dagger)^{T_A}$ with eigenvalue $-\frac{1}{2}$. Therefore $\rho_{\mathrm{GHZ}_N}(p) = p\,\rho_0 + (1 - p)\ketbra{\mathrm{GHZ}_N}{\mathrm{GHZ}_N}$ attains the exact upper bound \eqref{eq:iso-main}, certified with zero duality gap by $H(P^*)$.
+\end{proof}
+
+\begin{remark}[Higher-spin obstructions and open problems]\label{rem:open}
+For odd $N \ge 5$, Louvet et al.\ \cite{LSEBM25} proved that symmetric absolute PPT states are strictly larger than $\SAS_N$ (at $N = 5$, $\rho_{\mathrm{GHZ}_5}(p)$ is absolutely PPT for $p \ge \frac{30}{31} \approx 0.96774$ yet remains entangled up to $p_{\mathrm{ent}} \approx 0.96953$). Thus for $N \ge 5$, maximizing bipartite negativity no longer captures full separability. Within $j = 3/2$ ($N = 3$), two concrete algebraic problems remain open: proving Conjecture~\ref{conj:1prime}, and proving symbolically that the rank-2 Ky Fan maximum $s_2^{\max}(2) \coloneqq \max_{\rank(P)=2}(\mu_1^\downarrow(H(P)) + \mu_2^\downarrow(H(P)))$ equals $\frac{2}{3}$, which would elevate the two-pair formula $\Neg_{\max}(p, p, \frac{1}{2}-p, \frac{1}{2}-p) = 4p - \frac{4}{3}$ ($p \ge \frac{5+\sqrt{5}}{20}$) to a complete global theorem over $SU(4)$.
+\end{remark}
+
+\section{Computational verification and reproducibility}\label{sec:verify}
+
+All computational claims in this paper are independently verified by two self-contained artifacts:
+\begin{enumerate}
+  \item \texttt{certify\_conj1\_interval.c}: clean-room C implementation of the outward-rounded IEEE-754 (\texttt{FE\_UPWARD}) interval-arithmetic proof of Theorem~\ref{thm:conj1-disproof}. Compiled with \texttt{gcc} \texttt{-O2} \texttt{-fno-fast-math} \texttt{-frounding-math} \texttt{-ffp-contract=off} \texttt{-lm}, it passes runtime directed-rounding and Taylor $\sin/\cos$ self-tests, certifies
+  \[
+    \Neg(O_{\mathrm{rat}}\Lambda^* O_{\mathrm{rat}}^T)
+    \in [0.391094318570023,\; 0.391094318570199]
+    > T = 0.391094318560,
+  \]
+  and prunes all $12$ inequivalent permutations over $[0, \pi_{\uparrow}]^3$ to the empty set in $15{,}397{,}430$ boxes (max depth $31$, max $\epsilon_{\mathrm{orth}} = 2.291 \times 10^{-14}$, max $\epsilon_{\mathrm{res}} = 1.056 \times 10^{-14}$, max $\eta = 3.921 \times 10^{-14}$, runtime $65.93\,\mathrm{s}$; per-permutation counts in Table~\ref{tab:bnb-perms}).
+  \item \texttt{verify\_all\_theorems.py}: pure Python standard-library (\texttt{fractions.Fraction}, $80$-digit \texttt{decimal.Decimal}) and \texttt{numpy} verification suite checking: (a) exact rationality, orthogonality, determinant $+1$, $80$-digit spectrum, and exact $\QQ(\sqrt{2}, \sqrt{3})$ rank-2 projector lower bound for $O_{\mathrm{rat}}$; (b) exact zero-error verification in $\QQ(\sqrt{2}, \sqrt{3}, \sqrt{5}, \sqrt{7})$ of all $441$ entries of the $21 \times 21$ slack matrix $\mathcal{S}$ in Theorem~\ref{thm:conj2-inner}, exact tightness at $p_1$, and the $N = 2$ certificate of Remark~\ref{rem:n2-sdp}; (c) exact $\QQ(\sqrt{3})$ polytope vertex bounds for $r \in [1, \sqrt{3}]$, all exact rational factorizations for $r \in [\sqrt{3}, 3]$, and exact zero-error verification over $\QQ(\sqrt{2}, \sqrt{3})$ of $M_0 M_0^{-1} = I_6$, all $576$ sesquilinear majorant coefficients, and all $144$ sesquilinear coefficients of the rank-$2$ sum-of-squares identity \eqref{eq:p4-sos} in Theorem~\ref{thm:conj2-outer}; (d) all exact algebraic identities in Theorem~\ref{thm:j1} and Theorem~\ref{thm:isotropic} ($N = 2, \dots, 7$); and (e) the Peak~A / Peak~B local-$SU(2)$ equivalence and $SU(4)$ Riemannian Hessian spectroscopy of Section~\ref{sec:geometry}.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Per-permutation box counts for the \texttt{FE\_UPWARD} interval-arithmetic certification of Theorem~\ref{thm:conj1-disproof} at $\lambda^* = (50, 35, 14, 1)/100$ against $T = 0.391094318560$.}\label{tab:bnb-perms}
+\footnotesize
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Permutation $\pi$ & Certified boxes & Permutation $\pi$ & Certified boxes \\
+\midrule
+$(0, 1, 2, 3)$ & $1{,}559{,}247$ & $(1, 2, 0, 3)$ & $1{,}064{,}091$ \\
+$(1, 0, 2, 3)$ & $978{,}055$ & $(2, 1, 0, 3)$ & $1{,}342{,}365$ \\
+$(0, 2, 1, 3)$ & $1{,}877{,}775$ & $(1, 3, 0, 2)$ & $1{,}350{,}151$ \\
+$(2, 0, 1, 3)$ & $1{,}394{,}387$ & $(3, 1, 0, 2)$ & $1{,}796{,}311$ \\
+$(0, 3, 1, 2)$ & $681{,}111$ & $(2, 3, 0, 1)$ & $1{,}401{,}051$ \\
+$(3, 0, 1, 2)$ & $487{,}107$ & $(3, 2, 0, 1)$ & $1{,}465{,}779$ \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total across all $12$ inequivalent permutations (pruned to $\emptyset$)}} & $\mathbf{15{,}397{,}430}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{AMRS25}
+J.~Abellanet-Vidal, G.~M\"uller-Rigat, G.~Rajchel-Mieldzio\'c, and A.~Sanpera,
+\emph{Sufficient criteria for absolute separability in arbitrary dimensions via linear map inverses},
+Rep. Prog. Phys. \textbf{88} (2025), 107601, arXiv:2410.22415.
+
+\bibitem{ESBL02}
+K.~Eckert, J.~Schliemann, D.~Bru\ss, and M.~Lewenstein,
+\emph{Quantum correlations in systems of indistinguishable particles},
+Ann. Phys. \textbf{299} (2002), 88--127, arXiv:quant-ph/0203060.
+
+\bibitem{LSEBM25}
+J.~Louvet, E.~Serrano-Ens\'astiga, T.~Bastin, and J.~Martin,
+\emph{Nonequivalence between absolute separability and positive partial transposition in the symmetric subspace},
+Phys. Rev. A \textbf{111} (2025), 042418, arXiv:2411.16461.
+
+\bibitem{Ran13}
+S.~Rana,
+\emph{Negative eigenvalues of partial transposition of arbitrary bipartite states},
+Phys. Rev. A \textbf{87} (2013), 054301, arXiv:1304.6775.
+
+\bibitem{SEM23}
+E.~Serrano-Ens\'astiga and J.~Martin,
+\emph{Maximum entanglement of mixed symmetric states under unitary transformations},
+SciPost Phys. \textbf{15} (2023), 120, arXiv:2112.05102.
+
+\bibitem{SEDM24}
+E.~Serrano-Ens\'astiga, J.~Denis, and J.~Martin,
+\emph{Absolute-separability witnesses for symmetric multiqubit states},
+Phys. Rev. A \textbf{109} (2024), 022430.
+
+\bibitem{VADM01}
+F.~Verstraete, K.~Audenaert, and B.~De~Moor,
+\emph{Maximally entangled mixed states of two qubits},
+Phys. Rev. A \textbf{64} (2001), 012316.
+
+\end{thebibliography}
+
+\end{document}

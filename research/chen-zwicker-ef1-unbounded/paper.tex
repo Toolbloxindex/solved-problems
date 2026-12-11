@@ -1,0 +1,865 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+\usepackage{amsaddr}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\numberwithin{equation}{section}
+
+\newcommand{\EFone}{\textup{EF1}}
+\newcommand{\EFouter}{\textup{EF1}_{\textup{outer}}}
+\newcommand{\CA}{\textup{CA}}
+\newcommand{\CM}{\textup{CM}}
+\newcommand{\AAval}{\textup{AA}}
+\newcommand{\AM}{\textup{AM}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Nn}{\mathbb{N}}
+\newcommand{\Conn}{\operatorname{Conn}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\yes}{\textup{\emph{yes}}}
+\newcommand{\no}{\textup{\emph{no}}}
+\newcommand{\YES}{\textup{\emph{YES}}}
+
+\hypersetup{
+  pdftitle={Unbounded EF1\_outer spectral alternations and exact minimum non-unimodal order eight in connected graph fair division},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={fair division of graphs, envy-freeness up to one outer good, EF1 spectrum, split graphs, graph cutsets, Chen-Zwicker conjecture}
+}
+
+\title[Unbounded $\EFouter$ alternations and minimum non-unimodal order eight]{Unbounded $\EFouter$ spectral alternations and exact minimum\\ non-unimodal order eight in connected graph fair division}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{thomas.correia.dc@gmail.com}
+
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 91B32, 05C70; Secondary 68R10, 91A43}
+
+\keywords{fair division of graphs, envy-freeness up to one outer good, $\EFone$ spectrum, split graphs, cherry obstructions, Chen--Zwicker conjecture}
+
+\thanks{\emph{AI-assistance and computational verification disclosure:} AI mathematical reasoning tools assisted with proof exploration, verification scripting, and exposition. Every finite combinatorial claim, exact partition count, spanning-subgraph embedding, exact integer $\CA$ witness across all $419$ obstruction pairs on at most $7$ vertices, and $48{,}680$ exact integer $\CM$ algorithm trials have been independently verified in pure Python using zero floating-point arithmetic (\texttt{verify\_ef1\_unbounded.py}, $49{,}255$ exact integer assertions, $0$ failures; Section~\ref{sec:audit}). Machine-checked formalization in Lean~4 has not yet been carried out; a Lean~4.33.1 formalization blueprint accompanies the repository. Human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+In fair division on a finite connected graph, $n$ agents receive connected vertex subsets partitioning the vertices. The $\EFouter$ spectrum records, for each $n \ge 1$, whether allocations envy-free up to one outer good always exist ($\yes$) or can fail ($\no$). Salem Levinstein (November 2026) first refuted Chen and Zwicker's unimodality conjecture via a Lean-verified eight-vertex graph with spectrum $\langle\yes,\no,\yes,\no,\YES\rangle$ and proved order-eight minimality for common binary additive $\EFouter$ (with an independent eight-vertex supergraph given in our December 2026 note). Two questions remained open: whether graphs realize arbitrarily many alternating $\yes$/$\no$ blocks, and whether order-eight minimality extends to general common additive ($\CA$) and common monotone ($\CM$) valuations and plain connected $\EFone$.
+
+We resolve both questions under $\CA$ and $\CM$ valuations, for $\EFouter$ and plain $\EFone$. First, for every $k \ge 1$, we construct a connected split graph on $4k$ vertices and $4k^2-3k+2$ edges with spectrum $\langle(\yes,\no)^k,\YES\rangle$ and threshold $2k+1$, specializing to the claw ($k=1$) and our eight-vertex supergraph ($k=2$). Every $\no$ index defeats plain $\EFone$ under $\{0,1,3\}$ $\CA$ weights (allowing empty bundles), while every $\yes$ index ($n \le 4k$) admits a non-empty $\EFouter$ allocation for all $\CM$ valuations in $O(k^2)$ queries. Second, combining a plain-$\EFone$ universal cherry obstruction, cherry-free $m-2$ existence, constructive $\CM$ algorithms on two seven-vertex subgraphs, and a zero-float census of all $996$ connected graphs on at most $7$ vertices ($419/419$ plain-$\EFone$ obstructions), we prove all graphs on at most $7$ vertices have identical unimodal $\CA$/$\CM$ spectra under $\EFouter$ and plain $\EFone$, establishing exact minimum non-unimodal order $8$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Fair division of a connected graph $G = (V, E)$, introduced by Bouveret, Cechl\'arov\'a, Elkind, Igarashi, and Peters~\cite{BCEIP17}, requires partitioning the vertex set $V$ of a finite connected undirected graph into $n$ connected induced subgraphs allocated to $n$ agents. Building on Budish's relaxation~\cite{Bud11} of \emph{envy-freeness up to one good} ($\EFone$), Bil\`o, Caragiannis, Flammini, Igarashi, Monaco, Peters, Vinci, and Zwicker~\cite{BCFIMPZ22} introduced the graph-respecting strengthening \emph{envy-freeness up to one outer good} ($\EFouter$), requiring that the hypothetical item deleted from an envied bundle leaves that bundle connected. Bil\`o et al.~\cite{BCFIMPZ22} proved universal $\EFouter$ existence on traceable graphs for up to four monotone agents and completely characterized $n = 2$ via bipolar orderings (equivalently, trident-free graphs) for both common additive ($\CA$) and arbitrary monotone ($\AM$) valuations. Igarashi~\cite{Iga23} extended universal $\EFouter$ existence on traceable graphs to arbitrary $n \ge 1$ under $\AM$ valuations via topological rounding, while Suksompong~\cite{Suk21}, Igarashi and Zwicker~\cite{IZ24}, and Bei, Elkind, Segal-Halevi, and Suksompong~\cite{BESS25} developed the broader theory of connectivity constraints and continuous graphical cake cutting.
+
+Chen and Zwicker~\cite{CZ24} introduced elementary, tame, and generalized graph cutsets parameterized by valence $\Sigma\tau$ and gap $r \ge 2$, proving that a generalized cutset blocks even plain connected $\EFone$ across the contiguous critical interval $\Sigma\tau < n < \Sigma\tau + r$ under common monotone ($\CM$) valuations, and under $\CA$ valuations whenever the cutset is tame. On the positive side, they established universal $\EFouter$ existence for all $n \ge |V| - 1$~\cite[Observation~2]{CZ24} and for $n = |V| - 2$ when no two leaves share a neighbor~\cite[Theorem~5]{CZ24}. Observing that every single cutset blocks a contiguous interval, Chen and Zwicker formalized the \emph{$\EFouter$ spectrum} $\Spec_{\mathcal{V}}(G)$ over $n = 1, 2, 3, \dots$ and formulated Conjecture~1~\cite[p.~20]{CZ24}: that every connected graph has a unimodal spectrum of the form $\yes^*$-$\no^*$-$\yes^*$.
+
+Subsequent 2024--2026 graph fair division research has addressed adjacent models, including $\EFone$/$\textup{EFX}$ graph orientations~\cite{DEGK25}, approximate connected MMS allocations on restricted graph classes~\cite{BDLPR25}, non-monotone cut-value partitions~\cite{HPZ26}, topological rounding along paths~\cite{DI26}, parameterized connected welfare~\cite{BDDHS26}, and connected chore division on paths~\cite{SL26}. Most directly related to Chen and Zwicker's spectrum problem, Bousquet, Connor, Totschnig, and Zeitoun~\cite{BCTZ26} proved universal $\EFouter$ existence on non-traceable double suns for $\CM$ valuations, proved Conjecture~1 for trees under common binary additive valuations, and established NP-completeness of deciding $\EFouter$ even under binary additive valuations, while leaving Conjecture~1 open on general graphs and non-binary valuations.
+
+Chen and Zwicker's unimodality conjecture was first refuted by Salem Levinstein~\cite{Lev26} (25 November 2026) via a Lean-verified $8$-vertex, $9$-edge connected graph $H$ (obtained from $K_{2,3}$ by attaching one pendant leaf to each of the $3$ hub vertices) with exact $\EFouter$ spectrum $\langle \yes, \no, \yes, \no, \YES \rangle$ across all valuation classes from common binary additive to heterogeneous monotone ($\AM$). In Remark~2.2 of~\cite{Lev26}, Levinstein also exhaustively checked all $996$ connected graphs on at most $7$ vertices under common \emph{binary} additive $\EFouter$, establishing order-$8$ minimality in the binary additive $\EFouter$ setting and identifying all $4$ non-unimodal $8$-vertex binary graphs ($H$ plus $0, 1, 2$, or $3$ edges among the three hubs). In an independent December~2026 Lean-verified paper~\cite{Cor26a}, we studied the $12$-edge supergraph $G_8^+$ (adding all $3$ hub edges to $H$), proving $\Spec_{\CA}(G_8^+) = \Spec_{\CM}(G_8^+) = \langle \yes, \no, \yes, \no, \YES \rangle$ and highlighting two structural open problems that go beyond both~\cite{Lev26} and~\cite{Cor26a}:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Unbounded spectral alternations and plain connected $\EFone$:} Can finite connected graphs realize spectra with arbitrarily many alternating $\yes$/$\no$ blocks ($\beta = k$ for every $k \ge 1$), and do these alternations persist when $\EFouter$ is weakened to plain connected $\EFone$? (In~\cite[Remark~2.2]{Lev26}, $K_{s,m}$ with pendant leaves yielded only two $\no$ blocks on tested finite instances, and binary weights on $H$ target $\EFouter$.)
+  \item[\textup{(b)}] \emph{Exact minimum non-unimodal order under general $\CA$/$\CM$ and plain $\EFone$:} Since $n = 1$ and $n \ge |V| - 1$ are always $\yes$, any non-unimodal graph must have $|V| \ge 6$; does the common-binary $\EFouter$ order-$8$ minimality of~\cite{Lev26} extend to all general $\CA$ and $\CM$ valuations and to plain connected $\EFone$, or does a $6$- or $7$-vertex counterexample emerge under non-binary or non-additive valuations?
+\end{enumerate}
+
+In this paper, we resolve both problems completely and unconditionally for both $\CA$ and $\CM$ valuations, simultaneously under $\EFouter$, plain connected $\EFone$, and Chen and Zwicker's asymmetric $\EFouter$/$\EFone$ convention.
+
+\subsection*{Statement of main theorems}
+Recall that for a valuation class $\mathcal{V} \in \{\CA, \CM\}$ and fairness notion $\mathcal{F} \in \{\EFouter, \EFone\}$, the spectrum $\Spec_{\mathcal{V}}^{\mathcal{F}}(G) : \Nn_{\ge 1} \to \{\yes, \no\}$ assigns $\yes$ to $n$ if every $v \in \mathcal{V}$ admits a connected $n$-allocation (allowing empty bundles) satisfying $\mathcal{F}$, and $\no$ otherwise; we write $\Spec_{\mathcal{V}}(G)$ when $\mathcal{F} = \EFouter$. An infinite suffix of $\yes$ entries beginning at the terminal threshold $\tau_{\mathcal{V}}^{\mathcal{F}}(G) := \min\{t \ge 1 : \forall n \ge t,\, \Spec_{\mathcal{V}}^{\mathcal{F}}(G)(n) = \yes\}$ is abbreviated $\YES$. The \emph{no-block count} $\beta_{\mathcal{V}}^{\mathcal{F}}(G)$ counts transitions from $\yes$ to $\no$, so unimodality is precisely $\beta_{\mathcal{V}}^{\mathcal{F}}(G) \le 1$.
+
+Our first theorem answers Problem~(a) in full via an explicit infinite family of connected split graphs $G_k$ (Definition~\ref{def:Gk}) generalizing both the claw $K_{1,3}$ ($k = 1$) and our counterexample $G_8^+$ ($k = 2$).
+
+\begin{theorem}[Unbounded spectral alternations via $G_k$]\label{thm:unbounded}
+For every integer $k \ge 1$, the graph $G_k = (V_k, E_k)$ of Definition~\ref{def:Gk} is a connected split graph with $|V_k| = 4k$ vertices and $|E_k| = 4k^2 - 3k + 2$ edges (with $G_1 \cong K_{1,3}$ and $G_2 \cong G_8^+$) whose spectrum satisfies, simultaneously for every valuation class $\CA \subseteq \mathcal{V} \subseteq \CM$ and both $\mathcal{F} \in \{\EFouter, \EFone\}$,
+\begin{equation}\label{eq:gk-spec}
+  \Spec_{\mathcal{V}}^{\mathcal{F}}(G_k)(n) =
+  \begin{cases}
+    \no,  & \text{if } n \in \{2, 4, 6, \dots, 2k\}, \\
+    \yes, & \text{if } n \in \{1, 3, 5, \dots, 2k - 1\} \text{ or } n \ge 2k + 1.
+  \end{cases}
+\end{equation}
+Thus $\Spec_{\mathcal{V}}^{\mathcal{F}}(G_k) = \langle (\yes, \no)^k, \YES \rangle$, with no-block count $\beta_{\mathcal{V}}^{\mathcal{F}}(G_k) = k$ and terminal threshold $\tau_{\mathcal{V}}^{\mathcal{F}}(G_k) = 2k + 1$. Moreover, every $\no$ index fails plain connected $\EFone$ under integer $\CA$ weights in $\{0, 1, 3\}$ even when empty bundles are allowed, whereas every $\yes$ index with $n \le 4k$ admits a strictly non-empty connected $\EFouter$ allocation under any $\CM$ valuation, computable in $O(k^2)$ value-oracle queries.
+\end{theorem}
+
+To answer Problem~(b), we first establish two structural theorems valid for all graph orders $m = |V| \ge 4$. Call a triple of distinct vertices $(u, a, b)$ a \emph{cherry} in $G$ if $N_G(a) = N_G(b) = \{u\}$ (two degree-$1$ leaves sharing a neighbor).
+
+\begin{theorem}[Universal cherry obstruction for plain connected $\EFone$]\label{thm:cherry}
+Let $G = (V, E)$ be a connected graph on $m = |V| \ge 4$ vertices containing a cherry $(u, a, b)$. For every integer $n \in \{2, 3, \dots, m - 2\}$, there exists an integer $\CA$ valuation under which no connected $n$-allocation of $G$ (allowing empty bundles) satisfies plain connected $\EFone$, and hence none satisfies $\EFouter$:
+\begin{enumerate}
+  \item[\textup{(1)}] for $2 \le n \le \lfloor m/2 \rfloor$, a $\{0, 1\}$-valued $\CA$ weight vector of total weight $2n$ obstructs plain $\EFone$;
+  \item[\textup{(2)}] for $\lfloor m/2 \rfloor + 1 \le n \le m - 2$, the $\{2, 3\}$-valued $\CA$ weight vector $w(a) = w(b) = 2$ and $w(v) = 3$ for all $v \in V \setminus \{a, b\}$ obstructs plain $\EFone$.
+\end{enumerate}
+Consequently, $\Spec_{\CA}^{\EFone}(G) = \Spec_{\CM}^{\EFone}(G) = \Spec_{\CA}(G) = \Spec_{\CM}(G) = \langle \yes, \no^{m-3}, \YES \rangle$.
+\end{theorem}
+
+\begin{theorem}[Cherry-free $n = m - 2$ existence, cf.\ {\cite[Theorem~5]{CZ24}}]\label{thm:cf-nm2}
+For every cherry-free connected graph $G = (V, E)$ on $m = |V| \ge 4$ vertices and every $\CM$ valuation $v$, there exists a strictly non-empty connected $\EFouter$ allocation $A \in \mathcal{A}_{m-2}^{+}(G)$.
+\end{theorem}
+
+Combining Theorems~\ref{thm:cherry} and~\ref{thm:cf-nm2} with traceability, bipolar orderability, spanning-subgraph monotonicity, constructive $\CM$ algorithms on two minimal $7$-vertex spanning subgraphs ($G_7^-$ at $n \in \{3, 4\}$ and the subdivided claw $S(2,2,2)$ at $n = 4$), and an exhaustive zero-float exact integer census across all $996$ non-isomorphic connected graphs on $1$ to $7$ vertices yields our second main theorem.
+
+\begin{theorem}[Exact minimum non-unimodal order $8$ and complete order $\le 7$ classification]\label{thm:min-order}
+For every finite connected graph $G$ with $1 \le |V(G)| \le 7$, all four spectra
+\[
+  \Spec_{\CA}^{\EFouter}(G) = \Spec_{\CM}^{\EFouter}(G) = \Spec_{\CA}^{\EFone}(G) = \Spec_{\CM}^{\EFone}(G)
+\]
+are identical and unimodal ($\beta \le 1$). In particular, the same classification holds verbatim under Chen and Zwicker's asymmetric $\EFouter$/$\EFone$ convention. Combined with $G_2 \cong G_8^+$ ($|V| = 8$, $\beta = 2$; cf.\ the $9$-edge $\EFouter$ counterexample $H$ of~\cite{Lev26}), the exact minimum vertex order of a connected graph with a non-unimodal spectrum is $8$ under both $\CA$ and $\CM$ valuations, and under both $\EFouter$ and plain connected $\EFone$ (lifting the common-binary $\EFouter$ order-$8$ minimality of~\cite{Lev26} to general $\CA$/$\CM$ valuations and plain $\EFone$).
+\end{theorem}
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} sets out exact definitions, introduces the split-graph family $G_k$, and proves three foundational lemmas (greedy connectivity-preserving growth, spanning-supergraph monotonicity, and the $n \ge m - 1$ terminal threshold). Section~\ref{sec:gk} proves Theorem~\ref{thm:unbounded}. Section~\ref{sec:cherry} proves Theorems~\ref{thm:cherry} and~\ref{thm:cf-nm2}. Section~\ref{sec:order7} proves Theorem~\ref{thm:min-order}, including the constructive $\CM$ algorithms on the $3$-sun, $G_7^-$, and $S(2,2,2)$. Section~\ref{sec:audit} records the exhaustive $996$-graph spectral census, exact plain-$\EFone$ integer witnesses for key graphs, computational audit totals, and open problems.
+
+\section{Definitions, the split-graph family \texorpdfstring{$G_k$}{Gk}, and foundational lemmas}\label{sec:prelim}
+
+We adhere to the model and conventions of Chen and Zwicker~\cite{CZ24} and our earlier paper~\cite{Cor26a}. Let $V$ be a finite nonempty vertex set with $m = |V| \ge 1$, and let $G = (V, E)$ be a finite, simple, undirected, connected graph.
+
+\begin{definition}[Connectivity, outer vertices, allocations, and valuations]\label{def:basics}
+Let $G = (V, E)$ be a connected graph on $m = |V| \ge 1$ vertices.
+\begin{enumerate}
+  \item[\textup{(i)}] A subset $S \subseteq V$ is \emph{connected}, written $\Conn_G(S)$, if either $S = \varnothing$ or the induced subgraph $G[S]$ is connected. A vertex $x \in S$ is an \emph{outer vertex} of $S$, written $\Out_G(S, x)$, if $\Conn_G(S \setminus \{x\})$.
+  \item[\textup{(ii)}] For $n \in \Nn_{\ge 1}$, a \emph{connected $n$-allocation} (allowing empty bundles) is an $n$-tuple $A = (A_1, \dots, A_n)$ of subsets of $V$ such that $\Conn_G(A_i)$ for all $i \in \{1, \dots, n\}$, $A_i \cap A_j = \varnothing$ for all $i \neq j$, and $\bigcup_{i=1}^n A_i = V$. Denote by $\mathcal{A}_n(G)$ the set of all connected $n$-allocations and by $\mathcal{A}_n^+(G) := \{A \in \mathcal{A}_n(G) : \forall i,\, A_i \neq \varnothing\}$ the strictly non-empty connected $n$-allocations.
+  \item[\textup{(iii)}] A \emph{common monotone} ($\CM$) valuation on $V$ is a function $v : 2^V \to \Rr_{\ge 0}$ with $v(\varnothing) = 0$ and $X \subseteq Y \implies v(X) \le v(Y)$. A \emph{common additive} ($\CA$) valuation is induced by vertex weights $w : V \to \Rr_{\ge 0}$ via $v(S) = \sum_{x \in S} w(x)$. Clearly $\CA \subsetneq \CM$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Domain of $\CM$ valuations]\label{rem:cm-domain}
+In~\cite{CZ24,Cor26a}, $\CM$ valuations are defined on the family of connected subsets $\Conn_G$ rather than all of $2^V$. Every constructive $\yes$ proof in the present paper evaluates $v$ exclusively on connected subsets of $G$, and every monotone function $v : \Conn_G \to \Rr_{\ge 0}$ extends to a monotone function $\tilde v : 2^V \to \Rr_{\ge 0}$ via $\tilde v(S) = \max\{v(C) : C \subseteq S,\, \Conn_G(C)\}$ without altering any value on $\Conn_G$. Thus both conventions are completely equivalent for $\EFouter$.
+\end{remark}
+
+\begin{definition}[$\EFouter$, plain $\EFone$, spectrum, and unimodality]\label{def:spec}
+Given $A \in \mathcal{A}_n(G)$ and $v \in \CM$:
+\begin{enumerate}
+  \item[\textup{(i)}] $A$ is \emph{$\EFouter$} under $v$ if for all $i, j \in \{1, \dots, n\}$, either $v(A_i) \ge v(A_j)$ or there exists $x \in A_j$ with $\Out_G(A_j, x)$ and $v(A_i) \ge v(A_j \setminus \{x\})$.
+  \item[\textup{(ii)}] $A$ is \emph{plain connected $\EFone$} under $v$ if for all $i, j \in \{1, \dots, n\}$, either $v(A_i) \ge v(A_j)$ or there exists $x \in A_j$ with $v(A_i) \ge v(A_j \setminus \{x\})$.
+\end{enumerate}
+Because every nonempty finite connected induced subgraph admits at least one outer vertex (any leaf of a spanning tree if $|S| \ge 2$, or its unique vertex if $|S| = 1$) and $v(\varnothing) = 0 \le v(A_i)$ with monotonicity $v(A_j \setminus \{x\}) \le v(A_j)$, $\EFouter(G, v, A)$ is equivalent to the min-max condition
+\begin{equation}\label{eq:minmax}
+  \min_{1 \le i \le n} v(A_i)
+  \;\ge\;
+  \max_{\substack{1 \le j \le n \\ A_j \neq \varnothing}}
+  \min_{\substack{x \in A_j \\ \Out_G(A_j, x)}} v(A_j \setminus \{x\}),
+\end{equation}
+taking the empty maximum to be $0$. Clearly $\EFouter(G, v, A) \implies \EFone(G, v, A)$.
+
+Fix $\mathcal{V} \in \{\CA, \CM\}$ and $\mathcal{F} \in \{\EFouter, \EFone\}$. The \emph{spectrum} $\Spec_{\mathcal{V}}^{\mathcal{F}}(G) : \Nn_{\ge 1} \to \{\yes, \no\}$ maps $n$ to $\yes$ iff $\forall v \in \mathcal{V},\, \exists A \in \mathcal{A}_n(G),\, \mathcal{F}(G, v, A)$, and to $\no$ otherwise. We abbreviate $\Spec_{\mathcal{V}}(G) := \Spec_{\mathcal{V}}^{\EFouter}(G)$. Define the \emph{terminal threshold}
+\[
+  \tau_{\mathcal{V}}^{\mathcal{F}}(G) := \min\bigl\{t \ge 1 : \forall n \ge t,\, \Spec_{\mathcal{V}}^{\mathcal{F}}(G)(n) = \yes\bigr\} \le \max(1, |V| - 1),
+\]
+and write $\YES$ for the unending tail starting at $\tau_{\mathcal{V}}^{\mathcal{F}}(G)$. The \emph{no-block count} $\beta_{\mathcal{V}}^{\mathcal{F}}(G)$ is the cardinality of $\{n \ge 2 : s(n) = \no \text{ and } s(n - 1) = \yes\}$ where $s = \Spec_{\mathcal{V}}^{\mathcal{F}}(G)$. A spectrum $s$ is \emph{unimodal} iff $\beta(s) \le 1$, equivalently there do not exist $a < b < c$ with $s(a) = \no$, $s(b) = \yes$, and $s(c) = \no$.
+\end{definition}
+
+Note that Chen and Zwicker~\cite[Section~5]{CZ24} define an asymmetric spectrum where $\yes$ means $\EFouter$ existence and $\no$ means failure of plain connected $\EFone$. Whenever $\Spec_{\mathcal{V}}^{\EFouter}(G) = \Spec_{\mathcal{V}}^{\EFone}(G)$, as proved in both Theorem~\ref{thm:unbounded} and Theorem~\ref{thm:min-order}, all three spectrum conventions coincide identically.
+
+\begin{definition}[The split-graph family $G_k$]\label{def:Gk}
+For every integer $k \ge 1$, define $G_k = (V_k, E_k)$ on $V_k = \{0, 1, \dots, 4k - 1\}$ partitioned into a clique $K$ of size $2k - 1$ and an independent set $I$ of size $2k + 1$:
+\begin{itemize}
+  \item $K := \bigl(\bigcup_{r=0}^{k-2} A_r\bigr) \cup \{z\}$, where $A_r = \{x_{r,1}, x_{r,2}\} := \{2r, 2r + 1\}$ for $0 \le r \le k - 2$ and $z := 2k - 2$. For $0 \le r \le k - 1$, define the prefix $S_r := \bigcup_{t=0}^{r-1} A_t = \{0, 1, \dots, 2r - 1\}$ (with $S_0 = \varnothing$).
+  \item $I := \{h_z\} \cup \bigcup_{r=0}^{k-1} U_r$, where $h_z := 2k - 1$ and $U_r = \{y_{r,1}, y_{r,2}\} := \{2k + 2r, 2k + 2r + 1\}$ for $0 \le r \le k - 1$.
+  \item The edge set $E_k$ consists of four pairwise disjoint groups:
+  \begin{enumerate}
+    \item[\textup{(i)}] all $\binom{2k - 1}{2}$ pairs inside the clique $K$;
+    \item[\textup{(ii)}] the single pendant edge $\{h_z, z\}$;
+    \item[\textup{(iii)}] for each $0 \le r \le k - 2$, edges from $y_{r,1}$ to $S_r \cup \{x_{r,1}\}$ and from $y_{r,2}$ to $S_r \cup \{x_{r,2}\}$;
+    \item[\textup{(iv)}] for $r = k - 1$, edges from both universal connectors $y_{k-1,1}$ and $y_{k-1,2}$ to every vertex of $K$.
+  \end{enumerate}
+\end{itemize}
+\end{definition}
+
+For $k = 1$, the range $0 \le r \le k - 2$ is empty, so $K = \{0\}$ and $I = \{1, 2, 3\}$ with edges $\{0, 1\}, \{0, 2\}, \{0, 3\}$, giving $G_1 \cong K_{1,3}$. For $k = 2$, $K = \{0, 1, 2\} \cong K_3$, $U_0 = \{4, 5\}$ and $h_z = 3$ form three pendant leaves attached to distinct hubs $0, 1, 2$, and $U_1 = \{6, 7\}$ are two nonadjacent connectors joined to all of $K$, giving $G_2 \cong G_8^+$ of~\cite{Cor26a}. Figure~\ref{fig:g3} displays $G_3$ ($|V_3| = 12$, $|E_3| = 29$, spectrum $\langle \yes, \no, \yes, \no, \yes, \no, \YES \rangle$) together with the $3$-edge matching between $H_1$ and $D_1$ driving the $n = 4$ obstruction.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  knode/.style={circle, draw=blue!72!black, fill=blue!15, line width=0.85pt, minimum size=20pt, inner sep=0pt, font=\scriptsize\bfseries},
+  qnode/.style={circle, draw=red!75!black, fill=red!14, line width=0.95pt, minimum size=20pt, inner sep=0pt, font=\scriptsize\bfseries},
+  inode/.style={circle, draw=teal!70!black, fill=teal!14, line width=0.85pt, minimum size=20pt, inner sep=0pt, font=\scriptsize},
+  unode/.style={circle, draw=orange!75!black, fill=orange!16, line width=0.85pt, minimum size=20pt, inner sep=0pt, font=\scriptsize},
+  ke/.style={blue!45!black, line width=0.55pt, opacity=0.45},
+  ce/.style={black!42, line width=0.55pt},
+  me/.style={red!78!black, line width=1.25pt},
+  ue/.style={orange!72!black, line width=0.6pt, densely dashed}
+]
+  % Clique K (top row, 5 vertices: 0,1,2,3,4)
+  \node[knode] (x01) at (0.0, 2.5) {$x_{0,1}$};
+  \node[knode] (x02) at (2.2, 2.5) {$x_{0,2}$};
+  \node[qnode] (x11) at (4.4, 2.5) {$x_{1,1}$};
+  \node[qnode] (x12) at (6.6, 2.5) {$x_{1,2}$};
+  \node[qnode] (z)   at (8.8, 2.5) {$z$};
+
+  % Subtle clique box behind K
+  \begin{scope}[on background layer]
+    \fill[blue!5, rounded corners=8pt] (-0.75, 1.98) rectangle (9.55, 3.85);
+    \draw[blue!45!black, dashed, rounded corners=8pt, line width=0.65pt] (-0.75, 1.98) rectangle (9.55, 3.85);
+  \end{scope}
+  \node[font=\scriptsize\bfseries, text=blue!72!black] at (4.4, 3.60) {Clique $K \cong K_5$ ($A_0 = S_1$ blue; $Q_1 = \{x_{1,1}, x_{1,2}, z\}$ red)};
+
+  % Clique edges (arced above or straight)
+  \draw[ke] (x01)--(x02) (x02)--(x11) (x11)--(x12) (x12)--(z);
+  \draw[ke] (x01) to[bend left=15] (x11);
+  \draw[ke] (x01) to[bend left=18] (x12);
+  \draw[ke] (x01) to[bend left=19] (z);
+  \draw[ke] (x02) to[bend left=15] (x12);
+  \draw[ke] (x02) to[bend left=18] (z);
+  \draw[ke] (x11) to[bend left=15] (z);
+
+  % Independent set I (bottom row, 7 vertices)
+  \node[inode] (y01) at (-0.6, 0.0) {$y_{0,1}$};
+  \node[inode] (y02) at (1.1, 0.0)  {$y_{0,2}$};
+  \node[inode] (y11) at (2.9, 0.0)  {$y_{1,1}$};
+  \node[inode] (y12) at (4.7, 0.0)  {$y_{1,2}$};
+  \node[inode] (hz)  at (6.5, 0.0)  {$h_z$};
+  \node[unode] (y21) at (8.3, 0.0)  {$y_{2,1}$};
+  \node[unode] (y22) at (9.9, 0.0)  {$y_{2,2}$};
+
+  % Subtle independent-set box behind I
+  \begin{scope}[on background layer]
+    \fill[teal!5, rounded corners=8pt] (-1.55, -0.98) rectangle (10.85, 0.52);
+    \draw[teal!55!black, dashed, rounded corners=8pt, line width=0.65pt] (-1.55, -0.98) rectangle (10.85, 0.52);
+  \end{scope}
+  \node[font=\scriptsize\bfseries, text=teal!70!black] at (4.65, -0.74) {Independent set $I$ ($H_1 = \{y_{0,1}, y_{0,2}, y_{1,1}, y_{1,2}, h_z\}$ teal; universal connectors $U_2$ orange)};
+
+  % Cross edges from U_0 to A_0
+  \draw[ce] (y01)--(x01);
+  \draw[ce] (y02)--(x02);
+
+  % Cross edges from U_1 to S_1 = {x01, x02}
+  \draw[ce] (y11)--(x01) (y11)--(x02);
+  \draw[ce] (y12)--(x01) (y12)--(x02);
+
+  % Exact 3-edge matching between H_1 and D_1 (bold red)
+  \draw[me] (y11)--(x11);
+  \draw[me] (y12)--(x12);
+  \draw[me] (hz)--(z);
+
+  % Universal connector edges (orange dashed)
+  \foreach \u in {y21, y22}{
+    \foreach \v in {x01, x02, x11, x12, z}{
+      \draw[ue] (\u)--(\v);
+    }
+  }
+\end{tikzpicture}
+\caption{The split graph $G_3$ ($|V_3| = 12$, $|E_3| = 29$) realizing the $3$-alternation spectrum $\langle \yes, \no, \yes, \no, \yes, \no, \YES \rangle$. Bold red edges display the exact $3$-edge matching $\{y_{1,1}x_{1,1},\, y_{1,2}x_{1,2},\, h_z z\}$ between $H_1$ and $D_1 = Q_1 \cup U_2$ that blocks plain connected $\EFone$ at $n = 4$ under $w^{(3,1)} = (3,3,1,1,1,3,3,3,3,3,0,0)$.}
+\label{fig:g3}
+\end{figure}
+
+We next record three elementary lemmas used throughout Sections~\ref{sec:gk}--\ref{sec:order7}.
+
+\begin{lemma}[Greedy connectivity-preserving growth implies $\EFouter$]\label{lem:greedy}
+Let $G = (V, E)$ be connected, $n \ge 1$, and $v \in \CM$. Suppose pairwise disjoint subsets $B_1^{(0)}, \dots, B_n^{(0)} \subseteq V$ satisfy $|B_i^{(0)}| \le 1$ for all $i$, set $U^{(0)} := V \setminus \bigcup_{i=1}^n B_i^{(0)}$, and execute $T = |U^{(0)}|$ steps such that at each step $s \in \{1, \dots, T\}$ we choose $i_s \in \{1, \dots, n\}$ and $u_s \in U^{(s-1)}$ satisfying:
+\begin{enumerate}
+  \item[\textup{(i)}] $v\bigl(B_{i_s}^{(s-1)}\bigr) = \min_{1 \le j \le n} v\bigl(B_j^{(s-1)}\bigr)$, and
+  \item[\textup{(ii)}] $\Conn_G\bigl(B_{i_s}^{(s-1)} \cup \{u_s\}\bigr)$,
+\end{enumerate}
+updating $B_{i_s}^{(s)} := B_{i_s}^{(s-1)} \cup \{u_s\}$, $B_j^{(s)} := B_j^{(s-1)}$ ($j \neq i_s$), and $U^{(s)} := U^{(s-1)} \setminus \{u_s\}$. Then $B^{(T)} \in \mathcal{A}_n(G)$ satisfies $\EFouter(G, v, B^{(T)})$.
+\end{lemma}
+
+\begin{proof}
+By induction on $s$, $(B_1^{(s)}, \dots, B_n^{(s)})$ are pairwise disjoint connected subsets covering $V \setminus U^{(s)}$, so $U^{(T)} = \varnothing$ yields $B^{(T)} \in \mathcal{A}_n(G)$. Fix $a, b \in \{1, \dots, n\}$ with $B_b^{(T)} \neq \varnothing$. If bundle $b$ was never augmented, then $B_b^{(T)} = B_b^{(0)} = \{x\}$ is a singleton whose outer removal leaves $\varnothing$ of value $0 \le v(B_a^{(T)})$. Otherwise, let $s^* \in \{1, \dots, T\}$ be the last step with $i_{s^*} = b$, and set $x := u_{s^*}$. Then $B_b^{(T)} \setminus \{x\} = B_b^{(s^*-1)}$ is connected by the step-$(s^* - 1)$ invariant, so $\Out_G(B_b^{(T)}, x)$ holds. Because $B_a^{(s^*-1)} \subseteq B_a^{(T)}$, minimality at step $s^*$ and monotonicity give
+\[
+  v\bigl(B_b^{(T)} \setminus \{x\}\bigr) = v\bigl(B_b^{(s^*-1)}\bigr) \le v\bigl(B_a^{(s^*-1)}\bigr) \le v\bigl(B_a^{(T)}\bigr). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Spanning-supergraph monotonicity]\label{lem:supergraph}
+Let $H = (V, E_H)$ and $G = (V, E_G)$ be connected graphs on the same vertex set with $E_H \subseteq E_G$. For every $\mathcal{V} \in \{\CA, \CM\}$, $\mathcal{F} \in \{\EFouter, \EFone\}$, and $n \ge 1$,
+\[
+  \Spec_{\mathcal{V}}^{\mathcal{F}}(H)(n) = \yes \implies \Spec_{\mathcal{V}}^{\mathcal{F}}(G)(n) = \yes.
+\]
+\end{lemma}
+
+\begin{proof}
+The valuation class $\mathcal{V}$ depends only on $V$. If $A \in \mathcal{A}_n(H)$ satisfies $\mathcal{F}(H, v, A)$, then $E_H \subseteq E_G$ ensures $\Conn_H(A_i) \implies \Conn_G(A_i)$ and $\Out_H(A_j, x) \implies \Out_G(A_j, x)$ for all $i, j, x$. Thus $A \in \mathcal{A}_n(G)$ and $\mathcal{F}(G, v, A)$ holds.
+\end{proof}
+
+\begin{lemma}[Terminal threshold $n \ge m - 1$, cf.\ {\cite[Observation~2]{CZ24}}]\label{lem:terminal}
+Let $G = (V, E)$ be connected on $m = |V| \ge 1$ vertices and $v \in \CM$. For every $n \ge \max(1, m - 1)$, there exists $A \in \mathcal{A}_n(G)$ satisfying $\EFouter(G, v, A)$, with $A \in \mathcal{A}_n^+(G)$ whenever $n \le m$.
+\end{lemma}
+
+\begin{proof}
+If $n \ge m$, assign each vertex of $V$ to a distinct singleton bundle and $\varnothing$ to the remaining $n - m$ agents; every nonempty bundle has outer removal $\varnothing$ of value $0$. If $n = m - 1$ (so $m \ge 2$), pick $x \in \arg\min_{u \in V} v(\{u\})$ and any neighbor $y \in N_G(x)$, initialize $B_1^{(0)} = \{x\}$ and all $m - 2$ vertices of $V \setminus \{x, y\}$ as singletons, and perform $T = 1$ step of Lemma~\ref{lem:greedy} adding $u_1 = y$ to $B_1^{(0)}$.
+\end{proof}
+
+\section{Arbitrarily many spectral alternations on \texorpdfstring{$G_k$}{Gk}}\label{sec:gk}
+
+In this section we prove Theorem~\ref{thm:unbounded}. Fix $k \ge 1$ and let $G_k = (V_k, E_k)$ be the graph of Definition~\ref{def:Gk}. Immediately $|K| = 2k - 1$ and $|I| = 2k + 1$, giving $|V_k| = 4k$. Summing the four disjoint edge groups gives
+\[
+  |E_k| = \binom{2k - 1}{2} + 1 + \sum_{r=0}^{k-2} 2(2r + 1) + 2(2k - 1)
+        = (2k^2 - 3k + 1) + 1 + 2(k - 1)^2 + (4k - 2)
+        = 4k^2 - 3k + 2.
+\]
+Since $K$ is a clique, $I$ is an independent set, and every vertex of $I$ has at least one neighbor in $K$, $G_k$ is a connected split graph. We establish~\eqref{eq:gk-spec} in three parts.
+
+\subsection{Part 1: Even \texorpdfstring{$n = 2j + 2$}{n = 2j + 2} fails plain connected \texorpdfstring{$\EFone$}{EF1} under \texorpdfstring{$\CA$}{CA}}
+
+Fix $j \in \{0, 1, \dots, k - 1\}$, set $n = 2j + 2$, and let $A = (A_1, \dots, A_n) \in \mathcal{A}_n(G_k)$ be any connected allocation (allowing empty bundles).
+
+\medskip
+\noindent\textbf{Case 1A: $j = k - 1$ ($n = 2k$).}
+Define the uniform $\CA$ valuation $w^{(k, k-1)}(v) := 1$ for all $v \in V_k$. Because $|K| = 2k - 1 < 2k = n$, some agent $i$ satisfies $A_i \cap K = \varnothing$, so $A_i \subseteq I$. Since $I$ is an independent set and $A_i$ is connected, $|A_i| \le 1$, giving $w^{(k,k-1)}(A_i) \le 1$. The remaining $2k - 1$ agents partition $V_k \setminus A_i$ of cardinality $4k - |A_i| \ge 4k - 1 = 2(2k - 1) + 1$. By the pigeonhole principle, some agent $p \neq i$ satisfies $|A_p| \ge 3$, whence for every vertex $x \in A_p$ (outer or non-outer),
+\[
+  w^{(k,k-1)}(A_p \setminus \{x\}) = |A_p| - 1 \ge 2 > 1 \ge w^{(k,k-1)}(A_i).
+\]
+Hence $A$ fails plain connected $\EFone$.
+
+\medskip
+\noindent\textbf{Case 1B: $0 \le j \le k - 2$ ($n = 2j + 2$).}
+Partition $V_k$ into three pairwise disjoint sets:
+\[
+  S_j := \bigcup_{t=0}^{j-1} A_t,
+  \qquad
+  H_j := \{h_z\} \cup \bigcup_{t=0}^{j} U_t,
+  \qquad
+  D_j := (K \setminus S_j) \cup \bigcup_{t=j+1}^{k-1} U_t.
+\]
+Then $|S_j| = 2j$, $|H_j| = 2j + 3$, and the subset $Q_j := \{x_{j,1}, x_{j,2}, z\} \subseteq K \setminus S_j \subseteq D_j$ consists of three pairwise distinct vertices (because $2j + 1 \le 2k - 3 < 2k - 2 = z$). Define the integer $\CA$ weight vector $w^{(k,j)} : V_k \to \{0, 1, 3\}$ by
+\begin{equation}\label{eq:wkj}
+  w^{(k,j)}(v) :=
+  \begin{cases}
+    3, & \text{if } v \in S_j \cup H_j, \\
+    1, & \text{if } v \in Q_j, \\
+    0, & \text{if } v \in D_j \setminus Q_j.
+  \end{cases}
+\end{equation}
+
+We inspect all edges of $G_k$ between $H_j$ and $D_j$. Because $H_j \subseteq I$ is independent, it has no edges to $\bigcup_{t=j+1}^{k-1} U_t \subseteq I$. For $0 \le t < j$, every $y \in U_t$ satisfies $N_{G_k}(y) \subseteq S_{t+1} \subseteq S_j$, so $N_{G_k}(y) \cap D_j = \varnothing$. Finally, $N_{G_k}(y_{j,1}) \cap D_j = \{x_{j,1}\}$, $N_{G_k}(y_{j,2}) \cap D_j = \{x_{j,2}\}$, and $N_{G_k}(h_z) \cap D_j = \{z\}$. Thus the edges between $H_j$ and $D_j$ form an exact $3$-edge matching onto $Q_j$:
+\[
+  E_{G_k}(H_j, D_j) = \{h_z z,\; y_{j,1} x_{j,1},\; y_{j,2} x_{j,2}\}.
+\]
+
+Call an agent $q \in \{1, \dots, n\}$ \emph{deprived} if $A_q \cap S_j = \varnothing$ and $|A_q \cap Q_j| \le 1$. Since $A_1, \dots, A_n$ are pairwise disjoint, at most $|S_j| = 2j$ agents intersect $S_j$, and at most $\lfloor |Q_j| / 2 \rfloor = 1$ agent contains at least two vertices of $Q_j$. Consequently, at most $2j + 1 < 2j + 2 = n$ agents are non-deprived, so at least one deprived agent $i$ exists.
+
+We claim that $|A_i \cap H_j| \le 1$ for every deprived agent $i$. Suppose for contradiction that $|A_i \cap H_j| \ge 2$, and choose a path $\rho = (p_0, p_1, \dots, p_\ell)$ of minimum length in $G_k[A_i]$ among all paths joining two distinct vertices of $A_i \cap H_j$. By minimality of $\ell$, no internal vertex $p_1, \dots, p_{\ell-1}$ lies in $H_j$; since $A_i \cap S_j = \varnothing$, all internal vertices lie in $A_i \cap D_j$. Because $H_j$ is independent, $\ell \ge 2$, so $p_1 \in A_i \cap D_j$ is adjacent to $p_0 \in H_j$ and $p_{\ell-1} \in A_i \cap D_j$ is adjacent to $p_\ell \in H_j$. Because $E_{G_k}(H_j, D_j)$ is a matching onto $Q_j$ and $p_0 \neq p_\ell$, their unique $D_j$-neighbors $p_1$ and $p_{\ell-1}$ are distinct elements of $A_i \cap Q_j$ (in particular $\ell \ge 3$), giving $|A_i \cap Q_j| \ge 2$, contradicting deprivation of $i$. Hence $|A_i \cap H_j| \le 1$, and therefore
+\[
+  w^{(k,j)}(A_i) = 3|A_i \cap H_j| + |A_i \cap Q_j| \le 3 + 1 = 4.
+\]
+
+Meanwhile, since $|H_j| = 2j + 3 > 2j + 2 = n$, the pigeonhole principle yields an agent $p$ with $|A_p \cap H_j| \ge 2$. By the claim just proved, $p$ cannot be deprived: either $A_p \cap S_j \neq \varnothing$, giving $w^{(k,j)}(A_p) \ge 3 \cdot 2 + 3 \cdot 1 = 9$, or $|A_p \cap Q_j| \ge 2$, giving $w^{(k,j)}(A_p) \ge 3 \cdot 2 + 1 \cdot 2 = 8$. Since $\max_{v \in V_k} w^{(k,j)}(v) = 3$, removing any vertex $x \in A_p$ (outer or non-outer) leaves
+\[
+  w^{(k,j)}(A_p \setminus \{x\}) \ge 8 - 3 = 5 > 4 \ge w^{(k,j)}(A_i).
+\]
+Thus no plain connected $\EFone$ (hence no $\EFouter$) allocation exists at $n = 2j + 2$ for any class $\CA \subseteq \mathcal{V} \subseteq \CM$.
+
+\subsection{Part 2: Odd \texorpdfstring{$n = 2r + 1$}{n = 2r + 1} admits strictly non-empty \texorpdfstring{$\EFouter$}{EF1\_outer} under \texorpdfstring{$\CM$}{CM}}
+
+Fix $k \ge 2$, $r \in \{1, \dots, k - 1\}$, $n = 2r + 1$, and an arbitrary $v \in \CM$. Let $W_{\mathrm{init}} := \{h_z\} \cup \bigcup_{t=0}^{r-1} U_t$ ($|W_{\mathrm{init}}| = n$). Pair each $w \in W_{\mathrm{init}}$ with its private hub $p(w) \in K$:
+\[
+  p(h_z) := z, \qquad p(y_{t,1}) := x_{t,1}, \qquad p(y_{t,2}) := x_{t,2} \qquad (0 \le t \le r - 1),
+\]
+so $P := \{p(w) : w \in W_{\mathrm{init}}\} = S_r \cup \{z\}$ has size $n$. Sort these $n$ pairs $(w_1, p_1), \dots, (w_n, p_n)$ so that $v(\{w_1\}) \le v(\{w_2\}) \le \dots \le v(\{w_n\})$, and let $i_z \in \{1, \dots, n\}$ be the unique index with $(w_{i_z}, p_{i_z}) = (h_z, z)$.
+
+Initialize $B_i^{(0)} := \{w_i\}$ for $1 \le i \le n$. The unassigned set $U^{(0)} = V_k \setminus W_{\mathrm{init}}$ partitions into three disjoint sets:
+\[
+  P = S_r \cup \{z\},
+  \qquad
+  F := K \setminus P = \bigcup_{t=r}^{k-2} A_t,
+  \qquad
+  W_0 := \bigcup_{t=r}^{k-1} U_t.
+\]
+Two adjacency properties follow directly from Definition~\ref{def:Gk}:
+\begin{enumerate}
+  \item[\textup{(a)}] Every $x \in S_r = P \setminus \{z\}$ is adjacent to every $y \in W_0$ (for $r \le t \le k - 2$, $S_r \subseteq S_t \subset N_{G_k}(y_{t,\sigma})$; for $t = k - 1$, $N_{G_k}(y_{k-1,\sigma}) = K$).
+  \item[\textup{(b)}] The vertex $z$ is adjacent to both vertices of $U_{k-1}$ and to every vertex of $F \subseteq K$, while each $y_{t,\sigma}$ ($r \le t \le k - 2$, $\sigma \in \{1, 2\}$) is adjacent to $x_{t,\sigma} \in F$.
+\end{enumerate}
+
+At step $s \in \{1, \dots, |U^{(0)}|\}$, define $I_{\mathrm{avail}}^{(s-1)} := \{i \in \{1, \dots, n\} : p_i \in U^{(s-1)}\}$, $W^{(s-1)} := W_0 \cap U^{(s-1)}$, and $F^{(s-1)} := F \cap U^{(s-1)}$. Call index $i \in \{1, \dots, n\}$ \emph{orphaned} at step $s - 1$ if $|B_i^{(s-1)}| = 1$ and $p_i \notin U^{(s-1)}$. At step $s$, select any non-orphaned index $c \in \{1, \dots, n\}$ minimizing $v(B_c^{(s-1)})$ over all $n$ bundles, and add $u_s \in U^{(s-1)}$ to $B_c^{(s-1)}$ by the first applicable rule below:
+\begin{itemize}
+  \item \emph{Rule~1:} If $|B_c^{(s-1)}| = 1$, set $u_s := p_c \in P$.
+  \item \emph{Rule~2a:} Otherwise ($|B_c^{(s-1)}| \ge 2$), if $B_c^{(s-1)}$ has a neighbor in $W^{(s-1)}$, set $u_s$ to any such neighbor in $W^{(s-1)}$.
+  \item \emph{Rule~2b:} Otherwise, if $W^{(s-1)} \neq \emptyset$, pick any $y_{t,\sigma} \in W^{(s-1)}$ (necessarily $r \le t \le k - 2$) and set $u_s := x_{t,\sigma} \in F^{(s-1)}$.
+  \item \emph{Rule~2c:} Otherwise ($W^{(s-1)} = \varnothing$), if $F^{(s-1)} \neq \varnothing$, set $u_s$ to any vertex of $F^{(s-1)}$.
+  \item \emph{Rule~2d:} Otherwise ($W^{(s-1)} = F^{(s-1)} = \varnothing$), set $i_{\max} := \max I_{\mathrm{avail}}^{(s-1)}$ and $u_s := p_{i_{\max}} \in P$.
+\end{itemize}
+
+We verify by induction on $s \ge 0$ four loop invariants holding after step $s$:
+\begin{enumerate}
+  \item[\textup{(I1)}] For every $i$, $|B_i^{(s)}| \ge 2 \iff p_i \in B_i^{(s)}$, and whenever $|B_i^{(s)}| \ge 2$ we have $B_i^{(s)} \cap K \neq \varnothing$.
+  \item[\textup{(I2)}] If $W^{(s)} \cup F^{(s)} \neq \varnothing$, then no index is orphaned; moreover, if $W^{(s)} \neq \varnothing$, then $F \setminus F^{(s)} \subseteq B_{i_z}^{(s)}$.
+  \item[\textup{(I3)}] For every orphaned index $i$ and every $j \in I_{\mathrm{avail}}^{(s)}$, we have $j < i$.
+  \item[\textup{(I4)}] Every $B_i^{(s)}$ induces a connected subgraph of $G_k$.
+\end{enumerate}
+
+At $s = 0$, every bundle is $\{w_i\}$ with $p_i \in U^{(0)}$, no index is orphaned, and $F \setminus F^{(0)} = \varnothing$, so (I1)--(I4) hold. For the inductive step from $s - 1$ to $s$ (with $U^{(s-1)} \neq \varnothing$), we first confirm that a non-orphaned global minimizer $c$ exists. If $W^{(s-1)} \cup F^{(s-1)} \neq \varnothing$, then (I2) guarantees no index is orphaned. If $W^{(s-1)} = F^{(s-1)} = \varnothing$, then $\varnothing \neq U^{(s-1)} \subseteq P$, so $I_{\mathrm{avail}}^{(s-1)} \neq \varnothing$; choosing any $j^* \in I_{\mathrm{avail}}^{(s-1)}$ gives $B_{j^*}^{(s-1)} = \{w_{j^*}\}$ (non-orphaned by~(I1)), and for every orphaned index $i$, (I3) yields $j^* < i$, whence $v(B_{j^*}^{(s-1)}) = v(\{w_{j^*}\}) \le v(\{w_i\}) = v(B_i^{(s-1)})$. Thus a non-orphaned minimizer $c$ always exists.
+
+Now verify well-definedness, connectivity, and preservation of (I1)--(I4) under each rule:
+\begin{itemize}
+  \item \emph{Rule~1:} Since $c$ is non-orphaned with $|B_c^{(s-1)}| = 1$, we have $p_c \in U^{(s-1)}$ and $w_c p_c \in E_k$. Thus $B_c^{(s)} = \{w_c, p_c\}$ is connected, contains $p_c \in K$, orphans no index, and leaves $F, W$ untouched.
+  \item \emph{Rule~2a:} Adding a neighbor $u_s \in W^{(s-1)}$ preserves connectivity, leaves $P$ and $F$ untouched, and orphans no index.
+  \item \emph{Rule~2b:} Here $|B_c^{(s-1)}| \ge 2$ implies $p_c \in B_c^{(s-1)}$ by~(I1). If $c \neq i_z$, then $p_c \in S_r$ is adjacent to every vertex of $W_0 \supseteq W^{(s-1)}$, contradicting failure of Rule~2a. Hence $c = i_z$ and $z \in B_{i_z}^{(s-1)}$. Since $z$ is adjacent to $U_{k-1}$, failure of Rule~2a forces $U_{k-1} \cap W^{(s-1)} = \varnothing$, so any $y_{t,\sigma} \in W^{(s-1)}$ satisfies $r \le t \le k - 2$ and $x_{t,\sigma} \in F$. If $x_{t,\sigma} \notin F^{(s-1)}$, then (I2) gives $x_{t,\sigma} \in B_{i_z}^{(s-1)}$, contradicting failure of Rule~2a since $x_{t,\sigma} y_{t,\sigma} \in E_k$. Therefore $u_s = x_{t,\sigma} \in F^{(s-1)} \subseteq U^{(s-1)}$ is available; $z x_{t,\sigma} \in E_k$ inside clique $K$ preserves~(I4), only $B_{i_z}$ acquires a vertex of $F$ (preserving~(I2)), and no index is orphaned.
+  \item \emph{Rule~2c:} By~(I1), $B_c^{(s-1)} \cap K \neq \varnothing$, so $u_s \in F^{(s-1)} \subseteq K$ is adjacent to $B_c^{(s-1)}$ inside $K$; since $W^{(s)} = \varnothing$, the second clause of~(I2) is vacuous, and no index is orphaned.
+  \item \emph{Rule~2d:} Here $U^{(s-1)} = \{p_j : j \in I_{\mathrm{avail}}^{(s-1)}\} \neq \varnothing$, so $i_{\max} = \max I_{\mathrm{avail}}^{(s-1)}$ exists, and $c \notin I_{\mathrm{avail}}^{(s-1)}$ (as $p_c \in B_c^{(s-1)}$ by~(I1)), giving $i_{\max} \neq c$. Since $B_c^{(s-1)} \cap K \neq \varnothing$ and $p_{i_{\max}} \in K$, (I4) is preserved; $B_{i_{\max}}^{(s)} = \{w_{i_{\max}}\}$ retains size~$1$ (preserving~(I1)) and becomes newly orphaned while every $j \in I_{\mathrm{avail}}^{(s)} = I_{\mathrm{avail}}^{(s-1)} \setminus \{i_{\max}\}$ satisfies $j < i_{\max}$ (preserving~(I3)); (I2) is vacuous since $W^{(s)} \cup F^{(s)} = \varnothing$.
+\end{itemize}
+By Lemma~\ref{lem:greedy}, the final allocation lies in $\mathcal{A}_n^+(G_k)$ and satisfies $\EFouter$ (hence plain $\EFone$).
+
+\subsection{Part 3: \texorpdfstring{$n = 1$}{n = 1} and all \texorpdfstring{$n \ge 2k + 1$}{n >= 2k + 1} admit \texorpdfstring{$\EFouter$}{EF1\_outer} under \texorpdfstring{$\CM$}{CM}}
+
+For $n = 1$, the single bundle $A_1 = V_k$ is trivially $\EFouter$; for $n > 4k$, Lemma~\ref{lem:terminal} applies. Fix $2k + 1 \le n \le 4k$, set $d := n - (2k + 1) \in \{0, 1, \dots, 2k - 1\}$, and let $v \in \CM$. Pair the $2k - 1$ non-universal vertices $W_{\mathrm{priv}} := \{h_z\} \cup \bigcup_{t=0}^{k-2} U_t$ with their distinct private hubs exhausting $K$, ordered so that $v(\{w_1\}) \le \dots \le v(\{w_{2k-1}\})$. Initialize $n$ strictly non-empty singletons:
+\begin{align*}
+  B_i^{(0)} &:= \{w_i\} \quad (1 \le i \le 2k - 1), &
+  B_{2k}^{(0)} &:= \{y_{k-1,1}\}, \\
+  B_{2k+1}^{(0)} &:= \{y_{k-1,2}\}, &
+  B_{2k+1+m}^{(0)} &:= \{p_{2k-m}\} \quad (1 \le m \le d).
+\end{align*}
+Then $U^{(0)} = \{p_1, \dots, p_{2k-1-d}\} \subseteq K$, $I_{\mathrm{avail}}^{(0)} = \{1, \dots, 2k - 1 - d\}$, and the initially orphaned indices in $\{1, \dots, 2k - 1\}$ are $\{2k - d, \dots, 2k - 1\}$, satisfying $j < i$ for every $j \in I_{\mathrm{avail}}^{(0)}$ and orphaned $i$.
+
+If $d = 2k - 1$ ($n = 4k$), then $U^{(0)} = \varnothing$ and the singleton allocation is already $\EFouter$. Otherwise, execute $2k - 1 - d$ greedy steps: at step $s$, $U^{(s-1)} = \{p_j : j \in I_{\mathrm{avail}}^{(s-1)}\} \neq \varnothing$, and any $j^* \in I_{\mathrm{avail}}^{(s-1)}$ has $B_{j^*}^{(s-1)} = \{w_{j^*}\}$ (non-orphaned) with $v(\{w_{j^*}\}) \le v(\{w_i\})$ for every orphaned $i$ (since $j^* < i$). Hence a non-orphaned global minimizer $c \in \{1, \dots, n\}$ exists. If $c \in I_{\mathrm{avail}}^{(s-1)}$, add $p_c$ to $B_c^{(s-1)} = \{w_c\}$. Otherwise, $c \notin I_{\mathrm{avail}}^{(s-1)}$ is non-orphaned, so either $c \le 2k - 1$ with $p_c \in B_c^{(s-1)} \cap K$, or $c \in \{2k, 2k + 1\}$ (holding a universal connector adjacent to all of $K$), or $c \ge 2k + 2$ (holding a vertex of $K$). In all three cases $B_c^{(s-1)}$ is adjacent to every vertex of $U^{(s-1)} \subseteq K$; setting $i_{\max} := \max I_{\mathrm{avail}}^{(s-1)} \neq c$ and adding $p_{i_{\max}}$ to $B_c^{(s-1)}$ preserves connectivity and the order invariant $j < i$ between $I_{\mathrm{avail}}^{(s)}$ and orphaned indices. By Lemma~\ref{lem:greedy}, the output lies in $\mathcal{A}_n^+(G_k)$ and is $\EFouter$. Both Parts~2 and~3 perform at most $4k$ steps scanning at most $4k$ bundles per step, using $O(k^2)$ value-oracle queries. This completes the proof of Theorem~\ref{thm:unbounded}. \qed
+
+\section{Universal cherry obstruction and cherry-free \texorpdfstring{$n = m - 2$}{n = m - 2} existence}\label{sec:cherry}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cherry}]
+Let $G = (V, E)$ be connected on $m \ge 4$ vertices with cherry $(u, a, b)$, meaning $N_G(a) = N_G(b) = \{u\}$, and set $R := V \setminus \{u, a, b\}$ ($|R| = m - 3 \ge 1$). Fix $n \in \{2, \dots, m - 2\}$ and any connected allocation $A = (A_1, \dots, A_n) \in \mathcal{A}_n(G)$ (allowing empty bundles). Let $p \in \{1, \dots, n\}$ be the unique agent with $u \in A_p$. Because $N_G(a) = N_G(b) = \{u\}$, any connected bundle containing $a$ (respectively $b$) without $u$ must equal $\{a\}$ (respectively $\{b\}$).
+
+\medskip
+\noindent\textbf{Regime 1: $2 \le n \le \lfloor m/2 \rfloor$.}
+Here $1 \le 2n - 3 \le m - 3 = |R|$. Choose any subset $T \subseteq R$ of cardinality $2n - 3$ and define the binary $\CA$ weight vector $w(v) := 1$ for $v \in \{u, a, b\} \cup T$ and $w(v) := 0$ otherwise, so $w(V) = 2n$.
+\begin{itemize}
+  \item If $a, b \in A_p$, then $w(A_p) \ge 3$, so the other $n - 1$ agents share total weight at most $2n - 3 < 2(n - 1)$. By integrality, some $i \neq p$ has $w(A_i) \le 1$, whereas $w(A_p \setminus \{x\}) \ge 2 > 1 \ge w(A_i)$ for every $x \in A_p$.
+  \item If exactly one of $a, b$ lies in $A_p$ (say $b \notin A_p$), the agent $i$ holding $b$ has $A_i = \{b\}$ of weight $1$. The remaining $n - 1$ agents share $w(V \setminus \{b\}) = 2n - 1 = 2(n - 1) + 1$, so some $q \neq i$ has $w(A_q) \ge 3$, giving $w(A_q \setminus \{x\}) \ge 2 > 1 = w(A_i)$ for every $x \in A_q$.
+  \item If $a, b \notin A_p$, then $A_{i_a} = \{a\}$ and $A_{i_b} = \{b\}$ are distinct bundles of weight $1$ (forcing $n \ge 3$). The remaining $n - 2 \ge 1$ agents share $w(V \setminus \{a, b\}) = 2n - 2 = 2(n - 2) + 2$, so some $q \notin \{i_a, i_b\}$ has $w(A_q) \ge 3$, giving $w(A_q \setminus \{x\}) \ge 2 > 1 = w(A_{i_a})$ for every $x \in A_q$.
+\end{itemize}
+Thus $A$ fails plain connected $\EFone$.
+
+\medskip
+\noindent\textbf{Regime 2: $\lfloor m/2 \rfloor + 1 \le n \le m - 2$.}
+Here $m \ge 5$ and $2n \ge m + 1$. Define the $\{2, 3\}$-valued integer $\CA$ weight vector by
+\[
+  w(a) = w(b) := 2, \qquad w(v) := 3 \quad \text{for all } v \in V \setminus \{a, b\}.
+\]
+If some agent $i$ receives $A_i = \varnothing$ ($w(A_i) = 0$), the remaining $n - 1 \le m - 3$ agents partition $V$ of size $m$, so some bundle $A_q$ has $|A_q| \ge 2$; since every vertex has weight at least $2$, removing any $x \in A_q$ leaves $w(A_q \setminus \{x\}) \ge 2 > 0 = w(A_i)$. Assume therefore that every bundle is nonempty.
+\begin{itemize}
+  \item If $a \notin A_p$ (or symmetrically $b \notin A_p$), then the agent $i$ holding $a$ has $A_i = \{a\}$ with $w(A_i) = 2$. The remaining $n - 1 \le m - 3$ agents partition $V \setminus \{a\}$, which contains all $m - 2$ vertices of $V \setminus \{a, b\}$ (each of weight $3$). Since $m - 2 > m - 3 \ge n - 1$, some $q \neq i$ receives at least two vertices of weight $3$, so removing any vertex $x \in A_q$ leaves at least one vertex of weight $3$ and hence $w(A_q \setminus \{x\}) \ge 3 > 2 = w(A_i)$.
+  \item If $a, b \in A_p$, then $\{u, a, b\} \subseteq A_p$, giving $w(A_p) \ge 3 + 2 + 2 = 7$. Since $\max_{v \in V} w(v) = 3$, removing \emph{any} vertex $x \in A_p$ (even the non-outer vertex $u$) leaves
+  \[
+    w(A_p \setminus \{x\}) = w(A_p) - w(x) \ge 7 - 3 = 4.
+  \]
+  Meanwhile, the remaining $n - 1$ agents partition $V \setminus A_p$ of size at most $m - 3$. Because $2(n - 1) = 2n - 2 \ge m - 1 > m - 3 \ge |V \setminus A_p|$, the pigeonhole principle yields an agent $i \neq p$ with $|A_i| \le 1$, whence $w(A_i) \le 3 < 4 \le w(A_p \setminus \{x\})$ for every $x \in A_p$.
+\end{itemize}
+Hence plain connected $\EFone$ fails across the entire interval $2 \le n \le m - 2$, while Lemma~\ref{lem:terminal} guarantees $\EFouter$ for $n = 1$ and $n \ge m - 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cf-nm2}]
+Let $G = (V, E)$ be connected and cherry-free on $m \ge 4$ vertices, and let $v \in \CM$. Order $V = \{v_1, v_2, \dots, v_m\}$ so that $v(\{v_1\}) \le v(\{v_2\}) \le \dots \le v(\{v_m\})$.
+
+\medskip
+\noindent\textbf{Case 1: There exist vertex-disjoint edges $\{v_1, y_1\}$ and $\{v_2, y_2\}$ in $G$.}
+If $v(\{v_1, y_1\}) \ge v(\{v_2\})$, output $B_1 = \{v_1, y_1\}$, $B_2 = \{v_2, y_2\}$, and all $m - 4$ vertices of $V \setminus \{v_1, y_1, v_2, y_2\}$ as singletons. Every bundle has value at least $v(\{v_2\})$ (all singletons lie in $\{v_3, \dots, v_m\}$); removing outer $y_1$ from $B_1$ leaves $\{v_1\}$ ($\le v(\{v_2\})$), removing outer $y_2$ from $B_2$ leaves $\{v_2\}$, and singletons leave $\varnothing$. If instead $v(\{v_1, y_1\}) < v(\{v_2\})$, connectivity and $m \ge 4$ furnish a neighbor $z \in V \setminus \{v_1, y_1\}$ of $\{v_1, y_1\}$; output $T = \{v_1, y_1, z\}$ and the $m - 3$ singletons in $V \setminus T$. Removing outer $z$ from $T$ leaves $\{v_1, y_1\}$, which has value $\le v(T)$ and $< v(\{v_2\}) \le v(\{w\})$ for every singleton $w \notin T$ (since $v_1 \in T$).
+
+\medskip
+\noindent\textbf{Case 2: No vertex-disjoint edges $\{v_1, y_1\}$ and $\{v_2, y_2\}$ exist.}
+First, $v_1 v_2 \in E$: if $v_1 v_2 \notin E$, then the nonempty neighborhoods $N_G(v_1), N_G(v_2) \subseteq V \setminus \{v_1, v_2\}$ contain no distinct pair $(y_1, y_2) \in N_G(v_1) \times N_G(v_2)$, forcing $N_G(v_1) = N_G(v_2) = \{u\}$ for a single vertex $u$ and forming a cherry $(u, v_1, v_2)$, contradiction.
+
+If $v(\{v_1, v_2\}) \le v(\{v_3\})$, choose any neighbor $z \in V \setminus \{v_1, v_2\}$ of $\{v_1, v_2\}$ (which exists by connectivity and $m \ge 4$) and output $T = \{v_1, v_2, z\}$ plus the $m - 3$ singletons in $V \setminus T$. Every singleton lies in $\{v_3, \dots, v_m\}$ (value $\ge v(\{v_3\}) \ge v(\{v_1, v_2\})$), and deleting outer $z$ from $T$ leaves $\{v_1, v_2\}$.
+
+Assume finally that $v(\{v_1, v_2\}) > v(\{v_3\})$, and set $N_1 := N_G(v_1) \setminus \{v_2\}$ and $N_2 := N_G(v_2) \setminus \{v_1\}$. We claim $v_3$ has a neighbor $y_3 \in V \setminus \{v_1, v_2\}$. Suppose for contradiction that $N_G(v_3) \subseteq \{v_1, v_2\}$. By connectivity and $m \ge 4$, $N_1 \cup N_2 \neq \varnothing$. Because no disjoint edges $\{v_1, y_1\}, \{v_2, y_2\}$ exist, either:
+\begin{enumerate}
+  \item[\textup{(i)}] $N_1 = N_2 = \{u\}$ for a single vertex $u \in V \setminus \{v_1, v_2\}$, so no vertex of $V \setminus \{v_1, v_2, u\}$ is adjacent to $\{v_1, v_2\}$ (ruling out $v_3 \neq u$, as $\varnothing \neq N_G(v_3) \subseteq \{v_1, v_2\}$), while connectivity and $m \ge 4$ force $u$ to have a neighbor in $V \setminus \{v_1, v_2, u\}$ (ruling out $v_3 = u$); or
+  \item[\textup{(ii)}] one of $N_1, N_2$ is empty, say $N_1 = \varnothing$, so $N_G(v_1) = \{v_2\}$, forcing $v_3 v_1 \notin E$ and hence $N_G(v_3) = \{v_2\} = N_G(v_1)$, forming a cherry $(v_2, v_1, v_3)$, contradiction.
+\end{enumerate}
+Thus $y_3 \in N_G(v_3) \setminus \{v_1, v_2\}$ exists. Output $B_1 = \{v_1, v_2\}$, $B_2 = \{v_3, y_3\}$, and the $m - 4$ remaining vertices as singletons. Every bundle has value at least $v(\{v_3\})$ (singletons lie in $\{v_4, \dots, v_m\}$), and outer removals give $v(B_1 \setminus \{v_2\}) = v(\{v_1\}) \le v(\{v_3\})$ and $v(B_2 \setminus \{y_3\}) = v(\{v_3\})$, certifying $\EFouter$.
+\end{proof}
+
+\section{Exact minimum non-unimodal order eight}\label{sec:order7}
+
+We now prove Theorem~\ref{thm:min-order} across all $996$ non-isomorphic connected graphs on $1 \le m \le 7$ vertices (OEIS A001349 counts $1, 1, 2, 6, 21, 112, 853$).
+
+\subsection{Orders \texorpdfstring{$1$--$5$}{1-5} and order \texorpdfstring{$6$}{6}}
+
+\textbf{Orders $1$--$5$ ($31$ graphs).}
+By Lemma~\ref{lem:terminal}, $\yes$ holds at $n = 1$ and all $n \ge \max(1, m - 1)$. All $4$ connected graphs on $1$--$3$ vertices are traceable ($\langle \YES \rangle$). On $m = 4$ ($6$ graphs), only $n = 2$ lies between $1$ and $3$; on $m = 5$ ($21$ graphs), only $(n = 2, 3)$ lie between $1$ and $4$. Hence every spectrum on $1$--$5$ vertices is unconditionally unimodal. Moreover, all $4$ non-traceable graphs on $4$--$5$ vertices contain a cherry (Section~\ref{sec:audit}), so Theorem~\ref{thm:cherry} equates all four spectra $\Spec_{\CA}^{\EFouter}, \Spec_{\CM}^{\EFouter}, \Spec_{\CA}^{\EFone}, \Spec_{\CM}^{\EFone}$.
+
+\medskip
+\noindent\textbf{Order $6$ ($112$ graphs).}
+Only $(n = 2, 3, 4)$ lie between $n = 1$ ($\yes$) and $n \ge 5$ ($\YES$), so non-unimodality would require $(s_2, s_3, s_4) = (\no, \yes, \no)$. Every graph with a cherry satisfies $(s_2, s_3, s_4) = (\no, \no, \no)$ under plain $\EFone$ and $\CA$ (Theorem~\ref{thm:cherry}), while every cherry-free graph satisfies $s_4 = \yes$ under $\EFouter$ and $\CM$ (Theorem~\ref{thm:cf-nm2}). This proves unimodality for all $112$ connected $6$-vertex graphs completely analytically.
+
+For exact equality of all four spectra on the $10$ cherry-free non-traceable $6$-vertex graphs (Table~\ref{tab:census}): $6$ admit a bipolar ordering ($s_2 = \yes$ under $\CM$ and $\EFouter$~\cite{BCFIMPZ22}) and have exact integer plain-$\EFone$ $\CA$ witnesses at $n = 3$ ($\langle \yes, \yes, \no, \YES \rangle$); $3$ are non-bipolar with exact integer plain-$\EFone$ $\CA$ witnesses at $n \in \{2, 3\}$ ($\langle \yes, \no, \no, \YES \rangle$); and the remaining graph is the $3$-sun (a hub triangle $\{h_1, h_2, h_3\} \cong K_3$ with pendant leaves $\ell_i \sim h_i$), which fails plain $\EFone$ at $n = 2$ under $w \equiv 1$ and admits a strictly non-empty $\EFouter$ allocation at $n = 3$ for every $v \in \CM$ via Lemma~\ref{lem:greedy}: sort $v(\{\ell_1\}) \le v(\{\ell_2\}) \le v(\{\ell_3\})$, initialize $B_i^{(0)} = \{\ell_i\}$ with $U^{(0)} = \{h_1, h_2, h_3\}$, and in three steps augment a non-orphaned global minimizer $c$ (adding $h_c$ if $|B_c| = 1$, or adding $h_{\max I_{\mathrm{avail}}}$ inside $K_3$ if $|B_c| \ge 2$), preserving $j < i$ between $I_{\mathrm{avail}}$ and orphaned indices.
+
+\subsection{Order \texorpdfstring{$7$}{7}: reduction to two minimal spanning subgraphs}
+
+On $m = 7$ ($853$ connected graphs), only $(n = 2, 3, 4, 5)$ lie between $n = 1$ ($\yes$) and $n \ge 6$ ($\YES$). By the exact exhaustive census of Section~\ref{sec:audit}:
+\begin{itemize}
+  \item $734$ graphs are traceable ($\langle \YES \rangle$~\cite{Iga23});
+  \item $57$ non-traceable graphs contain a cherry ($\langle \yes, \no, \no, \no, \no, \YES \rangle$, Theorem~\ref{thm:cherry});
+  \item the remaining $62$ non-traceable graphs are cherry-free, giving $s_5 = \yes$ under $\CM$ and $\EFouter$ (Theorem~\ref{thm:cf-nm2}).
+\end{itemize}
+Hence non-unimodality on $7$ vertices could arise only from $(s_2, s_3, s_4) = (\no, \yes, \no)$. Among these $62$ graphs, $38$ are bipolar ($s_2 = \yes$~\cite{BCFIMPZ22}) with exact integer plain-$\EFone$ $\CA$ witnesses at $n \in \{3, 4\}$ ($\langle \yes, \yes, \no, \no, \YES \rangle$); $16$ are non-bipolar with exact integer plain-$\EFone$ $\CA$ witnesses at $n \in \{2, 3, 4\}$ ($\langle \yes, \no, \no, \no, \YES \rangle$); and $6$ non-bipolar graphs (\texttt{gi=85}, \texttt{86}, \texttt{90}, \texttt{109}, \texttt{116}, \texttt{117} in Table~\ref{tab:witnesses}) have exact integer plain-$\EFone$ $\CA$ witnesses at $n \in \{2, 3\}$, already ruling out $(\no, \yes, \no)$.
+
+Only $2$ graphs remain for unimodality: $G_7^-$ (\texttt{gi=84}, $8$ edges) and $G_7^+$ (\texttt{gi=118}, $9$ edges), where the vertex relabeling $(0, 1, 2, 3, 4, 5, 6) \mapsto (0, 1, 4, 2, 3, 5, 6)$ embeds $G_7^-$ as a spanning subgraph of $G_7^+$ missing only the edge $(1, 4)$. Likewise, all $6$ graphs in the $\langle \yes, \no, \no, \YES \rangle$ class are spanning supergraphs of the subdivided claw $S(2, 2, 2)$ (\texttt{gi=85}, $6$ edges): \texttt{gi=86}, \texttt{gi=90}, and \texttt{gi=109} add edges $(0, 6)$, $(0, 5)$, and $(0, 4)$ directly to \texttt{gi=85}, while swapping vertices $3 \leftrightarrow 4$ embeds \texttt{gi=85} into \texttt{gi=116} (missing $(1, 4)$) and \texttt{gi=117} (missing $(1, 4)$ and $(0, 5)$). Figure~\ref{fig:min7} displays $G_7^-$ and $S(2, 2, 2)$. By Lemma~\ref{lem:supergraph}, proving $\CM$ $\EFouter$ existence for (I)~$G_7^-$ at $n = 4$, (II)~$G_7^-$ at $n = 3$, and (III)~$S(2, 2, 2)$ at $n = 4$ establishes both unimodality (already from~(I)) and equality of all four spectra across all $853$ connected $7$-vertex graphs.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  hub/.style={circle, draw=blue!72!black, fill=blue!15, line width=0.85pt, minimum size=18pt, inner sep=0pt, font=\scriptsize\bfseries},
+  ctr/.style={circle, draw=orange!75!black, fill=orange!16, line width=0.85pt, minimum size=18pt, inner sep=0pt, font=\scriptsize\bfseries},
+  leaf/.style={circle, draw=teal!70!black, fill=teal!14, line width=0.85pt, minimum size=18pt, inner sep=0pt, font=\scriptsize},
+  ed/.style={black!72, line width=0.95pt}
+]
+  % Panel (a): G_7^- (gi=84)
+  \begin{scope}[shift={(0, 0)}, scale=0.95]
+    \node[hub]  (a)  at (90:1.65)  {$a$};
+    \node[hub]  (b)  at (210:1.65) {$b$};
+    \node[hub]  (c)  at (330:1.65) {$c$};
+    \node[ctr]  (u)  at (0, -0.05) {$u$};
+    \node[leaf] (la) at (90:2.75)  {$\ell_a$};
+    \node[leaf] (lb) at (210:2.75) {$\ell_b$};
+    \node[leaf] (lc) at (330:2.75) {$\ell_c$};
+
+    \draw[ed] (a)--(b) (a)--(c) (u)--(a) (u)--(b) (u)--(c) (a)--(la) (b)--(lb) (c)--(lc);
+    \draw[black!30, dashed, line width=0.7pt] (b)--(c);
+
+    \node[font=\footnotesize\bfseries, align=center] at (0, -2.25)
+      {(a) $G_7^-$ (\texttt{gi=84}, $8$ edges; $+bc$ gives $G_7^+$)\\[-1pt]{\normalfont\scriptsize $\CM$ $\EFouter$ at $n = 3$ and $n = 4$; spectrum $\langle \yes, \no, \YES \rangle$}};
+  \end{scope}
+
+  % Panel (b): S(2,2,2) (gi=85)
+  \begin{scope}[shift={(7.6, 0)}, scale=0.95]
+    \node[ctr]  (c)  at (0, 0.05)  {$c$};
+    \node[hub]  (m1) at (90:1.35)  {$m_1$};
+    \node[hub]  (m2) at (210:1.35) {$m_2$};
+    \node[hub]  (m3) at (330:1.35) {$m_3$};
+    \node[leaf] (l1) at (90:2.60)  {$\ell_1$};
+    \node[leaf] (l2) at (210:2.60) {$\ell_2$};
+    \node[leaf] (l3) at (330:2.60) {$\ell_3$};
+
+    \draw[ed] (c)--(m1)--(l1) (c)--(m2)--(l2) (c)--(m3)--(l3);
+
+    \node[font=\footnotesize\bfseries, align=center] at (0, -2.25)
+      {(b) $S(2,2,2)$ (\texttt{gi=85}, $6$ edges)\\[-1pt]{\normalfont\scriptsize $\CM$ $\EFouter$ at $n = 4$; spectrum $\langle \yes, \no, \no, \YES \rangle$}};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two minimal $7$-vertex spanning obstructions governing Theorem~\ref{thm:min-order}. Every graph in the $\langle \yes, \no, \YES \rangle$ class is a spanning supergraph of $G_7^-$ ($G_7^+$ adds the dashed edge $bc$), and all six graphs in the $\langle \yes, \no, \no, \YES \rangle$ class are spanning supergraphs of $S(2,2,2)$.}
+\label{fig:min7}
+\end{figure}
+
+We first isolate a shared $4$-bundle reallocation helper lemma used in both Proofs~(I) and~(III).
+
+\begin{lemma}[$4$-bundle reallocation helper]\label{lem:realloc4}
+Let $G$ be a $7$-vertex graph partitioned into a $3$-vertex connected piece $X = P \cup \{q\}$ (with $q$ outer in $X$, so $P = X \setminus \{q\}$ is an edge, and $\beta := v(P)$) and two disjoint edges $\{a_1, b_1\}$, $\{a_2, b_2\}$ such that $q a_1, q a_2 \in E$, $\beta < v(\{b_1\})$, and $\beta < v(\{b_2\})$ for $v \in \CM$. Assume either $\max\bigl(v(\{a_1\}), v(\{a_2\})\bigr) > \beta$ or $v(\{q\}) \ge \beta$. Then $G$ admits a strictly non-empty $\EFouter$ $4$-allocation under $v$.
+\end{lemma}
+
+\begin{proof}
+We consider four exhaustive cases on $v(\{a_1\}), v(\{a_2\})$ relative to $\beta$:
+\begin{itemize}
+  \item \emph{$v(\{a_1\}) \le \beta$ and $v(\{a_2\}) \le \beta$:} By hypothesis $v(\{q\}) \ge \beta$. Output $\bigl(P,\, \{q\},\, \{a_1, b_1\},\, \{a_2, b_2\}\bigr)$. Every bundle has value at least $\beta$; outer removals of $\{a_r, b_r\}$ leave $\{a_r\}$ ($\le \beta$), and removing either vertex of edge $P$ leaves value $\le v(P) = \beta$.
+  \item \emph{$v(\{a_1\}) \le \beta < v(\{a_2\})$:} Output $\bigl(X,\, \{a_1, b_1\},\, \{a_2\},\, \{b_2\}\bigr)$. Every bundle has value at least $\beta$ ($v(X) \ge \beta$ and $v(\{a_1, b_1\}) \ge v(\{b_1\}) > \beta$); outer $q$ in $X$ leaves $P$ ($\beta$), and outer $b_1$ in $\{a_1, b_1\}$ leaves $\{a_1\}$ ($\le \beta$).
+  \item \emph{$v(\{a_2\}) \le \beta < v(\{a_1\})$:} Symmetrically output $\bigl(X,\, \{a_1\},\, \{b_1\},\, \{a_2, b_2\}\bigr)$.
+  \item \emph{$v(\{a_1\}) > \beta$ and $v(\{a_2\}) > \beta$:} Set $M := \min\bigl(v(\{a_1\}), v(\{b_1\}), v(\{a_2\}), v(\{b_2\})\bigr) > \beta$. If $v(X) < M$, output $\bigl(X \cup \{a_1\},\, \{b_1\},\, \{a_2\},\, \{b_2\}\bigr)$: $q a_1 \in E$ makes $a_1$ outer in $X \cup \{a_1\}$ leaving $X$ (value $< M$), while $v(X \cup \{a_1\}) \ge v(\{a_1\}) \ge M$ and all three singletons have value $\ge M$. If $v(X) \ge M$, choose $r \in \{1, 2\}$ such that $\{a_r, b_r\}$ contains a vertex $z^*$ with $v(\{z^*\}) = M$, and output $X$, $\{a_r, b_r\}$, and the two singletons of $\{a_{3-r}, b_{3-r}\}$: every bundle has value $\ge M$, outer $q$ in $X$ leaves $P$ ($\beta < M$), and $\{a_r, b_r\}$ has an outer removal leaving $\{z^*\}$ ($M$). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Constructive \texorpdfstring{$\CM$}{CM} proofs on \texorpdfstring{$G_7^-$}{G7-} and \texorpdfstring{$S(2,2,2)$}{S(2,2,2)}}
+
+\begin{proposition}[Proof~(I): $G_7^-$ at $n = 4$]\label{prop:g7m-n4}
+For every $v \in \CM$, the graph $G_7^-$ admits a strictly non-empty connected $\EFouter$ $4$-allocation.
+\end{proposition}
+
+\begin{proof}
+Label $V(G_7^-) = \{a, b, c, \ell_a, \ell_b, \ell_c, u\}$ with edges $ab, ac, ua, ub, uc, a\ell_a, b\ell_b, c\ell_c$ (Figure~\ref{fig:min7}(a)). By symmetry between $(b, \ell_b)$ and $(c, \ell_c)$, assume $v(\{\ell_b\}) \le v(\{\ell_c\})$. Initialize $B_0^{(0)} = \{\ell_a\}$, $B_1^{(0)} = \{\ell_b\}$, $B_2^{(0)} = \{\ell_c\}$, $B_3^{(0)} = \{u\}$ with $U^{(0)} = \{a, b, c\}$ and private hubs $(p_0, p_1, p_2) = (a, b, c)$. At each step $s \in \{1, 2, 3\}$, let $I_{\mathrm{avail}} = \{i \in \{0, 1, 2\} : p_i \in U\}$ and $m_{\max} = \max_{i \in I_{\mathrm{avail}}} v(\{\ell_i\})$. Call $B_k$ \emph{eligible} if:
+\begin{enumerate}
+  \item[\textup{(i)}] $k \in I_{\mathrm{avail}}$ (adds $p_k$);
+  \item[\textup{(ii)}] $k = 3$ or $a \in B_k$ (adjacent to all of $U$; steals $p_{i^*}$ maximizing $(v(\{\ell_i\}), i)$ over $I_{\mathrm{avail}}$); or
+  \item[\textup{(iii)}] $B_k \in \bigl\{\{\ell_b, b\}, \{\ell_c, c\}\bigr\}$, $a \in U$, and $v(\{\ell_a\}) \ge m_{\max}$ (steals $a$).
+\end{enumerate}
+At each step, augment the lowest-index eligible bundle attaining $\min_k v(B_k)$ (priority $0, 1, 2, 3$).
+
+If all three steps complete, Lemma~\ref{lem:greedy} returns an $\EFouter$ allocation in $\mathcal{A}_4^+(G_7^-)$. Otherwise, suppose the loop halts because no eligible bundle attains the global minimum. By the stealing rule, every orphaned leaf $\ell_i$ satisfies $v(\{\ell_i\}) \ge v(\{\ell_j\})$ for all $j \in I_{\mathrm{avail}} \neq \varnothing$, so no orphaned bundle can be the strict minimum. Bundles $B_0$ and $B_3$ are eligible whenever non-orphaned. Because $v(\{\ell_b\}) \le v(\{\ell_c\})$, priority selects $B_1$ before $B_2$ and steals $c$ before $b$; hence $B_2$ can grow to $\{\ell_c, c\}$ only after $B_1 = \{\ell_b, b\}$, at which point $U = \{a\}$ yields $v(\{\ell_a\}) = m_{\max}$ and makes all four bundles eligible. Therefore the only reachable stuck states have $B_1 = \{\ell_b, b\}$ as the strict global minimum ($v_b := v(\{\ell_b, b\}) < v(B_0), v(B_2), v(B_3)$) with $B_2 = \{\ell_c\}$ and $U \subseteq \{a, c\}$:
+\begin{itemize}
+  \item \emph{Stuck Case~X ($U = \{a, c\}$):} Bundles are $\{\ell_a\}, \{\ell_b, b\}, \{\ell_c\}, \{u\}$, with $v_b < v(\{\ell_a\}) < v(\{\ell_c\})$ and $v_b < v(\{u\})$. Apply Lemma~\ref{lem:realloc4} with $P = \{\ell_b, b\}$, $q = u$, $X = \{\ell_b, b, u\}$ ($\beta = v_b < v(\{u\})$), and edges $\{a, \ell_a\}$, $\{c, \ell_c\}$ ($ua, uc \in E$).
+  \item \emph{Stuck Case~Y1 ($U = \{c\}$, $a \in B_0$):} Bundles are $\{\ell_a, a\}$, $\{\ell_b, b\}$, $\{\ell_c\}$, $\{u\}$, with $v_b < v(\{\ell_a, a\})$, $v_b < v(\{\ell_c\})$, and $v_b < v(\{u\})$. At whichever step $B_0 = \{\ell_a\}$ acquired $a$, $B_1$ was either $\{\ell_b\}$ or $\{\ell_b, b\}$, so minimality and monotonicity yield $v(\{\ell_a\}) \le v_b$. If $v(\{c\}) \le v_b$, output $\bigl(\{\ell_a, a\}, \{\ell_b, b\}, \{\ell_c\}, \{u, c\}\bigr)$ (min is $v_b$; outer removals leave $\{\ell_a\}, \{\ell_b\}, \{c\}$, all $\le v_b$). If $v(\{c\}) > v_b$, output $\bigl(\{\ell_a, a\}, \{\ell_b, b, u\}, \{\ell_c\}, \{c\}\bigr)$ (every bundle $> v_b$; outer removals leave $\{\ell_a\} \le v_b$ and $\{\ell_b, b\} = v_b$).
+  \item \emph{Stuck Case~Y2 ($U = \{c\}$, $a \in B_3$):} Bundles are $\{\ell_a\}$, $\{\ell_b, b\}$, $\{\ell_c\}$, $\{u, a\}$, with $v_b < v(\{\ell_a\})$, $v_b < v(\{\ell_c\})$, and $v_b < v(\{u, a\})$. At the step when $B_3 = \{u\}$ stole $a$, $B_1 \subseteq \{\ell_b, b\}$, so $v(\{u\}) \le v_b$. If $v(\{u, c\}) \le v_b$, output $\bigl(\{\ell_a\}, \{\ell_b, b\}, \{\ell_c\}, \{a, u, c\}\bigr)$ (min is $v_b$; outer $a$ in $a-u-c$ leaves $\{u, c\} \le v_b$, outer $b$ leaves $\{\ell_b\} \le v_b$). Else if $v(\{a\}) \le v_b$, output $\bigl(\{\ell_a, a\}, \{\ell_b, b\}, \{\ell_c\}, \{u, c\}\bigr)$ (min is $v_b$; outer removals leave $\{a\}, \{\ell_b\}, \{u\} \le v_b$). Else ($v(\{a\}) > v_b$), apply Lemma~\ref{lem:realloc4} with $P = \{\ell_b, b\}$, $q = u$, $X = \{\ell_b, b, u\}$, and edges $\{a, \ell_a\}$, $\{c, \ell_c\}$ (the hypothesis $\max(v(\{a\}), v(\{c\})) > v_b$ holds since $v(\{a\}) > v_b$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Proof~(II): $G_7^-$ at $n = 3$]\label{prop:g7m-n3}
+For every $v \in \CM$, the graph $G_7^-$ admits a strictly non-empty connected $\EFouter$ $3$-allocation.
+\end{proposition}
+
+\begin{proof}
+Relabel so $v(\{\ell_b\}) \le v(\{\ell_c\})$ and initialize $B_0^{(0)} = \{\ell_a\}$, $B_1^{(0)} = \{\ell_b\}$, $B_2^{(0)} = \{\ell_c\}$ with $U^{(0)} = \{a, b, c, u\}$. Call $B_k$ \emph{eligible} if:
+\begin{enumerate}
+  \item[\textup{(i)}] $k \in I_{\mathrm{avail}}$ (adds $p_k$);
+  \item[\textup{(ii)}] $|B_k| \ge 2$ and $u \in U$ (adds $u$, adjacent to all of $a, b, c$);
+  \item[\textup{(iii)}] $u \notin U$ and ($u \in B_k$ or $a \in B_k$) (steals $p_{i^*}$ maximizing $(v(\{\ell_i\}), i)$ over $I_{\mathrm{avail}}$); or
+  \item[\textup{(iv)}] $u \notin U$, $B_k \in \bigl\{\{\ell_b, b\}, \{\ell_c, c\}\bigr\}$, $a \in U$, and $v(\{\ell_a\}) \ge m_{\max}$ (steals $a$).
+\end{enumerate}
+Tie-break global minimum selection in order $0, 1, 2$.
+
+If all four steps complete, Lemma~\ref{lem:greedy} succeeds. Otherwise, at any stuck state we must have $u \notin U$ (while $u \in U$, every grown and singleton bundle is eligible), no orphaned bundle can be the strict minimum, and both $B_0$ and the bundle containing $u$ are eligible. If $u \in B_1$, then at $U = \{a, c\}$ all three bundles are eligible, and after one more step all non-orphaned bundles remain eligible. If $B_2$ grew to $\{\ell_c, c\}$ before $u$ was assigned, then $B_1$ already held $b$ (since $v(\{\ell_b\}) \le v(\{\ell_c\})$), leaving $U = \{a, u\}$ where assigning $u$ leaves $U = \{a\}$ with $v(\{\ell_a\}) = m_{\max}$ and all bundles eligible. Thus the unique reachable stuck state is
+\[
+  B_0 = \{\ell_a, a, u\}, \qquad B_1 = \{\ell_b, b\}, \qquad B_2 = \{\ell_c\}, \qquad U = \{c\},
+\]
+with $v(\{\ell_b, b\}) < v(\{\ell_a, a, u\}), v(\{\ell_c\})$. At the step when $B_0 = \{\ell_a, a\}$ added $u$, $B_1$ was either $\{\ell_b\}$ or $\{\ell_b, b\}$, so $v(\{\ell_a, a\}) \le v(\{\ell_b, b\})$.
+\begin{itemize}
+  \item If $v(\{\ell_a, a, c\}) \ge v(\{\ell_b, b\})$, output $\bigl(\{\ell_a, a, c\},\, \{\ell_b, b, u\},\, \{\ell_c\}\bigr)$: every bundle has value $\ge v(\{\ell_b, b\})$, outer $c$ leaves $\{\ell_a, a\} \le v(\{\ell_b, b\})$, and outer $u$ leaves $\{\ell_b, b\}$.
+  \item If $v(\{\ell_a, a, c\}) < v(\{\ell_b, b\})$, output $\bigl(\{\ell_a, a, c, u\},\, \{\ell_b, b\},\, \{\ell_c\}\bigr)$: the minimum value is $v(\{\ell_b, b\})$ (since $v(\{\ell_a, a, c, u\}) \ge v(\{\ell_a, a, u\}) > v(\{\ell_b, b\})$), outer $u$ leaves the connected path $\ell_a - a - c$ of value $< v(\{\ell_b, b\})$, and outer $b$ leaves $\{\ell_b\} \le v(\{\ell_b, b\})$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Proof~(III): $S(2, 2, 2)$ at $n = 4$]\label{prop:s222-n4}
+For every $v \in \CM$, the subdivided claw $S(2, 2, 2)$ admits a strictly non-empty connected $\EFouter$ $4$-allocation.
+\end{proposition}
+
+\begin{proof}
+Label $V(S(2, 2, 2)) = \{c, m_1, \ell_1, m_2, \ell_2, m_3, \ell_3\}$ with edges $c m_r, m_r \ell_r$ ($r = 1, 2, 3$, Figure~\ref{fig:min7}(b)), ordered so $v(\{\ell_1\}) \le v(\{\ell_2\}) \le v(\{\ell_3\})$. Initialize $\{c\}, \{\ell_1\}, \{\ell_2\}, \{\ell_3\}$ with $U^{(0)} = \{m_1, m_2, m_3\}$, where the bundle containing $c$ always steals the highest-index available $m_r$.
+
+\medskip
+\noindent\textbf{Branch~A: $v(\{c\}) \le v(\{\ell_1\})$.}
+Bundle $\{c\}$ takes $m_3$. If $v(\{c, m_3\}) \le v(\{\ell_1\})$, then $\{c, m_3\}$ takes $m_2$, and the smaller of $\{c, m_3, m_2\}$ and $\{\ell_1\}$ takes $m_1$ (since $v(\{\ell_1\}) \le v(\{\ell_2\}) \le v(\{\ell_3\})$), completing Lemma~\ref{lem:greedy}. Otherwise $v(\{\ell_1\}) < v(\{c, m_3\})$, so $\{\ell_1\}$ takes $m_1$, reaching $\bigl(\{c, m_3\}, \{\ell_1, m_1\}, \{\ell_2\}, \{\ell_3\}\bigr)$ with $U = \{m_2\}$. If $\{c, m_3\}$ or $\{\ell_2\}$ attains $\min\bigl(v(\{c, m_3\}), v(\{\ell_1, m_1\}), v(\{\ell_2\})\bigr)$, it attains the global minimum and takes $m_2$ (Lemma~\ref{lem:greedy}). Otherwise $\beta := v(\{\ell_1, m_1\}) < v(\{c, m_3\}), v(\{\ell_2\}), v(\{\ell_3\})$, while $v(\{c\}) \le v(\{\ell_1\}) \le \beta$. If $v(\{m_2\}) \le \beta$, output $\bigl(\{c, m_3\}, \{\ell_1, m_1\}, \{\ell_2, m_2\}, \{\ell_3\}\bigr)$ (min is $\beta$; outer removals leave $\{c\}, \{\ell_1\}, \{m_2\} \le \beta$). If $v(\{m_2\}) > \beta$, apply Lemma~\ref{lem:realloc4} with $P = \{\ell_1, m_1\}$, $q = c$, $X = \{\ell_1, m_1, c\}$, and edges $\{m_2, \ell_2\}$, $\{m_3, \ell_3\}$.
+
+\medskip
+\noindent\textbf{Branch~B: $v(\{\ell_1\}) < v(\{c\})$.}
+Bundle $\{\ell_1\}$ takes $m_1$, reaching $\bigl(\{\ell_1, m_1\}, \{c\}, \{\ell_2\}, \{\ell_3\}\bigr)$ with $U = \{m_2, m_3\}$. Let $\mu_2 := \min\bigl(v(\{\ell_1, m_1\}), v(\{c\}), v(\{\ell_2\})\bigr)$ (the global minimum since $v(\{\ell_2\}) \le v(\{\ell_3\})$).
+\begin{itemize}
+  \item \emph{Subcase~B1 ($v(\{c\}) = \mu_2$):} Bundle $\{c\}$ takes $m_3$, giving $v(\{c\}) \le v(\{\ell_1, m_1\})$ and $v(\{\ell_1\}) \le v(\{\ell_1, m_1\})$; the remaining step with $U = \{m_2\}$ is identical to Branch~A.
+  \item \emph{Subcase~B2 ($v(\{\ell_2\}) = \mu_2 < v(\{c\})$):} Bundle $\{\ell_2\}$ takes $m_2$, leaving $U = \{m_3\}$. If $\{c\}$ or $\{\ell_3\}$ attains the global minimum, it takes $m_3$ (Lemma~\ref{lem:greedy}). Otherwise $\alpha := \min\bigl(v(\{\ell_1, m_1\}), v(\{\ell_2, m_2\})\bigr) < v(\{c\}), v(\{\ell_3\})$. Let $\{a_\ell, a_m\}$ attain $\alpha$ and $\{b_\ell, b_m\}$ be the other grown leg. In both cases $v(\{b_\ell\}) \le \alpha$ (if $b_\ell = \ell_2$, then $v(\{\ell_2\}) = \mu_2 \le v(\{\ell_1, m_1\}) = \alpha$; if $b_\ell = \ell_1$, then $v(\{\ell_1\}) \le v(\{\ell_2\}) \le v(\{\ell_2, m_2\}) = \alpha$). If $v(\{m_3\}) \le \alpha$, output $\bigl(\{a_\ell, a_m\}, \{b_\ell, b_m\}, \{c, m_3\}, \{\ell_3\}\bigr)$ (min is $\alpha$; outer removals leave $\{a_\ell\}, \{b_\ell\}, \{m_3\} \le \alpha$). If $v(\{m_3\}) > \alpha$, output $\bigl(\{a_\ell, a_m, c\}, \{b_\ell, b_m\}, \{m_3\}, \{\ell_3\}\bigr)$ (every bundle $\ge \alpha$; outer removals leave $\{a_\ell, a_m\} = \alpha$ and $\{b_\ell\} \le \alpha$).
+  \item \emph{Subcase~B3 ($v(\{\ell_1, m_1\}) = \mu_2 < v(\{c\}), v(\{\ell_2\})$):} Here $\beta := v(\{\ell_1, m_1\}) < v(\{c\}), v(\{\ell_2\}), v(\{\ell_3\})$. Apply Lemma~\ref{lem:realloc4} with $P = \{\ell_1, m_1\}$, $q = c$, $X = \{\ell_1, m_1, c\}$, and edges $\{m_2, \ell_2\}$, $\{m_3, \ell_3\}$ (since $v(\{c\}) > \beta$, the hypothesis of Lemma~\ref{lem:realloc4} holds unconditionally). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:min-order}]
+Combining the analytical proofs for orders $1$--$6$ with the exhaustive $7$-vertex classification, Lemma~\ref{lem:supergraph}, Propositions~\ref{prop:g7m-n4}, \ref{prop:g7m-n3}, and~\ref{prop:s222-n4}, and the exact zero-float integer plain-$\EFone$ $\CA$ witness certification of all $419/419$ $\no$-pairs across all $996$ connected graphs on $1$ to $7$ vertices (Section~\ref{sec:audit}), every connected graph $G$ with $1 \le |V(G)| \le 7$ satisfies
+\[
+  \Spec_{\CA}^{\EFouter}(G) = \Spec_{\CM}^{\EFouter}(G) = \Spec_{\CA}^{\EFone}(G) = \Spec_{\CM}^{\EFone}(G)
+\]
+and has $\beta(G) \le 1$. By Theorem~\ref{thm:unbounded} at $k = 2$, $G_2 \cong G_8^+$ has $8$ vertices and $\beta = 2$ under all four conventions. Hence $8$ is the exact minimum non-unimodal order.
+\end{proof}
+
+\section{Exact computational audit and open problems}\label{sec:audit}
+
+All computational components of Theorems~\ref{thm:unbounded}--\ref{thm:min-order} were verified independently from scratch by a self-contained pure-Python script (\texttt{verify\_ef1\_unbounded.py}, executed under \texttt{python3 -I}, zero floating-point operations in any certificate or valuation, $49{,}255$ exact integer assertions, $0$ failures, runtime $8.6$~seconds).
+
+\subsection{Exhaustive spectral census for all \texorpdfstring{$996$}{996} connected graphs on \texorpdfstring{$1$--$7$}{1-7} vertices}
+
+All non-isomorphic connected graphs on $m = 1, \dots, 7$ vertices were generated inductively from $m = 1$ via exact degree/2-hop-refined canonical adjacency bitstrings, reproducing the exact OEIS A001349 counts $1, 1, 2, 6, 21, 112, 853$ (total $996$). Traceability was decided via exact Held--Karp dynamic programming, bipolar orderability via exact subset-lattice BFS (checking every prefix $P$ and complement $V \setminus P$ connected), and cherries directly from degree-$1$ neighborhoods. Every single one of the $419$ $(G, n)$ $\no$-pairs across all $144$ non-traceable graphs ($140$ cherry Regime-1 pairs, $128$ cherry Regime-2 pairs, and $151$ cherry-free pairs) was certified by an exact integer $\CA$ weight vector verified exhaustively against $100\%$ of connected $n$-partitions (allowing empty bundles) to admit $0$ \emph{plain connected $\EFone$} allocations (and hence $0$ $\EFouter$ allocations). Table~\ref{tab:census} summarizes the complete census.
+
+\begin{table}[htbp]
+\centering
+\caption{Exhaustive spectral census of all $996$ non-isomorphic connected graphs on $1$--$7$ vertices. In the class column, $\textup{y}$ denotes $\yes$ and $\textup{n}$ denotes $\no$ starting at $n = 1$, followed by $\YES$. All four spectra $\Spec_{\CA}^{\EFouter}, \Spec_{\CM}^{\EFouter}, \Spec_{\CA}^{\EFone}, \Spec_{\CM}^{\EFone}$ agree on every graph.}
+\label{tab:census}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrr>{\raggedright\arraybackslash}p{7.8cm}r@{}}
+\toprule
+$m$ & Total & Trace. & Non-tr.\ (Ch./CF) & Exact spectral class distribution & $\no$-pairs \\
+\midrule
+$1$ & $1$ & $1$ & $0$ ($0 / 0$) & $\langle\YES\rangle$: $1$ & $0$ \\
+$2$ & $1$ & $1$ & $0$ ($0 / 0$) & $\langle\YES\rangle$: $1$ & $0$ \\
+$3$ & $2$ & $2$ & $0$ ($0 / 0$) & $\langle\YES\rangle$: $2$ & $0$ \\
+$4$ & $6$ & $5$ & $1$ ($1 / 0$) & $\langle\YES\rangle$: $5$; $\langle\textup{y,n},\YES\rangle$: $1$ & $1$ \\
+$5$ & $21$ & $18$ & $3$ ($3 / 0$) & $\langle\YES\rangle$: $18$; $\langle\textup{y,n,n},\YES\rangle$: $3$ & $6$ \\
+$6$ & $112$ & $91$ & $21$ ($11 / 10$) & $\langle\YES\rangle$: $91$; $\langle\textup{y,n,n,n},\YES\rangle$: $11$; $\langle\textup{y,y,n},\YES\rangle$: $6$; $\langle\textup{y,n,n},\YES\rangle$: $3$; $\langle\textup{y,n},\YES\rangle$: $1$ & $46$ \\
+$7$ & $853$ & $734$ & $119$ ($57 / 62$) & $\langle\YES\rangle$: $734$; $\langle\textup{y,n,n,n,n},\YES\rangle$: $57$; $\langle\textup{y,y,n,n},\YES\rangle$: $38$; $\langle\textup{y,n,n,n},\YES\rangle$: $16$; $\langle\textup{y,n,n},\YES\rangle$: $6$; $\langle\textup{y,n},\YES\rangle$: $2$ & $366$ \\
+\midrule
+Tot. & $996$ & $852$ & $144$ ($72 / 72$) & $0$ non-unimodal graphs; $0$ $\CA$/$\CM$ or $\EFouter$/$\EFone$ separations & $419$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:witnesses} records exact edge lists, connected subset counts (including $\varnothing$), connected $n$-partition counts (allowing empty bundles), and certified integer \emph{plain connected $\EFone$} $\CA$ witnesses for all $8$ critical $7$-vertex cherry-free non-bipolar graphs with $s_4 = \yes$ together with representative graphs for every remaining non-traceable spectral class on $4$--$7$ vertices.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact edge lists (0-indexed), connected subset counts $|\Conn|$, partition counts (allowing empty bundles), and verified integer plain-$\EFone$ $\CA$ witnesses for all $8$ critical $7$-vertex graphs with $s_4 = \yes$ and representatives of every remaining non-traceable class on $4$--$7$ vertices.}
+\label{tab:witnesses}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcc>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{6.55cm}@{}}
+\toprule
+Graph / Class & $m, |E|$ & $|\Conn|$ & Edge list (0-indexed) & Certified plain-$\EFone$ $\CA$ witnesses (and partition counts) \\
+\midrule
+$K_{1,3}$ ($\langle\textup{y,n},\YES\rangle$) & $4, 3$ & $12$ & $(0,1),(0,2),(0,3)$ & $n=2$: $[1,1,1,1]$ \\
+$K_{1,4}$ ($\langle\textup{y,n,n},\YES\rangle$) & $5, 4$ & $21$ & $(0,1),(0,2),(0,3),(0,4)$ & $n=2$: $[1,1,1,1,0]$; $n=3$: $[3,2,2,3,3]$ \\
+$3$-sun ($\langle\textup{y,n},\YES\rangle$) & $6, 6$ & $36$ & $(0,1),(0,2),(0,4),(1,3)$, $(1,4),(4,5)$ & $n=2$: $[1,1,1,1,1,1]$; $n=3$: $\CM$ $\yes$ \\
+$m=6$ $\langle\textup{y,n,n},\YES\rangle$ & $6, 5$ & $28$ & $(0,1),(0,2),(0,3),(1,4),(2,5)$ & $n=2$: $[1,1,1,1,1,1]$; $n=3$: $[3,4,0,3,4,3]$ \\
+$m=6$ $\langle\textup{y,y,n},\YES\rangle$ & $6, 7$ & $48$ & $(0,1),(0,2),(0,3),(0,4),(1,5)$, $(2,5),(3,5)$ & $n=3$: $[1,1,1,1,1,1]$ \\
+$m=7$ $\langle\textup{y,n,n,n},\YES\rangle$ & $7, 7$ & $45$ & $(0,1),(0,2),(0,3),(0,4),(1,5)$, $(2,6),(3,6)$ & $n=2$: $[1,1,1,0,1,0,0]$; $n=3$: $[1,1,1,1,1,0,1]$; $n=4$: $[2,0,3,3,2,2,4]$ \\
+$m=7$ $\langle\textup{y,y,n,n},\YES\rangle$ & $7, 9$ & $83$ & $(0,1),(0,2),(0,3),(0,4),(0,5)$, $(1,6),(2,6),(3,6),(4,6)$ & $n=3$: $[1,1,1,1,1,1,0]$; $n=4$: $[1,1,1,1,1,1,1]$ \\
+\midrule
+$G_7^-$ (\texttt{gi=84}) & $7, 8$ & $53$ & $(0,1),(0,2),(0,3),(0,6),(1,4)$, $(1,6),(2,5),(2,6)$ & $n=2$ ($10$): $[1,1,1,1,1,1,0]$; $n=3$ ($36$), $n=4$ ($71$): $\CM$ $\yes$ \\
+$G_7^+$ (\texttt{gi=118}) & $7, 9$ & $57$ & $(0,1),(0,2),(0,4),(0,6),(1,3)$, $(1,4),(1,6),(4,5),(4,6)$ & $n=2$ ($11$): $[1,1,1,1,1,1,0]$; $n=3$ ($41$), $n=4$ ($82$): $\CM$ $\yes$ \\
+$S(2,2,2)$ (\texttt{gi=85}) & $7, 6$ & $37$ & $(0,1),(0,2),(0,3),(1,4),(2,5)$, $(3,6)$ & $n=2$ ($7$): $[0,1,1,1,1,1,1]$; $n=3$ ($22$): $[1,1,1,3,1,1,4]$; $n=4$ ($42$): $\CM$ $\yes$ \\
+\texttt{gi=86} & $7, 7$ & $46$ & \texttt{gi=85} $+$ $(0,6)$ & $n=2$ ($8$): $[0,1,1,1,1,1,1]$; $n=3$ ($27$): $[1,1,1,3,1,1,4]$; $n=4$ ($53$): $\CM$ $\yes$ \\
+\texttt{gi=90} & $7, 8$ & $58$ & \texttt{gi=85} $+$ $(0,5),(0,6)$ & $n=2$ ($9$): $[0,1,1,1,1,1,1]$; $n=3$ ($33$): $[1,1,1,3,1,1,4]$; $n=4$ ($67$): $\CM$ $\yes$ \\
+\texttt{gi=109} (3-windmill) & $7, 9$ & $74$ & \texttt{gi=85} $+$ $(0,4),(0,5),(0,6)$ & $n=2$ ($10$): $[0,1,1,1,1,1,1]$; $n=3$ ($40$): $[1,1,1,3,1,1,4]$; $n=4$ ($85$): $\CM$ $\yes$ \\
+\texttt{gi=116} & $7, 7$ & $41$ & $(0,1),(0,2),(0,4),(1,3),(1,4)$, $(2,5),(4,6)$ & $n=2$ ($8$): $[1,1,1,1,1,0,1]$; $n=3$ ($27$): $[3,5,11,5,4,13,5]$; $n=4$ ($53$): $\CM$ $\yes$ \\
+\texttt{gi=117} & $7, 8$ & $50$ & \texttt{gi=116} $+$ $(0,5)$ & $n=2$ ($9$): $[1,1,1,1,1,0,1]$; $n=3$ ($33$): $[3,5,11,5,4,13,5]$; $n=4$ ($67$): $\CM$ $\yes$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Weight-bound behavior on \texttt{gi=116} and \texttt{gi=117} at $n = 3$]\label{rem:gi116}
+An exhaustive scan over all $5^7 = 78{,}125$ integer weight vectors in $\{0, 1, 2, 3, 4\}^7$ reveals a subtle contrast between $\EFouter$ and plain $\EFone$ on the pair \texttt{gi=116} and \texttt{gi=117} at $n = 3$. For $\EFouter$, there are $28$ obstructing $\CA$ weight vectors in $\{0, 1, 2, 3, 4\}^7$ for \texttt{gi=116} and $25$ for \texttt{gi=117}, including the shared witness $[1, 2, 3, 0, 2, 3, 0]$ of maximum weight $3$. By contrast, for plain connected $\EFone$, \emph{zero} weight vectors in $\{0, 1, 2, 3, 4\}^7$ obstruct either graph at $n = 3$; larger weights such as the shared witness $[3, 5, 11, 5, 4, 13, 5]$ of Table~\ref{tab:witnesses} are genuinely needed to defeat plain $\EFone$.
+\end{remark}
+
+\subsection{Additional independent verification of \texorpdfstring{$G_k$}{Gk} and constructive \texorpdfstring{$\CM$}{CM} algorithms}
+
+Alongside the $996$-graph census, \texttt{verify\_ef1\_unbounded.py} verified:
+\begin{enumerate}
+  \item \emph{Structure and impossibility on $G_k$ ($k = 1, \dots, 6$):} Confirmed exact vertex counts $(4, 8, 12, 16, 20, 24)$, edge counts $(3, 12, 29, 54, 87, 128) = 4k^2 - 3k + 2$, split-graph partitions $(K, I)$, exact $3$-edge matchings $E(H_j, D_j)$ for all $0 \le j \le k - 2$, and exact isomorphisms $G_1 \cong K_{1,3}$ and $G_2 \cong G_8^+$ ($|\Conn| = 110$, exact connected $n$-partition counts for $n = 1, \dots, 8$: $1/1, 18/17, 85/67, 203/118, 311/108, 363/52, 375/12, 376/1$ allow-empty/strictly non-empty). Exact integer branch-and-bound over all connected $n$-partitions (allowing empty bundles) confirmed $0$ plain-$\EFone$ allocations for every even $n = 2j + 2$ on $G_1$, $G_2$, and $G_3$ under $w^{(k,j)}$: $G_1$ at $n = 2$ ($9$ nodes), $G_2$ at $n = 2$ ($73$ nodes) and $n = 4$ ($287$ nodes), and $G_3$ at $n = 2$ ($1{,}153$ nodes), $n = 4$ ($15{,}803$ nodes), and $n = 6$ ($24{,}738$ nodes). On $G_2$ at $n = 2$, we also verified that $[1, 1, 1, 0, 0, 0, 0, 0]$ blocks $\EFouter$ while admitting a plain-$\EFone$ partition, whereas $[1, 1, 1, 1, 1, 1, 0, 0]$ blocks plain $\EFone$.
+  \item \emph{Invariant-checked $\CM$ trials on $G_1$--$G_6$ ($2{,}680$ trials, $0$ failures):} Across eight exact integer $\CM$ families (small additive, heavy-tailed additive, quadratic supermodular, capped submodular, max-of-additive, min-of-additive, non-submodular synergy bonuses, and tie cliffs), the algorithms of Theorem~\ref{thm:unbounded} Parts~2 and~3 passed $2{,}680/2{,}680$ trials across $G_1$--$G_6$, asserting invariants~(I1)--(I4) and connectivity at every single step.
+  \item \emph{Constructive $\CM$ trials for Theorems~\ref{thm:cf-nm2} and~\ref{thm:min-order} ($46{,}000$ trials, $0$ failures):} Theorem~\ref{thm:cf-nm2} passed $6{,}000/6{,}000$ trials across cherry-free graphs on $4$--$7$ vertices (including full random monotone lattices on $2^m$). The four algorithms of Section~\ref{sec:order7} passed $10{,}000/10{,}000$ exact monotone trials each ($40{,}000$ total, $0$ failures): $3$-sun ($n = 3$), $G_7^-$ ($n = 4$: Greedy $9{,}240$, Stuck~X $236$, Stuck~Y1 $436$, Stuck~Y2 $88$, exercising all Lemma~\ref{lem:realloc4} branches), $G_7^-$ ($n = 3$: Greedy $9{,}465$, Stuck~A $454$, Stuck~B $81$), and $S(2, 2, 2)$ ($n = 4$: $26$ distinct sub-branches exercised).
+\end{enumerate}
+
+\subsection{Scope boundaries and open problems}\label{sec:open}
+
+Several natural questions remain open beyond Theorems~\ref{thm:unbounded}--\ref{thm:min-order}:
+\begin{enumerate}
+  \item \emph{Heterogeneous valuations ($\AAval$ and $\AM$).} Every $\no$ entry of Theorem~\ref{thm:unbounded} transfers immediately to arbitrary additive ($\AAval$) and arbitrary monotone ($\AM$) valuations since $\CA \subset \AAval \subset \AM$. However, our constructive $\yes$ proofs for $G_k$ rely on a single common valuation to select a global minimum bundle (extending~\cite{Lev26,Cor26a}, where $\beta = 2$ on $8$ vertices already holds under $\AM$ for $\EFouter$). Determining whether arbitrarily many alternations persist under $\AAval$ or $\AM$ valuations remains open.
+  \item \emph{Strictly binary additive valuations for $k \ge 3$.} On $8$ vertices, binary weights in $\{0, 1\}^8$ already defeat $\EFouter$ on $H$~\cite{Lev26} and plain $\EFone$ on $G_2 \cong G_8^+$~\cite{Cor26a} at both $n = 2$ and $n = 4$. For $k \ge 3$, Theorem~\ref{thm:unbounded} uses $\{0, 1, 3\}$-valued weights; whether common binary additive valuations can realize $k \ge 3$ alternations remains open.
+  \item \emph{Trees under general $\CA$ or $\CM$ valuations.} Bousquet et al.~\cite{BCTZ26} proved Conjecture~1 on trees under common binary additive valuations. Since $G_k$ has clique number $2k - 1 \ge 3$ for $k \ge 2$, whether every tree has a unimodal spectrum under non-binary $\CA$ or $\CM$ valuations remains open.
+  \item \emph{Minimum order $f(k)$ for $k \ge 3$, minimum edge count at order $8$, and realizable patterns.} Let $f(k)$ be the minimum vertex order of a connected graph with $\beta(G) \ge k$. Theorems~\ref{thm:unbounded} and~\ref{thm:min-order} establish $f(1) = 4$, $f(2) = 8$, and $f(k) \le 4k$ for all $k \ge 1$. Under common binary additive $\EFouter$, Levinstein~\cite[Remark~2.2]{Lev26} showed that $H$ achieves the minimum of $9$ edges at order $8$. Determining whether $f(k) = 4k$ holds for $k \ge 3$, characterizing which arbitrary finite $\yes$/$\no$ patterns are realizable beyond $\langle (\yes, \no)^k, \YES \rangle$, determining the minimum edge count of a non-unimodal $8$-vertex graph under general $\CA$/$\CM$ and plain $\EFone$, and identifying the minimum order ($\ge 8$) at which $\Spec_{\CA}(G)$ and $\Spec_{\CM}(G)$ diverge remain open.
+\end{enumerate}
+
+\section*{Acknowledgments}
+
+AI mathematical reasoning tools assisted with proof exploration, verification scripting, and exposition. Human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
+
+{\small
+\begin{thebibliography}{BCFIMPZ22}
+\raggedright
+\setlength{\itemsep}{2.5pt}
+
+\bibitem[BDDHS26]{BDDHS26}
+S.~Bandopadhyay, A.~Datta, P.~Dey, A.~Hota, and A.~Sahu,
+\emph{Fair, efficient and connected allocations on graphs},
+in Proc.\ 9th International Conference on Algorithmic Decision Theory (ADT~2026),
+2026; preprint \href{https://arxiv.org/abs/2608.18703}{arXiv:2608.18703}.
+
+\bibitem[BESS25]{BESS25}
+X.~Bei, E.~Elkind, E.~Segal-Halevi, and W.~Suksompong,
+\emph{Dividing a graphical cake},
+SIAM J.\ Discrete Math.\ \textbf{39} (2025), no.~1, 19--54.
+\href{https://doi.org/10.1137/22M1500502}{doi:10.1137/22M1500502}.
+
+\bibitem[BCFIMPZ22]{BCFIMPZ22}
+V.~Bil\`o, I.~Caragiannis, M.~Flammini, A.~Igarashi, G.~Monaco, D.~Peters, C.~Vinci, and W.~S. Zwicker,
+\emph{Almost envy-free allocations with connected bundles},
+Games Econom.\ Behav.\ \textbf{131} (2022), 197--221.
+\href{https://doi.org/10.1016/j.geb.2021.11.006}{doi:10.1016/j.geb.2021.11.006}.
+
+\bibitem[BDLPR25]{BDLPR25}
+V.~Bla\v{z}ej, M.~D\c{e}bski, Z.~Lonc, M.~Piecyk, and P.~Rz\c{a}\.zewski,
+\emph{On approximate {MMS} allocations on restricted graph classes},
+preprint, August 2025, \href{https://arxiv.org/abs/2508.06343}{arXiv:2508.06343}.
+
+\bibitem[BCTZ26]{BCTZ26}
+N.~Bousquet, F.~Connor, A.~Totschnig, and S.~Zeitoun,
+\emph{Fair division of graphs: beyond traceability},
+preprint, August 2026, \href{https://arxiv.org/abs/2608.29902}{arXiv:2608.29902}.
+
+\bibitem[BCEIP17]{BCEIP17}
+S.~Bouveret, K.~Cechl\'arov\'a, E.~Elkind, A.~Igarashi, and D.~Peters,
+\emph{Fair division of a graph},
+in Proc.\ 26th International Joint Conference on Artificial Intelligence (IJCAI~2017),
+2017, pp.~135--141.
+\href{https://doi.org/10.24963/ijcai.2017/20}{doi:10.24963/ijcai.2017/20}.
+
+\bibitem[Bud11]{Bud11}
+E.~Budish,
+\emph{The combinatorial assignment problem: approximate competitive equilibrium from equal incomes},
+J.\ Polit.\ Econ.\ \textbf{119} (2011), no.~6, 1061--1103.
+\href{https://doi.org/10.1086/664613}{doi:10.1086/664613}.
+
+\bibitem[CZ24]{CZ24}
+J.~Chen and W.~S. Zwicker,
+\emph{Cutsets and {EF1} fair division of graphs},
+in Proc.\ 23rd International Conference on Autonomous Agents and Multiagent Systems (AAMAS~2024),
+2024, pp.~2192--2194.
+\href{https://doi.org/10.65109/wkem9998}{doi:10.65109/wkem9998};
+full version \href{https://arxiv.org/abs/2402.05884}{arXiv:2402.05884}.
+
+\bibitem[Cor26a]{Cor26a}
+T.~Correia,
+\emph{A non-unimodal $\EFouter$ spectrum on an eight-vertex graph: disproving the Chen--Zwicker spectrum conjecture},
+Zenodo preprint, December 2026.
+\href{https://doi.org/10.5281/zenodo.25053334}{doi:10.5281/zenodo.25053334} (concept DOI \href{https://doi.org/10.5281/zenodo.25053333}{10.5281/zenodo.25053333}).
+
+\bibitem[DEGK25]{DEGK25}
+A.~Deligkas, E.~Eiben, T.-L.~Goldsmith, and V.~Korchemna,
+\emph{{EF1} and {EFX} orientations},
+in Proc.\ 34th International Joint Conference on Artificial Intelligence (IJCAI~2025),
+2025.
+\href{https://doi.org/10.24963/ijcai.2025/7}{doi:10.24963/ijcai.2025/7};
+preprint \href{https://arxiv.org/abs/2409.13616}{arXiv:2409.13616}.
+
+\bibitem[DI26]{DI26}
+M.~Dupr\'e la Tour and A.~Igarashi,
+\emph{From cake-cutting and necklace-splitting to fair division of indivisible items},
+preprint, August 2026, \href{https://arxiv.org/abs/2608.04340}{arXiv:2608.04340}.
+
+\bibitem[HPZ26]{HPZ26}
+H.~Hosseini, S.~Pathak, and Y.~Zhou,
+\emph{Non-monotonicity in fair division of graphs},
+in Proc.\ 40th AAAI Conference on Artificial Intelligence (AAAI~2026),
+vol.~40, no.~20, 2026, pp.~17059--17066.
+\href{https://doi.org/10.1609/aaai.v40i20.38754}{doi:10.1609/aaai.v40i20.38754};
+preprint \href{https://arxiv.org/abs/2511.03629}{arXiv:2511.03629}.
+
+\bibitem[Iga23]{Iga23}
+A.~Igarashi,
+\emph{How to cut a discrete cake fairly},
+in Proc.\ 37th AAAI Conference on Artificial Intelligence (AAAI~2023),
+vol.~37, no.~5, 2023, pp.~5681--5688.
+\href{https://doi.org/10.1609/aaai.v37i5.25705}{doi:10.1609/aaai.v37i5.25705};
+preprint \href{https://arxiv.org/abs/2209.01348}{arXiv:2209.01348}.
+
+\bibitem[IZ24]{IZ24}
+A.~Igarashi and W.~S. Zwicker,
+\emph{Fair division of graphs and of tangled cakes},
+Math.\ Program.\ \textbf{203} (2024), no.~1, 931--975.
+\href{https://doi.org/10.1007/s10107-023-01945-5}{doi:10.1007/s10107-023-01945-5};
+preprint \href{https://arxiv.org/abs/2102.08560}{arXiv:2102.08560}.
+
+\bibitem[Lev26]{Lev26}
+S.~Levinstein,
+\emph{An eight-vertex counterexample to the Chen--Zwicker $\EFouter$ spectrum conjecture},
+Zenodo preprint, 25 November 2026.
+\href{https://doi.org/10.5281/zenodo.24536131}{doi:10.5281/zenodo.24536131}
+(concept DOI \href{https://doi.org/10.5281/zenodo.24536130}{10.5281/zenodo.24536130}).
+
+\bibitem[Suk21]{Suk21}
+W.~Suksompong,
+\emph{Constraints in fair division},
+ACM SIGecom Exchanges \textbf{19} (2021), no.~2, 46--61.
+\href{https://doi.org/10.1145/3505156.3505162}{doi:10.1145/3505156.3505162}.
+
+\bibitem[SL26]{SL26}
+A.~Sun and B.~Li,
+\emph{Connected {EF1} allocations exist in discrete chore cutting},
+in Proc.\ IJCAI-ECAI~2026,
+2026.
+\href{https://doi.org/10.24963/ijcai.2026/393}{doi:10.24963/ijcai.2026/393};
+preprint \href{https://arxiv.org/abs/2609.32545}{arXiv:2609.32545}.
+
+\end{thebibliography}
+}
+
+\end{document}
