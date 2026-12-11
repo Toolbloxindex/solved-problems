@@ -1,0 +1,13 @@
+import RSWShuffling
+
+#print axioms RSWShuffling.theorem_1_commutativity_classification
+#print axioms RSWShuffling.theorem_2_triple_irrational
+#print axioms RSWShuffling.theorem_3_four_irrational
+#print axioms RSWShuffling.theorem_4_four_density_one
+
+#print axioms RSWShuffling.nonvacuity_comm_hooks_4
+#print axioms RSWShuffling.nonvacuity_comm_matchings_4
+#print axioms RSWShuffling.nonvacuity_noncomm_5
+#print axioms RSWShuffling.nonvacuity_triple_small
+#print axioms RSWShuffling.nonvacuity_four_small
+#print axioms RSWShuffling.nonvacuity_four_density
