@@ -22,6 +22,7 @@ This package contains the complete self-contained 45-page LaTeX manuscript, comp
 - `verify/verify_evo_moran.py`: Standalone zero-float Python 3 verification script (2,780 lines, Python 3.10+, standard library only: exact arbitrary-precision integers, `fractions.Fraction`, exact Markov kernel checks, exact linear systems, capped ancestral residuals, and polynomial interval certificates).
 - `verify/certificates.csv`: Exact rational suppressor and weak-selection certificate table across orders $n = 20$ through $500$.
 - `verify/amplifier_certificates.csv`: Exact rational amplifier kernel, gate-expansion, extinction, and step-time certificate table across orders $n = 20$ through $500$.
+- `verify/lean4/`: Complete end-to-end Lean 4.33.1 formalization (`EvoMoranAsymptotics`, 99 `module`-compliant files, 10,312 LOC, zero `sorry`, zero `native_decide`, 109/109 audited declarations strictly `[propext, Classical.choice, Quot.sound]`), with [`STATEMENT_CHECK.md`](verify/lean4/STATEMENT_CHECK.md) and [`VERIFICATION.md`](verify/lean4/VERIFICATION.md).
 
 ## Reproducing Verification and PDF Build
 
@@ -35,7 +36,19 @@ python3 -I -B verify/verify_evo_moran.py --csv verify/certificates.csv --amp-csv
 
 The script exits with status `0`, prints `PASS` after all exact checks (~92 seconds), and reproduces `certificates.csv` and `amplifier_certificates.csv` identically. Omitting `--csv` and `--amp-csv` runs the same verification suite without writing CSV output.
 
-### 2. Compile the manuscript from source
+### 2. Replay the Lean 4 formalization
+
+Requires Lean 4.33.1 (`elan` / `lake`):
+
+```bash
+cd verify/lean4
+lake exe cache get
+lake build
+```
+
+All 99 project modules build with zero warnings (`-DwarningAsError=true`) and `AxiomsCheck.lean` prints strictly `[propext, Classical.choice, Quot.sound]` for all 109 audited declarations.
+
+### 3. Compile the manuscript from source
 
 Requires a standard TeX Live distribution (`pdflatex`, `mathpazo`, `tikz`, `booktabs`, `longtable`, `titlesec`, `fancyhdr`, `hyperref`, `bookmark`):
 
@@ -47,4 +60,4 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
 ## Transparency Note
 
-AI mathematical reasoning tools assisted with construction discovery, proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite algebraic identity, exact Markov kernel check, pair-system bound, capped ancestral residual, polynomial interval sign certificate, and rational enclosure is verified independently without floating-point arithmetic by `verify_evo_moran.py`. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.
+AI mathematical reasoning tools assisted with construction discovery, proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite algebraic identity, exact Markov kernel check, pair-system bound, capped ancestral residual, polynomial interval sign certificate, and rational enclosure is verified independently without floating-point arithmetic by `verify_evo_moran.py`. The main asymptotic suppression, two-fitness rigidity, universal suppression, and optimal strong-amplifier speed theorems are independently machine-checked end-to-end in Lean 4.33.1 (`verify/lean4/`, 99 files, 10,312 LOC, 109/109 standard axioms). Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content.
