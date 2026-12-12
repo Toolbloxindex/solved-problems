@@ -4,7 +4,7 @@ Alice and Bob alternately remove a vertex from a finite connected graph, keeping
 
 ## A strategy for separated positive weights
 
-Let the graph be connected, bipartite and of even order. Assume it has no induced copy of the seven-vertex tree formed by subdividing each edge of a three-leaf star once. If adjacent vertices of positive weight have equal weights, Alice can guarantee at least half the total weight.
+Let the graph be connected, bipartite and of even order. Assume it has no induced copy of the seven-vertex tree formed by subdividing each edge of a three-leaf star once. Assuming all vertex weights are nonnegative, if adjacent vertices of positive weight have equal weights, Alice can guarantee at least half the total weight.
 
 Equivalently, the weight may be a different positive real constant on each connected component of the positive-weight vertices. In particular, when all positive-weight vertices form an independent set, their weights may differ arbitrarily. Either bipartition class may contain positive vertices.
 
