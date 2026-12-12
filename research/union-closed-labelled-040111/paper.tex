@@ -1,0 +1,1339 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=17.5mm,bottom=17.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,topsep=2.5pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Ee}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Qq}{\mathbb{Q}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\Dbin}{D_b}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ovH}{\overline{H}}
+
+\hypersetup{
+  pdftitle={Breaking the Two-Fifths Barrier for Frankl's Union-Closed Sets Conjecture via Resampled Labelled Unions and Four-Indicator Divergence Certificates},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Union-closed sets conjecture, Frankl's conjecture, Shannon entropy, conditional resampling, labelled unions, Shearer inequality, exact rational certificates}
+}
+
+\title[Breaking the Two-Fifths Barrier for Frankl's Union-Closed Sets Conjecture]{Breaking the Two-Fifths Barrier for Frankl's Union-Closed Sets Conjecture via Resampled Labelled Unions and Four-Indicator Divergence Certificates}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{thomas.correia.dc@gmail.com}
+
+\date{12 December 2026}
+
+\subjclass[2020]{Primary 05D05; Secondary 94A17}
+
+\keywords{Union-closed sets conjecture, Frankl's conjecture, Shannon entropy, conditional resampling, labelled unions, Shearer inequality, exact rational certificates}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools and an independent cross-family adversarial audit assisted with proof development, certificate discovery, exposition, and exact verification scripting. Every finite inequality in the proof and every obstruction calculation is certified with zero floating-point operations by the standalone standard-library Python script \texttt{verify\_union\_closed\_040.py} ($23$ entropy bands, $114{,}448$ unordered grid rows, $96{,}596$ reference-pair requirements across $85{,}155$ distinct pairs, analytic low-entropy enclosures, $19$ interval-certified scheme ceilings over $2{,}658$ subdivisions, and $5{,}160$ finite-law audits). Independent human specialist peer review and Lean~4 formalization remain pending; the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every finite union-closed family of distinct finite sets with nonempty union contains an element belonging to strictly more than $40111/100000 = 0.40111$ of its members, providing the first rigorous universal lower bound exceeding two fifths for Frankl's 1979 union-closed sets conjecture. Given a random binary word with every coordinate omission probability at least $59889/100000$, we pair it with an independent copy to form their coordinatewise union, attach one shared binary auxiliary label per coordinate obeying a one-copy independence rule, draw two conditionally independent ordered decompositions given the entire union and label vector, and average the entropies of all four arm-choice unions. We establish the distribution-free entropy inequality $\frac{3}{7} H(Z) + \frac{4}{7} \overline{H}(U) \ge (1 + 10^{-7}) H(X)$. The proof combines simultaneous private mean-preserving grid rounding with shared labels, an exact augmented-space divergence identity, a four-indicator Shearer divergence theorem at coupling weight $\gamma = 3/4$ certifying the full continuum of joint posteriors without any posterior mesh, a conditional-square decoupling across $23$ entropy bands down to $3/10000$ ($114{,}448$ unordered grid rows and $96{,}596$ pair checks), and an analytic low-entropy argument pairing size-biased convexity with a four-union bonus. We also prove sharpness of the history-cost factor $k - 1$ for $k$ returns, certify exact global test ceilings for $19$ unlabelled, partial-information, count-retaining, and iterated resampling schemes, bound the binary-label pure-product ceiling to $(0.40287573, 0.40287574)$, and establish an obstruction proving that this local square-decoupled certificate structure cannot reach $0.401112$. Every finite inequality is certified in exact integer and rational arithmetic by a standalone zero-float Python script.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Frankl's union-closed sets conjecture, proposed in 1979 and recorded by Duffus~\cite{Duf85} (see also the survey of Bruhn and Schaudt~\cite{BS15}), asserts that every finite union-closed family $\cF$ of distinct finite sets with nonempty union contains an element belonging to at least half of the members of $\cF$. For more than four decades no universal positive constant lower bound was known. In November 2022, Gilmer~\cite{Gil22} launched an entropy-method breakthrough by proving a universal lower bound of $0.01$ through a comparison between the entropy of a uniform random member $X \in \cF$ and that of the union $X \cup Y$ of two independent copies. Within days, Sawin~\cite{Saw22}, Chase and Lovett~\cite{CL22}, Alweiss, Huang, and Sellke~\cite{AHS24}, and Pebody~\cite{Peb22} sharpened Gilmer's independent-union analysis to the golden-ratio threshold $\frac{3 - \sqrt{5}}{2} \approx 0.3819660$, which is exact for the approximate union-closed problem~\cite{CL22} and for the single independent-union inequality.
+
+Subsequent advances combined the independent union with additional coupled outputs. Following Sawin's observation~\cite{Saw22}, Yu~\cite{Yu23} and Cambie~\cite{Cam22} reached bounds near $0.38234$ via convex combinations of couplings, and Liu~\cite{Liu23} introduced conditionally i.i.d.\ couplings reaching $\approx 0.38271$ under numerical hypotheses. In 2026, Jiang~\cite{Jia26} proved the unconditional bound $0.38288525$ via global couplings, and Costa and Sadhu~\cite{CS26} proved $0.3828852549667978$ together with a ceiling near $0.38288526$ for their single-coordinate framework. In December 2026, three preprints pushed beyond that single-coordinate ceiling: Astronage~\cite{Ast26} reported $0.3850905$ via common-prefix insertions, Yang and Zhang~\cite{YZ26} (10 December 2026) reported $0.3888$ by combining three sampling experiments including conditional resampling given multiplicities on a dynamically pruned retained set, and the present author~\cite{Cor26a} (12 December 2026) broke the $0.39$ barrier with the exact rational threshold $781/2000 = 0.3905$ via union-only resampled decompositions.
+
+In this paper we break the two-fifths ($2/5 = 0.40$) barrier with a completely self-contained proof yielding the exact rational threshold $40111/100000 = 0.40111$.
+
+\begin{theorem}[Breaking the $2/5$ barrier for union-closed families]\label{thm:family}
+Every finite union-closed family $\cF$ of distinct finite sets with nonempty union contains an element belonging to strictly more than
+\[
+  c := \frac{40111}{100000} = 0.40111
+\]
+of its members. Equivalently, if $\cF$ has $N_{\cF} = |\cF|$ members, some element occurs in at least $\lfloor 40111 N_{\cF} / 100000 \rfloor + 1$ members.
+\end{theorem}
+
+Theorem~\ref{thm:family} improves the $781/2000 = 0.3905$ threshold of~\cite{Cor26a} by $0.01061$, the $0.3888$ bound of~\cite{YZ26} by $0.01231$, and the independent-union threshold $\frac{3 - \sqrt{5}}{2}$ by more than $0.01914$. Frankl's conjecture at $1/2$ remains open. Table~\ref{tab:progression} and Figure~\ref{fig:progression} summarize the progression of universal lower bounds since Gilmer's breakthrough.
+
+\begin{table}[t]
+\centering
+\caption{Progression of universal constant lower bounds on the maximum element frequency in finite union-closed families with nonempty union, crossing both the $0.39$ and $2/5 = 0.40$ barriers.}\label{tab:progression}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{} l l l r @{}}
+\toprule
+Reference & Year & Method summary & Lower bound \\
+\midrule
+Gilmer~\cite{Gil22} & 2022 & Independent union $X \cup Y$ (entropy method) & $0.0100000$ \\
+Sawin~\cite{Saw22}; Chase and Lovett~\cite{CL22}; & 2022 & Sharp independent-union bound $(3-\sqrt{5})/2$ & $0.3819660$ \\
+\quad Alweiss, Huang, and Sellke~\cite{AHS24}; Pebody~\cite{Peb22} & & & \\
+Yu~\cite{Yu23}; Cambie~\cite{Cam22} & 2022--23 & Convex combination of couplings (after Sawin) & $\approx 0.3823400$ \\
+Liu~\cite{Liu23} & 2023 & Conditionally i.i.d.\ coupling (numerical hyp.) & $\approx 0.3827100$ \\
+Jiang~\cite{Jia26} & 2026 & Global coupling balancing union multiplicities & $0.3828853$ \\
+Costa and Sadhu~\cite{CS26} & 2026 & Combined protocols (single-coord.\ ceiling) & $0.3828853$ \\
+Astronage~\cite{Ast26} & 2026 & Common-prefix insertions and trace decoding & $0.3850905$ \\
+Yang and Zhang~\cite{YZ26} & 2026 & Multi-experiment resampling with retained set & $0.3888000$ \\
+Correia~\cite{Cor26a} & 2026 & Union-only resampled decompositions & $781/2000 = 0.39050$ \\
+\textbf{This paper (Theorem~\ref{thm:family})} & \textbf{2026} & \textbf{Resampled labelled unions, $4$-indicator cert.} & \textbf{$0.40111$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=5.5cm,
+  ylabel={Universal frequency lower bound $c$},
+  ymin=0.3805, ymax=0.4045,
+  xmin=0.4, xmax=8.6,
+  xtick={1,2,3,4,5,6,7,8},
+  xticklabels={
+    {\shortstack{Sawin et al.\\2022}},
+    {\shortstack{Yu / Cambie\\2022--23}},
+    {\shortstack{Liu\\2023}},
+    {\shortstack{Jiang / CS\\2026}},
+    {\shortstack{Astronage\\Dec 2026}},
+    {\shortstack{Yang \& Zhang\\Dec 2026}},
+    {\shortstack{Correia\\Dec 2026}},
+    {\shortstack{\textbf{This paper}\\Dec 2026}}
+  },
+  xticklabel style={font=\scriptsize, align=center},
+  ytick={0.382,0.386,0.390,0.394,0.398,0.402},
+  yticklabels={$0.382$,$0.386$,$0.390$,$0.394$,$0.398$,$0.402$},
+  yticklabel style={font=\footnotesize},
+  label style={font=\small},
+  ymajorgrids=true,
+  grid style={dashed,gray!28},
+]
+\addplot[dotted, thick, color=gray!65!black, domain=0.4:8.6] {0.3900};
+\node[anchor=south west, font=\scriptsize, color=gray!60!black] at (axis cs:0.52,0.39015) {$0.39$ barrier};
+
+\addplot[dashed, thick, color=red!70!black, domain=0.4:8.6] {0.4000};
+\node[anchor=south west, font=\scriptsize, color=red!70!black] at (axis cs:0.52,0.40020) {$2/5 = 0.40$ barrier};
+
+\addplot[thick, color=blue!72!black, mark=*, mark size=2.1pt] coordinates {
+  (1,0.3819660)
+  (2,0.3823400)
+  (3,0.3827100)
+  (4,0.3828853)
+  (5,0.3850905)
+  (6,0.3888000)
+  (7,0.3905000)
+  (8,0.4011100)
+};
+
+\addplot[only marks, mark=star, mark size=3.8pt, color=orange!85!black, thick] coordinates {
+  (8,0.4011100)
+};
+
+\node[anchor=south, font=\scriptsize, color=black!80] at (axis cs:1,0.38235) {$0.38197$};
+\node[anchor=south, font=\scriptsize, color=black!80] at (axis cs:2,0.38275) {$0.38234$};
+\node[anchor=south, font=\scriptsize, color=black!80] at (axis cs:3,0.38310) {$0.38271$};
+\node[anchor=north west, font=\scriptsize, color=black!80] at (axis cs:4.02,0.38295) {$0.38289$};
+\node[anchor=south east, font=\scriptsize, color=black!80] at (axis cs:4.92,0.38545) {$0.38509$};
+\node[anchor=south east, font=\scriptsize, color=black!80] at (axis cs:5.90,0.38910) {$0.38880$};
+\node[anchor=north west, font=\scriptsize, color=black!80] at (axis cs:7.06,0.39065) {$0.39050$};
+\node[anchor=south east, font=\scriptsize\bfseries, color=blue!65!black] at (axis cs:7.92,0.40145) {$40111/100000 = 0.40111$};
+\end{axis}
+\end{tikzpicture}
+\caption{Evolution of universal frequency lower bounds for Frankl's union-closed sets conjecture since November 2022 (Table~\ref{tab:progression}). Theorem~\ref{thm:family} breaks the two-fifths barrier by $+0.00111$, improving by $+0.01061$ over~\cite{Cor26a} and $+0.01231$ over~\cite{YZ26}.}\label{fig:progression}
+\end{figure}
+
+\subsection{The resampled labelled-union entropy theorem}\label{sec:entropy-thm}
+
+Throughout the proof put
+\begin{equation}\label{eq:params}
+  c := \frac{40111}{100000}, \qquad s := 1 - c = \frac{59889}{100000}, \qquad
+  \epsilon := \frac{1}{10^7}, \qquad \gamma := \frac{3}{4}, \qquad
+  e_* := \frac{3}{10000}.
+\end{equation}
+All decimals appearing in inequalities denote exact rational numbers. We use natural logarithms ($\ln$) and finite probability spaces throughout. A \emph{word} means the binary vector of membership bits of a set in a fixed coordinate order, where a zero denotes an omission and union is the coordinatewise maximum.
+
+Let $X = (X_1, \dots, X_n)$ have an arbitrary probability law on binary words of length $n$, satisfying $\Pp(X_i = 0) \ge s$ at every coordinate $i \in \{1, \dots, n\}$. Take an independent copy $Y$ of $X$, write $P := (X, Y)$ for the ordered pair of words, and form their union $Z := X \cup Y$. In Section~\ref{sec:labels} we construct a vector of auxiliary coordinate labels $L = (L_1, \dots, L_n)$ jointly with $P$ and draw two conditionally independent ordered copies $P^1, P^2$ from the conditional law of $P$ given the \emph{entire} shared pair $C := (Z, L)$. Writing $P^a = (P^{a,1}, P^{a,2})$ for $a \in \{1, 2\}$, define the four arm-choice unions and their mean entropy by
+\begin{equation}\label{eq:U-def}
+  U_{jk} := P^{1,j} \cup P^{2,k} \quad (j, k \in \{1, 2\}),
+  \qquad
+  \ovH(U) := \frac{1}{4}\sum_{j,k=1}^2 H(U_{jk}).
+\end{equation}
+Each union $U_{jk}$ uses the same choice of arms $(j, k)$ across all coordinates of the word. Notice that $L$ may depend on the law of $X$; the labels serve purely as auxiliary information for conditional sampling and need no representation by sets in $\cF$.
+
+\begin{theorem}[Resampled labelled-union entropy inequality]\label{thm:entropy}
+For every random binary word $X = (X_1, \dots, X_n)$ satisfying $\Pp(X_i = 0) \ge s = \frac{59889}{100000}$ at every coordinate $i \in \{1, \dots, n\}$, the auxiliary labels $L$ constructed in Sections~\ref{sec:labels} and~\ref{sec:cert} satisfy
+\begin{equation}\label{eq:main-ent}
+  \frac{3}{7} H(Z) + \frac{4}{7} \ovH(U) \;\ge\; (1 + \epsilon) H(X).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Divergence form and deduction of Theorem~\ref{thm:family}]\label{cor:family}
+Let $\cF$ be a finite union-closed family of $N_{\cF} = |\cF|$ distinct finite sets with nonempty union. Under the omission hypothesis $\Pp(X_i = 0) \ge s$ for all $i$, every probability law $\cL(X)$ supported on $\cF$ satisfies
+\begin{equation}\label{eq:div-form}
+  \frac{3}{7} D\big(\cL(Z) \,\|\, \Unif(\cF)\big)
+  + \frac{4}{7} \cdot \frac{1}{4}\sum_{j,k=1}^2 D\big(\cL(U_{jk}) \,\|\, \Unif(\cF)\big)
+  \;\le\; \ln N_{\cF} - (1 + \epsilon) H(X).
+\end{equation}
+In particular, Theorem~\ref{thm:entropy} implies Theorem~\ref{thm:family}.
+\end{corollary}
+
+\begin{proof}
+Because every original arm $X, Y$ and every resampled arm $P^{a,j}$ lies in $\cF$ almost surely, union closure implies that $Z$ and each $U_{jk}$ are supported on $\cF$. For any law $\nu$ supported on $\cF$, expanding the Kullback-Leibler divergence against $\Unif(\cF)$ gives $D(\nu \| \Unif(\cF)) = \ln N_{\cF} - H(\nu)$, so~\eqref{eq:div-form} is equivalent to~\eqref{eq:main-ent}.
+
+To deduce Theorem~\ref{thm:family}, take the union of $\cF$ as the ground set and let $X \sim \Unif(\cF)$. If $N_{\cF} = 1$, the single member of $\cF$ is nonempty by hypothesis, so any of its elements has frequency $1 > c$. If $N_{\cF} > 1$ and every element had frequency at most $c$, then $\Pp(X_i = 0) \ge s$ for all $i$ and $H(X) = \ln N_{\cF} > 0$. By union closure each entropy on the left of~\eqref{eq:main-ent} is at most $\ln N_{\cF} = H(X)$, contradicting~\eqref{eq:main-ent}.
+\end{proof}
+
+\subsection{Why share a label? An endpoint illustration}\label{sec:why-label}
+
+Two new mechanisms lift the threshold past $2/5$: (i) a four-indicator divergence inequality (Section~\ref{sec:four-ind}) that allows weight $4/7 \approx 0.5714$ on the resampled output $\ovH(U)$ instead of weights bounded below $1/2$ in earlier single-output analyses, and (ii) one shared binary auxiliary label per coordinate that adjusts how often precisely one arm omits a present coordinate.
+
+A pure product at the theorem's endpoint $s = 59889/100000$ illustrates why the shared label is indispensable even at weight $4/7$. Suppose the coordinates of $X$ are independent with omission probability $s$. Without labels, each returned union $U_{jk}$ has independent coordinates with omission probability $p = 2s^2/(1 + s)$. With the shared binary label rule of Sections~\ref{sec:labels} and~\ref{sec:cert}, let $t$ denote the conditional probability of label~$1$ given that the current pair has precisely the first arm omitted; by symmetry this is also the conditional probability given that precisely the second arm is omitted. Conditional on $Z_i = 1$ and label $j \in \{1, 2\}$, a specified arm's omission probability is $s(1 - s) t_j / ((1 - s^2)\lambda_j)$, where $(t_1, t_2) = (t, 1 - t)$ and $\lambda = (4/5, 1/5)$. Squaring these probabilities for two independent returns and averaging over $Z_i$ and the label gives the new returned omission probability
+\begin{equation}\label{eq:endpoint-q}
+  q = s^2 + \frac{s^2(1 - s)^2}{1 - s^2}\left(\frac{5 t^2}{4} + 5(1 - t)^2\right).
+\end{equation}
+On a product input the rule factors over coordinates, so every output is a product law. In the first entropy band the explicit integer table gives $0.9859273121 < t < 0.9859273122$. The routine \texttt{endpoint\_demo} in \texttt{verify\_union\_closed\_040.py} certifies the open intervals in Table~\ref{tab:endpoint} for the returned omission probability and the weighted entropy ratio $(3 h(s^2) + 4 h(\text{omission})) / (7 h(s))$.
+
+\begin{table}[t]
+\centering
+\caption{Exact open intervals certified by \texttt{endpoint\_demo} for a pure product input at omission probability $s = 59889/100000$ ($c = 0.40111$). Without labels, the $(3/7, 4/7)$ weighted output already loses entropy; sharing one binary label per coordinate moves the returned omission closer to $1/2$ and restores strict entropy gain.}\label{tab:endpoint}
+\footnotesize
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{} l r r @{}}
+\toprule
+Information shared & Returned omission interval & Weighted entropy ratio interval \\
+\midrule
+Union only ($Z$) & $(0.4486477895,\; 0.4486477896)$ & $(0.9989790303,\; 0.9989790304)$ \\
+Union and label ($Z, L$) & $(0.4680881997,\; 0.4680881998)$ & $(1.0017326595,\; 1.0017326596)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sharing the label moves the returned output bit closer to a fair bit on this product law. The main technical work of the proof is to preserve a strict entropy gain when the coordinates of $X$ have arbitrary dependence.
+
+\subsection{Entropy conventions, attribution, and structure of the paper}\label{sec:conventions}
+
+For a finite probability vector $p = (p_j)$, write $H(p) := -\sum_j p_j \ln p_j$, $h(x) := H(x, 1 - x)$ for $x \in [0, 1]$, and $D(p \| q) := \sum_{p_j > 0} p_j \ln(p_j / q_j)$. Zero-mass terms contribute zero, and a vanishing reference mass at a positive actual mass yields $+\infty$. Write $\Dbin(x \| y) := D((x, 1 - x) \| (y, 1 - y))$ for binary divergence. Conditional entropy and conditional divergence denote averages under the actual law of the conditioning variables; null events require no chosen posteriors.
+
+We use only elementary entropy identities. The elementary bound $\ln x \le x - 1$ for $x > 0$ yields $D(p \| q) \ge 0$, and taking a uniform reference yields $H(p) \le \ln|\supp(p)|$. Factoring each joint mass into a marginal times a conditional and expanding logarithms proves the chain rules for entropy and divergence; for divergence, the joint divergence equals the marginal divergence plus the expected conditional divergence. In particular, deterministic projection cannot increase divergence (by placing the projected variable first in the chain rule). Averaging the divergence of a conditional law from its marginal equals the entropy lost upon conditioning, which is nonnegative; applying this to a mixture index proves concavity of entropy. We write $I(B; D) := H(B) + H(D) - H(B, D)$.
+
+As in~\cite{Cor26a}, the resampling setup builds on the conditional resampling framework of Yang and Zhang~\cite{YZ26}, and the low-entropy size-bias argument follows Pebody~\cite{Peb22}. Our proof is completely self-contained and assumes no theorem, lemma, or numerical certificate from prior work.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:labels} defines the private mean-preserving grid rounding and shared coordinate labels simultaneously across all sites. Section~\ref{sec:costs} establishes the exact conditioning-cost identity, the augmented-space reference change, and the reduction to coordinatewise bounds. Section~\ref{sec:four-ind} proves the four-indicator Shearer divergence theorem at $\gamma = 3/4$, eliminating arbitrary joint posteriors analytically without a posterior mesh. Section~\ref{sec:grid} introduces the conditional-square decoupling and pointwise band inequalities. Section~\ref{sec:cert} specifies the explicit labelling rule, the $23$-band integer certificate, and the exact outward-rounded integer arithmetic. Section~\ref{sec:low} completes the proof of Theorems~\ref{thm:entropy} and~\ref{thm:family} in the low-entropy regime $e \le e_* = 3/10000$. Sections~\ref{sec:ceilings} and~\ref{sec:obstructions} are logically separate from~\eqref{eq:main-ent}: Section~\ref{sec:ceilings} proves sharpness of the $k - 1$ history-cost factor and certifies exact global test ceilings for $19$ resampling schemes, while Section~\ref{sec:obstructions} analyzes the breakdown of the earlier product-kernel relaxation, computes the binary-label pure-product ceiling, and establishes the exact obstruction at $0.401112$ for this local square-decoupled certificate method. Section~\ref{sec:verify} summarizes the standalone zero-float verifier, structural checkpoints, and independent finite-law audits.
+
+\section{Forecasts, private rounding, and shared labels}\label{sec:labels}
+
+Fix a coordinate $i \in \{1, \dots, n\}$. Write $T := P_{<i}$ for the prefix pair of words, $A := Z_i$ for the current union bit, and
+\begin{equation}\label{eq:local-forecasts}
+  Q := \Pp(X_i = 0 \mid X_{<i}), \quad Q' := \Pp(Y_i = 0 \mid Y_{<i}), \quad
+  m := \Ee[Q], \quad e := \Ee[h(Q)], \quad u := H(A \mid T) = \Ee[h(Q Q')].
+\end{equation}
+Here $Q$ and $Q'$ are independent with the same law, $m \ge s$, and $\sum_{i=1}^n e_i = H(X)$ by the chain rule (where $e_i$ denotes $e$ at site $i$, and similarly $u_i$ for $u$). Conditional on $T$, the two membership bits $(X_i, Y_i)$ are independent before labelling.
+
+The following three-step prescription specifies a joint conditional law for the current bit pair $P_i = (X_i, Y_i)$, an auxiliary node pair $J = (x, y)$, and a coordinate label $L_i$, conditional on $T$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Private mean-preserving rounding.} If $e \le e_*$, set $J := (Q, Q')$. Otherwise select a band containing $e$ from the $23$-band partition of Section~\ref{sec:cert} together with its strictly increasing node grid. Round each forecast $Q$ and $Q'$ independently to its two adjacent grid nodes with probabilities preserving its expectation: on a grid interval $[a, b]$ with $a < b$, the upper node $b$ receives probability $(Q - a)/(b - a)$ and the lower node $a$ receives probability $(b - Q)/(b - a)$; at a grid node take that value with probability $1$.
+  \item \emph{Union bit and independent label.} Conditional on $(T, J)$, the intended arm marginals are independent with omission probabilities $x$ and $y$. Set $M := 1 - xy$. Draw $A \in \{0, 1\}$ with $\Pp(A = 1 \mid T, J) = M$. Draw $L_i$ from a fixed distribution $\lambda$ independently of $(T, J, A)$, using a constant label when $e \le e_*$ and $\lambda = (4/5, 1/5)$ otherwise.
+  \item \emph{Conditional bit-pair split.} At $A = 0$ set $P_i = (0, 0)$. At $A = 1$ the three possible states are (first arm omitted, second arm omitted, neither omitted), whose unconditional probabilities given $(T, J, A = 1)$ before revealing $L_i$ must equal
+  \begin{equation}\label{eq:pJ-prior}
+    p_J := \frac{1}{M}\big(x(1 - y),\; y(1 - x),\; (1 - x)(1 - y)\big).
+  \end{equation}
+  For any probability vectors $p_{J, \ell}$ on these three states satisfying $\sum_\ell \lambda_\ell p_{J, \ell} = p_J$, draw the state of $P_i$ from $p_{J, L_i}$. Section~\ref{sec:cert} specifies $p_{J, \ell}$ explicitly on each grid; when $e \le e_*$ take $p_{J, \ell} := p_J$. When $M = 0$, all terms multiplied by $M$ vanish identically and the posterior at $A = 1$ is immaterial; define the associated cost to be $0$.
+\end{enumerate}
+
+\begin{proposition}[Simultaneous sitewise coupling and private node reattachment]\label{prop:coupling}
+The following properties hold for the sitewise prescription above.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Integrating out $L_i$ recovers the conditional product law of $P_i$ given $(T, J)$ with omission chances $(x, y)$, and integrating out the independent roundings recovers the exact original law of $P_i$ given $T$. Unconditionally, the components $x, y$ of $J$ are independent and identically distributed.
+  \item Drawing the original word pair $P$ first, and then attaching $(J_i, L_i)$ independently across coordinates $i \in \{1, \dots, n\}$ conditional on $P$ via Bayes' formula from the one-site conditional law of $(J_i, L_i)$ given $(T_i, P_i)$ (defined on positive masses), produces a valid joint law of $(P, J_1, \dots, J_n, L)$ whose single-site marginals match the prescription above. In particular, in one copy,
+  \begin{equation}\label{eq:one-copy-indep}
+    H(A \mid T, L_{<i}) = u, \qquad \cL(L_i \mid T, L_{<i}, A) = \lambda.
+  \end{equation}
+  \item Only $C = (Z, L)$ is shared when drawing the two conditionally independent copies $P^1, P^2$. Attaching private node pairs $J_i^a$ to each returned copy $P^a$ ($a \in \{1, 2\}$) independently using the one-copy posterior given $(T^a, P_i^a, L_i)$ yields two augmented copies $(P^1, J^1, L)$ and $(P^2, J^2, L)$ that remain conditionally independent given $C$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~\textup{(i)} follows directly from $\sum_\ell \lambda_\ell p_{J,\ell} = p_J$, $\Ee[x \mid T] = Q$, $\Ee[y \mid T] = Q'$, and the independence of $(Q, Q')$ and of the two roundings. For~\textup{(ii)}, conditional on $P$, the past labels $L_{<i}$ depend only on the prefix $T_i = P_{<i}$ and fresh independent randomness, so given $T_i$ they carry no additional information about $(P_i, J_i, L_i)$; this immediately gives~\eqref{eq:one-copy-indep}. For~\textup{(iii)}, under the simultaneous construction of~\textup{(ii)}, the conditional law of $(J_1, \dots, J_n)$ given $(P, L)$ factors over sites $i$ into the one-copy kernels $\cL(J_i \mid T_i, P_i, L_i)$ because $(J_i, L_i)$ are conditionally independent across $i$ given $P$ and each depends only on $(T_i, P_i)$. Hence applying those same kernels independently to the conditionally independent copies $P^1, P^2$ given $C$ reproduces two conditionally independent draws from the augmented law given $C$.
+\end{proof}
+
+\section{Conditioning costs and changing the reference law}\label{sec:costs}
+
+At site $i$, define the joint past $V := (T^1, T^2, L_{<i})$, set $v = v_i := H(A \mid V)$, and put
+\[
+  b_i := \frac{1}{4}\sum_{j,k=1}^2 H\big((U_{jk})_i \mid V\big).
+\]
+We suppress the subscript $i$ on local variables when unambiguous. Because $V$ determines the prefixes $(U_{jk})_{<i}$ of all four arm-choice unions, the chain rule and conditioning give
+\begin{equation}\label{eq:Hbar-lower}
+  \ovH(U) \;\ge\; \sum_{i=1}^n b_i.
+\end{equation}
+
+Write $W := (P, L)$ for the unaugmented copy (omitting private nodes), and write $W^1 = (P^1, L)$, $W^2 = (P^2, L)$ for the two copies sharing $C = (Z, L)$. Define $R_i$ as the expected conditional divergence given $(V, A)$ of the actual law of $(L_i, P_i^1, P_i^2)$ from the following \emph{one-copy reference law}:
+\begin{itemize}
+  \item First draw $L_i$ with distribution $\lambda$.
+  \item Conditional on $L_i$, draw $P_i^1$ and $P_i^2$ independently, each from its one-copy conditional law given its own prefix $T^a$, the union bit $A$, and $L_i$.
+\end{itemize}
+By the one-copy marginals, this reference assigns positive mass to every outcome having positive actual probability. Writing $\sigma_i := H(P_i \mid T, A, L_i)$, the average cross-entropy against this reference is $H(L_i) + 2\sigma_i$, so
+\begin{equation}\label{eq:Ri-def}
+  R_i = H(L_i) + 2\sigma_i - H(L_i, P_i^1, P_i^2 \mid V, A).
+\end{equation}
+
+\begin{lemma}[Shared-information chain rule]\label{lem:HZ-lower}
+We have
+\begin{equation}\label{eq:HC-id}
+  H(C) = \sum_{i=1}^n \big(2 u_i - v_i + H(L_i) + R_i\big),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:HZ-lower}
+  H(Z) \;\ge\; \sum_{i=1}^n (2 u_i - v_i + R_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $C = (Z, L)$ is a deterministic function of either $W^a$ and $W^1, W^2$ are conditionally independent given $C$, we have $I(W^1; W^2) = H(W^1) - H(W^1 \mid W^2) = H(W^1) - H(W^1 \mid C) = H(C)$. By~\eqref{eq:one-copy-indep} and the chain rule, the single-copy entropy increment at coordinate $i$ is
+\[
+  H(P_i, L_i \mid T, L_{<i})
+  = H(A \mid T, L_{<i}) + H(L_i \mid T, L_{<i}, A) + H(P_i \mid T, L_{<i}, A, L_i)
+  = u_i + H(L_i) + \sigma_i,
+\]
+since past labels carry no extra information about $P_i$ given $(T, A, L_i)$. For the joint pair $(W^1, W^2)$, both copies share the same union bit $A$ and the same label $L_i$, so by~\eqref{eq:Ri-def} the joint increment at coordinate $i$ is
+\[
+  H(P_i^1, P_i^2, L_i \mid V)
+  = H(A \mid V) + H(L_i, P_i^1, P_i^2 \mid V, A)
+  = v_i + H(L_i) + 2\sigma_i - R_i.
+\]
+Subtracting the joint increment from twice the single-copy increment and summing over $i$ yields~\eqref{eq:HC-id}. Finally, subadditivity $H(C) = H(Z, L) \le H(Z) + \sum_{i=1}^n H(L_i)$ cancels $\sum_i H(L_i)$ and proves~\eqref{eq:HZ-lower}.
+\end{proof}
+
+Crucially, $R_i$ accounts completely for all posterior dependence between the two returned copies and the label; we make no assumption of conditional independence given $(V, A)$ or even given $(V, A, L_i)$.
+
+\subsection{Changing the reference law on the augmented space}\label{sec:ref-change}
+
+At a fixed coordinate $i$, augment both the actual law and the reference law defining $R_i$ by attaching private nodes $J^1, J^2$ via the identical conditional kernels $\cL(J^a \mid T^a, P_i^a, L_i)$ of Proposition~\ref{prop:coupling}\textup{(iii)}. By the divergence chain rule, augmenting both distributions by the same conditional kernel leaves the divergence $R_i$ strictly unchanged. In the augmented reference law, after drawing $L_i \sim \lambda$, we may equivalently:
+\begin{itemize}
+  \item draw each $J^a$ independently from its one-copy conditional law given $(T^a, A)$ (which is independent of $L_i$ by construction); and
+  \item at $A = 1$ draw each bit pair $P_i^a$ independently from $p_{J^a, L_i}$, or set $P_i^a = (0, 0)$ at $A = 0$.
+\end{itemize}
+
+Now, for each node pair $J$ and label value $\ell$, let $\rho_{J, \ell}$ be any probability vector on the three states that is strictly positive on $\supp(p_{J, \ell})$ whenever $M > 0$. Define a modified reference law by replacing $p_{J^a, L_i}$ with $\rho_{J^a, L_i}$ in the second bullet only, and set
+\begin{equation}\label{eq:dJ-def}
+  d_J := \sum_\ell \lambda_\ell D(p_{J, \ell} \,\|\, \rho_{J, \ell}).
+\end{equation}
+
+\begin{lemma}[Exact cost of changing the reference]\label{lem:ref-change}
+The expected conditional divergence $R'_i$ of the augmented actual law from the modified reference law satisfies
+\begin{equation}\label{eq:Rprime}
+  R'_i = R_i + 2 \Ee[M d_J].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At $A = 0$ the two reference laws coincide identically. At $A = 1$, the log likelihood ratio between the original augmented reference and the modified augmented reference equals
+\[
+  \ln\frac{p_{J^1, L_i}(P_i^1)}{\rho_{J^1, L_i}(P_i^1)}
+  + \ln\frac{p_{J^2, L_i}(P_i^2)}{\rho_{J^2, L_i}(P_i^2)}.
+\]
+Taking expectation under the actual joint law, each summand depends solely on a single copy $(T^a, A, J^a, L_i, P_i^a)$. By the one-copy marginal of Proposition~\ref{prop:coupling}, conditional on $(T^a, J^a)$, the event $\{A = 1\}$ has probability $M$, $L_i$ has law $\lambda$ independent of $(T^a, J^a, A)$, and $P_i^a$ has law $p_{J^a, L_i}$. Averaging each summand therefore yields $\Ee[M d_J]$, giving~\eqref{eq:Rprime}.
+\end{proof}
+
+\subsection{Projection to the five single-omission outcomes}\label{sec:proj}
+
+For a realization of $V$, write $t := \Pp(A = 0 \mid V)$. Conditional on $(V, A = 1, J^1, J^2)$, each bit pair $P_i^1, P_i^2$ contains at least one~$1$, so at most one of the four arm-choice union bits $(U_{jk})_i$ can equal~$0$. Fix an enumeration $j \in \{1, 2, 3, 4\}$ of the four arm pairs $(a, b) \in \{1, 2\}^2$. Let $r_1, \dots, r_4$ denote the actual conditional probabilities (given $V, A = 1, J^1, J^2$) of these four mutually exclusive single-omission events, and let $r_0 := 1 - \sum_{j=1}^4 r_j$ denote the probability that all four union bits equal~$1$. Write $y_0, y_1, \dots, y_4$ for the corresponding conditional probabilities under the modified reference law given $(V, A = 1, J^1, J^2)$; explicitly, for arm pair $(a, b)$,
+\begin{equation}\label{eq:yab-def}
+  y_{ab} = \sum_\ell \lambda_\ell
+    \rho_{J^1, \ell}(\text{arm } a \text{ omitted})\,
+    \rho_{J^2, \ell}(\text{arm } b \text{ omitted}),
+  \qquad
+  y_0 = 1 - \sum_{a,b=1}^2 y_{ab}.
+\end{equation}
+Notice that under the modified reference law, $L_i$ retains law $\lambda$ even after $(J^1, J^2)$ are fixed, whereas under the actual law $L_i$ may have an arbitrary conditional distribution given $(V, A = 1, J^1, J^2)$.
+
+Let $\Ee_*$ denote the actual conditional expectation over $(J^1, J^2)$ given $(V, A = 1)$.
+
+\begin{proposition}[Reduction to a local posterior inequality]\label{prop:local-red}
+Suppose $B = B(J^1, J^2)$ is a real-valued function such that, for every realization of $(J^1, J^2)$, every $t \in [0, 1]$, and every five-outcome distribution $r = (r_0, \dots, r_4)$ supported on $\supp(y)$,
+\begin{equation}\label{eq:post-req}
+  \frac{1}{4}\sum_{j=1}^4 h\big(t + (1 - t) r_j\big) - \gamma h(t)
+  + \gamma (1 - t) D(r \| y) \;\ge\; (1 - t) B.
+\end{equation}
+Then at coordinate $i$,
+\begin{equation}\label{eq:local-est}
+  b_i + \gamma (2 u_i - v_i + R_i)
+  \;\ge\; 2\gamma u_i - 2\gamma \Ee[M d_J] + \Ee\big[\ind_{\{A=1\}} B(J^1, J^2)\big].
+\end{equation}
+Consequently, if the right-hand side of~\eqref{eq:local-est} is at least $(1 + \gamma)(1 + \epsilon) e_i$ at every coordinate $i$, then Theorem~\ref{thm:entropy} holds.
+\end{proposition}
+
+\begin{proof}
+Dropping the nonnegative divergence contribution at $A = 0$, dropping the nonnegative marginal divergence of $(J^1, J^2)$ given $(V, A = 1)$, and projecting the conditional divergence of $(L_i, P_i^1, P_i^2)$ onto the five-outcome vector of union-bit omissions gives
+\begin{equation}\label{eq:Rprime-proj}
+  R'_i \;\ge\; \Ee_V\big[(1 - t) \Ee_* D(r \| y)\big].
+\end{equation}
+For each arm choice $j \in \{1, 2, 3, 4\}$, the omission probability of $(U_j)_i$ conditional on $V$ alone is $t + (1 - t) \Ee_*[r_j]$. By concavity of $h$ (Jensen's inequality applied with $t$ held fixed, without replacing $t$ by a posterior given private nodes),
+\begin{equation}\label{eq:bi-jensen}
+  b_i = \Ee_V\!\left[\frac{1}{4}\sum_{j=1}^4 h\big(t + (1 - t)\Ee_*[r_j]\big)\right]
+  \;\ge\; \Ee_V \Ee_*\!\left[\frac{1}{4}\sum_{j=1}^4 h\big(t + (1 - t) r_j\big)\right].
+\end{equation}
+(At $t = 1$ both sides of~\eqref{eq:post-req} and the displayed contributions vanish.) Combining~\eqref{eq:Rprime}, \eqref{eq:Rprime-proj}, and~\eqref{eq:bi-jensen} with~\eqref{eq:post-req} and $v_i = \Ee_V[h(t)]$ yields
+\begin{align*}
+  b_i + \gamma(2 u_i - v_i + R_i)
+  &= 2\gamma u_i - 2\gamma \Ee[M d_J] + b_i - \gamma v_i + \gamma R'_i \\
+  &\ge 2\gamma u_i - 2\gamma \Ee[M d_J] + \Ee_V\big[(1 - t)\Ee_* B(J^1, J^2)\big] \\
+  &= 2\gamma u_i - 2\gamma \Ee[M d_J] + \Ee\big[\ind_{\{A=1\}} B(J^1, J^2)\big],
+\end{align*}
+establishing~\eqref{eq:local-est}. If this lower bound is at least $(1 + \gamma)(1 + \epsilon) e_i$ for all $i$, summing~\eqref{eq:local-est} over $i = 1, \dots, n$, applying~\eqref{eq:Hbar-lower} and~\eqref{eq:HZ-lower}, and dividing by $1 + \gamma = 7/4$ gives
+\[
+  \frac{\gamma}{1 + \gamma} H(Z) + \frac{1}{1 + \gamma} \ovH(U)
+  = \frac{3}{7} H(Z) + \frac{4}{7} \ovH(U)
+  \;\ge\; (1 + \epsilon) \sum_{i=1}^n e_i = (1 + \epsilon) H(X). \qedhere
+\]
+\end{proof}
+
+\section{A four-indicator divergence certificate uniform in the posterior}\label{sec:four-ind}
+
+We now derive two completely posterior-free certificates for~\eqref{eq:post-req} at $\gamma = 3/4$: a scalar boundary bound and a four-indicator cubic test based on Shearer's entropy inequality.
+
+\subsection{A scalar estimate including zeros on the boundary}\label{sec:scalar-B0}
+
+\begin{lemma}[Scalar boundary bound]\label{lem:B0}
+Let $w := \sum_{j=1}^4 y_j \in [0, 1]$. For $\gamma = 3/4$, inequality~\eqref{eq:post-req} holds for every $t \in [0, 1]$ and every $r$ supported on $\supp(y)$ with
+\begin{equation}\label{eq:B0-def}
+  B_0(w) := -\frac{1}{2}\ln\big(w^{3/2} + (1 - w)^{3/2}\big) \;\ge\; 0.
+\end{equation}
+Furthermore,
+\begin{equation}\label{eq:B0-quad}
+  B_0(w) \;\ge\; \frac{2}{3} w(1 - w) \qquad \text{for all } w \in [0, 1].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $z := \sum_{j=1}^4 r_j \in [0, 1]$. With $z$ fixed, the vector $(r_1, r_2, r_3, r_4)$ is a convex combination of the four vectors concentrating mass $z$ in a single coordinate. By concavity of $h$,
+\[
+  \sum_{j=1}^4 h\big(t + (1 - t) r_j\big)
+  \;\ge\; 3 h(t) + h\big(t + (1 - t) z\big)
+  \;\ge\; 3 h(t) + (1 - t) h(z),
+\]
+using $h(t + (1 - t) z) = h(t \cdot 1 + (1 - t) z) \ge (1 - t) h(z)$. Projecting $D(r \| y)$ onto the binary indicator of whether any single omission occurs gives $D(r \| y) \ge \Dbin(z \| w)$. Therefore, dividing by $4$, the left-hand side of~\eqref{eq:post-req} is at least $(1 - t)\big(\frac{1}{4} h(z) + \frac{3}{4} \Dbin(z \| w)\big)$. A direct algebraic identity gives
+\[
+  \frac{1}{4} h(z) + \frac{3}{4} \Dbin(z \| w) - B_0(w)
+  = \frac{1}{2} \Dbin\!\left(z \,\middle\|\, \frac{w^{3/2}}{w^{3/2} + (1 - w)^{3/2}}\right) \;\ge\; 0,
+\]
+proving~\eqref{eq:post-req} with $B = B_0(w)$. Note that $w^{3/2} + (1 - w)^{3/2} \le w + (1 - w) = 1$, so $B_0(w) \ge 0$; this immediately certifies~\eqref{eq:post-req} whenever $B \le 0$ and also provides a tight explicit test whenever precisely one of $y_1, \dots, y_4$ is positive.
+
+For~\eqref{eq:B0-quad}, put $\tau := \sqrt{w(1 - w)} \in [0, 1/2]$. Squaring $w^{3/2} + (1 - w)^{3/2}$ gives
+\[
+  \big(w^{3/2} + (1 - w)^{3/2}\big)^2
+  = w^3 + (1 - w)^3 + 2\tau^3
+  = 1 - 3\tau^2 + 2\tau^3
+  = (1 - \tau)^2 (1 + 2\tau).
+\]
+Hence $B_0(w) = -\frac{1}{4}\ln\big((1 - \tau)^2 (1 + 2\tau)\big)$, which vanishes at $\tau = 0$ and has derivative with respect to $\tau$ equal to
+\[
+  \frac{d}{d\tau}\left[-\frac{1}{4}\ln\big((1 - \tau)^2 (1 + 2\tau)\big)\right]
+  = \frac{3\tau}{2(1 - \tau)(1 + 2\tau)}
+  = \frac{3\tau}{2(1 + \tau - 2\tau^2)}
+  \;\ge\; \frac{4\tau}{3},
+\]
+because $1 + \tau - 2\tau^2 = \frac{9}{8} - 2(\tau - \frac{1}{4})^2 \le \frac{9}{8}$. Integrating from $0$ to $\tau$ yields $B_0(w) \ge \frac{2}{3}\tau^2 = \frac{2}{3} w(1 - w)$.
+\end{proof}
+
+\subsection{Four indicators and a cubic divergence test}\label{sec:cubic-test}
+
+Take four independent Bernoulli trials with success probabilities $e_1, e_2, e_3, e_4 \in (0, 1]$. For each $j \in \{1, 2, 3, 4\}$, let the $j$-th indicator equal~$1$ if all three trials other than $j$ succeed, and $0$ otherwise. Write
+\begin{equation}\label{eq:four-ind-defs}
+  q := \prod_{j=1}^4 e_j, \qquad
+  a_j := \prod_{k \ne j} e_k, \qquad
+  m_j := a_j - q, \qquad
+  m_0 := 1 - q - \sum_{j=1}^4 m_j.
+\end{equation}
+The four-indicator vector takes at most six values: its law $\mu$ puts mass $q$ on the all-ones vector $(1,1,1,1)$ (all four trials succeed), mass $m_j$ on the $j$-th unit vector (precisely trial $j$ fails), and mass $m_0$ on $(0,0,0,0)$ (at least two trials fail). Assuming $0 < a_j < 1$ for all $j$, define
+\begin{equation}\label{eq:gj-def}
+  g_0 := \prod_{j=1}^4 (1 - a_j), \qquad
+  g_j := a_j \prod_{k \ne j} (1 - a_k) \quad (1 \le j \le 4).
+\end{equation}
+
+\begin{theorem}[Four-indicator cubic certificate]\label{thm:cubic}
+Let $e_1, \dots, e_4 \in (0, 1]$ satisfy $0 < a_j < 1$ for every $j \in \{1, 2, 3, 4\}$, and let $y = (y_0, \dots, y_4)$ be a five-outcome reference distribution. If a real number $B$ satisfies
+\begin{equation}\label{eq:cubic-cond}
+  \exp(4B)\, y_j^3\, g_j \;\le\; m_j^3
+  \qquad \text{for every } j \in \{0, 1, 2, 3, 4\} \text{ with } y_j > 0,
+\end{equation}
+then inequality~\eqref{eq:post-req} holds at $\gamma = 3/4$ for every $t \in [0, 1]$ and every distribution $r$ supported on $\supp(y)$.
+\end{theorem}
+
+\begin{proof}
+Fix $t \in [0, 1]$ and any $r$ supported on $\supp(y)$. Define a six-outcome probability law $\nu$ on the support of the four-indicator vector by placing mass $t$ on $(1,1,1,1)$, mass $(1 - t) r_j$ on unit vector $j$ ($1 \le j \le 4$), and mass $(1 - t) r_0$ on $(0,0,0,0)$. Since $a_j \in (0, 1)$ implies $g_j > 0$ for every $0 \le j \le 4$, condition~\eqref{eq:cubic-cond} guarantees $m_j > 0$ whenever $y_j > 0$ (and $q = \prod_j e_j > 0$ since $a_j > 0$), so $\nu$ is absolutely continuous with respect to $\mu$.
+
+Lift $\nu$ to a joint law $\widetilde{\nu}$ on the four underlying Bernoulli trials $(B_1, B_2, B_3, B_4)$ by drawing the indicator vector from $\nu$ and then drawing $(B_1, B_2, B_3, B_4)$ from the conditional law of the product reference $\widetilde{\mu} := \bigotimes_{j=1}^4 \Ber(e_j)$ given the indicator vector. By the divergence chain rule, using identical conditional kernels given the indicator vector ensures $D(\widetilde{\nu} \| \widetilde{\mu}) = D(\nu \| \mu)$.
+
+For any subset $S \subseteq \{1, 2, 3, 4\}$, the divergence of the marginal $\widetilde{\nu}_S$ from the product marginal $\widetilde{\mu}_S$ equals the sum of individual cross-entropies $\sum_{k \in S} \Ee_{\widetilde{\nu}}[-\ln \widetilde{\mu}_k(B_k)]$ minus the joint entropy $H(\widetilde{\nu}_S)$. Summing over the four triples $S_j := \{1, 2, 3, 4\} \setminus \{j\}$ ($j = 1, 2, 3, 4$), each coordinate appears exactly three times in the cross-entropy sum. Moreover, expanding each triple entropy $H(\widetilde{\nu}_{S_j})$ in increasing index order and adding all omitted earlier coordinates to the conditioning (which cannot increase entropy) yields Shearer's inequality
+\[
+  \sum_{j=1}^4 H(\widetilde{\nu}_{S_j}) \;\ge\; 3 H(\widetilde{\nu}).
+\]
+Consequently,
+\[
+  \sum_{j=1}^4 D(\widetilde{\nu}_{S_j} \,\|\, \widetilde{\mu}_{S_j}) \;\le\; 3 D(\widetilde{\nu} \,\|\, \widetilde{\mu}) = 3 D(\nu \,\|\, \mu).
+\]
+Projecting each triple $(B_k)_{k \in S_j}$ deterministically onto its all-success indicator $\prod_{k \in S_j} B_k$ (which has marginal success probability $t + (1 - t) r_j$ under $\widetilde{\nu}$ and $a_j$ under $\widetilde{\mu}$) cannot increase divergence, giving
+\begin{equation}\label{eq:shearer-proj}
+  \sum_{j=1}^4 \Dbin\big(t + (1 - t) r_j \,\|\, a_j\big) \;\le\; 3 D(\nu \,\|\, \mu).
+\end{equation}
+
+We now expand both sides of~\eqref{eq:shearer-proj}. Put $p_j := t + (1 - t) r_j$. Then
+\begin{align*}
+  \sum_{j=1}^4 \Dbin(p_j \| a_j)
+  &= -\sum_{j=1}^4 h(p_j) - \sum_{j=1}^4 \Big(p_j \ln a_j + (1 - p_j) \ln(1 - a_j)\Big) \\
+  &= -\sum_{j=1}^4 h(p_j) - t \ln\Big(\prod_{j=1}^4 a_j\Big)
+     - (1 - t) \sum_{j=0}^4 r_j \ln g_j,
+\end{align*}
+where the last equality collects the coefficient of $t$ (all four indicators equal $1$) and the coefficient of $(1 - t) r_j$ (for $j \ge 1$ only indicator $j$ equals $1$; for $j = 0$ all four indicators equal $0$). On the right-hand side, $H(\nu) = h(t) + (1 - t) H(r)$, so
+\[
+  3 D(\nu \| \mu)
+  = -3 h(t) - 3(1 - t) H(r) - 3 t \ln q - 3(1 - t) \sum_{j=0}^4 r_j \ln m_j.
+\]
+Crucially, $\prod_{j=1}^4 a_j = \big(\prod_{k=1}^4 e_k\big)^3 = q^3$, so the terms $-t \ln(\prod_j a_j)$ and $-3 t \ln q$ cancel identically! Rearranging~\eqref{eq:shearer-proj} and adding $3(1 - t) \sum_{j=0}^4 r_j \ln(1 / y_j)$ to both sides (omitting zero-weight terms where $r_j = 0$) yields
+\begin{equation}\label{eq:four-ind-expanded}
+  \sum_{j=1}^4 h\big(t + (1 - t) r_j\big) - 3 h(t) + 3(1 - t) D(r \| y)
+  \;\ge\; (1 - t) \sum_{j=0}^4 r_j \ln\frac{m_j^3}{g_j y_j^3}.
+\end{equation}
+Condition~\eqref{eq:cubic-cond} ensures $\ln\big(m_j^3 / (g_j y_j^3)\big) \ge 4B$ for every $j$ with $r_j > 0$. Dividing~\eqref{eq:four-ind-expanded} by $4$ proves~\eqref{eq:post-req} with $\gamma = 3/4$.
+\end{proof}
+
+Notice that Theorem~\ref{thm:cubic} certifies~\eqref{eq:post-req} simultaneously over the entire continuum of $(t, r) \in [0, 1] \times \Delta(\supp(y))$, including all boundary and singular faces, with no posterior discretization whatsoever.
+
+\section{Conditional-square decoupling and pointwise grid inequalities}\label{sec:grid}
+
+In each higher-entropy band $[l, r]$ ($l \ge e_*$), the finite certificate assigns to every unordered pair $J = \{x, y\}$ of grid nodes a row $\pi(J)$ of a band-specific reference table. That row specifies the reference triples $\rho_{J, \ell}$ together with two real numbers $v^*_J$ and $f_J$ (either of which may be signed). Within the band, we require condition~\eqref{eq:post-req} to hold for every pair of table rows with
+\begin{equation}\label{eq:B-square}
+  B(J^1, J^2) := \frac{v^*_{J^1} + v^*_{J^2}}{2} + f_{J^1} f_{J^2}.
+\end{equation}
+Swapping the two arms within either pair $J^1$ or $J^2$ merely permutes the four single-omission indices $j \in \{1, 2, 3, 4\}$. Both Lemma~\ref{lem:B0} and Theorem~\ref{thm:cubic} are completely invariant under permutations of $\{1, 2, 3, 4\}$, so each node pair $J$ can be sorted locally as $x \le y$ when indexing the table, without any requirement to swap arms globally along the word.
+
+\begin{proposition}[Square decoupling and pointwise band reduction]\label{prop:grid-red}
+Fix a band $[l, r]$ containing $e = e_i$, and assume~\eqref{eq:post-req} holds with~\eqref{eq:B-square} for every pair of table rows in the band. Define the symmetric pairwise kernel
+\begin{equation}\label{eq:K-def}
+  K(x, y) := \frac{6}{7} h(xy) + \frac{4}{7} (1 - xy)\left(v^*_J - \frac{3}{2} d_J\right).
+\end{equation}
+Suppose $h^-, h^+$ are real functions on the band's grid satisfying
+\begin{equation}\label{eq:hpm-req}
+  \Ee[h^-(x)] \;\le\; e \;\le\; \Ee[h^+(x)], \qquad \Ee[x] = m,
+\end{equation}
+and let $a, b, d$ be nonnegative functions on the grid. Define the separable potential
+\begin{equation}\label{eq:pot-def}
+  P_{\mathrm{pot}}(x, y) := a(x)(y - s) + b(x)\big(h^+(y) - l\big) + d(x)\big(r - h^-(y)\big).
+\end{equation}
+If the finite pointwise inequality
+\begin{equation}\label{eq:pointwise-grid}
+  K(x, y) \;\ge\; (1 + \epsilon)\frac{h^+(x) + h^+(y)}{2}
+  + P_{\mathrm{pot}}(x, y) + P_{\mathrm{pot}}(y, x)
+\end{equation}
+holds for every unordered grid pair $\{x, y\}$ (including the diagonal $x = y$ and endpoints), then the right-hand side of~\eqref{eq:local-est} is at least $(1 + \gamma)(1 + \epsilon) e$.
+\end{proposition}
+
+\begin{proof}
+Because $A = Z_i$ is part of $C = (Z, L)$ and the augmented copies $(P^1, J^1, L)$ and $(P^2, J^2, L)$ are conditionally independent and identically distributed given $C$ (Proposition~\ref{prop:coupling}\textup{(iii)}), we have
+\begin{equation}\label{eq:cond-square}
+  \Ee\big[\ind_{\{A=1\}} f_{J^1} f_{J^2}\big]
+  = \Ee\Big[\ind_{\{A=1\}} \big(\Ee[f_J \mid C]\big)^2\Big] \;\ge\; 0.
+\end{equation}
+For the linear part of~\eqref{eq:B-square}, using the one-copy marginal of $J^a$ and $\Pp(A = 1 \mid T, J) = M = 1 - xy$ gives
+\[
+  \Ee\!\left[\ind_{\{A=1\}} \frac{v^*_{J^1} + v^*_{J^2}}{2}\right] = \Ee[M v^*_J].
+\]
+Furthermore, since $\Ee[xy \mid T] = Q Q'$, concavity of $h$ gives $u = \Ee[h(Q Q')] \ge \Ee[h(xy)]$. Substituting~\eqref{eq:B-square} and~\eqref{eq:cond-square} into the right-hand side of~\eqref{eq:local-est} and dividing by $1 + \gamma = 7/4$ (so $2\gamma/(1 + \gamma) = 6/7$ and $1/(1 + \gamma) = 4/7$) gives
+\[
+  \frac{2\gamma u - 2\gamma \Ee[M d_J] + \Ee[\ind_{\{A=1\}} B(J^1, J^2)]}{1 + \gamma}
+  \;\ge\; \Ee[K(x, y)].
+\]
+By Proposition~\ref{prop:coupling}\textup{(i)}, the unconditional components $x$ and $y$ of $J$ are independent and identically distributed. Since $a, b, d \ge 0$, $m \ge s$, $l \le e \le r$, and~\eqref{eq:hpm-req} holds,
+\[
+  \Ee[P_{\mathrm{pot}}(x, y)]
+  = \Ee[a(x)](m - s) + \Ee[b(x)]\big(\Ee[h^+(y)] - l\big) + \Ee[d(x)]\big(r - \Ee[h^-(y)]\big)
+  \;\ge\; 0,
+\]
+and identically $\Ee[P_{\mathrm{pot}}(y, x)] \ge 0$. Taking expectations in~\eqref{eq:pointwise-grid} and applying $\Ee[h^+(x)] \ge e$ yields $\Ee[K(x, y)] \ge (1 + \epsilon) e$, completing the proof.
+\end{proof}
+
+Note that the grid, reference table, and multiplier functions may vary across coordinates $i \in \{1, \dots, n\}$ solely through the single deterministic number $e_i$.
+
+\section{Explicit labelling rule, 23-band certificate, and exact integer arithmetic}\label{sec:cert}
+
+The integer tables embedded in \texttt{verify\_union\_closed\_040.py} form an integral part of the proof. Set the integer scales
+\[
+  N := 10^9, \qquad D_* := 10^{11}, \qquad S := 10^{21}.
+\]
+The verifier checks via \texttt{ints(data)} that every numerical leaf in the decoded JSON payload has Python type \texttt{int}. Each of the $23$ bands is an interval $[\mathrm{lo}/N, \mathrm{hi}/N]$ running contiguously from $0.7 > \ln 2$ down to $e_* = 3/10000$ with coincident consecutive endpoints (at a tie, either band applies). Within each band:
+\begin{itemize}
+  \item The node list \texttt{x} divided by $N$ is strictly increasing with endpoints $0$ and $1$.
+  \item The three columns of \texttt{tab} divided by $D_*$ give the nonnegative multipliers $(a, b, d)$ of~\eqref{eq:pot-def}.
+  \item The index vector \texttt{idx} selects zero-based rows of \texttt{ref} for unordered node pairs $(i, j)$ with $i \le j$ in lexicographic order (first by $i$, then by $j$).
+  \item Each row of \texttt{ref} is an integer quintuple $(u, v, D, V, F)$, encoding $R_1 := u/N$, $R_2 := v/N$, $\theta := D/N$, $v^* := V/D_*$, and $f := F/D_*$. The verifier enforces $0 \le R_2 \le R_1 \le 1$ and $1/2 \le \theta \le 1$.
+\end{itemize}
+
+\subsection{From a reference row to actual bit probabilities}\label{sec:label-split}
+
+Given an unordered grid pair sorted as $x = X_0/N \le y = Y_0/N$, order the three states at $A = 1$ with the \emph{more likely omission first}, namely the arm of forecast $y$, and undo this local ordering when assigning the actual bits. Put
+\[
+  m' := N^2 - X_0 Y_0, \qquad A' := Y_0(N - X_0), \qquad B' := X_0(N - Y_0), \qquad Z' := A' + B'.
+\]
+Then $M = m'/N^2$, and for $m' > 0$ the prior~\eqref{eq:pJ-prior} in this local order is $(A', B', m' - Z') / m'$. Set $\alpha := A'/Z'$ if $Z' > 0$ and $\alpha := 1/2$ if $Z' = 0$. Define the reference and actual label-conditional vectors by
+\begin{equation}\label{eq:rho-p-explicit}
+  \rho_{J, \ell} := \big(R_\ell \theta,\; R_\ell(1 - \theta),\; 1 - R_\ell\big),
+  \qquad
+  p_{J, \ell} := \big(s_\ell \alpha,\; s_\ell(1 - \alpha),\; 1 - s_\ell\big)
+  \quad (\ell \in \{1, 2\}),
+\end{equation}
+where
+\begin{equation}\label{eq:s1-s2}
+  s_1 := \frac{U}{4 m'}, \qquad s_2 := \frac{5 Z' - U}{m'}.
+\end{equation}
+The integer $U$ is chosen by \texttt{label\_split} in the following priority order:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item If $u = v$, put $U := 4 Z'$.
+  \item Otherwise, if $u = N$, put $U := 4 m'$.
+  \item Otherwise, if $v = 0$, put $U := 5 Z'$.
+  \item In all remaining cases, set $A_0 := u(N - v)$, $B_0 := v(N - u)$, $w := 5 Z'$, $C_0 := A_0(4 m' + w) + B_0(m' - w)$, and
+  \[
+    U := \left\lfloor
+      \frac{C_0 - \left\lfloor\sqrt{C_0^2 - 16 A_0 (A_0 - B_0) m' w}\right\rfloor}{2(A_0 - B_0)}
+    \right\rfloor.
+  \]
+\end{enumerate}
+Only feasibility and the resulting divergence cost matter for the proof. The verifier enforces $0 \le U \le 4 m'$ and $0 \le 5 Z' - U \le m'$, guaranteeing $s_1, s_2 \in [0, 1]$ and $\frac{4}{5} s_1 + \frac{1}{5} s_2 = Z'/m'$, so $\frac{4}{5} p_{J,1} + \frac{1}{5} p_{J,2} = p_J$ identically. Applying the divergence chain rule first to whether a single omission occurs and then to its orientation yields
+\begin{equation}\label{eq:dJ-split}
+  d_J = \frac{Z'}{m'} \Dbin(\alpha \| \theta)
+        + \frac{4}{5} \Dbin(s_1 \| R_1)
+        + \frac{1}{5} \Dbin(s_2 \| R_2).
+\end{equation}
+Every positive actual mass in~\eqref{eq:dJ-split} is verified to have strictly positive reference mass. At $Z' = 0$ the orientation term is $0$, and at $m' = 0$ the cost contribution is $0$.
+
+\subsection{Exact integer pair comparisons}\label{sec:pair-checks}
+
+For two reference rows with leading triples $(u, v, D)$ and $(u', v', D')$, formula~\eqref{eq:yab-def} gives the four single-omission reference probabilities
+\begin{equation}\label{eq:yj-explicit}
+  (y_1, y_2, y_3, y_4)
+  = \frac{4 u u' + v v'}{5 N^4}
+    \big(D D',\; D(N - D'),\; (N - D) D',\; (N - D)(N - D')\big),
+\end{equation}
+with $y_0 = 1 - \sum_{j=1}^4 y_j$. Setting $n_B := (V + V') D_* + 2 F F'$, equation~\eqref{eq:B-square} gives $4B = 2 n_B / D_*^2$. Whenever the same unordered pair of probability triples $\{(u, v, D), (u', v', D')\}$ occurs in multiple places across the $23$ bands, certifying~\eqref{eq:post-req} for the maximum requested value of $n_B$ implies it for every smaller request; \texttt{check\_duals} compresses all $\sum_b r_b(r_b + 1)/2 = 96{,}596$ within-band reference-pair requirements (where $r_b$ is the number of rows in band $b$) to $85{,}155$ distinct pairs without loss of rigor.
+
+For each pair and its maximum $n_B$, \texttt{dual} certifies~\eqref{eq:post-req} as follows:
+\begin{itemize}
+  \item If $n_B \le 0$, Lemma~\ref{lem:B0} certifies~\eqref{eq:post-req} immediately since $B_0(w) \ge 0$.
+  \item If $n_B > 0$ and precisely one $y_j$ ($j \ge 1$) is positive (by sorting $D \ge N/2$, this is $y_1$), Lemma~\ref{lem:B0} reduces~\eqref{eq:post-req} to $\exp(4B)(y_1^{3/2} + y_0^{3/2})^2 \le 1$. With integer numerators $Y_j := (5 N^4) y_j$ and an integer upper bound $E \ge S \exp(4B)$, \texttt{dual} verifies the exact integer inequality
+  \[
+    E\Big(Y_1^3 + Y_0^3 + 2\big(\lfloor\sqrt{(Y_1 Y_0)^3}\rfloor + 1\big)\Big) \;\le\; S (5 N^4)^3.
+  \]
+  \item In all other positive cases, \texttt{dual} proposes a positive integer $O$ and nonnegative integers $r'_1, \dots, r'_4$, defining rational Bernoulli parameters $e_j := O / (O + r'_j) \in (0, 1]$ for Theorem~\ref{thm:cubic}. Set
+  \[
+    D_0 := \prod_{j=1}^4 (O + r'_j), \qquad Q_0 := O^4, \qquad
+    M_j := O^3 r'_j, \qquad M_0 := D_0 - Q_0 - \sum_{j=1}^4 M_j, \qquad
+    W_j := D_0 - Q_0 - M_j.
+  \]
+  Then $q = Q_0 / D_0$, $m_j = M_j / D_0$, $a_j = (Q_0 + M_j)/D_0$, and $1 - a_j = W_j / D_0$. The verifier checks $O > 0$, $M_0 \ge 0$, $W_j > 0$ for all $j$, and the denominator-cleared integer forms of~\eqref{eq:cubic-cond}:
+  \begin{equation}\label{eq:cubic-int}
+    E Y_0^3 \prod_{k=1}^4 W_k \;\le\; S (5 N^4)^3 D_0 M_0^3,
+    \qquad
+    E Y_j^3 (Q_0 + M_j) \prod_{k \ne j} W_k \;\le\; S (5 N^4)^3 D_0 M_j^3
+    \quad (1 \le j \le 4),
+  \end{equation}
+  omitting indices with $Y_j = 0$. The helper routines \texttt{odds}, \texttt{icbrt}, and the iterative update in \texttt{dual} serve solely to propose candidate witnesses $(O, r'_1, \dots, r'_4)$; no approximation or convergence claim about them is used, and failure to satisfy~\eqref{eq:cubic-int} raises an exception. Across all $85{,}155$ distinct pairs, at most $17$ witness iterations are needed.
+\end{itemize}
+
+\subsection{Grid majorant and elementary-function enclosures}\label{sec:arith}
+
+To satisfy~\eqref{eq:hpm-req} without leaving any gap between grid nodes (even next to $0$ and $1$), \texttt{hgrid} sets $h^-$ at each node to an integer lower bound on $h$ (scale $S$), and sets $h^+$ at each node to the maximum of an upper bound on $h$ there and upper bounds on the tangent lines to $h$ at the midpoints of all incident grid intervals, evaluated at that node. Because $h$ is concave with slope $h'(z) = \ln((1 - z)/z)$, on each interval $[a, b]$ the linear interpolation of $h^+$ lies above the midpoint tangent line, which lies above $h$ everywhere on $[a, b]$; meanwhile the linear interpolation of $h^-$ lies below $h$. Independent mean-preserving rounding therefore guarantees $\Ee[h^-(x)] \le e \le \Ee[h^+(x)]$.
+
+In \texttt{upper\_cost}, calling \texttt{kl(p, q, x)} returns an integer upper bound on $S q\, \Dbin(p/q \| x/N)$ (with zero contribution at $p = q = 0$), so the integer $c_0$ returned by \texttt{upper\_cost} satisfies $c_0 \ge 5 m' S d_J$. With $H_- \le S h(X_0 Y_0 / N^2)$, \texttt{check\_grid} uses the exact lower bound
+\[
+  \frac{30 N^2 D_* H_- + 20 m' S V - 6 D_* c_0}{35 N^2 S D_*} \;\le\; K(x, y).
+\]
+Writing $s = p_s / q_s$ ($p_s = 59889$, $q_s = 100000$) and $h^\pm_j = H^\pm_j / S$, the numerator of $P_{\mathrm{pot}}(x_i, x_j)$ over $D_* q_s N S$ using row $(a_i, b_i, d_i)$ of \texttt{tab} is
+\[
+  a_i(q_s X_j - N p_s) S + b_i q_s (N H^+_j - \mathrm{lo}\, S) + d_i q_s (\mathrm{hi}\, S - N H^-_j),
+\]
+where $X_j = N x_j$. Cross-multiplying~\eqref{eq:pointwise-grid} reduces it to the exact integer sign check \texttt{extra >= 0} in \texttt{check\_grid}.
+
+Every transcendental function is enclosed in pure integer arithmetic at scale $S = 10^{21}$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Logarithms (\texttt{atanh\_lo}, \texttt{lni}, \texttt{lograt}, \texttt{hh}).} For $0 \le x < 1$, integrating the geometric series gives
+  \[
+    0 \;\le\; \ln\frac{1 + x}{1 - x} - 2\sum_{j=0}^{k-1} \frac{x^{2j+1}}{2j + 1}
+    \;\le\; \frac{2 x^{2k+1}}{(2k + 1)(1 - x^2)}.
+  \]
+  For $b \in \{256, \dots, 512\}$, \texttt{LT} tabulates lower bounds on $S \ln(b/256)$ using $x = (b - 256)/(b + 256)$ and $k = 24$ terms, explicitly checking that the scaled remainder is strictly less than $1$; flooring the $24$ summands loses strictly less than $24$ additional units, so each table entry has error strictly less than $25$. Entry $b = 512$ encloses $S \ln 2$. For any positive integer $n$, put $k := \lfloor \log_2 n \rfloor$, $t := 256 n$, $b := \lfloor t / 2^k \rfloor \in [256, 511]$, and $v := b 2^k$, so that
+  \[
+    \ln n = k \ln 2 + \ln(b / 256) + \ln(t / v).
+  \]
+  Here $1 \le t/v < 257/256$, so $x = (t - v)/(t + v) \le 1/513$; four series terms leave a checked remainder below $1$ scaled unit and lose below $4$ units to flooring. Adding $25(k + 1) + 5$ to the lower bound gives a valid upper bound in \texttt{lni}. Outward rounding yields rational logarithm and binary-entropy enclosures (using exact $0$ at entropy endpoints, and multiplying negative tangent displacements in \texttt{hgrid} by the lower slope bound).
+  \item \emph{Exponentials (\texttt{exp\_hi}).} For $0 < x \le 2$, \texttt{exp\_hi} sums the Taylor series of $S e^x$ through degree $31$, rounding each scaled term upward in the recurrence. For every $j \ge 32$, the ratio of term $j$ to term $j - 1$ is $x/j \le 2/32 = 1/16$, so one extra copy of the upper bound on term $31$ dominates the entire tail $\sum_{j \ge 32} x^j/j! \le \frac{1}{15} x^{31}/31!$. All argument bounds are checked explicitly.
+\end{enumerate}
+
+The integer tables were initially found by numerical search estimating feasible pair bounds from~\eqref{eq:cubic-cond}, choosing signed $f_J$ and scores $v^*_J$ satisfying~\eqref{eq:B-square}, selecting rows maximizing $v^*_J - \frac{3}{2} d_J$ per grid pair, and solving the resulting linear program for \texttt{tab}. The proof depends in no way on that numerical search: \texttt{verify\_union\_closed\_040.py} checks the final rounded integer data from scratch. Table~\ref{tab:bands} records all $23$ bands, their sizes, and the minimum certified surplus of~\eqref{eq:pointwise-grid} (including $\epsilon = 10^{-7}$), scaled by $10^{12}$ and rounded down. Together, the grid and pair checks certify~\eqref{eq:post-req}, \eqref{eq:B-square}, and~\eqref{eq:pointwise-grid} for every coordinate with $e > e_* = 3/10000$.
+
+\begin{table}[t]
+\centering
+\caption{Complete $23$-band certificate verified by \texttt{check\_grid} and \texttt{check\_duals} in \texttt{verify\_union\_closed\_040.py}. The last column reports the minimum certified surplus of~\eqref{eq:pointwise-grid} (beyond the required $(1 + 10^{-7})$ gain), scaled by $10^{12}$ and rounded down. Across all $23$ bands there are $114{,}448$ unordered grid pairs and $\sum_b r_b(r_b+1)/2 = 96{,}596$ reference-pair requirements ($85{,}155$ distinct pairs).}\label{tab:bands}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{} r r r r r r r @{}}
+\toprule
+Band & Lower endpoint & Upper endpoint & Nodes & Unordered pairs & Ref.\ rows & Min.\ surplus ($10^{-12}$) \\
+\midrule
+ 1 & $0.61144629$ & $0.70000000$ &  $70$ &  $2{,}485$ &  $55$ & $129{,}301{,}274$ \\
+ 2 & $0.58168142$ & $0.61144629$ &  $82$ &  $3{,}403$ &  $71$ &  $45{,}630{,}719$ \\
+ 3 & $0.56391305$ & $0.58168142$ &  $96$ &  $4{,}656$ &  $75$ &  $12{,}237{,}769$ \\
+ 4 & $0.54767081$ & $0.56391305$ & $160$ & $12{,}880$ & $102$ &   $2{,}196{,}656$ \\
+ 5 & $0.53146111$ & $0.54767081$ & $239$ & $28{,}680$ & $125$ &     $388{,}231$ \\
+ 6 & $0.51527315$ & $0.53146111$ & $163$ & $13{,}366$ & $103$ &     $769{,}510$ \\
+ 7 & $0.49321363$ & $0.51527315$ &  $98$ &  $4{,}851$ &  $78$ &  $15{,}665{,}858$ \\
+ 8 & $0.45788628$ & $0.49321363$ &  $87$ &  $3{,}828$ &  $72$ &  $50{,}672{,}474$ \\
+ 9 & $0.40307320$ & $0.45788628$ &  $66$ &  $2{,}211$ &  $64$ &  $98{,}231{,}376$ \\
+10 & $0.31502356$ & $0.40307320$ &  $53$ &  $1{,}431$ &  $64$ & $152{,}196{,}620$ \\
+11 & $0.26274721$ & $0.31502356$ &  $55$ &  $1{,}540$ &  $61$ & $387{,}517{,}547$ \\
+12 & $0.17000000$ & $0.26274721$ &  $53$ &  $1{,}431$ &  $62$ & $516{,}739{,}155$ \\
+13 & $0.09700000$ & $0.17000000$ &  $54$ &  $1{,}485$ &  $68$ & $521{,}399{,}398$ \\
+14 & $0.05500000$ & $0.09700000$ &  $59$ &  $1{,}770$ &  $86$ & $200{,}291{,}442$ \\
+15 & $0.03100000$ & $0.05500000$ &  $63$ &  $2{,}016$ &  $97$ &  $87{,}118{,}366$ \\
+16 & $0.01800000$ & $0.03100000$ &  $68$ &  $2{,}346$ & $102$ &  $53{,}342{,}369$ \\
+17 & $0.01000000$ & $0.01800000$ &  $77$ &  $3{,}003$ & $104$ &  $24{,}938{,}854$ \\
+18 & $0.00560000$ & $0.01000000$ &  $78$ &  $3{,}081$ & $134$ &  $19{,}226{,}407$ \\
+19 & $0.00310000$ & $0.00560000$ &  $82$ &  $3{,}403$ &  $87$ &   $5{,}235{,}519$ \\
+20 & $0.00170000$ & $0.00310000$ &  $87$ &  $3{,}828$ & $101$ &   $4{,}822{,}699$ \\
+21 & $0.00093000$ & $0.00170000$ &  $88$ &  $3{,}916$ &  $89$ &   $1{,}828{,}229$ \\
+22 & $0.00050000$ & $0.00093000$ &  $92$ &  $4{,}278$ & $130$ &   $2{,}219{,}015$ \\
+23 & $0.00030000$ & $0.00050000$ &  $95$ &  $4{,}560$ & $103$ &   $1{,}118{,}156$ \\
+\midrule
+\multicolumn{3}{@{} l}{\textbf{Total / Global minimum}} & $2{,}065$ & $114{,}448$ & $2{,}033$ & $\mathbf{388{,}231}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analytic proof for the low-entropy regime}\label{sec:low}
+
+Suppose now that a coordinate $i$ has $e \le e_* = 3/10000$. By Section~\ref{sec:labels}, we take $J = (x, y) = (Q, Q')$ directly without rounding, use a constant label at coordinate $i$, and take $\rho_{J, \ell} = p_J$, so $d_J = 0$. (Other coordinates may still carry binary labels.) If $e = 0$, the required local bound in Proposition~\ref{prop:local-red} is immediate from~\eqref{eq:local-est} and $B_0(w) \ge 0$. Assume therefore that $0 < e \le e_*$, which implies $m < 1$.
+
+\subsection{The bonus from the four unions}\label{sec:low-bonus}
+
+Define
+\[
+  \ell = \ell(x, y) := \frac{x + y - 2xy}{1 - xy} \quad (xy < 1),
+  \qquad \ell(1, 1) := 0,
+  \qquad g(a) := a\sqrt{1 - a^2}.
+\]
+
+\begin{lemma}[Four-union low-entropy bonus]\label{lem:low-bonus}
+With $w = \sum_{j=1}^4 y_j$ for the unlabelled reference $\rho = p$,
+\begin{equation}\label{eq:low-B0-cs}
+  \Ee\big[\ind_{\{A=1\}} B_0(w)\big]
+  \;\ge\; \frac{2}{3} \frac{\big(\Ee[M g(\ell)]\big)^2}{1 - m^2},
+\end{equation}
+and
+\begin{equation}\label{eq:low-Mg-lower}
+  \Ee[M g(\ell)] \;\ge\; 2(1 - m - e)\,\Ee[g(x)].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because the label at coordinate $i$ is constant and $\rho = p$, equation~\eqref{eq:yab-def} gives $w = \ell^1 \ell^2$, the product of the two single-omission probabilities $\ell^a = \ell(J^a)$. For any $a, b \in [0, 1]$, squaring both sides verifies $1 - ab \ge \sqrt{(1 - a^2)(1 - b^2)}$. Applying Lemma~\ref{lem:B0} yields $B_0(w) \ge \frac{2}{3} w(1 - w) \ge \frac{2}{3} g(\ell^1) g(\ell^2)$. Conditional independence of $J^1, J^2$ given $C$ followed by the Cauchy-Schwarz inequality on the event $\{A = 1\}$ (which has probability $\Pp(A = 1) = 1 - m^2$) gives
+\[
+  \Ee\big[\ind_{\{A=1\}} B_0(w)\big]
+  \;\ge\; \frac{2}{3} \Ee\!\left[\ind_{\{A=1\}} \big(\Ee[g(\ell) \mid C]\big)^2\right]
+  \;\ge\; \frac{2}{3} \frac{\big(\Ee[\ind_{\{A=1\}} g(\ell)]\big)^2}{\Pp(A = 1)}
+  = \frac{2}{3} \frac{\big(\Ee[M g(\ell)]\big)^2}{1 - m^2},
+\]
+proving~\eqref{eq:low-B0-cs}.
+
+For~\eqref{eq:low-Mg-lower}, note that when $M = 1 - xy > 0$, we have $1 - \ell = (1 - x)(1 - y)/(1 - xy)$ and $\ell \ge \max(x, y)$, whence $(1 + \ell)/(1 - xy) \ge 1 + x$ and symmetrically $(1 + \ell)/(1 - xy) \ge 1 + y$. Therefore
+\begin{align*}
+  M g(\ell)
+  &= \big(x(1 - y) + y(1 - x)\big)\sqrt{\frac{(1 - x)(1 - y)(1 + \ell)}{1 - xy}} \\
+  &\ge x\sqrt{1 - x^2}\,(1 - y)^{3/2} + y\sqrt{1 - y^2}\,(1 - x)^{3/2}
+  = g(x)(1 - y)^{3/2} + g(y)(1 - x)^{3/2},
+\end{align*}
+which also holds with both sides equal to $0$ when $M = 0$. Since $1 - \sqrt{1 - y} \le y$ and $h(y) \ge y(1 - y)$ (by $-\ln y \ge 1 - y$ and $-\ln(1 - y) \ge y$), we have
+\[
+  (1 - y)^{3/2} = (1 - y)\big(1 - (1 - \sqrt{1 - y})\big) \ge (1 - y) - y(1 - y) \ge 1 - y - h(y).
+\]
+Taking expectations and using independence of $x$ and $y$ yields
+\[
+  \Ee[M g(\ell)] \;\ge\; 2\Ee[g(x)]\,\Ee[(1 - y)^{3/2}] \;\ge\; 2(1 - m - e)\,\Ee[g(x)]. \qedhere
+\]
+\end{proof}
+
+\subsection{Two bounds on the loss from the first union}\label{sec:low-loss}
+
+Define the scalar loss
+\[
+  \Delta(x, y) := x h(y) + y h(x) - h(xy), \qquad
+  D := 2 m e - u = \Ee[\Delta(x, y)], \qquad
+  d(x) := \Delta(x, x).
+\]
+
+\begin{lemma}[Controlling $D$ via $g(x)$ and size-biased convexity]\label{lem:low-D}
+With $A(x) := h(x)/x$ for $x \in (0, 1]$, the following hold:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $x \in [0, 1]$,
+  \begin{equation}\label{eq:sqrt-d-bound}
+    \sqrt{d(x)} \;\le\; \frac{21}{25} g(x) + \frac{h(x)}{12},
+  \end{equation}
+  and consequently
+  \begin{equation}\label{eq:Eg-lower}
+    \frac{21}{25}\Ee[g(x)] \;\ge\; \left(\sqrt{D} - \frac{e}{12}\right)_+ .
+  \end{equation}
+  \item For $0 < e \le e_*$ and $m \ge s$,
+  \begin{equation}\label{eq:D-over-e}
+    \frac{D}{e} \;<\; 0.13\, m.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textup{(i)} For $x \in (0, 1]$, expanding $-\ln(1 - x) = \sum_{j \ge 1} x^j/j$ gives $A(x) = 1 - \ln x - \sum_{j \ge 1} \frac{x^j}{j(j+1)}$. Using $\sum_{j \ge 1} \frac{1}{j(j+1)} = 1$, we obtain
+\begin{equation}\label{eq:Delta-series}
+  \Delta(x, y) = xy\big(A(y) + A(x) - A(xy)\big)
+  = xy \sum_{j \ge 1} \frac{(1 - x^j)(1 - y^j)}{j(j + 1)},
+\end{equation}
+which holds also when $x = 0$ or $y = 0$. Applying the Cauchy-Schwarz inequality to the series and taking expectations over independent $x, y$ gives
+\[
+  0 \;\le\; D \;\le\; \big(\Ee[\sqrt{d(x)}]\big)^2,
+  \qquad
+  d(x) = 2x h(x) - h(x^2) = (1 - x)^2 \ln(1 - x) + (1 - x^2)\ln(1 + x).
+\]
+To prove~\eqref{eq:sqrt-d-bound}, observe first that endpoints $x \in \{0, 1\}$ are immediate. For $0 < x \le 1/10$, \eqref{eq:Delta-series} gives $d(x) \le x^2$, while $\sqrt{1 - x^2} \ge 0.99$ and $A(x) = -\ln x - \frac{1-x}{x}\ln(1 - x) \ge \ln 10$; \texttt{low\_entropy} certifies $\frac{21}{25}\cdot 0.99 + \frac{\ln 10}{12} > 1$, proving~\eqref{eq:sqrt-d-bound} on $(0, 1/10]$. For $x \in [1/10, 1]$, put
+\[
+  L(x) := \frac{d(x)}{1 - x^2} = \ln(1 + x) + \frac{1 - x}{1 + x}\ln(1 - x) \quad (x < 1),
+  \qquad L(1) := \ln 2.
+\]
+Direct differentiation yields $L'(x) = \frac{-2\ln(1 - x)}{(1 + x)^2} > 0$ on $(0, 1)$, so $L$ is strictly increasing, while $A'(x) = \frac{\ln(1 - x)}{x^2} < 0$, so $A$ is strictly decreasing. Partition $[1/10, 1]$ into the $180$ subintervals $[a, b] = [j/200, (j+1)/200]$ for $20 \le j < 200$. On each subinterval, \texttt{low\_entropy} verifies $L(b) \le a^2\big(\frac{21}{25} + \frac{A(b)}{12}\big)^2$. Hence for every $x \in [a, b]$,
+\[
+  \sqrt{d(x)} = \sqrt{1 - x^2}\sqrt{L(x)} \;\le\; \sqrt{1 - x^2}\sqrt{L(b)}
+  \;\le\; \sqrt{1 - x^2}\left(\frac{21}{25} x + \frac{x A(x)}{12}\right)
+  \;\le\; \frac{21}{25} g(x) + \frac{h(x)}{12},
+\]
+proving~\eqref{eq:sqrt-d-bound}. Taking expectations and using $\sqrt{D} \le \Ee[\sqrt{d(x)}]$ yields~\eqref{eq:Eg-lower}.
+
+\textup{(ii)} We include the size-bias convexity argument of Pebody~\cite{Peb22} in full. Since $A$ decreases continuously from $+\infty$ to $0$ on $(0, 1]$, there is a unique $q \in (0, 1)$ with $A(q) = e/m$. Define a size-biased probability distribution $\widetilde{\Pp}$ on the positive support of $x$ by multiplying point weights by $x/m$, and let $x, y$ be independent draws from $\widetilde{\Pp}$. Under $\widetilde{\Pp}$, we have $\widetilde{\Ee}[A(x)] = e/m = A(q)$ and $u = m^2 \widetilde{\Ee}[A(xy)]$.
+
+For any fixed $y \in (0, 1]$, the function $t \mapsto A(y A^{-1}(t))$ is convex on $[0, \infty)$: its derivative at $t = A(x) \in (0, \infty)$ ($0 < x < 1$) is
+\[
+  \frac{y A'(xy)}{A'(x)} = \frac{\ln(1 - xy)}{y \ln(1 - x)}
+  = \frac{\sum_{j \ge 1} (x^j / j) y^{j-1}}{\sum_{j \ge 1} x^j / j}.
+\]
+Termwise differentiation on compact subintervals of $(0, 1)$ shows that $x$ times the $x$-derivative of this ratio equals the covariance of $j$ and $y^{j-1}$ under the weights proportional to $x^j / j$, which is nonpositive by averaging $\frac{1}{2}(j - k)(y^{j-1} - y^{k-1}) \le 0$ over independent indices $j, k$. Since $A(x)$ is decreasing in $x$, the derivative increases weakly with $t$, and continuity extends convexity to $t = 0$. Applying Jensen's inequality first in $x$ and then in $y$ yields $u \ge m^2 A(q^2)$.
+
+Returning to the original law, $D = 2me - u \le 2 m^2 A(q) - m^2 A(q^2) = m^2 d(q) / q^2$, and therefore
+\[
+  \frac{D}{e} \;\le\; m \frac{d(q)}{q h(q)}
+  \;\le\; m \frac{2\ln 2}{q\big(\ln(1/(1 - q)) + q\big)},
+\]
+using $d(q) = (1 - q)^2\ln(1 - q) + (1 - q^2)\ln(1 + q) \le 2(1 - q)\ln 2$ and $h(q) = -q\ln q - (1 - q)\ln(1 - q) \ge (1 - q)\big(q + \ln(1/(1 - q))\big)$ (since $-\ln q \ge 1 - q$). The routine \texttt{low\_entropy} certifies $s A(15999/16000) > e_*$, which gives $A(q) = e/m \le e_*/s < A(15999/16000)$ and hence $q > 15999/16000$. Since $q(\ln(1/(1-q)) + q)$ is increasing on $(0, 1)$, checking $2\ln 2 < 0.13\, q_0(\ln(1/(1 - q_0)) + q_0)$ at $q_0 = 15999/16000$ in \texttt{low\_entropy} establishes~\eqref{eq:D-over-e}.
+\end{proof}
+
+\subsection{Completing the proof of Theorems~\ref{thm:entropy} and~\ref{thm:family}}\label{sec:low-done}
+
+\begin{proposition}[Low-entropy local inequality]\label{prop:low-done}
+If $0 < e \le e_*$ and $m \ge s$, then the right-hand side of~\eqref{eq:local-est} with $B = B_0(w)$ and $d_J = 0$ is at least $\frac{7}{4}(1 + \epsilon) e$.
+\end{proposition}
+
+\begin{proof}
+Put $z := D/e$, $p := 0.13$, and $b := 21/25$. Since $2\gamma u = \frac{3}{2}(2me - D) = 3me - \frac{3}{2} D$, combining~\eqref{eq:low-B0-cs}, \eqref{eq:low-Mg-lower}, and~\eqref{eq:Eg-lower} shows that for $s \le m \le 0.65$, the right-hand side of~\eqref{eq:local-est} divided by $e$ is at least
+\[
+  3m - \frac{3}{2} z + \frac{8(1 - m - e_*)^2}{3(1 - m^2) b^2}\left(\sqrt{z} - \frac{\sqrt{e}}{12}\right)_+^2.
+\]
+Differentiating $(1 - m - e_*)^2 / (1 - m^2)$ gives
+\[
+  \frac{d}{dm}\frac{(1 - m - e_*)^2}{1 - m^2}
+  = \frac{-2(1 - m - e_*)(1 - m - m e_*)}{(1 - m^2)^2} \;<\; 0
+\]
+for $m < 1 - e_*$, so the coefficient of the positive-part square is strictly decreasing on $[s, 0.65]$. Partition $[s, 0.65]$ into $[s, 0.605]$ and $[0.605, 0.65]$. Evaluating the coefficient at the right endpoint of each subinterval, \texttt{low\_entropy} verifies that it is bounded below by $k = 0.925$ on $[s, 0.605]$ and by $k = 0.8$ on $[0.605, 0.65]$.
+
+With this lower replacement $k$, the derivative of $-\frac{3}{2} z + k(\sqrt{z} - \sqrt{e}/12)_+^2$ with respect to $z > 0$ is at most $-\frac{3}{2} + k < 0$ (since $k < 3/2$ and $\frac{d}{dz}(\sqrt{z} - c)_+^2 \le 1$). Thus the expression is decreasing in $z$, so~\eqref{eq:D-over-e} allows replacing $z$ by $pm$ from below. Using $p s > 0.278^2$ and $\sqrt{e_*}/12 \le 0.0015$ (both verified in \texttt{low\_entropy}), we have $\sqrt{pm} - \sqrt{e}/12 \ge 0.278 - 0.0015 > 0$, and \texttt{low\_entropy} verifies
+\[
+  \left(3 - \frac{3}{2} p\right) m_{\mathrm{left}} + k(0.278 - 0.0015)^2
+  \;>\; \frac{7}{4}(1 + \epsilon)
+\]
+at the left endpoint $m_{\mathrm{left}}$ of both subintervals. Finally, for $m \ge 0.65$, discarding the nonnegative four-union bonus and using~\eqref{eq:D-over-e} yields $(3 - \frac{3}{2} p) m \ge (3 - \frac{3}{2} p)\cdot 0.65 > \frac{7}{4}(1 + \epsilon)$, likewise verified in \texttt{low\_entropy}.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:entropy} and~\ref{thm:family}]
+At every coordinate $i \in \{1, \dots, n\}$, if $e_i > e_*$ then Sections~\ref{sec:grid} and~\ref{sec:cert} certify that the right-hand side of~\eqref{eq:local-est} is at least $\frac{7}{4}(1 + \epsilon) e_i$; if $e_i \le e_*$ then Proposition~\ref{prop:low-done} (or $B_0 \ge 0$ when $e_i = 0$) gives the same bound. Proposition~\ref{prop:local-red} therefore proves Theorem~\ref{thm:entropy}, and Corollary~\ref{cor:family} deduces Theorem~\ref{thm:family}.
+\end{proof}
+
+\section{History-cost sharpness and exact global test ceilings}\label{sec:ceilings}
+
+Sections~\ref{sec:ceilings} and~\ref{sec:obstructions} are logically independent of the proof of Theorem~\ref{thm:entropy}. They quantify the exact limits of alternative resampling experiments and demonstrate why both the shared label and the four-indicator weight $4/7$ are needed to pass $2/5$. Throughout, a \emph{test ceiling} denotes a necessary upper limit on the frequency threshold for uniform entropy gain, obtained from explicit test laws; sufficiency for arbitrary laws is a separate question.
+
+\subsection{Exact history-cost identity and sharpness of $k - 1$ for $k$ returns}\label{sec:k-returns}
+
+First consider resampling without labels. Draw $k \ge 2$ conditionally independent ordered decompositions $P^1, \dots, P^k$ given the entire union $Z$. At coordinate $i$, set $V_i^{(k)} := (P^1_{<i}, \dots, P^k_{<i})$, $v_i^{(k)} := H(Z_i \mid V_i^{(k)})$, and $G := H(Z) - \sum_{i=1}^n u_i$. Let $R_i^{(k)}$ be the expected conditional divergence given $(V_i^{(k)}, Z_i)$ of the actual law of $(P_i^1, \dots, P_i^k)$ from the product of their one-copy conditional laws given their respective pasts $P^a_{<i}$ and $Z_i$.
+
+\begin{proposition}[Exact $k$-return cost and sharpness]\label{prop:k-returns}
+For every random word $X$ and every integer $k \ge 2$,
+\begin{equation}\label{eq:k-returns-id}
+  \sum_{i=1}^n \big(u_i - v_i^{(k)}\big) = (k - 1) G - \sum_{i=1}^n R_i^{(k)}.
+\end{equation}
+In particular, $\sum_{i=1}^n (u_i - v_i^{(k)}) \le (k - 1) G$, and the factor $k - 1$ is sharp as $G \to 0^+$.
+\end{proposition}
+
+\begin{proof}
+Since $P^1, \dots, P^k$ are conditionally independent given their common deterministic function $Z$, the total correlation is
+\[
+  \sum_{a=1}^k H(P^a) - H(P^1, \dots, P^k)
+  = k H(P) - \big(H(Z) + k H(P \mid Z)\big)
+  = (k - 1) H(Z).
+\]
+Expanding each entropy in coordinate order exactly as in Lemma~\ref{lem:HZ-lower} expresses the left-hand side as $\sum_{i=1}^n (k u_i - v_i^{(k)} + R_i^{(k)})$. Subtracting $(k - 1) \sum_i u_i$ from both sides yields~\eqref{eq:k-returns-id}. (On product words, $G = 0$, $v_i^{(k)} = u_i$, and $R_i^{(k)} = 0$.)
+
+To prove sharpness of the factor $k - 1$, let $X = (X_1, X_2)$ have $\Pp(X_1 = 0) = 1/2$, $\Pp(X_2 = 0 \mid X_1 = 0) = 1/2 + \delta$, and $\Pp(X_2 = 0 \mid X_1 = 1) = 1/2$ for small $\delta > 0$. Conditional on $Z_1 = 1$, the first pair $(X_1, Y_1)$ is mixed ($(0, 1)$ or $(1, 0)$) with probability $2/3$ and equals $(1, 1)$ with probability $1/3$. The conditional omission probabilities of $Z_2$ in these two cases are $p_1 := 1/4 + \delta/2$ and $p_0 := 1/4$, with weighted mean $p := (2 p_1 + p_0)/3$. At $Z_1 = 0$ the first pair is determined as $(0, 0)$. Hence by Taylor expansion at $1/4$,
+\[
+  G = \frac{3}{4}\left(h(p) - \frac{2}{3} h(p_1) - \frac{1}{3} h(p_0)\right)
+    = \frac{\delta^2}{9} + O(\delta^3).
+\]
+At coordinate~$2$, there is no future union, so the conditional law of $(P_2^1, \dots, P_2^k)$ factors given $(V_2^{(k)}, Z_2)$ and $R_2^{(k)} = 0$. At coordinate~$1$, conditional on $Z_1 = 1$, the likelihood ratio of the joint law of $(P_1^1, \dots, P_1^k)$ against the product of its one-copy marginals, when $j$ of the $k$ pairs are mixed, is obtained by summing over $Z_2 \in \{0, 1\}$:
+\[
+  L_j = \frac{p_1^j p_0^{k - j}}{p^{k - 1}}
+        + \frac{(1 - p_1)^j (1 - p_0)^{k - j}}{(1 - p)^{k - 1}}.
+\]
+At $\delta = 0$, $L_j = 1$ and the first $\delta$-derivative vanishes identically (since $(j/p_1 - (k-1)\cdot \frac{2}{3}/p)$ times $p$ cancels against the $(1 - p)$ term for every $j$). Thus $L_j = 1 + O_k(\delta^2)$ uniformly on this finite space, and because $\Ee_{\mathrm{ref}}[L] = 1$ and $\ln L \le L - 1$, the divergence satisfies $R_1^{(k)} = \Ee_{\mathrm{ref}}[L \ln L] = O_k(\delta^4)$. At $Z_1 = 0$ there is no divergence. Dividing~\eqref{eq:k-returns-id} by $G$ gives $\sum_i (u_i - v_i^{(k)}) / G = (k - 1) - O_k(\delta^2) \to k - 1$ as $\delta \to 0^+$. The routine \texttt{history\_tests} certifies that this ratio exceeds $0.9999(k - 1)$ at $\delta = 1/1000$ for $k = 2, 3, 4$.
+\end{proof}
+
+\subsection{Product and all-ones mixture test rates}\label{sec:mix-rates}
+
+Throughout this subsection and the next, write $v \in (0, 1)$ for a product component's omission probability and consider the mixture law
+\begin{equation}\label{eq:mixture-law}
+  X \sim f\,\Ber(1 - v)^{\otimes n} + (1 - f)\,\delta_{1^n},
+  \qquad 0 < f \le 1,\quad 0 < v < 1.
+\end{equation}
+Call a draw from the product component \emph{active}; its branch indicator is latent even when an active draw happens to be $1^n$. The marginal omission probability is $s' := f v$, and we restrict to $s' \ge 1/2$. Because conditioning on the latent branch indicator costs at most $\ln 2$, the input entropy rate $H(X)/n$ converges to $f h(v)$ as $n \to \infty$. For any output word (or weighted combination of output words), write $R(f, v)$ for its limiting entropy divided by the input entropy $n f h(v)$.
+
+To compute entropy rates rigorously across branches, we record the standard coupling principle: suppose a finite latent branch variable $B$ can be estimated from the conditioning observation $D$ with error probability $\delta_n \to 0$. Then two independent draws of $B$ given $D$ disagree with mean probability at most $2\delta_n$. Coupling $k$ independent returns given $D$ with $k$ returns also given the true $B$ (reusing identical within-branch draws whenever all branches match) gives disagreement probability at most $2k\delta_n$. Two length-$n$ binary words disagreeing with probability $\delta$ differ in entropy by at most $h(\delta) + \delta n \ln 2$ (by revealing the disagreement indicator and, on disagreement, the word), while conditioning on finitely many latent variables costs $O(1)$. Hence any branch distinguishable with error $\delta_n \to 0$ may be treated as revealed when computing limiting entropy rates. For~\eqref{eq:mixture-law}, seeing any omission distinguishes the all-active branch up to error $(1 - v^m)^n \to 0$; more generally, product branches with distinct omission parameters on a growing block are distinguished by their empirical frequencies via Chebyshev's inequality.
+
+We evaluate three families of resampling experiments on~\eqref{eq:mixture-law}:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Independent $m$-unions and $k$-returns ($Z_m$ and $U_{mk}$).} Form $Z_m$ as the union of $m \ge 2$ independent input words. Conditional on $Z_m$, draw $k \ge 2$ conditionally independent ordered $m$-tuple decompositions and take the union of the first arm of each to form $U_{mk}$ (other fixed arm choices give the same law by symmetry; in particular $U_{22}$ is the union-only resampled output). Put
+  \[
+    \rho_m(x) := \frac{x - x^m}{1 - x^m} = 1 - \frac{1}{1 + x + \cdots + x^{m-1}},
+    \qquad
+    \phi_{mk}(v) := v^m + (1 - v^m)\rho_m(v)^k,
+  \]
+  extended continuously to $x = 1$. On a pure product, $Z_m$ omits with probability $v^m$, a specified arm omits a present bit with probability $\rho_m(v)$, and $U_{mk}$ has independent coordinates with omission probability $\phi_{mk}(v)$. On the mixture~\eqref{eq:mixture-law}, all $m$ initial arms are active with probability $f^m$; otherwise $Z_m = 1^n$ is forced, and each resampled arm is independently active with probability $\rho_m(f)$, producing positive entropy rate iff all $k$ chosen arms are active (then forming independent product words). Using $(1 - f^m)\rho_m(f)^k / f = (1 - f^{m-1})\rho_m(f)^{k-1}$ yields the exact rates
+  \begin{equation}\label{eq:rate-Zm-Umk}
+    R(Z_m) = f^{m-1}\frac{h(v^m)}{h(v)},
+    \qquad
+    R(U_{mk}) = f^{m-1}\frac{h(\phi_{mk}(v))}{h(v)}
+      + (1 - f^{m-1})\rho_m(f)^{k-1}\frac{h(v^k)}{h(v)}.
+  \end{equation}
+
+  \item \emph{Partial union sharing and retained arm counts.} Consider two arms and two returns. If only a fixed positive proportion $a$ of the coordinates shares the union bit while the remaining sites are unobserved, on the all-active branch the omission probability is $\phi_{22}(v)$ on the shared block and $v^2$ elsewhere, so $h(\phi_{22}(v))$ in the first term of~\eqref{eq:rate-Zm-Umk} is replaced by $a h(\phi_{22}(v)) + (1 - a) h(v^2)$ while the second term is unchanged (for $a > 0$, this rate is at least $a R(U_{22}) + (1 - a) R(Z_2)$ with equality at $f = 1$; at $a = 4/7$ both pure and joint ceilings coincide with \texttt{plain47} below).
+
+  If instead a fraction $a > 0$ of the sites shares the \emph{count} of present arms and the remaining fraction $1 - a$ shares only the union bit, write $\psi(v) := (v + v^2)/2$. On an all-active counted coordinate, the returned omission probability is $v^2 + 2v(1 - v)/4 = \psi(v)$. Counts distinguish two, one, or zero active arms with vanishing error; when precisely one arm is active, its orientation is unobservable by symmetry, so both returns select it with probability $1/4$ (total branch mass $2f(1 - f)\cdot \frac{1}{4} = \frac{1}{2} f(1 - f)$), with active bits fixed by the counts on counted sites and free independent draws on uncounted sites. The resulting rate is $(1 - a) R_P + a R_C$, where
+  \begin{equation}\label{eq:rate-RP-RC}
+    R_P := f\frac{h(\phi_{22}(v))}{h(v)} + \frac{1 - f}{2}\frac{h(v^2)}{h(v)},
+    \qquad
+    R_C := f\frac{h(\psi(v))}{h(v)} + \frac{1 - f}{2}.
+  \end{equation}
+  Here $R_P$ is the limiting case of a growing counted block of vanishing proportion (distinct from the uncounted $R(U_{22})$).
+
+  \item \emph{Iterated resampling ($V$).} Starting from two independent arms, each round observes the union of the current pair, draws two conditionally independent copies of that pair from its joint law given the union, and takes their first arms as the next pair. On a pure product, both arm marginals remain $\Ber(1 - v)^{\otimes n}$; if round $j$ has union omission probability $d_j$, the conditional first-arm omission on a present bit is $(v - d_j)/(1 - d_j)$, giving the recursion and closed form
+  \[
+    d_0 = v^2, \qquad d_{j+1} = d_j + \frac{(v - d_j)^2}{1 - d_j},
+    \qquad d_j(v) = \frac{(j + 1) v^2}{1 + j v}.
+  \]
+  After round~$1$ on~\eqref{eq:mixture-law}, both arms are active either from the original all-active branch (mass $f^2$, union omission $d_1(v)$) or from the originally forced branch (mass $d_1(f) - f^2$, independent product words with union omission $v^2$); otherwise the second union is forced to $1^n$, where each selected arm is active with probability $(f - d_1(f))/(1 - d_1(f))$, contributing mass $d_2(f) - d_1(f)$ of independent active pairs. Since perturbing a joint law of $(X, D)$ by total variation distance $\delta$ perturbs the marginal of $D$ by at most $\delta$, the conditional law by at most $2\delta$ on average, and the law of $k$ conditionally independent returns by at most $(1 + 2k)\delta$, the branch-distinguishability argument iterates cleanly across two rounds, giving the exact rate for the second returned union $V$:
+  \begin{equation}\label{eq:rate-V}
+    R(V) = \frac{f^2 h(d_2(v)) + \big(d_1(f) - f^2\big) h(d_1(v)) + \big(d_2(f) - d_1(f)\big) h(v^2)}{f h(v)}.
+  \end{equation}
+\end{enumerate}
+
+\subsection{Exact global test ceilings and interval verification}\label{sec:global-ceilings}
+
+For any specified rate $R(f, v)$, the \emph{exact pure ceiling} is $1 - s_0$, where $R(1, s_0) = 1$, and the \emph{exact joint test ceiling} is
+\begin{equation}\label{eq:joint-ceiling}
+  1 - \sup\big\{f v :\; 1/2 \le f v,\; v < 1,\; 0 < f \le 1,\; R(f, v) \le 1\big\}.
+\end{equation}
+(Equality $R = 1$ already obstructs any uniform strict entropy gain.) For a single output with pure omission $\theta(v) < v$ in~\eqref{eq:rate-Zm-Umk}--\eqref{eq:rate-V}, symmetry of $h$ reduces the pure equation to $s_0 + \theta(s_0) = 1$: in particular $Z_m$ obeys $s_0^m + s_0 = 1$, $U_{22}$ gives $s_0 = 1/\sqrt{3}$, full counts ($R_C$) give $s_0 = (\sqrt{17} - 3)/2$, and round $j$ of iterated resampling obeys $(2j + 1) s_0^2 + (1 - j) s_0 - 1 = 0$. For the three schemes involving a positive proportion of counts, writing $R(f, v) = f A_{\mathrm{cnt}}(v) + (1 - f) b_{\mathrm{cnt}}(v)$ (with $A_{\mathrm{cnt}}(v) = R(1, v)$ and $b_{\mathrm{cnt}}(v)$ read from~\eqref{eq:rate-Zm-Umk} and~\eqref{eq:rate-RP-RC}) and solving $R(f, v) = 1$ for $f$ gives the exact joint ceiling
+\begin{equation}\label{eq:count-joint}
+  1 - \max_{s_0 \le v \le 1} \frac{v\big(1 - b_{\mathrm{cnt}}(v)\big)}{A_{\mathrm{cnt}}(v) - b_{\mathrm{cnt}}(v)},
+\end{equation}
+with continuous limit at $v = 1$.
+
+\begin{proposition}[Monotonicity of test rates]\label{prop:rate-mono}
+For every scheme in Table~\ref{tab:ceilings}, the pure ratio $h(\theta(v))/h(v)$ is strictly increasing on $[1/2, 1)$ (extending continuously to $1$), and the mixture rate $R(f, v)$ is strictly increasing in $f$ for $1/2 \le f, v \le 1$.
+\end{proposition}
+
+\begin{proof}
+For monotonicity in $v$, each pure omission $\theta(v)$ among $v^m, \phi_{mk}(v), \psi(v), d_j(v)$ is increasing, and the ratio $L(v) := (1 - \theta(v))/(1 - v) > 1$ is likewise increasing, given respectively by
+\[
+  \sum_{a=0}^{m-1} v^a, \qquad
+  \sum_{a=0}^{k-1} \rho_m(v)^a, \qquad
+  1 + \frac{v}{2}, \qquad
+  1 + \frac{v}{1 + j v}.
+\]
+Where $\theta(v) \le 1/2$, $h(\theta(v))$ increases while $h(v)$ decreases, so $h(\theta(v))/h(v)$ increases directly. Where $\theta(v) \ge 1/2$, put $x := 1 - v$, so $h(\theta)/h(v) = L A(Lx)/A(x)$ with $A(x) = h(x)/x$. For fixed $L > 1$, this decreases in $x$ because $-x A'(x)/A(x) = -\ln(1 - x)/h(x)$ is the quotient of the strictly increasing $-\ln(1 - x)/x$ and strictly decreasing $A(x)$, hence strictly increasing. At fixed $x$, $L A(Lx) = h(Lx)/x$ increases with $L$ up to $Lx = 1/2$. Varying $x$ first and $L$ second establishes strict monotonicity in $v$ (with limit $L(1)$ as $v \to 1^-$), and ensures uniqueness of the pure root $s_0$.
+
+For monotonicity in $f$ on $1/2 \le f, v \le 1$: for $U_{mk}$, Jensen's inequality on the conditional single-arm omission yields $\phi_{mk}(v) \ge v^k$, and concavity of $h$ toward~$1$ gives
+\[
+  \frac{h(\phi_{mk}(v))}{h(v^k)}
+  \;\ge\; \frac{1 - \phi_{mk}(v)}{1 - v^k}
+  \;\ge\; \frac{1}{k}\sum_{j=0}^{k-1} \rho_m(v)^j
+  \;>\; \rho_m(f)^{k-1}
+\]
+(for $m = 2$ use $\rho_2(f) \le 1/2$ and $\rho_2(v) > 0$; for $m = 3$ and $k \in \{2, 3, 4\}$ use $\rho_3(v) \ge 3/7$ and $\rho_3(f) \le 2/3$). Thus increasing $f$ increases both the weight on the larger first term in~\eqref{eq:rate-Zm-Umk} and the factor $\rho_m(f)^{k-1}$. The same comparison applies to $R_P$. For $R_C$, use $h(\psi(v))/h(v) \ge h(3/8)/h(1/2) > 1/2$ by concavity. Finally, for $R(V)$ in~\eqref{eq:rate-V}, put $B_i := h(d_i(v))/h(v)$ ($i = 1, 2$) and $D_0 := h(v^2)/h(v)$, so
+\[
+  R(V) = f B_2 + (1 - f)(p B_1 + q D_0),
+  \qquad p := \frac{f}{1 + f}, \qquad q := \frac{f}{(1 + f)(1 + 2f)}.
+\]
+Concavity toward~$1$ and the formulas for $L(v)$ give $B_2 \ge \frac{5}{6} B_1$ and $B_2 \ge \frac{5}{8} D_0$. On $[1/2, 1]$, we have $p \le 1/2$, $p' \ge 0$, $q \le 9/50$ (since $9 - 23f + 18f^2 > 0$), and $q' = (1 - 2f^2)/((1 + f)^2(1 + 2f)^2) \ge -1/9$. Hence $\frac{\partial R(V)}{\partial f} \ge B_2 - \frac{1}{2} B_1 - (\frac{9}{50} + \frac{1}{18}) D_0 > 0$. Convex combinations inherit both monotonicities.
+\end{proof}
+
+To verify Table~\ref{tab:ceilings} without relying on any numerical optimizer or sampling heuristic, \texttt{obstruction\_tests} implements outward-rounded integer interval arithmetic (\texttt{Box}) and second-order automatic differentiation (\texttt{Jet}) scaled by $10^{17}$, propagating $(1/x)' = -x'/x^2$, $(1/x)'' = 2(x')^2/x^3 - x''/x^2$, $(h(x))' = \ln((1 - x)/x) x'$, and $(h(x))'' = \ln((1 - x)/x) x'' - (x')^2 / [x(1 - x)]$. For each scheme, define $F(v; s') := h(v)\big(R(s'/v, v) - 1\big)$. First, \texttt{obstruction\_tests} brackets the pure root $s_0$ inside $[l, r]$ of width $10^{-8}$ by strict sign checks and verifies the pure rate at $v = 3/5$. Then:
+\begin{itemize}
+  \item For the $16$ non-count rows, $F(s_0; s_0) = 0$. On $[l, l + 10^{-3}]$ with $s' \in [l, r]$, the verifier certifies $F_v > 0$ (or $F_{vv} > 0$ for $Z_2, Z_3$, where differentiating $(s'/v)^{m-1} h(v^m) - h(v)$ at $s_0^m = 1 - s_0$ gives $F_v(s_0; s_0) = 0$), proving $F(v; s_0) > 0$ strictly to the right of $s_0$. For $v \ge l + 10^{-3}$, monotonicity in $f$ makes $F(v; l) > 0$ sufficient.
+  \item For the three count exceptions (\texttt{halfcount}, \texttt{count}, \texttt{count47}), \texttt{COUNT\_TESTS} supplies a bracket $[a, b]$ of width $10^{-8}$ for the supremum in~\eqref{eq:joint-ceiling}, verifies $F(v_0; a) < 0$ at a rational witness ($v_0 = 0.602938$, $0.830472$, $0.747425$ respectively), and proves $F(v; b) > 0$ for all $b \le v < 1$.
+  \item Letting $c_0 \in \{l, b\}$ denote the comparison threshold, the verifier subdivides the remaining interval up to $v = 0.99$ until either $F(v; c_0)$ has positive lower bound directly or the mean-value enclosure $F(v_{\mathrm{mid}}; c_0) + (v - v_{\mathrm{mid}}) F_v([v_{\min}, v_{\max}]; c_0)$ is strictly positive ($2{,}658$ certified intervals in total). On the entire tail $v \ge 0.99$, checking $R(c_0, 0.99) > 1$ suffices because $s'/v \ge c_0$ whenever $s' \ge c_0$.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Rigorous interval-certified rates and global test ceilings for $19$ resampling schemes, certified over $2{,}658$ intervals by \texttt{obstruction\_tests}. Each displayed $8$-digit decimal is the lower endpoint of a certified open interval of width $10^{-8}$. Each word symbol in a weighted sum stands for its entropy rate. For all $16$ rows without a positive proportion of counts, the joint test ceiling equals the pure ceiling identically.}\label{tab:ceilings}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{} l l r r r @{}}
+\toprule
+Experiment or weighted entropies & Key & Rate at $v = 0.60$ & Pure ceiling & Joint ceiling \\
+\midrule
+$Z_2$ & \texttt{Z2} & $0.97088687$ & $0.38196601$ & $0.38196601$ \\
+$Z_3$ & \texttt{Z3} & $0.77531861$ & $0.31767219$ & $0.31767219$ \\
+$U_{22}$ & \texttt{U22} & $1.02247679$ & $0.42264973$ & $0.42264973$ \\
+$U_{23}$ & \texttt{U23} & $0.99611346$ & $0.39721528$ & $0.39721528$ \\
+$U_{24}$ & \texttt{U24} & $0.98119288$ & $0.38779479$ & $0.38779479$ \\
+$U_{32}$ & \texttt{U32} & $1.00240752$ & $0.40180650$ & $0.40180650$ \\
+$U_{33}$ & \texttt{U33} & $0.91765047$ & $0.36051945$ & $0.36051945$ \\
+$U_{34}$ & \texttt{U34} & $0.85321844$ & $0.34029979$ & $0.34029979$ \\
+$V$ (iterated resampling) & \texttt{V} & $1.02967291$ & $0.44174243$ & $0.44174243$ \\
+$(17 Z_2 + 8 U_{22})/25$ & \texttt{old} & $0.98739565$ & $0.39105025$ & $0.39105025$ \\
+$(31 Z_2 + 19 U_{22})/50$ & \texttt{plain38} & $0.99049104$ & $0.39306036$ & $0.39306036$ \\
+$(3 Z_2 + 4 U_{22})/7$ & \texttt{plain47} & $1.00036683$ & $0.40029344$ & $0.40029344$ \\
+$(Z_2 + U_{22} + U_{23})/3$ & \texttt{thirds} & $0.99649238$ & $0.39735935$ & $0.39735935$ \\
+$(U_{22} + U_{23})/2$ & \texttt{both} & $1.00929513$ & $0.40779997$ & $0.40779997$ \\
+$R_P$ & \texttt{partial} & $1.02247679$ & $0.42264973$ & $0.42264973$ \\
+$(3 Z_2 + 4 R_P)/7$ & \texttt{part47} & $1.00036683$ & $0.40029344$ & $0.40029344$ \\
+$(R_P + R_C)/2$ & \texttt{halfcount} & $1.02560315$ & $0.42935601$ & $0.42882354$ \\
+$R_C$ & \texttt{count} & $1.02872951$ & $0.43844718$ & $0.41565670$ \\
+$(3 Z_2 + 4 R_C)/7$ & \texttt{count47} & $1.00393981$ & $0.40352148$ & $0.39839682$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ceilings} highlights why the structural innovations of Sections~\ref{sec:labels}--\ref{sec:four-ind} are essential. At frequency $0.40$, $U_{23}$, $U_{24}$, and $Z_3$ each lose entropy on the pure product. Even combining $Z_2$ and $U_{22}$ without labels requires weight exceeding
+\[
+  \frac{h(3/5) - h(9/25)}{h(9/20) - h(9/25)} \;>\; 0.56
+\]
+on $U_{22}$ at $c = 0.40$, ruling out any argument subject to $(1 - 2w)/w \ge 0$ (i.e.\ $w \le 1/2$). Moreover, at $c = 0.401$, even the unlabelled $(3/7, 4/7)$ mixture \texttt{plain47} (pure ceiling $0.40029344$) already loses entropy on a pure product, and retaining full counts at $(3/7, 4/7)$ (\texttt{count47}) suffers a mixture ceiling below $0.3984$.
+
+\section{Structural obstructions and the exact $0.401112$ ceiling}\label{sec:obstructions}
+
+We now identify three structural limits explaining both why earlier local relaxations stall below $0.40$ and how tightly our $0.40111$ theorem approaches the exact limit of the local square-decoupled certificate method.
+
+\subsection{Limitation of the earlier two-marginal product-kernel relaxation}\label{sec:old-limit}
+
+In~\cite{Cor26a}, the resampled union entropy was bounded via the symmetrized kernel $g_*(x) := h(x^2)/x$ ($g_*(0) := 0$). Direct differentiation gives
+\[
+  \tau(x) := \frac{g_*''(x)}{h''(x)}
+  = \frac{4}{1 + x} + \frac{2(1 - x)\ln(1 - x^2)}{x^2}
+  \;\le\; \frac{4}{1 + x} - 2(1 - x) \;\le\; 2,
+\]
+with limiting value $2$ at both endpoints $0$ and $1$, so $g_* - 2h$ is convex and the downward tangent error of $g_*$ at $a$ evaluated at $\alpha$ is at most $2 \Dbin(\alpha \| a)$. For the three-outcome prior $p = (a, b, 1 - a - b)$ and posterior $\pi = (\alpha, \beta, 1 - \alpha - \beta)$, the divergence chain rule gives $\Dbin(\alpha \| a) + \Dbin(\beta \| b) \le 2 D(\pi \| p)$, which is tight on the binary face $p = (a, 1 - a, 0)$, $\pi = (a + \delta, 1 - a - \delta, 0)$. Although interior priors lose divergence in at least one grouping for distinct posteriors, there is no uniform improvement of the constant $2$: on that same binary face, the ratio of the sum of the two downward $g_*$-tangent errors to $D(\pi \| p)$ tends as $\delta \to 0$ to $\tau(a) + \tau(1 - a)$, which approaches $4$ as $a \to 0$ (and interior priors approximate the face via a small third mass, with every positive prior $(a, b, c')$ realized by forecasts $a/(a + c')$ and $b/(b + c')$).
+
+Even before applying the $g_* - 2h$ relaxation, an exact counterexample rules out pushing the relaxed local test of~\cite{Cor26a} (with posterior-mean constraint only and centering correction $k(r - 1/2)(r - (\alpha + \beta)/2)$) to $w = 0.39$, $\lambda = (1 - 2w)/w$, $k = 3.8$. Take independent forecasts equal to $v = 0.69$ with probability $a = 0.607/v$ and $0$ otherwise, with target $a h(v)$:
+\begin{itemize}
+  \item At $(0, 0)$, choose $r = 1/4$ and $\pi = p = (0, 0, 1)$, giving value $-w k / 16$.
+  \item At $(0, v)$ or $(v, 0)$, choose $\pi = p$ and $r = v/2$, giving value $w h(v^2)/4$.
+  \item At $(v, v)$, put $t = v^2$, $M = 1 - t$, $d = v/(1 + v)$, $A = \ln(1 + M d^2 / t)$, $B = \ln(1 + t/(M d^2))$, and evaluate
+  \[
+    h(t) - w t A + w M\,\Ee\!\left[
+      r\left(\frac{g_*(\alpha) + g_*(\beta)}{2} - B j\right)
+      + k\left(r - \frac{1}{2}\right)(r - j)
+      + \lambda D(\pi \| p)
+    \right],
+  \]
+  where $j = (\alpha + \beta)/2$ and $p = (d, d, 1 - 2d)$. Put $z = 3/10$, $u = 22/45$. Taking $(\alpha, \beta) = (2u, 0)$ or $(0, 2u)$ equiprobably with $r = 1/2$ with probability $(d - z)/(u - z)$, and taking $(z, z)$ with $r = 341/1000$ otherwise, preserves the mean $\Ee[\pi] = p$ (so $\Ee[D(\pi \| p)] = H(p) - \Ee[H(\pi)]$).
+\end{itemize}
+Averaging these three values with weights $(1 - a)^2$, $2a(1 - a)$, and $a^2$ falls strictly below $a h(v)$ by more than $0.0027$, as certified by \texttt{other\_limits}. (This rules out that local relaxation without claiming the adversarial posteriors arise jointly from a word law.) Our proof of Theorem~\ref{thm:entropy} bypasses both the product-kernel step and the conditional-entropy tangent for $Z_i$, working directly with the four actual omission probabilities in~\eqref{eq:bi-jensen}, the explicit reference change~\eqref{eq:Rprime}, and the uniform four-indicator inequality~\eqref{eq:cubic-cond}.
+
+\subsection{Pure-product ceiling for a $(4/5, 1/5)$ binary label}\label{sec:bin-label-ceiling}
+
+\begin{proposition}[Binary-label pure-product ceiling]\label{prop:bin-label-ceiling}
+Under any labelling rule with weights $\lambda = (4/5, 1/5)$ obeying the one-copy independence condition~\eqref{eq:one-copy-indep}, the pure-product test ceiling for the weighted entropy $\frac{3}{7} H(Z) + \frac{4}{7} \ovH(U)$ lies in the open interval $(0.40287573,\; 0.40287574)$.
+\end{proposition}
+
+\begin{proof}
+Consider a pure product input with omission probability $v \in [1/2, 2/3]$. Conditional on the past, $(A, L_i)$ has the same product law at every history, so the future of $C = (Z, L)$ gives no information about the current word bits given the past and present. Conditional on the shared past and $A = 1$, $L_i$ retains law $\lambda = (4/5, 1/5)$ and the single-omission probability $\ell_\lambda \in [0, 1]$ given $L_i$ has prior mean $d := 2v/(1 + v)$. Conditional independence of the two returned copies given $C$ implies that the unconditional mean omission averaged over the four arm choices is at most $v^2 + (1 - v^2)\Ee[\ell_\lambda^2]/4$.
+
+On the segment $4\ell_1 + \ell_2 = 5d$ inside $[0, 1]^2$, the convex quadratic $\frac{4}{5}\ell_1^2 + \frac{1}{5}\ell_2^2$ attains its maximum at the endpoint $(\ell_1, \ell_2) = (5d/4, 0)$ (comparing against $((5d - 1)/4, 1)$ for $1/2 \le v \le 2/3$), yielding $\Ee[\ell_\lambda^2] \le 5 d^2 / 4$ and maximum mean omission
+\[
+  \omega(v) := v^2\left(1 + \frac{5(1 - v)}{4(1 + v)}\right) = \frac{v^2(9 - v)}{4(1 + v)}.
+\]
+Symmetric orientation within single omissions attains equal output marginals, and a sitewise identical rule yields product outputs. When $\omega(v) < 1/2$, concavity and subadditivity bound $\ovH(U)/n \le h(\omega(v))$. The unique root $v_*$ of
+\[
+  3 h(v_*^2) + 4 h(\omega(v_*)) = 7 h(v_*)
+\]
+satisfies $0.59712426 < v_* < 0.59712427$ with $\omega(v_*) < 1/2$, as certified by \texttt{other\_limits}. From $v = 1/2$ up to the point where $\omega(v)$ crosses $1/2$ (below the $Z_2$ root), $\omega(v)$ is increasing, so both numerator entropies increase while $h(v)$ decreases; once $\omega(v)$ reaches $1/2$, interpolating with the unsplit value $2v^2/(1 + v) < 1/2$ attains mean $1/2$. Hence the exact binary-label pure-product ceiling is $1 - v_* \in (0.40287573, 0.40287574)$.
+\end{proof}
+
+\subsection{A near-matching obstruction at $0.401112$}\label{sec:obstruction-0401112}
+
+We now show that our proved threshold $0.40111$ lies within $2 \times 10^{-6}$ of the absolute ceiling of the local square-decoupled certificate framework of Sections~\ref{sec:costs}--\ref{sec:grid}, regardless of grid resolution, number of reference rows, or dimension of the square term.
+
+\begin{theorem}[Obstruction to the local square-decoupled certificate at $0.401112$]\label{thm:obstruction}
+Consider any certificate satisfying~\eqref{eq:post-req} at $\gamma = 3/4$ with $B(J^1, J^2) = \frac{1}{2}(v^*_{J^1} + v^*_{J^2}) + \langle f_{J^1}, f_{J^2} \rangle$ (where $f_J$ may lie in any Euclidean space $\Rr^d$), any mean-preserving rounding grid, and any collection of reference rows. Then the expected lower bound $\Ee[K(x, y)]$ from~\eqref{eq:K-def} cannot guarantee $\Ee[K(x, y)] \ge e$ at frequency threshold $0.401112$ (omission threshold $0.598888$).
+\end{theorem}
+
+\begin{proof}
+Let the unrounded forecasts $Q, Q'$ be independent, each taking value $v \in (0, 1)$ with probability $a \in (0, 1)$ and value $0$ with probability $1 - a$. (Such forecasts are realized, for example, by a preceding coordinate active with probability $a$, followed by omission probability $v$ in the active state and $0$ otherwise.) Separate the rounded node pairs $J = (x, y)$ according to the \emph{unrounded} forecast pair $(Q, Q')$ into three groups: two positive forecasts ($A$-group), one positive forecast ($B$-group), and zero positive forecasts ($C$-group). Because rounding is independent and mean-preserving (keeping $0$ at $0$), the expected masses $\Ee[\ind_{\mathrm{group}} M]$ of the three groups are
+\[
+  A := a^2(1 - v^2), \qquad B := 2 a(1 - a), \qquad C := (1 - a)^2.
+\]
+Write $W_J := v^*_J - \frac{3}{2} d_J$. Within each group $G \in \{A, B, C\}$, let $W_G$ and $f_G$ denote the conditional averages of $W_J$ and $f_J$ weighted by $M$, normalized separately within the group.
+
+For any two node pairs $J^1, J^2$, choose in~\eqref{eq:post-req} the test posterior $r$ obtained by drawing the shared label from $\lambda$ and drawing the two bit-pair states independently from their \emph{actual} laws $p_{J^1, \ell}$ and $p_{J^2, \ell}$. By deterministic projection onto the five single-omission outcomes and additivity of divergence for independent draws given $\ell$, we have $D(r \| y) \le d_{J^1} + d_{J^2}$. Since $\gamma = 3/4$, for every $t \in [0, 1)$, condition~\eqref{eq:post-req} implies
+\[
+  \frac{W_{J^1} + W_{J^2}}{2} + \langle f_{J^1}, f_{J^2} \rangle
+  \;\le\; \frac{\frac{1}{4}\sum_{j=1}^4 h\big(t + (1 - t) r_j\big) - \gamma h(t)}{1 - t}.
+\]
+Averaging independently over $M$-weighted node pairs within the specified groups yields four inequalities:
+\begin{itemize}
+  \item For $(A, A)$: using $h \le \ln 2$ at any $t \in [0, 1)$ gives $W_A + \|f_A\|^2 \le K(t) := (\ln 2 - \gamma h(t))/(1 - t)$.
+  \item For $(B, B)$: at every pair of nodes in group $B$, each copy has one zero forecast, so at most one of the four arm-choice unions can omit; taking $t = 0$ and $h \le \ln 2$ gives $W_B + \|f_B\|^2 \le \frac{\ln 2}{4}$.
+  \item For $(C, C)$ and $(A, C)$: any node pair in group $C$ has $(x, y) = (0, 0)$ deterministically, so no arm omits ($r_1 = r_2 = r_3 = r_4 = 0$); taking $t = 0$ gives $W_C + \|f_C\|^2 \le 0$ and $\frac{1}{2}(W_A + W_C) + \langle f_A, f_C \rangle \le 0$.
+\end{itemize}
+Set $\mu_* := A C / (A + C)$. Multiplying the $(A, A)$, $(C, C)$, and $(A, C)$ inequalities by $A - \mu_* = A^2/(A + C)$, $C - \mu_* = C^2/(A + C)$, and $2\mu_* = 2AC/(A + C)$, respectively, and summing yields
+\[
+  A W_A + C W_C + \frac{\|A f_A + C f_C\|^2}{A + C} \;\le\; \frac{A^2}{A + C} K(t).
+\]
+Discarding the nonnegative squared norms $\|A f_A + C f_C\|^2/(A + C)$ and $B \|f_B\|^2$, and using concavity $\Ee[h(xy)] \le a^2 h(v^2)$ under rounding (which holds even if $u_i$ is retained unrounded), we deduce that the expected lower bound~\eqref{eq:K-def} cannot exceed
+\begin{equation}\label{eq:obstruction-upper}
+  \Ee[K(x, y)] \;\le\; \frac{4}{7}\left[\frac{3}{2} a^2 h(v^2) + \frac{A^2}{A + C} K(t) + B \frac{\ln 2}{4}\right].
+\end{equation}
+Since $K'(t) = (\ln 2 + \gamma \ln t)/(1 - t)^2$, the optimal $t$ is $2^{-1/\gamma} = 2^{-4/3} \approx 0.396850$. Evaluating~\eqref{eq:obstruction-upper} at $v = 0.688$, $a = 0.598888 / v$, and $t = 0.39685$, the routine \texttt{other\_limits} certifies that the right-hand side of~\eqref{eq:obstruction-upper} falls strictly below $e = a h(v)$ by more than $5 \times 10^{-7}$. Moreover, $e = a h(v) \ge a v(1 - v) > e_*$, so this forecast law lies strictly inside the local grid regime.
+\end{proof}
+
+Theorem~\ref{thm:obstruction} shows that the local square-decoupled relaxation cannot reach $0.401112$, just two millionths above our proved threshold $0.40111$. Escaping~\eqref{eq:obstruction-upper} requires exploiting additional structural constraints across histories or passing to a different entropy inequality (such as multi-round resampling); it carries no implication that $0.401112$ is false for union-closed families.
+
+\section{Exact verification, structural checkpoints, and independent finite-law audits}\label{sec:verify}
+
+Every finite inequality in Sections~\ref{sec:cert}--\ref{sec:obstructions} is verified from scratch by the standalone Python~3.10+ script \texttt{verify\_union\_closed\_040.py}, requiring only the Python standard library and zero external packages or network access; its SHA-256 digest is
+\[
+  \texttt{\small 14f097a8850ce7d9e5bd684ea6c66dace640f1c5d34f89466bec8e394cfeb82d}.
+\]
+All checks use the custom helper \texttt{need(...)}, which raises \texttt{ArithmeticError} on failure and is never disabled by Python's \texttt{-O} flag; the source contains zero floating-point literals, zero floating-point computations, and zero \texttt{assert} statements. The embedded payload contains strictly integer tables decoded via \texttt{base64}, \texttt{zlib}, and \texttt{json}, with every leaf checked to have exact type \texttt{int}.
+
+\subsection{Structural checkpoints}\label{sec:checkpoints}
+
+Five subtle structural points are explicitly enforced throughout the proof and verifier:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Direction of conditioning.} The original prefixes yield independent forecasts $(Q, Q')$ in a single copy, whereas the two returned histories $(T^1, T^2)$ are generally dependent. Our proof treats the returned histories solely through their actual joint law in~\eqref{eq:Hbar-lower}--\eqref{eq:local-est}, and conditions on the full shared variable $C = (Z, L)$ for the conditional square~\eqref{eq:cond-square}. No conditional independence given a shortened history is assumed anywhere.
+  \item \emph{Cancellation of $H(L_i)$ and reference structure.} The label entropy $H(L_i)$ cancels via subadditivity $H(C) \le H(Z) + \sum_i H(L_i)$ in Lemma~\ref{lem:HZ-lower}. No independence of $L_i$ from the full union $Z$ is claimed: any discrepancy in the conditional law of $L_i$ given $(V, A)$ is absorbed into $R_i$. Private nodes are integrated out of $W = (P, L)$ and reattached by identical conditional kernels before changing the reference, costing exactly two single-copy expectations $2\Ee[M d_J]$ in Lemma~\ref{lem:ref-change}. Crucially, equation~\eqref{eq:yab-def} averages the product of reference probabilities over the \emph{same} shared label $\ell$.
+  \item \emph{Direction of grid rounding.} Mean-preserving rounding can reduce expected entropy. We therefore pay the upper tangent majorant $h^+$ on the target side $(1 + \epsilon)(h^+(x) + h^+(y))/2$ of~\eqref{eq:pointwise-grid} and use $h^+$ and $h^-$ conservatively in the band constraints $h^+(y) - l$ and $r - h^-(y)$.
+  \item \emph{Support and degenerate cases.} The verifier checks label-split feasibility and positive reference mass on every positive actual mass in~\eqref{eq:dJ-split}. The degenerate cases $M = 0$, $t = 1$, $e = 0$, and $m = 1$ require no division by zero. The singleton family $N_{\cF} = 1$ is handled directly in Corollary~\ref{cor:family} without invoking a strict entropy contradiction.
+  \item \emph{Separation of search and proof.} Numerical optimization was used solely to discover the integer grid and reference tables; the proof assumes no optimality, convergence, or floating-point tolerance from any external solver.
+\end{enumerate}
+
+\subsection{Independent finite-law audits}\label{sec:audits}
+
+In addition to certifying all proof inequalities and obstruction bounds, \texttt{verify\_union\_closed\_040.py} executes extensive independent finite-word audits constructing exact two-return joint distributions from integer masses (with no latent mixture label supplied to the resampler):
+\begin{itemize}
+  \item \emph{Exhaustive small union-closed families (\texttt{families}).} For every ground size $n \in \{1, 2, 3, 4\}$, every nontrivial labeled union-closed subfamily (excluding only $\emptyset$ and $\{\emptyset\}$, while allowing unused coordinates) is enumerated and checked; Table~\ref{tab:exhaustive} reports the exact counts ($5{,}092$ families in total, $2{,}686$ coordinates exercising the binary label rule). Because every small union-closed family has maximum element frequency at least $1/2$, the audit applies the binary label rule on every coordinate satisfying the local omission hypothesis and falling in a grid band (using a constant label elsewhere), verifying exact recovery of the one-copy laws, arm-exchange invariance, the chain-rule identity~\eqref{eq:HC-id}, the local inequality~\eqref{eq:local-est} including the conditional square, and strict local gain on every eligible positive-entropy coordinate.
+  \item \emph{Pure products and boundary all-ones mixtures (\texttt{products}).} For $n \in \{1, 2, 3, 4\}$, the verifier tests $8$ pure product laws at omission $s$ and $0.599$ (both labelled and unlabelled, confirming $H(Z) < H(X)$ and $H(Z) = \sum u_i = \sum v_i$, $\sum R_i = 0$) and $60$ finite-word all-ones mixtures with marginal omission exactly $s$ ($f = s/v$) across the $15$ values
+  \[
+    v \in \{0.600, 0.625, 0.675, 0.688, 0.690, 0.700, 0.745, 0.800, 0.875,
+            0.930, 0.980, 0.995, 0.999, 0.99999, 1\},
+  \]
+  including very small positive conditional entropies ($v = 0.99999$) and the degenerate empty-active-word case ($v = 1$). Every positive-entropy labelled test satisfying the marginal hypothesis is certified to satisfy~\eqref{eq:main-ent} with strictly separated rational interval endpoints.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive enumeration of nontrivial labeled union-closed families on $n \in \{1, 2, 3, 4\}$ ground elements audited by \texttt{families()} in \texttt{verify\_union\_closed\_040.py}.}\label{tab:exhaustive}
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{} r r r r r @{}}
+\toprule
+$n$ & Nonempty union & Full ground set as union & Max.\ freq.\ $= 1/2$ & Coordinates using binary label \\
+\midrule
+1 & $2$ & $2$ & $1$ & $0$ \\
+2 & $12$ & $8$ & $4$ & $2$ \\
+3 & $120$ & $90$ & $14$ & $54$ \\
+4 & $4{,}958$ & $4{,}542$ & $51$ & $2{,}630$ \\
+\midrule
+\textbf{Total} & $\mathbf{5{,}092}$ & $\mathbf{4{,}642}$ & $\mathbf{70}$ & $\mathbf{2{,}686}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executing \texttt{python3 -I -B -O verify\_union\_closed\_040.py} exits with status~$0$ and prints:
+\begin{quote}\scriptsize\ttfamily
+Threshold 40111/100000 omission 59889/100000 gain 1/10000000\\
+Grid OK 23 bands, 114448 rows, minimum surplus in trillionths 388231\\
+Pair bounds OK 96596 requirements, 85155 distinct pairs, 17 maximum witness steps\\
+Low entropy inequalities OK\\
+Obstruction tests OK 19 schemes, 2658 intervals\\
+Endpoint rate intervals OK, plain below 1 and labelled above 1\\
+Sharp history cost tests OK for k = 2, 3, 4\\
+Binary label, local method and old posterior limits OK\\
+Families n = 1 OK 2 full union 2 half 1 labelled coordinates 0\\
+Families n = 2 OK 12 full union 8 half 4 labelled coordinates 2\\
+Families n = 3 OK 120 full union 90 half 14 labelled coordinates 54\\
+Families n = 4 OK 4958 full union 4542 half 51 labelled coordinates 2630\\
+All 5092 family audits OK\\
+Product audits OK 8 labelled and plain, 60 all-ones mixtures OK\\
+PASS: strict frequency above 40111/100000
+\end{quote}
+
+Two natural directions remain open. First, since Theorem~\ref{thm:obstruction} pins the exact limit of the local square-decoupled binary-label relaxation below $0.401112$, pushing substantially closer to Frankl's $1/2$ conjecture will require either non-binary shared labels, cross-history coupling constraints, or iterated resampling inequalities (whose global test ceiling reaches $0.44174243$ in Table~\ref{tab:ceilings}). Second, formalizing the analytic proof of Sections~\ref{sec:labels}--\ref{sec:low} together with the $23$-band integer certificate in Lean~4 would provide an independent kernel-checked verification of the $40111/100000$ threshold.
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact integer verification scripting. Independent human specialist peer review and Lean~4 formalization remain pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+
+\noindent\textbf{AI-assistance and verification status.} AI mathematical reasoning tools and an independent cross-family adversarial audit assisted with proof development, certificate discovery, exposition, and exact verification scripting. Every finite inequality in the proof and obstruction analysis is certified with zero floating-point operations by the standalone standard-library Python script \texttt{verify\_union\_closed\_040.py} (SHA-256 digest given in Section~\ref{sec:verify}), executed via \texttt{python3 -I -B -O verify\_union\_closed\_040.py}. Independent human specialist peer review and Lean~4 formalization remain pending.
+
+\smallskip
+\noindent\textbf{Data availability.} The standalone zero-float verifier \texttt{verify\_union\_closed\_040.py}, documentation, and complete LaTeX manuscript sources are archived alongside this preprint on Zenodo and in the public repository at \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/union-closed-labelled-040111}.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{AHS24}
+R.~Alweiss, B.~Huang, and M.~Sellke,
+\emph{Improved lower bound for Frankl's union-closed sets conjecture},
+Electron. J. Combin. \textbf{31} (2024), no.~3, Paper No.~3.35,
+arXiv:2211.11731v4.
+
+\bibitem{Ast26}
+A.~Astronage,
+\emph{A strict 38.50905\% frequency bound for union-closed families},
+Hexagon Mathematics preprint, 4 December 2026,
+\url{https://hexagonmath.org/2612.00374v1}.
+
+\bibitem{BS15}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin. \textbf{31} (2015), no.~6, 2043--2074,
+arXiv:1309.3297v2.
+
+\bibitem{Cam22}
+S.~Cambie,
+\emph{Better bounds for the union-closed sets conjecture using the entropy approach},
+preprint, arXiv:2212.12500v2 (2022).
+
+\bibitem{CL22}
+Z.~Chase and S.~Lovett,
+\emph{Approximate union closed conjecture},
+preprint, arXiv:2211.11689v1 (2022).
+
+\bibitem{Cor26a}
+T.~Correia,
+\emph{Breaking the 0.39 Barrier for Frankl's Union-Closed Sets Conjecture via Resampled Decompositions and Exact Rational Certificates},
+preprint, 12 December 2026,
+\url{https://doi.org/10.5281/zenodo.25110575}.
+
+\bibitem{CS26}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's 0.382709 threshold for the union-closed sets conjecture},
+preprint, arXiv:2610.02295v1 (2026).
+
+\bibitem{Duf85}
+D.~Duffus,
+\emph{Open problem session},
+in \emph{Graphs and Order} (I.~Rival, ed.), D.~Reidel, Dordrecht, 1985, p.~525
+(recording P.~Frankl's 1979 conjecture).
+
+\bibitem{Gil22}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+preprint, arXiv:2211.09055v2 (2022).
+
+\bibitem{Jia26}
+Y.~Jiang,
+\emph{Entropy bounds and global couplings for union-closed families},
+preprint, arXiv:2609.08291v1 (2026).
+
+\bibitem{Liu23}
+J.~Liu,
+\emph{Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling},
+preprint, arXiv:2306.08824v1 (2023).
+
+\bibitem{Peb22}
+L.~Pebody,
+\emph{Extension of a method of Gilmer},
+preprint, arXiv:2211.13139v1 (2022).
+
+\bibitem{Saw22}
+W.~Sawin,
+\emph{An improved lower bound for the union-closed set conjecture},
+preprint, arXiv:2211.11504v3 (2022).
+
+\bibitem{YZ26}
+Y.~Yang and Y.~Zhang,
+\emph{A frequency bound of 0.3888 for union-closed families},
+Hexagon Mathematics preprint, 10 December 2026,
+\url{https://hexagonmath.org/pdf/2612.01098v1}.
+
+\bibitem{Yu23}
+L.~Yu,
+\emph{Dimension-free bounds for the union-closed sets conjecture},
+Entropy \textbf{25} (2023), no.~5, 767,
+arXiv:2212.00658v2.
+
+\end{thebibliography}
+
+\end{document}

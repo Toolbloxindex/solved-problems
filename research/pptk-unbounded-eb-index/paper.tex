@@ -1,0 +1,1410 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\PSD}{\operatorname{PSD}}
+\newcommand{\SEP}{\operatorname{SEP}}
+\newcommand{\CSEP}{\operatorname{CSEP}}
+\newcommand{\IPT}{\operatorname{IPT}}
+\newcommand{\PPT}{\operatorname{PPT}}
+\newcommand{\EB}{\operatorname{EB}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\vecop}{\operatorname{vec}}
+\newcommand{\ind}{\mathbf{1}}
+
+\hypersetup{
+  pdftitle={Disproof of the PPT\string^3 Conjecture and Unbounded Entanglement-Breaking Indices for Finite-Dimensional IPT Quantum Channels},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={PPT-cubed conjecture, entanglement-breaking index, invariant under partial transpose, IPT quantum channels, real Hilbert space entanglement, block-positive entanglement witness, exact rational certificates}
+}
+
+\title[Disproof of $\mathrm{PPT}^3$ and Unbounded Entanglement-Breaking Indices]{Disproof of the $\mathrm{PPT}^3$ Conjecture and Unbounded Entanglement-Breaking Indices for Finite-Dimensional IPT Quantum Channels}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{thomas.correia.dc@gmail.com}
+
+\date{12 December 2026}
+
+\subjclass[2020]{Primary 81P40, 46L07; Secondary 15A69, 15B48, 68W30}
+
+\keywords{PPT-cubed conjecture, entanglement-breaking index, positive partial transpose, invariant under partial transpose, real Hilbert space entanglement, exact rational certificates}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with construction discovery, proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite algebraic identity, root enclosure, fraction-free minor certificate, operator-block positivity check, polynomial interpolation identity, dense tensor-factor multiplication, and rational residual bound is checked without floating-point arithmetic by the standalone standard-library Python script \texttt{verify\_ppt3\_deep.py} (passing identically under \texttt{python3 -I -B -O verify\_ppt3\_deep.py -{}-dense}). Independent human specialist peer review and Lean~4 formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Every finite-dimensional positive-partial-transpose (PPT) quantum channel becomes entanglement breaking after finitely many self-compositions, raising whether a uniform upper bound exists on the entanglement-breaking index, and in particular whether the cube $\Phi^3$ of every PPT channel is always entanglement breaking (the $\mathrm{PPT}^3$ conjecture). We refute both statements over $\mathbb{C}$ and over $\mathbb{R}$. First, we construct an explicit trace-preserving quantum channel $\Phi$ invariant under both partial transpositions (IPT, hence PPT), satisfying $J(\Phi) \succeq 0$, $J(\Phi)^{\Gamma_1} = J(\Phi)^{\Gamma_2} = J(\Phi)$, and $\operatorname{Tr}_2 J(\Phi) = I_d$, together with an explicit real symmetric complex-block-positive witness satisfying $\operatorname{Tr}(W J(\Phi^3)) = -1$, while $\Phi^4$ collapses to a single pure state (exact entanglement-breaking index $4$ over $\mathbb{C}$ and $\mathbb{R}$). A $1280$-bit dyadic substitution yields a purely rational channel with exact index $4$ in the same dimension. Second, via a purely rational induction starting from the qubit identity channel and combining diagonal filtering, color hitting sets, masked inverse Gram decompositions, and Walsh-rotated orthogonal control rows, we construct for every integer $k \ge 3$ a single rational trace-preserving IPT channel $\Phi_k$ whose $k$-th power is entangled over $\mathbb{C}$ and $\mathbb{R}$ and whose $(k+1)$-th power is entanglement breaking (exact index $k+1$). Third, we lift every rational construction to a unital trace-preserving rational IPT channel $\Theta_r$ with strictly positive definite Choi matrix $J(\Theta_r) \succ 0$ and exact index $k+1$. Complementarily, we prove that every real IPT channel in dimension $d$ has index at most $d - 1$ and establish range-criterion compression obstructions for the underlying dimension-ten exterior-square map.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+A completely positive (CP) linear map $\Phi \colon M_d(\C) \to M_d(\C)$ is \emph{entanglement breaking} ($\C$-EB) if its Choi matrix $J(\Phi) \in M_{d^2}(\C)$ is separable, and \emph{positive partial transpose} (PPT) if the partial transpose of $J(\Phi)$ is positive semidefinite~\cite{HSR03}. In 2012, Christandl~\cite{Christandl12} formulated the $\PPT^2$ conjecture, asking whether the composition of any two PPT maps (and in particular the square $\Phi^2$ of any PPT channel) is always $\C$-EB. The conjecture was established in dimension $d = 3$ by Christandl, M\"uller-Hermes, and Wolf~\cite{CMW19} and independently by Chen, Yang, and Tang~\cite{CYT19}. Over real Hilbert spaces, Chiribella, Davidson, Paulsen, and Rahaman~\cite{CDPR23} observed that the naive real analogue of $\PPT^2$ fails already at $d = 2$ because every $\R$-separable matrix is necessarily \emph{invariant under partial transposition} (IPT), satisfying $(\tau_d \otimes \id_d)(X) = X$. Imposing IPT restores exact equivalence between real and complex separability:
+\begin{equation}\label{eq:ipt-csep}
+  \CSEP(\R^d \otimes \R^m) \cap \IPT(\R^d \otimes \R^m) = \SEP(\R^d \otimes \R^m)
+\end{equation}
+\cite[Proposition~9.2]{CDPR23}, which motivated their $\IPT^2$ conjecture~\cite[Conjecture~9.7]{CDPR23} over both $\R$ and $\C$.
+
+In parallel with the $\PPT^2$ problem, Kennedy, Manor, and Paulsen~\cite{KMP18} proved that the iterates $\Phi^m$ of any trace-preserving or unital PPT map converge in distance to the entanglement-breaking set, and Rahaman, Jaques, and Paulsen~\cite{RJP18} introduced the \emph{entanglement-breaking index} $n_{\EB}(\Phi)$, defined as the least positive integer $m$ for which $\Phi^m$ is entanglement breaking, proving finiteness $n_{\EB}(\Phi) < \infty$ for unital PPT channels. In August 2026, Park~\cite{Park26} proved that \emph{every} finite-dimensional PPT channel has a finite entanglement-breaking index, and moreover showed that a broad class of PPT maps strictly containing $2$-superpositive maps satisfies the uniform bound $n_{\EB}(\Phi) \le 3$ independently of dimension.
+
+Shortly thereafter, in September 2026, OpenAI~\cite{OpenAI26} refuted Christandl's $\PPT^2$ conjecture by constructing a pair of PPT maps $F \colon M_{10} \to M_6$ and $G \colon M_6 \to M_{10}$ with entangled composition $G \circ F$ and embedding them into a single trace-preserving PPT channel on $M_{21}$ (subsequently certified algebraically by Das, B\"auml, and Horodecki~\cite{KeyBreaking26}, who also showed that every two-step PPT composition is key breaking, and by Yang~\cite{Yang26}). A rapid sequence of constructions and structural refinements followed: Nicolas~\cite{Nicolas26} gave a geometric $\PPT^2$ counterexample on $M_{16}$ via projective webs of quadrics; Tomar~\cite{Tomar26} analyzed minimal dimensions for range-criterion counterexamples and proved that for dimensions at most $6$ the range of $J(\Psi \circ \Phi)$ always contains a nonzero product vector outside the $(6,6,6)$ case; Pullagurla~\cite{Pullagurla26} lowered the single-channel dimension to $17$ and $16$ conditionally on~\cite{OpenAI26}; Henry~\cite{Henry26HW,Henry26} constructed an asymmetric $6 \to 10 \to 10$ Hodge-wedge counterexample and a single trace-preserving channel on $M_{15}$; and the author constructed a Lean-verified real IPT counterexample in dimension $d = 14$~\cite{Cor26d14} and then folded both maps inside $M_{10}$ to obtain a rational strictly positive definite real IPT channel on $M_{10}$ whose square is entangled over both $\R$ and $\C$ and whose cube is explicitly separable, hence achieving exact entanglement-breaking index $3$~\cite{Cor26d10}.
+
+Every previously constructed single-channel counterexample became entanglement breaking by its third power. Combined with Park's theorem~\cite{Park26} that $n_{\EB}(\Phi) < \infty$ for every PPT channel and $n_{\EB}(\Phi) \le 3$ on wide subclasses, two central questions remained wide open:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{The $\PPT^3$ and $\IPT^3$ conjectures:} Is the cube $\Phi^3$ of every PPT (or IPT) quantum channel always entanglement breaking?
+  \item \emph{Uniformity of the entanglement-breaking index:} Does there exist a finite constant $K$, independent of the local Hilbert-space dimension $d$, such that $n_{\EB}(\Phi) \le K$ for every finite-dimensional PPT (or IPT) channel $\Phi$?
+\end{enumerate}
+
+The present paper resolves both questions in the negative, over both $\C$ and $\R$, and shows that the failure persists even for purely rational, unital, strictly positive definite IPT channels.
+
+\subsection{Main theorems}\label{sec:main-theorems}
+
+We adopt the input-first Choi convention $J(\Lambda)_{ia,jb} = \Lambda(E_{ij})_{ab}$, where $\Gamma_1$ and $\Gamma_2$ denote partial transposition on the input and output tensor factors, respectively. Write $[x] := x x^*$ for the rank-one outer product of a column vector $x$ and $\Ad_K(X) := K X K^*$.
+
+\begin{theorem}[Disproof of complex and real $\PPT^3$ and $\IPT^3$, exact index four]\label{thm:cube}
+Let the exact integer parameters be
+\begin{equation}\label{eq:cube-params}
+\begin{array}{ll}
+  t = 2, \quad L = 100, & h = 176, \quad m = 2^h,\\
+  G = 2m + 1, & N = G t = 2^{178} + 2,\\
+  n = 2 + G m L, & d = 2 \cdot 10^N + 6^N + n + 1.
+\end{array}
+\end{equation}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Algebraic construction:} The explicit indexed block formulas of Sections~\ref{sec:local}--\ref{sec:witness} define a single quantum channel $\Phi \colon M_d(\C) \to M_d(\C)$ and a real symmetric witness $W \in M_{d^2}(\R)$, both with real algebraic entries, satisfying
+  \begin{equation}\label{eq:thm1-conds}
+  \begin{gathered}
+    J(\Phi) \succeq 0, \qquad J(\Phi)^{\Gamma_1} = J(\Phi)^{\Gamma_2} = J(\Phi), \qquad \Tr_2 J(\Phi) = I_d,\\
+    \langle u \otimes v, W(u \otimes v) \rangle \ge 0 \quad (u, v \in \C^d), \qquad \Tr\big(W J(\Phi^3)\big) = -1.
+  \end{gathered}
+  \end{equation}
+  Moreover, $\Phi^4(X) = \Tr(X)[P_4]$ sends every density matrix to a fixed pure state. Consequently, $\Phi$ is a trace-preserving real IPT (hence complex PPT) quantum channel whose cube $\Phi^3$ is neither $\C$-EB nor $\R$-EB, and whose entanglement-breaking index is exactly $4$ over both $\C$ and $\R$.
+  \item \emph{Purely rational construction in the same dimension:} Replacing the sixteen algebraic vectors of Section~\ref{sec:local} by explicit $1280$-bit dyadic rational approximations (Section~\ref{sec:rational-cube}) yields a single trace-preserving rational IPT channel $\Phi'$ in the exact same dimension $d$ and an explicit rational complex-block-positive witness $W'$ satisfying $0 \le 1 + \Tr(W' J((\Phi')^3)) \le 2^{-200}$ (so $\Tr(W' J((\Phi')^3)) < 0$, which normalizes to $-1$ by scaling $W'$), while $(\Phi')^4(X) = \Tr(X)[P_4]$. Hence $\Phi'$ also has exact entanglement-breaking index $4$ over both $\C$ and $\R$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unbounded entanglement-breaking indices for rational IPT channels]\label{thm:unbounded}
+For every integer $k \ge 3$, there exists an explicit finite-dimensional single rational trace-preserving IPT (hence PPT) quantum channel $\Phi_k \colon M_{d_k}(\C) \to M_{d_k}(\C)$ and an explicit rational real symmetric matrix $W_k \in M_{d_k^2}(\Q)$ such that
+\[
+  J(\Phi_k) \succeq 0, \qquad J(\Phi_k)^{\Gamma_1} = J(\Phi_k)^{\Gamma_2} = J(\Phi_k), \qquad \Tr_2 J(\Phi_k) = I_{d_k},
+\]
+$\langle u \otimes v, W_k(u \otimes v) \rangle \ge 0$ for all $u, v \in \C^{d_k}$, $\Tr(W_k J(\Phi_k^k)) = -1$, and $\Phi_k^{k+1}(X) = \Tr(X)[P_{\mathrm{sink}}]$. In particular, $\Phi_k$ has exact entanglement-breaking index $k + 1$ over both $\C$ and $\R$, disproving $\PPT^k$ and $\IPT^k$ for all $k \ge 3$. Consequently, there is no dimension-independent upper bound on the entanglement-breaking index of finite-dimensional PPT or IPT quantum channels.
+\end{theorem}
+
+\begin{theorem}[Unital strictly positive definite rational IPT variants]\label{thm:unital}
+For the rational cubic channel $\Phi'$ of Theorem~\ref{thm:cube}(2) ($k = 3$) and for every integer $k \ge 3$ in Theorem~\ref{thm:unbounded}, there exists an explicit finite-dimensional rational quantum channel $\Theta_r \colon M_{d_r}(\C) \to M_{d_r}(\C)$ that is simultaneously trace preserving, unital ($\Theta_r(I_{d_r}) = I_{d_r}$), bi-transpose invariant ($J(\Theta_r)^{\Gamma_1} = J(\Theta_r)^{\Gamma_2} = J(\Theta_r)$), and strictly positive definite in the Choi representation ($J(\Theta_r) \succ 0$), together with an explicit rational complex-block-positive witness certifying entanglement of $\Theta_r^k$ (normalized to pairing $-1$), while $\Theta_r^{k+1}$ is entanglement breaking over both $\R$ and $\C$. Thus $\Theta_r$ has exact entanglement-breaking index $k + 1$ over both $\C$ and $\R$.
+\end{theorem}
+
+Complementing these explicit unbounded-index constructions, we establish a general linear upper bound on the entanglement-breaking index of any real IPT channel in fixed dimension $d$, together with two structural obstructions relevant to lowering the starting dimension below $d = 10$ for $\PPT^2$.
+
+\begin{theorem}[Fixed-dimension upper bound and local compression obstructions]\label{thm:bounds}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Real IPT rank reduction (Section~\ref{sec:rank-bound}):} If a composition of $k \ge 1$ completely positive maps with real IPT Choi matrices passes through local dimensions $d_0', d_1', \dots, d_k'$ (including endpoints) and has an entangled Choi matrix, then $d_i' \ge k + 2$ for every $0 \le i \le k$. In particular, every real IPT quantum channel on $M_d(\R)$ ($d \ge 2$) has entanglement-breaking index at most $d - 1$ over both $\R$ and $\C$.
+  \item \emph{Proper compression obstruction for the exterior-square map (Section~\ref{sec:compression}):} Let $H = J(\mathcal{G} \circ \mathcal{F})$ be the $10 \times 10$ two-map Choi matrix of Section~\ref{sec:local}. For any complex subspaces $U, V \subseteq \C^{10}$, at least one of them proper, if the local compression of $H$ to $U \otimes V$ is nonzero then its range contains a nonzero complex product vector. If $U, V \subseteq \R^{10}$ are real subspaces of dimensions $9$ and $9$, the range contains a nonzero real product vector.
+  \item \emph{Pencil null-vector reduction (Section~\ref{sec:pencil-null}):} If a real IPT four-variable linear pencil $M(x)$ has an exterior lift whose Kraus operators share a nonzero common null vector, then any entanglement of the resulting two-map composition can occur only in a direct-sum block of dimensions at most $(6,6,6)$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:bounds}(1) is fully compatible with Theorem~\ref{thm:unbounded}, since the ambient dimension $d_k$ of $\Phi_k$ grows with the target index $k + 1$. Parts~(2) and~(3) explain why naive local compressions or coordinate deletions in the dimension-ten exterior-square seed cannot produce a range-criterion counterexample below dimension $10$, echoing Tomar's $(6,6,6)$ range-criterion barrier~\cite{Tomar26}.
+
+Table~\ref{tab:summary} summarizes the main channel families constructed in this paper.
+
+\begin{table}[t]
+\centering
+\caption{Summary of finite-dimensional IPT (hence PPT) quantum channel families constructed in this paper. Every family has exact entanglement-breaking index $k+1$ over both $\C$ and $\R$, verified by explicit complex-block-positive witnesses.}\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{} l c c c c l @{}}
+\toprule
+Construction & Section & Target power & Entries & Unital / $J \succ 0$ & Exact EB index \\
+\midrule
+Direct algebraic cube $\Phi$ & \ref{sec:local}--\ref{sec:witness} & $k = 3$ & Real algebraic & Sink / $J \succeq 0$ & $4$ ($\Tr(WJ(\Phi^3)) = -1$) \\
+Direct rational cube $\Phi'$ & \ref{sec:rational-cube} & $k = 3$ & $1280$-bit dyadic $\Q$ & Sink / $J \succeq 0$ & $4$ (error $\le 2^{-200}$) \\
+Inductive family $\Phi_k$ & \ref{sec:unbounded} & All $k \ge 3$ & Purely $\Q$ & Sink / $J \succeq 0$ & $k + 1$ ($\Tr(W_k J(\Phi_k^k)) = -1$) \\
+Unital strict-PD $\Theta_r$ & \ref{sec:unital}--\ref{sec:strict-pd} & All $k \ge 3$ & Purely $\Q$ & Yes / $J(\Theta_r) \succ 0$ & $k + 1$ (margin $\le -3/4$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conceptual overview of the proof}\label{sec:overview}
+
+The direct cubic construction (Theorem~\ref{thm:cube}) starts from two rectangular real IPT maps $\mathcal{F} \colon M_{10} \to M_6$ and $\mathcal{G} \colon M_6 \to M_{10}$ lifted via exterior squares from the small-integer $6 \times 4$ pencil introduced in~\cite{Cor26d14}. Their composite Choi matrix $H = J(\mathcal{G} \circ \mathcal{F})$ annihilates a structured family of product vectors: the nine coordinate products $e_i \otimes e_j$ ($0 \le i, j < 3$) and sixteen isolated algebraic products $z_j \otimes z_j$ arising from simple rank-deficient points of the pencil. Using fraction-free Bareiss elimination on all $\binom{16}{10} = 8{,}008$ full $10 \times 10$ and $\binom{16}{7} = 11{,}440$ trailing $7 \times 7$ submatrices, we obtain a finite list of $42{,}328$ bases of $\C^{10}$ paired with kernel partners such that for \emph{any} complex unit vector $v$ (even entangled with an arbitrary auxiliary Hilbert space $V$), some list entry has every partner contraction norm at least $\delta = 2^{-31}$.
+
+A single basis does not yield a measurement, nor can one build a projective measurement aligned with arbitrary nonorthogonal bases. The key innovation in Section~\ref{sec:two-copy} is to pass to $t = 2$ copies and construct, for every choice of one basis on slot $1$ and ten conditional bases on slot $2$, a symmetric operator-block array $P = [P_{ab}]_{a,b=1}^{100}$ on $A \otimes A$ dominating the Gram array $[R_a R_b]$ of indefinite real symmetric operators $R_a$ summing to $I_{100}$. By adding positive edge corrections $K$ supported on intersections of kernel subspaces $L_{ij} = x_i \otimes A + A \otimes y_{ij}$, the block row sums remain $R_a$, positivity $P \succeq [R_a R_b]$ holds by a translation-invariance and Cauchy-Schwarz argument, and every diagonal block $P_{aa}$ remains exactly orthogonal to $H^{\otimes 2}$ against its product partner $Y_a = [b_i] \otimes [c_{ij}]$.
+
+The third map $\mathcal{R}$ (Section~\ref{sec:control}) combines $m = 2^{176}$ such two-copy arrays across $G = 2m + 1$ disjoint groups of $2$ slots ($N = 2G = 2^{178} + 2$ copies in total), coupled by Walsh-rotated rational control rows $u_{g,r}$ that are mutually orthogonal within each group while operators on distinct groups commute. This guarantees that $\mathcal{R}$ is CP, IPT, and trace preserving. Embedding the three stages $(\mathcal{F}/704)^{\otimes N}$, $(\mathcal{G}/704)^{\otimes N}$, and $\mathcal{R}$ into a five-sector channel $\Phi$ with a one-dimensional absorbing sink gives a unique surviving three-step corner $Z = 704^{-2N}(\id \otimes \mathcal{R})(H^{\otimes N})$ and exact fourth-power collapse $\Phi^4(X) = \Tr(X)[P_4]$ (Figure~\ref{fig:architecture}). For any complex product vector $v \otimes w$, double partner selection picks an index $r_g$ in every group; by pigeonhole across $G = 2m + 1$ groups, some index $r$ repeats in three groups $J$; quadratic Lagrange interpolation on the rational rotation denominators produces a bounded null vector $\ell \in \ker U^T$ controlling $|w_0|^2$, yielding complex block-positivity of the witness $W$ alongside the exact pairing $\Tr(W J(\Phi^3)) = -1$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  sec/.style={draw=black!75, rounded corners=2pt, fill=blue!6, minimum height=0.90cm, minimum width=1.88cm, align=center},
+  sink/.style={draw=black!75, rounded corners=2pt, fill=orange!10, minimum height=0.90cm, minimum width=1.82cm, align=center},
+  arr/.style={-{Stealth[length=4.5pt]}, thick, draw=blue!55!black},
+  darr/.style={-{Stealth[length=4.2pt]}, dashed, draw=orange!65!black}
+]
+  \node[sec] (s0) at (0, 0) {\textbf{Sector 0}\\$\dim = 10^N$};
+  \node[sec] (s1) at (3.65, 0) {\textbf{Sector 1}\\$\dim = 6^N$};
+  \node[sec] (s2) at (7.30, 0) {\textbf{Sector 2}\\$\dim = 10^N$};
+  \node[sec] (s3) at (10.75, 0) {\textbf{Sector 3}\\$\dim = n$};
+  \node[sink] (s4) at (14.15, 0) {\textbf{Sector 4}\\$\dim = 1$ (sink)};
+
+  \draw[arr] (s0) -- node[above=2pt, font=\scriptsize] {$(\mathcal{F}/704)^{\otimes N}$} (s1);
+  \draw[arr] (s1) -- node[above=2pt, font=\scriptsize] {$(\mathcal{G}/704)^{\otimes N}$} (s2);
+  \draw[arr] (s2) -- node[above=2pt, font=\scriptsize] {$\mathcal{R}$} (s3);
+  \draw[arr] (s3) -- node[above=2pt, font=\scriptsize] {$\Tr(\cdot)$} (s4);
+
+  \draw[darr] (s0.south) -- ++(0,-0.62) -| node[pos=0.25, below=2pt, font=\scriptsize] {trace defects $\Tr(A_0 X_0),\,\Tr(A_1 X_1)$} (s4.south);
+  \draw[darr] (s1.south) -- ++(0,-0.62);
+  \draw[arr] (s4.north) .. controls +(0.5,0.65) and +(-0.5,0.65) .. node[above=1pt, font=\scriptsize] {$\Tr(\cdot)$} (s4.north);
+
+  \draw[thick, draw=teal!65!black, -{Stealth[length=4.5pt]}]
+    (s0.north) -- ++(0,0.58) -| node[pos=0.25, above=2pt, font=\scriptsize] {\textbf{Unique 3-step nonsink corner:} $Z = 704^{-2N}(\id \otimes \mathcal{R})(H^{\otimes N})$, $\Tr(W J(\Phi^3)) = -1$} (s3.north);
+\end{tikzpicture}
+\caption{Five-sector architecture of the direct cubic IPT channel $\Phi$ (Theorem~\ref{thm:cube}). The three forward stages map sector $0 \to 1 \to 2 \to 3$, while trace defects and sector $3$ flow into the scalar sink (sector $4$). Exactly one path survives in three steps, producing the entangled corner $Z$, whereas every path of length $4$ lands in the sink.}\label{fig:architecture}
+\end{figure}
+
+To achieve arbitrary finite index $k + 1$ (Theorem~\ref{thm:unbounded}), one cannot simply repeat the full-basis trick of Section~\ref{sec:two-copy}, because after applying a control channel the newly created kernel vectors span only a proper subspace of the output space. Section~\ref{sec:unbounded} overcomes this via a fully rational induction starting from the qubit identity channel ($j = 0$, $D = 2$, $\alpha = 1/32$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item A diagonal real filter $T/q$ concentrates conditional mass near a distinguished coordinate $d_0$ while suppressing failure coordinates $P_f$, with precision exponents planned backwards from $s_k = 32$.
+  \item Inside each group, $R$ blocks of $J = \binom{C}{D}$ slots ($C = 2D - 1$) are indexed by all $D$-subsets of $C$ colors. Any word choosing one basis vector per slot hits every $D$-subset and therefore uses at least $D$ colors, so any two words share a color. Partitioning the inverse Gram matrix $V = (X_B^T X_B)^{-1}$ by the least common color defines symmetric operators $R_c = X_B V_c X_B^T$ summing to the active-subspace projection, with positive edge corrections $K$ and orthogonal active/inactive branches assigning an explicit failure label only when all $R$ blocks fail simultaneously (probability $\le m^{-s^+}$).
+  \item Simultaneous partner selection for $D$ \emph{distinct} input vectors (with arbitrary auxiliary spaces) is preserved inductively from stage $j$ to stage $j + 1$ with $D^+ = 2D$, keeping the color count $C = 2D - 1$ independent of the precision exponent $s$.
+  \item In the final rational witness $W_k^{\mathrm{loc}}$, only failure labels contribute to the trace pairing against $H_0$, completely decoupling the pairing margin from the small overlap bound $\alpha$.
+\end{enumerate}
+Finally, Section~\ref{sec:rational-unital} replaces the algebraic seed of Theorem~\ref{thm:cube} by $1280$-bit dyadic rationals (preserving the exact dimension $d$), completes any sink-free $k$-step rational forward composition to a unital rational IPT channel $\Theta$ using a cyclic $k$-sector return loop of length $k + 1$, and mixes with the depolarizing channel $\Omega$ to obtain strict Choi positivity $J(\Theta_r) \succ 0$ while preserving exact index $k + 1$ (Theorem~\ref{thm:unital}).
+
+\subsection{Conventions and real/complex reduction}\label{sec:conventions}
+
+All indices start at $0$ unless explicitly stated otherwise (basis lists in Sections~\ref{sec:bases}--\ref{sec:two-copy} use $1$-based labels $1 \le i \le 10$ and $1 \le g \le G$, matching standard notation). For $\Lambda \colon M_n(\C) \to M_m(\C)$, the input-first Choi matrix $J(\Lambda) \in M_{nm}(\C)$ has entries $J(\Lambda)_{ia,jb} = \Lambda(E_{ij})_{ab}$. Write $A \succeq 0$ (respectively $A \succ 0$) for positive semidefiniteness (respectively strict positive definiteness). A real symmetric Choi matrix $J(\Lambda)$ is IPT if $J(\Lambda)^{\Gamma_1} = J(\Lambda)$, which automatically implies $J(\Lambda)^{\Gamma_2} = (J(\Lambda)^{\Gamma_1})^T = J(\Lambda)$. A real map $\Lambda$ with $J(\Lambda) \succeq 0$ and $J(\Lambda)^{\Gamma_1} = J(\Lambda)$ is both real IPT and complex PPT (indeed complex IPT), and by~\eqref{eq:ipt-csep} its separability over $\R$ and over $\C$ are equivalent.
+
+We also note an elementary independent reduction applying directly to both witnesses~\eqref{eq:W0} and~\eqref{eq:Wk-loc}.
+
+\begin{lemma}[Four-real-product reduction]\label{lem:real-complex-form}
+Suppose a Hermitian matrix $W = \sum_\nu c_\nu (A_\nu \otimes B_\nu)$ is a real linear combination of tensor products of real symmetric matrices $A_\nu, B_\nu$, and write $Q_W(v, w) := \langle v \otimes w, W(v \otimes w) \rangle$. Then for all real vectors $a, b, c, d$,
+\begin{equation}\label{eq:four-real}
+  Q_W(a + ib, c + id) = Q_W(a, c) + Q_W(a, d) + Q_W(b, c) + Q_W(b, d).
+\end{equation}
+In particular, complex block-positivity of $W$ is equivalent to real block-positivity of $W$.
+\end{lemma}
+
+\begin{proof}
+For any real symmetric matrix $A$ and real vectors $a, b$, the Hermitian quadratic form expands as $(a + ib)^* A (a + ib) = a^T A a + b^T A b + i(a^T A b - b^T A a) = a^T A a + b^T A b$ because $a^T A b = b^T A a$. Multiplying the corresponding expansions for $A_\nu$ on $a + ib$ and $B_\nu$ on $c + id$ and summing linearly over $\nu$ yields~\eqref{eq:four-real}.
+\end{proof}
+
+Throughout Sections~\ref{sec:witness} and~\ref{sec:unbounded}, we nevertheless prove complex block-positivity directly on all complex product vectors $v \otimes w$ without invoking Lemma~\ref{lem:real-complex-form}; the lemma provides a second independent verification path checked symbolically in \texttt{verify\_ppt3\_deep.py}.
+
+\section{Exterior-square local maps, exact zeros, and algebraic roots}\label{sec:local}
+
+Let $B = A = \C^{10}$ denote the input and output spaces of the local two-map composition. We start from the four $6 \times 4$ integer matrices introduced in~\cite{Cor26d14}:
+\begin{equation}\label{eq:M-matrices}
+\begin{aligned}
+  M_0 &= \begin{pmatrix}
+    1 & 0 & 0 & 0\\
+    0 & 1 & 0 & 0\\
+    0 & 0 & 1 & 0\\
+    0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0
+  \end{pmatrix},
+  &
+  M_1 &= \begin{pmatrix}
+    -1 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0\\
+    0 & 0 & 1 & 0\\
+    1 & 1 & 1 & 0\\
+    0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0
+  \end{pmatrix},\\
+  M_2 &= \begin{pmatrix}
+    0 & -1 & -1 & 0\\
+    -1 & 1 & -1 & 0\\
+    -1 & -1 & -1 & 0\\
+    1 & 0 & -1 & 0\\
+    1 & 1 & 0 & 1\\
+    -1 & 0 & 1 & 0
+  \end{pmatrix},
+  &
+  M_3 &= \begin{pmatrix}
+    1 & -2 & 0 & 0\\
+    -2 & 0 & 2 & 0\\
+    0 & 2 & 1 & 0\\
+    1 & -1 & 1 & 0\\
+    -1 & 0 & 1 & 0\\
+    0 & 1 & -1 & 1
+  \end{pmatrix}.
+\end{aligned}
+\end{equation}
+Fix the ordered coordinate lists for symmetric and alternating pairs in $\{0,1,2,3\}$:
+\begin{equation}\label{eq:SE-lists}
+  \mathcal{S} = (00, 01, 11, 02, 03, 12, 13, 22, 23, 33), \qquad
+  \mathcal{E} = (03, 13, 23, 01, 02, 12).
+\end{equation}
+For $x = (x_0, x_1, x_2, x_3)^T \in \R^4$, set $z(x) := (x_i x_j)_{ij \in \mathcal{S}} \in \R^{10}$ and form the linear pencil $M(x) := \sum_{i=0}^3 x_i M_i \in M_{6 \times 4}(\R)$. Denote row $r$ of $M_i$ (as a column vector in $\R^4$) by $q_{ri}$. For each pair $0 \le r < s < 6$, define the $6 \times 10$ integer matrix $F_{rs}$ by specifying its column indexed by $ij \in \mathcal{S}$ to be
+\begin{equation}\label{eq:Frs}
+  (F_{rs})_{\cdot, ij} := q_{ri} \wedge q_{sj} + \ind_{i \ne j}\, q_{rj} \wedge q_{si} \in \R^6,
+\end{equation}
+where $(u \wedge v)_{ab} := u_a v_b - u_b v_a$ in the order $\mathcal{E}$. Define the Hodge star matrix $* \in M_6(\Z)$ by $*_{ab,cd} := \epsilon_{abcd}$ (the Levi-Civita symbol with $\epsilon_{0123} = 1$), and set $G_{rs} := F_{rs}^T * \in M_{10 \times 6}(\Z)$. Define the completely positive maps $\mathcal{F} \colon M_{10}(\C) \to M_6(\C)$ and $\mathcal{G} \colon M_6(\C) \to M_{10}(\C)$, and their composite Choi matrix $H \in M_{100}(\Z)$, by
+\begin{equation}\label{eq:FG-H}
+  \mathcal{F} := \sum_{0 \le r < s < 6} \Ad_{F_{rs}}, \qquad
+  \mathcal{G} := \sum_{0 \le r < s < 6} \Ad_{G_{rs}}, \qquad
+  H := J(\mathcal{G} \circ \mathcal{F}).
+\end{equation}
+
+\begin{lemma}[IPT properties and determinantal kernel of $H$]\label{lem:local-kernel}
+The Choi matrices $J(\mathcal{F})$, $J(\mathcal{G})$, and $H$ are positive semidefinite, integer, and invariant under both partial transposes, with traces $\Tr J(\mathcal{F}) = \Tr J(\mathcal{G}) = 704$ and $\Tr H = 28{,}942$. Moreover:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Every coordinate product $e_i \otimes e_j$ with $0 \le i, j < 3$ lies in $\ker H$.
+  \item For every $x \in \R^4$ and all $0 \le r < s < 6$ and $0 \le t < u < 6$, the biquadratic form $z(x)^T G_{tu} F_{rs} z(x)$ equals the $4 \times 4$ determinant of rows $(t, u, r, s)$ of $M(x)$ in that order.
+  \item Consequently,
+  \begin{equation}\label{eq:kernel-impl}
+    M(x) k = 0, \quad k \ne 0 \qquad \Longrightarrow \qquad z(x) \otimes z(x) \in \ker H.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Positivity follows immediately from the Kraus representations~\eqref{eq:FG-H}. Exact integer Gram computations in \texttt{pair()} of \texttt{verify\_ppt3\_deep.py} verify both partial-transpose invariances of $J(\mathcal{F})$, $J(\mathcal{G})$, and $H$, together with the traces $704$ and $28{,}942$, and the $3 \times 3$ zero block $(F_{rs})_{ab} = 0$ for $0 \le a, b < 3$, which yields $e_i \otimes e_j \in \ker H$ for all $0 \le i, j < 3$ (also checked directly on $H$ in \texttt{kernel\_polynomials()}).
+
+For part~(2), observe that row $r$ of $M(x)$ is $q_r(x) = \sum_{i=0}^3 x_i q_{ri}$. Expanding $q_r(x) \wedge q_s(x)$ over unordered pairs $ij \in \mathcal{S}$ gives $F_{rs} z(x) = q_r(x) \wedge q_s(x)$. By definition of the Hodge star $*$, pairing two exterior $2$-vectors via $(q_t(x) \wedge q_u(x))^T * (q_r(x) \wedge q_s(x))$ equals the $4 \times 4$ determinant of the rows $t, u, r, s$ of $M(x)$ in that order. In \texttt{kernel\_polynomials()}, every one of the $15 \times 15 = 225$ quartic polynomial identities is additionally verified coefficient by coefficient over $\Z$.
+
+For part~(3), if $M(x) k = 0$ with $k \ne 0$, then $\rank M(x) \le 3$, so every $4 \times 4$ minor of $M(x)$ vanishes. By part~(2), every Kraus operator $G_{tu} F_{rs}$ of $\mathcal{G} \circ \mathcal{F}$ satisfies $\langle \vecop(G_{tu} F_{rs}), z(x) \otimes z(x) \rangle = z(x)^T G_{tu} F_{rs} z(x) = 0$. Since $H = \sum_{r<s,\,t<u} [\vecop(G_{tu} F_{rs})]$, we conclude that $(z(x) \otimes z(x))^T H (z(x) \otimes z(x)) = 0$ and hence $z(x) \otimes z(x) \in \ker H$ by positivity of $H$.
+\end{proof}
+
+\subsection{Sixteen certified real algebraic points}\label{sec:roots}
+
+Table~\ref{tab:16points} lists sixteen explicit integer four-vectors $p_1, \dots, p_{16} \in \Z^4$ (ordered down the left half, then down the right half, matching \texttt{POINTS} in \texttt{verify\_ppt3\_deep.py}).
+
+\begin{table}[t]
+\centering
+\caption{The sixteen $16$-bit integer seed vectors specifying the isolated nonsingular real algebraic kernel points $x_1, \dots, x_{16} \in \R^4$ of the pencil $M(x)$.}\label{tab:16points}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{} r r r r r @{\qquad\quad} r r r r r @{}}
+\toprule
+$j$ & $2^{16}x_0$ & $2^{16}x_1$ & $2^{16}x_2$ & $2^{16}x_3$ & $j$ & $2^{16}x_0$ & $2^{16}x_1$ & $2^{16}x_2$ & $2^{16}x_3$ \\
+\midrule
+$1$ & $4532$ & $-64421$ & $-1443$ & $-11060$ & $9$ & $55096$ & $9660$ & $-33964$ & $3539$ \\
+$2$ & $37150$ & $-48828$ & $-22006$ & $-6813$ & $10$ & $60130$ & $10812$ & $13750$ & $-19324$ \\
+$3$ & $15389$ & $-20075$ & $50499$ & $-33241$ & $11$ & $52836$ & $30694$ & $-17166$ & $16328$ \\
+$4$ & $45234$ & $-46519$ & $-5151$ & $7635$ & $12$ & $49938$ & $30993$ & $21565$ & $-19379$ \\
+$5$ & $39037$ & $-29408$ & $33584$ & $27899$ & $13$ & $43163$ & $28536$ & $2607$ & $-40135$ \\
+$6$ & $55146$ & $-29708$ & $-13927$ & $-13321$ & $14$ & $53764$ & $36309$ & $-5203$ & $-7684$ \\
+$7$ & $53573$ & $-7786$ & $23049$ & $28861$ & $15$ & $38266$ & $46394$ & $-24424$ & $9044$ \\
+$8$ & $58935$ & $842$ & $28454$ & $3352$ & $16$ & $3431$ & $18258$ & $52557$ & $34462$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each integer vector in Table~\ref{tab:16points}, divide by $2^{16}$ to obtain an initial point $x \in \Q^4$. Let $p \in \{0,1,2,3\}$ be its coordinate of greatest absolute value (ties broken by smallest index). In $M(x)$, select a $3 \times 3$ minor omitting column $q$ of maximum absolute determinant, breaking ties lexicographically by row triple and then $q$. Set $k_q = 1$ and solve the selected three linear equations for the remaining three coordinates of $k \in \Q^4$.
+
+Holding $x_p$ and $k_q$ fixed, let $y \in \R^6$ denote the remaining six free coordinates (the three free entries of $x$ followed by the three free entries of $k$), and consider the bilinear system $f(y) := M(x) k \in \R^6$. Starting from the initialized point, perform three rounded exact rational Newton steps on the grid $2^{-90}\Z$:
+\begin{equation}\label{eq:newton-90}
+  y \longleftarrow 2^{-90}\left\lfloor 2^{90}\big(y - Df(y)^{-1} f(y)\big)\right\rfloor,
+\end{equation}
+producing a rational center $(x^0, k^0) \in (2^{-90}\Z)^8$. Set the box radius $r := 2^{-60}$.
+
+\begin{proposition}[Existence, uniqueness, and algebraicity of the sixteen kernel points]\label{prop:16roots}
+For each of the sixteen centers $(x^0, k^0)$ defined by Table~\ref{tab:16points} and~\eqref{eq:newton-90}, the system $f(y) = M(x)k = 0$ admits a unique solution $(x_j, k_j)$ in the closed $\ell_\infty$-box of radius $r = 2^{-60}$ around the six free coordinates of $(x^0, k^0)$. Its Jacobian $Df(y_j)$ is invertible, $k_j \ne 0$, all coordinates of $x_j$ and $k_j$ are real algebraic numbers over $\Q$, and the quadratic vector $z_j := z(x_j) \in \R^{10}$ satisfies $z_j \otimes z_j \in \ker H$ and $\|z_j\|_2 \le 2$.
+\end{proposition}
+
+\begin{proof}
+Let $E := Df(x^0, k^0)^{-1}$ be the exact rational inverse Jacobian at the center. The routine \texttt{root\_center()} verifies by exact rational arithmetic that, for all sixteen points, $\|(x^0, k^0)\|_\infty \le 1$, $|x^0_p| \ge 1/4$, $\|E\|_\infty \le 16$, and
+\begin{equation}\label{eq:kantorovich}
+  \|E f(x^0, k^0)\|_\infty \le \frac{r}{2}, \qquad
+  \|E\|_\infty \sup_{y \in \mathcal{B}} \|Df(y) - Df(x^0, k^0)\|_\infty < \frac{1}{2},
+\end{equation}
+where $\mathcal{B} := \{y \in \R^6 : \|y - y^0\|_\infty \le r\}$. Because $f$ is bilinear in the free variables of $x$ and $k$, each entry of $Df(y) - Df(x^0, k^0)$ is linear in $y - y^0$, so the supremum in~\eqref{eq:kantorovich} is bounded above by $2 r \max_{0 \le a < 6} \sum_{i \ne p,\, b \ne q} |(M_i)_{ab}|$, which is checked exactly in rational arithmetic.
+
+Consider the Newton-like map $T(y) := y - E f(y)$ on $\mathcal{B}$. Its derivative satisfies $\|DT(y)\|_\infty = \|I - E Df(y)\|_\infty \le \|E\|_\infty \|Df(y) - Df(x^0, k^0)\|_\infty < 1/2$ throughout $\mathcal{B}$. By the mean-value theorem, $T$ is a strict contraction with constant $1/2$ on $\mathcal{B}$, and for every $y \in \mathcal{B}$,
+\[
+  \|T(y) - y^0\|_\infty \le \|T(y) - T(y^0)\|_\infty + \|T(y^0) - y^0\|_\infty
+  < \frac{1}{2} r + \frac{r}{2} = r.
+\]
+Hence $T$ maps the closed box $\mathcal{B}$ into itself and has a unique fixed point $y_j \in \mathcal{B}$, which is the unique zero of $f$ in $\mathcal{B}$. Since $\|I - E Df(y_j)\|_\infty < 1/2$, the matrix $E Df(y_j)$ and hence $Df(y_j)$ are invertible. Moreover $(k_j)_q = 1 \ne 0$, so $z_j \otimes z_j \in \ker H$ by Lemma~\ref{lem:local-kernel}(3).
+
+To prove that every coordinate of $y_j$ is algebraic over $\Q$, let $L := \Q(y_j) \subset \R$. If $L$ had a nonempty transcendence basis over $\Q$, choose one basis element $\xi$ and consider the $\Q$-derivation $\partial/\partial \xi$ on the purely transcendental subextension, extended uniquely to the finite algebraic extension $L$ by differentiating minimal polynomials in characteristic zero. Applying this derivation to the six polynomial equations $f(y_j) = 0$ with rational coefficients (recall $x_p, k_q \in \Q$) yields $Df(y_j) (\partial y_j / \partial \xi) = 0$. Invertibility of $Df(y_j)$ forces $\partial y_j / \partial \xi = 0$, so the derivation vanishes on all generators of $L$, contradicting $(\partial/\partial \xi)(\xi) = 1$. Thus the transcendence degree of $L/\Q$ is zero and every coordinate is algebraic.
+
+Finally, $\|x^0\|_\infty \le 1$ and $\|x_j - x^0\|_\infty \le r$ give the entrywise bound $|(z_j)_\alpha - z(x^0)_\alpha| \le 2r + r^2$ for all $\alpha \in \mathcal{S}$, so $\|z_j - z(x^0)\|_2 \le \sqrt{10}(2r + r^2) \le 4(2r + r^2)$. Since \texttt{bases()} checks $\|z(x^0)\|_2^2 \le 9/4$ and $3/2 + 4(2r + r^2) \le 2$, we obtain $\|z_j\|_2 \le 2$.
+\end{proof}
+
+\section{Certified basis family and complex partner selection}\label{sec:bases}
+
+Let $P \colon \C^{10} \to \C^{10}$ denote the orthogonal projection onto the first three coordinates ($00, 01, 11 \in \mathcal{S}$), and let $\pi \colon \C^{10} \to \C^7$ denote projection onto the last seven coordinates.
+
+\begin{lemma}[Uniform singular-value bounds via fraction-free Bareiss minors]\label{lem:singular-values}
+Let $z_1, \dots, z_{16} \in \R^{10}$ be the algebraic vectors of Proposition~\ref{prop:16roots}. For every $10$-element subset $S \subset \{1, \dots, 16\}$, the $10 \times 10$ matrix with rows $z_j^T$ ($j \in S$) has least singular value at least $\sigma := 2^{-26}$. Likewise, for every $7$-element subset $T \subset \{1, \dots, 16\}$, the $7 \times 7$ matrix with rows $(\pi z_j)^T$ ($j \in T$) has least singular value at least $\sigma = 2^{-26}$.
+\end{lemma}
+
+\begin{proof}
+For each $n \in \{10, 7\}$, take the trailing $n$ coordinates of the rational centers $z(x^0)$ and form the integer matrix $A^{(n)} \in M_{16 \times n}(\Z)$ with rows $\lfloor 2^{40} z(x^0)_{10-n:10} \rfloor^T$. Set $G^{(n)} := A^{(n)} (A^{(n)})^T - 2^{30} I_{16}$. To prove that every $n \times n$ principal submatrix of $G^{(n)}$ is strictly positive definite (covering all $\binom{16}{10} = 8{,}008$ choices for $n = 10$ and all $\binom{16}{7} = 11{,}440$ choices for $n = 7$), the routine \texttt{all\_positive\_principal()} executes prefix-shared fraction-free Schur elimination (Bareiss updates). At every node of the recursion tree, the entries of the active submatrix are exact bordered principal minors sharing the selected prefix, every pivot $p > 0$ is verified strictly positive, and every Bareiss division $(p x - r_i y) / p_{\mathrm{prev}}$ is checked to have zero remainder. By Sylvester's criterion, for every $n$-subset the corresponding $n \times n$ submatrix $D$ of $A^{(n)}$ satisfies $D D^T \succ 2^{30} I_n$, hence $\sigma_{\min}(2^{-40} D) > 2^{15} \cdot 2^{-40} = 2^{-25}$.
+
+For each entry of the exact matrix $Z_S$ (built from the algebraic points $z_j$), the difference from $2^{-40} D$ is bounded by $2^{-40} + (2r + r^2)$ because flooring shifts by at most $2^{-40}$ and $|z(x_j)_\alpha - z(x^0)_\alpha| \le 2r + r^2$. By the Frobenius norm bound, the operator-norm perturbation is at most $n(2^{-40} + 2r + r^2)$. Subtracting this from $2^{-25}$ yields $\sigma_{\min} \ge 2^{-25} - n(2^{-40} + 2r + r^2) \ge 2^{-26} = \sigma$ (verified exactly in \texttt{bases()}).
+\end{proof}
+
+We now assemble an explicit ordered list of bases $(a_i)_{i=1}^{10}$ of $A = \C^{10}$, each paired with partner vectors $b_i \in B = \C^{10}$ satisfying $b_i \otimes a_i \in \ker H$, ordered first by type, then by partner index $k$ (for type~2), then lexicographically by chosen subset (with elements in increasing order):
+\begin{itemize}
+  \item \emph{Type~1 ($8{,}008$ entries):} Choose any $10$-subset of $\{z_1, \dots, z_{16}\}$, taking $a_i = b_i = z_{j_i}$ for each $i = 1, \dots, 10$.
+  \item \emph{Type~2 ($3 \cdot 11{,}440 = 34{,}320$ entries):} Choose $k \in \{0, 1, 2\}$ and take $(a_1, a_2, a_3) = (e_0, e_1, e_2)$ all with the same partner $b_1 = b_2 = b_3 = e_k$; append any $7$-subset of $\{z_1, \dots, z_{16}\}$ with each vector as its own partner.
+\end{itemize}
+In total there are $8{,}008 + 3 \cdot 11{,}440 = 42{,}328$ list entries. Every basis vector has Euclidean norm at most $2$, and every pair satisfies $b_i \otimes a_i \in \ker H$ by Lemma~\ref{lem:local-kernel}(1) and Proposition~\ref{prop:16roots}. Let $M_{\mathrm{row}}$ be the $10 \times 10$ matrix with rows $a_i^T$. For type~1, $\|M_{\mathrm{row}}^{-1}\| \le \sigma^{-1} = 2^{26} \le D_* := 2^{30}$. For type~2, $M_{\mathrm{row}} = \left(\begin{smallmatrix} I_3 & 0 \\ B' & C' \end{smallmatrix}\right)$ where $\|B'\| \le \|B'\|_F \le 2\sqrt{7} < 6$ and $\|(C')^{-1}\| \le \sigma^{-1}$, so
+\[
+  \|M_{\mathrm{row}}^{-1}\| = \left\|\begin{pmatrix} I_3 & 0 \\ -(C')^{-1} B' & (C')^{-1} \end{pmatrix}\right\|
+  \le 1 + (1 + 6)\sigma^{-1} \le 2^{30} = D_*.
+\]
+In particular, the dual basis vectors $\widetilde{a}_1, \dots, \widetilde{a}_{10} \in \R^{10}$ characterized by $a_i^T \widetilde{a}_j = \delta_{ij}$ (the columns of $M_{\mathrm{row}}^{-1}$) all satisfy $\|\widetilde{a}_i\|_2 \le D_* = 2^{30}$.
+
+\begin{lemma}[Complex partner selection with arbitrary auxiliary space]\label{lem:selection}
+For any finite-dimensional complex Hilbert space $V$ and any complex unit vector $v \in B \otimes V$, there exists an entry $\{(a_i, b_i)\}_{i=1}^{10}$ in the list of $42{,}328$ bases such that
+\begin{equation}\label{eq:selection}
+  \|(b_i^T \otimes I_V) v\|_2 \ge \delta := 2^{-31} \qquad (1 \le i \le 10).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppress identity factors $I_V$ on $V$. If $Z_S$ is any $10 \times 10$ matrix of rows $z_j^T$ ($j \in S$), then Lemma~\ref{lem:singular-values} gives $Z_S^T Z_S \succeq \sigma^2 I_{10}$, and tensoring with $I_V$ preserves positive matrix inequalities, so $\sum_{j \in S} \|z_j^T v\|_2^2 = \langle v, (Z_S^T Z_S \otimes I_V) v \rangle \ge \sigma^2 \|v\|_2^2 = \sigma^2$. Because $10 \cdot (2^{-28})^2 = 10 \cdot 2^{-56} < 2^{-52} = \sigma^2$, at most nine of the sixteen vectors $z_j$ can satisfy $\|z_j^T v\|_2 \le 2^{-28}$; hence at least seven satisfy $\|z_j^T v\|_2 > 2^{-28} > \delta$.
+
+\emph{Case 1:} $\|(P \otimes I_V) v\|_2 \ge 2^{-30}$. Since $\sum_{k=0}^2 \|(e_k^T \otimes I_V) v\|_2^2 = \|(P \otimes I_V) v\|_2^2 \ge 2^{-60}$, at least one index $k \in \{0, 1, 2\}$ satisfies $\|(e_k^T \otimes I_V) v\|_2 \ge 2^{-30}/\sqrt{3} > 2^{-31} = \delta$. Pairing $e_k$ with seven vectors $z_j$ having $\|z_j^T v\|_2 > 2^{-28}$ selects a type~2 list entry satisfying~\eqref{eq:selection}.
+
+\emph{Case 2:} $\|(P \otimes I_V) v\|_2 < 2^{-30}$. Then $\|(\pi \otimes I_V) v\|_2^2 = 1 - \|(P \otimes I_V) v\|_2^2 > 1 - 2^{-60}$. For any $7$-subset $T$, Lemma~\ref{lem:singular-values} yields $\sum_{j \in T} \|(\pi z_j)^T (\pi v)\|_2^2 \ge \sigma^2(1 - 2^{-60})$. Because $7 \cdot 2^{-56} < \sigma^2(1 - 2^{-60})$, at most six of the sixteen indices satisfy $\|(\pi z_j)^T (\pi v)\|_2 \le 2^{-28}$. For each of the remaining at least ten indices, restoring the first three coordinates changes the contraction norm by at most $\|z_j\|_2 \|(P \otimes I_V) v\|_2 \le 2 \cdot 2^{-30}$, leaving
+\[
+  \|(z_j^T \otimes I_V) v\|_2 \ge 2^{-28} - 2 \cdot 2^{-30} = 2^{-29} > 2^{-31} = \delta.
+\]
+Choosing ten such vectors yields a type~1 list entry satisfying~\eqref{eq:selection}.
+\end{proof}
+
+\section{Positive operator-block arrays on two copies}\label{sec:two-copy}
+
+To construct a single measurement-like control step compatible with arbitrary nonorthogonal kernel bases without losing positivity, we work on $t = 2$ copies ($A \otimes A$ on the output side and $B \otimes B$ on the input side). Set $L := 100$, $\theta := 2^{72}$, and $\beta := 2^{208}$.
+
+For one question of the third map, we construct real symmetric operators $R_a$ ($1 \le a \le L$) on $A \otimes A$ summing to $I_{100}$, a block array $P = [P_{ab}]_{a,b=1}^{L}$ of real symmetric blocks on $A \otimes A$ with $P_{ab} = P_{ba}$, and positive operators $Y_a$ on $B \otimes B$ obeying:
+\begin{equation}\label{eq:block-reqs}
+  P \succeq [R_a R_b]_{a,b}, \qquad
+  \sum_{a,b} P_{ab} = I_{100}, \qquad
+  \sum_{a} P_{aa} \preceq \beta I_{100}.
+\end{equation}
+Notice that $P \succeq 0$ automatically since $[R_a R_b]_{a,b}$ is a block Gram matrix, while individual operators $R_a$ are permitted to be indefinite. This freedom is what allows $t = 2$ copies to suffice. Regrouping the input and output legs of $H^{\otimes 2}$ by the canonical swap $(B \otimes A) \otimes (B \otimes A) \cong (B \otimes B) \otimes (A \otimes A)$, we require over a fixed list of $m = 2^{176}$ indexed choices:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For \emph{every} indexed choice and every label $a$,
+  \begin{equation}\label{eq:two-copy-zero}
+    \Tr\big((Y_a \otimes P_{aa}) H^{\otimes 2}\big) = 0.
+  \end{equation}
+  \item For \emph{every} complex unit vector $v \in (B \otimes B) \otimes V$ (with any finite-dimensional auxiliary space $V$), there exists an indexed choice $r \in \{0, \dots, m - 1\}$ such that
+  \begin{equation}\label{eq:two-copy-lower}
+    \langle v, (Y_a \otimes I_V) v \rangle \ge \delta^4 = 2^{-124} \qquad \text{for all } 100 \text{ labels } a.
+  \end{equation}
+\end{enumerate}
+
+\subsection{Explicit block construction}\label{sec:two-copy-data}
+
+Partition the $h = 176$ bits of an index $0 \le r < m = 2^{176}$, from least significant to most significant, into eleven $16$-bit words, and reduce each word modulo $42{,}328$ (zero-based). Since $42{,}328 < 2^{16}$, every ordered $11$-tuple of entries from the basis list of Section~\ref{sec:bases} occurs for at least one index $r$:
+\begin{itemize}
+  \item Word $0$ selects one basis-partner entry $(x_i, b_i)_{i=1}^{10}$ on slot $1$.
+  \item For each $i = 1, \dots, 10$, word $i$ selects one basis-partner entry $(y_{ij}, c_{ij})_{j=1}^{10}$ on slot $2$.
+\end{itemize}
+Let $(\widetilde{x}_i)_{i=1}^{10}$ be the dual basis of $(x_i)_{i=1}^{10}$ ($x_i^T \widetilde{x}_k = \delta_{ik}$), and for each fixed $i$ let $(\widetilde{y}_{ij})_{j=1}^{10}$ be the dual basis of $(y_{ij})_{j=1}^{10}$ ($y_{ij}^T \widetilde{y}_{i\ell} = \delta_{j\ell}$). Indexing labels by $a = (i, j) \in \{1, \dots, 10\}^2$, define
+\begin{equation}\label{eq:ABRY}
+\begin{aligned}
+  A_{ij} &:= x_i \otimes \widetilde{y}_{ij}, &
+  B_{ij} &:= \widetilde{x}_i \otimes y_{ij},\\
+  R_a &:= \tfrac{1}{2}\big(A_{ij} B_{ij}^T + B_{ij} A_{ij}^T\big), &
+  Y_a &:= [b_i] \otimes [c_{ij}].
+\end{aligned}
+\end{equation}
+By the dual basis resolutions in slot $2$ (for each fixed $i$) and then in slot $1$,
+\begin{equation}\label{eq:R-sum}
+  \sum_{i,j=1}^{10} A_{ij} B_{ij}^T
+  = \sum_{i=1}^{10} (x_i \widetilde{x}_i^T) \otimes \left(\sum_{j=1}^{10} \widetilde{y}_{ij} y_{ij}^T\right)
+  = \sum_{i=1}^{10} (x_i \widetilde{x}_i^T) \otimes I_{10} = I_{100},
+  \qquad \sum_a R_a = I_{100}.
+\end{equation}
+Expand each dual vector $\widetilde{x}_i$ in the primal basis $(x_k)_{k=1}^{10}$ via $\widetilde{x}_i = \sum_{k=1}^{10} (\widetilde{x}_k^T \widetilde{x}_i) x_k$, which expresses $B_{ij} = \sum_{k=1}^{10} D_{ijk}$ with
+\begin{equation}\label{eq:Dijk}
+  D_{ijk} := (\widetilde{x}_k^T \widetilde{x}_i)\, x_k \otimes y_{ij}.
+\end{equation}
+Let $f_{ij}$ denote the standard basis vector for label $(i, j)$ in $\C^{100}$. Define the $100 \times 100$ block-operator correction $K$ and the block array $P = [P_{ab}]$ by
+\begin{equation}\label{eq:K-P}
+\begin{aligned}
+  K &:= \sum_{i,j=1}^{10} [f_{ij} - f_{i1}] \otimes [A_{ij}]
+      + \sum_{i,j,k=1}^{10} [f_{ij} - f_{k1}] \otimes [D_{ijk}],\\
+  P_{ab} &:= \ind_{a=b} R_a + \theta K_{ab}, \qquad \theta = 2^{72},
+\end{aligned}
+\end{equation}
+where $K_{ab}$ is the $(a, b)$ operator block of $K$.
+
+\begin{proposition}[Properties of the two-copy operator-block array]\label{prop:two-copy}
+For every $0 \le r < m$, the operators $R_a$, $P = [P_{ab}]$, and $Y_a$ defined by~\eqref{eq:ABRY}--\eqref{eq:K-P} satisfy~\eqref{eq:block-reqs}, the exact kernel orthogonality~\eqref{eq:two-copy-zero} for all $100$ labels, and the universal selection property~\eqref{eq:two-copy-lower}.
+\end{proposition}
+
+\begin{proof}
+Each summand $[f_a - f_b] \otimes [u]$ of $K$ is real symmetric, positive semidefinite, satisfies $K_{ab} = K_{ba}$, and has zero block row sums ($\sum_b K_{ab} = 0$). Hence $\sum_b P_{ab} = R_a$ and $\sum_{a,b} P_{ab} = \sum_a R_a = I_{100}$. Since $\|x_i\|, \|y_{ij}\| \le 2$ and $\|\widetilde{x}_i\|, \|\widetilde{y}_{ij}\| \le D_* = 2^{30}$, we have $\|A_{ij}\|, \|B_{ij}\| \le 2 D_*$ and $\|D_{ijk}\| \le 4 D_*^2$. Each difference vector $f_a - f_b$ has squared norm at most $2$, so the diagonal blocks satisfy
+\[
+  \sum_a P_{aa} = I_{100} + \theta \sum_a K_{aa}
+  \preceq \Big(1 + 2\theta\big(100 (2 D_*)^2 + 1000 (4 D_*^2)^2\big)\Big) I_{100}
+  \preceq \beta I_{100},
+\]
+with $\beta = 2^{208}$ (checked exactly in \texttt{array\_check()}).
+
+To prove $P \succeq [R_a R_b]_{a,b}$, evaluate the quadratic form of $P - [R_a R_b]$ on an arbitrary tuple of complex vectors $(v_a)_{a=1}^{100} \in (\C^{100})^{100}$:
+\begin{equation}\label{eq:quad-form}
+  \mathcal{Q}\big((v_a)\big)
+  := \sum_a \langle v_a, R_a v_a \rangle - \left\|\sum_a R_a v_a\right\|_2^2
+     + \theta \langle (v_a), K (v_a) \rangle.
+\end{equation}
+Because $\sum_a R_a = I_{100}$ and $\sum_b K_{ab} = 0$, shifting every $v_a$ by a common vector $v_* \in \C^{100}$ leaves $\mathcal{Q}$ invariant: setting $w_a := v_a - v_*$, we have $\sum_a R_a v_a = \sum_a R_a w_a + v_*$, so
+\[
+  \sum_a \langle v_a, R_a v_a \rangle - \left\|\sum_a R_a v_a\right\|_2^2
+  = \sum_a \langle w_a, R_a w_a \rangle - \left\|\sum_a R_a w_a\right\|_2^2
+\]
+after canceling $\langle v_*, v_* \rangle$ and the two cross terms $2\operatorname{Re}\langle v_*, \sum_a R_a w_a \rangle$. Because $(x_i)_{i=1}^{10}$ is a basis of $\C^{10}$, there is a unique $v_* \in \C^{100}$ satisfying
+\[
+  (x_i^T \otimes I_{10}) v_* = (x_i^T \otimes I_{10}) v_{i1} \qquad (1 \le i \le 10).
+\]
+For $a = (i, j)$, set $p_a := A_{ij}^T w_a \in \C$ and $q_a := B_{ij}^T w_a \in \C$. Since the first tensor factor of $A_{ij}$ is $x_i$ and the first tensor factor of $D_{ijk}$ is $x_k$, the definition of $v_*$ gives
+\[
+  p_a = A_{ij}^T(v_{ij} - v_{i1}), \qquad
+  q_a = \sum_{k=1}^{10} D_{ijk}^T(v_{ij} - v_{k1}).
+\]
+Applying Cauchy-Schwarz to the ten-term sum for $q_a$ yields
+\[
+  Z_* := \sum_a \big(|p_a|^2 + |q_a|^2\big)
+  \le \sum_{i,j} |A_{ij}^T(v_{ij} - v_{i1})|^2 + 10 \sum_{i,j,k} |D_{ijk}^T(v_{ij} - v_{k1})|^2
+  \le 10 \langle (v_a), K (v_a) \rangle.
+\]
+Meanwhile, $\langle w_a, R_a w_a \rangle = \operatorname{Re}(\overline{p_a} q_a) \ge -\frac{1}{2}(|p_a|^2 + |q_a|^2)$, so the first term of~\eqref{eq:quad-form} on $(w_a)$ is at least $-Z_*/2$. For the second term, Cauchy-Schwarz over the $L = 100$ labels and the inequality $\|R_a w_a\|_2^2 = \frac{1}{4}\|q_a A_{ij} + p_a B_{ij}\|_2^2 \le \frac{1}{2}(2 D_*)^2 (|p_a|^2 + |q_a|^2)$ give
+\[
+  \left\|\sum_a R_a w_a\right\|_2^2 \le 100 \sum_a \|R_a w_a\|_2^2 \le 50 (2 D_*)^2 Z_*.
+\]
+Therefore
+\[
+  \mathcal{Q}\big((v_a)\big) \ge \left(\frac{\theta}{10} - \frac{1}{2} - 50 (2 D_*)^2\right) Z_* \ge 0
+\]
+because $2\theta = 2^{73} \ge 10(1 + 100 (2 D_*)^2)$. This proves $P \succeq [R_a R_b]_{a,b}$.
+
+Next, to prove~\eqref{eq:two-copy-zero}, define for each label $a = (i, j)$ the subspace
+\[
+  L_{ij} := (x_i \otimes A) + (A \otimes y_{ij}) \subseteq A \otimes A.
+\]
+The range of $R_{ij} = \frac{1}{2}(A_{ij} B_{ij}^T + B_{ij} A_{ij}^T)$ lies in $L_{ij}$ since $A_{ij} \in x_i \otimes A$ and $B_{ij} \in A \otimes y_{ij}$. Every term $[f_{ij} - f_{i1}] \otimes [A_{ij}]$ of $K$ contributes only to diagonal blocks $(i, j)$ and $(i, 1)$, and $A_{ij} = x_i \otimes \widetilde{y}_{ij} \in L_{ij} \cap L_{i1}$. Every term $[f_{ij} - f_{k1}] \otimes [D_{ijk}]$ contributes only to diagonal blocks $(i, j)$ and $(k, 1)$, and $D_{ijk} \propto x_k \otimes y_{ij} \in (A \otimes y_{ij}) \cap (x_k \otimes A) \subseteq L_{ij} \cap L_{k1}$. Hence $\ran P_{aa} \subseteq L_{ij}$ for every $a = (i, j)$. For any vector in $L_{ij}$, tensoring on the input side with $b_i \otimes c_{ij}$ produces a sum of terms in $(b_i \otimes x_i) \otimes (c_{ij} \otimes A)$ and $(b_i \otimes A) \otimes (c_{ij} \otimes y_{ij})$, each of which is annihilated by $H^{\otimes 2}$ because $b_i \otimes x_i, c_{ij} \otimes y_{ij} \in \ker H$. Thus $\Tr((Y_a \otimes P_{aa}) H^{\otimes 2}) = 0$, proving~\eqref{eq:two-copy-zero} including all cross terms.
+
+Finally, to prove~\eqref{eq:two-copy-lower}, let $v \in (B \otimes B) \otimes V$ be any complex unit vector. Apply Lemma~\ref{lem:selection} on slot $1$ with auxiliary space $B \otimes V$ to obtain a list entry $(x_i, b_i)_{i=1}^{10}$ with $\|(b_i^T \otimes I_{B \otimes V}) v\|_2 \ge \delta$ for all $i$. For each $i \in \{1, \dots, 10\}$, normalize the nonzero vector $v^{(i)} := (b_i^T \otimes I_{B \otimes V}) v \in B \otimes V$ and apply Lemma~\ref{lem:selection} on slot $2$ with auxiliary space $V$ to select $(y_{ij}, c_{ij})_{j=1}^{10}$ such that $\|(c_{ij}^T \otimes I_V) v^{(i)}\|_2 \ge \delta \|v^{(i)}\|_2 \ge \delta^2$ for all $j$. Since every $11$-tuple of list entries is realized by some $0 \le r < m$, squaring gives $\langle v, (Y_a \otimes I_V) v \rangle = \|((b_i^T \otimes c_{ij}^T) \otimes I_V) v\|_2^2 \ge \delta^4 = 2^{-124}$ for all $100$ labels $a = (i, j)$.
+\end{proof}
+
+\section{Orthogonal-group control channel and single-channel embedding}\label{sec:control}
+
+We now assemble $G = 2m + 1$ disjoint groups of $t = 2$ slots each, for $N = G t = 2^{178} + 2$ total copies of $A = \C^{10}$. The questions are $q = 0$ and $q = (g, r)$ for $1 \le g \le G$ and $0 \le r < m$. Question $0$ has a single label $0$ with $R_0 = P^{(0)}_{00} = I_{10^N}$. Question $q = (g, r)$ uses choice $r$ from Section~\ref{sec:two-copy} acting on the two slots of group $g$, extended by the identity operator on all other $G - 1$ groups; denote the extended operators by $R_{qa}, P^{(q)}_{ab}, Y_{qa}$. Adding one extra label $\star$ for trace completion gives $n = 2 + G m L$ total output labels.
+
+\subsection{Walsh-rotated rational control rows}\label{sec:walsh}
+
+Construct a rational matrix $U$ having one row $u_q^T \in \Q^m$ per question $q$ and $m = 2^h$ columns numbered $0, \dots, m - 1$. Set $u_0 := e_0$. For each group $1 \le g \le G$, take the $m \times m$ Walsh-Hadamard matrix and rotate only its first two columns by the rational orthogonal matrix $O_g$:
+\begin{equation}\label{eq:walsh-rot}
+  \big(u_{g,r}^T\big)_{r=0}^{m-1}
+  := \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}^{\otimes h} (O_g \oplus I_{m-2}),
+  \qquad
+  O_g := \frac{1}{1 + g^2} \begin{pmatrix} 1 - g^2 & -2g \\ 2g & 1 - g^2 \end{pmatrix}.
+\end{equation}
+Because $O_g^T O_g = O_g O_g^T = I_2$ and the Walsh matrix satisfies $H_m H_m^T = H_m^T H_m = m I_m$, the $m$ rows of each group $g$ have both row and column Gram matrices equal to $m I_m$. Setting $C := U U^T$, we therefore obtain
+\begin{equation}\label{eq:control-gram}
+  C_{qp} = u_q^T u_p, \qquad
+  U^T U = G m I_m + [e_0], \qquad
+  \kappa := \Tr C = 1 + G m^2.
+\end{equation}
+Notice that for two distinct questions in the same group ($p = (g, r')$ with $r' \ne r$), $C_{(g,r),(g,r')} = 0$, while $C_{(g,r),(g,r)} = m$ and $C_{00} = 1$.
+
+Moreover, the first two entries of row $r$ of the Walsh matrix are $(1, \sigma_r)$ with $\sigma_r := (-1)^r$. Hence for fixed $r$, the vector $(1 + g^2) u_{g,r}$ is a vector-valued polynomial of degree at most $2$ in $g$: its first two entries are $(1 - g^2 + 2\sigma_r g,\; \sigma_r(1 - g^2) - 2g)$ and every remaining entry ($2 \le j < m$) is a constant $\pm 1$ times $1 + g^2$. Defining the linear functional on polynomials $P(X)$ by
+\begin{equation}\label{eq:Dr-functional}
+  \mathcal{D}_r P := \tfrac{1}{4}\big([X^0] P + \sigma_r [X^1] P - [X^2] P\big),
+\end{equation}
+direct inspection shows that $\mathcal{D}_r(1 - X^2 + 2\sigma_r X) = \frac{1}{4}(1 + 2\sigma_r^2 + 1) = 1$, $\mathcal{D}_r(\sigma_r(1 - X^2) - 2X) = \frac{1}{4}(\sigma_r - 2\sigma_r + \sigma_r) = 0$, and $\mathcal{D}_r(1 + X^2) = \frac{1}{4}(1 + 0 - 1) = 0$. Therefore $\mathcal{D}_r$ maps the vector polynomial $(1 + X^2) u_{X,r}$ identically to $e_0 = u_0$.
+
+\subsection{The third IPT channel \texorpdfstring{$\mathcal{R}$}{R}}\label{sec:third-map}
+
+On $A^{\otimes N} = \C^{10^N}$, define the $n \times n$ block matrix $D = [D_{ij}]$ indexed by all output labels (with $D_{\star, i} = D_{i, \star} = 0$ for $i \ne \star$) by
+\begin{equation}\label{eq:D-blocks}
+  D_{qa, pb} :=
+  \begin{cases}
+    C_{qq} P^{(q)}_{ab} & \text{if } q = p,\\
+    C_{qp} R_{qa} R_{pb} & \text{if } q \ne p,
+  \end{cases}
+  \qquad
+  D_{\star,\star} := \beta \kappa I_{10^N} - \sum_{q,a} D_{qa,qa}.
+\end{equation}
+Define the linear map $\mathcal{R} \colon M_{10^N}(\C) \to M_n(\C)$ by
+\begin{equation}\label{eq:R-channel}
+  \mathcal{R}(X)_{ij} := (\beta \kappa)^{-1} \Tr(D_{ij} X).
+\end{equation}
+
+\begin{lemma}[CP, IPT, TP, and block collapse of $\mathcal{R}$]\label{lem:R-props}
+The map $\mathcal{R}$ in~\eqref{eq:R-channel} is completely positive, trace preserving, and invariant under both partial transposes ($J(\mathcal{R})^{\Gamma_1} = J(\mathcal{R})^{\Gamma_2} = J(\mathcal{R})$). Furthermore, for every pair of questions $q, p$ (including $q = p$, excluding the label $\star$),
+\begin{equation}\label{eq:block-collapse}
+  \sum_{a,b} D_{qa,pb} = C_{qp} I_{10^N}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For distinct questions in the same group, $C_{qp} = 0$, so $D_{qa,pb} = 0$. For questions in different groups, $R_{qa}$ and $R_{pb}$ act on disjoint pairs of tensor slots and hence commute; question $0$ uses $I_{10^N}$, which commutes with every operator. Since each $R_{qa}$ and $P^{(q)}_{ab}$ is real symmetric and $P^{(q)}_{ab} = P^{(q)}_{ba}$, every block $D_{ij}$ is real symmetric and satisfies $D_{ij} = D_{ji}$.
+
+For positivity of $D$, start with the block Gram matrix of the map $v \mapsto (u_q \otimes R_{qa} v)_{q,a}$, whose $(qa, pb)$ block is $C_{qp} R_{qa} R_{pb}$ (using $R_{qa} = R_{qa}^T$). For each question $q$, add the diagonal-question block correction
+\[
+  C_{qq} \big(P^{(q)} - [R_{qa} R_{qb}]_{a,b}\big) \succeq 0,
+\]
+which is positive semidefinite by Proposition~\ref{prop:two-copy} (and zero at $q = 0$). Finally, $D_{\star,\star} = \beta \kappa I - \sum_q C_{qq} \sum_a P^{(q)}_{aa} \succeq (\beta \kappa - \beta \sum_q C_{qq}) I = 0$ by~\eqref{eq:block-reqs} and $\sum_q C_{qq} = \kappa$. Thus $D \succeq 0$.
+
+By~\eqref{eq:R-channel}, $\mathcal{R}(E_{rs})_{ij} = (\beta\kappa)^{-1} (D_{ij})_{sr} = (\beta\kappa)^{-1} (D_{ij})_{rs}$ because each $D_{ij}$ is symmetric. Hence $J(\mathcal{R})$ is obtained from $(\beta\kappa)^{-1} D$ simply by swapping the two tensor factors, so $J(\mathcal{R}) \succeq 0$. Because every block satisfies $(D_{ij})_{rs} = (D_{ij})_{sr} = (D_{ji})_{rs}$, swapping either input indices $(r \leftrightarrow s)$ or output indices $(i \leftrightarrow j)$ leaves $J(\mathcal{R})_{ri,sj}$ invariant; thus $J(\mathcal{R})^{\Gamma_1} = J(\mathcal{R})^{\Gamma_2} = J(\mathcal{R})$. Trace preservation holds because $\sum_i D_{ii} = \beta\kappa I_{10^N}$, giving $\Tr(\mathcal{R}(X)) = (\beta\kappa)^{-1}\Tr(\sum_i D_{ii} X) = \Tr(X)$. Finally,~\eqref{eq:block-collapse} follows from $\sum_{a,b} P^{(q)}_{ab} = I$ (when $q = p$) and $\sum_a R_{qa} = I$ (when $q \ne p$).
+\end{proof}
+
+\subsection{The single five-sector channel \texorpdfstring{$\Phi$}{Phi}}\label{sec:single-channel}
+
+Decompose $\C^d = \C^{10^N} \oplus \C^{6^N} \oplus \C^{10^N} \oplus \C^n \oplus \C^1$ into five orthogonal sectors numbered $0, 1, 2, 3, 4$, where $d = 2 \cdot 10^N + 6^N + n + 1$ as in~\eqref{eq:cube-params}. Let $P_j \colon \C^{d_j} \to \C^d$ denote the canonical real isometric inclusion of sector $j$, write $X_j := P_j^* X P_j$ for the $j$-th diagonal block of $X \in M_d(\C)$, and define the three forward maps
+\[
+  T_0 := (\mathcal{F}/704)^{\otimes N}, \qquad
+  T_1 := (\mathcal{G}/704)^{\otimes N}, \qquad
+  T_2 := \mathcal{R},
+\]
+with trace-defect operators $A_j := I - T_j^*(I)$ for $j = 0, 1, 2$. Define $\Phi \colon M_d(\C) \to M_d(\C)$ by
+\begin{equation}\label{eq:Phi-def}
+  \Phi(X) := \sum_{j=0}^2 P_{j+1} T_j(X_j) P_{j+1}^*
+  + P_4 \left(\sum_{j=0}^2 \Tr(A_j X_j) + \Tr X_3 + \Tr X_4\right) P_4^*,
+\end{equation}
+where the scalar in sector $4$ denotes a $1 \times 1$ matrix, and all off-diagonal sector blocks of $X$ are annihilated.
+
+\begin{proposition}[Channel properties, cubic corner, and fourth-power collapse]\label{prop:Phi-props}
+The map $\Phi$ in~\eqref{eq:Phi-def} satisfies $J(\Phi) \succeq 0$, $J(\Phi)^{\Gamma_1} = J(\Phi)^{\Gamma_2} = J(\Phi)$, and $\Tr_2 J(\Phi) = I_d$. The $(0, 3)$ input-first Choi corner of $\Phi^3$ is
+\begin{equation}\label{eq:Z-corner}
+  Z := (P_0 \otimes P_3)^* J(\Phi^3) (P_0 \otimes P_3)
+     = 704^{-2N} (\id_{M_{10^N}} \otimes \mathcal{R})\big(H^{\otimes N}\big),
+\end{equation}
+and the fourth power collapses to a single pure state: $\Phi^4(X) = \Tr(X) [P_4]$.
+\end{proposition}
+
+\begin{proof}
+For both $\mathcal{F}$ and $\mathcal{G}$, the adjoint at $I$ is positive semidefinite with trace $\Tr J(\mathcal{F}) = \Tr J(\mathcal{G}) = 704$, so $\mathcal{F}^*(I) \preceq 704 I_{10}$ and $\mathcal{G}^*(I) \preceq 704 I_6$. Taking $N$-fold tensor powers preserves trace nonincrease, so $A_0, A_1 \succeq 0$ are real symmetric, while $A_2 = 0$ by Lemma~\ref{lem:R-props}. Each sink term $X \mapsto \Tr(A_j X_j) P_4 P_4^*$ has product Choi matrix $(P_j A_j P_j^*) \otimes (P_4 P_4^*)$, which is positive semidefinite and fixed by both partial transposes. Each forward term $P_{j+1} T_j(P_j^* X P_j) P_{j+1}^*$ is CP and IPT by tensoring Lemma~\ref{lem:local-kernel} and Lemma~\ref{lem:R-props} and conjugating by real isometric inclusions. Summing preserves CP and IPT, and by definition of $A_j$ the adjoint satisfies $\Phi^*(I_d) = \sum_{j=0}^2 P_j(T_j^*(I) + A_j)P_j^* + P_3 P_3^* + P_4 P_4^* = I_d$, proving $\Tr_2 J(\Phi) = I_d$.
+
+Because $\Phi$ maps sector $j \mapsto j + 1$ (plus the absorbing sink sector $4$) for $j = 0, 1, 2$ and maps sectors $3, 4 \mapsto 4$, the unique path from sector $0$ to sector $3$ in three steps is $0 \to 1 \to 2 \to 3$, giving $P_3^* \Phi^3(P_0 X_0 P_0^*) P_3 = T_2(T_1(T_0(X_0))) = 704^{-2N} \mathcal{R}((\mathcal{G} \circ \mathcal{F})^{\otimes N}(X_0))$, which translates directly into~\eqref{eq:Z-corner}. After four steps every sector path terminates in sector $4$, so $\Phi^4(X) = \Tr(X) [P_4]$ by trace preservation of $\Phi^4$.
+\end{proof}
+
+\section{Complex block-positive witness and exact pairing}\label{sec:witness}
+
+Let $S$ be the matrix from question coordinates to label coordinates whose column $q$ is the sum of all label standard basis vectors belonging to question $q$; thus column $0$ of $S$ is $e_0 \in \R^n$ and row $\star$ of $S$ is identically zero. Set
+\begin{equation}\label{eq:witness-consts}
+  \Pi := I - U (U^T U)^{-1} U^T, \qquad
+  A_* := (1 + G)^4, \qquad
+  C_* := 2(1 + 3 A_*^2) L \cdot 2^{124}.
+\end{equation}
+By~\eqref{eq:control-gram}, $U^T U = G m I_m + [e_0]$ is diagonal and invertible, so $\Pi$ is the exact rational orthogonal projection onto $\ker U^T$. Define the local real symmetric matrix $W_0$ on sector $0$ tensored with sector $3$ by
+\begin{equation}\label{eq:W0}
+  W_0 := C_* \left(I_{10^N} \otimes S \Pi S^T + \sum_{q \ne 0,\, a} Y_{qa} \otimes [e_{qa}]\right)
+         - I_{10^N} \otimes [e_0].
+\end{equation}
+
+\begin{proposition}[Complex block-positivity of $W_0$]\label{prop:W0-bp}
+For all complex vectors $v \in \C^{10^N}$ and $w \in \C^n$,
+\begin{equation}\label{eq:W0-bp}
+  \langle v \otimes w, W_0(v \otimes w) \rangle \ge 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By homogeneity we may assume $\|v\|_2 = 1$ (if $v = 0$, both sides vanish). Set
+\[
+  z := S^T w, \qquad
+  B_w := \sum_{q \ne 0,\, a} \langle v, Y_{qa} v \rangle |w_{qa}|^2.
+\]
+Thus $z_q = \sum_a w_{qa}$ for each question $q$, and in particular $z_0 = w_0$. For each group $1 \le g \le G$, view $v \in \C^{10^N} \cong (B \otimes B) \otimes \C^{10^{N-2}}$ with the remaining $G - 1$ groups forming the auxiliary Hilbert space. By Proposition~\ref{prop:two-copy} (equation~\eqref{eq:two-copy-lower}), there exists an index $r_g \in \{0, \dots, m - 1\}$ such that $\langle v, Y_{(g, r_g), a} v \rangle \ge 2^{-124}$ for all $L = 100$ labels $a$.
+
+Because there are $G = 2m + 1$ groups and only $m$ possible indices, by the pigeonhole principle some single index $r \in \{0, \dots, m - 1\}$ is selected on a set $J \subset \{1, \dots, G\}$ of three distinct groups. For each $g \in J$, Cauchy-Schwarz over the $L$ labels of question $(g, r)$ gives $|z_{g,r}|^2 \le L \sum_a |w_{(g,r),a}|^2$; summing over the disjoint label sets of the three groups in $J$ yields
+\begin{equation}\label{eq:Bw-bound}
+  \sum_{g \in J} |z_{g,r}|^2 \le L \sum_{g \in J,\, a} |w_{(g,r),a}|^2 \le L \cdot 2^{124} B_w.
+\end{equation}
+
+Next define the three real Lagrange weights
+\begin{equation}\label{eq:lambda-g}
+  \lambda_g := (1 + g^2)\, \mathcal{D}_r\!\left(\prod_{j \in J \setminus \{g\}} \frac{X - j}{g - j}\right)
+  \qquad (g \in J),
+\end{equation}
+where $\mathcal{D}_r$ is the linear functional~\eqref{eq:Dr-functional}. Every coordinate of the vector polynomial $P_r(X) := (1 + X^2) u_{X,r}$ has degree at most $2$, so it agrees identically with its quadratic Lagrange interpolant at the three distinct nodes $g \in J$:
+\[
+  P_r(X) = \sum_{g \in J} \left(\prod_{j \in J \setminus \{g\}} \frac{X - j}{g - j}\right) (1 + g^2) u_{g,r}.
+\]
+Applying $\mathcal{D}_r$ coordinatewise gives $\sum_{g \in J} \lambda_g u_{g,r} = \mathcal{D}_r P_r = e_0 = u_0$. For each $g \in J$, the denominator $\prod_{j \in J \setminus \{g\}} (g - j)$ is a nonzero integer (hence of absolute value at least $1$), the sum of absolute coefficients of $\prod_{j \in J \setminus \{g\}} (X - j)$ is $\prod_{j \in J \setminus \{g\}} (1 + j) \le (1 + G)^2$, the functional $\mathcal{D}_r$ has $\ell_1$-norm bounded by $1$ on degree-$2$ coefficients, and $1 + g^2 \le (1 + G)^2$; therefore $|\lambda_g| \le (1 + G)^4 = A_*$. Setting
+\begin{equation}\label{eq:ell-def}
+  \ell := e_0 - \sum_{g \in J} \lambda_g e_{g,r},
+\end{equation}
+we have $U^T \ell = u_0 - \sum_{g \in J} \lambda_g u_{g,r} = 0$, so $\ell \in \ker U^T$, $\Pi \ell = \ell$, and $\|\ell\|_2^2 = 1 + \sum_{g \in J} \lambda_g^2 \le 1 + 3 A_*^2$.
+
+Using $z_0 = \ell^T z + \sum_{g \in J} \lambda_g z_{g,r} = \ell^T (\Pi z) + \sum_{g \in J} \lambda_g z_{g,r}$, the inequality $|a + b|^2 \le 2|a|^2 + 2|b|^2$, Cauchy-Schwarz on both terms, and~\eqref{eq:Bw-bound}, we deduce
+\[
+\begin{aligned}
+  |w_0|^2 = |z_0|^2
+  &\le 2 \|\ell\|_2^2 \|\Pi z\|_2^2 + 2 \left(\sum_{g \in J} \lambda_g^2\right) \left(\sum_{g \in J} |z_{g,r}|^2\right)\\
+  &\le 2(1 + 3 A_*^2)\|\Pi S^T w\|_2^2 + 6 A_*^2 L \cdot 2^{124} B_w
+  \le C_*\big(\|\Pi S^T w\|_2^2 + B_w\big).
+\end{aligned}
+\]
+Rearranging gives $\langle v \otimes w, W_0(v \otimes w) \rangle = C_*(\|\Pi S^T w\|_2^2 + B_w) - |w_0|^2 \ge 0$, with no restriction on complex phases or entanglement across tensor slots of $v$ or $w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cube}(1)]
+Set the strictly positive normalization scalar $\tau := 28{,}942^N / (704^{2N} \beta \kappa) > 0$. By~\eqref{eq:R-channel}, \eqref{eq:block-collapse}, and~\eqref{eq:Z-corner}, tracing out the input system of $Z$ and collapsing labels to questions via $S$ yields
+\[
+  S^T \Tr_{\mathrm{in}}(Z) S
+  = \frac{1}{704^{2N} \beta \kappa} \left[\sum_{a,b} \Tr\big((I \otimes D_{qa,pb}) H^{\otimes N}\big)\right]_{q,p}
+  = \frac{(\Tr H)^N}{704^{2N} \beta \kappa} C
+  = \tau U U^T.
+\]
+Hence the first positive term of~\eqref{eq:W0} pairs to zero with $Z$:
+\[
+  \Tr\big((I \otimes S \Pi S^T) Z\big) = \Tr\big(\Pi S^T \Tr_{\mathrm{in}}(Z) S\big) = \tau \Tr(\Pi U U^T) = 0
+\]
+since $\Pi U = 0$. For every $q \ne 0$ and label $a$, the diagonal block $D_{qa,qa} = C_{qq} P^{(q)}_{aa}$ yields
+\[
+  \Tr\big((Y_{qa} \otimes [e_{qa}]) Z\big)
+  = \frac{C_{qq}}{704^{2N} \beta \kappa} \Tr\big((Y_{qa} \otimes P^{(q)}_{aa}) H^{\otimes N}\big) = 0
+\]
+by~\eqref{eq:two-copy-zero} (the two-slot factor of group $g$ vanishes, while all other $G - 1$ groups multiply by $(\Tr H)^2$). Finally, the distinguished label $0$ has $D_{00} = C_{00} I_{10^N} = I_{10^N}$, so $\Tr((I \otimes [e_0]) Z) = \tau$. Thus $\Tr(W_0 Z) = -\tau$.
+
+Define the physical witness on $\C^d \otimes \C^d$ by
+\begin{equation}\label{eq:W-phys}
+  W := \tau^{-1} (P_0 \otimes P_3) W_0 (P_0 \otimes P_3)^*.
+\end{equation}
+For any $u, v \in \C^d$, projecting onto sectors $0$ and $3$ gives a product vector $(P_0^* u) \otimes (P_3^* v)$, so Proposition~\ref{prop:W0-bp} and $\tau > 0$ prove $\langle u \otimes v, W(u \otimes v) \rangle \ge 0$. By~\eqref{eq:Z-corner}, $\Tr(W J(\Phi^3)) = \tau^{-1} \Tr(W_0 Z) = -1$. Since any separable positive semidefinite matrix is a sum of positive multiples of product projectors and therefore has nonnegative pairing with $W$, $J(\Phi^3)$ is neither $\C$-separable nor $\R$-separable. By Proposition~\ref{prop:Phi-props}, $\Phi^4$ is the pure-state replacement channel (hence entanglement breaking over both $\R$ and $\C$), and applying $\Phi$ to an entanglement-breaking channel preserves entanglement breaking. Thus $n_{\EB}(\Phi) = 4$ over both $\C$ and $\R$.
+\end{proof}
+
+\section{Rational IPT channels with arbitrarily large finite indices}\label{sec:unbounded}
+
+We now prove Theorem~\ref{thm:unbounded}: for every integer $k \ge 3$, there exists a finite-dimensional single rational trace-preserving IPT channel $\Phi_k$ with exact entanglement-breaking index $k + 1$ over both $\C$ and $\R$. This construction starts from the qubit identity channel in dimension $2$, completely independently of the algebraic roots and dimension-$10$ exterior-square seed of Sections~\ref{sec:local}--\ref{sec:bases}.
+
+After a control channel $\mathcal{R}$, the newly generated kernel vectors span only a proper subspace of the output space, preventing a direct repetition of the full-basis construction of Section~\ref{sec:two-copy}. We resolve this by introducing a diagonal real filter that concentrates mass near a distinguished direction, permitting a controlled failure label, and proving two key structural properties:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Simultaneous partner selection} for $D$ distinct input vectors allows combining exponentially many tensor-basis words into a fixed number $C = 2D - 1$ of color labels, independent of the precision required at that stage.
+  \item \emph{Decoupled failure cost:} in the final witness, only failure labels contribute a positive error to the trace pairing, with a coefficient independent of the small lower bound $\alpha$ on successful partner overlaps.
+\end{enumerate}
+Throughout this section, subscripts indexing the recursion level are suppressed during one inductive step, and the integer $M$ denotes a power-of-two scale parameter unrelated to the pencil $M(x)$ of Section~\ref{sec:local}. Similarly, $C = 2D - 1$ denotes the number of colors, distinct from the control Gram matrix $U U^T$.
+
+\subsection{Inductive invariants}\label{sec:ind-hyp}
+
+At stage $j$ ($0 \le j \le k$), let $H_0$ be the Choi matrix of a composition of $j$ real, trace-nonincreasing, IPT completely positive maps from input space $B_0$ to output space $A_0$. Fix standard unit coordinate vectors $e \in B_0$ and $d_0 \in A_0$, and a coordinate orthogonal projection $P_f$ on $A_0$ orthogonal to $d_0$ (the failure subspace). Put
+\[
+  H_e := (e^T \otimes I_{A_0}) H_0 (e \otimes I_{A_0}), \qquad
+  \mu := d_0^T H_e d_0 > 0, \qquad
+  P_s := I_{A_0} - [d_0] - P_f.
+\]
+We maintain an integer $D \ge 2$, a power of two $M \ge 2^{4D}$, a precision exponent $s \ge 32$, and a rational number $0 < \alpha \le 1$ satisfying:
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+  \item \emph{Conditional mass bounds:}
+  \begin{equation}\label{eq:mass-bounds}
+    \Tr H_e \le M^4 \mu, \qquad \Tr(P_f H_e) \le M^{4 - s} \mu.
+  \end{equation}
+  \item \emph{Structured kernel lists:} There is an ordered collection of $F \le M^6$ rational lists. Each list consists of $D$ linearly independent rational vectors $x_1, \dots, x_D \in A_0$ paired with rational real positive semidefinite contractions $Y_1, \dots, Y_D$ on $B_0$ ($0 \preceq Y_i \preceq I_{B_0}$). Let $X$ be the matrix with columns $x_1, \dots, x_D$; both $X$ and its left inverse on $\ran X$ have operator norm at most $M^{10}$. In every list,
+  \begin{equation}\label{eq:list-conds}
+    \Tr\big((Y_i \otimes [x_i]) H_0\big) = 0 \quad (1 \le i \le D), \qquad
+    d_0 + \Delta \in \ran X, \quad \Delta \in \ran P_f, \quad \|\Delta\|_2 \le M^{10},
+  \end{equation}
+  where the failure offset $\Delta$ may depend on the list. (At $j \ge 1$, the columns will in fact sum directly to $d_0 + \Delta$.)
+  \item \emph{Simultaneous selection:} Given any $D$ complex vectors $v_1, \dots, v_D$ with $v_c \in B_0 \otimes V_c$ (for arbitrary finite-dimensional auxiliary spaces $V_c$, with no normalization or independence assumptions), there exist one list and a bijection $i \mapsto c(i)$ between its $D$ indices and $\{1, \dots, D\}$ such that for every assigned pair $(i, c)$,
+  \begin{equation}\label{eq:simul-sel}
+    \langle v_c, (Y_i \otimes I_{V_c}) v_c \rangle \ge \alpha \|(e^T \otimes I_{V_c}) v_c\|_2^2.
+  \end{equation}
+\end{enumerate}
+
+\subsection{Rational two-dimensional initialization}\label{sec:qubit-init}
+
+At $j = 0$, take the empty composition, namely the identity map on $M_2(\C)$, whose Choi matrix is $H_0 = [e_0 \otimes e_0 + e_1 \otimes e_1] \succeq 0$. Note that $H_0$ need only be positive semidefinite at $j = 0$; every actual map appended in the $k$ inductive steps of Section~\ref{sec:ind-step} will be strictly IPT, so the resulting $k$-step composition consists entirely of IPT maps.
+
+Set $e = d_0 = e_0 \in \R^2$, $P_f = 0$, $D = 2$, $M = 2^8$, and $\alpha = 1/32$. Then $H_e = [e_0]$ and $\mu = 1$, so~\eqref{eq:mass-bounds} holds for every precision exponent $s$. Consider the three rational pairs
+\begin{equation}\label{eq:qubit-pairs}
+  (x, y) \in \big\{(e_0, e_1),\; (e_1, e_0),\; (e_0 + e_1, e_0 - e_1)\big\},
+  \qquad Y := \tfrac{1}{2}[y],
+\end{equation}
+and form $F = \binom{3}{2} = 3 \le M^6$ lists by taking all two-element subsets in lexicographic order. Every $Y$ is a rational positive contraction since $\|y\|_2^2 \le 2$, and $y^T x = 0$ implies $\langle e_0 \otimes e_0 + e_1 \otimes e_1, y \otimes x \rangle = y^T x = 0$, giving $\Tr((Y \otimes [x]) H_0) = 0$. Every $2 \times 2$ column matrix $X$ and its inverse have Frobenius norm at most $2 \le M^{10}$ and span $\R^2$, so~\eqref{eq:list-conds} holds with $\Delta = 0$.
+
+To verify~\eqref{eq:simul-sel}, let $v = e_0 \otimes v_0 + e_1 \otimes v_1 \in \C^2 \otimes V$ be any vector. If fewer than two of $\|v_0\|_2, \|v_1\|_2, \|v_0 - v_1\|_2$ were at least $\|v\|_2 / 4$, then at least two of the three would be strictly smaller than $\|v\|_2 / 4$; by the triangle inequality, both $\|v_0\|_2$ and $\|v_1\|_2$ would be strictly smaller than $\|v\|_2 / 2$, implying $\|v\|_2^2 = \|v_0\|_2^2 + \|v_1\|_2^2 < \frac{1}{2}\|v\|_2^2$, impossible for $v \ne 0$ (while $v = 0$ is immediate). Hence for any vector $v$, at least two of the three partners $Y$ satisfy $\langle v, (Y \otimes I_V) v \rangle \ge \frac{1}{2}(\|v\|_2/4)^2 = \frac{1}{32}\|v\|_2^2 \ge \alpha \|(e_0^T \otimes I_V) v\|_2^2$. Given two vectors $v_1, v_2$, pick one qualifying partner for $v_1$ and a distinct qualifying partner for $v_2$; this two-element subset is one of the $3$ lists, verifying~\eqref{eq:simul-sel}.
+
+\subsection{Backward precision schedule and diagonal filtering}\label{sec:filter}
+
+Write a superscript $+$ for quantities at the next stage. Set
+\begin{equation}\label{eq:DCJu}
+  D^+ := 2D, \qquad C := 2D - 1, \qquad J := \binom{C}{D}, \qquad u := (6 + D) J.
+\end{equation}
+Plan the precision exponents \emph{backwards} from the target depth $k$: set $s_k := 32$, and for $j = k - 1, \dots, 0$ (using $D_j = 2^{j+1}$ and its corresponding $J, u$), set
+\begin{equation}\label{eq:backward-s}
+  E := u s_{j+1} + 16, \qquad s_j := 4 E.
+\end{equation}
+Thus in one forward transition from $j$ to $j + 1$, we have $s = 4E$ and $s^+ = s_{j+1}$. For the purely rational cubic example ($k = 3$, $s_3 = 32$), the backward schedule yields the exact integers in Table~\ref{tab:rational-schedule}.
+
+\begin{table}[t]
+\centering
+\caption{Exact backward precision schedule~\eqref{eq:backward-s} for the purely rational cubic construction ($k = 3$, $s_3 = 32$).}\label{tab:rational-schedule}
+\footnotesize
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{} r r r r r @{}}
+\toprule
+Level $j$ & $D_j$ & $J = \binom{2D_j - 1}{D_j}$ & $E$ & $s_j = 4E$ \\
+\midrule
+$0$ & $2$ & $3$ & $387{,}461{,}223{,}952$ & $1{,}549{,}844{,}895{,}808$ \\
+$1$ & $4$ & $35$ & $4{,}036{,}054{,}416$ & $16{,}144{,}217{,}664$ \\
+$2$ & $8$ & $6{,}435$ & $2{,}882{,}896$ & $11{,}531{,}584$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All remaining parameters are determined forwards. Put
+\begin{equation}\label{eq:filter-def}
+  q := M^E, \qquad B_* := q M^{10}, \qquad
+  T := [d_0] + q^{-1} P_s + q P_f, \qquad
+  \widehat{H} := (I_{B_0} \otimes T/q) H_0 (I_{B_0} \otimes T/q).
+\end{equation}
+Because $T/q = q^{-1}[d_0] + q^{-2} P_s + P_f$ is a real diagonal contraction, replacing each list direction $x_i$ by $T^{-1} x_i$ while keeping the partner $Y_i$ preserves all trace zeros $\Tr((Y_i \otimes [T^{-1} x_i]) \widehat{H}) = q^{-2} \Tr((Y_i \otimes [x_i]) H_0) = 0$. Since $\|T\| \le q$ and $\|T^{-1}\| \le q$, the filtered basis matrix $T^{-1} X$ on its range and its left inverse both have operator norm at most $q M^{10} = B_*$.
+
+\begin{lemma}[Filtered leakage outside any list span]\label{lem:filtered-leakage}
+Let $\widehat{H}_e := (T/q) H_e (T/q)$, $h_e := \Tr \widehat{H}_e \ge \mu/q^2$, and $\rho := \widehat{H}_e / h_e$. For the orthogonal projection $P_L$ onto the span of \emph{any} filtered list $T^{-1} X$,
+\begin{equation}\label{eq:leakage}
+  \Tr\big((I - P_L) \rho\big) \le \frac{M^{21}}{q^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:list-conds}, $d_0 + \Delta \in \ran X$ with $\Delta \in \ran P_f$ and $\|\Delta\|_2 \le M^{10}$, so $T^{-1}(d_0 + \Delta) = d_0 + q^{-1} \Delta \in \ran(T^{-1} X)$. Thus $\|(I - P_L) d_0\|_2 \le q^{-1} \|\Delta\|_2 \le M^{10} / q$.
+
+Consider the normalized positive semidefinite matrix $\widetilde{H} := T H_e T / \mu$. Its $(d_0, d_0)$ entry is $d_0^T H_e d_0 / \mu = 1$, so $\Tr \widetilde{H} \ge 1$. On the orthogonal complement $Q := I - [d_0] = P_s + P_f$, the conditional mass bounds~\eqref{eq:mass-bounds} and $s = 4E$ (so $q^2 M^{-s} = M^{-2E} = q^{-2}$) yield
+\[
+  \Tr(Q \widetilde{H})
+  = \frac{q^{-2} \Tr(P_s H_e) + q^2 \Tr(P_f H_e)}{\mu}
+  \le \frac{M^4}{q^2} + q^2 M^{4 - s} = \frac{2 M^4}{q^2}.
+\]
+Write $\widetilde{H} = \sum_\nu [u_\nu]$ as a finite sum of positive rank-one matrices, and split each vector as $u_\nu = \gamma_\nu d_0 + w_\nu$ with $w_\nu = Q u_\nu$. Then $\sum_\nu |\gamma_\nu|^2 = d_0^T \widetilde{H} d_0 = 1$ and $\sum_\nu \|w_\nu\|_2^2 = \Tr(Q \widetilde{H}) \le 2 M^4 / q^2$. Using $\|(I - P_L) u_\nu\|_2^2 \le 2|\gamma_\nu|^2 \|(I - P_L) d_0\|_2^2 + 2\|w_\nu\|_2^2$, summing over $\nu$ gives
+\[
+  \Tr\big((I - P_L) \widetilde{H}\big)
+  \le \frac{2 M^{20}}{q^2} + \frac{4 M^4}{q^2}
+  \le \frac{M^{21}}{q^2},
+\]
+since $M \ge 2^8 > 4$. Dividing by $\Tr \widetilde{H} \ge 1$ (since $\rho = \widetilde{H} / \Tr \widetilde{H}$) establishes~\eqref{eq:leakage}, fully accounting for all off-diagonal entries between $d_0$ and $Q$.
+\end{proof}
+
+\subsection{Color hitting sets, masked inverse Gram blocks, and orthogonal branches}\label{sec:color-blocks}
+
+Define the size parameters for one forward step by
+\begin{equation}\label{eq:step-sizes}
+\begin{aligned}
+  P_* &:= B_*^J, &
+  \Lambda &:= D^J P_*^2, &
+  \theta &:= 2 P_*^9, &
+  \beta &:= P_*^{13},\\
+  R &:= 16 J (s^+ + 1), &
+  t &:= R J, &
+  m &:= M^{R u},\\
+  G &:= 2m + 1, &
+  N &:= G t, &
+  n &:= 2 + G m (C + 1).
+\end{aligned}
+\end{equation}
+Take $G$ disjoint groups of $t$ slots each, where each slot carries one copy of $\widehat{H}$. Partition the $t = R J$ slots of a group into $R$ blocks of $J = \binom{C}{D}$ slots each. Within every block, index the $J$ slots lexicographically by all $D$-element subsets of the color set $\{1, \dots, C\}$.
+
+A question in a group specifies, for every slot, one of the $F$ filtered lists together with a bijection from its $D$ columns onto that slot's $D$-element color subset. Per block, the number of such assignments is $(F D!)^J \le (M^6 M^D)^J = M^u$ (since $D! \le D^D \le M^D$ for $M \ge 2^{4D}$). Index the questions by $0 \le r < m = M^{Ru}$, reading $r$ as $R$ base-$M^u$ digits from low to high and reducing each digit modulo $(F D!)^J$ in lexicographic order (zero-based). Every combination of block assignments occurs for at least one $r$.
+
+For question $(g, r)$ and color $c \in \{1, \dots, C\}$, define the \emph{color partner} $Y_{g,r,c}$ to be the tensor product over all $t$ slots of group $g$ of the $Y_i$ assigned color $c$ in those slots whose subset contains $c$, and the identity $I_{B_0}$ in slots whose subset omits $c$, extended by identity outside group $g$. Every $Y_{g,r,c}$ is a rational real positive contraction.
+
+\subsubsection{Masked inverse Gram decomposition on an active block}\label{sec:masked-gram}
+
+Fix one block of $J$ slots in a question. Call the tensor product of the $J$ filtered list spans the \emph{active subspace} of that block. Let $X_B$ be the column matrix whose $D^J$ columns are the tensor products $a_w$ indexed by words $w \in \{1, \dots, D\}^J$ choosing one filtered basis vector in each of the $J$ slots. On the active subspace, both $X_B$ and its left inverse have norm at most $B_*^J = P_*$. For each word $w$, let $S_w \subseteq \{1, \dots, C\}$ be the set of colors assigned to the $J$ chosen columns in $w$.
+
+\begin{lemma}[Hitting-set intersection and color-masked inverse Gram]\label{lem:color-mask}
+For every pair of words $w, z \in \{1, \dots, D\}^J$, we have $|S_w| \ge D$ and $S_w \cap S_z \ne \emptyset$. Let $V := (X_B^T X_B)^{-1} \in M_{D^J}(\Q)$, and for each color $c \in \{1, \dots, C\}$ define $V_c \in M_{D^J}(\Q)$ by
+\[
+  (V_c)_{wz} :=
+  \begin{cases}
+    V_{wz} & \text{if } c = \min(S_w \cap S_z),\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Setting $R_c := X_B V_c X_B^T$ on the active subspace gives real symmetric rational operators satisfying
+\begin{equation}\label{eq:Rc-color}
+  \sum_{c=1}^C R_c = I_{\mathrm{act}}, \qquad
+  \|V_c\| \le \Lambda = D^J P_*^2,
+\end{equation}
+and $V_c$ is supported solely on word indices $w$ with $c \in S_w$.
+\end{lemma}
+
+\begin{proof}
+For each $D$-subset $S \subseteq \{1, \dots, C\}$, the slot indexed by $S$ contributes one color in $S$ to $S_w$; hence $S_w$ intersects every $D$-subset of $\{1, \dots, C\}$. Its complement therefore has size at most $D - 1$, giving $|S_w| \ge C - (D - 1) = D$. Since $|S_w| + |S_z| \ge 2D = C + 1$, the pigeonhole principle forces $S_w \cap S_z \ne \emptyset$.
+
+Thus every pair $(w, z)$ is assigned to a unique color $c = \min(S_w \cap S_z)$, symmetrically in $(w, z)$ and strictly inside $\{w : c \in S_w\}$. Consequently each $V_c$ is real symmetric, supported on $\{w : c \in S_w\}$, and obeys $\sum_{c=1}^C V_c = V$. Because $X_B V X_B^T$ is the orthogonal projection onto $\ran X_B$ (the active subspace), $\sum_{c=1}^C R_c = I_{\mathrm{act}}$. Every entry of $V$ satisfies $|V_{wz}| \le \|V\| \le P_*^2$, so the Frobenius norm bound gives $\|V_c\| \le \|V_c\|_F \le D^J P_*^2 = \Lambda$.
+\end{proof}
+
+\subsubsection{Positive correction, orthogonal branches, and failure bound}\label{sec:color-branches}
+
+On the active subspace of the block, let $p(w) := \min S_w$ and let $f_1, \dots, f_C$ denote the color coordinates. Define the positive correction $K$ and the $C \times C$ block array $P = [P_{cb}]$ by
+\begin{equation}\label{eq:color-K-P}
+  K := \sum_{w,\, c \in S_w} [f_c - f_{p(w)}] \otimes [a_w], \qquad
+  P_{cb} := \ind_{c=b} R_c + \theta K_{cb}.
+\end{equation}
+Again $K$ is rational, positive semidefinite, symmetric, and has zero block row sums. To verify $P \succeq [R_c R_b]_{c,b}$ on the active subspace, take arbitrary complex vectors $v_1, \dots, v_C$ in the active subspace and consider the quadratic form~\eqref{eq:quad-form}. Since the columns $(a_w)$ form a basis of the active subspace, there is a unique $v_*$ in the active subspace satisfying $a_w^T v_* = a_w^T v_{p(w)}$ for every word $w$. Setting $u_c := v_c - v_*$ and letting $z_c \in \C^{D^J}$ be $X_B^T u_c$ restricted to words $w$ with $c \in S_w$ (and zero elsewhere), we have $(z_c)_w = a_w^T(v_c - v_{p(w)})$ for $c \in S_w$, so
+\[
+  \sum_{c=1}^C \|z_c\|_2^2 = \langle (v_c), K(v_c) \rangle.
+\]
+Because $V_c$ is supported on words containing $c$, we have $R_c u_c = X_B V_c z_c$, whence
+\[
+  \langle u_c, R_c u_c \rangle = \langle z_c, V_c z_c \rangle \ge -\Lambda \|z_c\|_2^2, \qquad
+  \|R_c u_c\|_2 \le \|X_B\| \|V_c\| \|z_c\|_2 \le P_* \Lambda \|z_c\|_2.
+\]
+By Cauchy-Schwarz over the $C$ colors, $\|\sum_{c=1}^C R_c u_c\|_2^2 \le C P_*^2 \Lambda^2 \sum_c \|z_c\|_2^2$. Since $D^J \le P_*$ and $C \le P_*$, we have $\Lambda \le P_*^3$, and therefore $\theta = 2 P_*^9 \ge \Lambda + C P_*^2 \Lambda^2$, proving $P \succeq [R_c R_b]_{c,b}$. Moreover, $\sum_{c=1}^C K_{cc} \preceq 2 C X_B X_B^T \preceq 2 C P_*^2 I_{\mathrm{act}}$, so
+\[
+  \sum_{c=1}^C P_{cc} \preceq (1 + 2 \theta C P_*^2) I_{\mathrm{act}} \preceq P_*^{13} I_{\mathrm{act}} = \beta I_{\mathrm{act}}
+\]
+(since $P_* \ge 5$, verified symbolically in \texttt{colored\_measurement()}).
+
+Now decompose each of the $R$ blocks in the group into its active subspace (with projection $Q_{\mathrm{act}}$, which is rational via $Q_{\mathrm{act}} = X_B (X_B^T X_B)^{-1} X_B^T$) and its orthogonal complement $I - Q_{\mathrm{act}}$. This splits the group space $A_0^{\otimes t}$ into $2^R$ mutually orthogonal branches:
+\begin{itemize}
+  \item On any branch where at least one block is active, apply~\eqref{eq:Rc-color}--\eqref{eq:color-K-P} on the \emph{first} active block, tensor with identities on the remaining $R - 1$ blocks of that branch, and append a zero row and column for the failure label $\mathrm{fail}$.
+  \item On the single all-inactive branch $\bigotimes_{b=1}^R (I - Q_{\mathrm{act}}^{(b)})$, set $R_{\mathrm{fail}} = P_{\mathrm{fail},\mathrm{fail}}$ equal to the identity on that branch and set all other blocks to zero.
+\end{itemize}
+Taking the orthogonal direct sum over all $2^R$ branches produces a rational array of $C + 1$ labels (colors $1, \dots, C$ followed by $\mathrm{fail}$) satisfying all properties~\eqref{eq:block-reqs} with parameter $\beta = P_*^{13}$.
+
+\begin{lemma}[Exact color zeros and exponential failure suppression]\label{lem:color-zeros-fail}
+Extend the branch-summed arrays of each question $(g, r)$ by identity outside group $g$ to obtain $P^{(g,r)}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For every group $g$, question $r$, and color $c \in \{1, \dots, C\}$,
+  \begin{equation}\label{eq:color-zero}
+    \Tr\big((Y_{g,r,c} \otimes P^{(g,r)}_{cc}) \widehat{H}^{\otimes N}\big) = 0.
+  \end{equation}
+  \item On the normalized product state $\rho^{\otimes t}$ of Lemma~\ref{lem:filtered-leakage}, the failure label of every question satisfies
+  \begin{equation}\label{eq:fail-prob}
+    \Tr\big(P^{(g,r)}_{\mathrm{fail},\mathrm{fail}}\, \rho^{\otimes t}\big) \le m^{-s^+}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) On every branch where block $b$ is the first active block, the range of the color-$c$ diagonal block $P_{cc}$ in~\eqref{eq:color-K-P} lies in $\operatorname{span}\{a_w : c \in S_w\}$: for $R_c = X_B V_c X_B^T$ this holds by support of $V_c$, and for $K_{cc}$ each contributing term $[f_{c'} - f_{p(w)}] \otimes [a_w]$ hits label $c$ only when $c' = c$ or $p(w) = c$, both of which imply $c \in S_w$. For any word $w$ with $c \in S_w$, some slot in block $b$ assigns color $c$ to its selected filtered vector $T^{-1} x_i$ and partner $Y_i$. By positivity of $\widehat{H}$ and $\Tr((Y_i \otimes [T^{-1} x_i]) \widehat{H}) = 0$, taking square roots implies $\widehat{H}(\ran Y_i \otimes \C T^{-1} x_i) = 0$. Since $Y_{g,r,c}$ carries the tensor factor $Y_i$ at that slot, $\widehat{H}^{\otimes t}$ annihilates $\ran Y_{g,r,c} \otimes \operatorname{span}\{a_w : c \in S_w\}$ on every active branch (irrespective of cross terms in $V_c$), proving~\eqref{eq:color-zero}.
+
+(2) Within any single block of $J$ slots, a slot is inactive with probability $\Tr((I - P_L)\rho) \le M^{21}/q^2$ by Lemma~\ref{lem:filtered-leakage}. By the union bound over $J$ slots (using $J = \binom{2D-1}{D} \le 2^{2D} \le M$), a block is inactive with probability at most $J M^{21}/q^2 \le M^{22 - 2E}$. On $\rho^{\otimes t}$, distinct blocks are independent, and failure occurs only when all $R$ blocks are inactive; since $E = u s^+ + 16$ and $m = M^{Ru}$,
+\[
+  \Tr\big(P^{(g,r)}_{\mathrm{fail},\mathrm{fail}}\, \rho^{\otimes t}\big)
+  \le \left(\frac{J M^{21}}{q^2}\right)^R
+  \le M^{(22 - 2E) R}
+  = M^{-(2u s^+ + 10) R}
+  \le M^{-R u s^+} = m^{-s^+}. \qedhere
+\]
+\end{proof}
+
+\subsection{Extending the composition and restoring all inductive invariants}\label{sec:ind-step}
+
+Apply the Walsh-rotated control construction of Section~\ref{sec:control} (with $h = \log_2 m$, an integer since $M$ is a power of two, and single-label question $0$ with block $I$) to the $(C + 1)$-label branch-summed arrays of Section~\ref{sec:color-blocks}. Denote the resulting rational trace-preserving IPT channel by $\mathcal{R}_+ \colon M_{\dim(A_0)^N}(\C) \to M_n(\C)$, and set
+\begin{equation}\label{eq:next-H0}
+  H_0^+ := (\id \otimes \mathcal{R}_+)\big(\widehat{H}^{\otimes N}\big), \qquad
+  e^+ := e^{\otimes N}, \qquad
+  d_0^+ := e_0 \in \R^n.
+\end{equation}
+Let $P_f^+$ be the coordinate projection onto the $G m$ failure labels $(g, r, \mathrm{fail})$ ($1 \le g \le G$, $0 \le r < m$), placing the trace-completion label $\star$ inside $P_s^+ = I_n - [d_0^+] - P_f^+$. Realize $H_0^+$ as a composition of $j + 1$ real, trace-nonincreasing, IPT completely positive maps by taking the $N$-fold tensor power of each of the previous $j$ maps and appending the single map
+\[
+  \mathcal{R}_+ \circ \Ad_{(T/q)^{\otimes N}}.
+\]
+Because $T/q$ is a real contraction, $\Ad_{(T/q)^{\otimes N}}$ is CP, trace nonincreasing, and preserves both partial transposes by real congruence; hence the appended $(j+1)$-st map is rational, CP, trace nonincreasing, and IPT. Each previous sector dimension is raised to power $N$, and $n$ is appended as the new output dimension.
+
+\begin{proposition}[Closure of the induction]\label{prop:ind-closure}
+Set $M^+ := m = M^{Ru}$, $D^+ := 2D = C + 1$, $s^+ := s_{j+1}$, and $\alpha^+ := \alpha^N$. Define $F^+ := m \binom{G}{3}$ new lists indexed by $0 \le r < m$ and three-element group sets $J_0 \subset \{1, \dots, G\}$ (ordered by $r$, then lexicographically by $J_0$), where each list consists of the $D^+ = C + 1$ pairs
+\begin{equation}\label{eq:new-lists}
+\begin{aligned}
+  x_0^+ &:= S \ell, & Y_0^+ &:= I_{B_0^{\otimes N}},\\
+  x_c^+ &:= \sum_{g \in J_0} \lambda_g e_{g,r,c}, &
+  Y_c^+ &:= \prod_{g \in J_0} Y_{g,r,c} \qquad (1 \le c \le C),
+\end{aligned}
+\end{equation}
+using the Lagrange weights $\lambda_g$ and null vector $\ell = e_0 - \sum_{g \in J_0} \lambda_g e_{g,r}$ of~\eqref{eq:lambda-g}--\eqref{eq:ell-def}. Then all inductive invariants \textup{(H1)--(H3)} hold at stage $j + 1$ with purely rational data.
+\end{proposition}
+
+\begin{proof}
+First verify the scale and mass bounds (H1). Since $M \ge 2^{4D}$ and $Ru \ge 2$, $M^+ = m \ge M^2 \ge 2^{8D} = 2^{4D^+}$. From~\eqref{eq:next-H0}, the distinguished entry and total conditional trace are
+\[
+  \mu^+ = \frac{h_e^N}{\beta \kappa}, \qquad
+  \Tr H_{e^+}^+ = h_e^N = \beta \kappa \mu^+.
+\]
+Because $u = (6 + D)J \ge 8 \cdot 3 = 24$ and $E = u s^+ + 16 \ge 24 \cdot 32 + 16 = 784 \ge 70$, we have
+\[
+  Ru = 16 J(s^+ + 1) u = 16 J(E + u - 16) \ge 16 J E \ge 14 J(E + 10),
+\]
+so $m = M^{Ru} \ge (M^{E+10})^{14 J} = P_*^{14}$, giving $\beta = P_*^{13} \le m / P_* \le m / 4$. Also $\kappa = 1 + G m^2 = 1 + (2m + 1) m^2 \le 4 m^3$, so $\beta \kappa \le m^4 = (M^+)^4$, proving the first bound of~\eqref{eq:mass-bounds}. For the failure trace, each nonzero question $(g, r)$ has $C_{(g,r),(g,r)} = m$, so by Lemma~\ref{lem:color-zeros-fail}(2) its diagonal failure entry in $H_{e^+}^+$ is at most $(m / (\beta\kappa)) h_e^N m^{-s^+} = m \mu^+ m^{-s^+}$. Summing over all $G m$ nonzero questions gives
+\[
+  \Tr(P_f^+ H_{e^+}^+) \le G m^2 \mu^+ m^{-s^+} \le \kappa \mu^+ m^{-s^+} \le (M^+)^{4 - s^+} \mu^+,
+\]
+proving (H1) (every polynomial inequality in $m \ge 256$ is checked symbolically in \texttt{iteration\_step()}).
+
+Next verify (H2). Since $G = 2m + 1 \le 3m$ and $m \ge 256$, $F^+ = m \binom{G}{3} \le m G^3 / 6 \le m^6 = (M^+)^6$. For $x_0^+ = S \ell$ and $Y_0^+ = I$, block collapse~\eqref{eq:block-collapse} and $U^T \ell = 0$ yield
+\[
+  \Tr\big((I \otimes [S \ell]) H_0^+\big) = \ell^T \big(S^T \Tr_{\mathrm{in}}(H_0^+) S\big) \ell
+  = \frac{(\Tr \widehat{H})^N}{\beta \kappa} \|U^T \ell\|_2^2 = 0.
+\]
+For each color $1 \le c \le C$, Lemma~\ref{lem:color-zeros-fail}(1) and positivity of $H_0^+$ imply that $\ran Y_{g,r,c} \otimes \C e_{g,r,c} \subseteq \ker H_0^+$ for each $g \in J_0$. Because $Y_c^+ = \prod_{g \in J_0} Y_{g,r,c}$ acts on disjoint groups, its range lies inside $\ran Y_{g,r,c}$ for all three $g \in J_0$ simultaneously (indeed $0 \preceq Y_c^+ \preceq Y_{g,r,c}$). Thus $\ran Y_c^+ \otimes \C x_c^+ \subseteq \ker H_0^+$, proving exact zeros $\Tr((Y_c^+ \otimes [x_c^+]) H_0^+) = 0$. Furthermore, expanding $S\ell = e_0 - \sum_{g \in J_0} \lambda_g (\sum_{c=1}^C e_{g,r,c} + e_{g,r,\mathrm{fail}})$ gives the exact sum identity
+\begin{equation}\label{eq:new-sum}
+  \sum_{c=0}^{C} x_c^+ = d_0^+ + \Delta^+, \qquad
+  \Delta^+ := -\sum_{g \in J_0} \lambda_g e_{g,r,\mathrm{fail}} \in \ran P_f^+.
+\end{equation}
+
+For conditioning, let $a := \big(\sum_{g \in J_0} \lambda_g^2\big)^{1/2}$. Because $\sum_{g \in J_0} \lambda_g u_{g,r} = u_0$ and $\|u_{g,r}\|_2 = \sqrt{m}$ while $\|u_0\|_2 = 1$, Cauchy-Schwarz gives $1 \le \sqrt{3m}\, a$, so $a \ge 1/\sqrt{3m} \ge 1/m$. On the other hand, $|\lambda_g| \le (1 + G)^4$ gives $a \le \sqrt{3}(1 + G)^4 \le m^6$. Hence $\|\Delta^+\|_2 = a \le m^6 \le (M^+)^{10}$. The color columns $x_1^+, \dots, x_C^+$ are mutually orthogonal of norm $a$, while $\|x_0^+\|_2 \le 1 + \sqrt{C + 1}\, a$, so the column matrix $X^+$ satisfies $\|X^+\| \le 1 + (2 + \sqrt{C}) a \le m^{10}$. For any complex scalars $z_0, \dots, z_C$, isolating the $d_0^+$ coordinate and the color coordinates in $\sum_{c=0}^C z_c x_c^+$ gives
+\[
+  \left\|\sum_{c=0}^C z_c x_c^+\right\|_2^2
+  \ge |z_0|^2 + a^2 \sum_{c=1}^C |z_c - z_0|^2.
+\]
+Using $|z_c|^2 \le 2|z_0|^2 + 2|z_c - z_0|^2$, we obtain $\sum_{c=0}^C |z_c|^2 \le (1 + 2C)|z_0|^2 + 2\sum_{c=1}^C |z_c - z_0|^2 \le (1 + 2C + 2/a^2)\|\sum_c z_c x_c^+\|_2^2$. Since $1 + 2C + 2m^2 \le m^{20}$, the left inverse of $X^+$ on its range has norm at most $m^{10} = (M^+)^{10}$. This establishes (H2).
+
+Finally, prove simultaneous selection (H3). Let $v_0, v_1, \dots, v_C$ be arbitrary complex vectors with $v_c \in B_0^{\otimes N} \otimes V_c$. Reserve $v_0$ for $Y_0^+ = I$ (which trivially satisfies~\eqref{eq:simul-sel} since $\alpha^+ \le 1$). Sweep through all $N$ slots in order $l = 0, 1, \dots, N - 1$, choosing one list and one color bijection at each slot inductively as follows. Let $Y_{i,c}^{\mathrm{slot}}$ denote the positive contraction assigned to color $c$ at slot $i$ (equal to $I_{B_0}$ if slot $i$'s subset omits $c$), and track the squared norms
+\[
+  p_{c,l} := \left\|\left(\bigotimes_{i=1}^l \sqrt{Y_{i,c}^{\mathrm{slot}}} \otimes (e^T)^{\otimes(N-l)} \otimes I_{V_c}\right) v_c\right\|_2^2
+  \qquad (1 \le c \le C).
+\]
+At $l = 0$, $p_{c,0} = \|((e^+)^T \otimes I_{V_c}) v_c\|_2^2$. To advance from $l$ to $l + 1$, leave slot $l + 1$ uncontracted in the vectors
+\[
+  \widetilde{v}_{c,l} := \left(\bigotimes_{i=1}^l \sqrt{Y_{i,c}^{\mathrm{slot}}} \otimes I_{B_0} \otimes (e^T)^{\otimes(N-l-1)} \otimes I_{V_c}\right) v_c
+  \in B_0 \otimes \widetilde{V}_{c,l}.
+\]
+Note that $\|(e^T \otimes I_{\widetilde{V}_{c,l}}) \widetilde{v}_{c,l}\|_2^2 = p_{c,l}$. Applying the induction hypothesis (H3) to the $D$ vectors $\widetilde{v}_{c,l}$ whose colors $c$ belong to slot $(l + 1)$'s $D$-subset selects a single list and a bijection onto that subset such that
+\[
+  p_{c,l+1} = \langle \widetilde{v}_{c,l}, (Y_{l+1,c}^{\mathrm{slot}} \otimes I_{\widetilde{V}_{c,l}}) \widetilde{v}_{c,l} \rangle
+  \ge \alpha \|(e^T \otimes I_{\widetilde{V}_{c,l}}) \widetilde{v}_{c,l}\|_2^2 = \alpha p_{c,l}
+\]
+for each of those $D$ colors. For every color $c$ omitted from slot $(l + 1)$'s subset, $Y_{l+1,c}^{\mathrm{slot}} = I_{B_0} \succeq [e]$, so $p_{c,l+1} \ge p_{c,l} \ge \alpha p_{c,l}$ holds automatically. After all $N$ slots,
+\[
+  p_{c,N} = \left\langle v_c, \left(\bigotimes_{g=1}^G Y_{g,r_g,c} \otimes I_{V_c}\right) v_c \right\rangle
+  \ge \alpha^N \|((e^+)^T \otimes I_{V_c}) v_c\|_2^2 \qquad (1 \le c \le C),
+\]
+where $r_g \in \{0, \dots, m - 1\}$ is the question index encoding the chosen assignments in group $g$. Because $G = 2m + 1$, some index $r$ repeats on a three-element set $J_0$ of groups. Since every factor $Y_{g,r_g,c}$ is a positive contraction ($0 \preceq Y_{g,r_g,c} \preceq I$), replacing all factors outside $J_0$ by identity operators can only increase the expectation:
+\[
+  \langle v_c, (Y_c^+ \otimes I_{V_c}) v_c \rangle \ge p_{c,N} \ge \alpha^+ \|((e^+)^T \otimes I_{V_c}) v_c\|_2^2 \qquad (1 \le c \le C).
+\]
+Notice that square roots appear solely inside the proof of the norm inequality; every matrix in the channel and list construction is constructed using strictly rational arithmetic (inverse Gram matrices, Walsh rotations, Lagrange weights, and branch projections). This closes the induction.
+\end{proof}
+
+\subsection{Final rational witness and single channel for arbitrary \texorpdfstring{$k \ge 3$}{k >= 3}}\label{sec:final-k}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unbounded}]
+Fix any integer $k \ge 3$. Plan $s_0, \dots, s_k$ backwards from $s_k = 32$ by~\eqref{eq:backward-s}, initialize at $j = 0$ via Section~\ref{sec:qubit-init}, and run Proposition~\ref{prop:ind-closure} for $k$ steps. At the terminal stage $j = k$, we obtain a composition of $k$ rational, trace-nonincreasing, IPT completely positive maps with Choi matrix $H_0$, precision $s = s_k = 32$, and $F$ rational lists satisfying (H1)--(H3) together with the exact sum identity $\sum_i x_i = d_0 + \Delta$ ($\Delta \in \ran P_f$, $\|\Delta\|_2 \le M^{10}$) from~\eqref{eq:new-sum}.
+
+Define the local rational real symmetric witness
+\begin{equation}\label{eq:Wk-loc}
+  W_k^{\mathrm{loc}}
+  := \frac{2D}{\alpha} \sum_{\text{lists},\, i} Y_i \otimes [x_i]
+     + 2 M^{20} [e] \otimes P_f - [e] \otimes [d_0].
+\end{equation}
+To verify complex block-positivity, take arbitrary complex vectors $v \in B_0$ and $w \in A_0$, and set $c := |e^T v|$. Apply simultaneous selection~\eqref{eq:simul-sel} to $D$ copies of the \emph{same} vector $v$ (with trivial auxiliary space $\C$). The selected list satisfies $\langle v, Y_i v \rangle \ge \alpha c^2$ for all $i$. Using $d_0 = \sum_i x_i - \Delta$, the inequality $|a - b|^2 \le 2|a|^2 + 2|b|^2$, and complex Cauchy-Schwarz on the $D$-term sum and on $|\Delta^T w| \le \|\Delta\|_2 \|P_f w\|_2 \le M^{10} \|P_f w\|_2$, we obtain
+\[
+  c^2 |d_0^T w|^2 \le 2 D c^2 \sum_i |x_i^T w|^2 + 2 M^{20} c^2 \|P_f w\|_2^2
+  \le \frac{2D}{\alpha} \sum_i \langle v, Y_i v \rangle |x_i^T w|^2 + 2 M^{20} c^2 \|P_f w\|_2^2.
+\]
+Since all omitted lists contribute nonnegative terms, $\langle v \otimes w, W_k^{\mathrm{loc}} (v \otimes w) \rangle \ge 0$.
+
+For the negative pairing, every term in the first sum of~\eqref{eq:Wk-loc} pairs to zero with $H_0$ by~\eqref{eq:list-conds}, completely eliminating the large factor $2D/\alpha$. Using~\eqref{eq:mass-bounds} at $s = 32$ and $M \ge 2^8$,
+\begin{equation}\label{eq:ak-margin}
+  a_k := -\Tr(W_k^{\mathrm{loc}} H_0)
+  = \mu - 2 M^{20} \Tr(P_f H_e)
+  \ge (1 - 2 M^{24 - 32}) \mu
+  = (1 - 2 M^{-8}) \mu
+  \ge \frac{\mu}{2} > 0.
+\end{equation}
+
+Finally, let $d_0', \dots, d_k'$ be the $k + 1$ sector dimensions of the $k$-step composition (obtained from the singleton list $(2)$ by repeatedly raising all entries to power $N$ and appending $n$). Adjoin one scalar sink sector of dimension $1$, for total dimension $d_k := 1 + \sum_{j=0}^k d_j'$, and define the single rational trace-preserving IPT channel $\Phi_k \colon M_{d_k}(\C) \to M_{d_k}(\C)$ by the direct analogue of~\eqref{eq:Phi-def}: the $k$ forward maps advance sector $j \to j + 1$ ($0 \le j < k$), while all trace defects and the full traces of sectors $k$ and $k + 1$ map to the scalar sink $[P_{\mathrm{sink}}]$. Exactly as in Proposition~\ref{prop:Phi-props}, $\Phi_k$ is rational, CP, IPT, and trace preserving; the unique nonsink corner of $J(\Phi_k^k)$ is $H_0$ on sectors $(0, k)$; embedding $W_k := a_k^{-1}(P_0 \otimes P_k) W_k^{\mathrm{loc}} (P_0 \otimes P_k)^*$ gives a rational complex-block-positive witness with $\Tr(W_k J(\Phi_k^k)) = -1$; and $\Phi_k^{k+1}(X) = \Tr(X)[P_{\mathrm{sink}}]$ is entanglement breaking. Thus $n_{\EB}(\Phi_k) = k + 1$ over both $\C$ and $\R$.
+\end{proof}
+
+\section{Rational cubic data and strictly positive unital variants}\label{sec:rational-unital}
+
+\subsection{A purely rational cubic channel in the same dimension}\label{sec:rational-cube}
+
+In the direct cubic construction of Sections~\ref{sec:local}--\ref{sec:witness}, only the sixteen vectors $z_1, \dots, z_{16}$ contain irrational algebraic entries. Replacing them by $1280$-bit dyadic rationals produces a completely rational construction in the exact same dimension $d$ of~\eqref{eq:cube-params}.
+
+Starting from each $90$-bit center $(x^0, k^0)$ of Section~\ref{sec:roots}, execute five additional exact integer-cleared Newton steps of the rule~\eqref{eq:newton-90} with grid denominator $2^{1280}$ in place of $2^{90}$. Denote the resulting rational four-vector by $x'_j$, and replace $z_j$ everywhere by
+\begin{equation}\label{eq:z-prime}
+  z'_j := 2^{-1280}\left\lfloor 2^{1280} z(x'_j) \right\rfloor \in (2^{-1280}\Z)^{10}.
+\end{equation}
+All dual bases, two-copy arrays, control blocks, and witness matrices are then computed from $\{z'_1, \dots, z'_{16}\}$ by the exact rational formulas of Sections~\ref{sec:bases}--\ref{sec:witness}, requiring no convergence hypothesis on the five extra Newton steps.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cube}(2)]
+The verifier \texttt{dyadic\_check()} certifies directly in exact integer arithmetic that for all $1 \le j \le 16$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\|z'_j\|_2 \le 2$;
+  \item $\lfloor 2^{40} z'_j \rfloor = \lfloor 2^{40} z(x_j^0) \rfloor$, so every $40$-bit truncated integer matrix of Lemma~\ref{lem:singular-values} is identical, preserving $\sigma_{\min} \ge 2^{-26}$ (with entry error at most $2^{-40}$ relative to the tested integer grid), dual norm bound $D_* = 2^{30}$, and complex partner selection (Lemma~\ref{lem:selection}) verbatim;
+  \item letting $\epsilon := 2^{-1260}$ and $T_H := \Tr H = 28{,}942$, clearing the denominator $2^{5120}$ verifies
+  \begin{equation}\label{eq:dyadic-res}
+    (z'_j \otimes z'_j)^T H (z'_j \otimes z'_j) \le \epsilon^2 \qquad (1 \le j \le 16).
+  \end{equation}
+\end{enumerate}
+For coordinate pairs $(e_i, e_k)$ ($0 \le i, k < 3$), the quadratic form is identically zero. Thus every basis-partner pair $(x, b)$ in the rational list satisfies $(b \otimes x)^T H (b \otimes x) \le \epsilon^2$.
+
+Let $\Phi'$ and $W'$ be the resulting rational channel and witness. All proofs of CP, IPT, TP, fourth-power collapse, complex block-positivity of $W'$, and zero pairing of the control projection term $\Pi U = 0$ apply verbatim. Only the matched diagonal pairings~\eqref{eq:two-copy-zero} acquire a small nonnegative perturbation. Fix a question $q \ne 0$ and label $a = (i, j)$, and consider the seminorm on $A \otimes A$ induced by the positive semidefinite operator $H_{b_i, c_{ij}} := ((b_i^T \otimes c_{ij}^T) \otimes I_{A \otimes A}) H^{\otimes 2} ((b_i \otimes c_{ij}) \otimes I_{A \otimes A})$. On any product vector $u \otimes v \in A \otimes A$, this seminorm factors as $\|u\|_{H, b_i} \|v\|_{H, c_{ij}}$, where $\|u\|_{H, b}^2 = (b \otimes u)^T H (b \otimes u)$. In a matching slot, this factor is at most $\epsilon$ by~\eqref{eq:dyadic-res}; in an arbitrary slot, $H \preceq T_H I_{100}$ gives $\|v\|_{H, b} \le \sqrt{T_H} \|b\|_2 \|v\|_2$.
+
+Consequently, $\|A_{ij}\|_{H_{b_i, c_{ij}}} \le \epsilon \sqrt{T_H} \cdot 2 D_*$ and $\|B_{ij}\|_{H_{b_i, c_{ij}}} \le 2 D_* \sqrt{T_H} \epsilon$. By Cauchy-Schwarz, the contribution of $R_a = \frac{1}{2}(A_{ij} B_{ij}^T + B_{ij} A_{ij}^T)$ to $\Tr((Y_a \otimes P_{aa}) H^{\otimes 2})$ has absolute value at most $(2 D_*)^2 T_H \epsilon^2$. Likewise, each correction $[f_{ij} - f_{i1}] \otimes [A_{ij}]$ matches slot $1$ at both endpoints $(i, j)$ and $(i, 1)$, contributing at most $2 (2 D_*)^2 T_H \epsilon^2$ to the sum over $a$; and each correction $[f_{ij} - f_{k1}] \otimes [D_{ijk}]$ matches slot $2$ at endpoint $(i, j)$ and slot $1$ at endpoint $(k, 1)$, contributing at most $2 (4 D_*^2)^2 T_H \epsilon^2$ (absorbing $|\widetilde{x}_k^T \widetilde{x}_i| \le D_*^2$). Setting
+\[
+  B' := 100(2 D_*)^2 + 2\theta\big(100(2 D_*)^2 + 1000(4 D_*^2)^2\big),
+\]
+summing over all $100$ labels of one question gives $\sum_a \Tr((Y_{qa} \otimes P^{(q)}_{aa}) H^{\otimes 2}) \le B' T_H \epsilon^2$. Each of the remaining $G - 1$ groups multiplies this trace by $T_H^2$, and $\sum_{q \ne 0} C_{qq} = \kappa - 1$. Dividing by $\tau = T_H^N / (704^{2N} \beta \kappa)$ (note $T_H^N = T_H^2 \cdot (T_H^2)^{G-1}$) yields
+\begin{equation}\label{eq:rational-cube-err}
+  0 \le 1 + \Tr\big(W' J((\Phi')^3)\big)
+  \le \frac{C_* (\kappa - 1) B' \epsilon^2}{T_H} \le 2^{-200}.
+\end{equation}
+The lower bound holds because $P^{(q)}_{aa} \succeq 0$ makes every matched term nonnegative, and the upper bound is verified by a direct integer comparison in \texttt{dyadic\_check()}. Therefore $\Tr(W' J((\Phi')^3)) \le -1 + 2^{-200} < 0$, certifying entanglement of $(\Phi')^3$ and exact index $4$ over both $\C$ and $\R$; rescaling $W'$ by $(-\Tr(W' J((\Phi')^3)))^{-1} \in \Q_{>0}$ gives pairing $-1$.
+\end{proof}
+
+\subsection{Unital trace-preserving completion}\label{sec:unital}
+
+Let $k \ge 3$ be the target power, and take either the rational cubic construction of Section~\ref{sec:rational-cube} ($k = 3$) or the rational depth-$k$ construction of Section~\ref{sec:unbounded}. Discard the scalar sink sector, retaining only the $k + 1$ forward sectors of total dimension $m_0$, and let $T \colon M_{m_0}(\C) \to M_{m_0}(\C)$ denote the rational real IPT map consisting solely of the $k$ forward transitions $j \to j + 1$ ($0 \le j < k$), annihilating sector $k$ and all off-diagonal sector blocks. Write $W_c$ for the corresponding rational complex-block-positive witness supported on sectors $(0, k)$, and set $a := -\Tr(W_c J(T^k)) > 0$ (so $a \ge 1 - 2^{-200}$ in the direct rational cube, or $a = 1$ using the normalized witness of Section~\ref{sec:final-k}).
+
+Set $b := 2 m_0$ and $F := T / b$. Because $T$ is trace nonincreasing, $\Tr J(T) \le m_0$, so both positive semidefinite operators $F(I_{m_0})$ and $F^*(I_{m_0})$ have trace at most $m_0 / (2 m_0) = 1/2$, which implies $F(I_{m_0}) \preceq I_{m_0}$ and $F^*(I_{m_0}) \preceq I_{m_0}$.
+
+Introduce $k$ auxiliary sectors, each of dimension $m_0$, for a new ambient dimension $d_r := (k + 1) m_0$. Number the original combined sector as $0$ and the auxiliary sectors as $1, \dots, k$. Define the positive semidefinite rational defects
+\[
+  A := I_{m_0} - F^*(I_{m_0}) \succeq 0, \qquad
+  B_0 := I_{m_0} - F(I_{m_0}) \succeq 0, \qquad
+  u := \Tr F(I_{m_0}) \in (0, m_0/2],
+\]
+noting that $\Tr A = \Tr B_0 = m_0 - u$. Define the rational linear map $\Theta \colon M_{d_r}(\C) \to M_{d_r}(\C)$ on diagonal sector blocks $X_0, \dots, X_k \in M_{m_0}(\C)$ (annihilating all off-diagonal sector blocks) by
+\begin{equation}\label{eq:Theta-def}
+\begin{aligned}
+  Y_0 &:= F(X_0) + \frac{\Tr X_k}{m_0} B_0,\\
+  Y_1 &:= \left(\Tr(A X_0) + \frac{u}{m_0} \Tr X_k\right) \frac{I_{m_0}}{m_0},\\
+  Y_{j+1} &:= \Tr(X_j) \frac{I_{m_0}}{m_0} \qquad (1 \le j < k).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Unital rational IPT channel with exact index $k + 1$]\label{lem:unital-theta}
+The map $\Theta$ in~\eqref{eq:Theta-def} is rational, completely positive, IPT on both legs, trace preserving, and unital ($\Theta(I_{d_r}) = I_{d_r}$). Defining $V \in M_{d_r^2}(\Q)$ to be $(b^k / a) W_c$ on sector $0 \otimes 0$ and zero elsewhere gives a rational complex-block-positive witness satisfying $\Tr(V J(\Theta^k)) = -1$, while $\Theta^{k+1}$ is entanglement breaking over both $\R$ and $\C$.
+\end{lemma}
+
+\begin{proof}
+Every term added to $F$ in~\eqref{eq:Theta-def} is a measure-and-prepare map with a real positive semidefinite product Choi matrix (invariant under both partial transposes). Substituting $X_j = I_{m_0}$ for all $j$ yields $Y_0 = F(I) + B_0 = I$, $Y_1 = ((m_0 - u) + u) I / m_0 = I$, and $Y_{j+1} = I$ ($1 \le j < k$), proving unitality. Summing output traces gives
+\[
+  \sum_{j=0}^k \Tr Y_j
+  = \Tr F(X_0) + \frac{m_0 - u}{m_0} \Tr X_k + \Tr(A X_0) + \frac{u}{m_0} \Tr X_k + \sum_{j=1}^{k-1} \Tr X_j
+  = \sum_{j=0}^k \Tr X_j,
+\]
+proving trace preservation.
+
+Every transition leaving sector $0$ enters sector $1$ and must traverse $1 \to 2 \to \dots \to k \to 0$ to return, requiring at least $k + 1$ steps. Hence in $k$ steps, no path leaving sector $0$ can return to sector $0$, so the $(0, 0)$ sector corner of $J(\Theta^k)$ equals $J(F^k) = b^{-k} J(T^k)$ identically. Thus $V$ is complex-block-positive and $\Tr(V J(\Theta^k)) = (b^k / a) b^{-k} \Tr(W_c J(T^k)) = -1$. Conversely, because $F^{k+1} = 0$, every nonzero path of length $k + 1$ in $\Theta^{k+1}$ must traverse at least one measure-and-prepare edge ($0 \to 1$, $j \to j+1$, or $k \to 0$). Composing a real separable (measure-and-prepare) map on the left or right with real CP maps preserves real separability, as does summation over paths; hence $\Theta^{k+1}$ is $\R$-EB and $\C$-EB.
+\end{proof}
+
+\subsection{Strict positive definiteness and peripheral convergence}\label{sec:strict-pd}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unital}]
+Let $\Omega(X) := \Tr(X) I_{d_r} / d_r$ be the completely depolarizing channel on $M_{d_r}(\C)$, whose Choi matrix is $J(\Omega) = d_r^{-1} I_{d_r^2} \succ 0$. For the complex-block-positive witness $V$ of Lemma~\ref{lem:unital-theta}, evaluating on the standard product basis gives $v := \Tr(V) / d_r = d_r^{-1} \sum_{i,j} \langle e_i \otimes e_j, V(e_i \otimes e_j) \rangle \ge 0$, which is rational. Set
+\begin{equation}\label{eq:Theta-r}
+  \lambda := \frac{1}{4 k (1 + v)} \in \Q \cap (0, 1), \qquad
+  \Theta_r := (1 - \lambda) \Theta + \lambda \Omega.
+\end{equation}
+Then $\Theta_r$ is rational, trace preserving, unital, IPT on both legs, and satisfies $J(\Theta_r) \succeq (\lambda / d_r) I_{d_r^2} \succ 0$.
+
+Because $\Theta$ is both trace preserving and unital, $\Theta \circ \Omega = \Omega \circ \Theta = \Omega$. By induction on $j \ge 1$,
+\begin{equation}\label{eq:Theta-r-power}
+  \Theta_r^j = (1 - \lambda)^j \Theta^j + \big(1 - (1 - \lambda)^j\big) \Omega.
+\end{equation}
+At $j = k + 1$, both $\Theta^{k+1}$ (Lemma~\ref{lem:unital-theta}) and $\Omega$ are $\R$-EB and $\C$-EB, so their convex combination $\Theta_r^{k+1}$ is $\R$-EB and $\C$-EB. At $j = k$, using $\Tr(V J(\Theta^k)) = -1$, $\Tr(V J(\Omega)) = v$, and Bernoulli's inequality $1 - (1 - \lambda)^k \le k \lambda$,
+\[
+  \Tr\big(V J(\Theta_r^k)\big)
+  = -(1 - \lambda)^k + v\big(1 - (1 - \lambda)^k\big)
+  = -1 + (1 + v)\big(1 - (1 - \lambda)^k\big)
+  \le -1 + (1 + v) k \lambda = -\frac{3}{4}.
+\]
+Dividing $V$ by $-\Tr(V J(\Theta_r^k)) \in \Q \cap [3/4, \infty)$ yields an explicit rational complex-block-positive witness with exact pairing $-1$ at power $k$. Thus $\Theta_r$ has exact entanglement-breaking index $k + 1$ over both $\C$ and $\R$.
+\end{proof}
+
+\begin{remark}[Reconciliation with eventual entanglement breaking]\label{rem:asymptotic}
+Theorems~\ref{thm:cube}--\ref{thm:unital} illuminate the exact boundary between eventual finiteness~\cite{KMP18,RJP18,Park26} and uniformity across dimensions. Every channel constructed here has finite index $k + 1$, peripheral spectrum $\{1\}$, and an entanglement-breaking limit: in the sink constructions $\Phi$ and $\Phi_k$, the restriction to traceless matrices is nilpotent of exact order $k + 1$, while in the strictly positive unital channels $\Theta_r$, equation~\eqref{eq:Theta-r-power} exhibits geometric convergence $\Theta_r^j \to \Omega$ as $j \to \infty$ (with Choi Frobenius norms bounded by $d_r$). Thus eventual entanglement breaking holds for every fixed channel, while no uniform dimension-independent bound on $n_{\EB}(\Phi)$ exists.
+\end{remark}
+
+\section{Fixed-dimension bounds and local compression obstructions}\label{sec:bounds}
+
+We now prove the three parts of Theorem~\ref{thm:bounds}, establishing both the general linear index cap for real IPT channels in fixed dimension $d$ and the precise structural obstructions facing range-criterion attempts to compress the dimension-$10$ exterior-square seed below $d = 10$.
+
+\subsection{General real IPT rank-reduction bound}\label{sec:rank-bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}(1)]
+We first prove an elementary real separability lemma for $2 \times n$ real IPT matrices. Let $J = \left(\begin{smallmatrix} A & B \\ B^T & C \end{smallmatrix}\right) \succeq 0$ be any real positive semidefinite block matrix. For any $x \in \ker A$, testing $J$ on $(x, \varepsilon y)$ forces $B^T x = 0$, so $\ran B \subseteq \ran A$. Writing $K := A^\dagger B$ (with $A^\dagger$ the Moore-Penrose pseudoinverse on $\ran A$) yields $B = A K$ and the block factorization
+\begin{equation}\label{eq:schur-lift}
+  J = \begin{pmatrix} I \\ K^T \end{pmatrix} A \begin{pmatrix} I & K \end{pmatrix}
+      + \begin{pmatrix} 0 & 0 \\ 0 & C - K^T A K \end{pmatrix},
+\end{equation}
+where the Schur complement $C - K^T A K \succeq 0$ by testing $J$ on $(-K z, z)$. If $J$ is real IPT on $\R^2 \otimes \R^n$, then $B = B^T$ is symmetric. On $\ran A$, diagonalize the real symmetric matrix $A^{-1/2} B A^{-1/2}$ in an orthonormal basis $(v_i)$ with real eigenvalues $\lambda_i$, and set $w_i := A^{1/2} v_i$. Then $K^T w_i = B A^\dagger A^{1/2} v_i = A^{1/2} (A^{-1/2} B A^{-1/2}) v_i = \lambda_i w_i$, so
+\[
+  \begin{pmatrix} I \\ K^T \end{pmatrix} A \begin{pmatrix} I & K \end{pmatrix}
+  = \sum_i \big[(1, \lambda_i)^T \otimes w_i\big],
+\]
+and the remainder block $[e_1] \otimes (C - K^T A K)$ is also manifestly real separable. Hence every $2 \times n$ real IPT matrix is real separable.
+
+Next, consider any real IPT map $\Lambda \colon M_r(\R) \to M_m(\R)$ with input dimension $r \ge 2$, applied to the first leg of the unnormalized maximally entangled vector $\psi_r := \sum_{a=0}^{r-1} e_a \otimes e_a \in \R^r \otimes \R^r$, which produces $J(\Lambda)$. Partition the $r$ input coordinates into the first $2$ and the remaining $r - 2$, and apply~\eqref{eq:schur-lift} with $A$ the $2m \times 2m$ real IPT compression to the first two coordinates. By the $2 \times m$ result just proved, $A$ is a sum of real rank-one product projectors $[u_\alpha \otimes y_\alpha]$ ($u_\alpha \in \R^2$, $y_\alpha \in \R^m$). Lifting each vector $u_\alpha \otimes y_\alpha$ via $\left(\begin{smallmatrix} I \\ K^T \end{smallmatrix}\right)$ produces a vector in $\R^r \otimes \R^m$ whose $r \times m$ matricization has its first $2$ rows of rank $1$ and its remaining $r - 2$ rows of rank at most $r - 2$, hence total Schmidt rank at most $1 + (r - 2) = r - 1$. Meanwhile every vector in the remainder block is supported on the last $r - 2$ rows and hence has Schmidt rank at most $r - 2$.
+
+More generally, let $\phi \in \R^{n_1} \otimes \R^{n_2}$ be any real vector of Schmidt rank $r \ge 2$, and let $\Lambda$ be any real IPT CP map acting on the second leg. Write $\phi = (L_1 \otimes L_2) \psi_r$ with real matrices $L_1 \in M_{n_1 \times r}(\R)$, $L_2 \in M_{n_2 \times r}(\R)$, and absorb $L_2$ into $\Lambda$ by setting $\widetilde{\Lambda}(X) := \Lambda(L_2 X L_2^T)$. Real congruence preserves IPT, so $(\id \otimes \Lambda)([\phi]) = (L_1 \otimes I) J(\widetilde{\Lambda}) (L_1^T \otimes I)$ decomposes into positive multiples of real pure states of Schmidt rank at most $r - 1$ (since $L_1$ cannot increase rank). For Schmidt rank $1$, applying $\Lambda$ preserves Schmidt rank $\le 1$.
+
+Finally, let $\Lambda = \Lambda_k \circ \dots \circ \Lambda_1$ be a composition of $k \ge 1$ real IPT CP maps passing through dimensions $d_0', d_1', \dots, d_k'$, and fix any cut $0 \le i \le k$. Start from the maximally entangled state $[\psi_{d_i'}]$ of Schmidt rank $d_i'$ on $\R^{d_i'} \otimes \R^{d_i'}$. Apply the real IPT adjoints $\Lambda_1^* \circ \dots \circ \Lambda_i^*$ to the first leg and $\Lambda_k \circ \dots \circ \Lambda_{i+1}$ to the second leg. Because $(K^T \otimes I) \psi_{d'} = (I \otimes K) \psi_{d}$ for any real Kraus matrix $K \in M_{d' \times d}(\R)$ (checked symbolically in \texttt{rank\_reduction\_check()}), this produces $J(\Lambda)$ identically. Each of the $i$ adjoint maps on the first leg and $k - i$ maps on the second leg reduces the maximum Schmidt rank by at least $1$ down to a minimum of $1$, yielding a real pure-state decomposition of $J(\Lambda)$ of Schmidt ranks at most $\max(1, d_i' - k)$. Therefore, if $J(\Lambda)$ is entangled, we must have $d_i' - k \ge 2$, i.e., $d_i' \ge k + 2$ for every $0 \le i \le k$. Setting $d_i' = d$ for a single channel on $M_d(\R)$ shows that $\Phi^{d-1}$ is real (hence complex) separable, so $n_{\EB}(\Phi) \le d - 1$.
+\end{proof}
+
+\subsection{Proper local compressions of the exterior-square composite}\label{sec:compression}
+
+We first record an elementary tensor-column rank lemma.
+
+\begin{lemma}[Tensor-column rank bound]\label{lem:tensor-rank}
+Let $\ell_1, \dots, \ell_m$ and $r_1, \dots, r_m$ be vectors in vector spaces over a field $\K$. Suppose that the left vectors span a subspace of dimension $b > 0$, at least $k$ of the left vectors are nonzero (with $b \le k \le m$), and every $f$ of the right vectors are linearly independent. Then the tensor products $\ell_1 \otimes r_1, \dots, \ell_m \otimes r_m$ span a subspace of dimension at least $\min(k, b + f - 1)$.
+\end{lemma}
+
+\begin{proof}
+Select $b$ indices whose left vectors form a basis of $\operatorname{span}\{\ell_j\}$, and choose $e := \min(k - b, f - 1)$ additional indices with nonzero left vectors. Suppose $\sum_j \lambda_j \ell_j \otimes r_j = 0$ is a linear dependence supported on these $b + e$ indices. Quotienting the right space by the span of the $e$ additional right vectors leaves every one of the $b$ basis indices with a nonzero projected right vector (because $e + 1 \le f$ and any $f$ right vectors are independent), while annihilating the $e$ additional terms. Because the $b$ left vectors are linearly independent, every coefficient on those $b$ basis indices must vanish. The remaining $e \le f - 1$ terms have independent right vectors and nonzero left vectors, forcing their coefficients to vanish as well. Thus the $b + e = \min(k, b + f - 1)$ selected tensor columns are linearly independent.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}(2)]
+Write $P_0 := \operatorname{span}\{e_0, e_1, e_2\} \subset \C^{10}$ and $\pi \colon \C^{10} \to \C^7$ for the projection onto the last seven coordinates. By Lemma~\ref{lem:singular-values}, any $10$ of the vectors $z_1, \dots, z_{16}$ are linearly independent and any $7$ of $\pi z_1, \dots, \pi z_{16}$ are linearly independent. Applying Lemma~\ref{lem:tensor-rank} to $\ell_j = z_j$ ($b = 10, k = 16$) and $r_j = \pi z_j$ ($f = 7$) shows that $\operatorname{span}\{z_j \otimes \pi z_j : 1 \le j \le 16\}$ has dimension $16$. Consequently, the sum
+\[
+  (P_0 \otimes P_0) \oplus \operatorname{span}\{z_j \otimes z_j : 1 \le j \le 16\} \subseteq \ker H
+\]
+is direct and has dimension $9 + 16 = 25$. Conversely, exact Gaussian elimination on $H$ modulo the prime $1009$ in \texttt{compression\_check()} proves $\rank H \ge 75$, whence $\dim \ker H = 25$ and equality holds:
+\begin{equation}\label{eq:exact-kerH}
+  \ker H = (P_0 \otimes P_0) \oplus \operatorname{span}\{z_j \otimes z_j : 1 \le j \le 16\}.
+\end{equation}
+
+Let $U, V \subseteq \C^{10}$ be subspaces with at least one proper, and suppose the compression of $H$ to $U \otimes V$ is nonzero. By positivity of $H$, the kernel of the compressed matrix is $K_{U,V} := (\ker H) \cap (U \otimes V)$. Because~\eqref{eq:exact-kerH} is symmetric under swapping the two legs, we may assume $1 \le r := \dim U \le s := \dim V \le 10$ with $r \le 9$. Set $a := \dim(U \cap P_0)$ and $c := r - a = \dim(\pi U)$.
+
+Any element of $K_{U,V}$ expands as $w_0 + \sum_{j=1}^{16} \lambda_j z_j \otimes z_j \in U \otimes V$ with $w_0 \in P_0 \otimes P_0$. Applying the quotient map $\C^{10} \to \C^{10}/U$ on the first leg and $\pi$ on the second leg annihilates $U \otimes V$ and $P_0 \otimes P_0$, giving
+\[
+  \sum_{j=1}^{16} \lambda_j (z_j \bmod U) \otimes \pi z_j = 0.
+\]
+Since any $10$ of the $z_j$ span $\C^{10}$, at most $r$ of the vectors $z_j \bmod U$ vanish and their span has dimension $10 - r$. By Lemma~\ref{lem:tensor-rank} (with $b = 10 - r$, $k = 16 - r$, $f = 7$), the displayed columns have rank at least $\min(16 - r, 16 - r) = 16 - r$. Hence the subspace $\mathcal{C} \subseteq \C^{16}$ of admissible coefficient tuples $\lambda = (\lambda_j)$ satisfies $b := \dim \mathcal{C} \le r$. If $c < 7$, applying instead $\pi$ followed by the quotient $\C^7 \to \C^7/\pi U$ on the first leg and the identity on the second leg gives at most $c$ vanishing left columns, left span dimension $7 - c$, and $f = 10$, yielding rank at least $\min(16 - c, 16 - c) = 16 - c$ and hence $b \le c$.
+
+Note that the kernel of the map $K_{U,V} \to \mathcal{C}$ is $(U \cap P_0) \otimes (V \cap P_0)$. If $c = 0$, then $U \subseteq P_0$ and $b = 0$, so $K_{U,V} = U \otimes (V \cap P_0)$; since the compression is nonzero, $V \cap P_0 \subsetneq V$, and taking any nonzero $u \in U$ and $v \in V \cap (V \cap P_0)^\perp$ yields a nonzero product vector orthogonal to $K_{U,V}$ (hence in the compressed range). If $r = 1$, every nonzero vector in $U \otimes V$ is a product vector, so the nonzero compressed range contains one.
+
+Otherwise $r \ge 2$ and $c \ge 1$. Choose the first factor $u$ inside the $c$-dimensional orthogonal complement $U_1 := U \cap (U \cap P_0)^\perp$. Then $u \otimes v$ is automatically orthogonal to $(U \cap P_0) \otimes (V \cap P_0)$ for every $v \in V$. Picking a basis $\psi^{(1)}, \dots, \psi^{(b)}$ of lifts of a basis of $\mathcal{C}$ into $K_{U,V}$, the condition $u \otimes v \perp K_{U,V}$ reduces to $b$ homogeneous linear equations in $v \in V$:
+\[
+  \langle \psi^{(m)}, u \otimes v \rangle = 0 \qquad (1 \le m \le b).
+\]
+If $b < s$, this system has fewer equations than unknowns for any nonzero $u \in U_1$, yielding a nonzero solution $v \in V$. In the sole remaining case, $b = r = s$; since $b \le c$ whenever $c < 7$ (and $b = r \le 9$ forces $c \ge 2$ in all cases: if $c = 1$ then $b \le 1 < r$), we have $c = \dim U_1 \ge 2$. Pick a $2$-dimensional subspace of $U_1$ parameterized by $(\alpha, \beta) \in \C^2$. Taking the conjugate-linear-in-$u$ or conjugate-linear-in-$v$ convention so the $s \times s$ coefficient matrix is linear in $(\alpha, \beta)$ (using the Hermitian inner product linear in the tested vector $u \otimes v$), its determinant is a homogeneous polynomial of degree $s \ge 2$ in $(\alpha, \beta)$, which vanishes at some nonzero $(\alpha, \beta) \in \C^2$ (trivially if identically zero). The corresponding $u \in U_1 \setminus \{0\}$ yields a nonzero $v \in V$ with $u \otimes v \in K_{U,V}^\perp \cap (U \otimes V)$, i.e., in the compressed range of $H$.
+
+Finally, if $U, V \subseteq \R^{10}$ are real subspaces, every step up to the determinant carries out over $\R$. When $r < s$ (or $b < s$) the determinant case never occurs; when $r = s$ is odd (in particular $r = s = 9$), the real homogeneous determinant of odd degree $s$ changes sign at antipodal points of the unit circle in the $2$-plane of $U_1$, so by continuity it vanishes at a real unit vector $u$, supplying a nonzero real product vector in the range. All $533$ dimension tuples $(r, s, a, \dim(V \cap P_0))$ are additionally checked exhaustively in \texttt{compression\_check()}.
+\end{proof}
+
+\subsection{Common null vectors inside real IPT pencils}\label{sec:pencil-null}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}(3)]
+Write a four-variable $6 \times 4$ real linear pencil $M(x)$ in dual form as $M(x)_{ra} = (N_a x)_r$ for four $6 \times 4$ matrices $N_0, N_1, N_2, N_3$ (equivalently, the base CP map on $M_4(\R)$ has six $4 \times 4$ Kraus matrices $K_r$ with $(K_r)_{ai} = (N_a)_{ri}$). The base IPT condition is precisely that $N_a^T N_b = N_b^T N_a$ is symmetric for all $a, b \in \{0, 1, 2, 3\}$. Notice that the exterior lift~\eqref{eq:Frs} of any real IPT pencil is automatically real IPT: taking two copies of the base map on symmetric inputs and projecting onto alternating outputs produces $F_{rs}$ for $r < s$, $-F_{rs}$ for $r > s$, and $0$ for $r = s$, which is twice $\mathcal{F}$ (verified on all $36$ ordered pairs for~\eqref{eq:M-matrices} in \texttt{lift\_check()}, which also verifies that our actual $F_{rs}$ have invertible input marginal and hence no common null vector).
+
+If $N_0, \dots, N_3$ share a nonzero common kernel vector $x$, then $M(x)$ depends on at most three variables, reducing the symmetric square immediately to dimension $\binom{3+1}{2} = 6$ and yielding a $(6, 6, 6)$ composition.
+
+Otherwise, $\bigcap_{a=0}^3 \ker N_a = \{0\}$. We claim that some real linear combination $N = \sum_a c_a N_a$ has full column rank $4$. Choose a combination $N$ of maximal rank, and take any $x \in \ker N$. For every $b$, symmetry of $N^T N_b$ gives $N^T (N_b x) = N_b^T (N x) = 0$, so $N_b x \perp \ran N$. On the other hand, $N_b x \in \ran N$: otherwise, letting $v_1, \dots, v_\rho$ be vectors whose images under $N$ form a basis of $\ran N$, the exterior product $(N + t N_b) v_1 \wedge \dots \wedge (N + t N_b) v_\rho \wedge (N + t N_b) x$ has linear-$t$ coefficient $N v_1 \wedge \dots \wedge N v_\rho \wedge N_b x \ne 0$, increasing the rank of $N + t N_b$ for small $t \ne 0$ and contradicting maximality. Hence $N_b x = 0$ for every $b$, forcing $x = 0$ and $\rank N = 4$.
+
+Applying an invertible change of variables in $x \in \R^4$ (which acts by invertible local congruences on the outer legs) and an orthogonal transformation on the $6$ rows (which orthogonally mixes the $15$ Kraus pairs $F_{rs}$ without changing $\mathcal{F}$ or $\mathcal{G}$), we may take $N = \left(\begin{smallmatrix} I_4 \\ 0_{2\times 4} \end{smallmatrix}\right)$. Partition each $N_a = \left(\begin{smallmatrix} A_a \\ B_a \end{smallmatrix}\right)$ with $A_a \in M_4(\R)$ and $B_a \in M_{2 \times 4}(\R)$; symmetry of $N^T N_a = A_a$ implies $A_a = A_a^T$.
+
+Represent a nonzero real common null vector of all $F_{rs}$ by the nonzero real symmetric $4 \times 4$ matrix $Z$ whose entries are its ten coordinates in order $\mathcal{S}$. Expanding the wedge formula~\eqref{eq:Frs} shows that $F_{rs}$ annihilates $Z$ for all $r < s$ if and only if $N_a Z N_b^T$ is symmetric for all $a, b \in \{0, 1, 2, 3\}$ (verified coordinate-by-coordinate in \texttt{lift\_check()}). Taking a linear combination in the first factor to put $N$ in place of $N_a$ shows that
+\[
+  \begin{pmatrix} Z A_b & Z B_b^T \\ 0 & 0 \end{pmatrix}
+  = N Z N_b^T = N_b Z N^T
+  = \begin{pmatrix} A_b Z & 0 \\ B_b Z & 0 \end{pmatrix},
+\]
+whence $Z A_b = A_b Z$ and $B_b Z = 0$ for every $b$. Thus $\ran Z \ne \{0\}$ is a common invariant subspace of $A_0, \dots, A_3$. On $\ran Z$, symmetry of $N_a^T N_b = A_a A_b + B_a^T B_b$ gives $(A_a A_b - A_b A_a) Z = B_b^T (B_a Z) - B_a^T (B_b Z) = 0$, so the symmetric operators $A_0, \dots, A_3$ commute pairwise on $\ran Z$.
+
+Choose a real common unit eigenvector $e_0 \in \ran Z$ for $A_0, \dots, A_3$ as the first coordinate of $x$, and apply the same orthogonal change of basis to the top four rows. Then $B_a e_0 = 0$ and $A_a e_0 = y_a e_0$ for scalars $y_a \in \R$, while $A_a$ is block-diagonal preserving $e_0^\perp$. Translating back to $M(x)_{ra} = (N_a x)_r$, row $0$ of $M(x)$ equals $x_0 y^T$ for the fixed vector $y = (y_0, y_1, y_2, y_3)^T$, whereas rows $1, \dots, 5$ depend only on $(x_1, x_2, x_3)$.
+
+Now decompose the $10$ quadratic coordinates $\mathcal{S}$ into three blocks: $x_0^2$ (dimension $1$), $\{x_0 x_1, x_0 x_2, x_0 x_3\}$ (dimension $3$), and the six monomials in $x_1, x_2, x_3$ (dimension $6$). Every $F_{rs}$ kills $x_0^2$ (since only row $0$ involves $x_0$); pairs $(0, s)$ act exclusively on the $3$-dimensional block; and pairs $(r, s)$ with $1 \le r < s < 6$ act exclusively on the $6$-dimensional block. Because $G_{rs} = F_{rs}^T *$, the composite Choi matrix $H = J(\mathcal{G} \circ \mathcal{F})$ splits as a direct sum over pairs of blocks from $\{3, 6\} \times \{3, 6\}$. By Theorem~\ref{thm:bounds}(1) with $k = 2$, any two-step real IPT block having an endpoint of dimension $3 < 2 + 2 = 4$ is real separable. Thus entanglement can occur only in the $(6, 6, 6)$ block generated by the three-variable pencil in $(x_1, x_2, x_3)$.
+\end{proof}
+
+\section{Tensor-factorized verification architecture and concluding remarks}\label{sec:verification}
+
+Accompanying this manuscript is the standalone Python~3 verification script \texttt{verify\_ppt3\_deep.py} ($1{,}771$ lines, Python~3.10+, standard library only, zero floating-point arithmetic). Every assertion uses an explicit \texttt{require()} check raising \texttt{ArithmeticError} on failure, so all checks remain active under bytecode optimization (\texttt{-O}). Because the physical ambient dimension $d = 2 \cdot 10^{2^{178}+2} + 6^{2^{178}+2} + n + 1$ of Theorem~\ref{thm:cube} makes allocating a flat vector of length $d$ physically impossible, the verifier combines exact finite integer/rational computations with exact multivariate rational polynomial identities (\texttt{Poly}), formal noncommuting block-operator algebra (\texttt{Words}), and dense tensor-factor checks.
+
+\subsection{Independent dense tensor-factor checks}\label{sec:dense-arch}
+
+In its \texttt{-{}-dense} mode, \texttt{verify\_ppt3\_deep.py} goes far beyond the Kraus Gram route and performs six independent dense matrix verifications:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Unreduced local superoperators and probe basis:} Using ordered matrix units in row-major order (with no symmetry reduction), \texttt{dense\_check()} builds the integer superoperators $S_F \in M_{36 \times 100}(\Z)$ and $S_G \in M_{100 \times 36}(\Z)$ directly from the images of matrix units, multiplies $S_G S_F$ densely, and compares entry by entry against the reshuffled Kraus Gram matrix $H$. Introducing the invertible dense probe matrix $V := I_{100} + \mathbf{1}\mathbf{1}^T$ (with exact inverse $101 V^{-1} = 101 I_{100} - \mathbf{1}\mathbf{1}^T$), it verifies $(V S_G) S_F = V(S_G S_F)$ and recovers every entry of $H$ via $V^{-1}$. Because every row of the superoperator of $\mathcal{R}$ in~\eqref{eq:R-channel} lies in the span of the rows of $V^{\otimes N}$, and for any tensor of probe rows
+  \[
+    (v_1 \otimes \dots \otimes v_N) S_G^{\otimes N} S_F^{\otimes N}
+    = \bigotimes_{i=1}^N \big((v_i S_G) S_F\big),
+  \]
+  this certifies all $N$-copy superoperator actions by linearity, including rows entangled across slots.
+  \item \emph{All $100{,}000{,}000$ entries of the two-slot superoperator product:} For the physical group size $t = 2$, \texttt{coded\_pair()} multiplies the $10{,}000 \times 1{,}296$ matrix $(V S_G)^{\otimes 2}$ by the $1{,}296 \times 10{,}000$ matrix $S_F^{\otimes 2}$ and verifies all $10^8$ integer entries against the tensor square of the reshuffled Gram matrix. To keep memory modest with zero loss of exactness, each row $(a_i)$ is encoded as the signed integer $\sum_i a_i b^i$ in a power-of-two radix $b > 2 M_*^2 + 1$, where $M_* := \max(|V S_G|\,|S_F|)$ bounds every two-slot entry by $M_*^2$; unique radix decoding modulo $b$ guarantees exact coefficient-by-coefficient equality.
+  \item \emph{Dense $337 \times 337$ encoded local transfer through power four:} \texttt{dense\_sector\_transfer()} assembles the $337 \times 337$ integer matrix on five sectors of sizes $(100, 36, 100, 100, 1)$ with consecutive blocks $S_F/704$, $S_G/704$, $V$, trace row $\vecop(I)^T V^{-1}$ on sector $3$, and exact trace defects routed to the sink. Clearing the common denominator $704 \cdot 101$, it computes the exact second, third, and fourth matrix powers and checks every single entry against the cube and pure-state replacement formulas, together with the inductive tensor sink-merging identity $(x - a)(y - b) + (x - a)b + a(y - b) = xy - ab$. Separately, \texttt{sector\_multiplication()} verifies the $5 \times 5$ noncommuting block matrix through power $4$ under both associations.
+  \item \emph{Independent $35$-point dense quartic kernel check:} Without using the $225$ Kraus-product identities of Lemma~\ref{lem:local-kernel}, \texttt{dense\_kernel\_check()} reshuffles the dense product $S_G S_F$, evaluates $H(z(x) \otimes z(x))$ on the $35$-point unisolvent grid $\{x = (1, a, b, c) : a, b, c \in \Z_{\ge 0},\, a + b + c \le 4\}$ (whose binomial interpolation matrix is verified unit triangular), and certifies by exact rational linear algebra that all $100$ quartics lie in the span of the $15$ maximal minors of $M(x)$.
+  \item \emph{Full $100 \times 100$ label-block assembly and concrete rational question $(g, 0)$:} \texttt{dense\_label\_check()} assembles all $100 \times 100$ label blocks of~\eqref{eq:K-P} symbolically over $1{,}200$ free scalars ($100$ signed terms and $1{,}100$ edge corrections) and solves the exact control interpolation systems on groups $(1, 2, G)$ and indices $r \in \{0, 1\}$. For the $1280$-bit rational vectors of Section~\ref{sec:rational-cube}, \texttt{dense\_dyadic\_question()} solves for the exact rational dual vectors of question $(g, 0)$, evaluates the full $100 \times 100$ label matrix on $I \otimes I$ and all $100$ diagonal partner pairings against the dense product $S_G S_F$, and verifies all row sums, collapse, diagonal trace bound, and residual bound with denominators cleared.
+  \item \emph{Exhaustive enumeration of all $216$ first-stage color blocks:} For the rational qubit-initialized construction of Section~\ref{sec:unbounded}, \texttt{dense\_first\_blocks()} enumerates all $(3 \cdot 2)^3 = 216$ first-stage block assignments ($J = 3$ slots), verifies that every $8 \times 8$ basis matrix $X_B$ has an exact integer inverse, checks that the tensor color partner annihilates every matching column, and verifies the color-masked inverse Gram decomposition $\sum_{c=1}^3 X_B V_c X_B^T = I_8$ coefficient by coefficient in all four powers $1, q^{-2}, q^{-4}, q^{-6}$ of the formal filter parameter $q$.
+\end{enumerate}
+
+Table~\ref{tab:verify-modes} lists the three execution modes of \texttt{verify\_ppt3\_deep.py}, all tested under \texttt{python3 -I -B -O} on a single CPU core.
+
+\begin{table}[t]
+\centering
+\caption{Execution modes of the standalone zero-float verifier invoked via \texttt{python3 -I -B -O verify\_ppt3\_deep.py [flags]} (Python~3.10+, standard library only).}\label{tab:verify-modes}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{} l c p{9.5cm} @{}}
+\toprule
+CLI flags & Runtime & Scope of exact checks \\
+\midrule
+\emph{(none)} & $\approx 3.6$\,s & All algebraic, rational, inductive, unital, and obstruction checks \\
+\texttt{-{}-dense} & $\approx 23.5$\,s & Full suite plus all $10^8$ two-slot entries, $337 \times 337$ transfer, $35$-point kernel grid, and $216$ first-stage blocks \\
+\texttt{-{}-rational-only -{}-dense} & $\approx 0.7$\,s & Independent qubit-initialized proof of Theorems~\ref{thm:unbounded}--\ref{thm:unital} and all $216$ first-stage blocks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Concluding remarks and open questions}\label{sec:concluding}
+
+The results of this paper settle the $\PPT^3$ and $\IPT^3$ conjectures and the boundedness of the entanglement-breaking index in full generality over both $\C$ and $\R$. At the same time, they open sharp quantitative questions:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Minimal dimension for $\PPT^3$ and $\IPT^3$:} Theorem~\ref{thm:bounds}(1) forces any real IPT channel with entangled cube ($k = 3$) to have dimension $d \ge 5$, whereas our explicit cubic constructions have astronomical dimension $d > 10^{2^{178}}$. What is the smallest local dimension $d_{\min}(3)$ admitting a PPT or IPT channel with $n_{\EB}(\Phi) \ge 4$?
+  \item \emph{Asymptotic growth of $d_{\min}(k)$:} Letting $d_{\min}^{\IPT}(k)$ denote the minimum local dimension of a real IPT channel with $n_{\EB}(\Phi) > k$, Theorem~\ref{thm:bounds}(1) proves the linear lower bound $d_{\min}^{\IPT}(k) \ge k + 2$, while Theorem~\ref{thm:unbounded} yields a finite tower-exponential upper bound. Determining the true asymptotic growth rate of $d_{\min}^{\IPT}(k)$ (and of the complex PPT analogue $d_{\min}^{\PPT}(k)$) as $k \to \infty$ remains completely open.
+  \item \emph{Sub-ten $\PPT^2$ channels:} As noted in Section~\ref{sec:compression}, Theorem~\ref{thm:bounds}(2)--(3) obstructs range-criterion compressions of the particular dimension-$10$ exterior-square seed, but leaves open whether a different construction can violate $\PPT^2$ or $\IPT^2$ in dimensions $4 \le d \le 9$.
+\end{enumerate}
+
+\section*{Declarations}
+
+\noindent\textbf{Data and code availability.} The standalone zero-float verification script \texttt{verify\_ppt3\_deep.py}, the complete LaTeX manuscript sources, and the accompanying \texttt{README.md} are archived alongside this preprint on Zenodo and in the public repository at \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/pptk-unbounded-eb-index}.
+
+\smallskip
+\noindent\textbf{AI-assistance transparency.} AI mathematical reasoning tools assisted with construction discovery, proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite algebraic check, root enclosure, fraction-free minor certificate, operator-block positivity inequality, dense tensor-factor multiplication, and rational residual bound is verified independently of AI generation by the standalone zero-float script \texttt{verify\_ppt3\_deep.py}. Independent human specialist peer review and Lean~4 formalization remain pending, and the author takes full responsibility for the mathematical content.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+
+\bibitem{CYT19}
+L.~Chen, Y.~Yang, and W.-S.~Tang,
+\emph{Positive-partial-transpose channel has entanglement-breaking square in dimension three},
+Phys.\ Rev.\ A \textbf{99} (2019), 012337.
+
+\bibitem{CDPR23}
+G.~Chiribella, K.~R.~Davidson, V.~I.~Paulsen, and M.~Rahaman,
+\emph{Positive maps and entanglement in real Hilbert spaces},
+Ann.\ Henri Poincar\'e \textbf{24} (2023), 4139--4168,
+arXiv:2207.02510.
+
+\bibitem{Christandl12}
+M.~Christandl,
+\emph{PPT square conjecture},
+Problem session, BIRS Workshop ``Operator Structures in Quantum Information Theory'', Banff, 2012.
+
+\bibitem{CMW19}
+M.~Christandl, A.~M\"uller-Hermes, and M.~M.~Wolf,
+\emph{When do composed maps become entanglement breaking?},
+Ann.\ Henri Poincar\'e \textbf{20} (2019), 2295--2322.
+
+\bibitem{Cor26d14}
+T.~Correia,
+\emph{An Unconditional Dimension-14 Counterexample to the Real and Complex IPT-Squared Conjecture},
+Zenodo preprint, v2.0, 11 December 2026,
+doi:10.5281/zenodo.25091375 (concept doi:10.5281/zenodo.25076136).
+
+\bibitem{Cor26d10}
+T.~Correia,
+\emph{A Rational IPT Quantum Channel in Dimension 10 with Entanglement-Breaking Index Three over Both Real and Complex Scalars},
+Zenodo preprint, v1.0, 12 December 2026,
+doi:10.5281/zenodo.25113569 (concept doi:10.5281/zenodo.25113568).
+
+\bibitem{KeyBreaking26}
+S.~Das, S.~B\"auml, and K.~Horodecki,
+\emph{The composition of any two PPT channels is key breaking},
+preprint, arXiv:2612.02372v1, December 2026.
+
+\bibitem{Henry26HW}
+K.~Henry,
+\emph{A dimension-6-to-10 asymmetric Hodge-Wedge $\mathrm{PPT}^2$ counterexample with tight rank 45/60 and an elementary plane-curve proof},
+Zenodo preprint, 8 December 2026,
+doi:10.5281/zenodo.24964138 (concept doi:10.5281/zenodo.24964137).
+
+\bibitem{Henry26}
+K.~Henry,
+\emph{Uniform slope-1 entanglement-breaking bounds for transpose-invariant PPT compositions, high-fidelity depolarizing thresholds, and a dimension-15 single-channel $\mathrm{PPT}^2$ counterexample},
+Zenodo preprint, v3, 8 December 2026,
+doi:10.5281/zenodo.24964330 (concept doi:10.5281/zenodo.24950740).
+
+\bibitem{HSR03}
+M.~Horodecki, P.~W.~Shor, and M.~B.~Ruskai,
+\emph{Entanglement breaking channels},
+Rev.\ Math.\ Phys.\ \textbf{15} (2003), 629--641.
+
+\bibitem{KMP18}
+M.~Kennedy, N.~A.~Manor, and V.~I.~Paulsen,
+\emph{Composition of PPT maps},
+Quantum Inf.\ Comput.\ \textbf{18} (2018), 472--480,
+arXiv:1710.08475.
+
+\bibitem{Nicolas26}
+J.~Nicolas,
+\emph{A geometric proof of the failure of the PPT-squared conjecture},
+ResearchGate preprint 417272896, November 2026.
+
+\bibitem{OpenAI26}
+OpenAI,
+\emph{Entanglement with zero distillable secret key in local dimension ten},
+manuscript, September 2026, \url{https://github.com/openai/math}.
+
+\bibitem{Park26}
+S.-J.~Park,
+\emph{Every PPT channel has finite entanglement breaking index},
+preprint, arXiv:2608.13551, August 2026.
+
+\bibitem{Pullagurla26}
+A.~R.~Pullagurla,
+\emph{Trace-preserving PPT channels in dimensions 17 and 16 from the dimension-ten pair of OpenAI, with squares that are not entanglement breaking if OpenAI's Theorem~1.2 holds},
+Zenodo preprint, 28 November 2026,
+doi:10.5281/zenodo.24610879 (concept doi:10.5281/zenodo.24610878).
+
+\bibitem{RJP18}
+M.~Rahaman, S.~Jaques, and V.~I.~Paulsen,
+\emph{Eventually entanglement breaking maps},
+J.\ Math.\ Phys.\ \textbf{59} (2018), 052201,
+arXiv:1801.05542.
+
+\bibitem{Tomar26}
+T.~S.~Tomar,
+\emph{On the minimal dimension of range-criterion counterexamples to the $\mathrm{PPT}^2$ conjecture},
+Zenodo preprint, November 2026,
+doi:10.5281/zenodo.23715651.
+
+\bibitem{Yang26}
+X.~Yang,
+\emph{Exact algebraic certificates for two quantum-information constructions and a theorem-overlap audit},
+Zenodo preprint, 10 December 2026,
+doi:10.5281/zenodo.25030070 (concept doi:10.5281/zenodo.25030069).
+
+\end{thebibliography}
+
+\end{document}

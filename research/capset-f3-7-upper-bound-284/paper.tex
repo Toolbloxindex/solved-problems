@@ -1,0 +1,776 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Ff}{\mathbb{F}}
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\sort}{\operatorname{sort}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\calM}{\mathcal{M}}
+
+\hypersetup{
+  pdftitle={An Upper Bound of 284 for Cap Sets in F\_3\textasciicircum 7 via Global Minimum-Direction Pencils and Exact Integer Certificates},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Cap set problem, affine geometry AG(7,3), hyperplane sections, codimension-two pencils, exact integer certificates, linear programming duality}
+}
+
+\title[An Upper Bound of 284 for Cap Sets in $\mathbb{F}_3^7$]{An Upper Bound of 284 for Cap Sets in $\mathbb{F}_3^7$ via Global Minimum-Direction Pencils and Exact Integer Certificates}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{12 December 2026}
+
+\subjclass[2020]{Primary 51E22, 05B25; Secondary 11B25, 05D99, 68W30}
+
+\keywords{Cap set problem, affine geometry $\mathbb{F}_3^7$, hyperplane sections, codimension-two pencils, exact integer certificates, linear programming duality}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools (GPT-6.3 Astra, together with independent cross-family adversarial verification) assisted with proof development, certificate discovery, code auditing, and exposition. Every finite search, symmetry check, and integer dual certificate is checked end-to-end with zero floating-point operations by a standalone Python verifier (\texttt{verify\_upper\_bound.py}) and independently cross-checked in signed $128$-bit C++ (\texttt{audit.cpp}, \texttt{check\_glue.cpp}). Independent human specialist peer review and Lean~4 formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+A cap set in the affine space $\mathbb{F}_3^d$ is a subset containing no three collinear points, or equivalently no non-trivial three-term arithmetic progression. Let $a(d)$ denote the maximum cardinality of a cap set in $\mathbb{F}_3^d$. Exact values are known up to dimension six, namely $a(1) = 2$, $a(2) = 4$, $a(3) = 9$, $a(4) = 20$, $a(5) = 45$, and $a(6) = 112$, while in dimension seven the best known lower bound is $a(7) \ge 236$ and prior upper bounds stood at $288$ and, recently, $286$. We prove the sharpened upper bound $a(7) \le 284$ by excluding the existence of any $285$-cap in $\mathbb{F}_3^7$ through a completely self-contained proof verified in exact integer arithmetic. The argument combines two structural ingredients. First, selecting a direction attaining the globally smallest hyperplane section size enforces a uniform lower bound on every transverse hyperplane sum across all codimension-two refinements without imposing average moment inequalities on individual directions. Second, for the three tightest candidate profiles containing $111$-point layers, an inner pencil linear program centered on the guaranteed $(45,45,21)$ direction of every $111$-cap produces a global integer linear inequality over all $364$ directions of a $111$-cap, avoiding any classification of $110$- or $111$-caps and requiring no directional alignment between layers. All bounds and spectra from dimensions two through seven are reproved from scratch and verified by an isolated zero-float Python script and independent $128$-bit C++ cross-checkers.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main result}\label{sec:intro}
+
+A \emph{cap set} (or \emph{cap}) in the $d$-dimensional affine space $\AG(d,3) = \Ff_3^d$ over the three-element field $\Ff_3$ is a subset $\Sigma \subseteq \Ff_3^d$ containing no affine line, that is, no three distinct points $x, y, z \in \Sigma$ satisfying $x + y + z = 0$. Equivalently, $\Sigma$ contains no non-trivial three-term arithmetic progression. Write $a(d)$ for the maximum size of a cap set in $\Ff_3^d$. Beyond its classical origins in finite geometry and coding theory~\cite{DM03,Ede04}, the asymptotic behavior of $a(d)$ became a central problem in additive combinatorics following the polynomial-method breakthrough of Ellenberg and Gijswijt~\cite{EG17}, who proved $a(d) \le 3(2.756)^d$.
+
+For small dimensions $d \le 6$, the exact values of $a(d)$ were determined over several decades: $a(1) = 2$, $a(2) = 4$, $a(3) = 9$, $a(4) = 20$ by Pellegrino~\cite{Pel71}, $a(5) = 45$ by Edel, Ferret, Landjev, and Storme~\cite{EFLS02}, and $a(6) = 112$ by Potechin~\cite{Pot08}. Dimension seven is the smallest dimension where $a(d)$ remains open. On the lower-bound side, Calderbank and Fishburn~\cite{CF94} constructed a $236$-cap in $\Ff_3^7$ (further studied and extended via product constructions by Edel and Bierbrauer~\cite{EB01,Ede04}), and in dimension eight Romera-Paredes et al.~\cite{RP24} raised the lower bound to $a(8) \ge 512$ via program search guided by large language models. On the upper-bound side, recursive affine bounds of Bierbrauer and Edel~\cite{BE02} gave $a(7) \le 296$ (and level-$1$ hyperplane moments from $a(6) = 112$ immediately yield $a(7) \le 292$). Thackeray~\cite{Tha22} proved that every $110$-cap in $\Ff_3^6$ is a $112$-cap minus two points and deduced $a(7) \le 288$. Recently, Hashimoto~\cite{Has26} introduced a Fourier-free codimension-$2$ affine-plane flag hierarchy with exact integer Farkas certificates, reproving $a(6) = 112$ and the $112$-cap hyperplane spectrum and improving the dimension-seven upper bound to $a(7) \le 286$ (as well as sharpening upper bounds in dimensions $8$ through $10$).
+
+In this paper we lower the dimension-seven upper bound by two further points to $284$, establishing the result from first principles without importing any prior cap-set bound or geometric classification as an external hypothesis.
+
+\begin{theorem}\label{thm:main}
+Every cap set in $\Ff_3^7$ has cardinality at most $284$, that is,
+\[
+  a(7) \le 284.
+\]
+Moreover, the proof is self-contained from dimension one: it simultaneously establishes $a(2) \le 4$, $a(3) \le 9$, $a(4) \le 20$, the affine uniqueness of $19$- and $20$-caps in $\Ff_3^4$, the minimum-section bound $8$ for $44$-caps in $\Ff_3^5$, $a(5) \le 45$ with unique $45$-cap hyperplane profile spectrum $\{(18,18,9),(15,15,15)\}$, the forced direction $(45,45,21)$ for every $111$-cap in $\Ff_3^6$, and $a(6) \le 112$ with unique $112$-cap hyperplane profile spectrum $\{(45,45,22),(40,36,36)\}$.
+\end{theorem}
+
+Table~\ref{tab:history} summarizes the exact values and known bounds for $a(d)$ in dimensions $1 \le d \le 8$, together with the progression of upper bounds in dimension seven.
+
+\begin{table}[t]
+\centering
+\caption{Known values and bounds for the maximum cap-set size $a(d)$ in $\Ff_3^d$ for $1 \le d \le 8$, highlighting the progression of upper bounds in dimension seven.}\label{tab:history}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{} c c c l @{}}
+\toprule
+Dimension $d$ & Lower bound & Upper bound & Principal references \\
+\midrule
+$1$ & $2$ & $2$ & Elementary \\
+$2$ & $4$ & $4$ & Elementary \\
+$3$ & $9$ & $9$ & Elementary \\
+$4$ & $20$ & $20$ & Pellegrino~\cite{Pel71} \\
+$5$ & $45$ & $45$ & Edel--Ferret--Landjev--Storme~\cite{EFLS02} \\
+$6$ & $112$ & $112$ & Potechin~\cite{Pot08} \\
+$7$ & $236$ & $296$ & Lower: \cite{CF94,EB01}; Upper: Bierbrauer--Edel~\cite{BE02} \\
+$7$ & $236$ & $288$ & Upper: Thackeray~\cite{Tha22} \\
+$7$ & $236$ & $286$ & Upper: Hashimoto~\cite{Has26} (5 December 2026) \\
+$7$ & $236$ & $\mathbf{284}$ & \textbf{Theorem~\ref{thm:main} (this paper)} \\
+$8$ & $512$ & $759$ & Lower: Romera-Paredes et al.~\cite{RP24}; Upper: Hashimoto~\cite{Has26} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overview of the method}\label{sec:overview}
+
+The proof builds on quadratic and cubic double-counting identities for parallel hyperplane sections (Section~\ref{sec:moments}) lifted to codimension-$2$ affine-plane pencils (Section~\ref{sec:codim2}), combined with two structural ideas that sharpen the resulting integer linear-programming duals all the way to $285$.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Global minimum-direction selection.} Standard level-$1$ moment identities force the existence of at least one nonconstant direction whose cubic-to-quadratic moment ratio satisfies $U/S \le U_*/S_*$. Rather than working directly with a direction satisfying that ratio inequality, we let $h$ be the largest smallest-section size among all ratio-eligible profiles, and we then fix a direction attaining the \emph{globally smallest} hyperplane section size $c$ across the entire cap. This direction must satisfy $c \le h$ (its profile may fail the ratio inequality, so we include every profile with third entry at most $h$), and in exchange \emph{every} transverse hyperplane section in \emph{every} codimension-$2$ refinement automatically has size at least $c$. At $n = 285$, this yields $h = 67$ and $16$ candidate minimum profiles, of which $13$ are refuted directly by $7$-weight integer duals over admissible $3 \times 3$ coset grids (Figure~\ref{fig:grid}).
+  \item \emph{Whole-distribution dual inequalities on $111$-point layers.} The remaining three candidate profiles for a $285$-cap are $(111,111,63)$, $(111,110,64)$, and $(111,109,65)$, each containing one or two layers of size $111$. In Section~\ref{sec:codim2} we prove that every $111$-cap in $\Ff_3^6$ possesses a hyperplane direction with profile $p = (45,45,21)$. Refining along $p$ across its $121$ codimension-$2$ pencils yields $510$ admissible grids and an inner integer dual bound $\sum f \le B_f$ summed over \emph{all} $364$ directions of the $111$-cap, where $f$ is an integer potential on the $61$ decreasing profiles of sum $111$ with entries at most $45$. Because the $364$ outer refinements of a $285$-cap restrict bijectively to the $364$ directions inside each fixed layer, adding $f$ on every $111$-point layer couples the inner and outer pencil bounds with no requirement that the $p$-directions of distinct layers coincide, and without needing any classification of $110$- or $111$-caps.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.92,
+  cell/.style={draw=black!75, rounded corners=2pt, minimum width=1.42cm, minimum height=0.80cm, align=center, font=\small},
+  hdr/.style={font=\footnotesize\bfseries, text=black!80}
+]
+  % Grid cells
+  \node[cell, fill=blue!7]    (a0) at (0,2.16)   {$A_0$};
+  \node[cell, fill=blue!7]    (a1) at (2.05,2.16) {$A_1$};
+  \node[cell, fill=blue!7]    (a2) at (4.10,2.16) {$A_2$};
+
+  \node[cell, fill=teal!7]    (b0) at (0,1.08)   {$B_0$};
+  \node[cell, fill=teal!7]    (b1) at (2.05,1.08) {$B_1$};
+  \node[cell, fill=teal!7]    (b2) at (4.10,1.08) {$B_2$};
+
+  \node[cell, fill=orange!10] (c0) at (0,0)      {$C_0$};
+  \node[cell, fill=orange!10] (c1) at (2.05,0)   {$C_1$};
+  \node[cell, fill=orange!10] (c2) at (4.10,0)   {$C_2$};
+
+  % Row labels (t_0)
+  \node[hdr, anchor=east] at (-0.98,2.16) {$t_0 = 0$};
+  \node[hdr, anchor=east] at (-0.98,1.08) {$t_0 = 1$};
+  \node[hdr, anchor=east] at (-0.98,0.00) {$t_0 = 2$};
+
+  % Row sums
+  \node[font=\footnotesize, anchor=west] at (5.05,2.16) {sum $= a$ (profile $A$, $\ell(v) = i$)};
+  \node[font=\footnotesize, anchor=west] at (5.05,1.08) {sum $= b$ (profile $B$, $\ell(v) = i$)};
+  \node[font=\footnotesize, anchor=west] at (5.05,0.00) {sum $= c$ (profile $C$, $\ell(v) = -i$)};
+
+  % Column headers
+  \node[hdr] at (0,2.92)    {index $0$};
+  \node[hdr] at (2.05,2.92) {index $1$};
+  \node[hdr] at (4.10,2.92) {index $2$};
+
+  % Highlight one transversal line (A_0, B_1, C_1) cleanly without crossing other cells
+  \draw[red!75!black, very thick, dashed, rounded corners=2pt]
+    (a0.south west) rectangle (a0.north east);
+  \draw[red!75!black, very thick, dashed, rounded corners=2pt]
+    (b1.south west) rectangle (b1.north east);
+  \draw[red!75!black, very thick, dashed, rounded corners=2pt]
+    (c1.south west) rectangle (c1.north east);
+  \draw[red!75!black, thick, dashed] (a0.south east) -- (b1.north west);
+  \draw[red!75!black, thick, dashed] (b1.south) -- (c1.north);
+
+  % Annotation box underneath
+  \node[draw=gray!50, fill=gray!5, rounded corners=3pt, inner sep=6pt, anchor=north west, text width=11.0cm, font=\footnotesize] at (-1.05,-0.68) {%
+    \textbf{Transversal lines} (one per $(i,j) \in \Ff_3^2$): $(A_i, B_j, C_{i+j})$ forms the three slices of a transverse hyperplane with sum in $[c, M]$ (dashed example: $(A_0, B_1, C_1)$, since $0 + 1 + (-1) = 0$ in $\Ff_3$).\\[2pt]
+    \textbf{Companion directions} ($j \in \{0,1,2\}$): $Y_j = \sort\bigl((A_i + B_{i+j} + C_{2i+j})_{i=0}^2\bigr)$ records the three remaining directions in the $2$-dimensional pencil $\spn(\lambda_0, \ell)$.
+  };
+\end{tikzpicture}
+\caption{Codimension-$2$ refinement grid for a fixed global minimum direction $\lambda_0$ of profile $t = (a,b,c)$ and a transverse linear functional $\ell$ on $\ker(\lambda_0)$. Layer $0$ and layer $1$ record $\ell(v) = i$, while layer $2$ is indexed with reversed sign $\ell(v) = -i$, so that collinear triples across layers satisfy $i + j + (-k) = 0$, i.e.\ $k = i + j$ in $\Ff_3$.}\label{fig:grid}
+\end{figure}
+
+Every finite search, symmetry check, and certificate evaluation in this paper is executed with unbounded integer and exact rational arithmetic by a single standalone Python script (\texttt{verify\_upper\_bound.py}, $467$ lines, importing only \texttt{fractions.Fraction}, running in $43.5\,\mathrm{s}$ under \texttt{python3 -I -S -B}). In addition, all six dimension-$5$ gluing exclusions are independently cross-checked without orbit reduction in C++ (\texttt{check\_glue.cpp}, $5.0\,\mathrm{s}$), and all $24$ integer certificates across dimensions $6$ and $7$ are independently cross-checked over completely unnormalized ordered grids using signed $128$-bit integer arithmetic (\texttt{audit.cpp} and \texttt{audit.py}, $8.6\,\mathrm{s}$), matching every margin bit-for-bit across $333{,}753{,}209$ ordered dimension-$7$ grids.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:moments} derives the level-$1$ quadratic and cubic direction identities and the global minimum-direction reduction. Section~\ref{sec:lowdim} proves the upper bounds in dimensions $2, 3, 4$, the exhaustive classification of $19$- and $20$-caps in $\Ff_3^4$, the minimum-section bound $8$ for $44$-caps in $\Ff_3^5$, and the $45$-cap spectrum together with $a(5) \le 45$. Section~\ref{sec:codim2} develops the codimension-$2$ refinement identities, proves the forced directions for $111$- and $112$-caps in $\Ff_3^6$, and establishes the complete $112$-cap spectrum $\{K,L\}$ and $a(6) \le 112$. Section~\ref{sec:dim7} proves the coupled $111$-cap inner dual inequalities and excludes all $16$ minimum profiles for a $285$-cap in $\Ff_3^7$, proving Theorem~\ref{thm:main}. Section~\ref{sec:verify} summarizes independent verification, replay instructions, and open problems.
+
+\section{Direction moment identities and minimum-direction reduction}\label{sec:moments}
+
+Throughout, fix an ambient dimension $d \ge 1$ and set $q := 3^d$. A \emph{direction} in $\Ff_3^d$ is a nonzero linear functional $\lambda \in (\Ff_3^d)^* \setminus \{0\}$ up to nonzero scalar multiplication $\lambda \sim -\lambda$; equivalently, it is a partition of $\Ff_3^d$ into three parallel affine hyperplanes $\{v : \lambda(v) = r\}$ for $r \in \Ff_3$. There are precisely $D(q) := (q - 1)/2$ distinct directions. Given a finite subset $\Sigma \subseteq \Ff_3^d$ of cardinality $n = |\Sigma|$, the \emph{profile} of $\Sigma$ along a direction $\lambda$ is the triple $p = (x, y, z)$ of its three parallel hyperplane intersection sizes; unless an explicit ordering of the three layers is relevant, we sort profiles in descending order $x \ge y \ge z \ge 0$ with $x + y + z = n$.
+
+For any triple $p = (x, y, z)$ of sum $n = x + y + z$, define its quadratic and cubic central moments
+\begin{align}
+  S(p) &:= 3(x^2 + y^2 + z^2) - n^2 = (x - y)^2 + (y - z)^2 + (z - x)^2, \label{eq:S-def}\\
+  U(p) &:= (3x - n)(3y - n)(3z - n). \label{eq:U-def}
+\end{align}
+Note that $S(p) \ge 0$, with $S(p) = 0$ if and only if $x = y = z$ (a \emph{flat} direction), in which case $U(p) = 0$ as well.
+
+\begin{proposition}[Level-$1$ direction moment identities]\label{prop:moments}
+Let $\Sigma \subseteq \Ff_3^d$ be a cap set of cardinality $n$, and let $q = 3^d$. Summing over all $D(q) = (q - 1)/2$ directions of $\Ff_3^d$, we have
+\begin{equation}\label{eq:level1}
+  \sum_{\lambda} S(p_\lambda) = n(q - n) =: S_*(n, q), \qquad
+  \sum_{\lambda} U(p_\lambda) = n(q - n^2) =: U_*(n, q).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix a direction $\lambda$ with profile $p_\lambda = (x, y, z)$. The number of ordered pairs $(u, v) \in \Sigma^2$ satisfying $\lambda(u - v) = 0$ is $x^2 + y^2 + z^2$. On the other hand, the zero difference $u - v = 0$ occurs for exactly $n$ pairs and is annihilated by all $D(q)$ directions, whereas each of the $n(n-1)$ nonzero differences $u - v \ne 0$ is annihilated by exactly $(q/3 - 1)/2$ directions. Summing over all directions yields
+\[
+  \sum_{\lambda} (x^2 + y^2 + z^2) = n \cdot \frac{q - 1}{2} + n(n - 1)\cdot \frac{q/3 - 1}{2}.
+\]
+Multiplying by $3$ and subtracting $D(q) n^2 = \frac{q-1}{2} n^2$ gives
+\[
+  \sum_{\lambda} S(p_\lambda) = \frac{3n(q - 1) + n(n - 1)(q - 3) - n^2(q - 1)}{2} = n(q - n).
+\]
+
+For the cubic identity, let $R(p_\lambda) := x^3 + y^3 + z^3 + 6xyz$ be the number of ordered triples $(u, v, w) \in \Sigma^3$ such that $\lambda(u + v + w) = 0$ in $\Ff_3$ (since three elements of $\Ff_3$ sum to $0$ if and only if they are all equal or all distinct). Using $(3x - n) + (3y - n) + (3z - n) = 0$ together with the elementary identity $a^3 + b^3 + c^3 = 3abc$ whenever $a + b + c = 0$, we obtain
+\begin{align*}
+  U(p_\lambda) &= \frac{1}{3}\bigl((3x - n)^3 + (3y - n)^3 + (3z - n)^3\bigr) \\
+  &= 9(x^3 + y^3 + z^3) - 9n(x^2 + y^2 + z^2) + 3n^2(x + y + z) - n^3 \\
+  &= 3(x^3 + y^3 + z^3 + 6xyz) - n^3 = 3R(p_\lambda) - n^3,
+\end{align*}
+where the third equality substitutes $3n(x^2 + y^2 + z^2) = n^3 + 2(x^3 + y^3 + z^3) - 6xyz$. Now count ordered triples $(u, v, w) \in \Sigma^3$ according to whether $u + v + w = 0$ in $\Ff_3^d$. If $u + v + w = 0$ and two of $u, v, w$ coincide, then all three coincide (since $2u + w = 0$ forces $w = u$ in $\Ff_3^d$); if all three were distinct, they would form an affine line in $\Sigma$, contradicting the cap-set condition. Hence exactly $n$ ordered triples satisfy $u + v + w = 0$ (namely $(u, u, u)$ for $u \in \Sigma$), while the remaining $n^3 - n$ ordered triples have $u + v + w \ne 0$. Summing $R(p_\lambda)$ over all $D(q)$ directions gives
+\[
+  \sum_{\lambda} R(p_\lambda) = n \cdot \frac{q - 1}{2} + (n^3 - n)\cdot \frac{q/3 - 1}{2}.
+\]
+Multiplying by $3$ and subtracting $D(q) n^3 = \frac{q-1}{2} n^3$ yields
+\[
+  \sum_{\lambda} U(p_\lambda) = \frac{3n(q - 1) + (n^3 - n)(q - 3) - n^3(q - 1)}{2} = n(q - n^2). \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Moment-ratio test and global minimum-direction bound]\label{cor:min-dir}
+Let $\Sigma \subseteq \Ff_3^d$ be a cap set of cardinality $n$ with $0 < n < q = 3^d$, and suppose every hyperplane section of $\Sigma$ has size at most $M$ (for instance $M = a(d-1)$). Let $\mathcal{P}(n, M)$ denote the set of decreasing integer triples $(x, y, z)$ with $M \ge x \ge y \ge z \ge 0$ and $x + y + z = n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item There exists at least one nonconstant direction of $\Sigma$ whose profile $p \in \mathcal{P}(n, M)$ satisfies
+  \begin{equation}\label{eq:forced}
+    S(p) > 0 \qquad \text{and} \qquad U(p) S_*(n, q) - S(p) U_*(n, q) \le 0.
+  \end{equation}
+  In particular, if no $p \in \mathcal{P}(n, M)$ satisfies~\eqref{eq:forced}, then $a(d) \le n - 1$.
+  \item Let $\mathcal{F}(n, q, M) \subseteq \mathcal{P}(n, M)$ be the set of profiles satisfying~\eqref{eq:forced}, and assume $\mathcal{F}(n, q, M)$ is nonempty. Set
+  \[
+    h(n, q, M) := \max\{ z : (x, y, z) \in \mathcal{F}(n, q, M) \}.
+  \]
+  If $\lambda_0$ is a direction realizing the globally smallest hyperplane section size $c := \min_{\lambda} \min(p_\lambda)$ across all directions of $\Sigma$, then its sorted profile $t = (a, b, c) \in \mathcal{P}(n, M)$ satisfies $c \le h(n, q, M)$, and \emph{every} hyperplane section of $\Sigma$ in \emph{every} direction has cardinality at least $c$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For \textup{(a)}, summing $U(p_\lambda) S_* - S(p_\lambda) U_*$ over all directions $\lambda$ gives $U_* S_* - S_* U_* = 0$ by Proposition~\ref{prop:moments}. Since $0 < n < q$, we have $S_* = n(q - n) > 0$, so at least one direction has $S(p_\lambda) > 0$. Because every flat direction ($S = 0$) contributes $0$ to the sum, at least one direction with $S(p_\lambda) > 0$ must satisfy $U(p_\lambda) S_* - S(p_\lambda) U_* \le 0$.
+
+For \textup{(b)}, by part~\textup{(a)} some direction $\lambda_1$ has profile $(x_1, y_1, z_1) \in \mathcal{F}(n, q, M)$, so $z_1 \le h(n, q, M)$. By minimality of $c$, we have $c \le z_1 \le h(n, q, M)$, and by definition every hyperplane section in every direction has size at least $c$.
+\end{proof}
+
+Notice a critical quantifier distinction: the globally minimal direction $\lambda_0$ in Corollary~\ref{cor:min-dir}\textup{(b)} need \emph{not} itself belong to $\mathcal{F}(n, q, M)$, because its profile $(a, b, c)$ might fail~\eqref{eq:forced} even though $c \le h(n, q, M)$. (For example, at $n = 111$ in $\Ff_3^6$ the profile $(45,42,24)$ fails~\eqref{eq:forced}, and at $n = 285$ in $\Ff_3^7$ both $(111,107,67)$ and $(112,106,67)$ fail~\eqref{eq:forced}.) Accordingly, whenever we case-split on the global minimum direction, we test the entire set
+\[
+  \mathcal{C}_{\min}(n, q, M) := \{ (a, b, c) \in \mathcal{P}(n, M) : c \le h(n, q, M) \},
+\]
+encoded by \texttt{minimum\_cases(n, q, M)} in \texttt{verify\_upper\_bound.py}.
+
+\section{Small dimensions and the five-dimensional minimum-section lemma}\label{sec:lowdim}
+
+We first recover the exact bounds in dimensions $2, 3, 4$, classify $19$- and $20$-caps in $\Ff_3^4$, and prove the five-dimensional structural lemma needed for dimension six.
+
+\begin{proposition}[Dimensions $2, 3, 4$]\label{prop:small}
+We have $a(1) = 2$, $a(2) \le 4$, $a(3) \le 9$, and $a(4) \le 20$.
+\end{proposition}
+
+\begin{proof}
+On a single affine line $\Ff_3$, a cap omits at least one of the three points, so $a(1) = 2$. Excluding a cap size $n$ excludes every larger size by passing to an $n$-element subset. Applying Corollary~\ref{cor:min-dir}\textup{(a)} directly:
+\begin{itemize}
+  \item For $d = 2$ ($n = 5, q = 9, M = 2$), $\mathcal{F}(5, 9, 2) = \emptyset$, so $a(2) \le 4$.
+  \item For $d = 3$ ($n = 10, q = 27, M = 4$), $\mathcal{F}(10, 27, 4) = \emptyset$, so $a(3) \le 9$.
+  \item For $d = 4$ ($n = 21, q = 81, M = 9$), $\mathcal{F}(21, 81, 9)$ contains the single profile $p_4 = (9, 9, 3)$, with $S(p_4) = 72$, $U(p_4) = -432$, $S_*(21, 81) = 1{,}260$, $U_*(21, 81) = -7{,}560$, and exact equality $U(p_4)S_* - S(p_4)U_* = 0$. Hence every nonconstant direction of a putative $21$-cap would have profile $(9, 9, 3)$, forcing the number of nonconstant directions to be $S_*/S(p_4) = 1260/72 = 35/2 \notin \Zz$, a contradiction. Thus $a(4) \le 20$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Exhaustive classification of \texorpdfstring{$19$- and $20$-caps in $\Ff_3^4$}{19- and 20-caps in F\_3\textasciicircum 4}}\label{sec:dim4}
+
+Let $Q \subseteq \Ff_3^4$ denote the $20$-point quadratic cone model
+\begin{equation}\label{eq:Q-def}
+  Q := \{ v = (v_1, v_2, v_3, v_4) \in \Ff_3^4 \setminus \{0\} : v_1^2 + v_2^2 + v_3^2 - v_4^2 = 0 \}.
+\end{equation}
+Direct verification (explicitly asserted in \texttt{classify4()}) confirms that $|Q| = 20$, $0 \notin Q$, $Q = -Q$ (central symmetry about the origin), and $Q$ is a cap set in $\Ff_3^4$. Indeed, for the bilinear form $\langle u, v \rangle := u_1 v_1 + u_2 v_2 + u_3 v_3 - u_4 v_4$, if distinct $x, y \in Q$ had $z = -x - y \in Q$, then $0 = \langle x + y, x + y \rangle = 2\langle x, y \rangle$ would make $\spn(x, y)$ a $2$-dimensional totally isotropic subspace of $\Ff_3^4$, impossible since the quadratic form $v_1^2 + v_2^2 + v_3^2 - v_4^2$ has discriminant $-1$ (non-square in $\Ff_3$) and hence Witt index $1$.
+
+\begin{proposition}[Affine uniqueness in $\Ff_3^4$]\label{prop:dim4}
+Every $20$-cap in $\Ff_3^4$ is affinely equivalent to $Q$, and every $19$-cap in $\Ff_3^4$ is affinely equivalent to $Q \setminus \{r\}$ for a fixed point $r \in Q$. In particular, every $20$-cap in $\Ff_3^4$ is centrally symmetric about a unique point outside the cap.
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:min-dir}\textup{(a)}, every $20$-cap in $\Ff_3^4$ has a direction of profile $(9,9,2)$, and every $19$-cap has a direction in $\mathcal{F}(19, 81, 9) = \{(9,9,1), (9,8,2), (8,8,3)\}$. Write points of $\Ff_3^4$ as $(t, v)$ with layer $t \in \Ff_3$ and $v \in \Ff_3^3$, and denote the three layers of a cap by $A, B, C \subseteq \Ff_3^3$ of sizes $a \ge b \ge c$. Since every permutation of the three layer labels $\Ff_3$ is an affine bijection of $\Ff_3$, we may place $A, B, C$ in layers $t = 0, 1, 2$ respectively. Because $a \in \{8, 9\} > 4 = a(2)$, the set $A$ cannot lie in an affine plane of $\Ff_3^3$, so $A$ contains an affine frame of $\Ff_3^3$. Applying an invertible affine transformation in the last three coordinates sends this frame to $\{0, e_1, e_2, e_3\} \subseteq A$. Furthermore, translating the last three coordinates by $t \cdot v_0$ leaves layer $t = 0$ fixed while translating layer $t = 1$ arbitrarily, allowing us to normalize $0 \in B$ as well (since $b \ge 8 > 0$).
+
+We encode $\Ff_3^4$ by base-$3$ integers $0, \dots, 80$ with layer $t$ most significant, so $\{0, e_1, e_2, e_3\}$ corresponds to $\{0, 1, 3, 9\} \subseteq \{0, \dots, 26\}$. Exhaustive backtracking in \texttt{caps3} (selecting points in strictly increasing order and removing $-x - y$ for each chosen pair) enumerates all caps of sizes $8$ and $9$ in $\Ff_3^3$ containing $0$, yielding exactly $18{,}720$ sets of size $8$ and $702$ sets of size $9$. For each normalized pair $(A, B)$, valid third layers $C$ are precisely the $c$-caps contained in $\Ff_3^3 \setminus (-(A + B))$. The exhaustive counts of normalized $4$-dimensional caps produced by \texttt{normalized4} appear in Table~\ref{tab:dim4}.
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive enumeration of normalized $19$- and $20$-caps in $\Ff_3^4$ (\texttt{classify4}) and excluded small-section profiles of $44$-caps in $\Ff_3^5$ (\texttt{glue44} and \texttt{check\_glue.cpp}).}\label{tab:dim4}
+\footnotesize
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\begin{tabular}[t]{@{} c r r @{}}
+\toprule
+$\Ff_3^4$ profile & Normalized caps & Covered by \\
+\midrule
+$(9,9,2)$ & $162$ & affine images of $Q$ \\
+$(9,9,1)$ & $324$ & $1$-pt deletions of $Q$ \\
+$(9,8,2)$ & $1{,}296$ & $1$-pt deletions of $Q$ \\
+$(8,8,3)$ & $0$ & (empty) \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\centering
+\begin{tabular}[t]{@{} c r r @{}}
+\toprule
+$\Ff_3^5$ profile & \texttt{glue44} final masks & \texttt{check\_glue.cpp} \\
+\midrule
+$(19,18,7)$ & $47{,}757$ & excluded \\
+$(19,19,6)$ & $131{,}940$ & excluded \\
+$(20,17,7)$ & $20{,}859$ & excluded \\
+$(20,18,6)$ & $94{,}503$ & excluded \\
+$(20,19,5)$ & $43{,}308$ & excluded \\
+$(20,20,4)$ & $3{,}102$ & excluded \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+To certify coverage without assuming any group-order theorem, \texttt{copies()} constructs explicit invertible affine images of $Q$: it locates a direction in which $Q$ has two $9$-point parallel sections $L_1, L_2$, chooses an origin $o \in L_1$, three additional affinely independent points in $L_1$, and one point in $L_2$, and inductively builds the $81$-entry image list by adjoining translates by $b - o$ and $o - b$ (asserting all $81$ images are distinct). Every one of the $162$ normalized $(9,9,2)$-caps is verified to lie in this explicit set of invertible affine preimages of $Q$, and every one of the $324 + 1{,}296 = 1{,}620$ normalized $19$-caps is verified to lie among their single-point deletions.
+
+Finally, \texttt{reflections(Q)} constructs explicit permutations of $\{0, \dots, 80\}$ preserving $Q$, asserting for each generator that it is a bijection fixing $0$ and commuting with $(x, y) \mapsto -x - y$ on all $81^2$ pairs. Setting $y = 0$ yields $p(-x) = -p(x)$, and negating $p(-x-y) = -p(x)-p(y)$ gives $p(x+y) = p(x)+p(y)$, proving $\Ff_3$-linearity directly. Forward breadth-first closure \texttt{closure(hole, reflections(Q))} starting from the least encoded point $r \in Q$ reaches all $20$ points of $Q$, proving transitivity of the linear stabilizer on $Q$. Hence all single-point deletions of $Q$ are linearly equivalent to $Q \setminus \{r\}$. Central symmetry of every $20$-cap follows from $0 \notin Q$ and $Q = -Q$ under affine equivalence.
+\end{proof}
+
+\subsection{Minimum section of a \texorpdfstring{$44$-cap in $\Ff_3^5$ and the $45$-cap spectrum}{44-cap in F\_3\textasciicircum 5 and the 45-cap spectrum}}\label{sec:dim5}
+
+\begin{proposition}[Minimum section of a $44$-cap in $\Ff_3^5$]\label{prop:glue44}
+Every hyperplane section of a $44$-cap in $\Ff_3^5$ has cardinality at least $8$.
+\end{proposition}
+
+\begin{proof}
+Suppose a $44$-cap in $\Ff_3^5$ admits a direction with profile $t = (a, b, c)$ satisfying $c \le 7$. Because $a(4) \le 20$, we have $20 \ge a \ge b \ge c$ and $a + b + c = 44$, which forces $a \in \{19, 20\}$ and $c = 44 - a - b \ge 44 - 20 - 20 = 4 \ge 2$ (explicitly asserted via \texttt{assert c >= 2} in \texttt{glue44()}). There are exactly six such profiles: $(19,18,7)$, $(19,19,6)$, $(20,17,7)$, $(20,18,6)$, $(20,19,5)$, and $(20,20,4)$.
+
+By Proposition~\ref{prop:dim4}, we may normalize layer $t_0 = 0$ to the canonical model $A = Q$ (if $a = 20$) or $A = Q \setminus \{r\}$ (if $a = 19$). Translating layer $t_0 = 2$ by $v_0 \in \Ff_3^4$ while simultaneously translating layer $t_0 = 1$ by $-v_0$ preserves the cap condition across layers and leaves $A$ fixed. Given any cap $C \subseteq \Ff_3^4$ of size $c$ in layer $t_0 = 2$, the points available for layer $t_0 = 1$ are precisely $\Ff_3^4 \setminus (-(A + C))$, so a completion exists if and only if this complement contains a cap $B$ of size $b$.
+
+We exhaust all possible pairs $(C, B)$ in \texttt{glue44()} via the following exact symmetry reduction and branch-and-bound search:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Difference-orbit normalization.} Form the generating set $\mathcal{G} = \texttt{reflections}(A) \cup \{\nu\}$, where $\nu(x) = -x$ is negation (encoded by \texttt{Z[0]}). Every element of $\mathcal{G}$ is a verified bijection of the finite $81$-element space (and in fact an involution), so its inverse is a positive power of itself; hence the forward breadth-first search \texttt{closure(x, gen)} computes the exact full group orbit $\langle \mathcal{G} \rangle \cdot x$, and \texttt{assert D <= left} confirms that these orbits partition $\Ff_3^4 \setminus \{0\}$. Order the orbits by decreasing cardinality. Since $c \ge 2$, any valid $c$-cap $C$ has at least one nonzero difference $u - v$ ($u, v \in C$). Choose the earliest orbit $D$ containing a difference of $C$. Because negation commutes with every linear map preserving $A$ and reversing $u - v$ to $v - u$ simply swaps the endpoints without altering $A$, applying an element of $\langle \texttt{reflections}(A) \rangle$ together with a simultaneous opposite translation of $C$ and $B$ normalizes $\{0, i\} \subseteq C$, where $i = \min(D)$, while ensuring that no pair in $C$ has difference in any orbit strictly preceding $D$.
+  \item \emph{Search tree and ordering mask.} For each orbit $D$ in order, \texttt{glue44()} removes all previously processed difference orbits from the adjacency masks \texttt{adj[x]} and invokes \texttt{fill((0, i), mask, available)} with initial \texttt{mask} excluding $0$, $i$, $-i = \texttt{Z[0][i]}$, and all earlier orbits. Crucially, the strictly-increasing index mask \texttt{(-2 <{}< x)} is \emph{omitted} on the initial point $i$, because $i = \min(D)$ is the least element of its difference orbit rather than necessarily the least nonzero element of $C$; points $x < i$ whose differences lie in later or equal orbits must remain eligible. Once the recursive loop selects the remaining $c - 2$ unordered points of $C \setminus \{0, i\}$, applying \texttt{(-2 <{}< x)} selects them in strictly increasing index order without losing any cap, while updating collinearity blocks and intersecting the available set for $B$ at each step.
+  \item \emph{Exact cap-existence tests on $B$.} Any superset pruning check that fails to contain a $b$-cap is sound. At each leaf of size $c$, \texttt{has\_cap(mask, b)} locates a contained affine line $\{x, y, z\}$ and branches on the first omitted point among $x, y, z$, marking earlier members of the line as required (\texttt{fixed}) so the available mask shrinks strictly at every recursive call; if no line remains and $|\texttt{mask}| \ge b$, it returns \texttt{True}, whereas if a line exists and $|\texttt{mask}| = b$, it returns \texttt{False}. When $b = 20$, \texttt{has\_twenty(mask)} exploits Proposition~\ref{prop:dim4}: every $20$-cap is centrally symmetric about some center $o \notin B$, so it tests each $o \in \Ff_3^4$, discards $o$ and all points lacking their symmetric partner $-o - x$, and deletes symmetric pairs together inside \texttt{has\_cap}.
+\end{enumerate}
+
+Across all six profiles, $341{,}469$ final candidate masks are tested (Table~\ref{tab:dim4}), and none contains a $b$-cap. As an independent cross-check, \texttt{check\_glue.cpp} repeats all six exclusions using only the translation normalization $0 \in C$, with no difference-orbit reduction and no central-symmetry reduction on $B$ (growing $B$ directly by point inclusion), confirming all six exclusions in $5.0\,\mathrm{s}$.
+\end{proof}
+
+\begin{corollary}[$45$-cap spectrum and $a(5) \le 45$]\label{cor:dim5}
+Every hyperplane section of a $45$-cap in $\Ff_3^5$ has profile either
+\[
+  P := (18, 18, 9) \qquad \text{or} \qquad F := (15, 15, 15),
+\]
+with exact multiplicities $55$ of type $P$ and $66$ of type $F$. Moreover, $a(5) \le 45$.
+\end{corollary}
+
+\begin{proof}
+In a $45$-cap in $\Ff_3^5$, every direction has smallest section at least $45 - 2a(4) \ge 5 > 0$. Deleting one point from a smallest section yields a $44$-cap whose smallest section has size at least $8$ by Proposition~\ref{prop:glue44}; hence every section of a $45$-cap has size at least $9$. For every profile $p \in \mathcal{P}(45, 20)$ with third entry at least $9$, direct evaluation in exact integers (\texttt{dimension5()}) shows that $U(p) S_*(45, 243) - S(p) U_*(45, 243) \ge 0$, with equality if and only if $p \in \{P, F\}$. By Proposition~\ref{prop:moments}, summing over all $D(243) = 121$ directions yields zero, forcing every direction to achieve equality and hence have profile $P$ or $F$. Since $S(F) = 0$, $S(P) = 162$, and $S_*(45, 243) = 45(243 - 45) = 8{,}910$, the number of $P$-directions is exactly $8{,}910 / 162 = 55$, leaving $121 - 55 = 66$ flat directions of type $F$.
+
+Finally, if a $46$-cap existed in $\Ff_3^5$, then for any direction with profile $t = (x, y, z) \in \mathcal{P}(46, 20)$, deleting a single point from any nonempty layer would yield a $45$-cap whose profile along that direction must lie in $\{P, F\}$. However, \texttt{exclude\_next(46, 20, P45)} verifies that for every $t \in \mathcal{P}(46, 20)$ there is a nonempty layer whose decrement falls outside $\{P, F\}$. Hence no $46$-cap exists and $a(5) \le 45$.
+\end{proof}
+
+\section{Codimension-two refinements and six-dimensional structure}\label{sec:codim2}
+
+We now lift the level-$1$ identities to codimension-$2$ affine-plane pencils. Fix $d \in \{6, 7\}$, let $q := 3^{d-1}$ be the cardinality of a single hyperplane layer ($q = 243$ for $d = 6$ and $q = 729$ for $d = 7$), set $D := (q - 1)/2$ ($D = 121$ for $d = 6$ and $D = 364$ for $d = 7$), let $M$ be the established upper bound on a hyperplane layer, and let $m$ be the established upper bound on a codimension-$2$ cell.
+
+Fix a cap set $\Sigma \subseteq \Ff_3^d$ of size $n$ and a direction $\lambda_0$ attaining the global minimum section size $c$ of $\Sigma$, with profile $t = (a, b, c)$. Choose affine coordinates $(t_0, v) \in \Ff_3 \times \Ff_3^{d-1}$ so that $\lambda_0(t_0, v) = t_0$ and layers $t_0 = 0, 1, 2$ have sizes $a, b, c$ respectively. For each of the $D$ directions $\ell$ on the $(d-1)$-dimensional $v$-space, define the nine codimension-$2$ cell counts
+\[
+  A_i := |\{ (0, v) \in \Sigma : \ell(v) = i \}|, \quad
+  B_i := |\{ (1, v) \in \Sigma : \ell(v) = i \}|, \quad
+  C_i := |\{ (2, v) \in \Sigma : \ell(v) = -i \}|
+\]
+for $i \in \Ff_3$ (with reversed indexing on layer $t_0 = 2$, as in Figure~\ref{fig:grid}).
+
+Consider the three rows $A = (A_0, A_1, A_2)$, $B = (B_0, B_1, B_2)$, $C = (C_0, C_1, C_2)$ and the nine transversal lines $(A_i, B_j, C_{i+j})$ for $(i, j) \in \Ff_3^2$. Because the three actual $\ell$-coordinates of $(A_i, B_j, C_{i+j})$ are $i$, $j$, and $-(i + j)$, which sum to $0$ in $\Ff_3$, the three cells in $(A_i, B_j, C_{i+j})$ are precisely the three parallel codimension-$2$ slices of a single transverse affine hyperplane of $\Ff_3^d$ (namely $\ell(v) - (j - i)t_0 = i$). Consequently:
+\begin{itemize}
+  \item Every cell satisfies $0 \le A_i, B_j, C_k \le m$.
+  \item Each row $A, B, C$ is a hyperplane profile of a cap in $\Ff_3^{d-1}$ of size $a, b, c$, and each transversal triple $(A_i, B_j, C_{i+j})$ is a hyperplane profile of a cap in $\Ff_3^{d-1}$ whose total size $A_i + B_j + C_{i+j}$ lies in $[c, M]$ (the lower bound $c$ holds because $\lambda_0$ realizes the global minimum hyperplane section size of $\Sigma$).
+  \item All established structural restrictions in dimension $d - 1$ apply to every row and every transversal triple: for $d = 6$ ($q = 243, M = 45, m = 20$), sum $44$ requires minimum entry $\ge 8$ (Proposition~\ref{prop:glue44}) and sum $45$ requires sorted profile in $\{P, F\}$ (Corollary~\ref{cor:dim5}); for $d = 7$ ($q = 729, M = 112, m = 45$), sum $112$ requires sorted profile in $\{K, L\}$ (Theorem~\ref{thm:dim6} below).
+\end{itemize}
+
+For each $j \in \Ff_3$, define the three \emph{companion profiles} in the pencil $\spn(\lambda_0, \ell)$ by
+\begin{equation}\label{eq:Yj}
+  Y_j(\ell) := \sort\Bigl(\bigl(A_i + B_{i+j} + C_{2i+j}\bigr)_{i \in \Ff_3}\Bigr).
+\end{equation}
+Since the linear functional $\ell(v) - j t_0$ takes value $i$ on layer $0$ at $\ell(v) = i$, on layer $1$ at $\ell(v) = i + j$, and on layer $2$ at $\ell(v) = i + 2j = -(2i + j)$, the triples $Y_0(\ell), Y_1(\ell), Y_2(\ell)$ are precisely the sorted profiles of the three directions other than $\lambda_0$ in the $2$-dimensional subspace $\spn(\lambda_0, \ell) \subseteq (\Ff_3^d)^*$. As $\ell$ varies over the $D$ directions of $\ker(\lambda_0)$, each nonzero functional outside $\spn(\lambda_0)$ restricts to a unique direction on $\ker(\lambda_0)$, and each direction on $\ker(\lambda_0)$ has exactly three extensions up to scalar; hence the multiset $\{Y_j(\ell) : \ell, j \in \Ff_3\}$ partitions all $3D = D(3q) - 1$ directions of $\Ff_3^d$ other than $\lambda_0$.
+
+Define the cross-layer cubic invariant and the $7$-dimensional moment vector of a grid $(A, B, C)$ by
+\begin{equation}\label{eq:T-X}
+  T := 3\sum_{i, j \in \Ff_3} A_i B_j C_{i+j} - abc, \qquad
+  X := \bigl(S(A),\, U(A),\, S(B),\, U(B),\, S(C),\, U(C),\, T\bigr) \in \Zz^7.
+\end{equation}
+
+\begin{proposition}[Codimension-$2$ refinement identities]\label{prop:refinement}
+Let $\Sigma \subseteq \Ff_3^d$ be a cap set with fixed direction $\lambda_0$ of profile $t = (a, b, c)$. Summing $X(\ell)$ over all $D = (q - 1)/2$ directions $\ell$ on $\ker(\lambda_0)$ yields
+\begin{equation}\label{eq:Vq}
+  \sum_{\ell} X(\ell) = V_q(t) := \bigl(a(q - a),\, a(q - a^2),\, b(q - b),\, b(q - b^2),\, c(q - c),\, c(q - c^2),\, -abc\bigr).
+\end{equation}
+Moreover, for every $3 \times 3$ grid $(A, B, C)$ with companion profiles $Y_0, Y_1, Y_2$ as in~\eqref{eq:Yj},
+\begin{equation}\label{eq:18T}
+  18 T = \sum_{j=0}^{2} U(Y_j) - 3\bigl(U(A) + U(B) + U(C)\bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The first six coordinates of~\eqref{eq:Vq} follow directly from Proposition~\ref{prop:moments} applied separately to the three $(d-1)$-dimensional cap layers of sizes $a, b, c$. For the seventh coordinate $T$, choose any triple of points $(0, u), (1, v), (2, w) \in \Sigma$, one from each layer. There are $abc$ such triples, and their layer coordinates sum to $0 + 1 + 2 = 0$ in $\Ff_3$. Because the three points are distinct and $\Sigma$ is a cap set, we must have $u + v + w \ne 0$ in $\Ff_3^{d-1}$. Therefore $\ell(u + v + w) = 0$ holds for exactly $(q/3 - 1)/2$ directions $\ell$. On the other hand, for a fixed $\ell$, the number of cross-layer triples with $\ell(u) + \ell(v) + \ell(w) = 0$ is $\sum_{i,j} A_i B_j C_{i+j}$ (since $\ell(w) = -(i+j)$ indexes $C_{i+j}$). Hence
+\[
+  \sum_{\ell} T(\ell) = \left(3 \cdot \frac{q/3 - 1}{2} - \frac{q - 1}{2}\right)abc = -abc.
+\]
+
+To prove~\eqref{eq:18T}, regard the $3 \times 3$ grid as a weighted configuration of total mass $n = a + b + c$ in the quotient plane $\Ff_3^2$ with coordinates $(t_0, \ell)$ and row sums $a, b, c$, and recall $U(p) = 3R(p) - |p|^3$. Partition all $n^3$ ordered triples of points in $\Ff_3^2$ into three disjoint classes:
+\begin{itemize}
+  \item Triples with $\lambda_0 = \ell = 0$: either all three points lie in one row ($Z_0 := R(A) + R(B) + R(C)$ triples) or in three distinct rows ($Z_1 := 6\sum_{i,j} A_i B_j C_{i+j}$ triples). Every triple in $Z_0 \cup Z_1$ satisfies $\ell - j\lambda_0 = 0$ for all $3$ choices of $j \in \Ff_3$.
+  \item Triples with $\lambda_0 = 0$ and $\ell \ne 0$: none of these satisfies $\ell - j\lambda_0 = 0$ for any $j \in \Ff_3$.
+  \item Triples with $\lambda_0 \ne 0$: there are $N_2 := n^3 - (a^3 + b^3 + c^3 + 6abc)$ such triples, and each satisfies $\ell - j\lambda_0 = 0$ for a unique $j \in \Ff_3$.
+\end{itemize}
+Counting ordered triples annihilated by $\ell - j\lambda_0$ across $j \in \Ff_3$ therefore gives
+\[
+  \sum_{j=0}^{2} R(Y_j) = 3(Z_0 + Z_1) + N_2
+  = 3\bigl(R(A) + R(B) + R(C)\bigr) + 18\sum_{i,j} A_i B_j C_{i+j} + n^3 - (a^3 + b^3 + c^3 + 6abc).
+\]
+Multiplying by $3$ and subtracting $3n^3$, using $U(p) = 3R(p) - |p|^3$, yields
+\[
+  \sum_{j=0}^{2} U(Y_j) = 3\bigl(U(A) + U(B) + U(C)\bigr) + 54\sum_{i,j} A_i B_j C_{i+j} - 18abc
+  = 3\bigl(U(A) + U(B) + U(C)\bigr) + 18 T. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Completeness of normalized grid enumeration and basic certificates]\label{lem:cert}
+Let $\mathcal{G}_{\mathrm{norm}}(t, m, M)$ denote the set of admissible grids $(A, B, C)$ generated by \textup{\texttt{matrices(t, m, M)}}, where row $A$ is sorted in descending order, row $B$ has a largest entry in position $0$ (keeping both orderings of its remaining two entries), and row $C$ ranges over all ordered triples with sign-reversed indexing.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every geometrically realizable refinement grid $(A, B, C)$ of a cap with global minimum direction $t = (a, b, c)$ is equivalent, via an affine change of the second coordinate $\ell(v) \mapsto s\ell(v) + u + w t_0$ ($s \in \{\pm 1\}$, $u, w \in \Ff_3$), to a grid in $\mathcal{G}_{\mathrm{norm}}(t, m, M)$ with the exact same vector $X$ and the exact same multiset $\{Y_0, Y_1, Y_2\}$.
+  \item For any integer weight vector $w \in \Zz^7$, define the exact integer gap
+  \begin{equation}\label{eq:Delta}
+    \Delta(t, w) := D \min_{(A, B, C) \in \mathcal{G}_{\mathrm{norm}}(t, m, M)} (w \cdot X) \;-\; w \cdot V_q(t).
+  \end{equation}
+  If a cap set in $\Ff_3^d$ has global minimum direction profile $t$, then $\Delta(t, w) \le 0$. Conversely, $\Delta(t, w) > 0$ excludes $t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \textup{(a)}, on layer $t_0 = 0$ the six affine bijections $i \mapsto si + u$ ($s \in \{\pm 1\}, u \in \Ff_3$) form the full symmetric group $S_3$ on $\Ff_3$, so we may choose $(s, u)$ to sort row $A$ in descending order. Next, adding $w t_0$ leaves layer $t_0 = 0$ unchanged while cyclically shifting row $B$ by $w \in \Ff_3$ (and shifting the sign-reversed row $C$ by $-2w = w$), which places a largest entry of $B$ in position $0$ while preserving all transversal sums, the vector $X$, and the multiset $\{Y_0, Y_1, Y_2\}$. Keeping both orders of $(B_1, B_2)$ and all ordered rows $C$ therefore covers every realizable refinement up to symmetry. Including grids that satisfy all row and transversal constraints without arising from an actual cap only enlarges $\mathcal{G}_{\mathrm{norm}}(t, m, M)$, which can only decrease $\min(w \cdot X)$ and is therefore sound for lower bounds. Part~\textup{(b)} then follows immediately from Proposition~\ref{prop:refinement}: summing $w \cdot X(\ell) \ge \min (w \cdot X)$ over the $D$ directions $\ell$ yields $w \cdot V_q(t) \ge D \min (w \cdot X)$, i.e.\ $\Delta(t, w) \le 0$.
+\end{proof}
+
+\subsection{Forced directions for \texorpdfstring{$111$- and $112$-caps and the $112$-cap spectrum}{111- and 112-caps and the 112-cap spectrum}}\label{sec:dim6}
+
+We apply Lemma~\ref{lem:cert} in dimension $d = 6$ ($q = 243$, $D = 121$, $M = 45$, $m = 20$). Define the two $112$-cap profiles
+\[
+  K := (45, 45, 22), \qquad L := (40, 36, 36),
+\]
+and the forced $111$-cap profile $p := (45, 45, 21)$. Throughout the manuscript, $K$ and $L$ denote these two profiles exclusively.
+
+\begin{proposition}[Forced directions in $\Ff_3^6$]\label{prop:dim6-forced}
+Every $111$-cap in $\Ff_3^6$ has a direction with profile $p = (45, 45, 21)$, and every $112$-cap in $\Ff_3^6$ has a direction with profile $K = (45, 45, 22)$.
+\end{proposition}
+
+\begin{proof}
+For $n = 111$ and $n = 112$ in $3^6 = 729$ points with layer bound $M = 45$, Corollary~\ref{cor:min-dir} gives $h(111, 729, 45) = h(112, 729, 45) = 24$. The set $\mathcal{C}_{\min}(111, 729, 45)$ consists of $p = (45, 45, 21)$ together with five other profiles, while $\mathcal{C}_{\min}(112, 729, 45)$ consists of $K = (45, 45, 22)$ together with three other profiles. Evaluating the eight integer dual weight vectors in \texttt{CERT} (reproduced in Table~\ref{tab:weights}) via Lemma~\ref{lem:cert}\textup{(b)} yields strictly positive margins $\Delta(t, w) > 0$ in all eight cases, summarized in Table~\ref{tab:dim6}. Hence $p$ is the only surviving global minimum profile for $n = 111$, and $K$ is the only surviving global minimum profile for $n = 112$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Refutation of all eight non-extreme minimum profiles for $n \in \{111, 112\}$ in $\Ff_3^6$ ($q = 243, D = 121$). Every exact integer margin $\Delta(t, w)$ from \texttt{verify\_upper\_bound.py} agrees bit-for-bit with the unnormalized signed $128$-bit C++ checker \texttt{audit.cpp}.}\label{tab:dim6}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{} c c r r r @{}}
+\toprule
+Cap size $n$ & Minimum profile $t$ & Python norm.\ grids & C++ ordered grids & Exact margin $\Delta(t, w)$ \\
+\midrule
+$111$ & $(44, 43, 24)$ & $38{,}889$ & $503{,}577$ & $3{,}762{,}695{,}112$ \\
+$111$ & $(44, 44, 23)$ & $37{,}601$ & $480{,}339$ & $4{,}981{,}355{,}775$ \\
+$111$ & $(45, 42, 24)$ & $5{,}141$  & $18{,}580$  & $15{,}361{,}022{,}712$ \\
+$111$ & $(45, 43, 23)$ & $4{,}975$  & $18{,}540$  & $2{,}806{,}459{,}932$ \\
+$111$ & $(45, 44, 22)$ & $4{,}565$  & $17{,}199$  & $5{,}362{,}538{,}742$ \\
+\midrule
+$112$ & $(44, 44, 24)$ & $30{,}715$ & $387{,}558$ & $1{,}793{,}152{,}746$ \\
+$112$ & $(45, 43, 24)$ & $4{,}229$  & $15{,}192$  & $17{,}025{,}617{,}730$ \\
+$112$ & $(45, 44, 23)$ & $3{,}943$  & $14{,}247$  & $34{,}228{,}584{,}720$ \\
+\midrule
+Total & $8$ profiles & $130{,}058$ & $1{,}455{,}232$ & all $> 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Complete $112$-cap spectrum and $a(6) \le 112$]\label{thm:dim6}
+Every hyperplane direction of a $112$-cap in $\Ff_3^6$ has profile either $K = (45, 45, 22)$ or $L = (40, 36, 36)$, with exact multiplicities $56$ of type $K$ and $308$ of type $L$. Moreover, $a(6) \le 112$.
+\end{theorem}
+
+\begin{proof}
+Let $\Sigma \subseteq \Ff_3^6$ be a $112$-cap. By Proposition~\ref{prop:dim6-forced}, $\Sigma$ has at least one direction $\lambda_0$ of type $K = (45, 45, 22)$. Notice that \emph{any} $K$-direction automatically realizes the global minimum section size $22$, because $a(5) \le 45$ forces every hyperplane section to have size at least $112 - 2 \cdot 45 = 22$. Thus Lemma~\ref{lem:cert}\textup{(a)} applies to every $K$-direction $\lambda_0$ of $\Sigma$.
+
+Refine $\Sigma$ along $\lambda_0$ across all $D = 121$ directions $\ell$ on $\ker(\lambda_0)$. By Corollary~\ref{cor:dim5}, the $45$-point layer $A$ has exactly $55$ directions of type $P = (18, 18, 9)$ and $66$ directions of type $F = (15, 15, 15)$. The finite check \texttt{pencil112()} exhaustively inspects every admissible grid in $\mathcal{G}_{\mathrm{norm}}(K, 20, 45)$ and certifies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Whenever row $A$ has type $P$, we have $T \ge -810$; furthermore, equality $T = -810$ forces $\sort(B) = P$ and companion multiset $\{Y_0, Y_1, Y_2\} = \{K, L, L\}$.
+  \item Whenever row $A$ has type $F$, we have $T = 0$; furthermore, if $\sort(B) = F$, then the three companion profiles coincide ($Y_0 = Y_1 = Y_2$) and $Y_0 \ne K$.
+\end{enumerate}
+By~\eqref{eq:Vq}, the sum of $T(\ell)$ over all $121$ refinements equals $-45 \cdot 45 \cdot 22 = -44{,}550$. Since the $66$ refinements with $A = F$ contribute $T = 0$ and the $55$ refinements with $A = P$ satisfy $T \ge -810$ while
+\[
+  55 \cdot (-810) = -44{,}550 = -45 \cdot 45 \cdot 22,
+\]
+every single one of the $55$ refinements with $A = P$ must attain exact equality $T = -810$. Therefore, all $55$ of these refinements have $\sort(B) = P$ and companion profiles $\{K, L, L\}$, exhausting all $55$ directions of type $P$ on the $45$-point layer $B$ (Corollary~\ref{cor:dim5}). Consequently, all remaining $66$ refinements must have both $A = F$ and $\sort(B) = F$, so in each of these $66$ pencils the three companion profiles are equal and distinct from $K$.
+
+Since the $121$ pencils partition all $363$ directions other than $\lambda_0$, $\Sigma$ has exactly $1 + 55 = 56$ directions of type $K$, and this structure holds for \emph{every} $K$-direction of $\Sigma$: every projective line (i.e.\ $2$-dimensional subspace) in the dual space $(\Ff_3^6)^*$ through a $K$-direction is either a \emph{two-$K$ pencil} (with four directions of types $K, K, L, L$) or a \emph{flat pencil} (with one direction of type $K$ and three directions sharing a common profile distinct from $K$).
+
+Now let $W \subseteq (\Ff_3^6)^* \setminus \{0\}$ consist of both nonzero representatives $\pm \lambda$ of each of the $56$ $K$-directions, so $|W| = 112$ and $W = -W$. We claim that $W$ is a cap set in $(\Ff_3^6)^*$. Indeed, if $u, v, w \in W$ were three distinct elements with $u + v + w = 0$, then $u$ and $v$ could not be opposites (since $0 \notin W$), so $\spn(u, v)$ would be a $2$-dimensional subspace containing three distinct $K$-directions $\langle u \rangle, \langle v \rangle, \langle u + v \rangle$, contradicting the fact that every projective line through a $K$-direction contains at most two $K$-directions. Because every proper linear subspace of $(\Ff_3^6)^*$ has dimension at most $5$ and hence cap bound $a(5) \le 45 < 112 = |W|$, the set $W$ spans $(\Ff_3^6)^*$.
+
+Suppose for contradiction that some nonzero functional $v \in (\Ff_3^6)^* \setminus \{0\}$ has profile neither $K$ nor $L$. For any $u \in W$, the vectors $u$ and $v$ are linearly independent over $\Ff_3$: both nonzero multiples $\pm u$ define the same $K$-direction, whereas $v$ does not have profile $K$. Thus $\spn(u, v)$ is a $2$-dimensional subspace containing the $K$-direction $\langle u \rangle$ and the direction $\langle v \rangle$ (whose profile is neither $K$ nor $L$). Consequently $\spn(u, v)$ cannot be a two-$K$ pencil, so it must be a flat pencil, in which all three directions other than $\langle u \rangle$ share the same profile. In particular, $v + u$ is nonzero and has the exact same profile as $v$ (still neither $K$ nor $L$). Since $W$ spans $(\Ff_3^6)^*$ and $W = -W$, we may write $-v = u_1 + u_2 + \dots + u_r$ for some finite sequence $u_1, \dots, u_r \in W$. By induction on $j = 0, 1, \dots, r$, each partial sum $v_j := v + u_1 + \dots + u_j$ has the same profile as $v$ (neither $K$ nor $L$), hence at step $j < r$ the vector $v_j$ is linearly independent of $u_{j+1} \in W$, forcing $v_{j+1} = v_j + u_{j+1}$ to remain nonzero with the profile of $v$. At $j = r$ this forces $0 = v_r$ to be nonzero, a contradiction.
+
+Hence every direction of $\Sigma$ has profile $K$ or $L$, with multiplicities $56$ and $D(729) - 56 = 308$ (and indeed $56 S(K) + 308 S(L) = 69{,}104 = S_*(112, 729)$ and $56 U(K) + 308 U(L) = -1{,}323{,}280 = U_*(112, 729)$). Finally, \texttt{exclude\_next(113, 45, P112)} verifies that every profile in $\mathcal{P}(113, 45)$ has a one-point deletion falling outside $\{K, L\}$, proving that no $113$-cap exists in $\Ff_3^6$ and hence $a(6) \le 112$ without assuming affine uniqueness of $112$-caps.
+\end{proof}
+
+\section{Proof of \texorpdfstring{$a(7) \le 284$}{a(7) <= 284} via coupled \texorpdfstring{$111$-cap}{111-cap} dual inequalities}\label{sec:dim7}
+
+We now work in dimension $d = 7$ ($3^7 = 2{,}187$ points), with hyperplane layer size $q = 729$, refinement count $D = 364$, layer bound $M = 112$ (Theorem~\ref{thm:dim6}), codimension-$2$ bound $m = 45$ (Corollary~\ref{cor:dim5}), and the structural restriction that every row or transversal of sum $112$ has sorted profile in $\{K, L\}$ (Theorem~\ref{thm:dim6}).
+
+Suppose for contradiction that $\Sigma \subseteq \Ff_3^7$ is a cap set of cardinality $n = 285$. By Proposition~\ref{prop:moments},
+\[
+  S_*(285, 2187) = 285(2187 - 285) = 542{,}070, \qquad
+  U_*(285, 2187) = 285(2187 - 285^2) = -22{,}525{,}830.
+\]
+Evaluating Corollary~\ref{cor:min-dir} yields $h(285, 2187, 112) = 67$ (with $14$ ratio-eligible profiles in $\mathcal{F}(285, 2187, 112)$) and exactly $16$ candidate global minimum profiles $t = (a, b, c) \in \mathcal{C}_{\min}(285, 2187, 112)$ with $c \le 67$ and $a \le 112$ (adding $(111, 107, 67)$ and $(112, 106, 67)$ to the $14$ ratio-eligible profiles).
+
+Thirteen of these $16$ profiles are excluded directly by the basic $7$-weight certificate of Lemma~\ref{lem:cert}\textup{(b)}. The remaining three profiles, namely $(111, 111, 63)$, $(111, 110, 64)$, and $(111, 109, 65)$, all contain one or two layers of size $111$ and require a sharper linear inequality coupling the $111$-point layers to their own six-dimensional pencil geometry.
+
+\subsection{Whole-distribution dual inequalities for \texorpdfstring{$111$-caps}{111-caps}}\label{sec:inner111}
+
+Let $\mathcal{P}_{111} := \mathcal{P}(111, 45)$ denote the set of all $61$ decreasing triples of sum $111$ with entries at most $45$. Let $p := (45, 45, 21) \in \mathcal{P}_{111}$. By Proposition~\ref{prop:dim6-forced}, every $111$-cap in $\Ff_3^6$ possesses at least one direction $\mu_0$ with profile $p$, and since $a(5) \le 45$, any $p$-direction automatically achieves the global minimum section size $21$ of that $111$-cap.
+
+\begin{lemma}[Whole-distribution linear inequality for $111$-caps]\label{lem:inner111}
+Let $f : \mathcal{P}_{111} \to \Zz$ be any integer-valued potential on the $61$ profiles of a $111$-cap, and let $z \in \Zz^7$ be any integer weight vector. Over the $510$ normalized admissible grids in $\mathcal{G}_{\mathrm{norm}}(p, 20, 45)$ (with $q = 243, D = 121$), define
+\begin{equation}\label{eq:inner-Bf}
+  \delta(z, f) := 121 \min_{(A, B, C) \in \mathcal{G}_{\mathrm{norm}}(p, 20, 45)} \left(z \cdot X - \sum_{j=0}^{2} f(Y_j)\right) - z \cdot V_{243}(p),
+  \qquad B_f := f(p) - \delta(z, f).
+\end{equation}
+Then every $111$-cap $\Sigma_0 \subseteq \Ff_3^6$ satisfies
+\begin{equation}\label{eq:sum-f}
+  \sum_{\text{all } 364 \text{ directions } \mu \text{ of } \Sigma_0} f(p_\mu) \;\le\; B_f.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:dim6-forced}, fix a direction $\mu_0$ of $\Sigma_0$ with profile $p = (45, 45, 21)$. As $\ell$ ranges over the $121$ directions of $\ker(\mu_0)$, Lemma~\ref{lem:cert}\textup{(a)} ensures that each refinement grid is equivalent to an element of $\mathcal{G}_{\mathrm{norm}}(p, 20, 45)$ with the same $X(\ell)$ and companion multiset $\{Y_0(\ell), Y_1(\ell), Y_2(\ell)\}$, and these $3 \cdot 121 = 363$ companion directions partition all $363$ directions of $\Sigma_0$ other than $\mu_0$. Summing the pointwise inequality
+\[
+  z \cdot X(\ell) - \sum_{j=0}^{2} f(Y_j(\ell)) \;\ge\; \min_{(A,B,C) \in \mathcal{G}_{\mathrm{norm}}(p, 20, 45)} \left(z \cdot X - \sum_{j=0}^{2} f(Y_j)\right)
+\]
+over all $121$ directions $\ell$ and applying Proposition~\ref{prop:refinement} ($\sum_{\ell} X(\ell) = V_{243}(p)$) yields
+\[
+  z \cdot V_{243}(p) - \sum_{\mu \ne \mu_0} f(p_\mu) \;\ge\; \delta(z, f) + z \cdot V_{243}(p).
+\]
+Cancelling $z \cdot V_{243}(p)$ gives $\sum_{\mu \ne \mu_0} f(p_\mu) \le -\delta(z, f)$. Adding $f(p_{\mu_0}) = f(p)$ to both sides produces~\eqref{eq:sum-f}.
+\end{proof}
+
+The structure of the LP-derived dual potential $f$ over the $61$ profiles in $\mathcal{P}_{111}$ has a clean geometric interpretation. Among the $61$ profiles of sum $111$ with maximum entry at most $45$, direct inspection of the $510$ admissible grids in $\mathcal{G}_{\mathrm{norm}}(p, 20, 45)$ reveals that the two profiles $(45, 37, 29)$ and $(45, 38, 28)$ never appear among the companion profiles $Y_0, Y_1, Y_2$ (and hence cannot occur as hyperplane profiles of any $111$-cap in $\Ff_3^6$). Accordingly, in all three coupled certificates, the dual potential $f$ places its maximal capped weight $+5 \times 10^9$ on $(45, 37, 29)$ and $(45, 38, 28)$ at zero cost to the inner upper bound $B_f$, while assigning positive weights (peaking near $+1.55 \times 10^9$ at the flat profile $(37, 37, 37)$) to balanced profiles and deeply negative weights (down to $-5 \times 10^9$ at $(45, 33, 33)$ and $(45, 45, 21)$) to the remaining extreme $45$-entry profiles, thereby transferring the global $364$-direction structure of each $111$-point layer into the outer $285$-cap linear program without ever assuming that $p$-directions align across layers.
+
+\begin{lemma}[Coupled outer certificate criterion]\label{lem:coupled}
+Let $t = (a, b, c) \in \mathcal{C}_{\min}(285, 2187, 112)$ have $k := |\{r \in \{0, 1, 2\} : t_r = 111\}|$ layers of size $111$. Given an outer weight vector $w \in \Zz^7$ together with an inner pair $(z, f)$ as in Lemma~\ref{lem:inner111} (or $f \equiv 0$, $B_f = 0$ for basic certificates), define for each outer grid $(A, B, C) \in \mathcal{G}_{\mathrm{norm}}(t, 45, 112)$ the row potential sum
+\[
+  G(A, B, C) := \sum_{\substack{R \in \{A, B, C\} \\ |R| = 111}} f(\sort(R)),
+\]
+and set
+\begin{equation}\label{eq:M-margin}
+  \calM(t, w, z, f) := 364 \min_{(A, B, C) \in \mathcal{G}_{\mathrm{norm}}(t, 45, 112)} \bigl(w \cdot X + G(A, B, C)\bigr)
+  \;-\; w \cdot V_{729}(t) \;-\; k B_f.
+\end{equation}
+If a $285$-cap in $\Ff_3^7$ has global minimum direction profile $t$, then $\calM(t, w, z, f) \le 0$. Conversely, $\calM(t, w, z, f) > 0$ excludes $t$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\Sigma \subseteq \Ff_3^7$ is a $285$-cap with global minimum direction $\lambda_0$ of profile $t = (a, b, c)$. As $\ell$ runs over the $D = 364$ directions of $\ker(\lambda_0)$, it restricts bijectively to all $364$ directions inside each fixed layer ($t_0 = 0, 1, 2$). Therefore, summing $w \cdot X(\ell) + G(\ell)$ over all $364$ refinements and applying Proposition~\ref{prop:refinement} together with Lemma~\ref{lem:inner111} on each of the $k$ layers of size $111$ gives
+\[
+  364 \min_{(A, B, C) \in \mathcal{G}_{\mathrm{norm}}(t, 45, 112)} \bigl(w \cdot X + G(A, B, C)\bigr)
+  \;\le\; \sum_{\ell} \bigl(w \cdot X(\ell) + G(\ell)\bigr)
+  \;\le\; w \cdot V_{729}(t) + k B_f,
+\]
+which rearranges to $\calM(t, w, z, f) \le 0$. Note that when $k = 2$ (profile $(111, 111, 63)$), Lemma~\ref{lem:inner111} is applied independently to the two $111$-point layers, contributing $2 B_f$ with no alignment assumption between their $p$-directions.
+\end{proof}
+
+\subsection{Completion of the proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1}}\label{sec:proof-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Propositions~\ref{prop:small}, \ref{prop:dim4}, \ref{prop:glue44}, \ref{prop:dim6-forced}, Corollary~\ref{cor:dim5}, and Theorem~\ref{thm:dim6} to establish all low-dimensional bounds and spectra up to dimension six from first principles. For dimension seven, suppose a $285$-cap exists in $\Ff_3^7$. By Corollary~\ref{cor:min-dir}\textup{(b)}, its global minimum direction profile $t$ belongs to the $16$-element set $\mathcal{C}_{\min}(285, 2187, 112)$ listed in Table~\ref{tab:dim7}.
+
+For the $13$ basic profiles we apply Lemma~\ref{lem:coupled} with $f \equiv 0, B_f = 0$ and the exact integer weight vectors $w \in \Zz^7$ in Table~\ref{tab:weights}. For the three coupled profiles $(111, 111, 63)$, $(111, 110, 64)$, and $(111, 109, 65)$, we apply Lemma~\ref{lem:inner111} and Lemma~\ref{lem:coupled} with the integer tuples $(w, z, f)$ stored in \texttt{verify\_upper\_bound.py} (with $w$ and $z$ displayed in Table~\ref{tab:weights}), yielding inner bounds
+\[
+  B_f = 124{,}918 \quad \text{for } (111, 111, 63), \qquad
+  B_f = 30{,}928 \quad \text{for } (111, 110, 64), \qquad
+  B_f = 21{,}946 \quad \text{for } (111, 109, 65),
+\]
+where the first bound is applied twice ($k = 2$) in~\eqref{eq:M-margin}. As recorded in Table~\ref{tab:dim7}, every one of the $16$ cases produces a strictly positive exact integer margin $\calM > 0$, contradicting Lemma~\ref{lem:coupled}. Hence no $285$-cap exists in $\Ff_3^7$. Since any larger cap contains a $285$-element subset that is itself a cap, we conclude $a(7) \le 284$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Refutation of all $16$ candidate global minimum profiles for a $285$-cap in $\Ff_3^7$ ($q = 729, D = 364$). For the three coupled cases ($k \in \{1, 2\}$), $B_f$ is certified over all $510$ inner grids refining $p = (45, 45, 21)$. All $16$ exact margins agree bit-for-bit between Python (\texttt{verify\_upper\_bound.py}) and signed $128$-bit unnormalized C++ (\texttt{audit.cpp}).}\label{tab:dim7}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{} c c r r r r @{}}
+\toprule
+Minimum profile $t$ & Type & $B_f$ & Python norm.\ grids & C++ ordered grids & Exact margin $\calM$ \\
+\midrule
+$(112, 112, 61)$ & basic & $0$ & $1{,}639$ & $12{,}285$ & $178{,}434{,}400{,}164$ \\
+$(112, 111, 62)$ & basic & $0$ & $71{,}931$ & $595{,}422$ & $48{,}105{,}389{,}304$ \\
+$(112, 110, 63)$ & basic & $0$ & $74{,}796$ & $620{,}244$ & $34{,}335{,}103{,}350$ \\
+$(111, 111, 63)$ & coupled ($k=2$) & $124{,}918$ & $2{,}300{,}503$ & $33{,}590{,}611$ & $4{,}652{,}127{,}563$ \\
+$(112, 109, 64)$ & basic & $0$ & $76{,}872$ & $642{,}267$ & $94{,}888{,}030{,}368$ \\
+$(111, 110, 64)$ & coupled ($k=1$) & $30{,}928$ & $2{,}390{,}885$ & $34{,}993{,}917$ & $1{,}339{,}262{,}838$ \\
+$(112, 108, 65)$ & basic & $0$ & $79{,}383$ & $660{,}573$ & $60{,}986{,}650{,}560$ \\
+$(111, 109, 65)$ & coupled ($k=1$) & $21{,}946$ & $2{,}456{,}060$ & $36{,}189{,}531$ & $16{,}125{,}468{,}414$ \\
+$(110, 110, 65)$ & basic & $0$ & $2{,}443{,}280$ & $36{,}318{,}798$ & $902{,}638{,}980$ \\
+$(112, 107, 66)$ & basic & $0$ & $80{,}949$ & $674{,}739$ & $93{,}976{,}465{,}128$ \\
+$(111, 108, 66)$ & basic & $0$ & $2{,}527{,}862$ & $37{,}138{,}975$ & $2{,}646{,}681{,}780$ \\
+$(110, 109, 66)$ & basic & $0$ & $2{,}498{,}819$ & $37{,}394{,}109$ & $12{,}899{,}277{,}318$ \\
+$(112, 106, 67)$ & basic & $0$ & $81{,}512$ & $683{,}802$ & $9{,}038{,}090{,}898$ \\
+$(111, 107, 67)$ & basic & $0$ & $2{,}568{,}148$ & $37{,}786{,}833$ & $20{,}166{,}267{,}285$ \\
+$(110, 108, 67)$ & basic & $0$ & $2{,}557{,}850$ & $38{,}162{,}943$ & $17{,}806{,}072{,}308$ \\
+$(109, 109, 67)$ & basic & $0$ & $2{,}558{,}295$ & $38{,}288{,}160$ & $9{,}720{,}462{,}441$ \\
+\midrule
+Total & $16$ profiles & & $22{,}768{,}784$ & $333{,}753{,}209$ & all $> 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exact integer weight vectors $w = (w_{S(A)}, w_{U(A)}, w_{S(B)}, w_{U(B)}, w_{S(C)}, w_{U(C)}, w_T) \in \Zz^7$ for all $24$ certificates (dimensions $6$ and $7$) and the three inner weight vectors $z \in \Zz^7$ on $p = (45, 45, 21)$. The three accompanying $61$-entry integer potential vectors $f$ on $\mathcal{P}_{111}$ are stored verbatim in \texttt{verify\_upper\_bound.py}.}\label{tab:weights}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{} l r r r r r r r @{}}
+\toprule
+Profile (role) & $w_{S(A)}$ & $w_{U(A)}$ & $w_{S(B)}$ & $w_{U(B)}$ & $w_{S(C)}$ & $w_{U(C)}$ & $w_T$ \\
+\midrule
+$(45, 44, 22)$ & $-57098765$ & $-7544582$ & $12847222$ & $1273148$ & $0$ & $0$ & $2777778$ \\
+$(45, 43, 23)$ & $-60856101$ & $-7544582$ & $7573788$ & $443885$ & $5006711$ & $195934$ & $2718796$ \\
+$(44, 44, 23)$ & $18845523$ & $1457979$ & $18845523$ & $1457979$ & $2046366$ & $-175177$ & $2717391$ \\
+$(45, 42, 24)$ & $-62399151$ & $-7544582$ & $5814124$ & $320016$ & $5814124$ & $474416$ & $2667549$ \\
+$(44, 43, 24)$ & $14535596$ & $1114617$ & $9291464$ & $513333$ & $6228159$ & $321824$ & $2664729$ \\
+$(45, 44, 23)$ & $-61683105$ & $-7544582$ & $18266908$ & $1715982$ & $0$ & $0$ & $2657005$ \\
+$(45, 43, 24)$ & $-61459067$ & $-7544582$ & $4159678$ & $243791$ & $6253230$ & $521102$ & $2605512$ \\
+$(44, 44, 24)$ & $15023798$ & $1335310$ & $15023798$ & $1335310$ & $7340038$ & $-306226$ & $2604167$ \\
+\midrule
+$(112, 112, 61)$ & $-26337115$ & $-1158421$ & $-26337115$ & $-1150418$ & $393891$ & $-12481$ & $475703$ \\
+$(112, 111, 62)$ & $-26337115$ & $-1203557$ & $4454181$ & $164246$ & $1289270$ & $35973$ & $472246$ \\
+$(112, 110, 63)$ & $-26337115$ & $-1206774$ & $3918295$ & $131437$ & $835913$ & $18635$ & $468975$ \\
+$(111, 111, 63)$ (outer) & $21048268$ & $578496$ & $21048268$ & $578496$ & $2110218$ & $22863$ & $468937$ \\
+$(111, 111, 63)$ (inner $z$) & $-67901235$ & $-3361599$ & $-67901235$ & $-3361599$ & $-42747400$ & $-2117697$ & $-7198552$ \\
+$(112, 109, 64)$ & $-26337115$ & $-1189692$ & $3618170$ & $123334$ & $1653688$ & $45503$ & $465883$ \\
+$(111, 110, 64)$ (outer) & $21090369$ & $583058$ & $3994420$ & $110634$ & $2459804$ & $42266$ & $465807$ \\
+$(111, 110, 64)$ (inner $z$) & $-67901235$ & $-3266866$ & $-67901235$ & $-3266866$ & $-45345872$ & $-1911603$ & $-7758133$ \\
+$(112, 108, 65)$ & $-26337115$ & $-1177565$ & $2553924$ & $83598$ & $2445550$ & $67197$ & $462963$ \\
+$(111, 109, 65)$ (outer) & $20548914$ & $567859$ & $3281757$ & $86837$ & $3000271$ & $63180$ & $462848$ \\
+$(111, 109, 65)$ (inner $z$) & $-67901235$ & $-3271023$ & $-67901235$ & $-3271023$ & $-45935571$ & $-1859934$ & $-7837009$ \\
+$(110, 110, 65)$ & $4775511$ & $150162$ & $4775511$ & $150162$ & $2404059$ & $31785$ & $462810$ \\
+$(112, 107, 66)$ & $-26337115$ & $-1164398$ & $2982055$ & $97039$ & $2439385$ & $66730$ & $460210$ \\
+$(111, 108, 66)$ & $5374212$ & $181712$ & $3952502$ & $123581$ & $2538911$ & $55699$ & $460056$ \\
+$(110, 109, 66)$ & $4845980$ & $158798$ & $4366819$ & $139330$ & $2558339$ & $54204$ & $459979$ \\
+$(112, 106, 67)$ & $-26337115$ & $-1143745$ & $3521673$ & $118057$ & $2365395$ & $69121$ & $457618$ \\
+$(111, 107, 67)$ & $5547489$ & $192936$ & $3428881$ & $107183$ & $2720533$ & $73531$ & $457425$ \\
+$(110, 108, 67)$ & $4773362$ & $160831$ & $3749837$ & $119716$ & $2844533$ & $76298$ & $457309$ \\
+$(109, 109, 67)$ & $4022084$ & $130685$ & $3953675$ & $127945$ & $3121088$ & $72650$ & $457271$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Computational verification, independent cross-checks, and open problems}\label{sec:verify}
+
+Although numerical linear programming with constraint generation was used during discovery to locate candidate dual multipliers, no floating-point arithmetic, external solver, precomputed witness file, or network connection enters the proof verification. The verification bundle accompanying this preprint consists of four compact source files:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \texttt{verify\_upper\_bound.py} ($467$ lines): standalone Python $3.10+$ certificate checker importing only \texttt{fractions.Fraction}, refusing execution if assertions are disabled (\texttt{-O}). It uses unbounded Python integers and exact rationals throughout, explicitly checks $0 \notin Q$ and $Q = -Q$ in \texttt{classify4()}, asserts $c \ge 2$ in \texttt{glue44()}, guards row potential evaluation in \texttt{gap()} via \texttt{if bonus and not inner and n == 111:}, verifies completeness of certificate keys against \texttt{minimum\_cases()}, and executes the entire proof from dimension $1$ to $a(7) \le 284$ in $43.5\,\mathrm{s}$.
+  \item \texttt{check\_glue.cpp} ($59$ lines): independent C++17 re-verification of Proposition~\ref{prop:glue44} using $128$-bit bitmasks (\texttt{\_\_uint128\_t}) with only $0 \in C$, without difference-orbit reduction and without central-symmetry pruning on $B$, completing all six exclusions in $5.0\,\mathrm{s}$.
+  \item \texttt{audit.cpp} ($129$ lines) and \texttt{audit.py} ($24$ lines): independent C++17 certificate verifier that drops all row normalization, retains the true sign on layer $2$, recovers $T$ via the cubic identity~\eqref{eq:18T}, computes the multiplicity of $111$-point layers generally as \texttt{(a == 111) + (b == 111) + (c == 111)}, and performs all cost accumulations and margin subtractions in signed $128$-bit integer arithmetic (\texttt{\_\_int128}). Processing $1{,}455{,}232$ ordered dimension-$6$ grids and $333{,}753{,}209$ ordered dimension-$7$ grids in $8.6\,\mathrm{s}$, it matches all $24$ integer margins of \texttt{verify\_upper\_bound.py} exactly.
+\end{enumerate}
+
+\begin{samepage}
+To reproduce every check from scratch in a directory containing these four files:
+\begin{quote}\small
+\begin{verbatim}
+python3 -I -S -B verify_upper_bound.py | tee upper.log
+g++ -std=c++17 -O3 -march=native check_glue.cpp -o check_glue && ./check_glue
+g++ -std=c++17 -O3 -march=native audit.cpp -o audit && python3 -B audit.py
+\end{verbatim}
+\end{quote}
+\end{samepage}
+The first command ends with \texttt{PASS. No 285-cap in dimension 7. Hence a(7) <= 284.} (exit code $0$); the second prints all six excluded dimension-$5$ profiles; the third prints all $24$ unnormalized grid counts and margins followed by \texttt{All margins agree}.
+
+Several natural open problems remain. First, a wide gap persists in dimension seven between the classical lower bound $236$ and our new upper bound $284$, and it remains open whether $a(7) = 236$ or whether larger caps exist in $\Ff_3^7$. Second, it is natural to ask whether whole-distribution inner dual inequalities on $110$-point layers (or coupled constraints across $284$-cap profiles) can push the upper bound below $284$, and how much $a(7) \le 284$ combined with the present framework sharpens upper bounds in dimensions $8$, $9$, and $10$. Third, formalizing the complete chain of finite searches and integer certificates inside a proof assistant such as Lean~4 remains an appealing standalone engineering project.
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, certificate discovery, code auditing, and exposition. Independent human specialist peer review and Lean~4 formalization remain pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+
+\noindent\textbf{AI-assistance and verification transparency.} GPT-6.3 Astra assisted with mathematical proof development, LP certificate discovery, and exposition, and independent cross-family adversarial verification audited both the mathematical arguments and the verification code. All combinatorial searches and integer dual certificates are independently verified in exact unbounded-integer Python (\texttt{verify\_upper\_bound.py}) and signed $128$-bit C++ (\texttt{audit.cpp}, \texttt{check\_glue.cpp}). No Lean~4 formalization is claimed; independent human specialist peer review and formal verification in a proof assistant remain pending.
+
+\smallskip
+\noindent\textbf{Data availability.} The complete manuscript source (\texttt{paper.tex}), the standalone zero-float Python verifier (\texttt{verify\_upper\_bound.py}), and the independent C++ cross-checkers (\texttt{check\_glue.cpp}, \texttt{audit.cpp}, \texttt{audit.py}) are archived alongside this preprint in the accompanying source bundle and in the public repository \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/capset-f3-7-upper-bound-284}.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{BE02}
+J.~Bierbrauer and Y.~Edel,
+\emph{Bounds on affine caps},
+J. Combin. Des. \textbf{10} (2002), no.~2, 111--115,
+doi:10.1002/jcd.10000.
+
+\bibitem{CF94}
+A.~R. Calderbank and P.~C. Fishburn,
+\emph{Maximal three-independent subsets of $\{0, 1, 2\}^n$},
+Des. Codes Cryptogr. \textbf{4} (1994), no.~3, 203--211,
+doi:10.1007/BF01388452.
+
+\bibitem{DM03}
+B.~L. Davis and D.~Maclagan,
+\emph{The card game Set},
+Math. Intelligencer \textbf{25} (2003), no.~3, 33--40,
+doi:10.1007/BF02984846.
+
+\bibitem{Ede04}
+Y.~Edel,
+\emph{Extensions of generalized product caps},
+Des. Codes Cryptogr. \textbf{31} (2004), no.~1, 5--14,
+doi:10.1023/A:1027365901231.
+
+\bibitem{EB01}
+Y.~Edel and J.~Bierbrauer,
+\emph{Large caps in small spaces},
+Des. Codes Cryptogr. \textbf{23} (2001), no.~2, 197--212,
+doi:10.1023/\allowbreak A:1011216716700.
+
+\bibitem{EFLS02}
+Y.~Edel, S.~Ferret, I.~Landjev, and L.~Storme,
+\emph{The classification of the largest caps in $\mathrm{AG}(5, 3)$},
+J. Combin. Theory Ser. A \textbf{99} (2002), no.~1, 95--110,
+doi:10.1006/jcta.2002.3261.
+
+\bibitem{EG17}
+J.~S. Ellenberg and D.~Gijswijt,
+\emph{On large subsets of $\mathbb{F}_q^n$ with no three-term arithmetic progression},
+Ann. of Math. (2) \textbf{185} (2017), no.~1, 339--343,
+doi:10.4007/annals.2017.185.1.8.
+
+\bibitem{Has26}
+K.~Hashimoto,
+\emph{A Recursive Codimension-2 Affine-Plane Flag Hierarchy and Exact Integer Farkas Certificates for Cap Sets in $\mathrm{AG}(n, 3)$},
+Zenodo preprint, v1.0.0, 5 December 2026,
+doi:10.5281/zenodo.24850387.
+
+\bibitem{Pel71}
+G.~Pellegrino,
+\emph{Sul massimo ordine delle calotte in $S_{4,3}$},
+Matematiche (Catania) \textbf{25} (1970/1971), 149--157.
+
+\bibitem{Pot08}
+A.~Potechin,
+\emph{Maximal caps in $\mathrm{AG}(6, 3)$},
+Des. Codes Cryptogr. \textbf{46} (2008), no.~3, 243--259,
+doi:10.1007/s10623-007-9132-z.
+
+\bibitem{RP24}
+B.~Romera-Paredes, M.~Barekatain, A.~Novikov, M.~Balog, M.~P. Kumar, E.~Dupont, F.~J.~R. Ruiz, J.~S. Ellenberg, P.~Wang, O.~Fawzi, P.~Kohli, and A.~Fawzi,
+\emph{Mathematical discoveries from program search with large language models},
+Nature \textbf{625} (2024), 468--475,
+doi:10.1038/s41586-023-06924-6.
+
+\bibitem{Tha22}
+H.~R. Thackeray,
+\emph{The cap set problem: Up to dimension 7},
+preprint, arXiv:2206.09804v1 (2022).
+
+\end{thebibliography}
+
+\end{document}

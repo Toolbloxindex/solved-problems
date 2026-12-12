@@ -1,0 +1,945 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Ee}{\mathbb{E}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Qq}{\mathbb{Q}}
+\newcommand{\Rr}{\mathbb{R}}
+\newcommand{\Zz}{\mathbb{Z}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Dbin}{D_{\mathrm{bin}}}
+\newcommand{\ucap}{u_{\mathrm{cap}}}
+\newcommand{\Mexp}{M_{\exp}}
+\newcommand{\bv}{\mathbf{c}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\hypersetup{
+  pdftitle={Breaking the 0.39 Barrier for Frankl's Union-Closed Sets Conjecture via Resampled Decompositions and Exact Rational Certificates},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Union-closed sets conjecture, Frankl's conjecture, Shannon entropy, conditional resampling, exact rational certificates, interval arithmetic}
+}
+
+\title[Breaking the 0.39 Barrier for Frankl's Union-Closed Sets Conjecture]{Breaking the 0.39 Barrier for Frankl's Union-Closed Sets Conjecture via Resampled Decompositions and Exact Rational Certificates}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+
+\date{12 December 2026}
+
+\subjclass[2020]{Primary 05D05; Secondary 94A17}
+
+\keywords{Union-closed sets conjecture, Frankl's conjecture, Shannon entropy, conditional resampling, exact rational certificates, interval arithmetic}
+
+\thanks{\emph{AI-assistance and verification disclosure:} AI mathematical reasoning tools (GPT-6.3 Astra, an independent cross-family adversarial audit, and an independent 80-digit \texttt{decimal} cross-check) assisted with proof development, stress-testing, exposition, and verification scripting. Every finite inequality in the certificate is verified by the standalone zero-float standard-library Python script \texttt{verify\_union\_closed.py} using exact integer and \texttt{fractions.Fraction} arithmetic only ($29{,}524$ unordered grid rows, $738{,}000$ interval-certified exponentials, $5{,}279$ direct entropy audits, and $40$ whole-law checks). Independent human specialist peer review and Lean~4 formalization remain pending; the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every finite union-closed family of distinct finite sets with nonempty union contains an element belonging to strictly more than $781/2000 = 0.3905$ of its members, providing the first rigorous lower bound exceeding $0.39$ for Frankl's 1979 union-closed sets conjecture. The proof establishes a distribution-free entropy inequality for two coupled outputs formed from an arbitrary random binary word: given two independent draws and their coordinatewise union $Z = X \cup Y$, sample two conditionally independent ordered decompositions $(X^1, Y^1)$ and $(X^2, Y^2)$ given the entire union and set $U = X^1 \cup X^2$. Whenever every coordinate omission probability satisfies $\Pr(X_i = 0) \ge 1219/2000$, we show that $(1 - w) H(Z) + w H(U) \ge (1 + \eta) H(X)$ with $w = 8/25$ and $\eta = 1/20000$. Two conditioning costs arise from observing the future of the union and tracking both decomposition histories, and both are paid out of the single independent-union chain-rule gap without overcounting. Coordinates of low conditional entropy are handled by a convex product estimate, while higher-entropy coordinates are refined onto a $121$-node grid across four entropy bins, reduced to a three-outcome posterior via a symmetrized binary-entropy inequality, and eliminated analytically via convexity and a Gibbs variational bound. The resulting $29{,}524$ unordered grid rows ($738{,}000$ outward-rounded exponential tests) are certified in exact integer and rational arithmetic by a standalone zero-float Python script.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Frankl's union-closed sets conjecture, formulated in 1979 and recorded in print by Duffus~\cite{Duf85} (see also the survey of Bruhn and Schaudt~\cite{BS15}), asserts that every finite union-closed family $\cF$ of distinct finite sets with nonempty union contains an element belonging to at least half of the members of $\cF$. For more than four decades no universal constant lower bound was known. In November 2022, Gilmer~\cite{Gil22} achieved a breakthrough via Shannon entropy, proving a constant lower bound of $0.01$ by comparing the entropy of a uniform member $X \in \cF$ with that of the union $X \cup Y$ of two independent copies. Within days, Sawin~\cite{Saw22}, Chase and Lovett~\cite{CL22}, Alweiss, Huang, and Sellke~\cite{AHS24}, and Pebody~\cite{Peb22} sharpened Gilmer's independent-union analysis to the threshold $\frac{3 - \sqrt{5}}{2} \approx 0.3819660$, which is sharp for the approximate union-closed problem~\cite{CL22} and for the single independent-union inequality.
+
+Subsequent improvements combined the independent union with additional coupled experiments. Following Sawin's observation~\cite{Saw22}, Yu~\cite{Yu23} and Cambie~\cite{Cam22} achieved bounds near $0.38234$ via convex combinations of couplings, and Liu~\cite{Liu23} introduced conditionally i.i.d.\ couplings yielding $\approx 0.38271$ under numerical hypotheses. More recently, Jiang~\cite{Jia26} proved the unconditional bound $0.38288525$ via global couplings, and Costa and Sadhu~\cite{CS26} proved $0.3828852549667978$ together with a ceiling near $0.38288526$ for their single-coordinate framework. In December 2026, two further preprints pushed past the single-coordinate ceiling: Astronage~\cite{Ast26} reported $0.3850905$ by tracking common-prefix insertions, and Yang and Zhang~\cite{YZ26} (10 December 2026) reported $0.3888$ by combining three sampling experiments including conditional resampling of pairs given multiplicities on a dynamically pruned retained set and the union on the complement.
+
+In this paper we break the $0.39$ barrier with a clean, self-contained proof yielding the exact rational threshold $781/2000 = 0.3905$.
+
+\begin{theorem}[Breaking the $0.39$ barrier for union-closed families]\label{thm:family}
+Every finite union-closed family $\cF$ of distinct finite sets with nonempty union has an element belonging to strictly more than $\frac{781}{2000} = 0.3905$ of its members.
+\end{theorem}
+
+Theorem~\ref{thm:family} improves the $3888/10000 = 0.3888$ bound of~\cite{YZ26} by $17/10000 = 0.0017$, the $3850905/10000000$ bound of~\cite{Ast26} by $54095/10000000$, and the $38271/100000$ value of~\cite{Liu23} by $779/100000$, while Frankl's conjectured threshold $1/2$ remains open.
+
+\subsection{The resampled-decomposition entropy theorem}\label{sec:entropy-thm}
+
+Throughout this paper all logarithms are natural logarithms ($\ln$), and all decimal constants denote exact rational numbers. Identify a finite set over a ground set of size $n$ with its binary word of membership bits in an arbitrary fixed coordinate order. Given an arbitrary random binary word $X = (X_1, \dots, X_n)$, sample an independent copy $Y$ of $X$ and form the coordinatewise union $Z := X \cup Y$. Conditional on the entire word $Z$, sample two conditionally independent ordered decompositions
+\[
+  P^1 = (X^1, Y^1), \qquad P^2 = (X^2, Y^2)
+\]
+from the conditional law of $(X, Y)$ given $X \cup Y = Z$, and form the resampled union $U := X^1 \cup X^2$. Equivalently, one may keep the original independent pair $(X, Y)$ as the first decomposition $P^1$ and resample only the second decomposition $P^2$ conditional on $Z = X \cup Y$.
+
+Fix the exact rational parameters
+\begin{equation}\label{eq:params}
+  s := \frac{1219}{2000}, \qquad w := \frac{8}{25}, \qquad
+  \lambda := \frac{1 - 2w}{w} = \frac{9}{8}, \qquad \eta := \frac{1}{20000}.
+\end{equation}
+
+\begin{theorem}[Resampled-decomposition entropy inequality]\label{thm:entropy}
+For every random binary word $X = (X_1, \dots, X_n)$ satisfying $\Pp(X_i = 0) \ge s = \frac{1219}{2000}$ for every coordinate $i \in \{1, \dots, n\}$,
+\begin{equation}\label{eq:main-ent}
+  (1 - w) H(Z) + w H(U) \;\ge\; (1 + \eta) H(X).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Divergence form and proof of Theorem~\ref{thm:family}]\label{cor:family}
+Let $\cF$ be a finite union-closed family of $N = |\cF|$ distinct finite sets with nonempty union. Under the marginal hypothesis $\Pp(X_i = 0) \ge s$ for all $i$, every probability law $\cL(X)$ supported on $\cF$ satisfies
+\begin{equation}\label{eq:div-form}
+  (1 - w) D\!\big(\cL(Z) \,\|\, \Unif(\cF)\big) + w D\!\big(\cL(U) \,\|\, \Unif(\cF)\big)
+  \;\le\; \ln N - (1 + \eta) H(X).
+\end{equation}
+In particular, Theorem~\ref{thm:entropy} implies Theorem~\ref{thm:family}.
+\end{corollary}
+
+\begin{proof}
+Because $\cF$ is union-closed and every arm $X, Y, X^1, X^2$ takes values in $\cF$, both $Z = X \cup Y$ and $U = X^1 \cup X^2$ are supported on $\cF$. For any law $\nu$ supported on $\cF$, expanding the Kullback--Leibler divergence against $\Unif(\cF)$ yields $D(\nu \| \Unif(\cF)) = \ln N - H(\nu)$, so~\eqref{eq:div-form} is equivalent to~\eqref{eq:main-ent}.
+
+To deduce Theorem~\ref{thm:family}, if $N = 1$ then the unique member of $\cF$ is nonempty and each of its elements has frequency $1 > 781/2000$. If $N \ge 2$ and every element had frequency at most $1 - s = 781/2000$, then taking $X \sim \Unif(\cF)$ would satisfy $\Pp(X_i = 0) \ge s$ for all $i$ with $H(X) = \ln N > 0$. Because both divergences on the left of~\eqref{eq:div-form} are nonnegative,~\eqref{eq:div-form} would give $0 \le -\eta \ln N < 0$, a contradiction.
+\end{proof}
+
+Notice that this mechanism compares two union-supported outputs directly without needing any lower bound on the number of minimal members of $\cF$.
+
+\begin{table}[t]
+\centering
+\caption{Progression of universal constant lower bounds on the maximum element frequency in finite union-closed families with nonempty union, from Gilmer's breakthrough past the $0.39$ barrier.}\label{tab:progression}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{} l l l r @{}}
+\toprule
+Reference & Year & Method summary & Lower bound \\
+\midrule
+Gilmer~\cite{Gil22} & 2022 & Independent union $X \cup Y$ (entropy method) & $0.0100000$ \\
+Sawin~\cite{Saw22}; Chase--Lovett~\cite{CL22}; & 2022 & Sharp independent-union threshold $(3-\sqrt{5})/2$ & $0.3819660$ \\
+\quad Alweiss--Huang--Sellke~\cite{AHS24}; Pebody~\cite{Peb22} & & & \\
+Yu~\cite{Yu23}; Cambie~\cite{Cam22} & 2022--23 & Convex combination of couplings (after Sawin) & $\approx 0.3823400$ \\
+Liu~\cite{Liu23} & 2023 & Conditionally i.i.d.\ coupling (numerical hyp.) & $\approx 0.3827100$ \\
+Jiang~\cite{Jia26} & 2026 & Global coupling balancing union multiplicities & $0.3828853$ \\
+Costa--Sadhu~\cite{CS26} & 2026 & Combined protocols (single-coord.\ ceiling) & $0.3828853$ \\
+Astronage~\cite{Ast26} & 2026 & Common-prefix insertions and trace decoding & $0.3850905$ \\
+Yang--Zhang~\cite{YZ26} & 2026 & Multi-experiment resampling with retained set & $0.3888000$ \\
+\textbf{This paper (Theorem~\ref{thm:family})} & \textbf{2026} & \textbf{Union-only resampled decompositions} & \textbf{$781/2000 = 0.3905$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\textwidth,
+  height=5.6cm,
+  ylabel={Universal frequency lower bound $c$},
+  ymin=0.3814, ymax=0.3922,
+  xmin=0.4, xmax=7.6,
+  xtick={1,2,3,4,5,6,7},
+  xticklabels={
+    {\shortstack{Sawin et al.\\2022}},
+    {\shortstack{Yu / Cambie\\2022--23}},
+    {\shortstack{Liu\\2023}},
+    {\shortstack{Jiang / CS\\2026}},
+    {\shortstack{Astronage\\Dec 2026}},
+    {\shortstack{Yang--Zhang\\Dec 2026}},
+    {\shortstack{\textbf{This paper}\\Dec 2026}}
+  },
+  xticklabel style={font=\scriptsize, align=center},
+  ytick={0.382,0.384,0.386,0.388,0.390},
+  yticklabels={$0.382$,$0.384$,$0.386$,$0.388$,$0.390$},
+  yticklabel style={font=\footnotesize},
+  label style={font=\small},
+  ymajorgrids=true,
+  grid style={dashed,gray!28},
+]
+\addplot[dashed, thick, color=red!70!black, domain=0.4:7.6] {0.3900};
+\node[anchor=south west, font=\scriptsize, color=red!70!black] at (axis cs:0.55,0.39012) {$0.39$ barrier};
+
+\addplot[thick, color=blue!72!black, mark=*, mark size=2.1pt] coordinates {
+  (1,0.3819660)
+  (2,0.3823400)
+  (3,0.3827100)
+  (4,0.3828853)
+  (5,0.3850905)
+  (6,0.3888000)
+  (7,0.3905000)
+};
+
+\addplot[only marks, mark=star, mark size=3.6pt, color=orange!85!black, thick] coordinates {
+  (7,0.3905000)
+};
+
+\node[anchor=south, font=\scriptsize, color=black!80] at (axis cs:1,0.38222) {$0.38197$};
+\node[anchor=south, font=\scriptsize, color=black!80] at (axis cs:2,0.38260) {$0.38234$};
+\node[anchor=south, font=\scriptsize, color=black!80] at (axis cs:3,0.38297) {$0.38271$};
+\node[anchor=north west, font=\scriptsize, color=black!80] at (axis cs:4.06,0.38288) {$0.38289$};
+\node[anchor=south east, font=\scriptsize, color=black!80] at (axis cs:4.92,0.38528) {$0.38509$};
+\node[anchor=south east, font=\scriptsize, color=black!80] at (axis cs:5.90,0.38892) {$0.38880$};
+\node[anchor=south east, font=\scriptsize\bfseries, color=blue!65!black] at (axis cs:6.95,0.39082) {$781/2000 = 0.39050$};
+\end{axis}
+\end{tikzpicture}
+\caption{Evolution of universal frequency lower bounds for Frankl's union-closed sets conjecture since November 2022 (see Table~\ref{tab:progression}). Theorem~\ref{thm:family} breaks the $0.39$ barrier by $+0.0017$ over Yang and Zhang~\cite{YZ26} and $+0.00853$ over the independent-union threshold $\frac{3-\sqrt{5}}{2}$.}\label{fig:progression}
+\end{figure}
+
+\subsection{Context, attribution, and overview of the proof}\label{sec:overview}
+
+The resampling construction in Theorem~\ref{thm:entropy} was inspired by Section~4.3 of Yang and Zhang~\cite{YZ26}, where pairs are resampled conditionally on counts over a retained coordinate subset and the union on the remaining coordinates. Our construction instead conditions solely on the entire union $Z = X \cup Y$ on \emph{all} coordinates (corresponding to the empty retained set in that rule). At any present coordinate ($Z_i = 1$), arm exchangeability ensures that the conditional probability $r = \Pp(X_i^1 = 0 \mid Z)$ that a selected arm omits site $i$ is at most $1/2$, even after observing the full union $Z$, whereas at any absent coordinate ($Z_i = 0$) every arm omits it. Our low-entropy product estimate in Section~\ref{sec:low} follows Pebody's convex reweighting method~\cite{Peb22} (as presented in Lemma~3.4 of~\cite{YZ26}).
+
+The new contributions of this paper are: (i) the clean two-history entropy accounting for the union-only experiment, showing that both the future-union information and the cost of conditioning on two histories are simultaneously bounded by the independent-union chain-rule gap $G = H(Z) - \sum_i u_i$; (ii) the use of the conditional omission probability $r = \Pp(X_i^1 = 0 \mid Z) \le 1/2$ together with a symmetrized binary-entropy bound and bin-level centering; (iii) the analytic elimination of arbitrary three-outcome posteriors via the convexity of $g - 2h$ and a Gibbs variational bound; and (iv) a self-contained zero-float rational certificate checked by \texttt{verify\_union\_closed.py}. Crucially, our proof is completely self-contained and assumes no theorem, lemma, or numerical calculation from~\cite{Ast26,YZ26} (or from~\cite{Jia26,CS26,Liu23}), nor do we rely on independent verification of their bounds.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:costs} recalls our entropy conventions and proves the two global accounting bounds reducing Theorem~\ref{thm:entropy} to coordinatewise inequalities. Section~\ref{sec:low} handles coordinates of low conditional entropy ($e \le 1611/100000$). Section~\ref{sec:grid} introduces the $121$-node mean-preserving grid refinement and controls the entropy cost of attaching grid observations. Section~\ref{sec:posterior} reduces the high-entropy coordinate bound to a three-outcome posterior problem. Section~\ref{sec:local} introduces the four entropy bins and dual multipliers and proves sufficiency of the pairwise local inequality. Section~\ref{sec:elim} eliminates the arbitrary posterior analytically via convexity and a Gibbs bound, reducing each grid pair to $25$ explicit exponential inequalities. Section~\ref{sec:verify} details the exact integer and rational arithmetic in \texttt{verify\_union\_closed.py}, reviews structural edge cases, and summarizes the independent finite-law stress tests.
+
+\section{Entropy preliminaries and the two costs of conditioning}\label{sec:costs}
+
+For a finite probability vector $p = (p_j)$, write $H(p) := -\sum_j p_j \ln p_j$ with $0 \ln 0 := 0$. Conditional entropy $H(A \mid B)$ denotes the expectation over $B$ of the entropy of the conditional law of $A$ given $B$. Write $h(t) := H(t, 1 - t) = -t \ln t - (1 - t)\ln(1 - t)$ for $t \in [0, 1]$, and write the Kullback--Leibler divergence as $D(p \| q) := \sum_j p_j \ln(p_j / q_j)$, taken to be $+\infty$ if $p_j > 0$ where $q_j = 0$. All conditional laws below may be restricted to events of strictly positive probability.
+
+We rely only on standard elementary entropy facts. Differentiation yields $\ln t \le t - 1$ for $t > 0$, which applied to $q_j / p_j$ gives $D(p \| q) \ge 0$; comparing against the uniform law on a finite support of size $N$ gives $H(p) \le \ln N$. Factoring joint probabilities into marginal and conditional probabilities proves the chain rules for entropy and divergence. In particular, conditional mutual information
+\[
+  I(A; B \mid C) := H(A \mid C) - H(A \mid B, C)
+\]
+is the average divergence of the conditional joint law of $(A, B)$ given $C$ relative to the product of its conditional marginals, so it is symmetric and nonnegative. Consequently, conditioning cannot increase entropy, replacing either argument of mutual information by a deterministic function cannot increase it (data processing), and entropy is concave (the entropy of a mixture is at least its conditional entropy given the mixture index). We also use Jensen's inequality for finite distributions, which follows by induction from two-point convexity.
+
+For our random binary word $X = (X_1, \dots, X_n)$ and independent copy $Y$, put
+\[
+  P := (X, Y), \qquad P_i := (X_i, Y_i), \qquad T_i := P_{<i}, \qquad T_i^b := P^b_{<i} \;\; (b \in \{1, 2\}), \qquad V_i := (T_i^1, T_i^2).
+\]
+Unconditionally, each decomposition $P^b = (X^b, Y^b)$ has the same independent-pair law as $P$. In any expression involving a single history $T_i$, $Z$ denotes the union of $P$, and either decomposition $P^1$ or $P^2$ may play the role of $P$. Define
+\begin{equation}\label{eq:coord-defs}
+  e_i := H(X_i \mid X_{<i}), \qquad u_i := H(Z_i \mid T_i), \qquad v_i := H(Z_i \mid V_i),
+  \qquad G := H(Z) - \sum_{i=1}^n u_i.
+\end{equation}
+Because $Z_{<i}$ is a deterministic function of $T_i$, conditioning reduces entropy to give $u_i \le H(Z_i \mid Z_{<i})$, whence $G = \sum_{i=1}^n (H(Z_i \mid Z_{<i}) - u_i) \ge 0$. Also $v_i \le u_i$ for every $i$ since $V_i$ contains $T_i^1$.
+
+Observing the full union $Z$ during resampling induces correlations between coordinate $i$ and the future of $Z$, and bounding $H(U_i \mid U_{<i})$ requires conditioning on \emph{both} histories $V_i = (T_i^1, T_i^2)$ because a single decomposition prefix $T_i^1$ does not determine $U_{<i} = X^1_{<i} \cup X^2_{<i}$. The next two lemmas show that both costs are controlled by the same gap $G$.
+
+\begin{lemma}[Future information identity]\label{lem:future}
+Set $f_i := I(P_i; Z \mid T_i, Z_i)$ for each $i \in \{1, \dots, n\}$. Then
+\begin{equation}\label{eq:future-sum}
+  \sum_{i=1}^n f_i = G.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $Z_i$ is a deterministic function of $P_i$, the chain rule gives $H(P_i \mid T_i, Z_i) = H(P_i \mid T_i) - H(Z_i \mid T_i) = H(P_i \mid T_i) - u_i$. Summing over $i$ yields $\sum_{i=1}^n H(P_i \mid T_i, Z_i) = H(P) - \sum_{i=1}^n u_i$. On the other hand, because $Z$ is a deterministic function of $P$ and determines $Z_i$, the chain rule gives
+\[
+  \sum_{i=1}^n H(P_i \mid T_i, Z_i, Z) = \sum_{i=1}^n H(P_i \mid T_i, Z) = H(P \mid Z) = H(P) - H(Z).
+\]
+Subtracting the two identities gives $\sum_{i=1}^n f_i = H(Z) - \sum_{i=1}^n u_i = G$.
+\end{proof}
+
+\begin{lemma}[Cost of the second history]\label{lem:second-hist}
+We have
+\begin{equation}\label{eq:second-hist}
+  0 \;\le\; \sum_{i=1}^n (u_i - v_i) \;\le\; G.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The lower bound holds termwise since $v_i = H(Z_i \mid T_i^1, T_i^2) \le H(Z_i \mid T_i^1) = u_i$. For the upper bound, set $b_i := I(P_i^1; T_i^2 \mid T_i^1)$. By symmetry between the two decompositions, $I(P_i^2; T_i^1 \mid T_i^2) = b_i$. Because $Z_i$ is a function of $P_i^1$, data processing gives
+\[
+  b_i \;\ge\; I(Z_i; T_i^2 \mid T_i^1) = H(Z_i \mid T_i^1) - H(Z_i \mid T_i^1, T_i^2) = u_i - v_i.
+\]
+Moreover, conditional on $V_i$, $Z_i$ is a common deterministic function of both $P_i^1$ and $P_i^2$, so
+\[
+  I(P_i^1; P_i^2 \mid V_i) \;\ge\; I(Z_i; Z_i \mid V_i) = H(Z_i \mid V_i) = v_i.
+\]
+Because $P^1$ and $P^2$ are conditionally independent given their common deterministic function $Z$, we have $I(P^1; P^2) = H(P^1) - H(P^1 \mid P^2) = H(P^1) - H(P^1 \mid Z) = H(Z)$. Expanding $H(P^1)$, $H(P^2)$, and $H(P^1, P^2)$ in coordinate order gives
+\begin{align*}
+  H(Z) = I(P^1; P^2)
+  &= \sum_{i=1}^n \Big(H(P_i^1 \mid T_i^1) + H(P_i^2 \mid T_i^2) - H(P_i^1, P_i^2 \mid V_i)\Big) \\
+  &= \sum_{i=1}^n \Big(I(P_i^1; T_i^2 \mid T_i^1) + I(P_i^2; T_i^1 \mid T_i^2) + I(P_i^1; P_i^2 \mid V_i)\Big) \\
+  &= \sum_{i=1}^n \Big(2 b_i + I(P_i^1; P_i^2 \mid V_i)\Big)
+  \;\ge\; \sum_{i=1}^n (2 u_i - v_i).
+\end{align*}
+Subtracting $\sum_{i=1}^n u_i$ from both sides yields $G \ge \sum_{i=1}^n (u_i - v_i)$.
+\end{proof}
+
+\begin{proposition}[Reduction to coordinatewise estimates]\label{prop:local-reduction}
+Suppose that for every coordinate $i \in \{1, \dots, n\}$ there exists a real number $B_i$ satisfying
+\begin{equation}\label{eq:local-pair}
+  H(U_i \mid V_i) \;\ge\; v_i + B_i
+  \qquad\text{and}\qquad
+  u_i + w(B_i + \lambda f_i) \;\ge\; (1 + \eta) e_i.
+\end{equation}
+Then Theorem~\ref{thm:entropy} holds.
+\end{proposition}
+
+\begin{proof}
+Since $U_{<i} = X^1_{<i} \cup X^2_{<i}$ is a deterministic function of $V_i = (T_i^1, T_i^2)$, the chain rule and conditioning give $H(U) = \sum_{i=1}^n H(U_i \mid U_{<i}) \ge \sum_{i=1}^n H(U_i \mid V_i)$. Applying the first inequality of~\eqref{eq:local-pair}, the definition $H(Z) = \sum_{i=1}^n u_i + G$, and Lemma~\ref{lem:second-hist} yields
+\begin{align*}
+  (1 - w) H(Z) + w H(U)
+  &\ge (1 - w)\sum_{i=1}^n u_i + (1 - w) G + w \sum_{i=1}^n (v_i + B_i) \\
+  &= \sum_{i=1}^n (u_i + w B_i) + (1 - w) G - w \sum_{i=1}^n (u_i - v_i) \\
+  &\ge \sum_{i=1}^n (u_i + w B_i) + (1 - 2w) G.
+\end{align*}
+Because $1 - 2w = w \lambda$, Lemma~\ref{lem:future} and the second inequality of~\eqref{eq:local-pair} give
+\[
+  (1 - w) H(Z) + w H(U)
+  \;\ge\; \sum_{i=1}^n \big(u_i + w(B_i + \lambda f_i)\big)
+  \;\ge\; (1 + \eta) \sum_{i=1}^n e_i = (1 + \eta) H(X). \qedhere
+\]
+\end{proof}
+
+Note the accounting safeguard in Proposition~\ref{prop:local-reduction}: spending $w G$ in Lemma~\ref{lem:second-hist} leaves exactly $(1 - 2w) G = w \lambda G$ available for the future-information term in Lemma~\ref{lem:future}.
+
+\section{Coordinates of low conditional entropy}\label{sec:low}
+
+Fix a coordinate $i \in \{1, \dots, n\}$ and omit the subscript $i$ where clear. Let
+\[
+  Q := \Pp(X_i = 0 \mid X_{<i}), \qquad m := \Ee[Q] \ge s,
+  \qquad e := \Ee[h(Q)] = e_i, \qquad u := \Ee[h(Q Q')] = u_i,
+\]
+where $Q'$ is an independent copy of $Q$; the identity $u_i = \Ee[h(Q Q')]$ holds because $(X, Y)$ consists of independent draws, so conditional on $T_i = (X_{<i}, Y_{<i})$ the event $\{Z_i = 0\} = \{X_i = 0, Y_i = 0\}$ has probability $Q Q'$. Set
+\begin{equation}\label{eq:low-params}
+  \delta := \frac{11}{100000}, \qquad l_* := \frac{16}{1000}.
+\end{equation}
+In this section we treat every coordinate with $e \le l_* + \delta$.
+
+\begin{lemma}[Four-choice lower bound]\label{lem:four-choice}
+For every coordinate $i$, we have $H(U_i \mid V_i) \ge \frac{3}{4} v_i$.
+\end{lemma}
+
+\begin{proof}
+Consider the four choices of taking one arm from $P^1 = (X^1, Y^1)$ and one arm from $P^2 = (X^2, Y^2)$: namely $U^{(1)} = X^1 \cup X^2$, $U^{(2)} = X^1 \cup Y^2$, $U^{(3)} = Y^1 \cup X^2$, and $U^{(4)} = Y^1 \cup Y^2$. Swapping the two arms within either full decomposition preserves the joint law of $(P^1, P^2)$ and permutes the history pair $V_i = (T_i^1, T_i^2)$ bijectively, so $H(U^{(j)}_i \mid V_i) = H(U_i \mid V_i)$ for all $j \in \{1, 2, 3, 4\}$.
+
+Fix a realization of $V_i$, let $t := \Pp(Z_i = 0 \mid V_i)$, and if $t < 1$ let $p_j := \Pp(U^{(j)}_i = 0 \mid V_i, Z_i = 1)$ for $j = 1, 2, 3, 4$. Whenever $Z_i = 0$, every arm bit at site $i$ is $0$, so $U^{(j)}_i = 0$ for all $j$. Whenever $Z_i = 1$, each pair $(X^b_i, Y^b_i)$ contains at most one $0$, so at most one of the four unions $U^{(j)}_i$ can equal $0$; taking conditional expectations given $(V_i, Z_i = 1)$ yields $\sum_{j=1}^4 p_j \le 1$. Moreover, $\Pp(U^{(j)}_i = 0 \mid V_i) = t + (1 - t) p_j = (1 - p_j) t + p_j \cdot 1$. By concavity of $h$ and $h(1) = 0$,
+\[
+  \sum_{j=1}^4 h\big(t + (1 - t) p_j\big) \;\ge\; \sum_{j=1}^4 (1 - p_j) h(t) \;\ge\; 3 h(t).
+\]
+If $t = 1$ the inequality holds trivially with both sides equal to $0$. Averaging over $V_i$ gives $4 H(U_i \mid V_i) \ge 3 v_i$.
+\end{proof}
+
+Taking $B_i := -v_i / 4$ satisfies the first inequality of~\eqref{eq:local-pair}. Since $v_i \le u_i$ and $f_i \ge 0$, we have $u_i + w(B_i + \lambda f_i) \ge (1 - w/4) u_i$, so the second inequality of~\eqref{eq:local-pair} follows once we prove
+\begin{equation}\label{eq:low-target}
+  \left(1 - \frac{w}{4}\right) u \;\ge\; (1 + \eta) e.
+\end{equation}
+
+\begin{lemma}[Convex product estimate and monotonicity]\label{lem:pebody}
+Define $A(x) := h(x)/x$ on $(0, 1]$, and $R(x) := A(x^2)/A(x)$ on $(0, 1)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $A$ is strictly decreasing on $(0, 1]$ with $A(0+) = +\infty$ and $A(1) = 0$. For every $y \in (0, 1]$, the map $a \mapsto A(y A^{-1}(a))$ is convex on $[0, \infty)$.
+  \item If $e > 0$ and $q \in (0, 1)$ is the unique solution of $A(q) = e/m$, then $u \ge m^2 A(q^2)$ and hence $u / e \ge m R(q)$.
+  \item The function $R$ is strictly increasing on $[199/200, 1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textup{(i)} On $(0, 1)$, direct differentiation gives $A'(x) = \ln(1 - x)/x^2 < 0$, and $A(x) = -\ln x - \frac{1 - x}{x}\ln(1 - x) \to +\infty$ as $x \to 0^+$, while $A(1) = 0$. For $0 < y \le 1$ and $a = A(x) \in (0, \infty)$ ($x \in (0, 1)$), the chain rule gives
+\[
+  \frac{d}{da} A\big(y A^{-1}(a)\big)
+  = \frac{y A'(xy)}{A'(x)}
+  = \frac{\ln(1 - xy)}{y \ln(1 - x)}
+  = \frac{1}{y} \cdot \frac{\sum_{j \ge 1} y^j (x^j / j)}{\sum_{j \ge 1} (x^j / j)},
+\]
+using $-\ln(1 - z) = \sum_{j \ge 1} z^j / j$ on $(0, 1)$, which is termwise differentiable on $(0, 1)$ by uniform geometric convergence on compact subintervals. Viewing $p_x(j) \propto x^j / j$ ($j \ge 1$) as a probability distribution on $\Zz_{\ge 1}$, the ratio is $\frac{1}{y}\,\Ee_{p_x}[y^J]$. Differentiating with respect to $x$ yields
+\[
+  \frac{d}{dx} \Ee_{p_x}[y^J] = \frac{1}{x} \operatorname{Cov}_{p_x}(J, y^J)
+  = \frac{1}{2x} \Ee_{p_x \otimes p_x}\!\big[(J_1 - J_2)(y^{J_1} - y^{J_2})\big] \;\le\; 0,
+\]
+because $j \mapsto j$ is increasing while $j \mapsto y^j$ is nonincreasing. Since $a = A(x)$ is strictly decreasing in $x$, the derivative $\frac{d}{da} A(y A^{-1}(a))$ is nondecreasing on $(0, \infty)$, proving convexity on $(0, \infty)$, and continuity at $a = 0$ (where $A^{-1}(0) = 1$) extends convexity to $[0, \infty)$.
+
+\textup{(ii)} Because $h(0) = 0$, the event $\{Q = 0\}$ contributes $0$ to $e = \Ee[h(Q)]$, and the event $\{Q = 0\} \cup \{Q' = 0\}$ contributes $0$ to $u = \Ee[h(Q Q')]$. Define a reweighted probability distribution $\widetilde{\Pp}$ supported on $\{x > 0 : \Pp(Q = x) > 0\} \subseteq (0, 1]$ by assigning weight $\widetilde{\Pp}(Q = x) := (x / m)\,\Pp(Q = x)$; this sums to $\Ee[Q]/m = 1$. Under $\widetilde{\Pp}$, we have
+\[
+  \widetilde{\Ee}[A(Q)] = \sum_{x > 0} \frac{x}{m} \Pp(Q = x) \frac{h(x)}{x} = \frac{e}{m} = A(q),
+\]
+and for two independent draws $Q, Q' \sim \widetilde{\Pp}$,
+\[
+  \widetilde{\Ee}[A(Q Q')]
+  = \sum_{x > 0} \sum_{y > 0} \frac{xy}{m^2} \Pp(Q = x)\Pp(Q' = y) \frac{h(xy)}{xy}
+  = \frac{u}{m^2}.
+\]
+Applying Jensen's inequality with the convex function $a \mapsto A(y A^{-1}(a))$ first in $Q$ (at fixed $Q' = y \in (0, 1]$) and then in $Q'$ (using $A(q Q')$ with $y = q$) gives
+\[
+  \frac{u}{m^2} = \widetilde{\Ee}\big[A(Q' A^{-1}(A(Q)))\big]
+  \;\ge\; \widetilde{\Ee}\big[A(Q' A^{-1}(\widetilde{\Ee}[A(Q)]))\big]
+  = \widetilde{\Ee}\big[A(q Q')\big]
+  \;\ge\; A(q^2),
+\]
+so $u \ge m^2 A(q^2)$ and $u/e = u / (m A(q)) \ge m R(q)$.
+
+\textup{(iii)} For $x \in [199/200, 1)$, put $b := 1 - x \in (0, 1/200]$, $J_1 := -\ln b > 0$, $J_2 := -\ln(1 - x^2) > 0$, and $L := -\ln x > 0$. Writing $A(x) = L + \frac{b}{x} J_1$ and $A(x^2) = 2L + \frac{1 - x^2}{x^2} J_2$, substituting $A'(x) = -J_1 / x^2$ and $A'(x^2) = -J_2 / x^4$ into $R'(x) = \frac{2x A'(x^2) A(x) - A(x^2) A'(x)}{A(x)^2}$, and multiplying by $x^4 A(x)^2 > 0$ yields
+\begin{align*}
+  x^4 A(x)^2 R'(x)
+  &= -2x J_2\left(L + \frac{b}{x} J_1\right) + x^2 J_1\left(2L + \frac{b(1 + x)}{x^2} J_2\right) \\
+  &= 2x L\big(x J_1 - J_2\big) - b(1 - x) J_1 J_2 \\
+  &= 2x L\big(\ln(1 + x) - b J_1\big) - b^2 J_1 J_2,
+\end{align*}
+since $x J_1 - J_2 = (1 - b) J_1 - (J_1 - \ln(1 + x)) = \ln(1 + x) - b J_1$. Now $2 < \ln 200 < 6$ (verified by \texttt{check\_grid}), so for $b \in (0, 1/200]$ we have $\ln b \le -\ln 200 < -2$, whence $\frac{d}{db}(b J_1) = -\ln b - 1 > 0$ and $\frac{d}{db}(b J_1^2) = (\ln b)(\ln b + 2) > 0$. Both $b J_1$ and $b J_1^2$ therefore achieve their maxima on $(0, 1/200]$ at $b = 1/200$, giving $b J_1 < 6/200$ and $b J_1^2 < 36/200$. Using also $\ln(1 + x) \ge \ln(1 + 199/200) > 1/2$ (verified by \texttt{check\_grid}), we obtain
+\[
+  \ln(1 + x) - b J_1 \;>\; \frac{1}{2} - \frac{6}{200} \;>\; 0.
+\]
+Because the factor $\ln(1 + x) - b J_1$ is strictly positive, substituting $L = -\ln(1 - b) \ge b$ preserves the inequality direction. Combining this with $J_2 = J_1 - \ln(1 + x) \le J_1$ and $x \ge 199/200$ gives
+\[
+  x^4 A(x)^2 R'(x)
+  \;\ge\; b\Big(2x\big(\ln(1 + x) - b J_1\big) - b J_1^2\Big)
+  \;>\; b\left(2\cdot\frac{199}{200}\left(\frac{1}{2} - \frac{6}{200}\right) - \frac{36}{200}\right) \;>\; 0,
+\]
+where the final inequality $2(199/200)(1/2 - 6/200) > 36/200$ is verified exactly in \texttt{check\_grid}.
+\end{proof}
+
+\begin{proposition}[Verification of the low-entropy regime]\label{prop:low-done}
+If $e \le l_* + \delta$, then~\eqref{eq:local-pair} holds with $B_i = -v_i/4$.
+\end{proposition}
+
+\begin{proof}
+If $e = 0$ then~\eqref{eq:low-target} is immediate. Otherwise $e > 0$ and $A(q) = e/m \le (l_* + \delta)/s$. The verifier (\texttt{check\_grid}) certifies $s A(199/200) > l_* + \delta$, so $A(q) < A(199/200)$ and hence $q > 199/200$ by Lemma~\ref{lem:pebody}\textup{(i)}. By Lemma~\ref{lem:pebody}\textup{(ii)--(iii)} and $m \ge s$,
+\[
+  \frac{u}{e} \;\ge\; m R(q) \;>\; s R\!\left(\frac{199}{200}\right)
+  = \frac{s\, h((199/200)^2)}{(199/200)\, h(199/200)}.
+\]
+The verifier certifies $(1 - w/4) s\, h((199/200)^2) > (1 + \eta)(199/200) h(199/200)$, which establishes~\eqref{eq:low-target} and completes the proof.
+\end{proof}
+
+\section{Mean-preserving grid refinement}\label{sec:grid}
+
+From this section onward we assume $e = e_i > l_* + \delta$. We introduce a small auxiliary observation for \emph{this coordinate $i$ only}; all quantities $e_i, u_i, v_i, f_i$ in Proposition~\ref{prop:local-reduction} remain the original ones.
+
+Let $\cD = \{x_0, x_1, \dots, x_{120}\} \subset [0, 1]$ be the strictly increasing $121$-node rational grid with endpoints $x_0 = 0$ and $x_{120} = 1$ hardcoded in \texttt{verify\_union\_closed.py} (scaled by $N = 10^7$). For any forecast $q \in [0, 1]$, define its mean-preserving rounding $x \in \cD$ as follows: if $q \in \cD$, set $x = q$ with probability $1$; otherwise let $a < q < b$ be the two adjacent grid nodes and set $x = b$ with probability $(q - a)/(b - a)$ and $x = a$ with probability $(b - q)/(b - a)$. Then $\Ee[x] = q$.
+
+Consider an equivalent two-step generation of a Bernoulli omission bit with rate $q$: first draw the rounded node $x \in \cD$ as above, then sample the bit equal to $0$ with probability $x$. Conditional on an already generated bit and its history (which determines $q$), we can sample the grid node $x$ from the exact Bayes posterior of this two-step experiment; this is well-defined on every event of positive probability and preserves the joint distribution of all original variables identically. Perform this conditional sampling independently for both arms of both decompositions (using only each arm's own past and current bit at coordinate $i$, with fresh independent randomness). Denote the pair of rounded nodes for a single decomposition by $J = (x, y) \in \cD^2$, and define the enlarged histories
+\[
+  R := (T_i, J), \qquad R^1 := (T_i^1, J^1), \qquad R^2 := (T_i^2, J^2).
+\]
+
+In the unconditional law of a single decomposition $P$, the two arms are independent, so $x, y$ are independent draws from a common probability distribution $\mu$ on $\cD$ satisfying
+\begin{equation}\label{eq:mu-props}
+  \sum_{x \in \cD} \mu(x)\, x = m \ge s,
+  \qquad
+  E := \sum_{x \in \cD} \mu(x)\, h(x) = H(X_i \mid X_{<i}, x).
+\end{equation}
+Conditional on $R = (T_i, x, y)$, the two arm bits $(X_i, Y_i)$ are independent with omission probabilities $x$ and $y$, respectively.
+
+\begin{lemma}[Grid entropy defect and three conditioning bounds]\label{lem:grid-bounds}
+The rounded entropy $E$ satisfies $0 \le e - E \le \delta$, and with $C := H(Z_i \mid U_i, R^1)$,
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $u_i \ge \Ee[h(xy)]$;
+  \item $f_i \ge I(P_i; Z \mid R, Z_i)$;
+  \item $H(Z_i \mid U_i, V_i) \le C + 2\delta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $E = H(X_i \mid X_{<i}, x) \le H(X_i \mid X_{<i}) = e$, we have $e - E \ge 0$. For the upper bound, on each grid interval $[a, b]$ with midpoint $m_0 = (a + b)/2$, concavity of $h$ gives $h(q) \le h(m_0) + h'(m_0)(q - m_0)$ for all $q \in [a, b]$. Subtracting the linear chord interpolating $(a, h(a))$ and $(b, h(b))$ produces an affine function of $q$ on $[a, b]$, whose maximum is attained at an endpoint $t \in \{a, b\}$. In \texttt{check\_grid}, every adjacent pair $(a, b)$ is certified to satisfy $h(m_0) + h'(m_0)(t - m_0) - h(t) < \delta$ for both $t \in \{a, b\}$ (using outward interval bounds on $h(m_0)$, $h'(m_0) = \ln((1 - m_0)/m_0)$, and $h(t)$). Averaging over the law of $Q$ gives $e - E \le \delta$.
+
+\textup{(i)} Adding $J$ to the conditioning gives $u_i = H(Z_i \mid T_i) \ge H(Z_i \mid T_i, J) = H(Z_i \mid R) = \Ee[h(xy)]$.
+
+\textup{(ii)} Because $J$ is drawn from $(T_i, P_i)$ using independent randomness, $J$ is conditionally independent of $Z$ given $(T_i, P_i)$ (and $Z_i$ is a function of $P_i$). Expanding $I(P_i, J; Z \mid T_i, Z_i)$ in both orders yields
+\[
+  I(P_i, J; Z \mid T_i, Z_i) = I(P_i; Z \mid T_i, Z_i) + I(J; Z \mid T_i, P_i, Z_i) = f_i + 0,
+\]
+and also $I(P_i, J; Z \mid T_i, Z_i) = I(J; Z \mid T_i, Z_i) + I(P_i; Z \mid R, Z_i) \ge I(P_i; Z \mid R, Z_i)$.
+
+\textup{(iii)} Dropping $T_i^2$ from $V_i = (T_i^1, T_i^2)$ cannot decrease entropy, so $H(Z_i \mid U_i, V_i) \le H(Z_i \mid U_i, T_i^1)$. Subtracting $C = H(Z_i \mid U_i, T_i^1, J^1)$ leaves $I(Z_i; J^1 \mid U_i, T_i^1)$. Because $J^1$ is sampled conditionally on $(T_i^1, P_i^1)$ using fresh independent randomness, we have the conditional Markov chain
+\[
+  J^1 - (T_i^1, P_i^1) - (Z_i, U_i),
+\]
+meaning $I(Z_i, U_i; J^1 \mid T_i^1, P_i^1) = 0$. Therefore, by the chain rule and data processing,
+\begin{align*}
+  I(Z_i; J^1 \mid U_i, T_i^1)
+  &\le I(Z_i, U_i; J^1 \mid T_i^1) \\
+  &\le I(Z_i, U_i, P_i^1; J^1 \mid T_i^1) \\
+  &= I(P_i^1; J^1 \mid T_i^1) + I(Z_i, U_i; J^1 \mid T_i^1, P_i^1) \\
+  &= I(P_i^1; J^1 \mid T_i^1) = H(P_i^1 \mid T_i^1) - H(P_i^1 \mid R^1) = 2(e - E) \le 2\delta,
+\end{align*}
+where $H(P_i^1 \mid T_i^1) = 2e$ and $H(P_i^1 \mid R^1) = 2E$ by independence of the two arms in $P^1$ given $T_i^1$ and given $R^1$.
+\end{proof}
+
+Applying the two-variable entropy identity $H(U_i \mid V_i) = H(Z_i \mid V_i) + H(U_i \mid Z_i, V_i) - H(Z_i \mid U_i, V_i)$, enlarging the conditioning on the nonnegative middle term to $(Z, R^1, R^2)$ (which determines $(Z_i, V_i)$), and applying Lemma~\ref{lem:grid-bounds}\textup{(iii)} shows that
+\begin{equation}\label{eq:Bi-high}
+  B_i := H(U_i \mid Z, R^1, R^2) - C - 2\delta
+\end{equation}
+satisfies the first inequality $H(U_i \mid V_i) \ge v_i + B_i$ of~\eqref{eq:local-pair}.
+
+\section{Reduction to a three-outcome posterior}\label{sec:posterior}
+
+All expectations in this section are taken in the enlarged experiment of Section~\ref{sec:grid}. Define the auxiliary function
+\begin{equation}\label{eq:g-def}
+  g(z) := \frac{h(z^2)}{z} \quad (z \in (0, 1]), \qquad g(0) := 0.
+\end{equation}
+
+\begin{lemma}[Symmetrized binary-entropy inequality]\label{lem:sym-h}
+For all $x, y \in [0, 1]$,
+\begin{equation}\label{eq:sym-h}
+  h(xy) \;\ge\; \frac{1}{2}\big(x g(y) + y g(x)\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $x = 0$ or $y = 0$, both sides equal $0$ because $h(0) = g(0) = 0$. For $z \in (0, 1)$, integrating $-\ln(1 - u) = \sum_{j \ge 1} u^j / j$ from $0$ to $z$ gives $(1 - z)\ln(1 - z) = -z + \sum_{j \ge 2} \frac{z^j}{j(j - 1)}$, hence
+\[
+  h(z) = -z \ln z + z - \sum_{j \ge 2} \frac{z^j}{j(j - 1)},
+\]
+which holds also at $z = 1$ by continuity. For $x, y \in (0, 1]$, substituting $z = xy, x^2, y^2$ cancels the logarithmic and linear terms identically and yields
+\[
+  h(xy) - \frac{1}{2}\big(x g(y) + y g(x)\big)
+  = \frac{xy}{2} \sum_{j \ge 2} \frac{(x^{j-1} - y^{j-1})^2}{j(j - 1)} \;\ge\; 0. \qedhere
+\]
+\end{proof}
+
+Now define the conditional omission probability given the entire union $Z$:
+\[
+  r := \Pp(X_i^1 = 0 \mid Z).
+\]
+On the event $\{Z_i = 1\}$, the pair $(X_i^1, Y_i^1)$ cannot equal $(0, 0)$, so $\ind_{X_i^1 = 0} + \ind_{Y_i^1 = 0} \le 1$; taking conditional expectation given $Z$ and using exchangeability of the two arms gives
+\begin{equation}\label{eq:r-bound}
+  0 \;\le\; r \;\le\; \frac{1}{2} \qquad \text{on } \{Z_i = 1\}.
+\end{equation}
+
+For each realization of the enlarged history $R = (T_i, x, y)$, set
+\[
+  t := xy, \qquad M := 1 - t.
+\]
+Whenever $M > 0$, define the three-outcome conditional prior $p = (p_1, p_2, p_3) := (a, b, 1 - a - b)$ of $P_i = (X_i, Y_i)$ given $(R, Z_i = 1)$ (ordered as $(0, 1)$, $(1, 0)$, $(1, 1)$) by
+\begin{equation}\label{eq:prior-p}
+  a := \frac{x(1 - y)}{M}, \qquad b := \frac{y(1 - x)}{M}, \qquad d := \frac{a + b}{2}.
+\end{equation}
+Let $\pi = (\alpha, \beta, 1 - \alpha - \beta)$ denote the posterior law of $P_i$ given $(R, Z)$ on the event $\{Z_i = 1\}$, so $\alpha = \Pp(P_i = (0, 1) \mid R, Z) = \Pp(X_i = 0 \mid R, Z)$ and $\beta = \Pp(P_i = (1, 0) \mid R, Z) = \Pp(Y_i = 0 \mid R, Z)$ on $\{Z_i = 1\}$. Write $\langle \cdot \rangle$ for conditional expectation given $(R, Z_i = 1)$. By the tower property and arm exchangeability given $Z$,
+\begin{equation}\label{eq:mean-identities}
+  \langle \pi \rangle = p,
+  \qquad
+  \Ee\!\left[\frac{\alpha + \beta}{2} \,\middle|\, Z\right] = r \quad \text{on } \{Z_i = 1\}.
+\end{equation}
+When $M = 0$ (which occurs only at $x = y = 1$), $\Pp(Z_i = 1 \mid R) = 0$ and every term below multiplied by $M$ vanishes identically.
+
+For $\xi \in \{a, b\}$, set $z_\xi := M \xi d$ and define the nonnegative logarithmic coefficients
+\begin{equation}\label{eq:AB-coeffs}
+  A_\xi := \begin{cases} \ln(1 + z_\xi / t) & \text{if } t z_\xi > 0, \\ 0 & \text{otherwise,} \end{cases}
+  \qquad
+  B_\xi := \begin{cases} \ln(1 + t / z_\xi) & \text{if } t z_\xi > 0, \\ 0 & \text{otherwise,} \end{cases}
+  \qquad
+  \bar A := \frac{A_a + A_b}{2},
+\end{equation}
+with $\bar A := 0$ when $M = 0$.
+
+\begin{proposition}[Three-outcome posterior bounds]\label{prop:three-outcome}
+In the enlarged experiment,
+\begin{align}
+  H(U_i \mid Z, R^1, R^2) &\;\ge\; \Ee_R\!\left[M\left\langle \frac{r}{2}\big(g(\alpha) + g(\beta)\big)\right\rangle\right], \label{eq:U-lower} \\
+  f_i &\;\ge\; \Ee_R\!\big[M\langle D(\pi \| p)\rangle\big], \label{eq:f-lower} \\
+  C = H(Z_i \mid U_i, R^1) &\;\le\; \Ee_R\!\left[t \bar A + M\left\langle \frac{r}{2}\big(B_a \alpha + B_b \beta\big)\right\rangle\right]. \label{eq:C-upper}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Conditional on the entire union $Z$, the two decompositions together with their attached grid observations $(P^1, J^1)$ and $(P^2, J^2)$ are independent and identically distributed.
+
+For~\eqref{eq:U-lower}, when $Z_i = 0$ we have $U_i = 0$ deterministically, contributing $0$. When $Z_i = 1$, conditional on $(Z, R^1, R^2)$, the bits $X_i^1$ and $X_i^2$ are independent with omission probabilities $\alpha_1 := \Pp(X_i^1 = 0 \mid Z, R^1)$ and $\alpha_2 := \Pp(X_i^2 = 0 \mid Z, R^2)$, so $U_i = X_i^1 \cup X_i^2$ has omission probability $\alpha_1 \alpha_2$ and conditional entropy $h(\alpha_1 \alpha_2)$. Applying Lemma~\ref{lem:sym-h} and taking conditional expectation given $Z$ (using conditional independence of $\alpha_1, \alpha_2$ given $Z$ and $\Ee[\alpha_1 \mid Z] = \Ee[\alpha_2 \mid Z] = r$) gives
+\[
+  H(U_i \mid Z, R^1, R^2)
+  = \Ee\!\big[\ind_{Z_i = 1}\, h(\alpha_1 \alpha_2)\big]
+  \;\ge\; \Ee\!\big[\ind_{Z_i = 1}\, r\, g(\alpha_1)\big]
+  = \Ee_R\!\big[M \langle r\, g(\alpha) \rangle\big].
+\]
+Swapping the two arms (together with their grid observations) within a single decomposition preserves the joint law and exchanges $\alpha$ and $\beta$ while fixing $Z$ (and hence $r$), so averaging the bound with its arm-swapped counterpart yields~\eqref{eq:U-lower}.
+
+For~\eqref{eq:f-lower}, Lemma~\ref{lem:grid-bounds}\textup{(ii)} gives $f_i \ge I(P_i; Z \mid R, Z_i)$. On $\{Z_i = 0\}$ the pair $P_i = (0, 0)$ is deterministic, while on $\{Z_i = 1\}$ the conditional mutual information given $(R, Z_i = 1)$ equals $\langle D(\pi \| p) \rangle$; averaging against $\Pp(Z_i = 1 \mid R) = M$ yields~\eqref{eq:f-lower}.
+
+For~\eqref{eq:C-upper}, fix a realization of $R^1 = (T_i^1, x, y)$. Because $U_i = 1$ forces $Z_i = 1$ (contributing $0$ entropy), only the event $\{U_i = 0\}$ contributes to $H(Z_i \mid U_i, R^1)$. Its two joint outcomes are
+\[
+  \Pp(Z_i = 0, U_i = 0 \mid R^1) = \Pp(Z_i = 0 \mid R^1) = t,
+\]
+and, by conditional independence of $X_i^2$ from $(R^1, X_i^1)$ given $Z$ (so $\Pp(X_i^2 = 0 \mid Z, R^1, X_i^1 = 0) = r$),
+\[
+  \Pp(Z_i = 1, U_i = 0 \mid R^1)
+  = \Ee\!\big[\ind_{Z_i = 1}\,\alpha r \,\big|\, R^1\big]
+  = M \langle \alpha r \rangle.
+\]
+Setting $F(t, z) := (t + z) h\!\big(\frac{t}{t + z}\big)$ for $t, z \ge 0$ (with $F(0, 0) := 0$), we therefore have $C = \Ee_{R^1}[F(t, M \langle \alpha r \rangle)]$. Whenever $t z_\xi > 0$ (for $\xi \in \{a, b\}$), nonnegativity of binary KL divergence from the normalized vector $\big(\frac{t}{t + z}, \frac{z}{t + z}\big)$ to $\big(\frac{t}{t + z_\xi}, \frac{z_\xi}{t + z_\xi}\big)$ gives
+\[
+  F(t, z) \;\le\; t \ln\!\left(1 + \frac{z_\xi}{t}\right) + z \ln\!\left(1 + \frac{t}{z_\xi}\right) = t A_\xi + z B_\xi
+\]
+for every $z \ge 0$ (including $z = 0$, where $F(t, 0) = 0 \le t A_\xi$). When $t = 0$ we have $F(0, z) = 0 = t A_\xi + z B_\xi$; when $M = 0$ we have $t = 1, z = 0$ and $F(1, 0) = 0$; and when $M > 0$ and $a = 0$ (so $z_a = 0$), $\langle \alpha \rangle = a = 0$ forces $\alpha = 0$ almost surely on $\{Z_i = 1\}$, so $z = M \langle \alpha r \rangle = 0$ and $F(t, 0) = 0 = t A_a + z B_a$. Thus
+\[
+  F(t, M \langle \alpha r \rangle) \;\le\; t A_a + M \langle \alpha r \rangle B_a
+\]
+holds for every realization of $R^1$. By arm exchangeability of $P^1$ (which swaps $(x, y)$, $(a, b)$, and $(\alpha, \beta)$ while fixing $Z$ and $r$), we simultaneously have $C = \Ee_{R^1}[F(t, M \langle \beta r \rangle)] \le \Ee_R[t A_b + M \langle \beta r \rangle B_b]$. Averaging the two bounds gives~\eqref{eq:C-upper}.
+\end{proof}
+
+\section{Entropy bins, dual multipliers, and the local certificate}\label{sec:local}
+
+Since $e > l_* + \delta$ and $e - E \le \delta$ by Lemma~\ref{lem:grid-bounds}, the rounded entropy $E$ satisfies $E > l_* = 16/1000$, and also $E \le \ln 2 < 700/1000$ (certified in \texttt{check\_grid}). We partition $[16/1000, 700/1000]$ into four closed entropy bins $(l, \ucap)$ with associated centering parameters $k$ listed in Table~\ref{tab:bins}, and select a bin containing $E$. Crucially, the bin and its parameter $k$ depend only on the unconditional coordinate law of $X_i$ given $X_{<i}$.
+
+\begin{table}[t]
+\centering
+\caption{The four closed entropy bins covering $(l_*, \ln 2] \subset [16/1000, 700/1000]$ and their centering weights $k$.}\label{tab:bins}
+\footnotesize
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{} c r r r @{}}
+\toprule
+Bin & Lower bound $l$ & Upper bound $\ucap$ & Centering parameter $k$ \\
+\midrule
+1 & $400/1000 = 0.400$ & $700/1000 = 0.700$ & $350/100 = 3.50$ \\
+2 & $160/1000 = 0.160$ & $400/1000 = 0.400$ & $160/100 = 1.60$ \\
+3 & $60/1000 = 0.060$  & $160/1000 = 0.160$ & $60/100 = 0.60$ \\
+4 & $16/1000 = 0.016$  & $60/1000 = 0.060$  & $13/100 = 0.13$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On $\{Z_i = 1\}$, conditioning on $Z$ and using~\eqref{eq:mean-identities} shows that
+\[
+  \Ee_R\!\left[M \left\langle k\left(r - \frac{1}{2}\right)\left(r - \frac{\alpha + \beta}{2}\right)\right\rangle\right]
+  = \Ee\!\left[\ind_{Z_i = 1}\, k\left(r - \frac{1}{2}\right)\left(r - \Ee\!\left[\frac{\alpha + \beta}{2} \,\middle|\, Z\right]\right)\right]
+  = 0.
+\]
+We may therefore add this mean-zero term inside the expectation without changing its value. Define
+\begin{equation}\label{eq:Phi-def}
+  \Phi(r, \pi) := \frac{r}{2}\big(g(\alpha) + g(\beta) - B_a \alpha - B_b \beta\big)
+  + k\left(r - \frac{1}{2}\right)\left(r - \frac{\alpha + \beta}{2}\right)
+  + \lambda D(\pi \| p).
+\end{equation}
+Combining Lemma~\ref{lem:grid-bounds}\textup{(i)}, equation~\eqref{eq:Bi-high}, and Proposition~\ref{prop:three-outcome} yields
+\begin{equation}\label{eq:coord-Phi}
+  u_i + w(B_i + \lambda f_i)
+  \;\ge\; \Ee_R\!\Big[h(t) - w t \bar A + w M \langle \Phi(r, \pi) \rangle\Big] - 2 w \delta.
+\end{equation}
+
+For each of the four bins in Table~\ref{tab:bins}, \texttt{verify\_union\_closed.py} stores three nonnegative rational arrays $A_0, B_0, C_0 : \cD \to \Qq_{\ge 0}$ (multipliers for the mean and bin-entropy constraints, unrelated to the logarithmic coefficients $A_\xi, B_\xi$ of~\eqref{eq:AB-coeffs} and the conditional entropy $C$ of Sections~\ref{sec:grid}--\ref{sec:posterior}). Define
+\begin{equation}\label{eq:Pstar-def}
+  \begin{split}
+    L(x, y) &:= A_0(x)(y - s) + B_0(x)\big(h(y) - l\big) + C_0(x)\big(\ucap - h(y)\big), \\
+    P_*(x, y) &:= \frac{1}{2}\big(h(x) + h(y)\big) + \sigma + L(x, y) + L(y, x),
+    \qquad \sigma := \frac{1}{4000}.
+  \end{split}
+\end{equation}
+
+\begin{proposition}[Sufficiency of the pairwise local certificate]\label{prop:local-cert}
+Suppose that for every entropy bin in Table~\ref{tab:bins}, every grid pair $(x, y) \in \cD^2$, and every joint probability law of $(r, \pi)$ supported on $r \in [0, 1/2]$ and three-outcome probability vectors $\pi = (\alpha, \beta, 1 - \alpha - \beta)$ with $\langle \pi \rangle = p$,
+\begin{equation}\label{eq:local-ineq}
+  h(t) - w t \bar A + w M \langle \Phi(r, \pi) \rangle \;\ge\; P_*(x, y)
+\end{equation}
+(where for $M = 0$, i.e.\ $(x, y) = (1, 1)$,~\eqref{eq:local-ineq} reduces to $P_*(1, 1) \le 0$). Then the second inequality of~\eqref{eq:local-pair} holds for every coordinate with $e > l_* + \delta$.
+\end{proposition}
+
+\begin{proof}
+Under the unconditional law of $R$, the rounded nodes $x$ and $y$ are independent draws from $\mu$, whose mean satisfies $m \ge s$ and whose entropy $E = \Ee_\mu[h(y)]$ lies in $[l, \ucap]$. Because $A_0(x), B_0(x), C_0(x) \ge 0$, conditioning on $x$ first yields
+\[
+  \Ee_R[L(x, y)]
+  = \Ee_\mu[A_0(x)](m - s) + \Ee_\mu[B_0(x)](E - l) + \Ee_\mu[C_0(x)](\ucap - E) \;\ge\; 0,
+\]
+and symmetrically $\Ee_R[L(y, x)] \ge 0$. Averaging~\eqref{eq:local-ineq} over $R$ and substituting into~\eqref{eq:coord-Phi}, then using $E \ge e - \delta$ and $e \le \ln 2 < 7/10$, gives
+\begin{align*}
+  u_i + w(B_i + \lambda f_i)
+  &\ge \Ee_R[P_*(x, y)] - 2 w \delta
+  \;\ge\; E + \sigma - 2 w \delta
+  \;\ge\; e + \sigma - (1 + 2w)\delta \\
+  &> e + \frac{7}{200000} \;\ge\; (1 + \eta) e,
+\end{align*}
+since $\sigma - (1 + 2w)\delta = \frac{1}{4000} - \frac{41}{25}\cdot\frac{11}{100000} = \frac{87}{1250000} > \frac{7}{200000} = \frac{7}{10}\eta \ge \eta e$ (also explicitly verified by \texttt{check\_grid}).
+\end{proof}
+
+Once~\eqref{eq:local-ineq} is established for every grid pair and every bin, no optimization over probability distributions $\mu$ remains: Propositions~\ref{prop:local-reduction}, \ref{prop:low-done}, and~\ref{prop:local-cert} complete the proof of Theorem~\ref{thm:entropy} and hence of Theorem~\ref{thm:family}.
+
+\section{Exact elimination of the arbitrary posterior}\label{sec:elim}
+
+Fix a bin and a grid pair $(x, y) \in \cD^2$ with $M = 1 - xy > 0$. Since $\langle \pi \rangle = p$, the posterior $\pi$ is supported almost surely on $\supp(p)$.
+
+\begin{lemma}[Convexity of $g - 2h$ and tangent lower bound]\label{lem:g-convex}
+For $\xi \in (0, 1)$,
+\begin{equation}\label{eq:g-derivs}
+  g'(\xi) = 2\ln\frac{1 - \xi^2}{\xi^2} - \frac{h(\xi^2)}{\xi^2},
+  \qquad
+  g''(\xi) = \frac{-2\ln(1 - \xi^2)}{\xi^3} - \frac{4}{\xi(1 - \xi^2)},
+\end{equation}
+and the function $g - 2h$ is convex on $[0, 1]$. Consequently, for every $a \in (0, 1)$ and $\alpha \in [0, 1]$,
+\begin{equation}\label{eq:g-tangent}
+  g(\alpha) \;\ge\; g(a) + g'(a)(\alpha - a) - 2 \Dbin(\alpha \| a),
+\end{equation}
+where $\Dbin(\alpha \| a) := \alpha \ln(\alpha / a) + (1 - \alpha)\ln((1 - \alpha)/(1 - a))$ denotes the binary KL divergence.
+\end{lemma}
+
+\begin{proof}
+Differentiating $g(\xi) = h(\xi^2)/\xi$ with $h'(u) = \ln((1 - u)/u)$ directly yields~\eqref{eq:g-derivs}. Since $h''(\xi) = -\frac{1}{\xi(1 - \xi)} < 0$ on $(0, 1)$, dividing gives
+\[
+  \frac{g''(\xi)}{h''(\xi)}
+  = \frac{4}{1 + \xi} + \frac{2(1 - \xi)\ln(1 - \xi^2)}{\xi^2}
+  \;\le\; \frac{4}{1 + \xi} - 2(1 - \xi)
+  = \frac{4 - 2(1 - \xi^2)}{1 + \xi} \;\le\; 2,
+\]
+where the first inequality uses $\ln(1 - \xi^2) \le -\xi^2$ and the second follows from $4 - 2(1 - \xi^2) = 2 + 2\xi^2 \le 2 + 2\xi = 2(1 + \xi)$. Multiplying by $h''(\xi) < 0$ yields $g''(\xi) - 2 h''(\xi) \ge 0$ on $(0, 1)$, so $g - 2h$ is convex on $(0, 1)$ and by continuity on $[0, 1]$.
+
+The tangent inequality for the convex function $g - 2h$ at $a \in (0, 1)$ reads
+\[
+  g(\alpha) - 2 h(\alpha) \;\ge\; g(a) - 2 h(a) + \big(g'(a) - 2 h'(a)\big)(\alpha - a).
+\]
+Direct expansion shows that $h(a) + h'(a)(\alpha - a) - h(\alpha) = \Dbin(\alpha \| a)$, rearranging to~\eqref{eq:g-tangent}. The endpoints $\alpha \in \{0, 1\}$ follow by continuity.
+\end{proof}
+
+Notice that if $a \in \{0, 1\}$, then $\langle \alpha \rangle = a$ forces $\alpha = a$ almost surely, so~\eqref{eq:g-tangent} holds trivially with the derivative coefficient replaced by $0$ (and $\Dbin(\alpha \| a) = 0$). The same holds for $b$ and $\beta$. Furthermore, by grouping the two complementary outcomes of the three-outcome vector $\pi = (\alpha, \beta, 1 - \alpha - \beta)$ and applying the divergence chain rule (data processing), both $\Dbin(\alpha \| a) \le D(\pi \| p)$ and $\Dbin(\beta \| b) \le D(\pi \| p)$ hold.
+
+Now set
+\begin{equation}\label{eq:G0-Da-Db}
+  \begin{split}
+    G_0 &:= \frac{1}{2}\big(g(a) - a B_a + g(b) - b B_b\big), \\
+    D_a &:= \begin{cases} g'(a) - B_a & \text{if } a \in (0, 1), \\ 0 & \text{if } a \in \{0, 1\}, \end{cases}
+    \qquad
+    D_b := \begin{cases} g'(b) - B_b & \text{if } b \in (0, 1), \\ 0 & \text{if } b \in \{0, 1\}. \end{cases}
+  \end{split}
+\end{equation}
+Set $\tau := \lambda - 2r = \frac{9}{8} - 2r \ge \frac{1}{8} > 0$, fix an arbitrary centering value $r_0 \in [0, 1/2]$ (depending only on the grid row and bin, chosen explicitly in Section~\ref{sec:verify}), and define the slopes and vector
+\begin{equation}\label{eq:bv-def}
+  V_a := \frac{D_a - k}{2}, \qquad V_b := \frac{D_b - k}{2},
+  \qquad
+  \bv = (\bv_1, \bv_2, \bv_3) := (r - r_0)(V_a, V_b, 0) \in \Rr^3.
+\end{equation}
+Notice that the bold vector $\bv$ is completely distinct from the conditional entropy $C = H(Z_i \mid U_i, R^1)$ of Sections~\ref{sec:grid}--\ref{sec:posterior}.
+
+Substituting~\eqref{eq:g-tangent} for both $\alpha$ and $\beta$ into~\eqref{eq:Phi-def}, using $\Dbin(\alpha \| a) + \Dbin(\beta \| b) \le 2 D(\pi \| p)$ so that $\lambda D(\pi \| p) - r(\Dbin(\alpha \| a) + \Dbin(\beta \| b)) \ge (\lambda - 2r) D(\pi \| p) = \tau D(\pi \| p)$, and writing
+\[
+  \frac{r}{2} D_a - \frac{k}{2}\left(r - \frac{1}{2}\right)
+  = (r - r_0) V_a + \left(r_0 V_a + \frac{k}{4}\right)
+\]
+(and similarly for $b$), the constant-in-$\pi$ shift $\big(r_0 V_a + \frac{k}{4}\big)(\alpha - a) + \big(r_0 V_b + \frac{k}{4}\big)(\beta - b)$ vanishes upon taking expectation $\langle \cdot \rangle$ because $\langle \pi - p \rangle = 0$. This requires no independence between $r$ and $\pi$, and yields
+\begin{equation}\label{eq:Phi-linearized}
+  \langle \Phi(r, \pi) \rangle
+  \;\ge\; \Big\langle r G_0 + k\left(r - \frac{1}{2}\right)(r - d) + \bv \cdot (\pi - p) + \tau D(\pi \| p) \Big\rangle.
+\end{equation}
+
+Set
+\begin{equation}\label{eq:T-target}
+  T := \frac{P_*(x, y) - h(t) + w t \bar A}{w M}.
+\end{equation}
+To prove~\eqref{eq:local-ineq}, it suffices to prove that the integrand on the right-hand side of~\eqref{eq:Phi-linearized} is pointwise at least $T$ for every $r \in [0, 1/2]$ and every $\pi$ supported on $\supp(p)$.
+
+\begin{proposition}[Chord reduction and Gibbs exponential test]\label{prop:gibbs}
+Let $J_* := 24$ and let $r_\nu := \nu / (2 J_*)$ for $\nu \in \{0, 1, \dots, J_*\}$. Define
+\begin{equation}\label{eq:c0-c1-Sj}
+  \begin{split}
+    c_0 &:= T + \frac{k}{16 J_*^2} - \frac{k d}{2},
+    \qquad
+    c_1 := k\left(\frac{1}{2} + d\right) - G_0, \\
+    S_j &:= (a - \ind_{j = 1}) V_a + (b - \ind_{j = 2}) V_b \qquad (j \in \{1, 2, 3\}).
+  \end{split}
+\end{equation}
+If
+\begin{equation}\label{eq:exp-check}
+  \sum_{j=1}^3 p_j \exp\!\left(\frac{c_0 + c_1 r_\nu - k r_\nu^2 + (r_\nu - r_0) S_j}{\lambda - 2 r_\nu}\right) \;\le\; 1
+  \qquad \text{for every } \nu \in \{0, 1, \dots, J_*\},
+\end{equation}
+then~\eqref{eq:local-ineq} holds at $(x, y)$ for the chosen bin.
+\end{proposition}
+
+\begin{proof}
+For any fixed posterior vector $\pi$ supported on $\supp(p)$, the function
+\[
+  \psi_\pi(r) := r G_0 + k\left(r - \frac{1}{2}\right)(r - d) + \bv \cdot (\pi - p) + (\lambda - 2r) D(\pi \| p)
+\]
+is quadratic in $r$ with leading term $k r^2$ (since $\bv$ and $\tau = \lambda - 2r$ are affine in $r$). Across any grid subinterval $[r_\nu, r_{\nu+1}]$ of length $1/(2 J_*)$, a quadratic with leading coefficient $k$ lies below its linear chord by exactly $k(r - r_\nu)(r_{\nu+1} - r) \le \frac{k}{4}\big(\frac{1}{2 J_*}\big)^2 = \frac{k}{16 J_*^2}$. Hence, if $\psi_\pi(r_\nu) \ge T + \frac{k}{16 J_*^2}$ for all $\nu \in \{0, 1, \dots, J_*\}$ and all $\pi$, then $\psi_\pi(r) \ge T$ for all $r \in [0, 1/2]$ and all $\pi$. Note that the chord bound precedes minimization over $\pi$, so no concavity assumption on a lower envelope is needed.
+
+Now fix $\nu \in \{0, 1, \dots, J_*\}$ and put $r = r_\nu$, $\tau = \lambda - 2 r_\nu > 0$. For any vector $\bv = (\bv_1, \bv_2, \bv_3) \in \Rr^3$, define the tilted probability distribution $q_j := p_j e^{-\bv_j / \tau} / Z_{\mathrm{tilt}}$, where $Z_{\mathrm{tilt}} := \sum_{j=1}^3 p_j e^{-\bv_j / \tau} > 0$. Nonnegativity of $D(\pi \| q)$ gives the Gibbs variational bound
+\[
+  0 \;\le\; \tau D(\pi \| q) = \tau D(\pi \| p) + \bv \cdot \pi + \tau \ln Z_{\mathrm{tilt}},
+  \qquad\text{i.e.,}\qquad
+  \bv \cdot \pi + \tau D(\pi \| p) \;\ge\; -\tau \ln \sum_{j=1}^3 p_j e^{-\bv_j / \tau}.
+\]
+Expanding $k(r - 1/2)(r - d) = k r^2 - k(1/2 + d) r + k d/2$, the condition $\psi_\pi(r) \ge T + \frac{k}{16 J_*^2}$ for all $\pi$ is therefore implied by
+\[
+  -\tau \ln \sum_{j=1}^3 p_j e^{-\bv_j / \tau} - \bv \cdot p
+  \;\ge\; T + \frac{k}{16 J_*^2} - r G_0 - k\left(r - \frac{1}{2}\right)(r - d)
+  = c_0 + c_1 r - k r^2.
+\]
+Bringing $\bv \cdot p$ and the right-hand side inside the logarithm, dividing by $-\tau < 0$, exponentiating, and observing that $\bv \cdot p - \bv_j = (r - r_0)(a V_a + b V_b - \ind_{j=1} V_a - \ind_{j=2} V_b) = (r - r_0) S_j$ yields precisely~\eqref{eq:exp-check}.
+\end{proof}
+
+\section{Exact arithmetic, structural checks, and independent stress tests}\label{sec:verify}
+
+The accompanying standalone script \texttt{verify\_union\_closed.py} certifies every finite inequality of Sections~\ref{sec:low}--\ref{sec:elim} using Python~3 standard-library integer and \texttt{fractions.Fraction} arithmetic only, with zero floating-point operations, zero external packages, and an explicit guard forbidding execution under \texttt{-O} (so every \texttt{assert} is enforced). The embedded JSON string \texttt{DATA} contains the $121$ grid numerators and the four tables of $121$ triples $(A_0, B_0, C_0)$, all scaled by $N = 10^7$. Although those integers were discovered numerically by searching for nonnegative multipliers with positive minimum slack, the proof relies solely on the displayed integers and assumes neither feasibility nor optimality of any numerical solver.
+
+\subsection{Certified outward-rounded rational arithmetic}\label{sec:arith}
+
+Every transcendental evaluation is enclosed with rigorous outward rounding:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Logarithms (\texttt{mant} and \texttt{log\_bounds}).} Given a positive rational $x = a/b$, the routine reduces $x$ to dyadic normal form $x = 2^k v$ ($k \in \Zz$, $1 \le v < 2$) using bit lengths followed by at most one doubling adjustment (matching the integer exponent \texttt{k} in \texttt{log\_bounds}). Writing $z := (v - 1)/(v + 1) \in [0, 1/3]$, integrating the geometric series yields
+  \[
+    0 \;\le\; \ln v - 2 \sum_{j=0}^{n - 1} \frac{z^{2j + 1}}{2j + 1}
+    \;\le\; \frac{2 z^{2n + 1}}{(2n + 1)(1 - z^2)}
+    \;\le\; \frac{9}{4(2n + 1) 3^{2n + 1}}.
+  \]
+  With $W := 10^{27}$ and $n := 29$ terms, the exact integer assertion $9 W < 4(2n + 1) 3^{2n + 1}$ certifies that the scaled remainder is strictly below $1$. Flooring each of the $29$ scaled terms loses strictly less than $29$ units, so \texttt{mant} returns an integer lower bound for $W \ln v$ with error in $[0, 30)$. Applying the same routine to $v = 2$ ($z = 1/3$) gives \texttt{logtwo} for $W \ln 2$. Combining $t = \texttt{mant}(v) + k \cdot \texttt{logtwo}$ with the signed error envelope $t + \min(k, 0)\cdot 30 \le W \ln x \le t + (1 + \max(k, 0))\cdot 30$ and rounding outwards at scale $S := 10^{20}$ produces exact rational enclosures for $\ln x$, and hence for $h(x)$ in \texttt{ent}.
+
+  \item \emph{Row bounds (\texttt{aux}, \texttt{row\_data}, and \texttt{check\_pair}).} In \texttt{row\_data}, the script uses lowercase \texttt{m} to denote $M = 1 - t$ (reserving uppercase \texttt{M} for the exponential parameter $\Mexp = 2^{25}$ in \texttt{exp\_up}). For $\xi \in \{a, b\}$, \texttt{aux} returns an upper bound on $A_\xi$, a lower bound on $g(\xi) - \xi B_\xi$, and an outward interval on $D_\xi = g'(\xi) - B_\xi$, returning exact zeros for both $A_\xi$ and $(B_\xi^{\mathrm{lo}}, B_\xi^{\mathrm{hi}})$ whenever $t = 0$ (matching~\eqref{eq:AB-coeffs} verbatim) and zero derivative bounds when $\xi \in \{0, 1\}$ (matching~\eqref{eq:G0-Da-Db}). In \texttt{check\_pair}, an upper bound on $P_*(x, y)$, a lower bound on $h(t)$, an upper bound on $\bar A$, and a lower bound $\underline{G}_0$ on $G_0$ yield valid upper bounds on $T$, $c_0$, and $c_1$, which are rounded up to integers at scale $S$. The free centering point $r_0$ is chosen as the exact rational $\operatorname{clip}_{[0, 1/2]}\!\big(\frac{1}{4} + \frac{d}{2} - \frac{\underline{G}_0}{2k}\big)$. Outward bounds on each $S_j$ are computed using the exact signs of $a - \ind_{j=1}$ and $b - \ind_{j=2}$, and the sign of $r_\nu - r_0$ selects the upper bound for $(r_\nu - r_0) S_j$. The common denominator $D = \operatorname{lcm}(\operatorname{den}(a), \operatorname{den}(b))$ makes the weights $(D p_1, D p_2, D p_3)$ exact nonnegative integers summing to $D$, and zero-weight outcomes are skipped.
+
+  \item \emph{Exponentials (\texttt{exp\_up}).} Each exponent in~\eqref{eq:exp-check} is rounded up to $n / S$ (and clamped below at $-40$ since $e^x$ is increasing, while asserting $n < 100 S$). Set $\Mexp := 2^{25}$ (implemented as \texttt{M = 2**25} in \texttt{exp\_up}). For every real $x < \Mexp$, the inequality $\ln(1 - x/\Mexp) \le -x/\Mexp$ implies
+  \[
+    e^x \;\le\; \left(1 - \frac{x}{\Mexp}\right)^{-\Mexp}.
+  \]
+  Starting from $x_0 := \lceil \Mexp S^2 / (\Mexp S - n) \rceil \ge S(1 - x/\Mexp)^{-1}$ and iterating $x_{t+1} := \lceil x_t^2 / S \rceil$ twenty-five times produces an integer upper bound on $S e^x$. Finally, \texttt{check\_pair} asserts $\sum_{j=1}^3 (D p_j)\,\texttt{exp\_up}(e_j) \le S D$, certifying~\eqref{eq:exp-check} rigorously.
+
+  \item \emph{Complete coverage.} Because swapping $(x, y)$ exchanges outcomes $1$ and $2$ while leaving $t$, $M$, $d$, $\bar A$, $G_0$, $P_*(x, y)$, and the sum in~\eqref{eq:exp-check} invariant, checking unordered pairs $\{x_i, x_j\}$ with $0 \le i \le j \le 120$ covers all $121^2$ ordered pairs. Across the four bins there are $4 \times \frac{121 \times 122}{2} = 29{,}524$ unordered rows: the $4$ rows at $(x, y) = (1, 1)$ ($t = 1$, $M = 0$) are checked directly via $P_*(1, 1) \le 0$, and the remaining $29{,}520$ rows are checked at all $J_* + 1 = 25$ grid points $r_\nu$, totaling $29{,}520 \times 25 = 738{,}000$ outward-rounded exponential evaluations.
+\end{enumerate}
+
+Running \texttt{python3 -I -B verify\_union\_closed.py} terminates with exit code~$0$ (in roughly $80$ seconds on a single CPU core for the full certificate together with all $5{,}279$ direct entropy audits and $40$ whole-law checks) and prints:
+\begin{quote}\small\ttfamily
+Certificate OK. 29524 unordered rows including all bins.
+\end{quote}
+
+\subsection{Structural checkpoints and edge cases}\label{sec:checkpoints}
+
+Five subtle structural points merit explicit verification:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Two histories versus one.} Conditioning $U_i$ on a single decomposition prefix $T_i^1$ does not lower bound $H(U_i \mid U_{<i})$, because $U_{<i}$ depends on both $X^1_{<i}$ and $X^2_{<i}$. Proposition~\ref{prop:local-reduction} conditions on the full pair $V_i = (T_i^1, T_i^2)$ and pays $w G$ in Lemma~\ref{lem:second-hist}, leaving $(1 - 2w) G = w \lambda G$ for Lemma~\ref{lem:future} without double-counting $G$. Dropping $T_i^2$ in Lemma~\ref{lem:grid-bounds}\textup{(iii)} is used solely to \emph{upper} bound the subtracted entropy $H(Z_i \mid U_i, V_i)$.
+  \item \emph{Independence scopes and centering.} Before conditioning on $Z$, the two arms within a single decomposition are independent, yielding the product law of $(x, y)$ in Section~\ref{sec:local}. Conditional on $Z$, the two decompositions $(P^1, J^1)$ and $(P^2, J^2)$ are independent, yielding~\eqref{eq:U-lower} and the mass $M \langle \alpha r \rangle$ in~\eqref{eq:C-upper}. No independence between $r$ and $\pi$ is assumed anywhere: the $k$-centering term has zero mean globally on $\{Z_i = 1\}$ (its mean on a single grid row need not vanish), and the $r_0$-centering in~\eqref{eq:Phi-linearized} uses only $\langle \pi - p \rangle = 0$.
+  \item \emph{Bayes-consistent rounding.} Sampling $J = (x, y)$ from the exact Bayes posterior given $(T_i, P_i)$ leaves the joint distribution of $(X, Y, Z, U)$ strictly unchanged; both the insertion cost $2(e - E) \le 2\delta$ in~\eqref{eq:Bi-high} and the entropy shift $e - E \le \delta$ in Proposition~\ref{prop:local-cert} are explicitly accounted for.
+  \item \emph{Degenerate endpoints and repeated coordinates.} Any outcome with $p_j = 0$ forces $\pi_j = 0$ almost surely; deterministic coordinates ($a \in \{0, 1\}$ or $b \in \{0, 1\}$) need no entropy derivative in~\eqref{eq:g-tangent}; $(x, y) = (1, 1)$ ($M = 0$) is checked directly by $P_*(1, 1) \le 0$; $t = 0$ gives $F(0, z) = 0$ and $A_\xi = B_\xi = 0$; and coordinates with $e_i = 0$ (constant or duplicated bits) are handled in Section~\ref{sec:low}. No separation hypothesis on $\cF$ is used.
+  \item \emph{Order of chord bound and minimization.} In Proposition~\ref{prop:gibbs}, the quadratic chord bound is applied at each fixed posterior $\pi$ \emph{before} taking the infimum over $\pi$, avoiding any unjustified convexity claim for the lower envelope in $r$.
+\end{enumerate}
+
+\subsection{Independent finite-law stress tests}\label{sec:stress}
+
+Separate from the proof certificate, the functions \texttt{examples()} and \texttt{targeted()} in \texttt{verify\_union\_closed.py} perform extensive direct checks on concrete families and probability laws:
+\begin{itemize}
+  \item \emph{Exhaustive small union-closed families.} For every labeled ground size $n \in \{1, 2, 3, 4\}$, every nontrivial union-closed subfamily (omitting only $\emptyset$ and $\{\emptyset\}$, while allowing unused ground elements) is enumerated and checked; Table~\ref{tab:exhaustive} reports the exact counts.
+  \item \emph{Structured and graph-generated families.} An additional $186$ union-closed families through $n = 7$ (power sets, upper truncations with and without $\emptyset$, chains, duplicated coordinates, and closures of biased pseudorandom seeds) and $34$ families covering Knill's graph-generated constructions~\cite{Kni94} (paths, cycles, stars with and without $\emptyset$) and repeated Cartesian products of a three-member chain are verified.
+  \item \emph{Direct exact-entropy audits.} Across $5{,}279$ concrete distributions (both uniform laws on union-closed families and non-uniform weighted distributions), \texttt{direct()} groups ordered pairs by their common union with exact integer multiplicities and checks Lemma~\ref{lem:future}, Lemma~\ref{lem:second-hist}, Lemma~\ref{lem:four-choice}, and the unrounded form of~\eqref{eq:Bi-high}--\eqref{eq:U-lower}. For all $2{,}167$ positive-entropy coordinates satisfying the marginal hypothesis $\Pp(X_i = 0) \ge s$, the local surplus is certified strictly positive with separated interval endpoints.
+  \item \emph{Direct whole-law checks at the boundary $781/2000$.} On ground sizes $n \in \{1, 2, 3, 4, 5\}$, \texttt{targeted()} constructs the exact joint laws of $Z$ and $U$ directly (bypassing chain rules and forecasts) for $40$ boundary distributions with exact marginal presence probability $781/2000$: the $5$ i.i.d.\ Bernoulli product laws (where $H(Z) < H(X)$ strictly, demonstrating that the independent union alone loses entropy at $781/2000$) and $35$ mixtures taking a product law of omission rate $q \in \{610, 650, 707, 800, 900, 995, 999\}/1000$ with probability $s/q$ and forcing the all-ones word with probability $1 - s/q$. All $40$ satisfy~\eqref{eq:main-ent} with strict interval separation.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive enumeration of nontrivial labeled union-closed subfamilies on $n \in \{1, 2, 3, 4\}$ ground elements tested in \texttt{examples()}.}\label{tab:exhaustive}
+\footnotesize
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{} r r r r @{}}
+\toprule
+Ground size $n$ & Nontrivial union-closed & Full support & Maximum frequency $= 1/2$ \\
+\midrule
+1 & $2$ & $2$ & $1$ \\
+2 & $12$ & $8$ & $4$ \\
+3 & $120$ & $90$ & $14$ \\
+4 & $4{,}958$ & $4{,}542$ & $51$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two natural directions remain open. First, while Theorem~\ref{thm:family} breaks the $0.39$ barrier via union-only resampling of two decompositions, it is an appealing problem to determine how far this threshold can be pushed by incorporating higher-order resampled unions (such as $X^1 \cup X^2 \cup X^3$), finer entropy bins, or asymmetric resampling weights, and how close such methods can approach Frankl's $1/2$ conjecture. Second, formalizing the complete analytic reduction of Sections~\ref{sec:costs}--\ref{sec:elim} together with the exact integer certificate in Lean~4 would provide an independent kernel-checked verification of the $781/2000$ threshold.
+
+\section*{Acknowledgments}
+AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact rational verification scripting. Independent human specialist peer review and Lean~4 formalization remain pending, and the author takes full responsibility for the mathematical content.
+
+\section*{Declarations}
+
+\noindent\textbf{AI-assistance and verification status.} AI mathematical reasoning tools (GPT-6.3 Astra, an independent cross-family adversarial audit, and an independent 80-digit \texttt{decimal} arithmetic cross-check) assisted with proof development, stress-testing, exposition, and verification scripting. Every finite inequality in the proof is verified using exact integer and \texttt{fractions.Fraction} arithmetic only by the standalone zero-float script \texttt{verify\_union\_closed.py} ($29{,}524$ unordered grid rows, $738{,}000$ interval-certified exponentials, $5{,}279$ direct entropy audits, and $40$ whole-law checks; executed via \texttt{python3 -I -B verify\_union\_closed.py}). Independent human specialist peer review and Lean~4 formalization remain pending.
+
+\smallskip
+\noindent\textbf{Data availability.} The standalone zero-float verifier \texttt{verify\_union\_closed.py}, documentation, and complete LaTeX manuscript sources are archived alongside this preprint on Zenodo and in the public repository at \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/union-closed-resampling-03905}.
+
+\smallskip
+\noindent\textbf{Funding.} This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\smallskip
+\noindent\textbf{Competing interests.} The author declares no competing financial or non-financial interests.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{AHS24}
+R.~Alweiss, B.~Huang, and M.~Sellke,
+\emph{Improved lower bound for Frankl's union-closed sets conjecture},
+Electron. J. Combin. \textbf{31} (2024), no.~3, Paper No.~3.35,
+arXiv:2211.11731v4.
+
+\bibitem{Ast26}
+A.~Astronage,
+\emph{A strict 38.50905\% frequency bound for union-closed families},
+Hexagon Mathematics preprint, 4 December 2026,
+\url{https://hexagonmath.org/2612.00374v1}.
+
+\bibitem{BS15}
+H.~Bruhn and O.~Schaudt,
+\emph{The journey of the union-closed sets conjecture},
+Graphs Combin. \textbf{31} (2015), no.~6, 2043--2074,
+arXiv:1309.3297v2.
+
+\bibitem{Cam22}
+S.~Cambie,
+\emph{Better bounds for the union-closed sets conjecture using the entropy approach},
+preprint, arXiv:2212.12500v2 (2022).
+
+\bibitem{CL22}
+Z.~Chase and S.~Lovett,
+\emph{Approximate union closed conjecture},
+preprint, arXiv:2211.11689v1 (2022).
+
+\bibitem{CS26}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's 0.382709 threshold for the union-closed sets conjecture},
+preprint, arXiv:2610.02295v1 (2026).
+
+\bibitem{Duf85}
+D.~Duffus,
+\emph{Open problem session},
+in \emph{Graphs and Order} (I.~Rival, ed.), D.~Reidel, Dordrecht, 1985, p.~525
+(recording P.~Frankl's 1979 conjecture).
+
+\bibitem{Gil22}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+preprint, arXiv:2211.09055v2 (2022).
+
+\bibitem{Jia26}
+Y.~Jiang,
+\emph{Entropy bounds and global couplings for union-closed families},
+preprint, arXiv:2609.08291v1 (2026).
+
+\bibitem{Kni94}
+E.~Knill,
+\emph{Graph generated union-closed families of sets},
+preprint, arXiv:math/9409215v1 (1994).
+
+\bibitem{Liu23}
+J.~Liu,
+\emph{Improving the lower bound for the union-closed sets conjecture via conditionally IID coupling},
+preprint, arXiv:2306.08824v1 (2023).
+
+\bibitem{Peb22}
+L.~Pebody,
+\emph{Extension of a method of Gilmer},
+preprint, arXiv:2211.13139v1 (2022).
+
+\bibitem{Saw22}
+W.~Sawin,
+\emph{An improved lower bound for the union-closed set conjecture},
+preprint, arXiv:2211.11504v3 (2022).
+
+\bibitem{YZ26}
+Y.~Yang and Y.~Zhang,
+\emph{A frequency bound of 0.3888 for union-closed families},
+Hexagon Mathematics preprint, 10 December 2026,
+\url{https://hexagonmath.org/pdf/2612.01098v1}.
+
+\bibitem{Yu23}
+L.~Yu,
+\emph{Dimension-free bounds for the union-closed sets conjecture},
+Entropy \textbf{25} (2023), no.~5, 767,
+arXiv:2212.00658v2.
+
+\end{thebibliography}
+
+\end{document}
