@@ -12,7 +12,7 @@ theorem scales : (decide (0 < cubeScale ∧ 0 < reserve)) = true := by decide +k
 
 theorem budgetPos : (every 10 fun i => every 10 fun a => decide (0 < budget i a)) = true := by decide +kernel
 
-def factorTest (k : ℕ) := isPSD (leftF k) && isPSD (rightF k)
+def factorTest (k : ℕ) := isPSD (leftCore k) && isPSD (rightCore k)
 
 -- Keep separate kernel proofs for the two halves of each block.
 private theorem joinChecks (n m : ℕ) {f : ℕ → Bool} (h : every n f = true)

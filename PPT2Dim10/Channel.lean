@@ -23,11 +23,15 @@ def Phi : Chan ℝ := gain • ((ad bmat).comp ((act (big L)).comp (ad bmat⁻¹
 theorem phi_apply (X : Mat ℝ) :
     Phi X = gain • ad bmat (act (big L) (ad bmat⁻¹ X)) := rfl
 
+lemma choi_smul {K : Type} [RCLike K] (c : K) (P : Chan K) :
+    choi (c • P) = c • choi P := by
+  ext ⟨i, a⟩ ⟨j, b⟩
+  simp [choi]
+
 lemma phys_choi (n : ℕ) (C : Big ℝ) :
     choi (gain^n • ((ad bmat).comp ((act C).comp (ad bmat⁻¹)))) = phys n C := by
   unfold phys
-  rw [← choi_local, transpose_transpose]
-  rfl
+  rw [choi_smul, ← choi_local, transpose_transpose]
 
 theorem choi_phi : choi Phi = phys 1 (big L) := by
   simpa only [pow_one, Phi] using phys_choi 1 (big L)

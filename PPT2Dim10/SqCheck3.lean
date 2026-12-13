@@ -7,14 +7,15 @@ public import PPT2Dim10.SqCheck2
 namespace QCh
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192
-theorem pSq60 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (60+i)) = true := by decide +kernel
-theorem pSq62 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (62+i)) = true := by decide +kernel
-theorem pSq64 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (64+i)) = true := by decide +kernel
-theorem pSq66 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (66+i)) = true := by decide +kernel
-theorem pSq68 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (68+i)) = true := by decide +kernel
-theorem pSq70 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (70+i)) = true := by decide +kernel
-theorem pSq72 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (72+i)) = true := by decide +kernel
-theorem pSq74 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (74+i)) = true := by decide +kernel
-theorem pSq76 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (76+i)) = true := by decide +kernel
-theorem pSq78 : every 2 (fun i => multTest 15360 100 4920 ls lc sc (78+i)) = true := by decide +kernel
+theorem pSq33 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (33+i)) = true := by decide +kernel
+theorem pSq34 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (34+i)) = true := by decide +kernel
+theorem pSq35 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (35+i)) = true := by decide +kernel
+theorem pSq36 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (36+i)) = true := by decide +kernel
+theorem pSq37 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (37+i)) = true := by decide +kernel
+theorem pSq38 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (38+i)) = true := by decide +kernel
+theorem pSq39 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (39+i)) = true := by decide +kernel
+theorem pSq40 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (40+i)) = true := by decide +kernel
+theorem pSq41 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (41+i)) = true := by decide +kernel
+theorem pSq42 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (42+i)) = true := by decide +kernel
+theorem pSq43 : every 1 (fun i => multTestSym 14144 4880 ls lc sc (43+i)) = true := by decide +kernel
 end QCh

@@ -7,14 +7,15 @@ public import PPT2Dim10.PackedRows
 namespace QCh
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192
-theorem lsRow0 : every 2 (fun i => rowTest 15360 4920 ls lc (0+i)) = true := by decide +kernel
-theorem lsRow2 : every 2 (fun i => rowTest 15360 4920 ls lc (2+i)) = true := by decide +kernel
-theorem lsRow4 : every 2 (fun i => rowTest 15360 4920 ls lc (4+i)) = true := by decide +kernel
-theorem lsRow6 : every 2 (fun i => rowTest 15360 4920 ls lc (6+i)) = true := by decide +kernel
-theorem lsRow8 : every 2 (fun i => rowTest 15360 4920 ls lc (8+i)) = true := by decide +kernel
-theorem lsRow10 : every 2 (fun i => rowTest 15360 4920 ls lc (10+i)) = true := by decide +kernel
-theorem lsRow12 : every 2 (fun i => rowTest 15360 4920 ls lc (12+i)) = true := by decide +kernel
-theorem lsRow14 : every 2 (fun i => rowTest 15360 4920 ls lc (14+i)) = true := by decide +kernel
-theorem lsRow16 : every 2 (fun i => rowTest 15360 4920 ls lc (16+i)) = true := by decide +kernel
-theorem lsRow18 : every 2 (fun i => rowTest 15360 4920 ls lc (18+i)) = true := by decide +kernel
+theorem lsRow0 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (0+i)) = true := by decide +kernel
+theorem lsRow1 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (1+i)) = true := by decide +kernel
+theorem lsRow2 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (2+i)) = true := by decide +kernel
+theorem lsRow3 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (3+i)) = true := by decide +kernel
+theorem lsRow4 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (4+i)) = true := by decide +kernel
+theorem lsRow5 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (5+i)) = true := by decide +kernel
+theorem lsRow6 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (6+i)) = true := by decide +kernel
+theorem lsRow7 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (7+i)) = true := by decide +kernel
+theorem lsRow8 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (8+i)) = true := by decide +kernel
+theorem lsRow9 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (9+i)) = true := by decide +kernel
+theorem lsRow10 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (10+i)) = true := by decide +kernel
 end QCh

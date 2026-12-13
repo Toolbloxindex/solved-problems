@@ -50,8 +50,7 @@ lemma qr_scalar (c d : ℚ) : (↑((-(c^2 * d))⁻¹) : ℝ) = (-((c:ℝ)^2 * (d
 
 theorem rational_witness : qr WQ = W := by
   have e : (scoreQ : ℝ) = score := qr_score pulled square
-  rw [WQ, qr_conj, qr_b, qr_trans, qr_inv, qr_scalar, qr_gain, e]
-  rfl
+  rw [WQ, qr_conj, qr_b, qr_trans, qr_inv, qr_scalar, qr_gain, e, W, raw]
 
 end
 end QCh

@@ -21,14 +21,63 @@ noncomputable def errFast (i j a b : ℕ) :=
 noncomputable def errRow (i : ℕ) :=
   every 10 fun j => every 10 fun a => every 10 fun b => errFast i j a b
 
-theorem err0 : every 1 (fun i => errRow (0+i)) = true := by decide +kernel
-theorem err1 : every 1 (fun i => errRow (1+i)) = true := by decide +kernel
-theorem err2 : every 1 (fun i => errRow (2+i)) = true := by decide +kernel
-theorem err3 : every 1 (fun i => errRow (3+i)) = true := by decide +kernel
-theorem err4 : every 1 (fun i => errRow (4+i)) = true := by decide +kernel
-theorem err5 : every 1 (fun i => errRow (5+i)) = true := by decide +kernel
-theorem err6 : every 1 (fun i => errRow (6+i)) = true := by decide +kernel
-theorem err7 : every 1 (fun i => errRow (7+i)) = true := by decide +kernel
-theorem err8 : every 1 (fun i => errRow (8+i)) = true := by decide +kernel
-theorem err9 : every 1 (fun i => errRow (9+i)) = true := by decide +kernel
+private theorem everyTenR {f : ℕ → Bool}
+    (h0 : f 0 = true) (h1 : f 1 = true) (h2 : f 2 = true) (h3 : f 3 = true)
+    (h4 : f 4 = true) (h5 : f 5 = true) (h6 : f 6 = true) (h7 : f 7 = true)
+    (h8 : f 8 = true) (h9 : f 9 = true) : every 10 f = true := by
+  simp [every, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9]
+
+private theorem errOne {i : ℕ} (h : errRow i = true) : every 1 (fun k => errRow (i + k)) = true := by
+  simp [every, h]
+
+theorem err0 : every 1 (fun k => errRow (0+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err1 : every 1 (fun k => errRow (1+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err2 : every 1 (fun k => errRow (2+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err3 : every 1 (fun k => errRow (3+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err4 : every 1 (fun k => errRow (4+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err5 : every 1 (fun k => errRow (5+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err6 : every 1 (fun k => errRow (6+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err7 : every 1 (fun k => errRow (7+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err8 : every 1 (fun k => errRow (8+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
+theorem err9 : every 1 (fun k => errRow (9+k)) = true := by
+  apply errOne
+  unfold errRow
+  apply everyTenR
+  all_goals as_aux_lemma => decide +kernel
 end QCh

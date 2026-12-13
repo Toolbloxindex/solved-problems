@@ -57,6 +57,41 @@ private theorem failsAtTwo {K : Type} [RCLike K] {P : Chan K}
     (h : ExactIndexThree P) : ¬ BreaksEntanglement (P ^ 2) :=
   fun hb => Nat.not_succ_le_self 2 (h.least.2 ⟨by decide, hb⟩)
 
+private theorem hermitian_of_symm {M : Big ℝ} (h : Mᵀ = M) : M.IsHermitian := by
+  simpa [IsHermitian] using h
+
+private theorem choi_entry {K : Type} [RCLike K] (P : Chan K) (i j a b : D) :
+    P (Matrix.single i j 1) a b = choi P (i, a) (j, b) := rfl
+
+private theorem powerChoi_two {K : Type} [RCLike K] (P : Chan K) :
+    powerChoi P 2 = choi (twice P) := rfl
+
+private theorem pack_main
+    {P : Chan ℝ} {PC : Chan ℂ} {W : Big ℝ} {WC : Big ℂ}
+    (hPC : PC = complexify P) (hWC : WC = cx W)
+    (hratP : RationalEntries P) (hr : ChannelProperties P)
+    (hratPC : RationalEntries PC) (hc : ChannelProperties PC)
+    (hext : ∀ X, PC (cx X) = cx (P X))
+    (hratW : ∀ i j, ∃ q : ℚ, W i j = (q : ℝ) ∧ cx W i j = (q : ℂ))
+    (hbpW : BlockPositive W) (hbpWC : BlockPositive WC)
+    (pr : trace (W * choi (twice P)) = -1)
+    (pc : trace (WC * choi (twice PC)) = -1)
+    (ir : IndexThree P) (ic : IndexThree PC) :
+    ∃ (P : Chan ℝ) (W : Big ℝ),
+      RationalEntries P ∧ ChannelProperties P ∧
+      RationalEntries (complexify P) ∧ ChannelProperties (complexify P) ∧
+      (∀ X, complexify P (cx X) = cx (P X)) ∧
+      (∀ i j, ∃ q : ℚ, W i j = (q : ℝ) ∧ cx W i j = (q : ℂ)) ∧
+      BlockPositive W ∧ BlockPositive (cx W) ∧
+      trace (W * powerChoi P 2) = -1 ∧
+      trace (cx W * powerChoi (complexify P) 2) = -1 ∧
+      ExactIndexThree P ∧ ExactIndexThree (complexify P) := by
+  subst hPC hWC
+  refine ⟨P, W, hratP, hr, hratPC, hc, hext, hratW, hbpW, hbpWC,
+    ?_, ?_, exactIndex ir, exactIndex ic⟩
+  · rw [powerChoi_two]; exact pr
+  · rw [powerChoi_two]; exact pc
+
 /-- One rational channel and one rational witness certify index three over both fields. -/
 theorem dim10_ipt2_real_and_complex :
     ∃ (P : Chan ℝ) (W : Big ℝ),
@@ -69,21 +104,19 @@ theorem dim10_ipt2_real_and_complex :
       trace (cx W * powerChoi (complexify P) 2) = -1 ∧
       ExactIndexThree P ∧ ExactIndexThree (complexify P) := by
   obtain ⟨hr, hc, pr, pc, ir, ic⟩ := dimension_ten
-  refine ⟨Phi, W, ?_, hr, ?_, hc, phiC_extends, ?_, ?_, ?_, pr, pc,
-    exactIndex ir, exactIndex ic⟩
+  refine pack_main (P := Phi) (PC := PhiC) (W := W) (WC := WC) rfl rfl
+    ?_ hr ?_ hc phiC_extends ?_ ?_ ?_ pr pc ir ic
   · intro i j a b
     refine ⟨choiQ (i,a) (j,b), ?_⟩
-    change choi Phi (i,a) (j,b) = _
-    rw [← rational_choi, qr_apply]
+    rw [choi_entry, ← rational_choi, qr_apply]
   · intro i j a b
     refine ⟨choiQ (i,a) (j,b), ?_⟩
-    change choi PhiC (i,a) (j,b) = _
-    rw [choi_phiC, ← rational_choi, cx_apply, qr_apply, Complex.ofReal_ratCast]
+    rw [choi_entry, choi_phiC, ← rational_choi, cx_apply, qr_apply, Complex.ofReal_ratCast]
   · intro i j
     refine ⟨WQ i j, ?_, ?_⟩
     · rw [← rational_witness, qr_apply]
     · rw [← rational_witness, cx_apply, qr_apply, Complex.ofReal_ratCast]
-  · exact ⟨by simpa [IsHermitian] using W_symm, W_block⟩
+  · exact ⟨hermitian_of_symm W_symm, W_block⟩
   · exact ⟨WC_hermitian, fun u v => witness_complex (.pure u v)⟩
 
 /-- A real PPT channel whose square fails to break entanglement. -/

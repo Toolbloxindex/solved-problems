@@ -7,14 +7,15 @@ public import PPT2Dim10.LsrowCheck1
 namespace QCh
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192
-theorem lsRow40 : every 2 (fun i => rowTest 15360 4920 ls lc (40+i)) = true := by decide +kernel
-theorem lsRow42 : every 2 (fun i => rowTest 15360 4920 ls lc (42+i)) = true := by decide +kernel
-theorem lsRow44 : every 2 (fun i => rowTest 15360 4920 ls lc (44+i)) = true := by decide +kernel
-theorem lsRow46 : every 2 (fun i => rowTest 15360 4920 ls lc (46+i)) = true := by decide +kernel
-theorem lsRow48 : every 2 (fun i => rowTest 15360 4920 ls lc (48+i)) = true := by decide +kernel
-theorem lsRow50 : every 2 (fun i => rowTest 15360 4920 ls lc (50+i)) = true := by decide +kernel
-theorem lsRow52 : every 2 (fun i => rowTest 15360 4920 ls lc (52+i)) = true := by decide +kernel
-theorem lsRow54 : every 2 (fun i => rowTest 15360 4920 ls lc (54+i)) = true := by decide +kernel
-theorem lsRow56 : every 2 (fun i => rowTest 15360 4920 ls lc (56+i)) = true := by decide +kernel
-theorem lsRow58 : every 2 (fun i => rowTest 15360 4920 ls lc (58+i)) = true := by decide +kernel
+theorem lsRow22 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (22+i)) = true := by decide +kernel
+theorem lsRow23 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (23+i)) = true := by decide +kernel
+theorem lsRow24 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (24+i)) = true := by decide +kernel
+theorem lsRow25 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (25+i)) = true := by decide +kernel
+theorem lsRow26 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (26+i)) = true := by decide +kernel
+theorem lsRow27 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (27+i)) = true := by decide +kernel
+theorem lsRow28 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (28+i)) = true := by decide +kernel
+theorem lsRow29 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (29+i)) = true := by decide +kernel
+theorem lsRow30 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (30+i)) = true := by decide +kernel
+theorem lsRow31 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (31+i)) = true := by decide +kernel
+theorem lsRow32 : every 1 (fun i => rowTest55 14144 4880 lsSym lc (32+i)) = true := by decide +kernel
 end QCh

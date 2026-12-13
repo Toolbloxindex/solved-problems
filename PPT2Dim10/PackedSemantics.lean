@@ -77,7 +77,17 @@ lemma Checked.products_sep (h : Checked) : Sep products := by
   intro k _
   have g := every_iff.mp h.factors k k.isLt
   obtain ⟨hl,hr⟩ := Bool.and_eq_true_iff.mp g
-  exact sep_kron (checked_psd hl) (checked_psd hr)
+  have hlm : m10 (leftF k) = ((1 <<< leftShift k : ℕ) : ℝ) • m10 (leftCore k) := by
+    ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul, m10, mat_apply, leftF, Int.cast_mul,
+      Int.cast_natCast, mul_comm]
+  have hrm : m10 (rightF k) = ((1 <<< rightShift k : ℕ) : ℝ) • m10 (rightCore k) := by
+    ext i j
+    simp only [Matrix.smul_apply, smul_eq_mul, m10, mat_apply, rightF, Int.cast_mul,
+      Int.cast_natCast, mul_comm]
+  rw [hlm, hrm]
+  exact sep_kron ((checked_psd hl).smul (Nat.cast_nonneg _))
+    ((checked_psd hr).smul (Nat.cast_nonneg _))
 
 lemma Checked.approx_sep (h : Checked) : Sep (big approxFast) := by
   let X : Mat ℝ := diagonal fun i => (inFac i : ℝ)

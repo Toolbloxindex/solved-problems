@@ -7,34 +7,15 @@ public import PPT2Dim10.CuCheck1
 namespace QCh
 set_option maxHeartbeats 0
 set_option maxRecDepth 8192
-theorem pCu40 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (40+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu42 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (42+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu44 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (44+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu46 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (46+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu48 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (48+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu50 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (50+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu52 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (52+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu54 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (54+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu56 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (56+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
-theorem pCu58 : every 2 (fun i => multTest 15360 100 9850 ss lc cc (58+i)) = true := by
-  apply checkTwoRows
-  all_goals as_aux_lemma => decide +kernel
+theorem pCu22 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (22+i)) = true := by decide +kernel
+theorem pCu23 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (23+i)) = true := by decide +kernel
+theorem pCu24 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (24+i)) = true := by decide +kernel
+theorem pCu25 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (25+i)) = true := by decide +kernel
+theorem pCu26 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (26+i)) = true := by decide +kernel
+theorem pCu27 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (27+i)) = true := by decide +kernel
+theorem pCu28 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (28+i)) = true := by decide +kernel
+theorem pCu29 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (29+i)) = true := by decide +kernel
+theorem pCu30 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (30+i)) = true := by decide +kernel
+theorem pCu31 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (31+i)) = true := by decide +kernel
+theorem pCu32 : every 1 (fun i => multTestSym 14144 9240 ss lc cc (32+i)) = true := by decide +kernel
 end QCh

@@ -56,10 +56,14 @@ lemma Sep.cx {C : Big ℝ} (h : Sep C) : Sep (QCh.cx C) := by
 def PhiC : Chan ℂ := act (cx (choi Phi))
 def WC := cx W
 
-theorem phiC_extends (X : Mat ℝ) : PhiC (cx X) = cx (Phi X) := by
+private lemma act_cx_extends (P : Chan ℝ) (X : Mat ℝ) :
+    act (cx (choi P)) (cx X) = cx (P X) := by
   ext i j
-  conv_rhs => rw [← act_choi Phi]
-  simp [PhiC, act_apply]
+  conv_rhs => rw [← act_choi P]
+  simp [act_apply]
+
+theorem phiC_extends (X : Mat ℝ) : PhiC (cx X) = cx (Phi X) :=
+  act_cx_extends Phi X
 
 theorem choi_phiC : choi PhiC = cx (choi Phi) := choi_act _
 

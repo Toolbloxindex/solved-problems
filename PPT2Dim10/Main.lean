@@ -19,11 +19,13 @@ theorem WQ_symmetric : WQᵀ = WQ := by
   rw [← rational_witness] at e
   exact Rat.cast_injective (α := ℝ) e
 
-theorem WC_hermitian : WC.IsHermitian := by
-  change (cx W)ᴴ = cx W
+private lemma cx_hermitian_of_symm {M : Big ℝ} (h : Mᵀ = M) : (cx M).IsHermitian := by
+  change (cx M)ᴴ = cx M
   ext i j
-  have e : W j i = W i j := congrArg (fun M : Big ℝ => M i j) W_symm
+  have e : M j i = M i j := congrArg (fun A : Big ℝ => A i j) h
   simp [e]
+
+theorem WC_hermitian : WC.IsHermitian := cx_hermitian_of_symm W_symm
 
 theorem score_negative : score < 0 := verified.score_neg
 theorem W_block : Block W := W_block_of_score score_negative

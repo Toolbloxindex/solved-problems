@@ -39,19 +39,23 @@ lemma complex_quadratic (h : Block W) (u v : D → ℂ) :
   rw [atom_eq, trace_proj] at g
   exact g
 
-lemma complex_trace (g : Block W) {M : Big ℂ} (h : Sep M) :
-    0 ≤ trace (WC * M) := by
+private lemma complex_trace_of {C : Big ℝ} (t : IPT C) (g : Block C) {M : Big ℂ} (h : Sep M) :
+    0 ≤ trace (cx C * M) := by
   induction h with
-  | zero => simp
+  | zero => rw [mul_zero, trace_zero]
   | pure u v =>
-    have e := block_complex W_ipt g u v
-    rw [pair_real W_ipt, Complex.ofReal_re] at e
-    rw [WC, pair_real W_ipt]
+    have e := block_complex t g u v
+    rw [pair_real t, Complex.ofReal_re] at e
+    rw [pair_real t]
     exact Complex.zero_le_real.mpr e
   | add _ _ h k => rw [mul_add, trace_add]; exact add_nonneg h k
   | scale h _ ih =>
     rw [Matrix.mul_smul, trace_smul, Complex.real_smul]
     exact mul_nonneg (Complex.zero_le_real.mpr h) ih
+
+lemma complex_trace (g : Block W) {M : Big ℂ} (h : Sep M) :
+    0 ≤ trace (WC * M) :=
+  complex_trace_of W_ipt g h
 
 lemma pair_lift (h : trace (W * choi (twice Phi)) = -1) :
     trace (WC * choi (twice PhiC)) = -1 := by
