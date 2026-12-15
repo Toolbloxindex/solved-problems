@@ -1,0 +1,385 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bm}
+% Give extensible math delimiters their ordinary Unicode values on copy.
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+\usepackage[margin=25mm,headheight=14pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{booktabs,graphicx,microtype,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{15374D}
+\definecolor{link}{HTML}{146063}
+\usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,bookmarks=false]{hyperref}
+\hypersetup{pdfauthor={Tom\'as Correia},pdftitle={Complete EFX for values 1, 2, 3 and a sharp two-type maximin share bound for four agents}}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.6em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.5pt}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}EFX and maximin shares for four agents}
+\fancyhead[R]{\small Tom\'as Correia}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\artitle}[1]{\textit{#1}}
+\title{\vspace{-1.3em}\color{ink}\bfseries Complete EFX for values $1,2,3$ and a sharp\\two-type maximin share bound for four agents}
+\author{Tom\'as Correia\\[3pt]
+\small Independent Researcher, Delft, The Netherlands\\
+\small ORCID \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}
+\quad\href{mailto:research@tomdco.com}{\texttt{research@tomdco.com}}}
+\date{\small Preprint v1.0 \quad 15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For at most four agents with additive values in a positive row multiple of $\{1,2,3\}$, we construct a complete allocation that is envy-free up to any good. The construction permits arbitrarily many goods. It combines lexicographic matchings with a rule that lets some recipients skip a round. Separately, for four agents, at most eleven goods and at most two nonnegative additive valuation types up to scaling, the optimal universal maximin share fraction is $20/21$. A finite branching proof with exact linear certificates gives the lower bound. An example of Ezra and Garbuz attains it.
+\end{abstract}
+\section{Introduction}
+
+Let $N$ be the set of $n$ agents and $M$ the set of $m$ goods. We use strong envy-freeness up to any good (EFX), often written $\mathrm{EFX}_0$. With additive nonnegative values and bundles $X_i$, for every $i,j$ and \textbf{every} $g\in X_j$ we require
+\[
+v_i(X_i)\ge v_i(X_j\setminus\{g\}).
+\]
+For $\alpha$-EFX multiply the right side by $\alpha$. Completeness means disjoint bundles covering the goods. Positive entries make the two common deletion conventions coincide.
+
+We consider two questions about complete allocations of indivisible goods. Section 3 gives an exact polynomial-time EFX construction for up to four agents with values proportional within each row to members of $\{1,2,3\}$. There is no restriction on the number of goods or distinct columns. Section 4 determines the sharp maximin share (MMS) fraction $20/21$ for four agents, at most eleven goods and at most two valuation types. Here a type is a whole row up to positive scaling. The MMS theorem permits arbitrary nonnegative real entries. The guarantees concern separate allocations.
+
+For EFX, three additive types suffice for any number of agents \cite{three}, and Jin and Tao \cite{jt} treat personalized bivalues. Amanatidis et al.\ \cite{approx} prove $2/3$-EFX for up to seven agents and separately for a common three-value alphabet. Our result allows four distinct rows and uses the exact spacings and positivity of $1,2,3$. Arbitrary triples, including triples containing zero, are outside the claim.
+
+For MMS, Garg and Shahkar \cite{gs} give $4/5$ for two types with no eleven-good cutoff. Hummel \cite[Theorem~2]{hummel} proves exact existence for $n\ne3$ and $m\le n+6$ goods. In particular every four-agent instance on at most ten goods has an exact allocation. Ezra and Garbuz \cite[Theorem~2 and Sec.~3]{eg} give the four-agent, eleven-good obstruction to any universal factor above $20/21$ for goods. Thus eleven is the minimum possible number of goods for failure of exact MMS with four agents. The upper example is theirs. Our contribution here is a matching lower bound on the two-type class through eleven goods. Only two distinct types with multiplicities $2+2$ can be tight.
+
+AI tools assisted with the proofs, computations and writing. A second AI model family independently audited the EFX construction, reductions and upper example and reran the linear programming tree with the original solver.
+
+\section{Examples and the need for a skipped round}
+
+The exploratory program searched at each size with 22 starts and 95 mutations per start, retaining a mutation when it did not increase the number of strong EFX allocations. Starting rows used noisy common geometric values, noisy common random values, and independent positive integers. A mutation changed one entry or swapped two entries of one row. The count was stopped early for a rejected mutation once it exceeded the incumbent. There were 2,112 evaluations per size including repeats.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Goods & Labeled assignments & Smallest count observed \\
+\midrule
+6 & 4,096 & 6 \\
+7 & 16,384 & 7 \\
+8 & 65,536 & 12 \\
+9 & 262,144 & 12 \\
+10 & 1,048,576 & 10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The verifier stores all five profiles in \texttt{HARD}. For each profile it counts by assigning nonempty subsets in agent order, pruning only when two fixed bundles violate EFX or too few goods remain. An empty bundle is impossible here since $m>4$ and all entries are positive. For a nonempty bundle the largest trimmed value is its total minus the smallest entry. These are exact counts for the saved profiles only. No global minimum or nonexistence conclusion follows.
+
+A basic obstacle to simple round-robin is visible even with identical rows $(3,1,1,1,1,1,1,1)$. Two picks each put a 1 beside the 3, while each other agent has value 2. Deleting the 1 leaves 3. The next construction controls when the recipient of such a 3 can receive another item.
+
+\section{Complete EFX for the alphabet $\{1,2,3\}$}
+
+\begin{theorem} Suppose $1\le n\le4$ and each additive row has singleton values in $c_i\{1,2,3\}$ for some $c_i>0$. There is a complete EFX allocation for every $m$. It can be found in polynomial time.\end{theorem}
+
+Divide by $c_i$ throughout. Write $D_{ij}=v_i(X_j)-v_i(X_i)$ for the current gap. A gap at most 1 always passes EFX. In the proof, a 3 or a 2 refers to the value for the specified viewer. The same item can have a different value in every row.
+
+\subsection{Full rounds}
+
+Start with empty bundles. At a boundary after $k$ full rounds let $U$ be the remaining goods, $F$ the agents sitting out the next round and $O=N\setminus F$ the ordinary agents. Initially $F$ is empty.
+
+\begin{lemma}[Full-round invariants]
+At each boundary of the algorithm below, $O$ is nonempty and the following properties hold.
+\begin{enumerate}[label=\textnormal{(I\arabic*)},leftmargin=3em]
+\item The partial allocation is EFX.
+\item Each $i\in F$ values every good left at 1 and has $D_{ij}\le0$ for every $j$.
+\item Each $i\in O$ has gap at most 1 toward $O$ and at most 2 toward $F$.
+\item Every agent seeing a 3 in $U$ has own value $3k$.
+\item Each bundle has at most one good from each past round and at most $k$ goods in total.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The empty allocation satisfies all five properties. We prove preservation while defining a full round. A permutation always moves entire bundles.
+
+If $U$ is empty, stop. For $|U|\ge |O|$ do the following full round on $O$. Below we also use the same operations on a subset of $O$ in the final round.
+
+\textbf{Order of processing.} On the participating agents draw an arc $i\to j$ for $i\ne j$ if $D_{ij}>0$. For $D_{ij}=0$ draw it \textbf{if and only if} $i$ still sees a 3 in $U$. Call the latter arcs ties. While there is a directed cycle containing a strict arc, give each cycle member the next bundle on the cycle, then rebuild the graph. Every mover weakly improves and at least one improves strictly. The sum of own integer values increases and is bounded by $3m$. No comparison with a particular physical bundle gets worse for its viewer. All stated upper bounds on gaps to the participating set therefore persist. An agent still seeing a 3 cannot improve beyond $3k$.
+
+Afterward every internal arc of a strongly connected component is a tie, since otherwise a strict arc belongs to a cycle. Thus within one component all gaps are nonpositive. Process the components in a topological order, tails before heads. Fix this order and the bundles after rotations for all pre-round comparisons. A later agent has nonpositive gap toward every earlier agent, and strictly negative gap if the later agent saw a 3 at the start of the round.
+
+\textbf{One component.} From the remaining pool assign one distinct good to each member. Maximize first the number of recipients who get at least 2, then the number who get 3. This is a bipartite matching with lexicographic weights. Equivalently, maximize a matching on the edges worth at least 2, secondarily maximizing the number of 3-edges, then fill unmatched slots from unused goods. There are enough goods for one per participant. If a recipient values some still unused good more than her pick, swapping to it improves one of the two objectives. Thus each pick weakly dominates every good left after the component for its owner. In particular, if a 3 remains at the next boundary, it was available just after the owner's component. That agent received a 3 and started at $3k$ by (I4). This is the induction step for (I4).
+
+\textbf{Analysis of the gaps.} Write $g_i$ for the pick of participant $i$, and use $D$ for gaps after rotations but before picks. For two participants the new gap is
+\[
+D'_{ij}=D_{ij}+v_i(g_j)-v_i(g_i).
+\]
+
+\begin{itemize}
+\item If $i$ is earlier, the last difference is nonpositive.
+\item If $i$ is later, $D_{ij}\le0$. A difference greater than 1 requires $v_i(g_j)=3$ and $v_i(g_i)=1$. In that case $i$ saw a 3 at the start and $D_{ij}\le-1$.
+\item In the same component, the only way to have $D'_{ij}>1$ is
+\[
+D_{ij}=0,\qquad v_i(g_j)=3,\qquad v_i(g_i)=1.
+\]
+Then $D'_{ij}=2$. Since $i$ saw a 3 at the start, $v_i(X_i)=3k$. The old $X_j$ is tied at $3k$, hence consists of $k$ goods all worth 3 to $i$. The new $X_j$ still consists entirely of 3s for $i$. Deleting any one suffices.
+\end{itemize}
+
+In this exceptional case $v_j(g_j)=3$. Otherwise exchange the two picks. If $j$ got 1 we increase the primary objective, and if $j$ got 2 we either increase it or increase the secondary objective. Moreover $j$ sees every item left after the component as 1. If an unused item were worth at least 2 to $j$, we could give it to $j$ and $g_j$ to $i$ to increase the primary objective.
+
+Let $F'$ consist exactly of recipients $j$ with such a gap of 2 from some participant. For $j\in F'$ the old gap toward any earlier or same-component participant was nonpositive and $j$ received 3. Toward a later participant the old gap was at most 1 and that participant's pick is worth 1 to $j$. Toward an old sitter the old gap was at most 2 and the sitter got nothing. Thus $j$ now has nonpositive gaps toward everyone.
+
+Every participant improves by at least 1 toward the old sitters, so gaps toward them become at most 1. Old sitters see any addition as 1 and started with nonpositive gaps. This proves EFX and the gap bounds with $F'$ in place of $F$. Anyone still seeing a 3 got a 3 and has value $3(k+1)$. The one-good-per-round assertion is preserved. Finally, $F'$ cannot contain all participants, since any exceptional gap has a witness who received a 1, whereas members of $F'$ received a 3. Thus $O$ remains nonempty and the round assigns at least one good. This completes the induction.
+\end{proof}
+
+\subsection{The incomplete round and the history of the picks}
+
+Suppose now $0<r=|U|<|O|$. For each ordinary viewer $i$ and different ordinary holder $j$ draw one of two kinds of arc.
+
+\begin{itemize}
+\item $S$ denotes $D_{ij}>0$.
+\item $T$ denotes $D_{ij}=0$, the largest value in $U$ for $i$ being 2, and $X_j$ containing a 1 for $i$.
+\end{itemize}
+
+An arc records a possible problem if the target bundle gets an extra good while the viewer gets none. A viewer still seeing a 3 has no strict arc and needs no tie protection. Even after an addition to any bundle, a deletion leaves at most $k$ goods worth at most $3k$ in total.
+
+We prove the structural fact needed for the finite lemma. \textbf{There is a subset $K\subseteq O$ containing all tails of $T$, with all arcs internal to $K$ directed forward in a single ordering.} This includes the strict arcs internal to $K$.
+
+Consider a viewer $i$ with maximum remaining value 2. An agent who sat out saw only 1s by (I2), and the pool only shrinks. Hence this viewer never sat out. The same remaining 2 was available after every previous component in which she participated, so every pick was worth at least 2. Let $t_i$ be the number of past rounds \textbf{after which} a 3 for her remained. They are the first $t_i$ rounds. Her own value is at least $2k+t_i$, since rotations never decrease it. In any current bundle the only possible 3s for her come from the first $t_i+1$ rounds, with at most one from each, so its value is at most $2k+t_i+1$. If it contains a 1 its value is at most $2k+t_i$. Consequently a viewer above her lower bound has no outgoing arc of either kind.
+
+Take $K$ to be the viewers with remaining maximum 2 and own value exactly $2k+t_i$. Such a viewer never improved strictly in a rotation, picked 3 in the first $t_i$ rounds and 2 thereafter. From the picks of round $t_i+1$ onward her bundle stays with her, since in every subsequent rotation phase she has no 3 left and could move only by strictly improving. In particular her own bundle contains no 1. The prefix through round $t_i$ has only 3s for her, including after any tied exchange at the start of round $t_i+1$ if that round took place, and the subsequent picks are 2s. This is why the restriction on tie arcs during full rounds matters.
+
+For an arc $i\to j$ within $K$, the target bundle must contain $t_i+1$ goods worth 3 to $i$. Indeed strict envy needs that many, and so does a tie with a 1. In particular $s=t_i+1\le k$ and $i$ sees one 3 from each of rounds $1,\ldots,s$ there. Suppose $t_j\le t_i$. After the rotations of round $s$, $j$ held the prefix of this very bundle through round $s-1$, and in round $s$ she got a 2 for herself. In that round $i$ saw a 3 available and was tied with $j$ at $3(s-1)$ after rotations. The graph therefore put $i$ in the same or an earlier component. If earlier, $i$ could have taken $j$'s still available 3 instead of her own 2. If together, give $i$ that 3 and give $j$ a good still in the final pool $U$ worth 2 to $j$. Both changes contradict the matching objectives. This proves $t_i<t_j$. Ordering by $t_i$ proves the structural fact.
+
+\subsection{A finite selection lemma}
+
+\begin{lemma}[Terminal selection] On $b\le4$ vertices, let a loopless matrix $Z$ have entries $0,T,S$. Suppose some subset $K$ as above contains every tail of $T$ and its internal arcs all go forward in some order. For every $0<r<b$ there is a permutation $p$ of the bundles and a set $R$ of $r$ recipients satisfying
+
+\begin{enumerate}
+\item $p(i)=i$ or $Z_{i,p(i)}\ne0$ for every $i$.
+\item If $i\notin R$ and $Z_{i,p(i)}\ne S$, then $Z_{i,p(j)}=0$ for every $j\in R$.
+\end{enumerate}
+
+\end{lemma}
+\begin{proof} Label $K$ first in its forward order and put $a=|K|$. Give the first $a$ rows three choices on each strictly later column, zero elsewhere. Give the last $b-a$ rows two choices $0,S$ off the diagonal and zero on it. Thus the number of matrices with marked $a$ is
+\[
+3^{a(b-a)+\binom a2}\,2^{(b-a)(b-1)}.
+\]
+For each matrix, test every permutation satisfying condition 1 until all required sizes have witnesses. For a fixed permutation set $L_i=\varnothing$ if $Z_{i,p(i)}=S$ and otherwise $L_i=\{j:Z_{i,p(j)}\ne0\}$. Enumerate subsets $A$ of size $b-r$. A witness is $R=[b]\setminus A$ whenever $L_i\subseteq A$ for every $i\in A$. This is condition 2 verbatim. The loops in \texttt{verify\_finish} implement this enumeration, then check both conditions directly on the returned witnesses.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$b$ & Matrices summed over $a$ & Matrix and size pairs & Missing witnesses \\
+\midrule
+1 & 2 & 0 & 0 \\
+2 & 13 & 13 & 0 \\
+3 & 343 & 686 & 0 \\
+4 & 40,033 & 120,099 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The third column counts matrix and size pairs separately for each $b$, for a total of $13+686+120099=120798$. The zero final column proves the lemma.
+\end{proof}
+
+There is a sharp limit to this abstract lemma. Take two vertices with $T$ to all three remaining vertices, which each have $S$ to both of the first two, with no other arcs. For $r=1$, marking a bundle from the last three requires both first viewers to be recipients, since neither can improve strictly. If a bundle from the first two is marked, every nonrecipient among the last three must strictly improve. If the recipient is one of the first two, all three last viewers need such a bundle. Otherwise two outside viewers compete for the single remaining first bundle. Both cases are impossible. This is an obstruction to the selection lemma only.
+
+\subsection{Completion}
+
+Apply the lemma to $O$. Give $i$ the old bundle $X_{p(i)}$, a weak improvement. Run the full-round operations, including their rotations and component matchings, on $R$ alone using the $r$ remaining goods. Gaps within $R$ started at most 1, and anyone in $R$ seeing a 3 still has value $3k$. The preceding gap analysis gives EFX inside $R$, including any exceptional gap at this last step. Comparisons by recipients toward untouched bundles remain EFX because only the viewer's own value can increase in these comparisons. Old sitters had no envy before the permutation. They value any addition at 1, and removing any good costs at least 1, so (I2) covers all their comparisons.
+
+It remains to check an ordinary nonrecipient against a bundle that got a good. Rotations within $R$ do not change the set of old bundles getting goods. If the viewer still saw a 3, use the cardinality argument above. Otherwise the new item is worth at most 2. For an old target without a 1 from this viewpoint, deletion of any item leaves value at most the old total. For a target with a 1 it leaves at most the old total plus 1, and this increase is possible only for a new 2.
+
+\begin{itemize}
+\item Without strict improvement of the viewer, condition 2 excludes old strict envy and all dangerous ties with other old bundles. If the viewer's own old bundle is now a target, she must have moved on a $T$ arc, so she belongs to $K$ and that bundle has no 1. Thus the zero diagonal of the matrix is safe too.
+\item With strict improvement the viewer gained at least 1. Every old ordinary gap was at most 1. When the remaining maximum was 2 and the old target contained a 1, Section 3.2 bounds its old value by $2k+t_i$, at most the viewer's old value. Thus even the extra 1 is covered.
+\end{itemize}
+
+This proves completeness and EFX. For fixed $n\le4$ the graph and permutation work per iteration is bounded by a constant apart from computing values. There are at most $m$ rounds and the matching and rotation procedures are polynomial. The implementation \texttt{construct} uses a subset dynamic program for each matching.
+
+\textbf{A quantitative corollary.} For positive arbitrary rows, choose $w_i(g)\in\{1,2,3\}$ and $0<L_i\le H_i$ with $L_iw_i(g)\le v_i(g)\le H_iw_i(g)$. The same allocation for $w$ is $(\min_i L_i/H_i)$-EFX for $v$, by applying the two inequalities on the two sides of each EFX comparison. For example, independently varying entries in $[1,6/5]\cup[2,12/5]\cup[3,18/5]$ give $5/6$-EFX. This guarantee is restricted to the indicated ranges.
+
+\section{A sharp MMS bound at eleven goods with two agent types}
+
+For a nonnegative additive row $v$ and a set $M$, define
+\[
+\mu_n(v,M)=\max_{(P_1,\ldots,P_n)}\min_j v(P_j),
+\]
+over partitions into $n$ possibly empty bundles. An $\alpha$-MMS allocation gives every agent at least $\alpha$ times her own share. Everything in Sections 4 and 5 concerns goods.
+
+\begin{theorem} Among all four-agent instances on at most eleven goods with at most two valuation types up to positive scaling, the optimal universal MMS guarantee is $20/21$. Sharpness occurs with two distinct types of multiplicities $2+2$. The cases $3+1$ and $4+0$ admit exact MMS.
+\end{theorem}
+
+\subsection{Normalization}
+
+Multiplying a row by a positive constant changes neither its acceptable bundles nor the problem. A type represented three times can make an MMS partition, let the fourth agent take her favorite part, and keep the other three. The chooser gets at least her average and hence her MMS. One type alone is immediate. For the remaining multiplicities $2+2$, if either share is zero the other type can take two parts of its own partition. Add dummy goods of zero value to reach eleven if necessary. They can be removed at the end.
+
+Scale each type to share 21. In one MMS partition of that type, lower entries independently inside each part until it has value exactly 21, without going below zero. This preserves that share by the partition and the average bound. Both agents of each type undergo the same change.
+
+We may now sort each type's entries decreasingly on the same set of eleven ranks, independently of the other type. This preserves the shares. To lift a solution, process ranks in order. Whoever was given rank $j$ (numbered from 1 here) takes a favorite remaining actual good. At most $j-1$ goods have disappeared, so she gets at least the value of rank $j$ in her own sorted row. This works also after reversing the lowering operation. We therefore seek a solution giving everyone 20 in the normalized ordered instance.
+
+Use $A,B$ for the rows and $P,Q$ for their partitions into parts of value 21. If a part of $P$ is a singleton, give it to one $A$. At least three parts of $Q$ are untouched, so the remaining goods can be split into three bundles each worth at least 21 to $B$. The remaining $A$ has total 63 on those goods, so takes a favorite part and the two $B$ agents take the rest. The argument is symmetric.
+
+Hence all parts have size at least two. To disprove existence one could assume all entries strictly positive and strictly decreasing after sorting. Here is why. If there is a failing instance, each of its finitely many allocations has a strict shortfall below 20 somewhere. The failure persists under sufficiently small perturbations. In every part independently move slightly into the relative interior of its positive sum-21 simplex, avoiding equalities between any two items in the row. These equalities are proper hyperplanes since every part has at least two items. Keep the two copies identical. Sort again, which preserves the perturbation bound in the maximum norm, carrying the partition along with each row. This yields a strictly ordered failure. All further exclusions assume such a failure.
+
+\subsection{Why only 897 partition pairs need to be considered}
+
+Every $P$-pair $p$ satisfies $B(p)>22$. Otherwise give $p$ to one $A$. If it meets two $Q$-parts, merge their remnants into a part worth at least $42-22=20$ to $B$. If it meets just one, use the three untouched parts and distribute any remainder. The other $A$ has total 63 and picks first as before. This would solve the instance. The symmetric statement holds for $Q$-pairs.
+
+At most one part of $P$ can be worth at least 20 to $B$, since the two $B$ agents could otherwise take two such parts, leaving two exact parts for $A$. There is at least one pair in $P$ by counting, and thus exactly one. The other parts have sizes $3,3,3$ and all are worth strictly less than 20 to $B$. Interchanging $A,B$ gives the same conclusion for $Q$. In particular the $Q$-pair $q$ is worth more than 22 to $A$.
+
+For increasing rank lists $X,Y$, say $X$ dominates $Y$ if $|X|\ge |Y|$ and $X_j\le Y_j$ at each position of $Y$. This guarantees weakly greater value in both rows and strict inequality for distinct lists in the strictly ordered setting.
+
+\begin{itemize}
+\item No part of a partition can dominate a different part of itself.
+\item The pairs $p,q$ cannot be comparable. Each is more valuable than the other in one row. Exchange type names so that $p_1<q_1<q_2<p_2$.
+\item No $P$-triple dominates $q$, nor any $Q$-triple $p$. No triple of either partition dominates a triple of the other. Each such comparison would contradict the strict bound below 20 for the other type.
+\end{itemize}
+
+For each choice of a pair, recursively put the first unused rank with any two other unused ranks until all triples are formed. This enumerates each unordered triple partition once. Filtering within each partition leaves 880 partitions. The remaining cross-tests leave 897 ordered pairs after fixing the outer pair. This is \texttt{candidates}, using ranks 0 through 10. Its within-triple test needs only test domination by the earlier triple, since the later one has a worse first rank.
+
+\subsection{Exhausting the continuous cases}
+
+Here are the complete branching and pruning rules used on each of those 897 roots. They operate on symbolic inequalities in real numbers. In particular there is no grid for the possible values.
+
+For row $A$ impose its four $P$-equalities, strict decrease to a positive last item, $A(q)>22$ and $A(b)<20$ for the three $Q$-triples $b$. The other row uses the swapped conditions. Call a bundle \textbf{guaranteed for $A$} if it dominates any $P$-part or $q$. Use the symmetric definition for $B$.
+
+For each union of two $Q$-parts and each nontrivial split of the union into nonempty $X,Y$, if $X$ is guaranteed for $A$ impose $A(Y)<20$, and conversely. Indeed the remaining two $Q$-parts could go to the $B$ agents. Use the same rule with the types reversed. Among these added strict upper bounds it suffices to keep the dominating bundles. These rules already leave only 258 roots with both row systems feasible.
+
+At each surviving node take a feasible point separately for each row and find a complete $2+2$ allocation giving each agent at least 20 there. First try the two-part splits just described. If needed, list candidate bundles by bit mask and try disjoint pairs for one type and a split of their complement for the other. The code prefers allocations having few bundles outside the guaranteed sets. The search for this allocation is just a way to choose the next branch. \textbf{Failure to produce an allocation aborts the verification.} The checker verifies the disjoint cover and all four inequalities at the sample.
+
+For this fixed allocation, any failing pair of real rows anywhere in the current node must value at least one of the four assigned bundles strictly below 20 for its recipient. Branch once per such possible shortfall, omitting only guaranteed bundles. In each child append that one strict upper bound to its row. There is no need for the children to be disjoint. The chosen sample satisfies the opposite weak inequality, so a branch never repeats a previous bound. There are finitely many masks. A node closes if either row is infeasible, or if all possible children close. This gives a covering proof by induction on the tree, even if the heuristic only inspects a small fraction of all possible allocations.
+
+\textbf{Exact infeasibility test.} Substitute the last variable in each part by 21 minus the sum of the others. This leaves seven nonnegative free variables. For every strict affine inequality $f>0$ create a nonnegative slack $f-\epsilon$, where $\epsilon$ is an arbitrarily small positive common number. For any feasible point a sufficiently small positive $\epsilon$ works, since the list is finite.
+
+The routine \texttt{feasible} maintains a dictionary with all variables nonnegative. Every basic variable is represented by a row
+\[
+y_i=\frac{\sum_j b_{ij}x_j+d_i+e_i\epsilon}{D},\qquad D>0.
+\]
+Initially $D=1$. Compare the constant pairs $(d_i,e_i)$ lexicographically. If one is negative and every free coefficient in that row is nonpositive, the system is impossible for all sufficiently small positive $\epsilon$. This is the \textbf{only} infeasibility exit. If all constants are nonnegative in this order, put the free variables at zero and use $\epsilon=1/(1+\max_i |e_i|)$. The resulting rational point is checked directly against every initial row of that call.
+
+Otherwise choose a negative row $a$ and a positive coefficient $p=a_j$ in it. Solve for $x_j$ and exchange it with the row variable. The new denominator is $p$. In the pivot row replace position $j$ by $D$ and negate the other positions. In every other row $b$ keep $b_j$ at the exchanged position and put
+\[
+\frac{p b_\ell-b_j a_\ell}{D}
+\]
+at all other positions, including the two constants. Direct substitution proves the formula. Every division is checked for zero remainder. The smallest variable indices break ties. No claim about convergence on arbitrary systems is needed, since the finite run completes. These identities also explain why the test handles real infeasibility without any floating point tolerances.
+
+\textbf{Independent check of every contradiction.} Index variables by their original identifiers, starting with the seven free coordinates and then all initial slacks. Let $R_i$ denote their original affine rows, including the seven unit rows with zero constants. When a contradiction occurs, let $u$ be the identifier of the offending basic variable and $v_j$ the current free identifiers. Use multipliers $D$ at $u$, $-b_{uj}$ at $v_j$ (writing $b_{uj}$ for that basic row's numerator coefficients), and zero elsewhere. They are nonnegative integers. The dictionary identity gives
+\[
+  D R_u-\sum_j b_{uj}R_{v_j}=(0,\ldots,0,d_u,e_u),
+  \qquad(d_u,e_u)<_{\rm lex}(0,0).
+\]
+The right side evaluates to a negative number for all sufficiently small positive $\epsilon$. Every row on the left would evaluate to a nonnegative number at a feasible point. The verifier takes these scalar products directly against the unpivoted rows for each infeasibility exit. This is a Farkas certificate after substitution of the part equalities.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Exact verifier statistic & Count \\
+\midrule
+Candidate roots & 897 \\
+Roots feasible in both rows before branching & 258 \\
+Feasible nodes including those roots & 719 \\
+Nodes branching once / twice & 241 / 478 \\
+Maximum depth with roots at zero & 7 \\
+Row systems tested & 2,991 \\
+Exact pivots & 48,922 \\
+Row contradictions & 1,770 \\
+Unclosed cases & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a count cross-check, $2(897)+241+2(478)=2991$. Some roots have contradictions in both rows. The verifier regenerates all constraints, candidate roots and branches. This completes the lower bound.
+
+\subsection{Attainment and sharpness}
+
+The example of Ezra and Garbuz \cite[Sec.~3]{eg} has two agents of each row. The columns in this table are actual goods.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+Type & a & b & c & d & e & f & g & h & i & j & k \\
+\midrule
+A & 1 & 17 & 3 & 10 & 1 & 10 & 7 & 7 & 7 & 3 & 18 \\
+B & 1 & 14 & 5 & 10 & 1 & 9 & 6 & 7 & 7 & 5 & 19 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The partitions $(abc,def,ghi,jk)$ and $(dgj,aek,bh,cfi)$ give four 21s for $A$ and $B$ respectively. Both totals are 84. For an independent check of nonexistence above 20, compute
+\[
+h_v(S)=\max_{T\subseteq S}\min\{v(T),v(S\setminus T)\}.
+\]
+Every allocation has a union $S$ of the two $A$-bundles, and the two sides can split independently. Thus the exact maximum common utility equals
+\[
+\max_{S\subseteq M}\min\{h_A(S),h_B(M\setminus S)\}=20.
+\]
+The last equality is a direct enumeration by \texttt{verify\_mms} over 2,048 outer masks and their submasks. Empty splits give zero. This proves sharpness. It does not impose an upper bound smaller than $20/21$ on the unrestricted problem.
+
+\section{Checking the unrestricted four-agent baseline}
+
+We include a derivation of the general $4/5$ guarantee for comparison. It uses ordered instances, valid reductions and bag filling as in Garg and Taki \cite{gt}.
+
+Use the normalization and sorting argument of Section 4.1 separately for each row, now with share 1 and total $n$. Zero-share agents can first be given nothing, since reducing the number of parts cannot lower the other shares. Pad zeros as needed. Ranks in this section start at 1. Two agents can get their shares by having one partition and the other choose first.
+
+For $d=1,2,3$, removing ranks $(d-1)n+1,\ldots,(d-1)n+d$ for one agent preserves a share of at least 1 for the rest. In any other row, some part contains at least $d$ of the first $(d-1)n+d$ ranks by counting. Discard that part, using its $d$ high items to replace the removed items in surviving parts. Formally match the two lists after canceling their intersection, choosing replacements from the discarded part. Every uncanceled replacement precedes the removed ranks, and there are enough. Assign surplus goods arbitrarily.
+
+\textbf{Three agents get at least $6/7$.} Reduce if any agent reaches $6/7$ on rank 1 or ranks $3,4$. Otherwise in every row the first item is below $6/7$ and the fourth is below $3/7$. If any row has three goods above $3/7$, let such an agent be the divider. Otherwise choose anyone. Use the divider's exact three parts. If the two others accept distinct parts at $6/7$, we are done. Otherwise they each accept just the same one part, since each accepts at least one by averaging. Give the divider one of the other two parts, choosing one containing a top-three item if the divider has three goods above $3/7$. Such a choice exists since all three cannot be in one part of value 1 for that divider.
+
+Each remaining agent now values the residue above $15/7$, with at most two goods above $3/7$. In one remaining row put those large goods, if any, on separate sides. Add small goods to the first side until it reaches $6/7$. There is enough since the second side initially holds at most one good below $6/7$. The first side ends below $9/7$, leaving more than $6/7$ on the other side. The other agent chooses first. This proves the claimed three-agent guarantee.
+
+\textbf{Four agents.} Let $a=4/5$. Reduce to three agents if any row reaches $a$ on $\{1\},\{4,5\}$ or $\{7,8,9\}$. In the absence of these reductions, in every sorted row $x$ we have
+\[
+x_1<a,\qquad x_5<2/5,\qquad x_9<4/15.
+\]
+If anyone reaches $a$ on $\{1,9\}$, give it to her. Every other row loses less than $16/15$. Merging the remnants of the two affected parts, or keeping three untouched parts, gives a remaining share of at least $14/15$. Now $(6/7)(14/15)=4/5$. Hence we may assume $x_1+x_9<a$ in every row.
+
+Start four bags with ranks $(i,9-i)$ for $i=1,\ldots,4$. Whenever a remaining agent accepts an available bag at $a$, give it to her and remove both. If no bag is accepted, add a remaining rank beyond 8 to a bag and continue. Assign leftover goods arbitrarily on success. A failure would leave no extra goods and some unsatisfied viewer. For that viewer every remaining bag is below $a$. Every bag that received a filler is below $a+x_9$ at the time it leaves or the procedure stops, because it was below $a$ just before its last addition. We show that \textbf{any three} final bags total at most $16/5$ for this viewer, contradicting total 4 with a remaining bag below $4/5$.
+
+Write $b_i=x_i+x_{9-i}$. If $b_i>1$, necessarily $i\le3$ and $x_{9-i}\le1/3$. Indeed $x_i>1/2$, so the first $i$ goods occupy different parts in the exact partition. None of ranks $i+1,\ldots,9-i$ fits with them. Those $9-2i$ goods occupy at most $4-i$ parts, forcing three together. Thus $b_i<17/15$ for all $i$.
+
+If the three bags include a filled bag, the desired bound follows when each is at most $16/15$. Otherwise some unfilled $b_i>16/15$, forcing $x_1>11/15$ and $x_9<1/15$. The filled bag is below $13/15$ and each other bag is below $17/15$, which suffices.
+
+For three unfilled bags, any triple containing $b_4$ is below $2(17/15)+4/5<16/5$. Suppose $b_1+b_2+b_3>16/5$. Then $x_6+x_7+x_8>4/5$, so $x_6>4/15$.
+
+\begin{itemize}
+\item If $x_2+x_8>1$, the first two goods occupy distinct parts with none of ranks 3 through 8. Thus $\sum_{j=3}^8 x_j\le2$. Subtracting $x_4+x_5\ge2x_6$ and adding $x_1+x_2<8/5$ gives a sum below $16/5$.
+\item If $x_3+x_7>1$, ranks 4 through 7 must all be in the fourth part. Their sum is at least $3x_6+x_7\ge x_6+(x_6+x_7+x_8)>1$, impossible.
+\item Otherwise $(x_2+x_8)+(x_3+x_7)\le2$, and $x_1+x_6<4/5+2/5$. These three pairs again total less than $16/5$.
+\end{itemize}
+
+This proves the baseline. Together with the example in Section 4.4 this gives the unrestricted interval $[4/5,20/21]$. Only the two-type, eleven-good class has a matching lower and upper bound here.
+
+\section{Reproduction and limits}
+
+On Linux with Python 3.10 or later, the complete default check is
+\begin{center}
+\texttt{python3 -I -B verify\_fair\_div.py}
+\end{center}
+It uses the standard library with an address-space ceiling of 240,000,000 bytes. It regenerates the selection lemma, all 897 roots, the proof tree and the upper example. For a portable record of the 1,770 contradictions, run the following in a directory with no existing file of that name.
+\begin{verbatim}
+python3 -I -B verify_fair_div.py --export-farkas rows.jsonl
+python3 -I -B verify_fair_div.py --check-farkas rows.jsonl
+\end{verbatim}
+Each line records the root and system numbers, both partitions, shortfall masks, original rows, integer multipliers and the path of allocations leading to the contradiction. The second command reconstructs all candidate roots and inequalities. Where paths share a prefix it checks that their branching allocations coincide. It verifies disjoint coverage of the goods, requires a child for each assigned bundle outside the guaranteed sets and checks the exact sum at every leaf. This replay uses neither pivots nor sample points. It shares the partition and inequality generators with the default run.
+
+Separate tests recount the five profiles in Section 2, exercise targeted cases including a rotation, and run 3,000 seeded deterministic constructions. The option \texttt{-{}-random-ties 3000} requests 3,000 additional seeded runs (default 300), varying cycle order, component order, tied matchings, filler goods and selection witnesses. A run at 3,000 included 19 sitter designations and one rotation. The option \texttt{-{}-replay} repeats the exploratory search. These tests are separate from the finite proofs.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{three} V. Prakash HV, P. Ghosal, P. Nimbhorkar and N. Varma. EFX exists for three types of agents. \href{https://arxiv.org/abs/2410.13580}{arXiv:2410.13580}.
+\bibitem{jt} J. Jin and B. Tao. On Pareto-optimal and fair allocations with personalized bi-valued utilities. \href{https://arxiv.org/abs/2507.18251}{arXiv:2507.18251}.
+\bibitem{approx} G. Amanatidis, A. Filos-Ratsikas and A. Sgouritsa. Pushing the frontier on approximate EFX allocations. \href{https://arxiv.org/abs/2406.12413}{arXiv:2406.12413}.
+\bibitem{gs} J. Garg and P. Shahkar. Improved MMS approximations for few agent types. \href{https://arxiv.org/abs/2503.02089}{arXiv:2503.02089}.
+\bibitem{hummel} H. Hummel. On lower bounds for maximin share guarantees. \href{https://arxiv.org/abs/2302.00264}{arXiv:2302.00264}.
+\bibitem{eg} T. Ezra and T. Garbuz. Improved impossibility bounds for maximin share allocations. \href{https://arxiv.org/abs/2609.15085v2}{arXiv:2609.15085v2}.
+\bibitem{gt} J. Garg and S. Taki. An improved approximation algorithm for maximin shares. \href{https://arxiv.org/abs/1903.00029}{arXiv:1903.00029}.
+\end{thebibliography}
+\end{document}

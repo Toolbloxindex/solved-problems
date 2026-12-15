@@ -1,0 +1,932 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=22mm,top=26mm,bottom=26mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,tabularx,enumitem,needspace,fancyhdr}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{123D51}
+\definecolor{link}{HTML}{006373}
+\usepackage[colorlinks,linkcolor=link,urlcolor=link,citecolor=link,bookmarksnumbered,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Fourier entropy for formulas, parity decision trees and branching programs},pdfauthor={Tom\'as Correia},pdfsubject={Preprint, version 1.0}}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\setlist{leftmargin=1.65em,itemsep=.25em,parsep=.15em,topsep=.4em}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\skip\footins}{10pt}
+\clubpenalty=6000
+\widowpenalty=6000
+\displaywidowpenalty=3500
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Fourier entropy and influence}
+\fancyhead[R]{\small Tom\'as Correia}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\Needspace{3\baselineskip}\addvspace{.45\baselineskip}\noindent\textbf{#1}\enspace\ignorespaces}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{\vspace{-2.4em}\bfseries\LARGE\color{ink}Fourier entropy for formulas, parity decision trees\\and branching programs}
+\author{Tom\'as Correia\\[3pt]
+\small Independent Researcher, Delft, The Netherlands\\
+\small \href{https://orcid.org/0009-0002-4052-0142}{ORCID 0009-0002-4052-0142}
+\enspace$\cdot$\enspace\href{mailto:research@tomdco.com}{\texttt{research@tomdco.com}}}
+\date{\small 15 December 2026\enspace$\cdot$\enspace Version 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+We bound the Shannon entropy of the Fourier distribution of a Boolean function in terms of its total influence in the original coordinates. For read-$k$ DNFs and CNFs the factor is $2\log_2(4+\log_2 k)+19$, without a width restriction. An encoding of clause queries gives a doubly logarithmic dependence on the read count at depth three. We also obtain logarithmic width dependence for oblivious read-once branching programs. The sharp ratio for width two with arbitrary rereads is four, as it is for parity decision lists. We identify the effect of independent parity substitutions and the threshold at expected query depth two. A restriction argument transfers weighted Fourier moments to the strengthened entropy inequality for product measures. For read-once De Morgan formulas a rational certificate places the supremum in $[6.4547837,6.4613]$.
+\end{abstract}
+
+\section{Introduction and Fourier moments}
+Friedgut and Kalai \cite{fk} ask whether there is an absolute upper bound on the ratio of Fourier entropy $H$ to total influence $I$ for nonconstant Boolean functions. We study how the ratio depends on the number of occurrences of a variable, on the linear dependencies among parity queries and on the number of states of a branching program. A parity mask may touch many physical inputs. We always charge the influence of those inputs, even if a different basis makes the computation simpler.
+
+All logarithms are in bits unless marked $\ln$, and $E=\log_2 e$. In the table $k\ge1$ bounds the occurrences of each variable, $L=4+\log k$, and the entries concern fair inputs. A read-once formula uses each variable in at most one leaf. A read-once decision tree has a different variable at every internal node globally.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l@{}}
+\toprule
+Class & Bound on $H/I$ or interval for its supremum\\
+\midrule
+Width two, oblivious with rereads & $<4$, supremum $4$\\
+Oblivious read-once branching programs of width $w$ (fixed variable order) & $\le E+6\log 96+4\log w$\\
+Depth-three read-$k$ De Morgan formulas & $\le 8\log(4+\lceil\log k\rceil)+140$\\
+Read-once De Morgan formulas, arbitrary depth & Supremum in $[6.4547837,6.4613]$\\
+Read-$k$ DNFs, CNFs and conjunction lists & $\le 2\log L+19$\\
+Parity trees, mask read $k$, nullity $h$ & $\le 2\log(L+h)+19$\\
+Independent parity query occurrences & Read-once decision-tree supremum $C_*$\\
+Parity lists or expected tree depth at most two & $<4$, supremum $4$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Our first tool is a weighted moment on the nonempty frequencies. Conditional probabilities yield this moment for fixed-order branching programs. For formulas, we recover a queried frequency from modified inputs, using the position encoding of Lecomte and Tan \cite{lt} and recording the information needed to restore earlier queries. Their concentration result for DNFs controls the number of coefficients needed for approximation. Our estimates bound the full Shannon entropy relative to influence.
+
+\lead{AI assistance and verification.} AI tools assisted with the mathematical analysis, manuscript preparation and verification code.
+An independent audit across two AI model families included proof review and separate computational tests of selected claims.
+
+\subsection{Related bounds and organization}
+Paraashar and Saurabh \cite{ps} derive entropy bounds from approximation and one-sided affine certificates. The parity tree estimates below instead involve the influence and parameters of the tree or query dictionary. For ordinary read-$k$ decision trees the companion paper \cite[Theorem 5.3]{dt} gives a doubly logarithmic bound. Our product-measure result uses the corrected entropy of O'Donnell and Tan \cite{ot}. The proof includes all restriction and interpolation estimates.
+
+Sections 2 and 3 treat branching programs. Sections 4 and 5 address overlapping depth-three formulas and arbitrary-depth read-once formulas. Section 6 gives two further applications involving polynomial representations. Section 7 proves the product transfer, and Sections 8 through 11 treat conjunction lists, parity trees and sharp thresholds. Section 12 describes the finite certificates.
+
+\subsection{A moment estimate}
+Write $\chi_S(x)=(-1)^{\sum_{j\in S}x_j}$ on the bit cube, $a_S=\mathbb E f\chi_S$ for $f$ taking values $\pm1$, $P_S=a_S^2$, $\eta(u)=u\log(1/u)$ with $\eta(0)=0$, and $h(u)=\eta(u)+\eta(1-u)$. The characters form an orthonormal basis by independence and counting, so $\sum P_S=1$. Define
+\[
+H=\sum_S\eta(P_S),\quad H_*=H-\eta(P_\emptyset),\quad V=1-P_\emptyset,\quad
+I_i=\sum_{S\ni i}P_S,\qquad I=\sum_i I_i=\sum_S |S|P_S .
+\]
+Taking the squared norm of the half-difference in coordinate $i$ gives $I_i=\Pr[f(x)\ne f(x\oplus e_i)]$. Every size in this paper counts actual input coordinates. In particular $I\ge V$.
+
+For $1\le p<2$, $0<z\le1$, suppose
+\[
+\sum_{S\ne\emptyset} z^{|S|}|a_S|^p\le M. \tag{1}\label{eq:1}
+\]
+For $V>0$, Jensen on $z^{|S|}P_S^{-(2-p)/2}$ under masses $P_S/V$ on nonempty coefficients gives
+\[
+H\le EV+\frac{2}{2-p}\big(I\log(1/z)+V\log(M/V)\big). \tag{2}\label{eq:2}
+\]
+Indeed $\eta(1-V)\le EV$ follows from $\ln x\le x-1$. If $M=1$, the extra term $V\log(1/V)$ is at most $2I$. To see this, any set of density $b$ has flip influence at least $2b\log(1/b)$. Induct by splitting into sections of densities $u,v$. The last flip costs at least $|u-v|$ and $\eta(u)+\eta(v)+|u-v|\ge 2\eta((u+v)/2)$ by $h(t)\ge 2\min(t,1-t)$ at $t=u/(u+v)$, using concavity. The zero cases are immediate. Apply this to the minority density $b\le1/2$ and use $b\le V=4b(1-b)\le4b$.
+
+\section{Width two with arbitrary rereads}
+
+A deterministic oblivious program starts in a fixed state. Each layer has two transition maps chosen by a prescribed input coordinate. The last state determines the output. The width is the largest number of states at any layer. A read-once program uses each coordinate in at most one layer. The order is fixed for all inputs. We may pad unused states.
+
+\begin{theorem}\label{thm:1}
+Every nonconstant oblivious width-two program, with any fixed sequence of reads, satisfies $H<4I$. The supremum already on read-once programs is $4$.
+\end{theorem}
+
+\lead{Structure.} On two states every map is constant or a permutation. If the output map is nonconstant, regard it as a signed state bit. After the last layer having any constant map, the suffix multiplies that bit by a signed character, since a permutation either preserves it or reverses it. If there is no such layer the answer is itself a signed character. Otherwise split on the physical variable of that last layer, fixing \emph{all} its occurrences. On one side the function is a signed character of the remaining bits, possibly constant. The other side is still computed by a width-two program, since fixed layers can be composed into their neighbors. Induction on the number of variables applies. This is also a proof for arbitrary trees formed recursively by splitting off a signed character, with unrestricted support overlap between branches.
+
+Let $q=(1-|\mathbb E f|)/2$. Use
+\[
+U(t)=4Et-8t^2\log(2t),\qquad
+L(t)=U(t)-\eta((1-2t)^2),\qquad U(0)=L(0)=0 .
+\]
+We prove $H+L(q)\le4I$. For $0<q\le1/2$, $U(q)\ge4Eq>4Eq(1-q)\ge\eta((1-2q)^2)$, proving strictness once the induction is established. Signed constants and nonconstant characters satisfy the claim since $L(1/2)=2E<4$.
+
+If the character branch is a constant $b$, put $p=\Pr[g\ne b]$ for the other branch. Then $q=p/2$, $I=p+I(g)/2$. Each nonempty coefficient of $g$ produces two of half the magnitude, and the split singleton has magnitude $p$. Hence
+\[
+H_*=\tfrac12 H_*(g)+4p(1-p)+\eta(p^2),\qquad
+U(p/2)-\tfrac12 U(p)=4p^2-\eta(p^2).
+\]
+Also $U(\min(p,1-p))\ge U(p)$ since for $p>1/2$ the average of $U'$ on $[1-p,p]$ is at most $U'(1/2)=0$ by $U'''(t)=-16E/t$. Endpoints follow by continuity. This proves the induction in the equivalent form $H_*+U(q)\le4I$. This calculation also underlies the list bound in Section 11.
+
+Now the branch is $b\chi_A$, $A\ne\emptyset$. Put $p=\Pr[g\ne b\chi_A]$ and $t=\min(p,1-p)$. The split costs $p$ and the remaining influences average, so $I=p+(|A|+I(g))/2$. The pair of coefficients from index $A$ has magnitudes $p,1-p$ and all other coefficients of $g$ split equally. Thus
+\[
+H-H(g)/2=4t(1-t)+\eta(t^2)+\eta((1-t)^2)-\tfrac12\eta((1-2t)^2)
+=4t+D(t),\quad D(t)=L(t)/2-L(t/2).
+\]
+Here the second equality uses the displayed $U$ identity. If $s=(1-|\mathbb E g|)/2$, then $q=1/4+s/2$. Since $L(x)=4Ex+\eta(4x^2)-\eta((1-2x)^2)$, one has $L(x)+L(1/2-x)=2E$ on $[0,1/2]$. It follows that
+\[
+L(q)-L(s)/2=E+D(1/2-s).
+\]
+It suffices that $E+2\max D<2$, because $t\le p$ and $2|A|\ge2$.
+
+Differentiation gives $L'(x)=8h(2x)$ and $D'(x)=4(h(2x)-h(x))$. By symmetry and strict increase of $h$ up to $1/2$, this last derivative is positive on $(0,1/3)$ and negative on $(1/3,1/2)$. Thus
+\[
+\max D=D(1/3)=\tfrac32(\eta(4/9)-\eta(1/9))=\log 3-4/3 .
+\]
+Since $3^5<2^8$ and $\ln2\ge 2(1/3+1/81)>20/29$ by the series in Section 12, $E+2\max D<29/20+16/5-8/3<2$. This finishes the upper bound analytically. AND on $n$ bits has $I=n2^{1-n}$ and $2^n-1$ nonempty coefficients of magnitude $2^{1-n}$, giving $H_*/I=4(1-1/n)(1-2^{-n})\to4$.
+
+\section{Oblivious read-once branching programs}
+
+\begin{theorem}[Oblivious read-once branching programs]\label{thm:2}
+Let $F$ be the zero-one indicator of an event recognized by a width-$w$ oblivious (fixed variable order) read-once branching program and let $q=\mathbb E F$. For $3/2<p<2$ set $\beta=3-p$ and
+\[
+K_p=\frac{2^{2-p}8^{p-1}}{1-2^{-(2p-3)}},\qquad B=K_p w^{p-1}.
+\]
+For every integer $d\ge0$,
+\[
+\sum_{|S|=d}|\widehat F(S)|^p\le B^d q^\beta. \tag{3}\label{eq:3}
+\]
+Consequently for a sign output,
+\[
+H\le\left(E+\frac{2}{2-p}\log(3B)\right) I. \tag{4}\label{eq:4}
+\]
+\end{theorem}
+This controls a power strictly below two, without any bound on the number of layers. For comparison, the level-one absolute sum for balanced tribes grows with the block length, so a fixed-weight absolute moment cannot work even at width three.
+
+\lead{Proof of the estimate used at a layer.} Relabel coordinates in the common input order, omitting unused coordinates, and let $M_j=\Pr[F=1\mid x_1,\ldots,x_j]$. It is a nonnegative martingale from $q$ to $F$. Just before step $i$ write $\pi_{ir}$ for the probability of being at state $r$ and $m_{ir}$ for the conditional probability there. These quantities use the actual prefix distribution. By freshness of all future bits, $M_{i-1}$ depends only on the state, and the next values are $m_{ir}\pm d_{ir}$, where $d_{ir}\ge0$ and $d_{ir}\le m_{ir}$. Ignore unreachable states.
+
+For a dyadic $s=1,1/2,1/4,\ldots$, sum over the pairs with $s\le m_{ir}<2s$. We claim
+\[
+\sum \pi_{ir}d_{ir}^2\le8s q,\qquad
+\sum \pi_{ir}^2 d_{ir}\le 2q^2/s . \tag{5}\label{eq:5}
+\]
+For the first inequality use the convex function $x^2$ up to $4s$, continued by its tangent thereafter. Its conditional expected increment on such a pair is $d_{ir}^2$, since both successors lie in $[0,4s]$. Elsewhere the expected increment is nonnegative. Its terminal expectation is at most $8sq$.
+
+For the second, run an independent copy $M'_j$ and let $\tau,\tau'$ be the first times the respective processes reach at least $s$, with infinity if absent. The chance of a hit is at most $q/s$, since on each possible first hit the conditional terminal expectation is at least $s$. For $Z_j=|M_j-M'_j|$ the conditional expected increment given both prefixes is nonnegative by convexity. When both prefixes are at the same state $r$ it is exactly $d_{ir}$, by the four equally likely pairs of successors. Such a pair in the band has already had both hits. Thus the second sum is bounded by
+\[
+\mathbb E\sum_{i=1}^n{\bf1}_{\max(\tau,\tau')\le i-1}(Z_i-Z_{i-1})
+\le\mathbb E[{\bf1}_{\tau,\tau'\le n}(F+F')]\le 2q^2/s.
+\]
+The indicator is known before the step, the sum telescopes starting at the later hit, and the last bound uses independence across copies. This localization matters when $q$ is small.
+
+Use H\"older with weights $2-p,p-1$ on the second and first sums of \eqref{eq:5}. The resulting band bound for $\sum\pi_{ir}^\beta d_{ir}^p$ is $2^{2-p}8^{p-1}q^\beta s^{2p-3}$. Summing the geometric series gives $K_p q^\beta$. States of conditional mean zero contribute zero.
+
+\lead{Induction on frequency size.} At size zero $q^p\le q^\beta$. For a frequency ending at $i$, take the half-difference after averaging the suffix. On prefixes this gives $\sum_r b_{ir}{\bf1}_{\text{state }r}$ with $|b_{ir}|=d_{ir}$. Its coefficient on the earlier part of the frequency equals the desired coefficient. Each state indicator is itself a width-$w$ prefix program with mean $\pi_{ir}$. Using $|\sum u_r|^p\le w^{p-1}\sum |u_r|^p$, induction for size $d-1$, and the band sum, gives
+\[
+\sum_{|S|=d}|\widehat F(S)|^p
+\le w^{p-1} B^{d-1}\sum_{i,r}d_{ir}^p\pi_{ir}^\beta\le B^d q^\beta .
+\]
+Choose $F$ to indicate the minority sign. With $z=1/(3B)$ the left side of \eqref{eq:1} is at most $2^{p-1}q^\beta\le 2q\le V$, proving \eqref{eq:4} by \eqref{eq:2}.
+
+At $p=5/3$, $K_p<32$ since $2^{-1/3}<4/5$ and the numerator is $2^{7/3}<6$. The bound in the table follows. For $w=3$ this gives $E+30+10\log 3<48$ by $E<3/2$ and $3^5<2^8$. More generally put $L=4+\log w$ and $p=3/2+1/(8L)$. Then $1-2^{-(2p-3)}\ge 1/(8L)$ by concavity, so one may use
+\[
+E+\frac{2}{2-p}\log(192Lw^{p-1})
+=2\log w+4\log(4+\log w)+O(1).
+\]
+No lower bound growing with $w$ is asserted.
+
+\lead{Rereads and obstructions.} If at most $b$ variables at any cut have occurrences on both sides, a one-pass simulation stores their bits, reading a physical bit at its first occurrence. Fold the deterministic steps into the preceding transition. Width at most $w2^b$ suffices. For $k$ passes in the same variable order one can instead store the current first-pass state and the transformations on the $w$ possible starting states of all other passes, then compose. On each bit, update the first state and postcompose each of the $k-1$ stored maps with its transition on that bit. At the end apply those maps in pass order to the first state. There are $w$ choices for the state and $w^w$ for each map, giving width $w^{1+w(k-1)}$. Both reductions preserve the original input bits. For arbitrary read twice even the sequence $1,\ldots,n,n,\ldots,1$ has $b=n$. A parity of two occurrences of the same bit is constant while two fresh bits give influence two. The fresh-bit martingale argument does not imply a bound in $w,k$ alone for arbitrary orders above width two.
+
+For $m$ disjoint clauses of length $\ell$ in a CNF, width three suffices by keeping a failed state and two states for satisfaction of the current clause. The sum of the singleton magnitudes is $m\ell\,2^{1-\ell}(1-2^{-\ell})^{m-1}$, by direct pivotality. Taking $m=2^\ell$ proves the absolute-moment obstruction. Eight disjoint pairs already give $4.329<H/I<4.330$ in the verifier.
+
+\section{A depth-three encoding with overlapping clauses}
+
+\begin{theorem}\label{thm:3}
+Let $f$ be an OR of CNFs on physical literals, each variable occurring at most $k\ge1$ times over the whole formula. With $L=4+\lceil\log k\rceil$,
+\[
+\sum_{S\ne\emptyset}(2^{-48}L^{-3})^{|S|}|a_S|^{5/4}\le1,\qquad
+H\le(8\log L+140)I . \tag{6}\label{eq:6}
+\]
+\end{theorem}
+This includes depth at most three after pushing negations to leaves, merging adjacent like gates, complementing the output if needed and padding with unary gates. Remove duplicate literals within a clause, tautological clauses and constant gates in advance. A clause means an OR of literals. All gate and clause indices distinguish occurrences, even if identical. Use fixed orders everywhere.
+
+The starting point is the position encoding for DNFs in Section 8, following Lecomte and Tan \cite{lt}. Two obstacles arise. A selected CNF can require many clauses to certify, and restoring an unsuccessful attempt can leave the same CNF possible. We charge a few long clauses explicitly and compress all the remaining short-clause queries together. We use a weighted count of almost false clauses inside a possible CNF, so its number of clauses never enters the bound.
+
+\subsection{The path and its certificate}
+
+Fix $d\ge1$, an integer $b\ge0$, and the frequency bin
+\[
+\mathcal B=\{S:|S|=d,\ 2^{-b-1}<|a_S|\le2^{-b}\}.
+\]
+Set $M=16Ld+b$, $\ell=128L$, $\rho=1/(64\ell)$. For fixed $S$ take a uniform string $x$ and an independent mask $R$ containing $S$, including each other coordinate with probability $\rho$. Initially expose $x_{\bar S}$. Maintain the hidden set $\mathcal U_0$ (initially $S$), a cumulative union $U$ of long clauses and a cumulative set $D$ of all variables listed so far (both initially empty). Thus $\mathcal U_0=S\setminus D$ and $U\subseteq D$ between stages.
+
+At each stage with hidden bits, take the first CNF $G$ satisfiable by some completion of the exposed assignment. If none exists, stop with false. Take the lexicographically first such completion $z$ for $G$.
+
+\begin{enumerate}
+\item Scan its clauses once. For a clause with variable set $C$, select it if $|C\setminus U|>\ell$, some variable of $C\setminus U$ is hidden, and all literals on exposed variables are false. On selection immediately add $C$ to $U$. The exposed assignment and $\mathcal U_0$ stay unchanged throughout this scan. After the scan add $U$ to $D$.
+\item Keep the clauses of $G$ with $|C\setminus U|\le\ell$. For these run the following query path with the values of $z$. Initially the unknown set for this auxiliary path is $R\setminus D$. Find the first kept clause with no true known literal. If none remains, finish the path. Query all its unknown variables, add them to $D$ and repeat. Every query group is nonempty since $z$ satisfies $G$. On this path the unknown set is always $R\setminus D$, even though some of these bits are already known to the outer computation.
+\item The stage batch is $\mathcal U_0\cap D$. If empty, stop with true. Otherwise record the values of $z$ on this batch, expose its original bits from $x$, remove it from $\mathcal U_0$ and continue. If the hidden set is exhausted, evaluate the formula.
+\end{enumerate}
+
+At the end of step 2, the recorded completion on the batch certifies $G$ regardless of later hidden bits. Every kept clause has a fixed true literal, since any hidden bit is in $R$. Every dropped clause has residual length above $\ell$ also at its scan time. It either had an exposed true literal or all its hidden variables were already in $U$ at that time. In the latter case its satisfaction in $z$ is preserved. These facts also justify the empty-batch stopping rule.
+
+Thus for fixed $R,x_{\bar S}$ this is a decision tree on $S$, with a batch queried in full and with no use of original hidden values in determining it. Let ``full'' mean that all of $S$ was exposed. Every nonfull leaf integrates to zero against $\chi_S$. Averaging gives
+\[
+|a_S|\le \Pr[\text{full}\mid S\subseteq R]. \tag{7}\label{eq:7}
+\]
+Here and below the notation conditions a mask of independent rate $\rho$ to include $S$. Only full paths matter from now on.
+
+There are at most $d$ stages. The gate indices are nondecreasing because impossibility persists. No new long clause can be selected on a revisit. Every previously skipped clause still above cutoff either had an exposed true literal or had no hidden variable outside the then-current union. Both properties persist. Selected clauses themselves are contained in $U$. Each selection adds a fresh variable of $S$ to $U$, so their number $r$ is at most $d$. Every visited gate contains a variable of $S$, by its nonempty batch. There are at most $kd$ candidate gates and at most $kd$ candidate long clauses, counting all occurrences touching $S$.
+
+\subsection{Likely size bounds for a fixed frequency}
+
+All probabilities here are for a fixed $S$ and the law in \eqref{eq:7}. We will discard events of total probability at most $2^{-b-2}$. The following properties are required only on full paths.
+
+\lead{Long union.} Except with probability at most $2^{-b-5}$,
+\[
+|U|\le 9d+b+r\log k,\qquad 127Lr\le9d+b. \tag{8}\label{eq:8}
+\]
+Indeed, a fixed collection of $r$ selected clauses requires every variable of $U\setminus S$ to falsify all its literals there. This has probability at most $2^{d-|U|}$, including conflicts. By the binomial theorem $\sum_r\binom{kd}r k^{-r}\le e^d$. Thus the failure probability for the first bound is at most $2^{-8d-b}e^d\le 2^{-b-5}$. The second bound follows since each selected clause adds more than $128L$ variables and $\log k\le L$. In particular $|U|\le 2M$.
+
+\lead{Weights in visited gates.} Write $\pi_G$ for a CNF's uniform success probability and $b_G=\log(1/\pi_G)$, omitting impossible gates. For a clause $C$ of length $m$ let $t_C(y)$ be its number of true literals and define
+\[
+w_C(y)=\frac{2^{-1-t_C(y)}}{\binom m{t_C(y)}},\qquad W_G(y)=\sum_{C\in G}w_C(y).
+\]
+For the set $\mathcal F$ of distinct visited gates and \emph{arbitrary} strings $y_G$ equal to $x$ off $S$, we require
+\[
+\sum_{G\in\mathcal F} b_G\le k M,\qquad \sum_{G\in\mathcal F} W_G(y_G)\le 5 k^2 M . \tag{9}\label{eq:9}
+\]
+Each failure costs at most $2^{-b-5}$.
+
+Here is the needed product bound. If nonnegative functions of independent bits each use a subset of bits, with each bit in at most $k$ subsets, then $\mathbb E\prod h_j\le\prod(\mathbb E h_j^k)^{1/k}$. Integrate one bit at a time by H\"older on the factors containing it, padding with ones, and induct on the remaining bits. Use this first for the events that each specified $G$ is satisfiable after changing bits in $S$. Each has probability at most $2^{|S\cap\mathrm{vars}(G)|}\pi_G$ by a union bound over those bits. The sum of the intersection sizes is at most $kd$, hence joint probability at most $2^{d-\sum b_G/k}$. There are at most $(ek)^d$ candidate sets $\mathcal F$ of size at most $d$, by the same weighted binomial bound as in \eqref{eq:8}. This proves the first assertion.
+
+For one fixed set satisfying the first assertion, apply the product bound inside each CNF to clause satisfaction. This gives
+\[
+\pi_G\le\prod_{C\in G}(1-2^{-|C|})^{1/k},\qquad
+\sum_{C\in G}2^{-|C|}\le k(\ln2)b_G.
+\]
+Since $\mathbb E w_C(x)\le 2^{-|C|}$ by the binomial law, the sum of expected scores is at most $k^2 M$. For $Z=\sum_{G\in\mathcal F}W_G(x)$, apply the product bound to $\exp(w_C/k)$ across all clauses. The chord $e^u\le1+(e-1)u$ on $[0,1]$ yields $\mathbb E e^{Z/k}\le\exp(2kM)$. Thus $\Pr[Z>4k^2M]\le e^{-2kM}$. Union bound over the same candidate sets. Changing bits of $S$ can affect at most $kd$ clause occurrences in total across these distinct gates, even when different strings are used in each. This proves \eqref{eq:9}. The numerical slack follows from $(ek)^d\le 2^{Ld}$ and $M=16Ld+b$.
+
+\lead{Short paths.} Except with probability at most $2^{-b-5}$ the number $j$ of step 2 queries outside $S$ across all stages is at most $M$. The query groups are disjoint by the cumulative $D$. Here is a restriction compression proof that allows repeated gates.
+
+For fixed $S$ specify the visited gate multiset in order, the selected long clause set and the string of recorded completion bits on $S$. This gives at most
+\[
+(ek)^{2d}2^d 2^d\le2^{2Ld}
+\]
+possibilities. Indeed, the distinct gate set and selected clause set each have at most $(ek)^d$ choices. The positive multiplicities summing to at most $d$ have at most $2^d$ choices (partial sums), and the order is known. Long clauses are added on the first visit to their gate, so all $U$ updates are determined. The recorded bits are indexed by physical coordinates of $S$.
+
+For a fixed description, remove from $R$ the $j$ queried outside bits, and in $x$ replace those same bits by values falsifying their respective query clauses. Retain the original $x$ on $S$. Store the original $j$ outside bits in query order. For each query group store the positions of \textbf{all} its variables in the clause after removing $U$, using the order within that clause. Also specify group and stage boundaries.
+
+\begin{lemma}[Restoration and stage reversion]\label{lem:restore}
+For a full path and its prescribed transcript, the following invariants determine every query group.
+\begin{enumerate}
+\item At the start of a stage, all earlier batches in $S$ have their original values. The sets $D$ and $U$ include the same past variables as in the encoding, also on revisits.
+\item Within the stage, newly held bits of $S$ have the recorded completion values. Each restored group remains held in $D$, and all restored bits outside $S$ have their original values.
+\item At the stage boundary, revert the current batch in $S$ to its original values, retaining $D$, $U$ and all restored groups.
+\end{enumerate}
+Consequently the compressed pair and side information determine $(R,x)$.
+\end{lemma}
+\begin{proof}
+Initially the sets are empty. In each stage apply the specified updates of $U$ and add $U$ to $D$. Each newly held hidden bit belongs to this batch, so its completion value is available. The next clause with no known true literal is the intended one. Each earlier clause has a true literal known on the original path. Its value has been restored or was left unchanged. In the intended clause every originally known literal was false. Each outside bit fixed by compression in this group was set to falsify its literal. Later groups cannot change this clause because its entire unknown set belongs to the current group.
+
+The stored positions thus identify exactly the group, including any removed mask entries. Restore those entries of $R$ and the original outside bits, add the group to $D$ and use the recorded values on its hidden bits. This preserves the second invariant for the next group. At the boundary the original values on $S$ are available from the compressed input. Reverting just this batch proves the first invariant for the next stage. Induction recovers the mask and input without recomputing a completion.
+\end{proof}
+
+For clarity, if the total group size is $h\le j+d$, there are at most $\ell^h$ position strings. A composition into positive groups costs at most $2^h$ choices. Distributing the ordered groups over at most $d$ stages, allowing zeros, costs at most $2^{h+d}$ by stars and bars. Including $2^j$ original bits and summing over $0\le h\le j+d$ gives at most $2^{d+1}(8\ell)^{j+d}$ possibilities. The input probability divided by that of the compressed pair is $(\rho/(1-\rho))^j$ under the conditional law, because $x$ is uniform and only stars outside $S$ were deleted. The total probability for $j>M$ is thus at most
+\[
+2^{2Ld+d+1}(8\ell)^d\sum_{j>M}4^{-j}\le 2^{-b-5}.
+\]
+Here $8\ell\rho/(1-\rho)<1/4$ and $\log(8\ell)=10+\log L\le 3L$ for $L\ge4$. This proves the short-path claim.
+
+\subsection{Decoding without a gate name}
+
+By \eqref{eq:7} and the four exceptional probabilities, a \textbf{good full} path has conditional probability at least $|a_S|/2$ for every $S\in\mathcal B$. We now count for a fixed \emph{unconditioned} $R$. On a good full path form $y$ from $x$ by replacing every stage batch with its completion values. We describe a randomized decoder given $y,R,d,b,k$ and the formula. Its successful transcript recovers $(S,x)$. All probabilities below are lower bounds on the chance of taking the prescribed choices. Incorrect guesses may abort.
+
+At a stage, start with the current string after earlier batches have been restored. The first satisfied CNF is the selected one. Earlier gates were impossible with the exposed values. The selected one is certified by this batch, independent of later changes. Thus no gate name is sent. The following steps reconstruct the stage.
+
+\begin{itemize}
+\item On the first visit to this gate, call a selected long clause a seed if at selection it was disjoint from the then-current $U$. Guess the number $m_G$ of these seeds with probability $2^{-1-m_G}$, then draw that many clause indices independently with probabilities $w_C/W_G$ in the current string. Use the unordered set, rejecting repeats. For the prescribed distinct set its probability conditional on the number is $m_G!\prod_C w_C/W_G^{m_G}$. The zero count needs no draw.
+\item Add the seed variables to the prior $U$. Explore all variables in this growing union, smallest unprocessed first, once per variable for this gate. At each variable scan the clauses of this gate containing it which have not yet been added. Guess inclusion of each with probability $d/(2kM)$, adding the chosen clause and its variables. There is a transcript recovering exactly the desired set by accepting selected clauses on first encounter. Indeed every nonseed intersects the old union or an earlier selected clause, so induction in selection order proves reachability. Across all first visits there are at most $k|U_{\rm final}|\le2kM$ probes, by the physical read bound. No long-clause choices are made on revisits.
+\item List the new variables of $U$ in increasing order and run step 2 on the current string, listing the queried variables in each group in fixed order. List each variable only on its first addition to $D$. The restored-group invariant of Lemma~\ref{lem:restore} applies here with the completion values already present in the string. All originally known values that matter are unchanged, and each queried hidden variable was set to its completion value. The kept clauses and initial unknown set depend only on $U,D,R$. For each newly listed variable guess whether it belongs to $S$, independently with probability $d/(4M)$. The prescribed marks in this stage are exactly its batch. Guess the original values of the marks by fair bits and restore them at the end of this stage.
+\end{itemize}
+
+Stop after a stage bringing the count to $d$. Reject empty batches or excess marks. There are at most $4M$ listed variables because $|U|\le 2M$ and the short paths queried at most $M+d$ variables. This proves recovery of the original string and frequency even for repeated gate visits.
+
+\subsection{Accounting for the code}
+
+Let $r_0,r_1$ count seeds and other long selections, $r=r_0+r_1$. All seed clauses across stages are disjoint, and their true literals in the respective decoder strings belong to $S$. In particular the sum of their true counts is at most $d$ and their total length is at most $2M$. The cost in negative log probability of their score reciprocals is at most
+\[
+r_0+d+d\log(2eM/d).
+\]
+Indeed the product of the binomial coefficients is at most $\binom{2M}t$ for total true count $t\le d$, by counting choices in disjoint sets. Use $\binom{N}t\le (eN/t)^t$ and monotonicity of $t\log(eN/t)$ for $t\le N$. The seed-count costs add at most $d+r_0$. By $m!\ge(m/e)^m$ (integrate $\ln x$) and Jensen with weights $m_G/r_0$, the cost of the normalizers divided by the factorials is at most
+\[
+r_0\log(5e k^2 M/r_0)
+\]
+by \eqref{eq:9}. Interpret zero counts by continuity. Neighbor probes cost at most $r_1\log(2kM/d)+3d$. Marks and original bits cost at most $d\log(4M/d)+4d$. Both use $-\log(1-u)\le 2Eu\le3u$ for $0\le u\le1/2$ on unsuccessful trials.
+
+In the two terms for choosing seed and neighbor indices, replace $5e$ and $2$ by $16$, replace $k$ by $k^2$ in the neighbor cost and use $d\ge r_1$ there. Combining the terms costs the additional $r h(r_0/r)\le r$ from merging their two denominators. In the remaining terms, $2r_0\le 2d$ and $\log(2e)<3$. Thus the total cost is at most
+\[
+16d+2d\log(M/d)+r\big(2\log k+\log(32M/r)\big). \tag{10}\label{eq:10}
+\]
+For the last term, split the logarithm at $128L$. Since $2\log k+12+\log L\le 6L$ and $\log t\le Et$,
+\[
+r\big(2\log k+\log(32M/r)\big)
+\le 6Lr+\frac{EM}{128L}
+\le d+b/16 .
+\]
+The last inequality uses \eqref{eq:8}, $54/127+24/128<1$ and $6/127+1.5/512<1/16$. Also $2d\log(M/d)\le 2d\log L+8d+3b/(16L)$. Thus the cost is at most $C_b=(25+2\log L)d+b/8$.
+
+For fixed $R,y$, the decoder has total success probability at most one. Different input pairs yield distinct recovered outputs. Hence at most $2^{C_b}$ good full pairs can encode to that $y$. Sum over $y$ and divide by $2^n$. Averaging over the independent rate-$\rho$ mask pays exactly $\rho^d$ for each event $S\subseteq R$. Consequently
+\[
+\sum_{S\in\mathcal B}|a_S|\le 2\rho^{-d}2^{C_b}.
+\]
+Multiply by $2^{-b/4}$ and sum over all integer $b\ge0$. Since $\rho^{-1}=2^{13}L$ and $\sum_{b\ge0}2^{-b/8}<16$, we obtain $\sum_{|S|=d}|a_S|^{5/4}\le 2^{43d}L^{3d}$. This implies the moment in \eqref{eq:6} by summing $2^{-5d}$. Inequality \eqref{eq:2} gives $E+(8/3)(50+3\log L)<140+8\log L$.
+
+\lead{Limits of this argument.} Distributing $\bigwedge_{j=1}^m(x_j\vee y_j)$ into DNF requires at least $2^m$ terms, because no implicant covers two assignments with exactly one true literal per pair. In particular each variable must appear at least $2^{m-1}$ times. The proof above never performs this expansion. One more alternation would replace the short-path clauses by subformulas. A failing OR of literals forces one specific pattern on its variables. A failing AND of $m$ literals allows $2^m-1$ patterns. The falsification count and the forcing decoder as written do not extend by treating these as single clauses. Section 7 covers any depth of \textbf{disjoint composition} of the depth-three gates. General global read $k$ at depth four and higher is left open here.
+
+\section{Read-once De Morgan formulas at arbitrary depth}
+
+\begin{theorem}\label{thm:4}
+For read-once AND, OR and NOT formulas on independent fair leaves, the supremum of $H/I$ lies in $[6.4547837,6.4613]$. In particular,
+\[
+H\le 6.4613\,I .
+\]
+\end{theorem}
+Hod \cite[Sections 2 and 4]{hod} obtains a lower bound above $6.45478$ by disjoint composition. Eriksson \cite{eriksson} reports an upper bound of $6.469$ using a polynomial potential. We give an explicit polynomial potential for the upper bound and verify a lower comparison by iterating the composition. Both estimates concern formulas. Section 10 treats the separate decision-tree constant.
+
+\subsection{Reduction to a scalar inequality}
+
+Binarize the formula, which keeps the two input blocks at each gate disjoint. Let $p$ be the true probability, $v(p)=4p(1-p)$ and $A(f)=C I(f)-H(f)+h(v(p))$, $C=6.4613$. For AND of disjoint inputs $f,g$ of true probabilities $p,q$,
+\[
+A(f\wedge g)=qA(f)+pA(g)-4pq(h(p)+h(q)-h(pq)). \tag{11}\label{eq:11}
+\]
+Indeed influence combines as $qI(f)+pI(g)$ by flips. For an indicator of density $p$, divide its squared coefficients by $p$ to make a law. Its empty mass is $p$. Its nonempty conditional distribution equals that of the sign spectrum conditioned on nonempty. Thus its entropy is $h(p)+[H(f)-h(v(p))]/(4p)$ by splitting at the empty atom. These laws multiply for disjoint AND. This proves \eqref{eq:11}, with constant inputs handled directly.
+
+Use $a=1.52715113$ and $P(u)=\sum_{j=0}^7 c_j T_j(u)$, where $T_0=1$, $T_1=u$, $T_{j+1}=2uT_j-T_{j-1}$, with
+\[
+\begin{aligned}
+10^8(c_0,c_1,c_2,c_3)&=(59260092,40000000,31655176,28330069),\\
+10^8(c_4,c_5,c_6,c_7)&=(27424076,26626154,17582410,5695983).
+\end{aligned}
+\]
+Write $P_x=P(8x^2-8x+1)$ and $B(x)=4a h(x)+v(x)P_x$. We show $A(f)\ge B(p)$. Constants and a fair literal give equality since $4a+P(-1)=C$. Both sides respect complementation, so it suffices to check AND. Divide the desired inequality from \eqref{eq:11} by $4pq$. It asks for subadditivity under multiplication of $B(x)/(4x)-h(x)$. The summand $-a\log x$ cancels exactly, leaving the following test on $[0,1]^2$ with continuous endpoint values.
+\[
+\begin{aligned}
+R(x)&= x\log x -(a-x)(1-x)\log(1-x)/x+F(x),\qquad F(x)=(1-x)P_x,\\
+R(0)&=aE+F(0),\qquad R(1)=0,\\
+D(p,q)&=R(p)+R(q)-R(pq)\ge0.
+\end{aligned} \tag{12}\label{eq:12}
+\]
+The certificate below also proves $P_x\ge-1$. For $0<p\le1/2$, $\eta(1-p)\ge p$ by concavity and $2p\le v(p)\le4p$. Hence $h(v(p))\le4p(\log(1/p)-1+E)\le4h(p)$. Also $v(p)\le4h(p)$, and in fact $v(p)\le 2h(p)$ by $h(p)\ge2p$. Thus $B(p)\ge(4a-2)h(p)\ge h(v(p))$. Symmetry gives this on the full interval and finishes the deduction from \eqref{eq:12}.
+
+\subsection{A reproducible rational proof of (12)}
+
+Here are the specifications for \texttt{check\_rof}. The read-once formula upper bound uses finite integer tests. The branching program and depth-three proofs are analytic.
+
+For a polynomial $\sum_{j=0}^n b_j x^j$, its degree-$n$ Bernstein coefficients are $\sum_{j\le i} b_j\binom ij/\binom nj$ for $0\le i\le n$. This follows by expanding $x^j(x+1-x)^{n-j}$. Its range lies in their convex hull since the basis $\binom ni x^i(1-x)^{n-i}$ is a partition of unity. Repeated adjacent averaging gives coefficients on the half intervals by taking the left and reversed right edges of the triangle. For example the $i$th left coefficient is $\sum_{j\le i}2^{-i}\binom ij B_j$ for original coefficients $B_j$, which follows by substituting $x/2$ in the basis and expanding. Reflection gives the right edge. The code uses integer numerators, then rounds exterior endpoints to integers. It checks $P_x\ge-1$ on 128 equal pieces. It tabulates $F''$ and $F'+xF''$ on 1024 pieces, checking the latter is below $-13$ on the last two.
+
+For the nonpolynomial part, in addition to $x\log x$ there is the series
+\[
+E\left(a-(1+a/2)x+
+\sum_{n\ge2}\left(\frac1{n(n-1)}-\frac a{n(n+1)}\right)x^n\right).
+\]
+This follows by expanding $-\ln(1-x)$. All coefficients from $n=5$ on are negative, since $a>3/2$. For the positive terms $n=2,3,4$ the sum of coefficients times $n^2$ is below $10$, already by dropping the subtractions and using $E<3/2$. The series is used only for one-sided derivative bounds on the open interval. In $D_{pp}$ each power contributes its coefficient times $n(n-1)p^{n-2}(1-q^n)$. The term $x\log x$ contributes $E(1-q)/p$. In $R'(x)+xR''(x)$ the logarithmic term is at most $2E<3$ and the remaining nonpolynomial part is at most 10. Consequently on any box with $pq\ge1022/1024$ the mixed derivative $D_{pq}$ is nonnegative. Integrate up to the two edges where $D=0$, using continuity, to certify the whole box.
+
+All other boxes are dyadic squares with lower corner $(i/N,j/N)$ and side $h_0=1/N$. Start at the full square. If a box is uncertified split both axes in half, retaining one copy of transposed boxes by symmetry. For each axis $p$ bound the positive curvature from above by
+\[
+K=10+\max_{p\ \mathrm{range}}|F''|+\max_{pq\ \mathrm{range}}|F''|
++\lceil 2N/i\rceil
+\]
+when $i>0$, using the tabulated enclosures. If $i=0$ omit the last term and handle $p\log p$ separately. For any one-variable function with second derivative at most $K$, its value is at least the linear interpolant minus $K h_0^2\theta(1-\theta)/2$ at fractional position $\theta$, by subtracting a quadratic and applying concavity. Thus the loss is at most $K h_0^2/8$. When $i=0$ add $h_0$, since the missing chord error is $(1-q)h_0\eta(\theta)\le h_0$. Apply the same rule to the other axis. Bounds at endpoints follow by continuity.
+
+If the square touches $p=1$, first interpolate on the edge $p=1-h_0$ in $q$, then toward the zero edge in $p$. Both the edge error and the interpolated lower bound now have the factor $1-\theta$ in $p$. The $p$ error after factoring it out is at most $K h_0^2/2$. Hence check only the nonzero-edge corners with this enlarged $p$ penalty. The same rule holds at $q=1$. Boxes touching both are always subdivided until covered by the mixed derivative check.
+
+For implementation, \texttt{val} is a lower approximation to $Q R(i/N)$, $Q=2^{72}$. Each integer log has width at most 6 units by Section 12, and a power of two is exact. The $x\log x$ loss is at most 7, the second log term loses at most $6aN+1$ for positive $i$, and Horner evaluation loses at most $1+16/10^8$ after scaling the polynomial coefficients. The endpoint $0$ uses the bracket for $E$. Thus $64(N^2+1)$ units cover the needed upper correction for the subtracted value at $pq$, whose denominator can be $N^2$. Both curvature penalties round upwards. The test accepts when all required corner lower bounds exceed the sum of penalties plus this correction. The verifier certifies \textbf{8,814 visited boxes} including internal nodes, largest $N=32768$, with no unresolved box. This supplies the entire finite part of the proof.
+
+\subsection{Lower comparison by disjoint composition}
+
+For clarity, the following verifies the lower comparison using Hod's iterated construction. Write $J=H-h(v(p))$ here only. For a fixed read-once function $f$ of probability $0<p<1$, start at a literal and repeatedly replace $g$ by the complement of the AND of a fresh copy of $f$ and $g$. Every finite stage is read once. The true probability $q$ updates to $1-pq$, hence tends to $q_*=1/(1+p)$. The influence and $J$ update by \eqref{eq:11} as
+\[
+I_g\mapsto q I_f+p I_g,\qquad
+J_g\mapsto q J_f+pJ_g+4pq\big(h(p)+h(q)-h(pq)\big).
+\]
+Each scalar recursion $x_{j+1}=p x_j+b_j$ with $b_j\to b$ converges to $b/(1-p)$ by the geometric series (the finitely many early errors decay and the rest cost at most $\sup_{j\ge j_0}|b_j-b|/(1-p)$). At the limit $h(pq_*)=h(q_*)$. The closure of the finite achievable triples therefore admits the operation
+\[
+(p,I,J/I)\mapsto \left(\frac1{1+p},\frac I{1-p^2},\frac JI+\frac{4p h(p)}I\right)
+\]
+whenever $0<p<1$ and $I>0$. Indeed the map is continuous there and each finite starting triple has an image in the closure. Starting at $(1/2,1,0)$ and iterating 45 times gives a last coordinate strictly above $6.4547837$ by \texttt{check\_lower}. Since $H\ge J$, some finite formula exceeds that number. This brackets the supremum between $6.4547837$ and $6.4613$ without claiming the endpoints coincide.
+
+\section{Low degree and score rank}
+
+\subsection{Exact real degree}
+
+\lead{Proposition.} A sign function of real multilinear degree $d\ge1$ has $H\le(2\log(12d^3)+4+E)I$.
+
+Here is a self-contained decision tree argument. At a fixed input, let $b$ disjoint nonempty blocks each change the function when flipped individually. Use one Boolean flag per block to flip the whole block. The restricted polynomial in flags still has degree at most $d$ after multilinearizing. Its mean on inputs of weight $j$ is a polynomial $P(j)$ of degree at most $d$, since a monomial of size $s$ averages to $\binom js/\binom bs$. Thus $|P(j)|\le1$ at integer points of $[0,b]$ and $|P(1)-P(0)|=2$ if $b>0$.
+
+For a polynomial of degree at most $d$ bounded by $M$ on $[-1,1]$, its endpoint derivative has magnitude at most $d^2M$. To see this, interpolate at $x_j=\cos(j\pi/d)$, $0\le j\le d$. The derivatives at 1 of the Lagrange basis polynomials have signs $(-1)^j$, by their product formulas (for $j=0$ the derivative is a positive sum). Their absolute values therefore sum to $T_d'(1)=d^2$ since $T_d(\cos t)=\cos(dt)$ by the cosine recurrence. Reflect for the other endpoint. At any point of $[0,b]$ use the longer of the two incident subintervals and rescale to get $|P'|\le4d^2M/b$ for $M=\sup_{[0,b]}|P|$. If $b>4d^2$, comparison with the nearest integer gives $M\le1+2d^2M/b<1+M/2$, so $M<2$. The derivative would then be strictly below 2, a contradiction. Hence $b\le4d^2$.
+
+Query all variables of a maximum-degree nonconstant monomial of the current restriction and repeat. At any input reaching it, this set contains a sensitive block at that input. Its top coefficient survives fixing all other remaining bits, so some assignment there changes the value. The queried sets along a path are disjoint. Thus depth is at most $4d^3$. For a leaf of depth $t$, its contribution to any coefficient has magnitude at most its probability, and vanishes unless the frequency lies in its queried set by independence. Summing with weights $z^{|S|}$ gives a nonempty absolute moment at most $(1+z)^{4d^3}-1<1$ for $z=1/(12d^3)$. Apply \eqref{eq:2}.
+
+\subsection{Polynomial thresholds of bounded score rank}
+
+\begin{theorem}\label{thm:5}
+Let $f(x)=\mathrm{sgn}\,P(Ax+c)$, with any fixed tie sign, $r$ rows of $A$ and real polynomial $P$ of degree at most $d\ge1$. The rows can overlap without restriction. Put
+\[
+m=\binom{r+d}{d},\quad \gamma=\frac{2^{-d}}{2m+1},\qquad
+B=1+\frac{\ln(22m)+1}{\gamma}.
+\]
+Then
+\[
+H\le \big(2+E+\log(4e)+2EB\big)I . \tag{13}\label{eq:13}
+\]
+\end{theorem}
+In particular a real quadratic threshold with symmetric quadratic matrix of rank $s$ fits with $r\le s+1$, using a basis for its row space and the linear term as an extra score. Indeed the quadratic form is constant on translates of its kernel and factors through those scores. This uses the rank of a representing matrix before arbitrary changes of diagonal on the sign cube. For growing rank the constants can be large.
+
+The coding and projection idea is related to Shmalo \cite[Sections 3 and 4]{shmalo}. Here the order is constructed by successively removing a coordinate using a packing estimate for a whole family of restrictions. No monotonicity of the polynomial or its derivatives is assumed.
+
+\lead{Sensitivity on $t$ coordinates.} Use signs as inputs, changing each score affinely if necessary. Let $A_d(t)$ be the largest total flip influence for degree at most $d$ thresholds. One has $A_0(t)=0$ and $A_d(t)\le 2t^{1-2^{-d}}$ for $t\ge1$. Indeed add a sufficiently small constant of the tie sign to remove exact zeros on the finite cube, then multilinearize the polynomial. Write it as $p_i+x_i q_i$ with both parts independent of $x_i$, and $g_i=\mathrm{sgn}(q_i)$, choosing either fixed sign at zero. Then $I_i=\mathbb E[f x_i g_i]$ by the two-point average. Cauchy gives
+\[
+I^2\le\mathbb E\left(\sum_i x_i g_i\right)^2\le t+tA_{d-1}(t).
+\]
+For $i\ne j$ condition on the other coordinates. The cross term factors into the two half-differences of $g_i$ in $j$ and of $g_j$ in $i$. Its absolute expectation is bounded by the flip influence of $j$ on $g_i$, since each factor is zero or a sign. Summation gives the inequality and induction proves the stated bound.
+
+For each nonempty coordinate set $T$ of size $t$, allow \textbf{all} degree-$d$ polynomials of the $r$ scores restricted to the columns $A_T$, absorbing translations into the polynomial. Write $a_i(T)$ for the maximum flip influence of $i$ in this family. We bound the average of these separate maxima as follows.
+\[
+\frac1t\sum_{i\in T} a_i(T)\le\min(1,22m\,t^{-\gamma}). \tag{14}\label{eq:14}
+\]
+On any $l$ inputs, the number of patterns is at most $\sum_{j=0}^m\binom lj\le(l+1)^m$. Indeed the parameters are the $m$ polynomial coefficients. The $l$ evaluation hyperplanes split parameter space into at most that many regions. Adding the last hyperplane creates at most the number of regions cut out on it by the previous ones, giving the Pascal recursion from dimension zero and zero hyperplanes. Strict signs suffice by the constant perturbation. The final bound also follows by encoding a subset with a padded sorted list.
+
+Take a maximal family of functions pairwise separated by disagreement probability greater than $\epsilon\in(0,1]$. If its size is $N\ge2$, sample $l=\lceil 3\ln N/\epsilon\rceil$ independent uniform inputs. With positive probability all patterns differ by the union bound $\binom N2 e^{-l\epsilon}<1$. Thus $N\le (6\ln N/\epsilon)^m$ since $l+1\le 6\ln N/\epsilon$. Writing $v=N^{1/(2m)}$ gives $v^2\le(12m/\epsilon)\ln v\le(12m/\epsilon)v$. One may sharpen 12 to 10 by using $\ln v\le v/e$ for $v\ge1$. Hence $N\le(10m/\epsilon)^{2m}$, also true for $N=1$. Every function is within $\epsilon$ of a representative and changing this fraction of the table changes each flip probability by at most $2\epsilon$ by a union bound on the two endpoints. The average in \eqref{eq:14} is at most $2\epsilon+2N t^{-2^{-d}}$ by summing the sensitivity bounds for the representatives. Taking $\epsilon=10m t^{-\gamma}$ proves \eqref{eq:14} if $\epsilon\le1$ and the trivial bound suffices otherwise.
+
+\lead{An order good for all derivatives.} Begin with all coordinates in a set $U$ of size $s$. Assign position $s$ to a coordinate $i$ minimizing
+\[
+\sum_{j=1}^{s-1}\frac1j\ \mathbb E_{R} a_i(R\cup\{i\}),
+\]
+where $R$ is a uniform $j$-subset of $U\setminus\{i\}$. Remove $i$ and repeat. Averaging over $i$ gives at most $\sum_{j\ge1}\min(1,22m\,j^{-\gamma})/j\le B$ by \eqref{eq:14}, since the combined set is uniform and the marked element uniform in it. The series bound follows by the first term plus the integral from 1 to infinity, split at $(22m)^{1/\gamma}$.
+
+Relabel by this order. For $I_i>0$ draw $S$ from $P$ conditional on $i\in S$, and let $\kappa=|S\cap[i-1]|$. For fixed $R\subseteq[i-1]$ the conditional probability of avoiding $R$ is the squared norm of the half-difference averaged over $R$, divided by $I_i$, by orthogonality. On each fiber of the other bits the half-difference is zero or a sign and has support fraction at most $a_i(R\cup\{i\})$. Its squared mean is at most this fraction times its mean square by Cauchy. Hence the conditional avoidance probability is at most $a_i(R\cup\{i\})$.
+
+With $H_j^{\rm harm}=\sum_{l=1}^j 1/l$, averaging over the earlier random subsets gives
+\[
+\mathbb E\ln\frac{i}{1+\kappa}
+\le\mathbb E(H_{i-1}^{\rm harm}-H_\kappa^{\rm harm})\le B.
+\]
+Indeed, for $N=i-1$ and fixed $\kappa$, the difference equals $\sum_{j=1}^N \binom{N-\kappa}j/(j\binom Nj)$. Integrate $[(1-t)^\kappa-(1-t)^N]/t$ over $[0,1]$. Expanding the first power by the binomial theorem in the other $N-\kappa$ positions and using $\int_0^1 t^{j-1}(1-t)^{N-j}dt=1/(j\binom Nj)$ by integration by parts gives the identity. The logarithm bound follows by integral comparison.
+
+\lead{Entropy.} On sets of size $s\ge1$ use weights $2^{-s}(2e)^{-s}\prod_{i\in S}\min(1,(s/i)^2)$. They sum over all nonempty sets to at most one, since the single-coordinate weights sum to at most $2s$ by integral comparison, and the elementary symmetric sum is at most $(2s)^s/s!\le(2e)^s$. Apply Jensen to the ratio of these weights to $P_S/V$ under the conditional nonempty law. The cost in addition to $h(V)$ is at most
+\[
+\log(4e) I +2E\sum_i I_i\,\mathbb E\!\left[\left.\ln\frac i{1+|S\cap[i-1]|}\ \right|\ i\in S\right],
+\]
+omitting zero influences, since $s\ge1+|S\cap[i-1]|$. Now $h(V)\le(2+E)I$ by Section 1. This proves \eqref{eq:13}.
+
+\section{Product measures and the FEI+ transfer}
+
+A small bias can make the contribution of singleton frequencies to full entropy large compared with influence. We remove the bias term explicitly and transfer the moments of restricted functions to an inequality for the remaining entropy.
+
+\subsection{Statement}
+
+Fix deterministic coordinates first. Take independent signs $X_i$ with $p_i=\Pr[X_i=1]\in(0,1)$, $t_i=4p_i(1-p_i)$, $\psi_i=(X_i-\mathbb E X_i)/\sqrt{t_i}$. Products $\psi_S$ form an orthonormal basis by independence. For indexed numbers use subscripts $S$ for products, including empty product one. Put
+\[
+c_S(g)=\frac{\mathbb E[g\psi_S]}{\sqrt{t_S}},\quad c_S=c_S(f),\quad P_S=t_S c_S^2 .
+\]
+A one-bit average gives $\mathbb E[g\psi_i]/\sqrt{t_i}=(g(+1)-g(-1))/2$ with other coordinates held fixed. Iteration therefore gives
+\[
+c_S(g)=\mathbb E_{X_{\bar S}}\left[2^{-|S|}\sum_{x_S}g(x_S,X_{\bar S})\prod_{i\in S}x_i\right]. \tag{15}\label{eq:15}
+\]
+In particular $|c_S|\le1$. Use $I_i,I,V$ as before with the new masses and the very same Hamming weight $|S|$. Set
+\[
+\Delta=I-V,\quad A_i=\sum_{S\ni i,\ |S|\ge2}P_S,\quad
+W=\sum_{|S|\ge2}P_S,\quad J=\sum_i A_i,\qquad
+\mathcal H=\sum_{S\ne\emptyset}P_S\log(1/c_S^2).
+\]
+Zero-mass summands vanish. Then $\Delta=J-W$, $2W\le J\le2\Delta$ by counting, and the full entropy is
+\[
+H=\eta(1-V)+\sum_i I_i\log(1/t_i)+\mathcal H .
+\]
+This distinguishes the corrected FEI+ quantity from full entropy. For example a one-bit dictator has $\mathcal H=\Delta=0$ at any bias, while its full entropy is $h(t_i)$.
+
+\begin{theorem}[Product-measure FEI+ transfer]\label{thm:6}
+Suppose $0\le a<1$, $0<z_i\le1$ and the following moment bound holds under the fair measure on the remaining coordinates of every restriction fixing at least one bit.
+\[
+\sum_{T\ne\emptyset} z_T|\widehat f_{\rm res}(T)|^{1+a}\le1 .
+\]
+In fact, it suffices to fix one coordinate to either sign and any subset of the other nonfair coordinates to their more likely signs. Under this hypothesis,
+\[
+\boxed{\mathcal H\le 4E\Delta+
+\frac{2}{1-a}\left(\Delta\log 576+
+\sum_{|S|\ge2}\frac{|S|-1}{|S|}P_S\sum_{j\in S}\log(1/z_j)\right).} \tag{16}\label{eq:16}
+\]
+For a common weight $z$ the factor multiplying $\Delta$ is $4E+2\log(576/z)/(1-a)$. For all fair inputs it suffices to check one-coordinate restrictions.
+\end{theorem}
+
+\subsection{Derivative and the fair cube}
+
+Fix $i$ and put $g=(f|_{X_i=1}-f|_{X_i=-1})/2$, taking values in $\{-1,0,1\}$. By \eqref{eq:15}, $c_T(g)=c_{T\cup\{i\}}$, and Parseval gives $t_i\operatorname{Var}(g)=A_i$. With $u=|\mathbb E g|$, $\operatorname{Var}(g)=\mathbb E|g|-u^2\ge u(1-u)$. The singleton contribution is
+\[
+2E t_i u^2\ln(1/u)\le 2E t_i u(1-u)\le2E A_i
+\]
+by $u\ln(1/u)\le1-u$ and continuity. This totals at most $4E\Delta$.
+
+Fix a subset of the remaining bits as in the statement, leaving a fair derivative $G$ on the others, with variance $v$. The moment hypothesis on the two restrictions defining $G$ and convexity of $|x|^{1+a}$ imply $\sum_{T\ne\emptyset}z_T|\widehat G(T)|^{1+a}\le1$. For a nearest integer $m_0$ to its mean with absolute value of the mean equal to $u_0$, the squared rounding error is $\min(u_0,1-u_0)^2\le u_0(1-u_0)\le v$. By integrality,
+\[
+\mathbb E|G-m_0|^{4/3}\le\mathbb E(G-m_0)^2\le2v .
+\]
+
+Let $N$ multiply the fair coefficient at $T$ by $3^{-|T|/2}$. On one bit the fourth moment of $u+Xv'/\sqrt3$ is $u^4+2u^2(v')^2+(v')^4/9\le(u^2+(v')^2)^2$. For input $U+XV'$ on several bits first apply the remaining noise operators $N'$ to $U,V'$. The one-bit calculation and triangle inequality give
+\[
+\|N(U+XV')\|_4^2\le\|(N'U)^2+(N'V')^2\|_2
+\le\|N'U\|_4^2+\|N'V'\|_4^2\le\|U\|_2^2+\|V'\|_2^2
+\]
+by induction. Self-adjointness and H\"older, testing against arbitrary unit $L^2$ functions, give $\|Nh\|_2\le\|h\|_{4/3}$. Apply to $G-m_0$ and omit its constant term to obtain
+\[
+\sum_{T\ne\emptyset}3^{-|T|}|\widehat G(T)|^2\le (2v)^{3/2}.
+\]
+Multiply summands from the moment and this bound to powers $1/3,2/3$, respectively. H\"older gives
+\[
+\sum_{T\ne\emptyset} z_T^{1/3}3^{-2|T|/3}|\widehat G(T)|^{2-\delta}\le 2v,\qquad
+\delta=(1-a)/3 . \tag{17}\label{eq:17}
+\]
+Indeed $(1+a)/3+4/3=2-\delta$ and $(3/2)(2/3)=1$.
+
+\subsection{Exact random-restriction identity and the factor 72}
+
+For each remaining coordinate $j$ put $y_j=\min(p_j,1-p_j)$ and $u_j=2y_j$. Independently include $j$ in a free set $R$ with probability $u_j$. If absent, fix its more likely sign, with a tie irrelevant. Given $R$, draw independent fair signs on $R$. For each bit the less likely sign has probability $u_j/2=y_j$ and the other sign has probability $1-u_j/2$. This gives the entire product input law, including after conditioning on $T\subseteq R$ for coordinates \textbf{outside} $T$, by independence. Write $G_R$ for the restricted derivative. The variance identity is
+\[
+\operatorname{Var}(g)=\mathbb E_R\operatorname{Var}_{\rm fair}(G_R)
++\operatorname{Var}_R(\mathbb E_{\rm fair}G_R).
+\]
+
+Fix any nonempty $T$ among the derivative coordinates. Only restrictions containing $T$ have that coefficient. Their total probability is $u_T$. For each such restriction its fair coefficient is the average, over the other free bits, of the bracketed top coefficient in \eqref{eq:15}. Conditioning on $T\subseteq R$ leaves the choices outside $T$ unchanged. More explicitly, for any assignment $x$ outside $T$ the sum of its conditional weights factors into
+\[
+\prod_{j\notin T,\ j\ne i}\big(u_j/2+(1-u_j){\bf1}_{x_j=\text{more likely sign}}\big)
+=\Pr[X_{\overline{T\cup\{i\}}}=x].
+\]
+This proves the coefficient identity term by term, with all signs retained,
+\[
+\sum_{R\supseteq T}\Pr[R]\widehat G_R(T)=u_T c_T(g).
+\]
+For $s=2-\delta\ge5/3$, Jensen on this conditional law gives
+\[
+\sum_{R\supseteq T}\Pr[R]|\widehat G_R(T)|^s\ge u_T|c_T(g)|^s .
+\]
+There is only \textbf{one} factor of $u_T$ here. No power of a conditional normalization remains. Average \eqref{eq:17}, interchange the finite sums and use the variance identity. This yields
+\[
+\sum_{T\ne\emptyset}z_T^{1/3}3^{-2|T|/3}u_T|c_T(g)|^s\le2\operatorname{Var}(g).
+\]
+For each coordinate $t_j=4y_j(1-y_j)$ and $u_j/t_j=1/[2(1-y_j)]$. Consequently
+\[
+\begin{aligned}
+z_T^{1/3}3^{-2|T|/3}u_T
+&=t_T\left(\prod_{j\in T}\frac{z_j}{72(1-y_j)^3}\right)^{1/3}\\
+&\ge t_T\left(\frac{z_T}{72^{|T|}}\right)^{1/3}.
+\end{aligned}
+\]
+The factor is $3^2\cdot 2^3=9\cdot8=72$. Equivalently the one-bit cubed inequality is exactly
+\[
+72u_j^3-9t_j^3=576y_j^4(3-3y_j+y_j^2)\ge0 .
+\]
+Both orientations give the same polynomial. Equality of the optimal uniform ratio in the limit $y_j\downarrow0$ shows that this particular comparison cannot use a smaller universal base. For a fair bit the exact base is $72(1-1/2)^3=9$. Multiplication over independent indices proves the requested bound, for every size, including mixed fair and biased coordinates,
+\[
+\sum_{T\ne\emptyset} (z_T/72^{|T|})^{1/3}\,t_T |c_T(g)|^{2-\delta}\le 2\operatorname{Var}(g). \tag{18}\label{eq:18}
+\]
+
+\subsection{Summation and the factor 576}
+
+Multiply \eqref{eq:18} by $t_i$. For each $T$ put $S=T\cup\{i\}$, divide that individual summand by $|S|\ge2$. All summands are nonnegative, so the resulting sum is bounded by half the original upper bound, namely $t_i\operatorname{Var}(g)=A_i$. Using $P_S=t_i t_Tc_S^2$ and summing over $i$ gives
+\[
+\sum_{|S|\ge2}\sum_{i\in S}\frac{P_S}{|S|}
+\left(\frac{z_{S\setminus\{i\}}}{72^{|S|-1}}\right)^{1/3}|c_S|^{-\delta}\le J .
+\]
+If $W=0$ we are done. Otherwise use weights $P_S/(|S|W)$ and concavity of log. The unnormalized right side is $W\log(J/W)\le J-W=\Delta$, since $J/W\ge2$ and $\log x\le x-1$ on this range (value at 2 and derivative at most $E/2<1$). The negative log costs from the displayed product are
+\[
+\tfrac13\left[\Delta\log72+
+\sum_{|S|\ge2}P_S\frac{|S|-1}{|S|}\sum_{j\in S}\log(1/z_j)\right],
+\]
+since each $j$ appears in exactly $|S|-1$ omitted-index products. The positive term is $\delta/2$ times the nonsingleton corrected entropy. Move the costs to the right and multiply by $2/\delta=6/(1-a)$. The extra $3\Delta$ inside the bracket changes $72$ to $2^3\cdot72=576$. Add the singleton bound to finish \eqref{eq:16}. Retaining the exact base from Section 7.3 instead replaces each $\log(1/z_j)$ in \eqref{eq:16} by $\log((1-y_j)^3/z_j)$. In particular the all-fair common base inside $\log(576/z)$ can be reduced to $72/z$.
+
+\subsection{Applications and composition}
+
+Restrictions preserve width and read-once order after deterministic steps are folded in. They also preserve the read budget and depth bound for formulas. Thus \eqref{eq:16} applies with $a=p-1$, $z=1/(3B)$ in Section 3, with $a=1/4$, $z=2^{-48}L^{-3}$ in Section 4, and with $a=0$, $z=1/(12d^3)$ in Section 6.1.
+
+For completeness let $f=F(g_1,\ldots,g_m)$ on disjoint independent blocks. Remove constant arguments. With $V_j=V(g_j)>0$, give $F$ the product law of these outputs. The normalized centered block output has zero constant coefficient and other coefficients $\widehat g_j(T)/\sqrt{V_j}$. A nonempty frequency uniquely determines its set $S$ of active blocks. Its mass is $P_S(F)\prod_{j\in S}P_{T_j}(g_j)/V_j$. In the corrected logarithm the factors $V_j$ combine with the outer mass to give the outer correction. In the size minus one, use $|S|-1+\sum_{j\in S}(|T_j|-1)$. Summing gives the composition identities of O'Donnell and Tan \cite{ot}
+\[
+\mathcal H(f)=\mathcal H(F)+\sum_j I_j(F)\mathcal H(g_j)/V_j,\qquad
+\Delta(f)=\Delta(F)+\sum_j I_j(F)\Delta(g_j)/V_j .
+\]
+A common FEI+ factor therefore persists under arbitrary depths of this disjoint composition. On fair original inputs a factor at least $E$ implies the same full FEI factor by the missing constant-atom bound.
+
+\section{Signed lists of conjunctions}
+A variable counts once per test containing either polarity, counting repeated tests separately. First delete contradictions and repeated identical literals within a test. A list returns its prescribed sign at the first satisfied conjunction and a fixed default otherwise. A DNF takes true at every hit and false by default. Complementation gives the CNF result by De Morgan's law.
+
+\subsection{Coordinate weights}
+Use the fair measure again, with $\widehat f(S)=a_S$, $h_2=h$ for binary entropy and $z_S=\prod_{i\in S} z_i$. We give the nonuniform version of the moment estimate to allow different occurrence counts. For $0\le a<1$ and $0<z_i\le1$ suppose
+\[
+\sum_{S\ne\varnothing}z_S|\widehat f(S)|^{1+a}\le1. \tag{19}\label{eq:19}
+\]
+Under \eqref{eq:19},
+\[
+H\le E V+\frac{2}{1-a}
+\left(\sum_i I_i\log_2(1/z_i)+V\log_2(1/V)\right)
+\le E I+\frac{2}{1-a}\left(\sum_i I_i\log_2(1/z_i)+2I\right). \tag{20}\label{eq:20}
+\]
+
+Indeed for $V>0$ apply Jensen to the logarithm of $z_S P_S^{-(1-a)/2}$ under probabilities $P_S/V$ on nonzero, nonempty coefficients. This gives $(1-a)H_*/2-\sum_i I_i\log_2(1/z_i)\le V\log_2(1/V)$. The missing entropy satisfies $\eta(1-V)\le E V$ by $\ln t\le t-1$ applied to $t=1/(1-V)$ and continuity.
+The last inequality in \eqref{eq:20} follows from the minority-set estimate in Section 1.
+
+In particular, for $L\ge4$, $a=1/L$, and common $z_i=1/(16L)$, \eqref{eq:20} gives $H/I\le 2\log_2 L+19$. Indeed $(\log_2 L+6)/(L-1)$ decreases from $8/3$ and $E<3/2$. For $a=0$ and common $z_i=1/B$ we get $2\log_2 B+4+E$.
+
+\subsection{Encoding full paths}
+This extends the union-position encoding of Lecomte and Tan \cite[Sections 3 and 4]{lt}. We work with full paths on actual input assignments, keep the path multiplicities, and use an exponential weight on outside variables. Keeping every union size in the same weighted sum avoids a factor depending on the maximum width.
+
+\begin{theorem}\label{thm:7}
+If the read counts are at most $k_i\ge1$, \eqref{eq:19} holds for every $0<a<1$ with
+\[
+z_i=\frac{1-2^{-a}}{4 k_i^a}. \tag{21}\label{eq:21}
+\]
+For maximum test width $w\ge1$, it also holds with $a=0$, $z_i=1/(12w)$.
+\end{theorem}
+
+\lead{Proof.} Fix a nonempty $S$, $d=|S|$, and a uniform full assignment $x$. Initially expose $x_{\bar S}$. Pick the first test with no literal already falsified. If none exists or this test is already satisfied, stop. Otherwise reveal \textbf{all} its still hidden variables as a batch, using their values in $x$, and repeat until stopping or exhausting $S$. Fix the variable order within tests. Call the path full if all of $S$ was revealed and let $q_S$ be its probability.
+
+For fixed outside bits this is an ordinary tree on $S$, with batches implemented by querying every member even after an early failure. A leaf missing a variable of $S$ has zero integral against $\chi_S$. Averaging over the outside bits therefore gives
+\[
+|\widehat f(S)|\le q_S. \tag{22}\label{eq:22}
+\]
+On a full path let $U$ be the union of the selected tests, meaning the tests where a nonempty batch was revealed. Put $R=|U|-d$. The selected indices are strictly increasing. Each selected test reveals at least one member of $S$ that no previous selected test contained. The mapping from every member of $S$ to the index revealing it specifies the collection by its image. Hence there are at most $K_S=\prod_{i\in S} k_i$ possible collections. For each collection the variables in $U\setminus S$ must satisfy all their literals in it. Conflicts make the collection impossible. Otherwise satisfying these literal constraints fixes $R$ outside values and has probability $2^{-R}$. The collection event is contained in this event, so
+\[
+\mathbb E_x[{\bf1}_{\rm full}2^R]\le K_S. \tag{23}\label{eq:23}
+\]
+Here and below values assigned to $R$ off full paths are immaterial.
+
+For each fixed $d$ and $0<b<1$, we claim
+\[
+\sum_{|S|=d}\mathbb E_x[{\bf1}_{\rm full} b^d(1-b)^R]\le 2^d. \tag{24}\label{eq:24}
+\]
+To prove it, encode each full pair $(S,x)$ by three objects.
+
+\begin{enumerate}
+\item Make a full string $y$ by replacing each revealed batch by the values satisfying its selected test on that batch. Retain all outside bits. The batches partition $S$.
+\item Keep the $d$ original bits of the batches as a string $A$, in revelation order.
+\item List the variables in the selected tests in order of first appearance, following the fixed within-test order. In this list mark exactly the positions of $S$. Store the resulting $d$ positive integer positions $M$.
+\end{enumerate}
+
+Given $(y,A,M)$, start with the string $y$. Find the first satisfied test in the current string. Append its previously unlisted variables to the decoder's ordered union. The newly marked positions identify the current batch. Restore this batch using the next bits of $A$ and repeat until all $d$ marks are read. Indeed, after previous batches have been restored, all tests preceding the selected one have a falsified exposed literal, the selected one has its exposed literals true, and all its hidden variables were set to satisfy it. Later batches cannot change them. This proves decoding by induction, including overlaps and opposite signs. The restored string is $x$, and the marked variables give $S$.
+
+For fixed $y,A$, no two encoded pairs have the same $M$. The total of $b^d(1-b)^{\max M-d}$ over all $d$-position sets equals one, by taking the first $d$ successes of independent Bernoulli trials of parameter $b$. Since $\max M\le d+R$, the weight used in \eqref{eq:24} is no larger. Summing over $2^{n+d}$ possible $y,A$ and dividing by $2^n$ proves \eqref{eq:24}.
+
+Put $b=1-2^{-a}$. On full paths Jensen applied to the convex function $t^{-a}$ and \eqref{eq:23} give
+\[
+\mathbb E[{\bf1}_{\rm full}(1-b)^R]\ge q_S^{1+a}/K_S^a .
+\]
+This is also true at $q_S=0$. Insert it in \eqref{eq:24} and use \eqref{eq:22}. With \eqref{eq:21}, the level-$d$ part of \eqref{eq:19} is at most $2^{-d}$. Sum over $d\ge1$.
+
+For the width result the ordered union has length at most $wd$. The same injection with ordinary counting gives $\sum_{|S|=d}|\widehat f(S)|\le 2^d\binom{wd}{d}\le (2ew)^d$, using $\binom{m}{d}\le(em/d)^d$ from the binomial theorem at $d/m$. Since $e<3$, the asserted weight suffices. $\square$
+
+With common $k$, take $L=4+\log_2 k$, $a=1/L$. Concavity gives $1-2^{-a}\ge a/2$ for $0\le a\le1$, and $k^a\le2$. Thus \eqref{eq:21} permits $1/(16L)$. More generally in \eqref{eq:20} take
+\[
+L=4+\frac{\sum_i I_i\log_2 k_i}{I}
+\]
+for $I>0$. The influence-weighted average of $\log_2(1/z_i)$ is at most $\log_2(16L)$ by the same calculation. In particular every read-$k$ DNF, CNF or signed list of conjunctions satisfies
+\[
+  H\le \big(2\log_2(4+\log_2 k)+19\big)I
+\]
+without a width restriction. Independently of the read count, the width-$w$ estimate gives $H\le(2\log_2(12w)+4+E)I$.
+
+\section{Parity trees in physical coordinates}
+
+A parity decision tree (PDT) queries a linear form over $\mathbb F_2$ at each internal node. Identify the form with its mask. For depth $D$, leaf count $s$ and Horton--Strahler rank $r$ set $B=\min\{2D,2\log_2 s,4r\}$. For a nonconstant output we will obtain $H\le(2\log_2 B+4+E)I$.
+
+Delete queries forced by the preceding answers. This contracts nodes and cannot increase the parameters used here. On every feasible path the remaining masks are linearly independent, and a node at depth $j$ has probability $2^{-j}$. Let $D_x$ be the leaf depth on $x$, and $U_t(x)$ the span of the first $\min(t,D_x)$ masks. A leaf is a coset of the annihilator of its span. Averaging $\chi_S$ on that coset gives zero unless $S$ belongs to the span, by translation by an annihilator vector pairing to one with $S$. Consequently
+\[
+|\widehat f(S)|\le \Pr[S\in U_{D_x}(x)].
+\tag{25}\label{eq:25}
+\]
+For any subspace $U$ of dimension $j$ and $0<z\le1$,
+\[
+\sum_{S\in U\setminus\{0\}}z^{|S|}\le (1+z)^j-1. \tag{26}\label{eq:26}
+\]
+Indeed, a nonsingular column minor of a row basis gives $j$ coordinate positions whose projection is bijective on $U$. Projection can only decrease weight. This is the step that retains the original metric.
+
+\begin{theorem}\label{thm:8}
+For any $0<z\le1$ with $\mathbb E(1+z)^{D_x}\le2$, \eqref{eq:19} holds with $a=0$ and all $z_i=z$. The same implication holds for a monochromatic affine partition with $D_x$ its cell codimension.
+\end{theorem}
+
+\lead{Proof.} Sum \eqref{eq:25} using \eqref{eq:26}. Both arguments only need a partition into monochromatic cosets. For a tree of depth at most $D$, take $z=1/(2D)$ since $e^{1/2}<2$. For a partition of $s\ge2$ cells with probabilities $p_j=2^{-D_j}$, the moment is $\sum_j p_j^{1-\log_2(1+z)}\le s^{\log_2(1+z)}$ by concavity. Take $z=1/(2\log_2 s)$.
+
+For Horton--Strahler rank a leaf has rank zero. An internal vertex has the larger child rank if the two differ and one more than their common rank otherwise. At least one edge decreases rank and neither increases it. For $1<t<2$ let $A=t/(2-t)$. Induction from the leaves bounds the depth moment at rank $r$ by $A^r$, since $t(A^{r-1}+A^r)/2=A^r$. Take $t=1+1/(4r)$. Then $A^r=(1+2/(4r-1))^r\le e^{2/3}<2$ for $r\ge1$ (use $\ln 2>2/3$). Combining these choices gives the stated $B$ and \eqref{eq:20} proves the uniform result. $\square$
+
+The rank of a matrix of masks is different. If the total span has dimension $m$, the span projects bijectively to $m$ bits as in \eqref{eq:26}, preserving the entropy of every distribution supported there. With projected marginal probabilities $p_i$, subadditivity gives $H\le\sum_i h_2(p_i)$. A convenient bound directly on the original cube is $H\le(\log_2 m+2+2E)I$ for $m\ge1$. Indeed the projected expected size $J=\sum p_i$ lies between $V$ and $I$. For $V>0$, condition on a nonempty frequency. Its mean projected size is $J/V\ge1$, so the conditional entropy costs at most $(J/V)(\log_2 m+E)$ by subadditivity and $m h_2(t/m)\le t\log_2(m/t)+Et$ at $t=J/V$. The conditioning bit costs $h_2(V)\le2I+EV$ by Section 1. This proves the bound, also for $m$-juntas.
+
+\subsection{Repeated masks and linear dependencies}
+
+\begin{theorem}\label{thm:9}
+Suppose a dictionary of $m$ distinct masks has rank $m-h$ and each mask labels at most $k$ nodes globally. Take $L=4+h+\log_2 k$, $a=1/L$, and $z=1/(16L)$. Then \eqref{eq:19} holds with these common weights.
+\end{theorem}
+
+\lead{Proof.} Fix $S\ne0$. Let $p_t$ be the probability that $S$ first enters the span at query $t\ge1$, $Q_t=\sum_{j\ge t}p_j$. There are at most $2^h$ representations of $S$ by subsets of the dictionary, by the kernel size of the summation map. If entry occurs at time $j$, the unique representation on that independent prefix uses the last query. For a fixed representing subset of size $l$, entry at any $j\ge t$ must therefore use one of at most $kl$ nodes, each at depth at least $\max(t,l)-1$. Hence
+\[
+Q_t\le 2^h k\,t\,2^{1-t}\le 4\cdot 2^h k\,2^{-t/2}.
+\tag{27}\label{eq:27}
+\]
+For the first inequality use $l2^{-\max(t,l)}\le t2^{-t}$ for positive integers. The second follows from $t\le 2\cdot2^{t/2}$, by starting at $1,2,3$ and stepping by two for $t\ge2$.
+
+Put $\rho=2^{-a/2}$. By \eqref{eq:25} and the upper derivative bound for successive differences of $Q_t^{1+a}$,
+\[
+|\widehat f(S)|^{1+a}\le Q_1^{1+a}
+\le (1+a)\sum_t p_t Q_t^a
+\le (1+a)(4\cdot2^h k)^a\sum_t p_t\rho^t .
+\]
+For an input path set $F_t=\sum_{0\ne S\in U_t(x)}z^{|S|}$. Summing the last series with weights $z^{|S|}$ over $S\ne0$ gives
+\[
+\mathbb E\sum_{t\ge1}\rho^t(F_t-F_{t-1})
+=(1-\rho)\mathbb E\sum_{t\ge1}\rho^t F_t
+\le\frac{z}{2^{a/2}-1-z}.
+\]
+Here $F_0=0$ and \eqref{eq:26} bounds $F_t$ by $(1+z)^t-1$. The denominator is positive since $2^{a/2}-1\ge a(\ln2)/2\ge a/4=4z$. The prefactor is at most $(5/4)2$, so the total is at most $5/6$. This proves \eqref{eq:19}. $\square$
+
+The bound in the introduction follows from \eqref{eq:20}. In particular $h=0$ handles a tree using a fixed independent dictionary with up to $k$ occurrences per member. The dictionary can be extended to a basis. Merely requiring distinct queried masks with no global rank assumption gives no such $h=0$ conclusion.
+
+\subsection{Product inputs for lists and parity trees}
+We now use Theorem~\ref{thm:6} and its notation for product measures. The relevant bound is \eqref{eq:16}.
+A restriction of a conjunction list can only delete tests, remove literals, or turn a test into the new default. Thus Theorem~\ref{thm:7} supplies the same weights throughout. For $\Delta>0$ put
+\[
+L=4+\frac1\Delta\sum_{|S|\ge2}\frac{|S|-1}{|S|}P_S\sum_{i\in S}\log_2 k_i .
+\]
+Use \eqref{eq:21} at $a=1/L$. The weighted average cost in \eqref{eq:16} divided by $\Delta$ is at most $\log_2(16L)$. Thus the factor is at most
+\[
+4E+\frac{2(\log_2 L+14)}{1-1/L}\le 2\log_2 L+45,
+\]
+since $576\cdot16<2^{14}$ and $(\log_2 L+14)/(L-1)$ decreases from $16/3$. For $\Delta=0$, \eqref{eq:16} gives zero. This proves the claimed product result, including the worst-case choice $L=4+\log_2 k$. For maximum width $w$, use $a=0$ and $z=1/(12w)$ in \eqref{eq:16} to obtain the factor $4E+2\log_2(576\cdot12w)$.
+
+Restrictions of PDTs project the masks and possibly reverse branch signs. Prune forced queries, including zero masks. Depth, size and Horton--Strahler rank do not increase, so the common $B$ of Theorem~\ref{thm:8} gives the factor $4E+2\log_2(576B)$ in \eqref{eq:16}. The partition version with a bound on maximum codimension or number of cells also persists, since intersection with the restriction subcube cannot increase either parameter.
+
+For a dictionary with $m$ distinct masks before restriction, let $h_0=m-\operatorname{rank}(A_{\rm fair})$, with $A_{\rm fair}$ the matrix of masks restricted to the columns of the fair inputs. In the transfer theorem every needed projection has rank at least $m-h_0-1$, because only one additional fair bit might be fixed. Keep projected masks indexed by their original dictionary entries, even if some coincide or vanish. The proof of \eqref{eq:27} still works for indexed entries, counting each representation in the kernel calculation and pruning any path dependencies. Take the common upper bound $h_0+1$ on nullity in Theorem~\ref{thm:9} and use the same common weights in \eqref{eq:16}. Thus the product FEI+ factor $2\log_2(5+h_0+\log_2 k)+45$ holds. This makes no bias-independent claim in terms of just the original nullity for a general overlapping dictionary.
+
+\section{Exact transfer for independent parity queries}
+
+\begin{theorem}\label{thm:10}
+Let $F$ be an ordinary read-once decision tree on $m$ node variables, one for each internal node. Let $A$ be an $m$ by $n$ binary matrix of full row rank, and $f(x)=F(Ax)$. Then $H(f)=H(F)$ and $I(f)\ge I(F)$. In fact the $m$ coordinate influences of $F$ can be matched injectively to at least as large coordinate influences of $f$.
+\end{theorem}
+
+\lead{Proof.} The dual map $S\mapsto A^\top S$ is injective, so each coefficient moves to a distinct frequency with unchanged value. For a direction $v$ on the $m$-cube define $D_v F=\Pr[F(y)\ne F(y+v)]$. We claim
+\[
+D_v F\ge I_i(F)\quad\text{for every }i\text{ with }v_i=1. \tag{28}\label{eq:28}
+\]
+Induct at the root. If its bit is unflipped, the two branch disagreement probabilities average. The induction hypothesis on the branch containing $i$ suffices, since $I_i(F)$ is half its influence there. If the root flips, its two subtrees $g,h$ use disjoint bits. Even after a fixed translation in one branch the outputs compared are independent and have the original marginal laws. Thus $D_v F=(1-\mathbb Eg\,\mathbb Eh)/2$, exactly the root influence. A descendant in $g$ has influence at most $(1-|\mathbb Eg|)/2$ in $F$, since the two endpoints of a flip each have the same minority probability and a disagreement has a minority endpoint. The root influence dominates this bound and the corresponding one for $h$. This proves \eqref{eq:28}.
+
+The $j$th physical coordinate has influence $D_{Ae_j} F$ by uniformity of $Ax$. A nonsingular $m$-column minor has a nonzero permutation term in its determinant, giving a matching from rows to columns with a one in every matched position. Apply \eqref{eq:28} and sum. $\square$
+
+Every tree with linearly independent masks across all nodes arises by this substitution. Thus its ratio is bounded by the supremum for ordinary read-once trees, and the reverse comparison follows by taking $A$ equal to the identity. The same proof allows affine shifts. For unate functions $F$, including read-once AND/OR/NOT formulas, \eqref{eq:28} follows separately from $I_i(F)=|\widehat F(\{i\})|$, since the half-difference has fixed sign. For $v_i=1$, the coefficient equals the correlation of $(F(y)-F(y+v))/2$ with $\chi_{\{i\}}$, of magnitude at most $D_v F$. Thus the same matching transfers any uniform unate bound, including the read-$k$ monotone DNF bound, to independent linear inputs.
+
+\lead{The numerical value of the supremum.}
+For independent masks across all query occurrences, the supremum of $H/I$ is therefore exactly the read-once decision-tree supremum $C_*$. The companion read-once decision-tree certificate \cite[Theorem 7.1(i)]{dt} gives
+\[
+ 4.2491015205754<C_*<4.2491015205999 .
+\]
+This is the source of the rounded value $4.2491015206$. The equality of suprema proved here is independent of that calculation. The two programs accompanying this paper do not certify its decimal endpoints.
+\lead{A read-two obstruction.} On three query bits take $F=+1$ precisely when $y_3=1$ and $y_1\ne y_2$. Query $y_3$, then $y_1$ on the continuing side, then $y_2$ in both branches. Each basis influence is $1/2$. Substitute $y_1=x_1+x_2,\ y_2=x_2,\ y_3=x_3$. The result is a two-bit AND on $x_1,x_3$, with physical influence $1$ instead of $3/2$, and the entropy is $2$ in both bases. The physical ratio is $2$ and the query-basis ratio is $4/3$. More generally use a parity of $l$ bits in place of $y_1+y_2$ and a separate enabling bit. A complete tree for the parity below the enabling branch uses at most $2^{l-1}$ occurrences per label. Making that parity a single physical bit by an invertible substitution drops influence from $(l+1)/2$ to $1$ while entropy stays $2$. Thus comparison of influences alone can lose order $\log k$. No growing FEI ratio follows from this example.
+
+\section{Sharp literal and parity decision lists}
+
+\begin{theorem}\label{thm:11}
+A finite parity decision list (one continuing branch per test) of minority probability $q$ satisfies
+\[
+H_*+U(q)\le 4I,\qquad
+U(t)=4Et-8t^2\log_2(2t)\quad(0<t\le1),\qquad U(0)=0.
+\tag{29}\label{eq:29}
+\]
+In particular $H<4I$ for every nonconstant list. The supremum is $4$.
+\end{theorem}
+
+\lead{Proof.} A forced query along the one continuing path is either skipped or terminates the path with its forced output. After this pruning every surviving test adds an independent mask to that path. These are all the internal nodes, so Theorem~\ref{thm:10} reduces \eqref{eq:29} to ordinary lists on fresh variables.
+
+At a fresh root let $b$ be the constant child and let $p=\Pr[g\ne b]$ for the continuing sublist $g$. Then $q=p/2$, $I=I(g)/2+p$. Each nonempty coefficient $x$ of $g$ produces two coefficients of magnitude $|x|/2$. Their total entropy is $\eta(x^2)/2+x^2$, and the root singleton has magnitude $p$. This is the one-sided pair recursion
+\[
+H_*=\tfrac12 H_*(g)+4p(1-p)+\eta(p^2).
+\]
+The potential obeys the exact identity
+\[
+U(p/2)-\tfrac12 U(p)=4p^2-\eta(p^2).
+\]
+We also need $U(\min(p,1-p))\ge U(p)$. For $p>1/2$ use $U'(1/2)=0$ and $U'''(t)=-16E/t<0$. By Jensen, the average of the concave function $U'$ on $[1-p,p]$ is at most its value at the midpoint $1/2$, with the endpoint obtained by continuity. For $p\le1/2$ equality is immediate. Thus $H_*+U(q)\le 4p+(H_*(g)+U(\min(p,1-p)))/2$. Induction from the zero cost at a leaf proves \eqref{eq:29}.
+
+For $0<q\le1/2$, $U(q)\ge4Eq$, while $\eta((1-2q)^2)\le E[1-(1-2q)^2]=4Eq(1-q)<4Eq$. This yields strictness. For AND on $n$ fresh bits, $I=n2^{1-n}$ and all $2^n-1$ nonempty coefficients have magnitude $2^{1-n}$. Already $H_*/I=4(1-1/n)(1-2^{-n})$ tends to four. $\square$
+
+This is the uniform Shannon ratio for a single parity per test. A conjunction of several literals in one test is covered by Theorem~\ref{thm:7}, with no assertion of the same sharp constant.
+
+\subsection{An exact threshold for expected depth}
+
+\begin{theorem}\label{thm:12}
+Let $C_{\rm all}$ be the supremum of $H/I$ over nonconstant finite Boolean sign functions, allowing $+\infty$. Let $C(b)$ be the supremum over functions with a deterministic PDT of expected depth at most $b$ on uniform inputs. The following equalities also hold for ordinary decision trees.
+\[
+C(2)=4,\qquad C(b)=C_{\rm all}\quad(b>2).
+\]
+For $1\le b<2$, $C(b)$ equals the maximum over nonconstant ordinary literal lists of length at most $\lfloor\log_2(2/(2-b))\rfloor$. For $b<1$ there is no nonconstant example.
+\end{theorem}
+
+\lead{Proof at and below two.} Prune forced queries and constant subtrees. All remaining branches split their conditional mass equally. At a node with expected remaining depth at most two, a leaf child implies that the continuing child has expected remaining depth at most two. If both children are internal, each has expected remaining depth at least one, so equality holds throughout. Both children are then single queries with opposite output signs on their two leaves. Thus the shape is a list, possibly ending in one complete depth-two subtree. A list of length $l$ has expected depth $2(1-2^{-l})$. A list prefix with a complete depth-two ending has expected depth exactly two. This proves the subcritical description by Theorem~\ref{thm:10}, since a pruned parity list has independent tests and the ordinary lists are available.
+
+It remains to check the complete ending. Let $P$ be the span of the prefix masks, $a$ the ending root mask and $c,d$ its two child masks. Write $Q=P+\langle a\rangle$. Both $c,d$ lie outside $Q$. If $c+d\in Q$, then on the prefix cell the ending equals $\chi_c$ times a sign depending only on the outcome of $a$. Indeed one child returns a signed $\chi_c$, and the other returns a signed $\chi_d$ with $\chi_{c+d}$ fixed on that child cell. A sign of one bit is a signed constant or signed character. The ending therefore reduces to a single parity with mask $c$ or $c+a$, and Theorem~\ref{thm:11} applies.
+
+Otherwise the prefix and all three ending masks are independent, since $c,d$ are distinct nonzero vectors modulo $Q$. In the query basis the ending is a fair selector between two independent signed bits. Its four nonzero coefficients have magnitude $1/2$, its mean is zero, and $I=3/2$. It satisfies \eqref{eq:29} because $H_*+U(1/2)=2+2E<6$. The induction in Theorem~\ref{thm:11} now propagates \eqref{eq:29} through the prefix, and Theorem~\ref{thm:10} transfers it to physical influence. The same strictness argument applies. The AND lists approach four.
+
+\lead{Proof above two.} Use the rare branch of Wan, Wright and Wu \cite[Appendix E]{www} together with the tensorization principle in Shalev \cite[Sections 2 and 3]{shalev}. For any fixed nonconstant $n$-bit $f$, let $G$ be the product of $t=m^2$ disjoint copies of $f$ and one additional fair sign. Its mean is zero, $H(G)=tH(f)$ and $I(G)=1+tI(f)$ because the Fourier masses form a product distribution. On $m$ fresh selector bits return $G$ if all are positive, and $+1$ otherwise. Write $q=2^{-m}$ and call the result $F$.
+
+Testing selectors up to the first failure and then, on success, reading all data bits gives expected depth
+\[
+2(1-q)+q(1+tn)\longrightarrow2 .
+\]
+Every data influence is multiplied by $q$ and each selector has influence $q$ by balance of $G$. For every nonempty data frequency its coefficient in $G$ is multiplied by $q$ at each of the $2^m$ selector frequencies. These data frequencies have total mass $q$ in $F$. Thus
+\[
+I(F)=q(1+tI(f)+m),\qquad H(F)\ge q(tH(f)+2m).
+\]
+For every $b>2$ the displayed depth is eventually below $b$, and the lower bound on $H(F)/I(F)$ tends to $H(f)/I(f)$. Take the supremum over $f$. The reverse bound follows by inclusion. $\square$
+
+The same construction explains a limitation of the absolute moment in Theorem~\ref{thm:8}. Fix any $0<z\le1$ and take $f$ to be AND on sufficiently many bits $n$ that $(1+z)^n>2$. Its weighted absolute sum including the constant is $M=1+2^{1-n}((1+z)^n-2)>1$. In $F$ just the nonempty data frequencies contribute $q(1+z)^m z M^{m^2}$ to \eqref{eq:19} at $a=0$, which diverges. Thus bounded expected depth above two cannot guarantee even a fixed positive weight for this absolute moment.
+
+\section{Certification and reproducibility}
+The read-once formula upper bound uses a finite covering argument. Its exact integer tests are part of the proof. The remaining small-cube tests illustrate general analytic arguments and check the implementations on instances.
+\subsection{Branching programs and formulas}
+Run \texttt{python3 -I -B verify\_fei\_robp\_formulas.py} on Linux with Python 3.10 or later with assertions enabled. The verifier uses the standard library only, reads no data files and sets both address-space limits to at most 192,000,000 bytes immediately after importing \texttt{resource}. All mathematical pass conditions use integers or fractions. Randomness generates test instances only.
+
+\subsection{Logarithms and powers}
+
+Put $Q=2^{72}$. Reduce a positive integer by its leading power of two, leaving $1\le x\le2$. For $z=(x-1)/(x+1)$ use
+\[
+\ln x=2\sum_{j=1,3,5,\ldots}\frac{z^j}{j}.
+\]
+This follows by integrating the geometric series for $2/(1-z^2)$. The remainder beginning at odd $j=m$ is at most $2z^m/(m(1-z^2))$. For the denominator $\ln2$, keep through $j=99$ in exact fractions and add $3/3^{101}$ for the upper tail, then round outwards on scale $Q^2$. The reciprocal bounds also certify $E<1.443$.
+
+For the numerator use terms through 53. Compute lower rounded powers at scale $2^{30}Q$, multiplying by exact $z^2\le1/9$ and flooring. In those units the accumulated error in each power is at most $1+1/9+\cdots=9/8$. Including division floors, doubling and the tail, the error in units of $1/Q$ before final flooring is bounded by
+\[
+54(1+9/8)2^{-30}+\frac{2Q\,3^{-55}}{55(1-1/9)}<1 .
+\]
+Thus adding two units to the final floor gives an upper bound. Division by opposite positive endpoints for $\ln2$ and rounding outwards gives the log intervals used in the code, with width at most six units, also asserted on each nontrivial call. Exact powers of two bypass this computation. For a required $n$th root of rational $u>0$, the code finds an integer $r$ and verifies $(r-1)^n<Q^nu\le r^n$ by cross multiplication. A possible rounding ambiguity cannot generate a pass.
+
+\subsection{Test coverage}
+
+\begin{itemize}
+\item Integer Walsh butterflies implement the characters of one coordinate by sums and differences. The full truth-table checks compare $\sum |S|(2^n a_S)^2$ to $2^n$ times the number of oriented flipping edges and check Parseval.
+\item The initial stress suite has 6,000 programs at each width 2, 3 and 4, with lengths 4 through 9. It includes independent random maps, permutations, one-sided permutations, single changed transitions, alternating resets and rare paths. The verifier checks the two band inequalities, the $5/3$ mixed sum and level bounds using exact state probabilities on nonconstant cases. It adds 2,500 width-two repeated-read examples and explicit disjoint pairs, modular counting, parity of pairs and overlapping cyclic clauses through 16 bits. The maximum over the initial seeded sample at each width is below 3.868. The larger pair examples are important for ruling out the extension of the sharp constant four.
+\item For depth three, use every ordered pair of two-clause CNFs on two bits with all six possible nonempty consistent clauses, including repetitions, giving $6^4=1296$ layouts. Add 60 three-bit and 60 five-bit layouts. The verifier uses small artificial cutoffs 1 to 3 to exercise both parts of the code. It enumerates every nonempty $S$, every string $x$, all masks containing $S$ up to three bits and one seeded mask per $S$ on five bits. It checks \eqref{eq:7} for each fixed mask, inverts the short-path restriction code and decodes the outer code. The run has 85,538 full pairs including mask multiplicities, 53,692 seeds, 1,334 linked selections, 480 paths with a revisit and 11,100 deleted outside stars.
+\item Section 5 uses complete interval subdivision, independent of the random suite. The lower comparison iterates exact rational probabilities and influences and sums lower bounds for the entropy gains. There is also a redundant grid check of the signed-character branch estimate.
+\item For degree and projection identities use all 256 three-bit sign tables and 1,250 seeded seven-bit quadratic thresholds in two scores. The general packing and sensitivity estimates in Section 6 are proved analytically.
+\item For the product transfer, the one-bit cubic identity is checked by exact polynomial convolution. \texttt{symbolic\_masks} also expands the full conditional weight identity for all nonempty $T$ up to six derivative coordinates and all subsets $A$ of outside coordinates taking the rare sign. In variables $y_j$ it compares every monomial coefficient in
+\[
+\sum_{R\supseteq T\cup A}2^{-|R\setminus T|}
+\prod_{j\in R}(2y_j)\prod_{j\notin R}(1-2y_j)
+=
+\prod_{j\in T}(2y_j)\prod_{j\in A}y_j
+\prod_{j\notin T\cup A}(1-y_j).
+\]
+These are 966 expansions. The two possible orientations are absorbed by the rare-sign convention. Section 7 proves the identity in all dimensions by factorization.
+\item The numeric product suite exhausts every sign table on one, two and three bits, crossed with every bias vector from $\{1/8,1/4,1/2,3/4,7/8\}^n$. This gives 32,420 instances. The bit 1 represents the negative sign in the verifier, so its bias convention exchanges the two labels relative to $p_i$ in Section 7. The grid is invariant under that exchange. For every derivative it enumerates every positive-probability free mask, including all boundary cases of empty free set or fully fair input when possible. It checks the coefficient identities, variance, integer centering, the two fair norm estimates, \eqref{eq:17}, conditional Jensen at $11/6$, \eqref{eq:18}, singleton costs, $J-W=\Delta$, and \eqref{eq:16}. Constant conditional coefficients are certified by equality of second moments. Identical derivative tables and biases are cached.
+\item The numeric transfer uses $a=1/2$ and physical weights $1/8,1/16,1/32$ in order. Even counting all nonempty coefficients as one gives a moment below one since $(1+1/8)^3<2$. The derivative tests renumber the remaining bits consecutively, which can only increase their weights and strengthens those checks. The code checks $9^j 2^{3j}=72^j$ through $j=128$ and the final $72\cdot8=576$ separately. The all-parameter conclusion comes from the exact identities and inequalities in Section 7.
+\end{itemize}
+
+\subsection{Lists and parity trees}
+Run \texttt{python3 -I -B verify\_fei\_extensions.py} on Linux with Python 3.10 or later and assertions enabled. The program uses only the standard library and sets a 96 MiB address-space cap or a lower inherited cap.
+
+\subsection{Small-cube maxima}
+
+Every Boolean sign table on $n$ bits has an ordinary decision tree of depth at most $n$. AND on $n$ bits is itself a parity list and a read-once DNF. Thus the following exhaustive maxima also apply to each of these subclasses on the indicated ambient cube, allowing depth $n$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$n$ & Tables including constants & Maximizer & Certified interval for maximum $H/I$ \\
+\midrule
+1 & 4 & AND & $[0,0]$ \\
+2 & 16 & AND & $[2,2]$ \\
+3 & 256 & AND & $[2.9558895822,2.9558895823]$ \\
+4 & 65,536 & AND & $[3.4024755511,3.4024755512]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $N=2^n$ let $a_S=N\widehat f(S)$ be the integer Walsh transform. Each butterfly replaces $(u,v)$ by $(u+v,u-v)$, which implements the two sign characters of one coordinate. With $D=\sum_S |S|a_S^2>0$ the ratio is exactly
+\[
+\frac1D\log_2\left(\frac{(N^2)^{N^2}}{\prod_{S:a_S\ne0}(a_S^2)^{a_S^2}}\right).
+\]
+The program enumerates all tables, omits zero denominators in comparisons, and compares each distinct pair of integer statistics to AND by cross powering. Only the displayed decimal enclosures require bounding logarithms. Reduce arguments to $1\le x\le2$. At $z=(x-1)/(x+1)$ the first 20 terms of $2\sum_{j\ge0} z^{2j+1}/(2j+1)$ bound $\ln x$ from below, with remaining tail at most $2z^{41}/(41(1-z^2))$ by the geometric series. Divide by opposite positive endpoints for $\ln2$. For any fractional power needed elsewhere, the program brackets the relevant root on a grid of spacing $2^{-80}$ by integer powering. All certified comparisons use integers or fractions.
+
+\subsection{Stress tests}
+
+\begin{itemize}
+\item Directional dominance is checked for 1,828 distinct tables from read-once trees with one through five nodes in canonical preorder. The program also checks 9,268 table and matrix combinations for full row rank maps from three physical bits. The read-two obstruction has separately checked Walsh masses and flip counts.
+\item The list recursion agrees with direct transforms for all 2,044 leaf patterns of lengths one through nine. The potential checks use 1,025 dyadic values of $p$.
+\item For the conjunction-list decoder the program takes every ordered sequence of one through three distinct nonempty consistent tests on three bits, with arbitrary literal signs. There are $26+26\cdot25+26\cdot25\cdot24=16,276$ layouts. It adds 80 seeded larger layouts. At each frequency the sum of absolute Walsh sums over first-hit classes maximizes the coefficient numerator over all output sign choices. The program checks this envelope against the full-path count, recovers each encoded pair, verifies \eqref{eq:5} and \eqref{eq:6} at four rational choices of $b$ for \eqref{eq:6}, and checks moment bounds for width and read count.
+\item The parity cases include all $7\cdot6^2\cdot16=4,032$ full depth-two labeled trees on three bits with independent queries along each path, and 300 seeded trees through seven bits. The checks include physical Walsh transforms, span bounds, the first-entry tail and the depth moments.
+\item The biased checks use all three-bit truth tables at three bias vectors and four five-bit overlapping DNFs. The verifier enumerates the random restriction law exactly, checks the conditional coefficient identity, verifies the derivative and random restriction estimates of Section 7 and the FEI+ estimate with $a=1/2,z=1/64$, and checks the composition identities by individual frequency factorization and influence excess. The chosen moment weights are valid even by counting at most $\binom{5}{d}$ coefficients of magnitude at most one on level $d$, since $(1+1/64)^5<2$. The general gate bounds use \eqref{eq:3} and \eqref{eq:11}.
+\item For expected depth two, the program checks 8,064 signed endings with one prefix query on four bits, including the reduction of dependent child masks. It checks the tensor product spectrum, selector replication and influence identity in 28 finite instances of the rare-branch construction.
+\end{itemize}
+
+\raggedright
+\begin{thebibliography}{10}
+\bibitem{dt} T. Correia. A doubly logarithmic entropy-influence bound for read-$k$ decision trees, biased inputs, and the read-once constant to ten digits. Zenodo, version 1.0 (2026). \href{https://doi.org/10.5281/zenodo.25238877}{doi:10.5281/zenodo.25238877}.
+\bibitem{eriksson} L. Eriksson. Bellman-Lyapunov potentials for the Fourier entropy-influence conjecture. AIRR, \href{https://airr.science/papers/ARR-2026-65BYD2V21B97SAMY/}{ARR-2026-65BYD2V21B97SAMY}, version 1 (2026).
+\bibitem{fk} E. Friedgut and G. Kalai. Every monotone graph property has a sharp threshold. \emph{Proceedings of the American Mathematical Society} 124 (1996), 2993--3002.
+\bibitem{hod} R. Hod. Improved lower bounds for the Fourier entropy/influence conjecture via lexicographic functions. \arxiv{1711.00762} (2017).
+\bibitem{lt} V. Lecomte and L.-Y. Tan. Sharper bounds on the Fourier concentration of DNFs. \emph{62nd IEEE Symposium on Foundations of Computer Science (FOCS 2021)}, 930--941. \href{https://doi.org/10.1109/FOCS52979.2021.00094}{doi:10.1109/FOCS52979.2021.00094}. \arxiv{2109.04525}.
+\bibitem{ot} R. O'Donnell and L.-Y. Tan. A composition theorem for the Fourier entropy-influence conjecture. \arxiv{1304.1347} (2013).
+\bibitem{ps} M. Paraashar and N. Saurabh. Fourier entropy bounds via approximations. \arxiv{2611.06451} (November 2026).
+\bibitem{shalev} G. Shalev. On the Fourier entropy influence conjecture for extremal classes. \arxiv{1806.03646} (2018).
+\bibitem{shmalo} Y. Shmalo. Fourier entropy of threshold functions and their compositions. \arxiv{2610.16069} (2026).
+\bibitem{www} A. Wan, J. Wright and C. Wu. Decision trees, protocols, and the Fourier entropy-influence conjecture. \arxiv{1312.3003} (2013).
+\end{thebibliography}
+\end{document}

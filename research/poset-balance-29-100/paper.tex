@@ -1,0 +1,529 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bm}
+% Give extensible math delimiters their ordinary Unicode values on copy.
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+\usepackage[margin=26mm,headheight=14pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{booktabs,graphicx,microtype,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{15374D}
+\definecolor{link}{HTML}{146063}
+\usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,bookmarks=false]{hyperref}
+\hypersetup{pdfauthor={Tom\'as Correia},pdftitle={A 29/100 balance bound for neighbors in expected rank order}}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.6em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.5pt}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Neighbors in expected rank order}
+\fancyhead[R]{\small Tom\'as Correia}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\artitle}[1]{\textit{#1}}
+\title{\vspace{-1.3em}\color{ink}\bfseries A $29/100$ balance bound for neighbors\\in expected rank order}
+\author{Tom\'as Correia\\[3pt]
+\small Independent Researcher, Delft, The Netherlands\\
+\small ORCID \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}
+\quad\href{mailto:research@tomdco.com}{\texttt{research@tomdco.com}}}
+\date{\small Preprint v1.0 \quad 15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sort a finite poset by the expected positions of its elements in a uniform random linear extension. For every nonchain and every resolution of ties, some two consecutive entries occur in each relative order with probability strictly greater than $29/100$. If all neighboring tests failed, a count over ideals would place every expected rank within $0.748040$ of its index. We use this constraint to control the first two positions of the random extension. The proof uses two finite rational calculations whose sizes are independent of the number of elements.
+\end{abstract}
+\section{Introduction}
+
+All posets here are finite, with $n$ elements unless otherwise indicated. Height and width count elements. Write $f$ for a uniform random linear extension with ranks starting at 1, $h_x=\mathbb E f(x)$, and
+\[
+ b_P(x,y)=\min\{\Pr(f(x)<f(y)),\Pr(f(y)<f(x))\}.
+\]
+The usual balance constant $\delta(P)$ is the maximum over incomparable pairs.
+
+\begin{theorem} Sort the elements of a nonchain by nondecreasing $h_x$, with any choice of tie breaking. Some two consecutive entries $x,y$ satisfy
+\[
+                     b_P(x,y)>\frac{29}{100}.
+\]
+In particular $\delta(P)>29/100$ for every finite nonchain, including all height-three and all width-four examples.
+\end{theorem}
+
+Kahn and Saks \cite{ks} proved the general bound $3/11$ and Brightwell, Felsner and Trotter \cite{bft} obtained $(5-\sqrt5)/10$. Aires et al.\ \cite{acpp} give a positive improvement on the latter, and Peng and Wu \cite{pw} report a bound of $28581/100000$. A recent manuscript \cite{early} proposes a computer-assisted proof at $1/3$. The theorem here asks for a witness in a specified list of only $n-1$ pairs, with a threshold below $1/3$. Existence of an unrestricted balanced pair alone would leave the location of that pair undetermined.
+
+The ideal estimates of Haqi \cite[Sec.~4]{haqi} and the spacing, last-element and predecessor arguments of Bai and Chan \cite[Secs.~5--12]{bc} motivate the proof. We combine a marked insertion estimate with a finite recurrence and a comparison that allows a missing predecessor. The exact computations in Sections 5 and 7 are independent of the size of the poset. Appendix A derives the positive-distance inequality of Kahn and Saks.
+
+AI tools assisted with the mathematical analysis, implementation and writing. A second AI model family independently audited the arguments and finite calculations and identified the prefix probability error corrected in Section 7.3.
+
+The proof works backwards from the absence of a witness. Adjacent expected ranks would then be spaced by at least $0.905$. A bound on the accumulated deviation from the integer positions is needed as well. A count over ideals gives that bound. The first few entries are then forced to have incompatible first-place probabilities.
+
+\section{Elementary tools}
+
+Write $x\prec y$ for the poset relation, $x\triangleleft y$ for $f(x)<f(y)$, $D_x$ for the strict predecessors, $T_x=\max_{v\in D_x} f(v)$ and $S_x=\min_{x\prec v} f(v)$. The empty extrema are 0 and $n+1$ respectively. Define
+\[
+ w_x=h_x-\mathbb E T_x,\qquad a_x=\Pr(f(x)=T_x+1).
+\]
+On erasing $x$ and conditioning on the resulting list, all $J$ legal slots are equally likely. They are consecutive. The distances from the two boundaries have the same conditional mean $(J+1)/2$. For a fixed other point $y$, advancing the slot of $x$ by one decreases $f(y)-f(x)$ by one, or by two when $x$ crosses $y$. Thus each nonzero difference occurs in at most one slot. A specified absolute position of $x$ also occurs in at most one slot. Use the convexity of $t\mapsto1/t$ for the lower bound on $a_x$. Consequently
+\[
+ \begin{gathered}w_x=\mathbb E(S_x-f(x))=\mathbb E(J+1)/2,\quad
+ a_x=\mathbb E(1/J)\ge 1/(2w_x-1),\\
+ \Pr(f(y)-f(x)=i)\le a_x\quad(i\ne0).\end{gathered}                 \tag{1}
+\]
+Here and below the erased list has the law induced by the original extension. In particular $h_y-h_x\ge\max(w_x,w_y)$ if $x\prec y$.
+
+\subsection{Continuous spacings and two integral facts}
+
+Choose an extension uniformly, then assign independent mean-one exponential lengths to its $n+1$ gaps, including the first and last. With floor zero, let $Z_x$ be the time of point $x$ and $R$ the ceiling. On each extension the map from lengths to successive times and $R$ is triangular with unit diagonal. Except on null tie hyperplanes each feasible vector belongs to just one extension. Thus the joint density is $e^{-R}/e(P)$ on the order inequalities and $0\le Z_x\le R$, where $e(P)$ counts extensions. To pin one point to zero subtract its time from all times and retain the translated floor $l$. The inverse subtracts $l$ and restores the pinned time as $-l$, again with absolute Jacobian one. The new density is proportional to $e^{l-R}$ where $R$ now denotes the translated ceiling.
+
+Conditional on the list, a span of $k$ consecutive gaps has density $e^{-t}t^{k-1}/(k-1)!$ for $t>0$. Convolution with $e^{-t}$ on the positive half-line gives the next density by integration of $u^{k-1}/(k-1)!$ from 0 to $t$. Write $G_k$ for its distribution function. Thus $G_1(\eta)=\eta+O(\eta^2)$ and $G_k(\eta)=O(\eta^2)$ for $k\ge2$ as $\eta\downarrow0$, uniformly for the finitely many spans here. Disjoint groups of gaps are conditionally independent, including after translation.
+
+\begin{lemma}[Integration]
+An exponential of an affine function on a convex domain, extended by zero, remains log concave after integrating out any set of coordinates for which the marginals are finite.
+\end{lemma}
+\begin{proof}
+The initial log-concavity inequality holds with equality between two points of the domain and with right side zero otherwise. First truncate integrated coordinates to a box. For one integration, let $g_i$ be the two slices above base points $z_i$, with masses $I_i$, $i=0,1$. If either mass is zero the assertion follows. Otherwise the positive set of each slice is an interval with nonempty interior. The logarithm is finite and concave there, hence continuous by bounding secant slopes on compact subintervals by slopes to two exterior points of the interval. The distribution with density $g_i/I_i$ has a differentiable inverse $u_i(v)$ for $0<v<1$ and $u_i'=I_i/g_i(u_i)$.
+
+Fix $0<\theta<1$. Write $g_\theta$ for the slice at $(1-\theta)z_0+\theta z_1$ and $u=(1-\theta)u_0+\theta u_1$. The slice inequality and weighted arithmetic-geometric mean give
+\[
+ g_\theta(u)u'\ge
+ g_0(u_0)^{1-\theta}g_1(u_1)^\theta
+ (u_0')^{1-\theta}(u_1')^\theta
+ = I_0^{1-\theta}I_1^\theta.
+\]
+Substitute the strictly increasing $u$ on $[\epsilon,1-\epsilon]$. The integral of the left side is at most the whole intermediate mass. Letting $\epsilon$ decrease to zero proves the claim. Iterate one coordinate at a time, then increase the boxes. Monotone convergence and passage to the limit in the multiplicative inequality finish the proof.
+\end{proof}
+
+\begin{lemma}[Correlation]
+For either spacing density above, increasing functions of the free coordinates have nonnegative covariance. This holds for bounded piecewise continuous functions with discontinuities on finitely many hyperplanes and for the integrable products used below. Reversing the monotonicity of one function reverses the inequality.
+\end{lemma}
+\begin{proof}
+Intersect the region with $[-L,L]^m$ for a positive integer $L$, where $m$ counts the free coordinates. Restrict to a grid of mesh $1/N$ and weight each feasible vector by the exponential density. The grid set is nonempty and closed under coordinatewise minimum and maximum, so it has a least element $z_*$. The conditional law at coordinate $i$ has weights $\exp(c_i t)$ on its feasible grid interval, where $c_i$ is fixed. The endpoints are the maximum of lower constraints and the minimum of upper constraints. Both are nondecreasing in the other coordinates. Raising a lower endpoint deletes an initial segment, and raising an upper endpoint adds a terminal segment, so each operation increases every quantile weakly. One may raise the upper endpoint first to keep the interval nonempty.
+
+Start at $z_*$ and update coordinates in a fixed cyclic order by conditional quantiles with fresh uniform random inputs. Every resulting coordinate is an increasing function of these inputs by induction. Two increasing functions $g,h$ of one uniform $V$ satisfy
+\[
+ 2\operatorname{Cov}(g(V),h(V))
+ =\mathbb E[(g(V)-g(V'))(h(V)-h(V'))]\ge0
+\]
+for an independent copy $V'$. Conditioning on the last input, the expected conditional covariance is nonnegative by induction and the covariance of the conditional means is nonnegative by the one-variable result. Thus the grid inequality holds after any number of updates.
+
+Each update preserves the target grid law by conditional resampling. Use predecessor-first order, including floor and ceiling when free. From any state a sweep can set every coordinate to its least value. Lower predecessors are already at their least values and upper successors are still at least their least values. Every required conditional probability is positive. Finiteness therefore gives a uniform lower bound $\epsilon>0$ on the one-sweep probability of $z_*$. The transition kernel is a mixture with weight $\epsilon$ on the common point mass and remaining weight on a stochastic kernel. Two copies can use the same common draw and then evolve together, so their probability of differing after $r$ sweeps is at most $(1-\epsilon)^r$. Taking one copy stationary proves convergence and the grid assertion at stationarity.
+
+The truncated regions have positive volume (place an extension strictly inside the box) and polyhedral boundaries. The normalized sums for both functions and their product converge to the integrals by Riemann integration as $N$ increases. Increasing $L$ recovers the full measure by dominated convergence. Truncating a nonnegative increasing weight at a constant and using monotone convergence covers the unbounded weight below. Negation of one bounded function gives the opposite-monotonicity assertion.
+\end{proof}
+
+\begin{lemma}[Deletion]
+Deleting a minimum weakly increases the first-place probability of every surviving element. Deleting a maximum weakly increases the probability of ending in any specified set of survivors.
+\end{lemma}
+\begin{proof}
+Delete a minimum $u$ and use a subscript $-$ for the smaller spacing law with floor zero. For fixed surviving coordinates the possible time of $u$ ranges from 0 to
+$L=\min(\{Z_v:u\prec v\}\cup\{R\})$.
+Integrating the original density over that interval multiplies the smaller density by $L$ up to normalization. This increasing weight is positive almost surely and integrable since $L\le R$ and the ceiling is a finite sum of exponentials. For a surviving $v$, correlation gives
+\[
+ \Pr(Z_v\le\eta)=
+ \frac{\mathbb E_-[L{\bf1}_{Z_v\le\eta}]}{\mathbb E_-L}
+ \le\Pr_-(Z_v\le\eta).
+\]
+On each side, condition on the rank of $v$ and apply the expansion of $G_k$. After division by $\eta$ the limit is precisely the respective probability that $v$ comes first. Reversing all lists gives the last-place assertion for a single point. Summing disjoint last-place events proves it for sets, including newly maximal survivors.
+\end{proof}
+
+\subsection{A marked slot}
+
+For any ideal $D$ write $T=\max_{v\in D}f(v)$, with $T=0$ for the empty set. Suppose $y$ has $D_y=D$ and $x$ is incomparable with $y$. Define
+\[
+ \alpha_{y|x}=\Pr(f(y)=T+1\mid f(x)>T).
+\]
+The conditioning has positive probability since one can list $D$ first. We claim
+\[
+ \alpha_{y|x}\,\mathbb E\big[(\min(f(x),f(y))-T)_+\big]\le \Pr(y\triangleleft x).  \tag{2}
+\]
+Here $u_+=\max(u,0)$. If $D_y\subseteq D_x$ the conditioning is automatic and $\alpha_{y|x}=a_y$. With $x$ omitted the corresponding assertion is $a_y w_y\le1$.
+
+Adjoin a mark $*$ with relations $D\prec *\prec x,y$ and their transitive consequences. This adds no relations among old elements except possibly $D\prec x$. Exactly
+$N=(\min(f(x),f(y))-T)_+$ insertions on each original list satisfy these constraints. Choose a marked extension uniformly. Let $A$ mean that the mark immediately follows the last element of $D$ (the floor for empty $D$), and let $B$ mean that $y$ immediately follows the mark. Every original list with $f(x)>T$ has exactly one insertion in $A$, and every list with $y\triangleleft x$ has exactly one in $B$. Therefore
+\[
+ \Pr_*(B)=\frac{\Pr(y\triangleleft x)}{\mathbb E N},\qquad
+ \Pr_*(B\mid A)=\alpha_{y|x}.
+\]
+Both denominators are positive by listing $D$ first and then $y$.
+
+Pin the mark at zero. Put $L=\max(\{Z_v:v\in D\}\cup\{l\})$. The event $L\ge-\eta$ is increasing and $Z_y\le\eta$ is decreasing. For a fixed marked list let $i,j$ count the gaps from $L$ to the mark and from the mark to $y$. These spans are disjoint, so correlation says
+\[
+ \mathbb E_*[G_i(\eta)G_j(\eta)]\le
+ \mathbb E_*G_i(\eta)\,\mathbb E_*G_j(\eta).
+\]
+Divide by $\eta^2$ and use the finite-list limits $G_i(\eta)/\eta\to{\bf1}_{i=1}$ and similarly for $j$. This gives $\Pr_*(A\cap B)\le\Pr_*(A)\Pr_*(B)$ and proves (2). Omitting the constraint involving $x$ gives $N=f(y)-T$, one insertion in $A$ and one in $B$ per list. The same calculation gives $a_y\le1/w_y$.
+
+For later use put $b=\Pr(f(y)=f(x)+1)$. Then
+\[
+ b\le\Pr(f(y)=T+1,\ f(x)>T)\le\alpha_{y|x}.                            \tag{2a}
+\]
+In a list counted by $b$, all predecessors of $y$ lie strictly before $x$. Move $y$ to its first slot. The result is counted by the middle probability and the original list is recovered by putting $y$ just after $x$. This injection is valid even when $x$ can miss some of $D_y$ in other lists.
+
+The conditioning in (2) matters. For a chain $a\prec y$ and an isolated $x$, the three extensions give $a_y=2/3$, $\alpha_{y|x}=1/2$, the expectation in (2) equal to $2/3$, and $\Pr(y\triangleleft x)=1/3$. Thus substituting the unconditional $a_y$ in (2) would be false in general.
+
+\section{Rank differences}
+
+For an incomparable pair choose names so $p=\Pr(y\triangleleft x)\le q=29/100$, when such a choice exists. Put
+\[
+ s=1-q,\quad D=f(y)-f(x),\quad d=\mathbb E D,\quad
+ b_j=\Pr(D=j),\quad b=b_1=b_{-1},\quad \ell=p/b.
+\]
+Adjacent interchange proves the equality for $b$. There are extensions with the two incomparable points consecutive in either order, by listing all their strict predecessors first. Thus $0<b=b_{-1}\le p$ and $\ell\ge1$.
+
+The distribution function $F$ of $Z_y-Z_x$ is log concave by Section 2.1, adding a variable upper bound on this difference and integrating. For $t\ge0$, condition on the signed distance to obtain
+\[
+ F(t)=p+\sum_{j\ge1} b_jG_j(t),\qquad
+ F(-t)=p-\sum_{j\ge1}b_{-j}G_j(t).
+\]
+Since $G_1(t)=t-t^2/2+O(t^3)$, $G_2(t)=t^2/2+O(t^3)$ and all later terms are $O(t^3)$, we have $F(0)=p$, $F'(0)=b$ and $F''(0+)=b_2-b$. In particular $(\log F)''(0+)=(p(b_2-b)-b^2)/p^2\le0$.
+
+The tangent line for $\log F$ and the sign of its right second derivative give
+\[
+ F(t)\le p e^{t/\ell},\qquad b_2\le b(1+1/\ell).
+\]
+Each conditional span has mean equal to its number of gaps. Therefore $\mathbb E(Z_y-Z_x)=d$ and
+\[
+ \mathbb E(-D)_+=\mathbb E(Z_x-Z_y)_+=
+ \int_0^\infty F(-t)\,dt\le p\ell.
+\] The distribution function bound, capped at 1, is that of $\ell(\log(1/p)-E)$ for a mean-one exponential $E$. The smaller distribution function gives the larger mean by integrating the two tails. Hence
+\[
+                 d\ge \ell(\log(1/p)-1)>.23\ell.                       \tag{3}
+\]
+The last comparison follows by retaining six positive terms of $2\sum_{j\ge0}(71/129)^{2j+1}/(2j+1)=\log(100/29)$.
+
+The positive-distance counts are log concave with no internal zeros. Appendix A proves this fact. It gives $b_j\le b(1+1/\ell)^{j-1}$ for $j\ge1$. Thus $\Pr(D\le i)\le p(1+1/\ell)^i$ for integers $i\ge0$. Since $\mathbb E(k-D)_+=\mathbb E(-D)_++\sum_{i=0}^{k-1}\Pr(D\le i)$, we get
+\[
+ d\ge L_k(\ell)=k-q\ell(1+1/\ell)^k \qquad(k\ge1).                      \tag{4}
+\]
+A further bound is
+\[
+ d\ge L_0(\ell)=5/2-q(\ell+5/2+2/\ell).                                 \tag{5}
+\]
+Indeed from distance one count legal moves of $x$ one place earlier or $y$ one place later. Every distance-two list is reached, since the intervening point cannot be strictly between $x$ and $y$ in the poset. The total number of moves out of distance one is at most the number of distance-one lists plus the number admitting both moves. A list admitting both moves maps injectively to distance three by making both, since swapping the outer endpoints back inward recovers the list. Therefore $b_2\le b+b_3$, so $b_2\le(1-p)/2$. The positive part has mean at least $3(1-p)-2b-b_2$. Subtract $p\ell$ to obtain (5).
+
+One more estimate bounds the waiting time from (1).
+\[
+                     w_x\le 2d+4q\ell-s.                              \tag{6}
+\]
+Condition on the list after erasing $x$. Charge $2j-1$ for $D=j>0$ and $2j$ for $D=-j<0$. If there are $u$ negative and $v$ positive slots the total charge is at least $u(u+1)+v^2$. This exceeds or equals $(u+v)(u+v+1)/2$ since the difference is $(u-v)(u-v+1)/2$. Average the charges over the slots. By (1) their expected value bounds $w_x$ above, and equals $2d+4\mathbb E(-D)_+-(1-p)$.
+
+From now on suppose all consecutive pairs in nondecreasing mean rank have balance at most $q$. Equation (3) shows that there are no ties, and that on each incomparable consecutive pair the more probable order agrees with its labels. The mean order is a linear extension since comparable pairs always respect it. Relabel the elements $1,\ldots,n$ in this order. The finite calculation in Section 5 gives
+\[
+                      h_{i+1}-h_i\ge G=.905.                          \tag{7}
+\]
+Comparable consecutive pairs already have gap at least 1.
+
+\section{Bounding displacement by counting last elements}
+
+Let $M=\max_i|i-h_i|$. Reversal of an extension in the dual sends $h_i$ to $n+1-h_i$ at index $n+1-i$, preserving the neighboring hypothesis and reversing signed displacements. Passing temporarily to the dual if needed, choose $m$ with $m-h_m=M$. The first $m$ labels form an ideal $I$. Put $A=\max I$ (the set of its maximal points), $U=P\setminus I$, and let $\rho_J(B)$ be the chance of ending in $B$ in a uniform extension of an ideal $J$. Set $\lambda_a=\rho_I(\{a\})$ for $a\in A$. For the random ideal $J_k$ of the first $k$ points define
+\[
+ \Gamma_a=\sum_{k=1}^n\mathbb E\min(\lambda_a,\rho_{J_k}(\{a\})).
+\]
+We have
+\[
+ m+1-\sum_{a\in A}\lambda_a h_a\le\sum_{a\in A}\Gamma_a,\qquad
+ \Gamma_a\le\min(1,\lambda_a w_a).                                    \tag{8}
+\]
+For $B\subseteq A$, the last-place deletion rule gives
+$\sum_{a\in B\cap J}\lambda_a\le\rho_J(B\cup U)$. First delete $I\setminus J$ in reverse extension order, then add $J\setminus I$ in extension order. Each deletion removes a maximum because $J$ is an ideal. This increases weakly the probability of ending in $B\cap J$. Every addition is a new maximum from $U$, so by the reverse deletion inequality the probability of ending in the fixed set $(I\cap J)\setminus B$ cannot increase. The complement of that set at the end is $J\cap(B\cup U)$. An empty intersection makes the inequality immediate. Taking $B$ to consist of the indices with positive differences gives
+\[
+ \sum_{a\in A}(\lambda_a{\bf1}_{a\in J}-\rho_J(\{a\}))_+\le\rho_J(U).
+\]
+Apply this to $J_k$ and sum expectations. Conditional on $J_k$ the prefix is uniform, so the right side sums to $n-m$ and the sum of the membership probabilities of $a$ is $n+1-h_a$. Expanding the positive parts gives (8). For the upper bounds, the last-place probabilities for $a$ sum in expectation to 1, and $a$ can be maximal in $J_k$ for just $S_a-f(a)$ values of $k$.
+
+Put $t_j=h_m-h_{m-j}$ for $0\le j<m$. Then
+\[
+ t_0=0,\qquad Gj\le t_j\le j,\qquad d_j=t_j-t_{j-1}\ge G\quad(j\ge1).
+\]
+The upper bound follows from maximality of $M$. Define $F_j=\Gamma_{m-j}-\lambda_{m-j} t_j$ when $m-j\in A$, and zero otherwise. Since $\sum\lambda_a=1$, subtracting $\sum_{a\in A}\lambda_a(h_m-h_a)$ from both sides of (8) gives $M+1\le\sum_{j=0}^{m-1} F_j$. Now $F_0\le1$ gives $M\le\sum_{j=1}^{m-1} F_j$.
+
+For a potentially nonzero term take $x=m-j$, $y=x+1$, $\lambda=\lambda_x$, $t=t_{j-1}$ and $d=d_j$. These neighbors are incomparable because $x$ is maximal in $I$. For $i=0,1$,
+\[
+ \Gamma_x\le\Pr(D\le i)+\lambda\mathbb E(D-i)_+.
+\]
+In each summand defining $\Gamma_x$, on $f(y)\le k+i$ use the last-place probability. Conditional on $J_k$ and the ordered suffix this event is known and the prefix is uniform. Summing yields $\Pr(D\le i)$. On the complement charge $\lambda$ only if $f(x)\le k$, giving the other term.
+
+With (6) and (8) this proves the three upper bounds
+\[
+ F_j\le\min\{\lambda A',\ q-\lambda B',\quad 
+       q+q/\ell+\lambda(q\ell+q-1-t)\},                              \tag{9}
+\]
+where $A'=d+4q\ell-s-t$ and $B'=t-q\ell$. In the third bound we used $\mathbb E(1-D)_+=\mathbb E(-D)_++p$.
+
+For $j=1$, $d\le1$ implies $\ell\le1.6$ by the table in Section 5, so $q\ell<s$. At $t=0$ the last two affine bounds in (9) meet at $\lambda=q/(s\ell)$, one increasing and one decreasing. Thus $F_1\le q/s$. For $j\ge2$ an upper bound $A$ for $A'$ and a positive lower bound $B$ for $B'$ give
+\[
+           F_j\le 0\quad(A\le0),\qquad
+           F_j\le qA/(A+B)\quad(A>0),                                 \tag{10}
+\]
+by intersecting the first two affine bounds. All these nonnegative upper bounds are valid also for missing terms.
+
+\section{Exact finite calculation}
+
+Terminating decimals in the proof denote rationals. The following recurrence and its endpoint sums specify the entire computer-assisted step. Functions \texttt{gap\_table} and \texttt{displacement} in the accompanying program implement it using integers.
+
+\textbf{Gap table.} For $\ell\ge12$ use (3). For $1000\le i<12000$ set
+\[
+ z_i=\max_{k\in\{0,2,3,\ldots,16\}}
+ \min\{\lfloor1000L_k(i/1000)\rfloor,\lfloor1000L_k((i+1)/1000)\rfloor\}.
+\]
+Each $L_k$ is concave, as seen by expanding the powers and noting the signs on inverse powers. Therefore $z_i\le\lfloor1000d\rfloor$ throughout that cell. The minimum $z_i$ is 905, giving (7). In particular $L_0(1)=5/2-11q/2=.905$ exactly. The endpoint has no rounding margin. For integer $u$ put
+\[
+             H[u]=\max(\{i+1:z_i\le u\}\cup\{0\}).
+\]
+For $\ell<12$ and $u=\lfloor1000d\rfloor$, $1000\ell\le H[u]$. The check gives $H[1000]\le1600$.
+
+\textbf{Tail.} For $j\ge20$ we have $t\ge G(j-1)$ and $d\le j-G(j-1)$. By (3),
+\[
+ A'\le (1+4q/.23)(j-G(j-1))-s-G(j-1).
+\]
+This is negative at 20 with negative slope. For $j\le19$ we have $d\le2.710<12\cdot .23$, so the table applies. For $10\le j\le19$ put $T=905(j-1)$, $u=1000j-T$. The ten integers
+$100(u+1-T-710)+116H[u]$ are nonpositive. Dividing by $100000$ bounds $A'$ above even with the largest allowed $d$ and smallest $t$. All terms from 10 onwards can be discarded.
+
+\textbf{Recurrence.} Use integer scores in millionths. At step 1 keep just the entry $(T,V)=(905,408451)$. This rounds the first score up and uses only the lower bound on $t_1$. This single initial key dominates every larger one. For fixed $u$, decreasing $T$ increases $A_0$, decreases $B_0$ and keeps $u$ admissible. Whenever $A_0>0$ the cost below is nondecreasing in $A_0$ and nonincreasing in positive $B_0$. The next key is smaller by the same amount, so the entire sequence of later choices remains available at no smaller score. Positivity of $B_0$ is checked at all reached keys. For each $j=2,\ldots,9$, start a fresh empty row. For each old entry $(T,V)$ and each integer $905\le u\le1000j-T$ compute
+\[
+ A_0=100(u+1-T-710)+116H[u],\qquad B_0=100T-29H[u].
+\]
+The check gives $B_0>0$ throughout. For $A_0\le0$ use cost 0. Otherwise use
+$\lceil290000A_0/(A_0+B_0)\rceil$.
+At key $T+u$ keep the largest proposed $V+\text{cost}$. The row maxima are
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$j$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+maximum & 408451 & 658100 & 748040 & 748040 & 748040 & 748040 & 748040 & 748040 & 748040 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Indeed an actual path can follow $u=\lfloor1000d_j\rfloor$ even when $F_j=0$. Inductively $T\le1000t_{j-1}$, so $T+u\le1000j$. The entries $A_0,B_0$ divided by $100000$ respectively bound $A'$ above and $B'$ below. Thus each cost dominates the term in (10). Keeping only the maximum at a key preserves domination. The empty sum and paths ending before row 9 obey the same final bound. We have proved
+\[
+                      M\le .748040<3/4.                               \tag{11}
+\]
+
+\section{Comparisons across a possible missing predecessor}
+
+Take consecutive incomparable $x,y$ in mean order with $x$ earlier. Put $T=T_y$, $H=h_x-\mathbb E T$, $r=\Pr(f(x)<T)$ and $c=s^2/2-q^2=.16795$. Here $f(x)\ne T$ since $x\notin D_y$. We use either $D_y=\varnothing$ or $D_y=\{1\}$, and $0\le r\le q^2$ in the applications below.
+
+Pointwise $f(x)-T=\min(f(x),f(y))-T+(-D)_+$. Replace the first summand by its positive part. By (2), (2a) and $\mathbb E(-D)_+\le p^2/b$,
+\[
+ H\le\mathbb E\big[(\min(f(x),f(y))-T)_+\big]+\mathbb E(-D)_+
+     \le p/\alpha_{y|x}+p^2/b\le (q+q^2)/b.                                    \tag{12}
+\]
+On $T<f(x)<f(y)$ each positive distance has mass at most $b$ by moving $y$ immediately after $x$. All predecessors of $y$ precede $x$ in this event, so the move is legal. For fixed distance $j$, the inverse places $y$ exactly $j$ positions after $x$, making the move injective. For mass $v$ on positive integers with each atom at most $b$, its first moment is at least $\sum_{i\ge0}(v-ib)_+\ge v^2/(2b)+v/2$ by the trapezoid inequality for a convex function. Indeed the mass strictly above $i$ is at least $(v-ib)_+$. The trapezoid sum for $(v-bt)_+$ on the nonnegative axis dominates its integral $v^2/(2b)$ and omits half the initial value compared to the full discrete sum. Here $v=1-p-r\ge s-r$. On the event $f(x)<T$ the distance is at least two. Subtracting the negative part gives
+\[
+ d\ge (s-r)/2+2r+\big((s-r)^2/2-q^2\big)/b.                             \tag{13}
+\]
+For $r=0$ this gives
+\[
+               d\ge .355+c/b\ge .355+.448H,                           \tag{14}
+\]
+where the last inequality uses (12) and $c/(q+q^2)>.448$ for $H\ge0$, and is immediate otherwise. If $y$ is minimal and $x$ has a predecessor, also $b\le p/2$. Indeed from distance $-1$ move $y$ left by one more place. Any predecessor of $x$ must occur before this adjacent pair, so the preceding place exists. Its occupant cannot be below the minimal $y$, nor above it since that would violate the list order. Thus the move is legal, and reversing the swap recovers the list. The disjoint distance $-1$ and $-2$ events have total mass at least $2b$.
+
+\section{The opening contradiction}
+
+Remove a unique minimum repeatedly while one exists. Removed entries were forced, so the nonchain and the failure of every neighboring test persist. Append enough points in a chain above everything to have at least six entries. The appended ranks are forced, and every new neighboring comparison is comparable, with balance zero. Removing forced entries subtracts the same constant from every surviving rank and appending changes none. Thus the surviving expected order and its neighboring probabilities persist. Apply the preceding results to this new poset, which has at least two minima. In the rest of the proof, label $i$ denotes the point with the $i$-th smallest mean rank.
+
+\subsection{Exactly two minima, with labels 1 and 2}
+
+If 2 is minimal, $a_2\le\Pr(2\triangleleft1)\le q$. Every atom of its rank distribution is at most $a_2$ by (1)'s slot argument. Thus $h_2\ge 4-6q=2.26$, by summing the first four tails. Otherwise $D_2=\{1\}$, so $h_2\ge2h_1\ge2$ by (1).
+
+Suppose $k\ge3$ is minimal. Then $a_k\ge1/(2h_k-1)>1/(2k+.5)$ by (1) and (11). Using (14) on $k-1,k$ gives $h_k\ge 1.448h_{k-1}+.355$.
+
+\begin{itemize}
+\item For $k\ge5$, $h_{k-1}\ge2+(k-3)G$. The resulting bound on $h_k$ already exceeds $k+.75$ at 5 and has slope $1.448G>1$.
+\item For $k=4$, if 2 is nonminimal, $h_2\ge2h_1\ge2(1+a_4)>2+2/8.5$. The minimal case has the same lower bound by $2.26$. Now $h_3\ge h_2+G$ gives $h_4>4.75$.
+\item For $k=3$ with 2 nonminimal we have $h_2\ge 2(1+a_3)>2+2/6.5$. The last observation after (14) gives $h_3\ge h_2+.355+2c/q>3.75$.
+\item For $k=3$ with 2 minimal we claim $h_2>2.35$. Otherwise $a_2\ge1/3.7$, $a_3>1/6.5$. The probability of prefix $23$ is at least $a_2a_3$ by the minimal deletion rule, and likewise for $32$. Counting the events $f(1)>1$ and $f(1)>2$ gives $h_2\ge G+h_1\ge G+1+a_2+a_3+2a_2a_3>2.35$. Thus $h_3\ge1.448(2.35)+.355>3.75$.
+\end{itemize}
+
+Each outcome violates (11). This proves the assertion.
+
+\subsection{Only labels 3 and 4 can have sole predecessor 1}
+
+Write $p_0=a_2=\Pr(2\triangleleft1)\le q$ and $a_1=1-p_0$. By (2) with one point, $h_1\le 1/a_1\le 1/s<1.409$. We have $h_2\ge2.26$, $h_3\ge3.165$. If 3 is above 2 then $h_3\ge2h_2\ge4.52$, impossible. Thus $D_3=\{1\}$.
+
+If 4 is above 2 then $h_4\ge4.52$. If it is above 3 then $h_4\ge h_3+w_3=2h_3-h_1>4.52$. Otherwise $D_4=\{1\}$, and (14) gives $h_4\ge h_3+.355+.448(h_3-h_1)>4.30$. In particular $h_4>4.30$ in every case.
+
+Suppose $D_k=\{1\}$ for some $k\ge5$. Let $x=k-1$, $y=k$. These points are incomparable. The probability $r$ in (13) is at most $q^2$. If $x$ is above 1 it vanishes. Otherwise $x$ is above 2, and $x\triangleleft1$ requires starting with 2 and then missing 1. After removing 2 the chance of starting with 1 is at least $a_1$ by the deletion rule, so $r\le p_0^2$.
+
+For $z=h_x\ge4.30$, equations (12) and (13) give
+\[
+ h_k\ge B(z,r):=z+(s-r)/2+2r+
+           \frac{(s-r)^2/2-q^2}{q+q^2}(z-1.409).
+\]
+The coefficient of $z-1.409$ is positive. In this range $B$ decreases in $r$, since $(s-q^2)(4.30-1.409)>1.5(q+q^2)$.
+
+For $k=5$ with 4 above 1, use $B(4.30,0)>5.75$. Otherwise 4 is above 2 and $B(4.52,q^2)>5.75$. For $k\ge6$ use $z\ge4.30+(k-5)G$. At 6, $B(4.30+G,q^2)>6.75$, and the lower bound increases by more than 1 per index since
+$G(1+((s-q^2)^2/2-q^2)/(q+q^2))>1$.
+All violate (11).
+
+\subsection{Two competing second entries}
+
+Write $P(ij)$ for a prefix probability and similarly for triples. Set $k=1-p_0$. Interchanging the minima gives
+\[
+ \pi=P(12)=P(21)\le p_0.
+\]
+A leading 2 can make new points available. For example, on two disjoint two-element chains with minima 1 and 2, the six extensions give $P(21)=1/3$ and $p_0=1/2$. After a leading 1 the mass of prefixes continuing with a sole-1 successor is $k-\pi\ge1-2q>q$. If 3 were the only such choice this would contradict $\Pr(3\triangleleft2)\le q$. Thus $D_4=\{1\}$ too. By Section 7.2 these are all the choices other than 2.
+
+Put $u=P(13)$ and $v=P(14)$, so $u+v=k-\pi$. The distance from 1 to the first of 3 and 4 is at least one, and at least two on prefix 12. The nested form of (2) gives $a_4(1+\pi)\le q$. On prefixes 14 and 214, point 4 uses its earliest slot. Interchanging available points gives $P(214)=P(124)=P(142)$. Conditional on a fixed prefix, the remainder is uniform in the remaining poset. After 1, deletion of the available point 4 weakly increases the respective first-place probabilities $\pi/k$ and $u/k$ of 2 and 3. Consequently
+\[
+ a_4\ge v+P(142)\ge v(1+\pi/k),\qquad P(143)\ge vu/k.
+\]
+It follows that
+\[
+ v\le V(k,\pi)=\frac{qk}{(1+\pi)(k+\pi)},\qquad
+ q\ge\Pr(3\triangleleft2)\ge u+P(143)\ge f(k,\pi,v),
+\]
+where $f(k,\pi,v)=(k-\pi-v)(1+v/k)$. Its derivatives in the three arguments are $1+v(\pi+v)/k^2$, $-1-v/k$ and $-(\pi+2v)/k$. Also $V$ increases weakly with $k$ and decreases with $\pi$ by the factorization $q(1+\pi)^{-1}(1+\pi/k)^{-1}$.
+
+Use the $160\times160$ grid of mesh $a=q/160$ on $[0,q]^2$ for $(p_0,\pi)$. Closed cells with indices $0\le j\le i<160$ cover the triangle $\pi\le p_0$, including its diagonal. For each cell put
+\[
+ k_-=1-(i+1)a,\quad k_+=1-ia,\quad V_+=V(k_+,ja).
+\]
+The three monotonicities bound $f(k,\pi,v)$ from below by $f(k_-,(j+1)a,V_+)$. The function \texttt{sec73\_certificate} evaluates these 12,880 rational expressions using \texttt{Fraction}. Their minimum is
+\[
+ \frac{480146277611}{1508087289550}>0.318380>0.29
+ \qquad\text{(approximately $0.318381$).}
+\]
+This contradicts the preceding upper bound $q$ and completes the proof.
+
+\section{Exact experiments and extremizers}
+
+On Linux with Python 3.10 or later, run \texttt{python3 -I -B verify\_poset\_balance.py}. It sets the hard and soft address-space limit to at most 260,000,000 bytes before importing the computational modules. No optional library, downloaded data or floating point comparison is needed.
+
+For ideal $I$, let $F(I)$ count paths from the empty ideal and $C(I)$ count paths to the full ideal, adding one available element at a time. Both are computed by addition in cardinality order or its reverse. Then $e=F(P)=C(\varnothing)$ and the arc adding $i$ has weight $F(I)C(I\cup\{i\})$. Add that weight to every count $i\triangleleft j$ for $j$ still absent afterwards. This counts each such extension exactly once. Width equals the largest number available at one ideal. Availability is an antichain, and deleting the union of the strict predecessor sets of an antichain makes all its members available.
+
+For each order through size 8 in the two classes, the generator takes elements in order of longest chain ending there, sorting ties by increasing predecessor mask. This labeling exists recursively since every predecessor is in a strictly lower layer. Appending every possible ideal as the next strict predecessor set subject to this sorting covers every isomorphism class, with repetitions possible. When height is $h$, width is at most $n-h+1$ by fixing a longest chain, which justifies the skip in the program. Direct enumeration of individual extensions independently checks the tables for the retained inputs through size 6 and for the six listed mask witnesses. It also checks (2), (2a), the unconditioned specialization for nested predecessor sets, positive-distance log concavity and the slot charge bound on those same lists.
+
+The tabulated minimum is the minimum of $\delta(P)$, where $\delta(P)$ is first maximized over pairs in each poset. The first two numeric columns count tested encodings, including repeats. The last columns are exact minima at the indicated size and \textbf{exact} height or width.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$n$ & height 3 count & width 4 count & height 3 minimum & width 4 minimum \\
+\midrule
+4 & 9 & 1 & $1/3$ & $1/2$ \\
+5 & 68 & 21 & $4/11$ & $1/2$ \\
+6 & 554 & 318 & $5/14$ & $1/2$ \\
+7 & 5326 & 4473 & $23/60$ & $79/197$ \\
+8 & 63120 & 63593 & $67/169$ & $67/169$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Witnesses use bit $j$ for point $j$ starting at zero. Entries are complete strict predecessor masks in topological order, separate from the proof's mean labels. The numerator column counts extensions on the less frequent side of a best pair before fraction reduction.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+class & masks & $e$ & numerator \\
+\midrule
+height 3 & $(0,0,1,7)$ & 3 & 1 \\
+height 3 & $(0,0,1,1,7)$ & 11 & 4 \\
+height 3 & $(0,0,1,3,5,15)$ & 14 & 5 \\
+height 3 & $(0,0,1,1,3,5,31)$ & 60 & 23 \\
+width 4 & $(0,0,0,1,1,3,15)$ & 197 & 79 \\
+both & $(0,0,0,1,3,3,13,31)$ & 338 & 134 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For width four at sizes 4 through 6 take a four-point antichain followed by a chain of the remaining size, $e=24$. A two-chain and an isolated point have three extensions and balance $1/3$. Putting a singleton above them gives the four-point height-three witness. More generally, an ordinal sum concatenates independent uniform extensions, so its balance is the maximum of the summand balances, treating a chain as zero. This supplies examples with balance $1/3$ of unbounded size and width-four witnesses of balance $67/169$ at every size at least 8. The next two height-three slacks in the table are $1/33$ and $1/42$. No extrapolation of these finite minima is used.
+
+For sizes 9 through 16 the search uses four seeded runs of 60 mutations per size and class. In height three it keeps a fixed three-chain and only inserts edges strictly increasing in a three-layer partition. For width four it keeps four chains with their four bottom points incomparable. It takes transitive closure, favors smaller lexicographically sorted lists of the six largest pair balances and occasionally accepts other moves. These are sample minima within the search, excluding the separate ordinal-sum construction. The program prints the winning encodings.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$n$ & height 3 search & width 4 search \\
+\midrule
+9 & $7/18$ & $387/884$ \\
+10 & $819/1852$ & $603/1387$ \\
+11 & $12603/27347$ & $180/409$ \\
+12 & $76949/166784$ & $11/24$ \\
+13 & $114965/244848$ & $91/200$ \\
+14 & $586331/1245409$ & $1987/4580$ \\
+15 & $16981/36598$ & $10949/23286$ \\
+16 & $5621129/11836860$ & $122/279$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The experiments check a neighboring witness using integer column sums for mean ranks. The universal proof uses the finite arithmetic of Sections 5 and 7 only. The verifier checks arithmetic and finite examples. The mathematical arguments still require ordinary proof review. \appendix
+\section{Positive-distance log concavity}
+
+Here is a self-contained derivation of the Kahn-Saks input in Section 3. The geometric argument is included to specify precisely what is needed from mixed-volume theory.
+
+\subsection{A volume polynomial inequality}
+
+For two convex polytopes $K,L$ in $\mathbb R^m$ with $K+L$ full dimensional, write
+\[
+ |(1-t)K+tL|=\sum_{i=0}^m \binom mic_i t^i(1-t)^{m-i}.
+\]
+We prove this expansion exists and $c_i^2\ge c_{i-1}c_{i+1}$. Sums and positive multiples are Minkowski operations on sets. The assertion in dimension one follows by adding lengths.
+
+First work with full-dimensional simple polytopes of the same normal fan. A simple polytope has $m$ facets meeting at each vertex. The normal cone at a vertex consists of all linear functionals maximized there and is the nonnegative span of its incident outward normals. Indeed this span clearly gives maxima, and a vector outside the span is separated from it by a feasible direction of increase at the vertex. The cones and their faces constitute the normal fan. Write $u_i$ for the unit facet normals and $h_i$ for the support numbers, so the inequalities are $u_i\cdot z\le h_i$. The vectors $h$ with this fixed fan form an open convex cone. The vertices are solutions of the incident systems of $m$ equations, linear in $h$, with the other inequalities strict. These solutions keep the specified normal cones, which cover the space of functionals and hence determine the whole polytope. Addition of support vectors gives Minkowski addition, since each functional has a maximizing vertex in the same cone in both summands.
+
+For facet $i$ translate by $-h_i u_i$ into $u_i^\perp$. Its support vector $h^i$, indexed by adjacent facets $j$, has entries
+\[
+          (h_j-h_i\,u_i\cdot u_j)/\sqrt{1-(u_i\cdot u_j)^2}.
+\]
+This follows by projecting the inequality for $j$. These facets are simple and have fixed fans since their incident faces and projected normals are fixed. Pyramid decomposition, or summation of signed pyramid volumes if the origin is exterior, gives $|P(h)|=\sum_i h_i |P(h)^i|/m$, where the facet volumes are in dimension $m-1$. For the signed formula, one can first use an interior apex and then vary it in an open ball. The affine expression is constant there and therefore constant for every apex. Induction from length gives a homogeneous degree $m$ polynomial in $h$.
+
+Write $V$ for its symmetric multilinear polarization, defined by taking the coefficient of $t_1\cdots t_m$ in the polynomial evaluated at $\sum t_i h^{(i)}$ and dividing by $m!$. Its diagonal is the volume. Let $V_i$ be the analogous facet form. Moving a single supporting plane a distance $\epsilon$ has first derivative of volume equal to the facet area, by integrating parallel cross sections whose areas converge to the facet area. This continuity follows by the same linear vertex formulas on a sufficiently small interval, with the other inequalities fixed. Polarizing the derivative gives
+\[
+ V(x,h_2,\ldots,h_m)=\frac1m\sum_i x_i V_i(h_2^i,\ldots,h_m^i).          \tag{15}
+\]
+The formulas extend to arbitrary real support vectors by polynomial identity. Translating one input leaves $V$ unchanged since a sum translates by the corresponding multiple. For inputs in the fan cone, $V$ is strictly positive by (15) and induction, translating the first input to contain the origin in its interior.
+
+Fix the last $m-2$ inputs in the cone. The symmetric matrix $H$ of the form in the first two variables has exactly one positive eigenvalue. In dimension two, the area is log concave in the support vector by the integration fact in Section 2.1 applied to $u_i\cdot z\le h_i$. At an interior $h$, the second derivative in any direction perpendicular to the gradient is nonpositive. This bounds the positive index by one, and area positivity gives equality.
+
+For $m\ge3$ let $k$ be the third input, translated so $k_i>0$, and keep the remaining inputs implicit. Denote the facet bilinear form with those remaining inputs restricted to facet $i$ by $B_i$. The induction hypothesis and $B_i(k^i,k^i)>0$ imply
+\[
+ B_i(x^i,x^i)\le B_i(x^i,k^i)^2/B_i(k^i,k^i).
+\]
+Indeed subtract the multiple of $k^i$ that makes the remainder orthogonal for this form. By (15), $(Hx)_i=B_i(x^i,k^i)/m$ and $(Hk)_i>0$. Using symmetry to put $k$ first now yields
+\[
+ x^\top Hx\le \sum_i k_i (Hx)_i^2/(Hk)_i.
+\]
+Let $D$ be diagonal with $D_{ii}=(Hk)_i/k_i$. All generalized eigenvalues of $Hx=\lambda Dx$ are real by diagonal rescaling. A positive eigenvalue satisfies $\lambda\le\lambda^2$ by the last display. On the other hand the off-diagonal entries of $H$ are positive for adjacent facets and zero otherwise by (15), the projected support formula, and positivity in dimension $m-2$. More explicitly, a further application of (15) on facet $i$ gives the off-diagonal entry for adjacent $j$ as the mixed ridge volume divided by $m(m-1)\sqrt{1-(u_i\cdot u_j)^2}$, with the $m-2$ fixed inputs restricted to that ridge. For nonadjacent $j$ the coordinate does not enter $h^i$. The adjacency graph is connected. For example, project the boundary radially from an interior point onto a sphere. Two facet interiors can be joined by a path crossing only relative interiors of ridges between facets, since a generic piecewise great-circle path avoids the finitely many faces of codimension at least two in the sphere. At an index maximizing $x_i/k_i$, positive after a sign choice, compare $(Hx)_i$ with $(x_i/k_i)(Hk)_i$. This gives $\lambda\le1$ with equality only if this ratio propagates to all neighbors, hence to every facet. Thus the sole positive eigenspace is spanned by $k$, proving the induction. In particular $V(x,y,\ldots)^2\ge V(x,x,\ldots)V(y,y,\ldots)$ for cone inputs by the same orthogonal subtraction. Applying this with repeated copies of $K,L$ proves the coefficient inequality in the common simple fan case.
+
+For general $K,L$, the normal fan of $K+L$ refines both fans. This follows because the function giving the maximum of a linear functional over the sum is the sum of the two convex support functions. Linearity on a cone forces both summands to be linear there, by equality in the two convexity inequalities. Perturb the facet constants of $K+L$ by sufficiently small generic amounts to obtain a simple polytope $S$ whose fan refines that of $K+L$. To justify this, all facets persist by strict slack at their relative interior points, and boundedness persists since the normals are unchanged. No $m+1$ planes have a common point for a generic choice. A candidate vertex uses $m$ independent planes. If it was infeasible before perturbation, its strict violation persists for small changes, and there are only finitely many candidates. Every new vertex cone is therefore contained in an old one. The sums $K+\epsilon S,L+\epsilon S$ now both have the simple fan of $S$ for $\epsilon>0$, by the same linearity argument. Their interpolated volumes tend pointwise to the required volumes. Indeed after translating $S$ to contain zero these decreasing compact sets have the desired intersection as $\epsilon\downarrow0$. Evaluation at $m+1$ distinct parameters determines the polynomial coefficients by an invertible linear map. Passing to the limit proves the assertion including lower-dimensional endpoints.
+
+\subsection{The two slices}
+
+Use the order polytope $0\le z_v\le1$ with all order inequalities and the extra constraint $z_x\le z_y$. Section it at $z_y-z_x=t$ and forget the coordinate of $y$, giving $K_t$ in dimension $m=n-1$. Every point of the polytope is a convex combination of monotone zero-one vectors by thresholding at a uniform level in $[0,1]$. Each such vector has difference 0 or 1. Grouping by this difference gives $K_t=(1-t)K_0+tK_1$ with the reverse inclusion by convexity. Interior slices have full dimension, as seen by strictly placing a list with $x$ before $y$ and the specified gap.
+
+For a fixed list with $f(y)-f(x)=j>0$, the projected slice has volume
+\[
+             \frac{t^{j-1}(1-t)^{n-j}}{(j-1)!(n-j)!}.
+\]
+Indeed the $j-1$ internal coordinates, measured from $z_x$, are ordered in an interval of length $t$. Collapse that interval, deleting $y$ and subtracting $t$ from coordinates above it. The remaining $n-j$ coordinates are ordered in length $1-t$. This change has unit absolute determinant. Summing over the lists (overlaps have zero slice volume for $0<t<1$) identifies $c_{j-1}=e(P)b_j/(n-1)!$. Thus the positive counts are log concave. Their support has no holes. Linear extensions respecting $x$ before $y$ are connected by adjacent swaps of incomparable elements in the augmented order, since successive desired entries can be moved to the front of the remaining list. Each swap changes the distance by at most one. Indeed, each desired next entry is minimal in the remaining augmented order. Any remaining element before it in the current list can be neither a predecessor by minimality nor a successor by legality. Hence all the swaps are legal. This proves the support assertion and completes the geometric input.
+
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{ks} J. Kahn and M. Saks. Balancing poset extensions. \emph{Order} 1 (1984), 113--126.
+\bibitem{bft} G. Brightwell, S. Felsner and W. T. Trotter. Balancing pairs and the cross product conjecture. \emph{Order} 12 (1995), 327--349.
+\bibitem{acpp} M. Aires, S. H. Chan, I. Pak and G. Panova. Breaking the infinite barrier in the $1/3$--$2/3$ conjecture. \href{https://arxiv.org/abs/2609.30888v2}{arXiv:2609.30888v2}.
+\bibitem{pw} Q. Peng and P. Wu. A balance bound above $2/7$ for finite posets. \href{https://aixiv.online/abs/2612.03544}{aiXiv 2612.03544}.
+\bibitem{early} S. Heilman (contributor). The $1/3$--$2/3$ conjecture by early prefixes and conditional insertion. \href{https://hexagonmath.org/pdf/2612.02085v1}{Hexagon 2612.02085v1}.
+\bibitem{haqi} A. Haqi. On the gap of finite posets. \href{https://arxiv.org/abs/2608.12678}{arXiv:2608.12678}.
+\bibitem{bc} M. Bai and S. H. Chan. A finite roadmap to the $1/3$--$2/3$ conjecture. \href{https://hexagonmath.org/pdf/2612.01981v2}{Hexagon 2612.01981v2}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1123 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Inf}{\mathbf{I}}
+\newcommand{\Ent}{\mathbf{H}}
+\newcommand{\hf}{\widehat{f}}
+\renewcommand{\lg}{\log_2}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abscov}{\mathrm{Cov}_{\mathrm{abs}}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+
+\title{A doubly logarithmic entropy-influence bound for read-$k$ decision trees, biased inputs, and the read-once constant to ten digits}
+\author{Tom\'as Correia\\[2pt]
+\small Delft University of Technology\\
+\small ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}\\
+\small \href{mailto:thomas.correia.dc@gmail.com}{\texttt{thomas.correia.dc@gmail.com}}}
+\date{15 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Fourier entropy-influence conjecture of Friedgut and Kalai asserts that the spectral entropy of every Boolean function is at most an absolute constant times its total influence. For functions computed by read-$k$ decision trees, the best published ratios grow like $O(k)$ (Wan, Wright and Wu) and $O(\sqrt{k})$ (Shalev). We prove that the ratio is at most $\log_2(2+\log_2 k)+4.79$. The proof combines an exact determination of the extremal tree covariance, which is attained for every $k$, with an exact identity for the entropy that a node creates from pairs of Fourier coefficients. We show that arguments charging this entropy node by node against the influence and the covariance budget cannot do better than $\log_2\log_2 k-O(1)$. For independent inputs with arbitrary biases we prove a strengthened inequality with factor $26+\log_2(1+24\log_2 k)$, independent of the biases and stable under disjoint composition; for read-once trees the optimal factor in this biased inequality is exactly $2+4\log_2 e$. For read-once trees on uniform inputs we determine the optimal entropy-influence constant to ten decimal places: it lies strictly between $4.2491015205754$ and $4.2491015205999$, no finite tree attains it, and it is the limit of explicit finite optimization problems with an explicit rate. We also show that the analogous covariance bound normalized by variance fails, through an explicit read-$3$ tree with variance $1$ and tree covariance $203/128>\log_2 3$, and we give computer-assisted ratio bounds $4.34$, $4.47$ and $4.68$ for $k=2,3,4$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Fourier entropy-influence conjecture; decision trees; read-$k$; tree covariance; Boolean functions.\\
+\textbf{MSC 2020:} 06E30, 68Q87, 94A17, 42C10.
+
+\section{Introduction}\label{sec:intro}
+
+For $f\colon\{-1,1\}^n\to\{-1,1\}$ write $f=\sum_{S\subseteq[n]}\hf(S)\chi_S$ with $\chi_S(x)=\prod_{i\in S}x_i$. By Parseval, $\sum_S\hf(S)^2=1$, so $S\mapsto\hf(S)^2$ is a probability distribution, the \emph{spectral distribution} of $f$. Its Shannon entropy
+\[
+\Ent[\hf^{\,2}]=\sum_{S}\hf(S)^2\lg\frac{1}{\hf(S)^2}
+\]
+is the \emph{spectral entropy}, and the \emph{total influence} is $\Inf[f]=\sum_{i}\Inf_i[f]$ with $\Inf_i[f]=\Pr_x[f(x)\ne f(x^{\oplus i})]$, where $x^{\oplus i}$ is $x$ with coordinate $i$ flipped and $x$ is uniform. The Fourier entropy-influence (FEI) conjecture of Friedgut and Kalai~\cite{FK96} asserts that there is an absolute constant $C$ with $\Ent[\hf^{\,2}]\le C\,\Inf[f]$ for every Boolean function $f$. The conjecture is open.
+
+A decision tree is \emph{read-$k$} if no variable labels more than $k$ of its internal nodes. O'Donnell, Wright and Zhou proved the conjecture for read-once decision trees with $C=4.88$ \cite[Theorem~3]{OWZ11}. Wan, Wright and Wu introduced the \emph{tree covariance}
+\[
+\Cov[T]=\sum_{v}2^{-d(v)}\Cov(g_v,h_v),
+\]
+where $v$ ranges over internal nodes, $d(v)$ is the depth of $v$ and $g_v,h_v$ are the functions computed by the two subtrees of $v$. They proved $\Cov[T]\le(k-1)\Var[f]$ for read-$k$ trees \cite[Lemma~2.7]{WWW14} and, through a communication protocol, $\Ent[\hf^{\,2}]\le\bigl(2+(2k+2)\lg 3\bigr)\Inf[f]$ \cite[Theorem~2.8]{WWW14}. After that theorem they observe that the bound $\Cov[T]\le(k-1)\Var[f]$ might be replaceable by $\Cov[T]\le\lg k\cdot\Var[f]$, with equality for a tree consisting of $l$ levels of dummy queries above identical read-once subtrees \cite[Section~2.4]{WWW14}. Shalev proved $\Cov[T]\le2\sqrt{k}\,\Inf[f]$ \cite[Theorem~31]{Sha18} and deduced the FEI inequality for read-$k$ decision trees with $C=O(\sqrt k)$ \cite[Theorem~9]{Sha18}. To our knowledge, $O(\sqrt k)$ is the best published dependence on $k$.
+
+\subsection{Results}
+
+For a real $x\ge1$ let $m=\lfloor\lg x\rfloor$ and define
+\begin{equation}\label{eq:D}
+D(x)=m+\frac{x-2^m}{2^m},\qquad D(0)=0.
+\end{equation}
+Thus $D$ is the piecewise linear interpolation of $\lg$ at the powers of two, and $0\le\lg k-D(k)<0.09$ for every integer $k\ge1$ (Lemma~\ref{lem:D}). All trees below are \emph{reduced}, meaning that no variable is queried twice on a root-to-leaf path; every tree can be reduced without changing its function or increasing any occurrence count (Section~\ref{sec:prelim}), so the function-level statements hold for all decision trees. We write $a_i(T)$ for the number of internal nodes of $T$ labelled $i$.
+
+\paragraph{Theorem A (exact covariance constant; Theorems~\ref{thm:cov} and \ref{thm:exact}).} For every reduced decision tree $T$ computing $f$,
+\[
+\sum_{v}2^{-d(v)}\bigl|\Cov(g_v,h_v)\bigr|\;\le\;\sum_{i}D(a_i(T))\,\Inf_i[f]\;\le\;D(k)\,\Inf[f]\qquad(k=\max_i a_i(T)).
+\]
+For every integer $k\ge1$ the maximum of $\Cov[T]/\Inf[f]$ over reduced read-$k$ trees is exactly $D(k)$, and the supremum is still $D(k)$ when every internal node is required to have two distinct child functions. In particular no additive correction is needed: the optimal constant $c$ in $\Cov[T]\le\sum_i\Inf_i[f]\lg a_i+c\,(\Inf[f]-\Var[f])$ is $c=0$ (Corollary~\ref{cor:c0}).
+
+\paragraph{Theorem B (variance normalization fails; Theorem~\ref{thm:var}).} There is a reduced read-$3$ tree with $\Var[f]=1$, $\Inf[f]=461/256$ and $\Cov[T]=203/128>\lg 3$. For every $m\ge1$, the supremum of $\Cov[T]/\Var[f]$ over reduced read-$3^m$ trees is at least $\frac{1+\sqrt5}{2}\,m=\frac{1+\sqrt5}{2}\log_3 k$. This refutes the inequality $\Cov[T]\le\lg k\cdot\Var[f]$ with coefficient one; it does not rule out $\Cov[T]\le c\lg k\cdot\Var[f]$ for a larger constant $c$, since $\frac{1+\sqrt5}{2}\log_3 k\approx1.0209\lg k$.
+
+\paragraph{Theorem C (doubly logarithmic FEI bound; Theorem~\ref{thm:entropy} and Corollary~\ref{cor:loglog}).} Let $f$ be computed by a reduced tree $T$ with $\Inf[f]>0$, put $E=\lg e$ and $B=2+\sum_iD(a_i(T))\Inf_i[f]/\Inf[f]$. Then
+\[
+\frac{\Ent[\hf^{\,2}]}{\Inf[f]}\le\lg B+3E+\frac{2E\,e^{-3/2}}{\sqrt B}.
+\]
+Consequently every function computed by a read-$k$ decision tree satisfies
+\[
+\Ent[\hf^{\,2}]\le\bigl(\lg(2+\lg k)+4.79\bigr)\,\Inf[f].
+\]
+
+\paragraph{Theorem D (small read budgets; Theorems~\ref{thm:small} and \ref{thm:witness}).} Every function computed by a read-$k$ decision tree satisfies $\Ent[\hf^{\,2}]\le C_k\Inf[f]$ with $(C_1,C_2,C_3,C_4)=(4.25,4.34,4.47,4.68)$. Moreover there is an explicit read-once decision tree whose function satisfies $\Ent[\hf^{\,2}]>4.2491\,\Inf[f]$. Hence
+\[
+4.2491<\sup\Bigl\{\frac{\Ent[\hf^{\,2}]}{\Inf[f]}:\ f\text{ nonconstant, computed by a read-once decision tree}\Bigr\}\le4.25 .
+\]
+
+\paragraph{Theorem E (the read-once constant; Theorem~\ref{thm:roconst} and Proposition~\ref{prop:extremal}).} The supremum $C_*$ in Theorem~D satisfies
+\[
+4.2491015205754<C_*<4.2491015205999,
+\]
+so $C_*=4.2491015206$ to ten decimal places and $C_*\ne\frac{17}4$. No finite read-once tree attains $C_*$. Moreover $C_*=\lim_mA_m$, where $A_m$ is the optimal value of an explicit finite optimization problem over read-once trees with means in $2^{-m}\mathbb Z$, with an explicit bound on $C_*-A_m$; and $C_*$ is attained by an infinite read-once tree whose output is defined as an almost sure limit.
+
+\paragraph{Theorem F (biased inputs; Theorems~\ref{thm:biased} and \ref{thm:biasedro}).} Let the input bits be independent with arbitrary biases, and let $\Ent^+_\mu$, $R_\mu=\Inf_\mu-\Var_\mu$ be the spectral entropy of the nonempty sets (normalized by the input variances) and the excess influence in the biased Fourier basis (Section~\ref{sec:biased}). Every function computed by a read-$k$ decision tree satisfies
+\[
+\Ent^+_\mu[f]\le\bigl(26+\lg(1+24\lg k)\bigr)\,R_\mu[f],
+\]
+and every function computed by a read-once decision tree satisfies $\Ent^+_\mu[f]\le(2+4E)R_\mu[f]$, where the constant $2+4E$ is optimal. Both bounds are preserved under disjoint composition (Proposition~\ref{prop:compose}).
+
+\paragraph{Theorem G (limits of local charging; Proposition~\ref{prop:local}).} Every argument that bounds the entropy increment of Lemma~\ref{lem:pair} at each node by $A$ times the influence of the queried variable plus a nonnegative multiple of the local covariance slack $c_u-D(k)j_u$, up to a potential in the mean, requires $A>\lg D(k)-3$. Thus Theorem~C is optimal for this class of arguments up to an additive constant.
+
+\medskip
+Table~\ref{tab:compare} compares these values with the explicit bound of \cite[Theorem~2.8]{WWW14}. The bounds of Theorem~D, of Theorem~\ref{thm:witness} and of Theorem~E (first display) rest on finite computations in exact integer and rational interval arithmetic, performed by two standalone scripts described in Section~\ref{sec:verify}; all other statements have complete analytic proofs.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+read budget $k$ & $1$ & $2$ & $3$ & $4$ & $16$\\
+\midrule
+$2+(2k+2)\lg3$ \cite[Theorem~2.8]{WWW14} & $8.34$ & $11.51$ & $14.68$ & $17.85$ & $55.89$\\
+Theorem~C with $B=2+D(k)$ & $5.79$ & $6.29$ & $6.48$ & $6.65$ & $7.18$\\
+Theorem~D & $4.25$ & $4.34$ & $4.47$ & $4.68$ & \\
+Theorem~E & $4.24911$ & & & & \\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds on $\Ent[\hf^{\,2}]/\Inf[f]$ for read-$k$ decision trees (values rounded up). The row for Theorem~C grows like $\lg\lg k$.}\label{tab:compare}
+\end{table}
+
+\subsection{Ideas of the proofs}
+
+\emph{Covariance.} The Wan-Wright-Wu induction bounds the covariance $\sum_S\widehat g(S)\widehat h(S)$ of two siblings by Fourier weights of shared sets. We instead use a hybrid argument which exploits that the half-differences of a Boolean function take values in $\{-1,0,1\}$: $|\Cov(g,h)|\le\sum_i\min\{\Inf_i[g],\Inf_i[h]\}$ (Lemma~\ref{lem:local}). Summing over the tree, the influence of each variable $i$ flows from the root to the nodes labelled $i$, and the covariance charge at a node is twice the smaller of the two outgoing flows. The resulting optimization over binary splittings of a mass among $a_i$ terminals is solved exactly by $D(a_i)$.
+
+\emph{Entropy.} At a node querying $r$, every pair of child coefficients $(\widehat g(S),\widehat h(S))$ produces the parent pair $(\hf(S),\hf(S\cup\{r\}))$. We compute the entropy increase of each pair exactly, \emph{after subtracting} the entropy that the pair already carries in the children (Lemma~\ref{lem:pair}). Two siblings with equal spectra then create no new entropy at all, which is why the extremal covariance trees, which have many equal siblings, do not force a logarithmic loss. The remaining terms are controlled by the tree covariance through an exact accounting identity, and two applications of Jensen's inequality leave only $\lg B$.
+
+\emph{Small read budgets.} The same pair identity, combined with a potential $U$ of the mean of a subtree, reduces the FEI inequality for read-$k$ trees to two inequalities in at most two real variables and one inequality in one variable (Proposition~\ref{prop:reduction}). For $k=1$ this is the Bellman inequality of the read-once problem; the same potential strategy was used for read-once trees in the recent manuscript \cite{Eri26}. For each $k\le4$ we exhibit a polynomial $U$ and certify the inequalities by exhaustive interval arithmetic. For the lower bound we solve the read-once Bellman recursion numerically on the grid $2^{-11}\mathbb Z$ and extract a finite tree, whose entropy and influence are then evaluated rigorously.
+
+\emph{The read-once constant.} For Theorem~E we use a piecewise linear potential with $2^{21}+1$ integer knots instead of a polynomial. The inequality in two real variables is reduced to finitely many integer inequalities by interpolation estimates, and all $\Theta(2^{42})$ grid splits are covered by a one-dimensional curvature test with bisection. The lower bound is a supersolution of the read-once Bellman recursion for a single explicit policy. Nonattainment follows by replacing a deepest dictator with a small gadget.
+
+\emph{Biased inputs.} At a node querying a biased bit, a pair of child coefficients is transformed by a rotation that depends on the bias. We bound the entropy created by this rotation by a relative entropy whose bias dependence cancels against the normalization of $\Ent^+_\mu$, and we charge the remaining logarithm to the variances of the half-differences $Z_i$, which split along the tree like the influences in the proof of Theorem~A.
+
+\subsection{Related work and scope}
+
+The comparisons above refer to the specific results cited and are not a claim of exhaustive priority. The manuscript \cite{Eri26}, which is not peer reviewed, reports the read-once bound $4.257$ and explicit read-once trees with ratio larger than $4.239468$; Theorem~E improves both values. O'Donnell and Tan~\cite{OT13} reduced the entropy-influence conjecture for compositions of functions on disjoint variables to biased versions of it for the outer function; Theorem~F provides such a biased inequality for read-$k$ decision trees. Theorem~C does not bear on the FEI conjecture for general functions. Indeed, every function of $n$ variables is computed by a complete tree of depth $n$, which is read-$2^{n-1}$, so Theorem~C only gives $\Ent[\hf^{\,2}]\le(\lg(n+1)+O(1))\Inf[f]$ for general $n$-variable functions, while the conjecture requires a bound independent of $n$. Wan, Wright and Wu point out that the FEI inequality for read-$k(n)$ trees with any $k(n)=\omega(1)$ and an absolute constant would already imply the full conjecture \cite[Section~1]{WWW14}.
+
+\paragraph{Organization.} Section~\ref{sec:prelim} collects notation and node identities. Section~\ref{sec:cov} proves Theorem~A, Section~\ref{sec:var} proves Theorem~B, Section~\ref{sec:entropy} proves Theorem~C and Section~\ref{sec:small} proves Theorem~D. Sections~\ref{sec:roconst}, \ref{sec:biased} and~\ref{sec:local} prove Theorems~E, F and~G. Section~\ref{sec:verify} describes the verification scripts and Section~\ref{sec:open} lists open problems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $x$ is uniform on $\{-1,1\}^n$, $\lg$ is the binary logarithm, $E=\lg e$, $\eta(t)=t\lg(1/t)$ for $t>0$ with $\eta(0)=0$, and $h(t)=\eta(t)+\eta(1-t)$ is the binary entropy. We use the scaling rule
+\begin{equation}\label{eq:etascale}
+\eta(mt)=t\,\eta(m)+m\,\eta(t)\qquad(m,t\ge0),
+\end{equation}
+which also holds, with the same algebraic definition $\eta(t)=-t\lg t$, for arguments larger than $1$.
+
+\paragraph{Fourier notation.} For $f\colon\{-1,1\}^n\to\{-1,1\}$ we have $\hf(S)=\E[f\chi_S]$, $\Var[f]=1-\hf(\varnothing)^2=\sum_{S\ne\varnothing}\hf(S)^2$ and $\Inf_i[f]=\sum_{S\ni i}\hf(S)^2$. The latter holds because the half-difference $\frac12(f(x)-f(x^{\oplus i}))x_i$ is $\{-1,0,1\}$-valued, vanishes exactly when flipping $i$ does not change $f$, and has Fourier coefficients $\hf(S\cup\{i\})$ on sets $S\not\ni i$. Consequently $\Var[f]\le\Inf[f]$. We write $\Ent[\hf^{\,2}]=\sum_S\eta(\hf(S)^2)$ and $\Ent_*[f]=\sum_{S\ne\varnothing}\eta(\hf(S)^2)$, so that $\Ent[\hf^{\,2}]=\Ent_*[f]+\eta(1-\Var[f])$.
+
+\paragraph{Decision trees.} A decision tree $T$ queries a variable $x_{\ell(u)}$ at each internal node $u$, moves to the child labelled by the answer, and outputs the sign at the leaf reached. The depth $d(u)$ of the root is $0$ and $w_u=2^{-d(u)}$ is the probability of reaching $u$. We write $f_u$ for the function computed by the subtree rooted at $u$ and $g_u,h_u$ for the functions computed by the subtrees of its children for $x_{\ell(u)}=1$ and $x_{\ell(u)}=-1$. The tree is \emph{reduced} if no variable is queried twice along a root-to-leaf path. Equal child functions are allowed. If a path queries $i$ twice, the answer at the lower query is forced; replacing the lower node by its forced subtree preserves the computed function, deletes nodes, and does not increase any $a_j(T)$. Repeating this yields a reduced tree. Hence \emph{every function-level upper bound below that is monotone in the occurrence counts holds for all decision trees}. Statements about the tree covariance itself assume a reduced tree. In a reduced tree, $g_u$ and $h_u$ do not depend on $x_{\ell(u)}$, and they are regarded as functions of the variables not queried on the path to $u$, which are uniform and independent given that $u$ is reached.
+
+For an internal node $u$ with label $r=\ell(u)$ define
+\[
+s_u=\E f_u,\quad d_u=\tfrac12(\E g_u-\E h_u),\quad v_u=1-s_u^2,\quad c_u=\Cov(g_u,h_u),\quad j_u=\Inf_r[f_u].
+\]
+Then $\E g_u=s_u+d_u$, $\E h_u=s_u-d_u$, $\hf_u(\{r\})=d_u$, and
+\[
+\Cov[T]=\sum_uw_uc_u,\qquad\abscov[T]=\sum_uw_u|c_u|,\qquad L(T)=\sum_uw_uv_u .
+\]
+
+\begin{lemma}[node identities]\label{lem:node}
+Let $u$ be an internal node of a reduced tree. Then
+\begin{equation}\label{eq:node}
+v_u=d_u^2+\tfrac12\bigl(\Var[g_u]+\Var[h_u]\bigr),\qquad 2j_u=v_u+d_u^2-c_u,\qquad |d_u|\le j_u\le v_u .
+\end{equation}
+For every $i\ne r$ we have $\Inf_i[f_u]=\frac12(\Inf_i[g_u]+\Inf_i[h_u])$, while $\Inf_r[g_u]=\Inf_r[h_u]=0$. Consequently, for every reduced tree $T$ computing $f$,
+\begin{equation}\label{eq:flow}
+\sum_uw_ud_u^2=\Var[f],\qquad \Inf_i[f]=\sum_{u:\,\ell(u)=i}w_uj_u,\qquad L(T)=2\Inf[f]-\Var[f]+\Cov[T].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $s=s_u$ and so on. The first identity is $1-s^2=\frac12\bigl((1-(s+d)^2)+(1-(s-d)^2)\bigr)+d^2$ rearranged. Flipping $x_r$ exchanges $g_u$ and $h_u$, so $j_u=\Pr[g_u\ne h_u]=\frac12(1-\E[g_uh_u])$. Since $\E[g_uh_u]=c_u+(s+d)(s-d)$, this gives $2j_u=1-s^2+d^2-c_u$. Next, $|d|=\frac12|\E(g_u-h_u)|\le\frac12\E|g_u-h_u|=j_u$, and $j_u=\sum_{S\ni r}\hf_u(S)^2\le\sum_{S\ne\varnothing}\hf_u(S)^2=v_u$. Conditioning on $x_r$ gives the influence identities, because $g_u,h_u$ do not depend on $x_r$. For \eqref{eq:flow}, multiply the first identity of \eqref{eq:node} by $w_u$ and sum: since the children of $u$ have weight $w_u/2$ and leaves have variance $0$, the sum telescopes to $\Var[f]$. Similarly, iterating the influence identities from the root down, the influence of $i$ is passed on unchanged in total until it is absorbed at nodes labelled $i$, where it equals $w_uj_u$; below such a node it vanishes. Finally, summing $2w_uj_u=w_u(v_u+d_u^2-c_u)$ gives $2\Inf[f]=L(T)+\Var[f]-\Cov[T]$.
+\end{proof}
+
+\begin{lemma}[the function $D$]\label{lem:D}
+The function $D$ of \eqref{eq:D} is continuous, increasing and concave on $[1,\infty)$, satisfies $D(2x)=1+D(x)$ and $D(x)\le\lg x$, and $0\le\lg x-D(x)<0.09$ for all $x\ge1$, with $D(x)=\lg x$ if and only if $x$ is a power of two.
+\end{lemma}
+
+\begin{proof}
+On $[2^m,2^{m+1}]$ the function $D$ is affine with slope $2^{-m}$ and takes the values $m$ and $m+1$ at the endpoints. The slopes decrease and the pieces match, so $D$ is continuous, increasing and concave; $D(2x)=1+D(x)$ is immediate. By this scaling it suffices to consider $x\in[1,2]$, where $\lg x-D(x)=\lg x-(x-1)$ is concave, vanishes exactly at $x\in\{1,2\}$, and has maximum $\lg E-E+1<0.0861$ at $x=E$.
+\end{proof}
+
+\section{Tree covariance: the exact constant}\label{sec:cov}
+
+\begin{lemma}[local covariance]\label{lem:local}
+For any two functions $g,h\colon\{-1,1\}^m\to\{-1,1\}$,
+\[
+|\Cov(g,h)|\le\sum_{i=1}^m\min\bigl\{\Inf_i[g],\Inf_i[h]\bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $X,Y$ be independent uniform points of $\{-1,1\}^m$ and let $Z^{(i)}$ agree with $Y$ in coordinates $1,\dots,i$ and with $X$ in the others. Then
+\[
+\Cov(g,h)=\E\bigl[g(X)\bigl(h(X)-h(Y)\bigr)\bigr]=\sum_{i=1}^m\E\bigl[g(X)\bigl(h(Z^{(i-1)})-h(Z^{(i)})\bigr)\bigr].
+\]
+Fix $i$ and condition on all coordinates of $X$ and $Y$ except $X_i,Y_i$. Write $g(X)=g_0+X_ig_1$, $h(Z^{(i-1)})=h_0+X_ih_1$ and $h(Z^{(i)})=h_0+Y_ih_1$, where $g_1,h_1\in\{-1,0,1\}$ are half-differences. The conditional expectation of the $i$-th summand is $\E[(g_0+X_ig_1)(X_i-Y_i)h_1]=g_1h_1$, and $|g_1h_1|\le\min\{|g_1|,|h_1|\}$. The coordinates other than $i$ of $X$ are uniform, so $\E|g_1|=\Inf_i[g]$; the coordinates other than $i$ of the hybrid points are also uniform, so $\E|h_1|=\Inf_i[h]$. Averaging and summing over $i$ proves the claim.
+\end{proof}
+
+Fix a reduced tree $T$ computing $f$ and a variable $i$. Let $b_i\le a_i(T)$ be the number of nodes $u$ with $\ell(u)=i$ and $j_u>0$, and set
+\[
+M_i=\sum_uw_u\min\bigl\{\Inf_i[g_u],\Inf_i[h_u]\bigr\}.
+\]
+If $\Inf_i[f]>0$, let $\pi_i$ be the probability distribution on the $b_i$ nodes $u$ with $\ell(u)=i$ and $j_u>0$ which assigns mass $w_uj_u/\Inf_i[f]$ to $u$; by \eqref{eq:flow} these masses sum to $1$. Write $H(\pi_i)$ for its Shannon entropy in bits.
+
+\begin{theorem}[covariance bound]\label{thm:cov}
+For every reduced decision tree $T$ computing $f$,
+\begin{equation}\label{eq:covbound}
+|\Cov[T]|\le\abscov[T]\le\sum_iM_i,\qquad M_i\le\Inf_i[f]\cdot\min\bigl\{D(b_i),H(\pi_i)\bigr\},
+\end{equation}
+where terms with $\Inf_i[f]=0$ vanish. Consequently
+\begin{equation}\label{eq:covmain}
+\abscov[T]\le\sum_iD(a_i(T))\,\Inf_i[f]\le\sum_{i:\,a_i(T)>0}\Inf_i[f]\lg a_i(T)\le(\lg k)\,\Inf[f],
+\end{equation}
+where $k=\max_ia_i(T)$. Moreover $\sum_iD(a_i(T))\Inf_i[f]\le D(k)\Inf[f]$.
+\end{theorem}
+
+\begin{proof}
+The first two inequalities of \eqref{eq:covbound} follow from Lemma~\ref{lem:local} applied at every node. Fix $i$ and define the \emph{mass} of a node $u$ as $\mu_u=w_u\Inf_i[f_u]$, and the mass of a leaf as $0$. By Lemma~\ref{lem:node}, at an internal node $u$ with $\ell(u)\ne i$ and children $u^+,u^-$ we have $\mu_u=\mu_{u^+}+\mu_{u^-}$ and $w_u\min\{\Inf_i[g_u],\Inf_i[h_u]\}=2\min\{\mu_{u^+},\mu_{u^-}\}$. At a node with $\ell(u)=i$ we have $\mu_u=w_uj_u$, and since the tree is reduced, the influence of $i$ vanishes on the whole subtree below $u$, which therefore contributes nothing to $M_i$. Nodes of mass $0$ have only descendants of mass $0$, which contribute nothing.
+
+\emph{The bound by $D(b_i)$.} For a node $u$ of positive mass let $b(u)\ge1$ be the number of nodes labelled $i$ with $j>0$ in the subtree of $u$, and let $M(u)$ be the contribution of that subtree to $M_i$. We show $M(u)\le\mu_uD(b(u))$ by induction from the bottom. If $\ell(u)=i$ then $M(u)=0\le\mu_uD(b(u))$. Otherwise, if one child has mass $0$, then $M(u)$ equals the contribution of the other child, and the claim follows from the induction hypothesis and monotonicity of $D$. If both children have positive masses $x,y$ and counts $a,b\ge1$, then it suffices to show
+\begin{equation}\label{eq:Dsplit}
+xD(a)+yD(b)+2\min\{x,y\}\le(x+y)D(a+b).
+\end{equation}
+Assume $x\le y$. By concavity, $D(2z)=1+D(z)$ and monotonicity (Lemma~\ref{lem:D}, using $(a+b)/2\ge1$),
+\[
+x\bigl(D(a)+D(b)+2\bigr)+(y-x)D(b)\le2x\Bigl(1+D\bigl(\tfrac{a+b}2\bigr)\Bigr)+(y-x)D(a+b)=(x+y)D(a+b).
+\]
+At the root, $\mu=\Inf_i[f]$ and $b=b_i$, so $M_i\le\Inf_i[f]D(b_i)$.
+
+\emph{The bound by $H(\pi_i)$.} At a node with $\ell(u)\ne i$ and positive mass $m$ split as $mp,m(1-p)$, the contribution is $2m\min\{p,1-p\}\le m\,h(p)=\eta(mp)+\eta(m(1-p))-\eta(m)$ by concavity of $h$ on $[0,\frac12]$ and $[\frac12,1]$ and \eqref{eq:etascale}. Summing over all such nodes telescopes: each mass $\mu$ at a node labelled $i$ appears once with sign $+$, the root mass appears with sign $-$, and intermediate masses cancel. Hence $M_i\le\sum_u\eta(w_uj_u)-\eta(\Inf_i[f])=\Inf_i[f]H(\pi_i)$, where the sum is over nodes labelled $i$ and the last step is \eqref{eq:etascale}.
+
+Finally \eqref{eq:covmain} follows from $b_i\le a_i$, monotonicity of $D$, $D(a)\le\lg a$ and $D(a_i)\le D(k)$.
+\end{proof}
+
+\begin{corollary}[no additive correction]\label{cor:c0}
+Let $c\in\mathbb R$. The inequality
+\[
+\Cov[T]\le\sum_{i:\,a_i(T)>0}\Inf_i[f]\lg a_i(T)+c\,\bigl(\Inf[f]-\Var[f]\bigr)
+\]
+holds for every reduced decision tree if and only if $c\ge0$. The same holds with $\lg a_i(T)$ replaced by $D(a_i(T))$.
+\end{corollary}
+
+\begin{proof}
+For $c\ge0$ this follows from \eqref{eq:covmain} and $\Var[f]\le\Inf[f]$. For $c<0$ consider the read-once tree computing $x_1\wedge x_2$ (output $1$ if and only if $x_1=x_2=1$). Every node has a constant child, so $\Cov[T]=0$, every $a_i$ equals $1$, $\Inf[f]=1$ and $\Var[f]=3/4$; the right side equals $c/4<0$.
+\end{proof}
+
+\begin{theorem}[exact maximum]\label{thm:exact}
+For every integer $k\ge1$,
+\[
+\max\Bigl\{\frac{\Cov[T]}{\Inf[f]}:\ T\text{ reduced, read-}k,\ \Inf[f]>0\Bigr\}=D(k),
+\]
+and the same holds with $\abscov[T]$ in place of $\Cov[T]$.
+\end{theorem}
+
+\begin{proof}
+The upper bound is Theorem~\ref{thm:cov}. For the lower bound let $m=\lfloor\lg k\rfloor$. Take a complete binary tree of depth $m$ and split $k-2^m$ of its $2^m$ leaves once more, so that there are $k$ leaves; label every internal node of this \emph{selector} with its own fresh variable. At each of the $k$ leaves place a node querying a further variable $x$ whose children are the constant leaves $1$ and $-1$. The resulting tree is reduced, read-$k$, and computes $f=x$, so $\Inf[f]=1$. Both children of every selector node compute $x$, so their covariance is $\Var[x]=1$; every $x$-node has constant children. The selector nodes have total weight $m+(k-2^m)2^{-m}=D(k)$, which is therefore the value of $\Cov[T]=\abscov[T]$.
+\end{proof}
+
+\begin{proposition}[every query can matter]\label{prop:distinct}
+For every integer $k\ge1$, the supremum of $\Cov[T]/\Inf[f]$ over reduced read-$k$ trees in which every internal node has two distinct child functions and every queried variable has positive influence equals $D(k)$.
+\end{proposition}
+
+\begin{proof}
+The upper bound is Theorem~\ref{thm:cov}. For $k=1$ the claim is trivial since $D(1)=0$ and read-once trees have $\Cov[T]=0$. Let $k\ge2$, use the selector of Theorem~\ref{thm:exact} and fix $t\ge1$. At the $j$-th selector leaf place a tree computing $x\vee A_j$ (with $+1$ read as true) which first queries $x$, returns $1$ if $x=1$, and otherwise evaluates the conjunction $A_j$ of $t$ fresh variables by a path. Put $p=2^{-t}$. Every internal node has distinct children. Let $u$ be a selector node. Given $x=1$ both children output $1$; given $x=-1$ they output $1$ independently with probability $p$ each, because they use disjoint fresh variables. Hence both children have mean $p$ and covariance $\frac12+\frac12(2p-1)^2-p^2=(1-p)^2$. All other nodes have a constant child. Therefore $\Cov[T]=(1-p)^2D(k)$. The variable $x$ has influence $1-p$; a variable of $A_j$ is pivotal exactly when position $j$ is selected, $x=-1$ and the other $t-1$ variables of $A_j$ are true, so the variables of all $A_j$ together have influence $tp$; a selector variable at $u$ is pivotal with probability $w_u\Pr[\text{children differ}]=w_u\,p(1-p)$. Thus $\Inf[f]=1-p+tp+p(1-p)D(k)$, every variable has positive influence, and $\Cov[T]/\Inf[f]\to D(k)$ as $t\to\infty$.
+\end{proof}
+
+\section{Variance normalization fails}\label{sec:var}
+
+\begin{theorem}\label{thm:var}
+There is a reduced read-$3$ decision tree $T$ computing a balanced function $f$ with
+\[
+\Cov[T]=\frac{203}{128}>\lg3,\qquad\Var[f]=1,\qquad\Inf[f]=\frac{461}{256}.
+\]
+More generally, for every integer $m\ge1$,
+\[
+\sup\Bigl\{\frac{\Cov[T]}{\Var[f]}:\ T\text{ reduced, read-}3^m,\ \Var[f]>0\Bigr\}\ \ge\ \frac{1+\sqrt5}{2}\,m=\frac{1+\sqrt5}{2}\log_3 3^m .
+\]
+\end{theorem}
+
+The inequality $203/128>\lg 3$ is equivalent to $2^{203}>3^{128}$; numerically $128\lg 3\approx202.875$. The tree of the first claim is the tree $P^{(2)}_0$ constructed below; it has $87$ internal nodes and $41$ variables, and its parameters are verified independently in Section~\ref{sec:verify}. Since $\frac{1+\sqrt5}{2}>\lg 3$, the second claim already refutes coefficient one at $k=3$, and it shows that any valid inequality $\Cov[T]\le c\lg k\cdot\Var[f]$ for all $k$ requires $c\ge\frac{1+\sqrt5}{2}/\lg3\approx1.0209$. It is consistent with Theorem~\ref{thm:cov}, which normalizes by influence.
+
+\begin{proof}
+\emph{Lists.} For a dyadic $s\in[-1,1]$ let $F_s$ be the following read-once tree of mean $s$. If $s=\pm1$, $F_s$ is the corresponding leaf. Otherwise let $\sigma=1$ if $s\ge0$ and $\sigma=-1$ if $s<0$, and let $F_s$ query a fresh variable with children the leaf $\sigma$ and $F_{2s-\sigma}$. The denominator of $2s-\sigma$ is half that of $s$ (and $F_0$ has two leaf children), so $F_s$ is finite. Since $F_s$ is read-once, $\Cov[F_s]=0$.
+
+\emph{The operation.} Fix a dyadic $t\in(0,1)$ and an integer $l\ge1$. Let $(F'_s)$ be reduced read-$l$ trees of mean $s$ with $\Cov[F'_s]\ge A(1-s^2)$ for all dyadic $s$, and let $(P_z)$ be reduced trees of mean $z$ and read budget $3l$ with $\Cov[P_z]\ge B'(1-z^2)$ for all dyadic $z$. Define a tree $R_s$ with a fresh root variable as follows.
+\begin{enumerate}[label=(\roman*)]
+\item The plus child runs $F'_s$; at each leaf of $F'_s$ with output $y$ it attaches a private copy of $P_{s+t(y-s)}$ on fresh variables.
+\item The minus child queries a fresh dummy variable whose two children are two copies of $F'_s$ on \emph{the same} variables as in (i).
+\end{enumerate}
+All private copies use pairwise disjoint sets of variables, disjoint from all other variables. Each base variable occurs $l$ times in (i) and $2l$ times in (ii); private variables occur at most $3l$ times. No path repeats a variable, so $R_s$ is reduced and read-$3l$. Each $s+t(y-s)$ is a dyadic point of $[-1,1]$.
+
+Let $Y$ be the output of $F'_s$ and $v_s=1-s^2$. The minus child outputs $Y$. Given the base variables, the plus child has conditional mean $s+t(Y-s)$, and its private randomness is independent of everything else. Both children have mean $s$. The root covariance is $\E[(s+t(Y-s))Y]-s^2=tv_s$. The minus child contributes $v_s+\Cov[F'_s]$ (the dummy node has two equal children). In the plus child, consider a node of $F'_s$ with child subfunctions $y_1,y_2$ of $F'_s$. The corresponding children in (i) have conditional means $s+t(y_1-s)$ and $s+t(y_2-s)$ given the base variables, and independent private parts, so their covariance is $t^2\Cov(y_1,y_2)$. The attached private trees contribute
+\[
+\E\bigl[\Cov[P_{s+t(Y-s)}]\bigr]\ge B'\,\E\bigl[1-(s+t(Y-s))^2\bigr]=B'(1-t^2)v_s .
+\]
+Dividing by $v_s$ (for $|s|<1$) and accounting for the factor $\frac12$ at depth one,
+\begin{equation}\label{eq:amp}
+\frac{\Cov[R_s]}{v_s}\ \ge\ t+\frac12+\frac{1+t^2}{2}A+\frac{1-t^2}{2}B' ,
+\end{equation}
+with equality if the hypotheses on $F'$ and $P$ hold with equality. For $|s|=1$ all quantities vanish.
+
+\emph{The explicit tree.} Take $l=1$, $F'_s=F_s$ (so $A=0$) and $t=\frac12$. Let $P^{(0)}_z$ be the selector with three leaves (a root selector whose plus child is a leaf position and whose minus child is a second selector with two leaf positions), with the same tree $F_z$ at all three positions. It is read-$3$, and its two selector nodes have equal children, so $\Cov[P^{(0)}_z]=\frac32(1-z^2)$. Define $P^{(j+1)}_s=R_s$ with private family $P^{(j)}$. By \eqref{eq:amp} with equality, $\Cov[P^{(j)}_s]=b_j(1-s^2)$ with $b_0=\frac32$ and $b_{j+1}=1+\frac38b_j$, so $b_1=\frac{25}{16}$ and $b_2=\frac{203}{128}$. The tree $P^{(2)}_0$ is read-$3$ and has mean $0$, hence $\Var=1$ and $\Cov=\frac{203}{128}$.
+
+\emph{Influence.} For the construction (i)-(ii) we have, by Lemma~\ref{lem:node} at the root,
+\[
+\Inf[R_s]=\Pr[\text{children differ}]+\tfrac12\bigl(\Inf[\text{plus child}]+\Inf[\text{minus child}]\bigr),
+\]
+with $\Pr[\text{children differ}]=\frac12(1-s^2-tv_s)=\frac12(1-t)v_s$. The minus child has influence $\Inf[F'_s]$. Now let $F'_s=F_s$ be a list, as in the explicit tree. Then in the plus child the two subtrees below any base node have disjoint variables, so a base node whose two subtrees have means $\mu_+,\mu_-$ contributes its weight times $\frac12(1-\mu_+\mu_-)$, and each private tree contributes its influence times its reach probability. For $P^{(1)}_{1/2}$ the base list queries $b_1$ (children $1$ and $F_0$) and then $b_2$ (children $\pm1$); the private means are $\frac34$ at output $1$ and $-\frac14$ at output $-1$. The two base nodes contribute $\frac12(1-\frac34\cdot\frac14)+\frac12\cdot\frac12(1+\frac34\cdot\frac14)=\frac{45}{64}$. The selector variables of $P^{(0)}_z$ have influence $0$, so $\Inf[P^{(0)}_z]=\Inf[F_z]$, and $\Inf[F_{3/4}]=\frac34$, $\Inf[F_{-1/4}]=\frac54$. The private trees contribute $\frac34\cdot\frac34+\frac14\cdot\frac54=\frac78$. With $\Inf[F_{1/2}]=1$,
+\[
+\Inf[P^{(1)}_{1/2}]=\frac3{16}+\frac12\Bigl(1+\frac{45}{64}+\frac78\Bigr)=\frac{189}{128},
+\]
+and the same value holds for $P^{(1)}_{-1/2}$, which is the negation of $P^{(1)}_{1/2}$ up to exchanging the children of some nodes. For $P^{(2)}_0$ the base list is a single query, the private means are $\pm\frac12$, and
+\[
+\Inf[P^{(2)}_0]=\frac14+\frac12\Bigl(1+\frac58+\frac{189}{128}\Bigr)=\frac{461}{256}.
+\]
+
+\emph{Amplification.} Given a family $(F'_s)$ of read-$l$ trees with $\Cov[F'_s]\ge A(1-s^2)$ for all dyadic $s$, start from $P^{(0)}=F'$ (of ratio at least $A$ and read budget $l\le3l$) and iterate the operation $j$ times with the fixed base family $F'$. Writing $\beta=\frac{1-t^2}{2}$, \eqref{eq:amp} gives the ratio
+\[
+A+\Bigl(t+\frac12\Bigr)\bigl(1+\beta+\dots+\beta^{j-1}\bigr)=A+\frac{1+2t}{1+t^2}\bigl(1-\beta^j\bigr)
+\]
+for every dyadic mean simultaneously, with read budget $3l$ independent of $j$. Starting from the lists ($l=1$, $A=0$) and using the resulting family as the next base family, $m$ rounds give read-$3^m$ trees of mean $0$ whose ratio $\Cov/\Var$ is at least $\sum_{r=1}^m\frac{1+2t_r}{1+t_r^2}(1-\beta_r^{j_r})$ for any choice of dyadic $t_r\in(0,1)$ and integers $j_r$. Letting $j_r\to\infty$ and $t_r\to\frac{\sqrt5-1}{2}$, where $\frac{1+2t}{1+t^2}$ attains its maximum $\frac{1+\sqrt5}{2}$, proves the claim.
+\end{proof}
+
+\section{A doubly logarithmic entropy bound}\label{sec:entropy}
+
+Fix a reduced tree $T$ computing $f$ and an internal node $u$ with label $r$. For every nonempty $S\subseteq[n]\setminus\{r\}$ put $x_S=\widehat{g_u}(S)$, $y_S=\widehat{h_u}(S)$ and $m_S=\frac12(x_S^2+y_S^2)$. Conditioning on $x_r$ gives $\hf_u(S)=\frac12(x_S+y_S)$ and $\hf_u(S\cup\{r\})=\frac12(x_S-y_S)$; this uses that $g_u,h_u$ do not depend on $x_r$. For $m_S>0$ define
+\[
+a_S=\frac{x_Sy_S}{m_S}\in[-1,1],\qquad q_S=\frac{1-a_S}{2},\qquad p_S=\frac{x_S^2}{2m_S}.
+\]
+Then $\hf_u(S)^2=m_S(1-q_S)$, $\hf_u(S\cup\{r\})^2=m_Sq_S$, $(2p_S-1)^2+a_S^2=1$, and by Parseval and Lemma~\ref{lem:node},
+\begin{equation}\label{eq:pairsums}
+\sum_Sm_S=v_u-d_u^2,\qquad\sum_Sm_Sq_S=j_u-d_u^2,\qquad\sum_Sm_Sa_S=c_u .
+\end{equation}
+Indeed the pairs $\{S,S\cup\{r\}\}$ with $S\ne\varnothing$ exhaust the nonempty sets other than $\{r\}$, whose coefficient is $d_u$; the sets containing $r$ carry weight $j_u$; and $c_u=\sum_{S\ne\varnothing}x_Sy_S$.
+
+\begin{lemma}[entropy of a pair]\label{lem:pair}
+With the notation above,
+\begin{equation}\label{eq:pair}
+\Ent_*[f_u]-\tfrac12\bigl(\Ent_*[g_u]+\Ent_*[h_u]\bigr)=\eta(d_u^2)+\sum_{S:\,m_S>0}m_S\bigl[1+h(q_S)-h(p_S)\bigr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:etascale}, the parent pair contributes $\eta(m_S(1-q_S))+\eta(m_Sq_S)=\eta(m_S)+m_Sh(q_S)$, while the children contribute $\frac12\bigl(\eta(2m_Sp_S)+\eta(2m_S(1-p_S))\bigr)=\frac12\eta(2m_S)+m_Sh(p_S)=\eta(m_S)-m_S+m_Sh(p_S)$. The difference is $m_S[1+h(q_S)-h(p_S)]$. The only remaining nonempty set of the parent is $\{r\}$, with coefficient $d_u$; the empty sets are excluded from $\Ent_*$.
+\end{proof}
+
+\begin{lemma}[two-point inequality]\label{lem:twopoint}
+For $p\in[0,1]$ and $a\in[-1,1]$ with $(2p-1)^2+a^2=1$, and $q=\frac{1-a}2$,
+\[
+1-h(p)\le E\bigl(1-2\sqrt{p(1-p)}\bigr)\le2Eq .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $z=|2p-1|\in[0,1]$. In nats the left side is $\phi(z)=\frac12\bigl((1+z)\ln(1+z)+(1-z)\ln(1-z)\bigr)$ and the middle is $\psi(z)=1-\sqrt{1-z^2}$. Both vanish at $z=0$, $\phi'(z)=\operatorname{atanh}z$ and $\psi'(z)=z/\sqrt{1-z^2}$ vanish at $0$, and $\phi''(z)=(1-z^2)^{-1}\le(1-z^2)^{-3/2}=\psi''(z)$ on $[0,1)$. Integrating twice gives $\phi\le\psi$ on $[0,1)$, and continuity covers $z=1$. Finally $2\sqrt{p(1-p)}=\sqrt{1-z^2}=|a|\ge a$.
+\end{proof}
+
+Define $R=\Inf[f]-\Var[f]$ and $M=L(T)-\Var[f]$. By \eqref{eq:flow} and \eqref{eq:node}, $M=2R+\Cov[T]$ and $M\ge R\ge0$. By \eqref{eq:pairsums} and \eqref{eq:flow}, $\sum_uw_u\sum_Sm_S=M$ and $\sum_uw_u\sum_Sm_Sq_S=R$.
+
+\begin{theorem}[entropy bound]\label{thm:entropy}
+Let $T$ be a reduced decision tree computing a nonconstant $f$, with $\Inf=\Inf[f]$ and $\Var=\Var[f]$. Then
+\begin{equation}\label{eq:entropy}
+\Ent[\hf^{\,2}]\le\eta(1-\Var)+2\Var\lg\frac{\Inf}{\Var}+2ER+M\,h\Bigl(\frac RM\Bigr),
+\end{equation}
+where the last term is $0$ if $M=0$. Consequently, for every real $B>0$ with $M\le B\,\Inf$,
+\begin{equation}\label{eq:closed}
+\frac{\Ent[\hf^{\,2}]}{\Inf[f]}\le\lg B+3E+\frac{2E\,e^{-3/2}}{\sqrt B}.
+\end{equation}
+Admissible choices include $B=2+\abscov[T]/\Inf$, $B=2+\sum_iM_i/\Inf$ and $B=2+\sum_iD(a_i(T))\Inf_i[f]/\Inf$.
+\end{theorem}
+
+\begin{proof}
+Summing \eqref{eq:pair} with weights $w_u$ telescopes, since leaves have $\Ent_*=0$:
+\[
+\Ent_*[f]=\sum_uw_u\eta(d_u^2)+\sum_uw_u\sum_Sm_S\bigl[1-h(p_S)+h(q_S)\bigr].
+\]
+By Lemma~\ref{lem:twopoint}, $1-h(p_S)\le2Eq_S$, so the second sum is at most $2ER+\sum_uw_u\sum_Sm_Sh(q_S)\le2ER+Mh(R/M)$, by concavity of $h$ applied with the probability weights $w_um_S/M$. For the first sum, $\Var>0$ and the weights $w_ud_u^2/\Var$ on nodes with $d_u\ne0$ sum to $1$ by \eqref{eq:flow}; by concavity of $\lg$ and $|d_u|\le j_u$,
+\[
+\sum_uw_u\eta(d_u^2)=2\Var\sum_u\frac{w_ud_u^2}{\Var}\lg\frac1{|d_u|}\le2\Var\lg\frac{\sum_uw_u|d_u|}{\Var}\le2\Var\lg\frac{\Inf}{\Var}.
+\]
+Adding $\eta(\hf(\varnothing)^2)=\eta(1-\Var)$ proves \eqref{eq:entropy}.
+
+For \eqref{eq:closed} we use $\eta(1-x)\le Ex$ for $x\in[0,1]$, which follows from $\ln(1/(1-x))\le x/(1-x)$. If $R>0$ then $M\eta(1-R/M)\le ER$, hence
+\[
+Mh(R/M)=R\lg\frac MR+M\eta\Bigl(1-\frac RM\Bigr)\le R\lg\frac{B\Inf}{R}+ER,
+\]
+which also holds for $R=0$. Put $r=\Var/\Inf\in(0,1]$ and $\bar r=1-r=R/\Inf$. Dividing \eqref{eq:entropy} by $\Inf$ and using $\eta(1-\Var)\le E\Var$ and $\eta(\bar r)=\eta(1-r)\le Er$,
+\[
+\frac{\Ent[\hf^{\,2}]}{\Inf}\le Er+2r\lg\frac1r+3E\bar r+\bar r\lg B+\eta(\bar r)\le\lg B+3E+r\Bigl(2\lg\frac1r-\lg B-E\Bigr).
+\]
+The function $r\mapsto r(2\lg(1/r)-\lg B-E)$ is concave on $(0,\infty)$, its derivative $2\lg(1/r)-\lg B-3E$ vanishes at $r^*=e^{-3/2}/\sqrt B$, and its maximum is $2Er^*=2Ee^{-3/2}/\sqrt B$. This proves \eqref{eq:closed}; no lower bound on $B$ is needed. For the admissible choices, $M=2R+\Cov[T]\le2\Inf+\abscov[T]$ and Theorem~\ref{thm:cov} give $M\le B\Inf$ in each case.
+\end{proof}
+
+\begin{remark}
+The right side of \eqref{eq:closed} has derivative $\frac{E}{B}\bigl(1-e^{-3/2}/\sqrt B\bigr)$ in $B$, so it is increasing for $B>e^{-3}$, in particular on $B\ge2$. All three admissible choices above satisfy $B\ge2$.
+\end{remark}
+
+\begin{corollary}\label{cor:loglog}
+If $f$ is computed by a read-$k$ decision tree, then
+\[
+\Ent[\hf^{\,2}]\le\Bigl(\lg\bigl(2+D(k)\bigr)+3E+\frac{2Ee^{-3/2}}{\sqrt2}\Bigr)\Inf[f]\le\bigl(\lg(2+\lg k)+4.79\bigr)\Inf[f].
+\]
+\end{corollary}
+
+\begin{proof}
+Reduce the tree (Section~\ref{sec:prelim}) and apply \eqref{eq:closed} with $B=2+\sum_iD(a_i)\Inf_i[f]/\Inf[f]\in[2,2+D(k)]$, using the monotonicity in the remark. Finally $D(k)\le\lg k$ and $3E+2Ee^{-3/2}/\sqrt2<4.7834$. Constant functions satisfy the inequality trivially.
+\end{proof}
+
+\begin{remark}
+The protocol approach of \cite{WWW14} pays for the description of a path through the tree. Identity \eqref{eq:pair} replaces the path cost by the entropy difference $1+h(q_S)-h(p_S)$, which vanishes when $x_S=y_S$. In the extremal trees of Theorem~\ref{thm:exact} all selector nodes have equal children and the spectral entropy is $0$, although the tree covariance is $D(k)\Inf[f]$.
+\end{remark}
+
+\section{Small read budgets}\label{sec:small}
+
+\subsection{Shared pairs}
+
+For a reduced tree $T$ let $\mathcal O(T)=\sum_uw_u\sum_{S:\,x_Sy_S\ne0}m_S$ be the total weight of \emph{shared} pairs, that is, of nonempty sets carrying nonzero Fourier weight in both children. For nonempty $S$ let $n_T(S)=\max_{i\in S}a_i(T)$.
+
+\begin{lemma}[shared pairs]\label{lem:overlap}
+For every reduced read-$k$ tree $T$ computing $f$,
+\[
+\mathcal O(T)\le\sum_{S\ne\varnothing}\bigl(n_T(S)-1\bigr)\hf(S)^2\le(k-1)\Var[f].
+\]
+\end{lemma}
+
+\begin{proof}
+The middle quantity is the occurrence potential of \cite[Lemma~2.9]{WWW14}; we write $\Phi(T)$ for it. We use induction on the tree. For a leaf both sides vanish. Let the root query $r$, with subtrees $T^+,T^-$ computing $g,h$. Reducedness is used in exactly two places. First, $x_r$ is not queried in $T^\pm$, so $g,h$ do not depend on $x_r$, their spectra live on sets avoiding $r$, and the parent coefficients are $\frac12(x_S\pm y_S)$ as above. Second, every label $i\ne r$ satisfies $a_i(T)=a_i(T^+)+a_i(T^-)$, while $a_r(T)=1$ because $r$ occurs only at the root.
+
+For nonempty $S\not\ni r$ we have $n_T(S\cup\{r\})=\max\{n_T(S),a_r(T)\}=n_T(S)$, and the singleton $\{r\}$ has weight $n_T(\{r\})-1=0$. Hence
+\[
+\Phi(T)=\sum_{S\ne\varnothing,\,S\not\ni r}\bigl(n_T(S)-1\bigr)\Bigl(\bigl(\tfrac{x_S+y_S}2\bigr)^2+\bigl(\tfrac{x_S-y_S}2\bigr)^2\Bigr)=\sum_S\bigl(n_T(S)-1\bigr)m_S .
+\]
+For every $S$ we have $n_{T^\pm}(S)\le n_T(S)$. If $x_Sy_S\ne0$, then every label of $S$ occurs in both $T^+$ and $T^-$ (a variable that does not occur in a subtree cannot appear in its spectrum), so by the additivity of counts $n_{T^\pm}(S)\le n_T(S)-1$. Therefore
+\[
+\Phi(T)-\tfrac12\bigl(\Phi(T^+)+\Phi(T^-)\bigr)\ \ge\ \sum_{S:\,x_Sy_S\ne0}m_S ,
+\]
+and the induction hypothesis $\mathcal O(T^\pm)\le\Phi(T^\pm)$ together with $\mathcal O(T)=\sum_{S:\,x_Sy_S\ne0}m_S+\frac12(\mathcal O(T^+)+\mathcal O(T^-))$ gives $\mathcal O(T)\le\Phi(T)$. The last inequality of the lemma is $n_T(S)\le k$ and Parseval.
+\end{proof}
+
+\subsection{Reduction to scalar inequalities}
+
+For $C>0$ define, for $a\in[-1,1]$,
+\begin{equation}\label{eq:K}
+K_C(a)=\frac C2a-1+h\Bigl(\frac{1-a}2\Bigr)-h\Bigl(\frac{1-\sqrt{1-a^2}}2\Bigr).
+\end{equation}
+Then $K_C(0)=0$ and $K_C(-a)=K_C(a)-Ca\le K_C(a)$ for $a\ge0$.
+
+\begin{proposition}[reduction]\label{prop:reduction}
+Let $k\ge1$, $C>0$, $\rho\ge0$, $e_0=\frac C2-2$, $\lambda=(k-1)\rho$, and let $U$ be an even continuous function on $[-1,1]$ with $U(\pm1)=0$ such that
+\begin{align}
+F(s)&:=\eta(s^2)+\lambda(1-s^2)-U(s)\le0\qquad(0\le s\le1),\label{eq:F}\\
+G(s,d)&:=\eta(d^2)+U(s)-\tfrac12\bigl(U(s+d)+U(s-d)\bigr)\notag\\
+&\qquad{}-e_0(1-s^2)-(4+e_0)d^2\le0\qquad(s,d\ge0,\ s+d\le1),\label{eq:G}\\
+K_C(a)&\le\rho\qquad(0\le a\le1).\label{eq:Kbound}
+\end{align}
+Then every function $f$ computed by a reduced read-$k$ tree $T$ satisfies
+\[
+\Ent[\hf^{\,2}]\le C\,\Inf[f]-\lambda\Var[f]+\rho\,\mathcal O(T)\le C\,\Inf[f].
+\]
+\end{proposition}
+
+\begin{proof}
+For an internal node $u$ let $\Psi(u)=\Ent_*[f_u]+U(s_u)$; for a leaf $\Psi=0$. Write $s,d,v,j,c$ for the node quantities of $u$. The children have means $s\pm d$ with $|s|+|d|\le1$, and \eqref{eq:G} applies to $(|s|,|d|)$ because $U$ is even. By Lemma~\ref{lem:pair}, \eqref{eq:G} and \eqref{eq:pairsums},
+\begin{align*}
+\Psi(u)-\tfrac12\bigl(\Psi(u^+)+\Psi(u^-)\bigr)
+&\le e_0v+(4+e_0)d^2+2(v-d^2)+\sum_Sm_S\bigl[-1+h(q_S)-h(p_S)\bigr]\\
+&=\tfrac C2(v+d^2)+\sum_Sm_S\bigl[-1+h(q_S)-h(p_S)\bigr]\\
+&=Cj+\sum_Sm_S\Bigl[\tfrac C2a_S-1+h(q_S)-h(p_S)\Bigr]=Cj+\sum_Sm_SK_C(a_S),
+\end{align*}
+using $v+d^2=2j+c$ from \eqref{eq:node}, $c=\sum_Sm_Sa_S$, $q_S=\frac{1-a_S}2$ and $h(p_S)=h\bigl(\frac{1-\sqrt{1-a_S^2}}2\bigr)$ (as $|2p_S-1|=\sqrt{1-a_S^2}$ and $h$ is symmetric). Unshared pairs have $a_S=0$ and contribute $K_C(0)=0$; shared pairs contribute at most $\rho m_S$ by \eqref{eq:Kbound} and the symmetry remark. Summing with weights $w_u$ and using \eqref{eq:flow},
+\[
+\Ent_*[f]+U(\E f)\le C\Inf[f]+\rho\,\mathcal O(T).
+\]
+By \eqref{eq:F} with $s=|\E f|$, $\eta((\E f)^2)-U(\E f)\le-\lambda\Var[f]$. Adding gives the first inequality, and Lemma~\ref{lem:overlap} gives the second.
+\end{proof}
+
+\subsection{Certified constants}
+
+\begin{theorem}[small read budgets]\label{thm:small}
+For $k\in\{1,2,3,4\}$, every function computed by a read-$k$ decision tree satisfies $\Ent[\hf^{\,2}]\le C_k\Inf[f]$, where $C_1=4.25$, $C_2=4.34$, $C_3=4.47$ and $C_4=4.68$.
+\end{theorem}
+
+\begin{proof}
+Reduce the tree and apply Proposition~\ref{prop:reduction} with the data of Table~\ref{tab:certs}. For each column, $U(s)=(1-s^2)P(s)$ with
+\[
+P(s)=10^{-6}\sum_{j=0}^9B_jT_{2j}(s),
+\]
+where $T_n(\cos\theta)=\cos(n\theta)$ are the Chebyshev polynomials and the integers $B_j$ are listed in Table~\ref{tab:certs}. Hypothesis \eqref{eq:Kbound} is verified in Lemma~\ref{lem:Kcert}, and \eqref{eq:F}, \eqref{eq:G} in Lemma~\ref{lem:FGcert}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & $k=1$ & $k=2$ & $k=3$ & $k=4$\\
+\midrule
+$C_k$ & $4.25$ & $4.34$ & $4.47$ & $4.68$\\
+$\rho$ & $0.529$ & $0.556$ & $0.595$ & $0.662$\\
+$u_0$ & $0.31911$ & $0.32914$ & $0.34375$ & $0.36759$\\
+\midrule
+$B_{0}$ & $1569600$ & $2081800$ & $2664000$ & $3360400$\\
+$B_{1}$ & $-169882$ & $-126072$ & $-58684$ & $-20169$\\
+$B_{2}$ & $23432$ & $52105$ & $93508$ & $87496$\\
+$B_{3}$ & $33110$ & $49994$ & $69840$ & $34308$\\
+$B_{4}$ & $25412$ & $32734$ & $37604$ & $-4289$\\
+$B_{5}$ & $16071$ & $17399$ & $16412$ & $-11478$\\
+$B_{6}$ & $8653$ & $8085$ & $8159$ & $-7506$\\
+$B_{7}$ & $4212$ & $4333$ & $4451$ & $-8341$\\
+$B_{8}$ & $2377$ & $2355$ & $-357$ & $-736$\\
+$B_{9}$ & $1425$ & $11$ & $742$ & $61$\\
+\bottomrule
+\end{tabular}
+\caption{Certificate data for Theorem~\ref{thm:small}. All entries are exact rationals. The polynomial coefficients were suggested by a numerical linear program; only the displayed integers enter the proof.}\label{tab:certs}
+\end{table}
+
+\begin{lemma}\label{lem:Kcert}
+For each column of Table~\ref{tab:certs}, $K_{C_k}(a)<\rho$ for all $a\in[0,1]$.
+\end{lemma}
+
+\begin{proof}
+The function $a\mapsto h(\frac{1-a}2)$ is concave. With $z=\sqrt{1-a^2}$, a direct computation gives
+\[
+\frac{d^2}{da^2}\,h\Bigl(\frac{1-z}{2}\Bigr)=E\,\frac{\operatorname{atanh}z-z}{z^3}\ge0\qquad(0<a<1),
+\]
+so $K_C$ is concave on $[0,1]$. Let $a_0=\frac{2u_0}{1+u_0^2}$ and $z_0=\frac{1-u_0^2}{1+u_0^2}$, so that $a_0^2+z_0^2=1$ with both rational. The tangent of $K_C$ at $a_0$ has slope
+\[
+\beta_0=\frac C2-\frac12\Bigl(\lg\frac{1+a_0}{1-a_0}+\frac{a_0}{z_0}\lg\frac{1+z_0}{1-z_0}\Bigr)
+\]
+and lies above $K_C$ on $[0,1]$. Its maximum on $[0,1]$ is attained at an endpoint, so it suffices that $K_C(a_0)+\max\{-a_0\beta_0,(1-a_0)\beta_0\}<\rho$. This is checked with rigorous upper bounds for $K_C(a_0)$ and rigorous enclosures of $\beta_0$ (Section~\ref{sec:verify}).
+\end{proof}
+
+\begin{lemma}\label{lem:FGcert}
+For each column of Table~\ref{tab:certs}, inequalities \eqref{eq:F} and \eqref{eq:G} hold.
+\end{lemma}
+
+\begin{proof}
+\emph{Derivative bounds.} From $|\sin(n\theta)|\le n|\sin\theta|$ one gets $|T_n'|\le n^2$ on $[-1,1]$, and the Chebyshev equation $(1-s^2)T_n''=sT_n'-n^2T_n$ gives $\bigl((1-s^2)T_n\bigr)''=-3sT_n'-(n^2+2)T_n$. Since $10^{-6}\sum_j|B_j|\,4j^2<11$ and $10^{-6}\sum_j|B_j|(16j^2+2)<49$ for every column, $|P'|<11$ and $|U''|<49$ on $[-1,1]$.
+
+\emph{Boundary strips.} For $1-2^{-14}\le s\le1$ we have $P(s)\ge P(1)-11\cdot2^{-14}>E+\lambda$, which is checked by rational arithmetic for each column; with $\eta(s^2)\le E(1-s^2)$ this gives $F(s)\le(1-s^2)(E+\lambda-P(s))\le0$. For $0<d\le2^{-9}$, the second difference satisfies $U(s)-\frac12(U(s+d)+U(s-d))\le\frac{49}2d^2$, and $1-s^2\ge1-s\ge d$; with $e_0\ge\frac18$,
+\[
+G(s,d)\le d\Bigl[d\Bigl(2\lg\frac1d+25\Bigr)-\frac18\Bigr]\le0,
+\]
+because $d\mapsto d(2\lg(1/d)+25)$ is increasing on $(0,2^{-9}]$ and equals $\frac{43}{512}<\frac18$ at $d=2^{-9}$. At $d=0$, $G(s,0)=-e_0(1-s^2)\le0$.
+
+\emph{Curvature.} On $(0,1]$, $\frac{d^2}{ds^2}\eta(s^2)=-2\lg(s^2)-6E\ge-9$. Hence $F''\ge-9-2\lambda-49>-64$, since $2\lambda\le2\cdot3\cdot0.662<6$. For $G$, the Hessian of $U(s)$ has norm at most $49$; the Hessian of $-\frac12(U(s+d)+U(s-d))$ equals $-U''(s+d)e_1e_1^{\top}-U''(s-d)e_2e_2^{\top}$ with orthonormal $e_{1,2}=(1,\pm1)/\sqrt2$, so its norm is at most $49$; the $d$-entropy contributes at least $-9$, the term $-(4+e_0)d^2$ contributes $-2(4+e_0)>-9$, and $-e_0(1-s^2)$ is convex. Thus the Hessian of $G$ is at least $-116$ times the identity in the interior, and the corresponding semiconvexity extends to the closed domains by continuity.
+
+\emph{Vertex tests.} If $J$ has Hessian at least $-K$ times the identity on a simplex $\Delta$, then $J+\frac K2\|\cdot\|^2$ is convex on $\Delta$, and writing a point $z\in\Delta$ as the mean of a random vertex $Z$ gives $J(z)\le\max_{\text{vertices}}J+\frac K2\sum_i\Var(Z_i)$. A coordinate ranging over an interval of length $w$ has variance at most $w^2/4$. Hence an interval of length $w$ is certified for $F$ if the largest endpoint value plus $8w^2$ is at most $0$, and an axis-parallel right isosceles triangle with legs $w$ is certified for $G$ if the largest vertex value plus $29w^2$ is at most $0$.
+
+\emph{Exhaustive subdivision.} Starting from $[0,1]$ and from the triangle with vertices $(0,0),(1,0),(0,1)$ in the $(s,d)$ plane, a cell is accepted if it lies in a boundary strip above or passes its vertex test, using rigorous upper bounds for all vertex values. Otherwise an interval is bisected and a triangle is divided into four congruent triangles by its midlines (including the reversed central one). A failed test at size $2^{-16}$ is reported as an error. For all four columns the procedure terminates without error; the resulting covers consist of $42,33,31,32$ intervals and $14992,4789,3184,1720$ triangles respectively, with smallest triangle legs $2^{-11},2^{-9},2^{-9},2^{-9}$.
+\end{proof}
+
+\subsection{A nearly matching read-once lower bound}
+
+For read-once trees the two subtrees of every node depend on disjoint sets of variables, so all pairs are unshared and Lemma~\ref{lem:pair} becomes a closed recursion.
+
+\begin{lemma}[read-once recursion]\label{lem:ro}
+Let the root of $T$ query a variable that does not occur in its subtrees, and let the subtrees compute functions $g,h$ on disjoint sets of variables, with means $\alpha,\beta$. Then
+\[
+\Ent_*[f]=\tfrac12\bigl(\Ent_*[g]+\Ent_*[h]\bigr)+(1-\alpha^2)+(1-\beta^2)+\eta\Bigl(\bigl(\tfrac{\alpha-\beta}2\bigr)^2\Bigr),\qquad
+\Inf[f]=\tfrac12\bigl(\Inf[g]+\Inf[h]\bigr)+\tfrac12(1-\alpha\beta).
+\]
+\end{lemma}
+
+\begin{proof}
+Every nonempty $S$ has $x_Sy_S=0$, so $a_S=0$, $q_S=\frac12$, $p_S\in\{0,1\}$ and each term of \eqref{eq:pair} equals $2m_S$; by \eqref{eq:pairsums} these sum to $2(v-d^2)=(1-\alpha^2)+(1-\beta^2)$. The influence identity is \eqref{eq:flow} at the root, with $2j=1-\E[gh]=1-\alpha\beta$ by independence.
+\end{proof}
+
+Fix $N=2^{11}$ and index the grid of means $\{(p-N)/N:\ 0\le p\le2N\}$ by $p$. A \emph{split rule} assigns to each $p\in\{1,\dots,2N-1\}$ an integer $1\le q(p)\le\min\{p,2N-p\}$. The \emph{list rule} is $q_{\rm list}(p)=\min\{p,2N-p\}$; for $p\ge N$ it splits the mean $s$ into $1$ and $2s-1$, and for $p<N$ into $-1$ and $2s+1$, which is the list $F_s$ of Section~\ref{sec:var}. For a split rule $q$ and $t\ge0$ define read-once trees $T_t(p)$ recursively: $T_t(0)$ and $T_t(2N)$ are the leaves $-1$ and $1$; $T_0(p)=F_{(p-N)/N}$; and for $t\ge1$ and $0<p<2N$, $T_t(p)$ queries a fresh variable with subtrees $T_{t-1}(p+q(p))$ and $T_{t-1}(p-q(p))$ on disjoint fresh variables. Then $T_t(p)$ is a read-once tree of depth at most $t+12$ computing a function of mean $(p-N)/N$.
+
+\begin{theorem}[read-once witness]\label{thm:witness}
+There is a split rule $q^\star$ on the grid $2^{-11}\mathbb Z$ such that the read-once tree $T_{256}(69)$, of mean $-\frac{1979}{2048}$, computes a function $f$ with
+\[
+\Ent[\hf^{\,2}]\ \ge\ 4.2491012\ \Inf[f]\ >\ 4.2491\ \Inf[f].
+\]
+\end{theorem}
+
+\begin{proof}
+The rule $q^\star$ is the table of $4095$ integers embedded in the verification script (Section~\ref{sec:verify}). By Lemma~\ref{lem:ro}, the quantities $\Ent_*[T_t(p)]$ and $\Inf[T_t(p)]$ are determined, for all $p$ simultaneously, by a recursion over $t$ whose base case $t=0$ is the list family, itself given by the same recursion over the dyadic denominator. All terms are dyadic rationals except the entropy terms $\eta\bigl((q/N)^2\bigr)=2(q/N)^2\lg(N/q)$, and $\Ent[\hf^{\,2}]=\Ent_*[f]+\eta(s^2)$ with $\eta(s^2)=2s^2\lg(1/|s|)$. The script evaluates the influence of $T_{256}(69)$ exactly, as a dyadic rational with denominator $2^{277}$ and approximate value $0.48294$, and bounds every logarithm from below by a rigorous series enclosure. The resulting lower bound for the entropy exceeds $4.2491012$ times the influence.
+\end{proof}
+
+\begin{corollary}\label{cor:bracket}
+The optimal constant in the FEI inequality for read-once decision trees lies in $(4.2491,\,4.25]$.
+\end{corollary}
+
+Theorem~\ref{thm:roconst} below sharpens this bracket to an interval of length less than $2.5\cdot10^{-11}$.
+
+\begin{remark}
+The rule $q^\star$ was obtained by value iteration in floating point for the Bellman recursion of Lemma~\ref{lem:ro}, maximizing $\Ent[\hf^{\,2}]-4.2491\,\Inf[f]$ over trees with means in $2^{-11}\mathbb Z$; floating point only selects the tree and plays no role in the proof. The tree $T_{256}(69)$ has about $10^{67}$ internal nodes, but it has at most $257\cdot4095+2$ distinct subtrees. Its ratio agrees with the numerical supremum over the grid $2^{-11}\mathbb Z$, which is about $4.2491013$; on the coarser grids $2^{-9}\mathbb Z$ and $2^{-10}\mathbb Z$ the numerical suprema are about $4.2490957$ and $4.2490977$. The extremal trees are strongly biased.
+\end{remark}
+
+\section{The read-once constant}\label{sec:roconst}
+
+Let
+\[
+C_*=\sup\Bigl\{\frac{\Ent[\hf^{\,2}]}{\Inf[f]}:\ f\text{ nonconstant, computed by a read-once decision tree}\Bigr\}.
+\]
+By Corollary~\ref{cor:bracket}, $4.2491<C_*\le4.25$. In this section we determine $C_*$ to ten decimal places, show that it is not attained, and characterize it as a limit of finite optimization problems. For $C>0$ put $\eps=\frac C2-2$ and
+\begin{equation}\label{eq:cC}
+F_C(d)=(4+\eps)d^2-\eta(d^2),\qquad c_C(s,d)=\eps(1-s^2)+F_C(d).
+\end{equation}
+For $m\ge1$ and $n=2^m$, a \emph{policy} is a vector $P=(\delta_0,\dots,\delta_{n-1})$ of integers with $1\le\delta_i\le n-i$. Let $M_P$ be the $n\times n$ matrix with entries $(M_P)_{i,i'}=\frac12\bigl(\mathbf 1[i'=i+\delta_i]+\mathbf 1[i'=|i-\delta_i|]\bigr)$ for $0\le i,i'<n$ (transitions to the state $n$ are dropped), and define vectors $b^P,\ell^P$ by
+\[
+b^P_i=\tfrac12\bigl(1-(i/n)^2+(\delta_i/n)^2\bigr),\qquad \ell^P_i=\eta\bigl((\delta_i/n)^2\bigr)+2\bigl(1-(i/n)^2-(\delta_i/n)^2\bigr).
+\]
+Lemma~\ref{lem:finite} shows that $\mathrm{Id}-M_P$ has a nonnegative inverse $Z_P$. Put
+\begin{equation}\label{eq:Am}
+A_m=\max_P\ \max_{0\le i<n}\ \frac{\eta((i/n)^2)+(Z_P\ell^P)_i}{(Z_Pb^P)_i}.
+\end{equation}
+This is a maximum of finitely many numbers, each a rational number plus a rational linear combination of binary logarithms of positive rationals.
+
+\begin{theorem}[the read-once constant]\label{thm:roconst}
+\begin{enumerate}[label=(\roman*)]
+\item $4.2491015205754<C_*<4.2491015205999$. In particular $C_*\ne\frac{17}{4}$, and $C_*$ rounded to ten decimal places is $4.2491015206$.
+\item No function computed by a finite read-once decision tree satisfies $\Ent[\hf^{\,2}]=C_*\Inf[f]$.
+\item The sequence $(A_m)$ is nondecreasing and $A_m\le C_*$ for all $m$. For every $m\ge21$, with $a=2^{-m}$ and $J_m=6000(m+9)^3a$,
+\begin{equation}\label{eq:rate}
+0\le C_*-A_m\le\frac{2(4J_m+13a)}{\sqrt a}+1024\bigl(5(m+9)\sqrt a+3a\bigr).
+\end{equation}
+In particular $C_*=\lim_{m\to\infty}A_m$.
+\end{enumerate}
+\end{theorem}
+
+Part~(i) rests on two finite computations in exact integer arithmetic (Sections~\ref{sec:roupper} and~\ref{sec:rolower}). Part~(ii) uses only $C_*\le4.25$, and part~(iii) uses only $C_*\le4.25$ and, through the inequality $A_{21}>4.2$, the computation of Section~\ref{sec:rolower}. The rate \eqref{eq:rate} is deliberately crude: its right side is about $9\cdot10^5$ for $m=21$ and drops below $10^{-4}$ only for $m\ge100$. Part~(iii) is therefore a characterization rather than a practical algorithm; the ten digits come from part~(i). We know no closed form for $C_*$.
+
+\subsection{Cost form, potentials and lists}
+
+\begin{lemma}[cost form]\label{lem:costform}
+For every read-once decision tree computing $f$ and every $C>0$,
+\[
+C\,\Inf[f]-\Ent_*[f]=\sum_uw_u\,c_C(s_u,d_u).
+\]
+\end{lemma}
+
+\begin{proof}
+At an internal node $u$ the children have means $s_u\pm d_u$. By Lemma~\ref{lem:ro}, $\Ent_*[f_u]-\frac12(\Ent_*[g_u]+\Ent_*[h_u])=2(v_u-d_u^2)+\eta(d_u^2)$ and $j_u=\frac12(v_u+d_u^2)$, so $Cj_u$ minus this increment equals $\eps v_u+(\frac C2+2)d_u^2-\eta(d_u^2)=c_C(s_u,d_u)$. Sum with weights $w_u$, using $\Inf[f]=\sum_uw_uj_u$ from \eqref{eq:flow} and the telescoping of $\Ent_*$ (leaves have $\Ent_*=0$).
+\end{proof}
+
+\begin{lemma}[potential criterion]\label{lem:potential}
+Let $C>0$ and let $U\colon[-1,1]\to\mathbb R$ be even, with $U(1)=0$ and $U(s)\ge\eta(s^2)$ for $0\le s\le1$. Suppose that
+\[
+r_U(s,d):=c_C(s,d)+\tfrac12\bigl(U(s+d)+U(s-d)\bigr)-U(s)\ \ge\ 0\qquad(s,d\ge0,\ s+d\le1).
+\]
+Then $\Ent[\hf^{\,2}]\le C\,\Inf[f]$ for every function computed by a read-once decision tree.
+\end{lemma}
+
+\begin{proof}
+Since $c_C$ depends only on $s^2,d^2$ and $U$ is even, $r_U(s,d)=r_U(|s|,|d|)$ whenever $|s|+|d|\le1$. By Lemma~\ref{lem:costform}, $C\Inf[f]-\Ent_*[f]\ge\sum_uw_u\bigl(U(s_u)-\frac12(U(s_u+d_u)+U(s_u-d_u))\bigr)=U(\E f)$, because the children of $u$ have means $s_u\pm d_u$ and weight $w_u/2$, and leaves have $U(\pm1)=0$. Finally $\Ent[\hf^{\,2}]=\Ent_*[f]+\eta((\E f)^2)\le\Ent_*[f]+U(\E f)$.
+\end{proof}
+
+Lemma~\ref{lem:potential} is the case $k=1$ of Proposition~\ref{prop:reduction}: in the notation there, $F(s)=\eta(s^2)-U(s)$ and $G(s,d)=-r_U(s,d)$.
+
+\begin{lemma}[lists]\label{lem:lists}
+Let $s\in(-1,1)$ be dyadic, $t=1-|s|$, and let $F_s$ be the list of Section~\ref{sec:var}. Then $\Inf[F_s]\le t(\lg(1/t)+3)$, and if $2^ms\in\mathbb Z$ then $F_s$ has depth at most $m+1$ and $\Inf[F_s]\le(m+1)t$.
+\end{lemma}
+
+\begin{proof}
+At a node of $F_s$ with mean $s'$ and distance $t'=1-|s'|$, the children have means $\sigma$ and $2s'-\sigma$, so $|d|=t'$ and, by Lemma~\ref{lem:ro}, $j=\frac12(t'(2-t')+t'^2)=t'$. The distance of the nonconstant child is $1-|2s'-\sigma|\le2t'$, while the weight halves. Hence every level of $F_s$ contributes at most $t$ to $\Inf[F_s]$. The denominator of the mean halves at each step, which gives the depth bound and $\Inf[F_s]\le(m+1)t$. For the other bound, let $K=\lceil\lg(1/t)\rceil$. The first $K$ levels contribute at most $Kt$, and the remaining part has total weight $2^{-K}\le t$ and relative influence at most $\sum_{k\ge0}2^{-k}=2$, since every relative distance is at most $1$. Thus $\Inf[F_s]\le(K+2)t\le t(\lg(1/t)+3)$.
+\end{proof}
+
+\subsection{The upper bound}\label{sec:roupper}
+
+Fix
+\[
+N=2^{21},\quad a=\frac1N,\quad Q=2^{58},\quad B=Qa^2=2^{16},\quad C_u=4.2491015205999 .
+\]
+Let $u_0,\dots,u_N$ be integers, put $U(ia)=u_i/Q$, and extend $U$ linearly between consecutive knots and evenly to $[-1,1]$. For $0\le b\le N$ let
+\[
+K_b=\max\Bigl\{0,\ \Bigl\lceil\frac{u_{j+1}+u_{|j-1|}-2u_j}{B}\Bigr\rceil:\ 0\le j\le\min\{b,N-1\}\Bigr\},\qquad \tau_i=\frac{\max\{128,N-i\}}{N},
+\]
+and let $r=r_U$ be the residual of Lemma~\ref{lem:potential} with $C=C_u$. Consider the conditions
+\begin{enumerate}[label=(V\arabic*),leftmargin=*]
+\item $u_N=0$; $U(ia)-\eta((ia)^2)\ge\frac32a^2$ for $0\le i<N$; and $U((N-1)a)-\eta(((N-1)a)^2)\ge5a^2$.
+\item $K_{N/2+1}\le14$, $K_N\le50000$, and $K_b\le11+3N/\max\{128,N-b+1\}$ for $0\le b<N$.
+\item For $0\le i<N$ and $0\le j\le N-i$: $r(ia,ja)\ge(5+\frac{3}{4\tau_i})a^2$ if $j\le N/2$, and $r(ia,ja)\ge20000\,a^2$ if $j>N/2$.
+\item $r((N-1)a,a)\ge(9+\frac12K_{N-1})a^2$.
+\end{enumerate}
+
+\begin{lemma}[sufficiency]\label{lem:suff}
+If \textup{(V1)} to \textup{(V4)} hold, then $U$ satisfies the hypotheses of Lemma~\ref{lem:potential} with $C=C_u-a^2/16$. Consequently $C_*\le C_u-a^2/16<C_u$.
+\end{lemma}
+
+\begin{proof}
+\emph{Floor.} On $(0,1]$ we have $\frac{d^2}{dx^2}\eta(x^2)=-4\lg x-6E\ge-9$, so $\eta(x^2)+\frac92x^2$ is convex on $[0,1]$. Hence the linear interpolant of $x\mapsto\eta(x^2)$ between consecutive knots falls short of the function by at most $\frac92\theta(1-\theta)a^2\le\frac98a^2$ at relative position $\theta$. With (V1) this gives $U\ge\eta(s^2)$ on $[0,(N-1)a]$. On the last interval the margin of the interpolant is at least $5(1-\theta)a^2\ge\frac92\theta(1-\theta)a^2$, since the margin at $s=1$ is $0$.
+
+\emph{Triangulation.} Split every square $[ia,(i+1)a]\times[ja,(j+1)a]$ by its diagonal from $((i+1)a,ja)$ to $(ia,(j+1)a)$, on which $s+d$ is constant. The domain $\{s,d\ge0,\ s+d\le1\}$ is the union of the resulting triangles that it contains. On each triangle, $s$ and $s+d$ stay within one interval between knots, so $U(s)$ and $U(s+d)$ are affine, and $\eps(1-s^2)$ is concave. On $(0,1]$, $F_{C_u}''(d)=2(4+\eps)+4\lg d+6E<17$, so $F_{C_u}-\frac{17}2d^2$ is concave on $[0,1]$. Write a point $z$ of a triangle as $\sum_v\lambda_vv$ over its vertices. Since $d$ takes only two values on the vertices, its variance under $\lambda$ is at most $a^2/4$, and therefore $F_{C_u}(d_z)\ge\sum_v\lambda_vF_{C_u}(d_v)-\frac{17}{8}a^2$. For the term $U(s-d)$, the two endpoints of the diagonal have arguments $(b\mp1)a$ for an integer $b$ and the third vertex has argument $ba$. If $\alpha,\beta$ are the weights of the diagonal endpoints, then the argument of $z$ is $(b+\beta-\alpha)a$, and interpolating on the appropriate half interval gives
+\[
+\sum_v\lambda_vU(s_v-d_v)-U(s_z-d_z)=\min\{\alpha,\beta\}\bigl[U((b-1)a)+U((b+1)a)-2U(ba)\bigr]\le\min\{\alpha,\beta\}K_{|b|}a^2,
+\]
+using that $U$ is even and affine between knots. Collecting terms,
+\begin{equation}\label{eq:trianglebound}
+r(z)\ge\sum_v\lambda_vr(v)-\tfrac{17}{8}a^2-\tfrac14(\alpha+\beta)K_{|b|}a^2 .
+\end{equation}
+
+\emph{Ordinary triangles.} An endpoint $(ia,ja)$ of the diagonal satisfies $|b|\le|i-j|+1\le N-1$. If $j\le N/2$, then $|b|\le N/2+1$ or $|b|\le\min\{i+1,N-1\}$; in both cases (V2) gives $K_{|b|}\le11+3/\tau_i$ (for $i=N-1$ use (V2) with $b=N-1$ and $\tau_{N-1}=128/N$). Since $\frac{17}{8}+\frac14(11+\frac3{\tau_i})=5+\frac3{4\tau_i}-\frac18$, (V3) gives $r\ge(\frac{17}8+\frac14K_{|b|}+\frac18)a^2$ at that endpoint. If $j>N/2$, then $\frac{17}8+\frac14K_N+\frac18<20000$. The third vertex has $r\ge5a^2\ge(\frac{17}8+\frac18)a^2$. By \eqref{eq:trianglebound}, $r(z)\ge a^2/8$ on every triangle except the one containing $(1,0)$.
+
+\emph{The corner triangle.} It has vertices $P_1=((N-1)a,a)$, $P_2=(1,0)$ and $P_3=((N-1)a,0)$, with weights $\alpha,\beta,\gamma$, and $b=N-1$. Here $r(P_2)=0$, the variance of $d$ is $\alpha(1-\alpha)a^2$, and the diagonal loss is at most $\frac12\alpha K_{N-1}a^2$. Repeating the estimate with these values and using (V4) and $r(P_3)\ge5a^2$ gives $r(z)\ge\alpha(9+\frac12K_{N-1})a^2+5\gamma a^2-\frac{17}2\alpha a^2-\frac12\alpha K_{N-1}a^2\ge\frac12(\alpha+\gamma)a^2$.
+
+\emph{Strictness.} The residual is affine in $C$ with $\partial_Cr=\frac12(1-s^2+d^2)\le1-s$, because $d\le1-s$. On the corner triangle $1-s=(\alpha+\gamma)a$. Replacing $C_u$ by $C_u-a^2/16$ therefore lowers $r$ by at most $a^2/16$ on ordinary triangles and by at most $(\alpha+\gamma)a^3/16$ on the corner triangle, and $r$ stays nonnegative. Lemma~\ref{lem:potential} applies with $C=C_u-a^2/16$.
+\end{proof}
+
+\begin{lemma}[row test]\label{lem:rowtest}
+Fix $0\le i<N$, integers $0\le l<l'\le N-i$ in the same regime of \textup{(V3)} (both at most $N/2$ or both larger), and let $\theta$ be the corresponding constant on the right of \textup{(V3)}. Put $g(j)=Q\bigl(r(ia,ja)-\theta a^2\bigr)$. If $x\le g(l)$, $y\le g(l')$ and $8\min\{x,y\}\ge(17+K_{i+l'})B(l'-l)^2$, then $g(j)\ge0$ for all integers $l\le j\le l'$.
+\end{lemma}
+
+\begin{proof}
+For $l<j<l'$ the second difference $g(j+1)+g(j-1)-2g(j)$ is at most $(17+K_{i+l'})B$: the term $QF_{C_u}(ja)$ contributes at most $17B$ by concavity of $F_{C_u}-\frac{17}2d^2$; the term $\frac Q2U((i+j)a)$ contributes $\frac12(u_{i+j+1}+u_{i+j-1}-2u_{i+j})\le\frac12K_{i+l'}B$; by evenness the term $\frac Q2U((i-j)a)$ contributes $\frac12(u_{c+1}+u_{|c-1|}-2u_c)\le\frac12K_{i+l'}B$ with $c=|i-j|\le i+l'$; the remaining terms do not depend on $j$. Hence $g(j)-\frac12(17+K_{i+l'})Bj^2$ is discretely concave and lies above its chord, which gives $g(j)\ge\min\{x,y\}-\frac12(17+K_{i+l'})B(j-l)(l'-j)\ge\min\{x,y\}-\frac18(17+K_{i+l'})B(l'-l)^2\ge0$.
+\end{proof}
+
+\paragraph{The computation.} The verification script constructs integers $u_i$ by policy iteration on the dyadic grids $2^{-6}\mathbb Z,\dots,2^{-21}\mathbb Z$; this construction is heuristic and plays no role in the proof. It then checks (V1) to (V4) in exact integer arithmetic. The entropy values $Q\eta((ia)^2)=2i^2B\lg(N/i)$ are enclosed within $\pm2$ integer units, using $\ln x=2\sum_{j\ge0}z^{2j+1}/(2j+1)$ with $z=\frac{x-1}{x+1}$, terms rounded down and a rigorous bound on the tail. For (V3) the script uses integers $e_i\le Q\eps(1-(ia)^2)$ and $f_j\le QF_{C_u}(ja)$, rounds child averages down, tests the two endpoints of each row and each regime, and then applies Lemma~\ref{lem:rowtest} recursively, evaluating the midpoint whenever the test fails. Every integer point is thus either evaluated or covered by a successful test, including all splits that the construction did not consider. The final pass needs $114\,494\,117$ evaluations and finds no failure. It reports $K_{N/2+1}=9$, $K_N=19164$, smallest floor margin $287004/Q\approx4.38\,a^2$ (at $i=2026369$), and $2Q\,r((N-1)a,a)\ge1611276288>(18+K_{N-1})B=1257111552$, which is (V4). By Lemma~\ref{lem:suff}, $C_*<C_u$.
+
+\subsection{The lower bound}\label{sec:rolower}
+
+Let $C_l=4.2491015205754$, keep $N,a,Q$, and let $p_0,\dots,p_{N-1}$ be integers with $\min\{N-i,N/8\}\le p_i\le N-i$. For a signed mean $s$ with $|s|=i/N$ let $T(s)$ be the read-once tree that is the leaf $s$ if $|s|=1$, and otherwise queries a fresh variable with subtrees $T(s+p_ia)$ and $T(s-p_ia)$ on disjoint fresh variables. The absolute values of the child means are $(i+p_i)a$ and $|i-p_i|a$. Fix $i_0=2026369$ and $L=8\cdot256\cdot60$, and let $T_L$ be the finite read-once tree obtained from $T(i_0a)$ by replacing every subtree rooted at depth $L$ whose mean $s$ satisfies $|s|<1$ by the list $F_s$ on fresh variables. The first states and actions along the branch that never reaches a leaf are:
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$i$ & $2026369$ & $1955586$ & $1814020$\\
+$p_i$ & $70783$ & $141566$ & $283132$\\
+$i+p_i$ & $N$ & $N$ & $N$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the fourth state $i=1530888$ the action is $p_i=401736$, and both children are nonconstant.
+
+\begin{lemma}\label{lem:lowercert}
+Suppose there are integers $W_0,\dots,W_N$ with $W_N=0$, $W_i\ge0$, and
+\begin{equation}\label{eq:supersol}
+W_i\ \ge\ Q\,c_{C_l}(ia,p_ia)+\tfrac12\bigl(W_{i+p_i}+W_{|i-p_i|}\bigr)\qquad(0\le i<N),
+\end{equation}
+and suppose $W_{i_0}+110\,Q\,2^{-60}<Q\,\eta((i_0a)^2)$. Then the function computed by $T_L$ satisfies $\Ent[\hf^{\,2}]>C_l\Inf[f]$.
+\end{lemma}
+
+\begin{proof}
+Iterating \eqref{eq:supersol} along $T_L$ down to depth $L$ gives $W_{i_0}\ge Q\sum_{u}w_uc_{C_l}(s_u,d_u)+\sum_{v}w_vW_{i(v)}$, where $u$ runs over internal nodes of depth less than $L$ in $T(i_0a)$, and $v$ over nodes at depth $L$ with $|s_v|<1$. The second sum is nonnegative. From every state, the next eight steps reach $|s|=1$ with probability at least $2^{-8}$: whenever the child with absolute mean $(i+p_i)a$ is chosen, either $i+p_i=N$ or the index grows by at least $N/8$. Hence the total weight of the nodes $v$ is at most $(1-2^{-8})^{256\cdot60}<2^{-60}$. By Lemma~\ref{lem:lists} each attached list has $C_l\Inf[F_s]-\Ent_*[F_s]\le C_l\Inf[F_s]\le4.25\cdot22<110$. By Lemma~\ref{lem:costform},
+\[
+C_l\Inf[f]-\Ent_*[f]\le\frac{W_{i_0}}Q+110\cdot2^{-60}<\eta\bigl((i_0a)^2\bigr)=\eta((\E f)^2),
+\]
+which is $\Ent[\hf^{\,2}]>C_l\Inf[f]$.
+\end{proof}
+
+\paragraph{The computation.} The script produces the integers $p_i$ by the same construction as the $u_i$, computes candidate integers $W_i$ by iterating \eqref{eq:supersol} with upward rounding, and then checks every inequality \eqref{eq:supersol} directly, using upper bounds for $Qc_{C_l}$ (the entropy enclosure is used with the opposite rounding). The smallest slack is $512$ units, and $Q\eta((i_0a)^2)-W_{i_0}$ exceeds $16017$ units, whereas $110\,Q\,2^{-60}=27.5$. It also checks $\min\{N-i,N/8\}\le p_i\le N-i$ and $(255/256)^{256}<\frac12$. These checks do not depend on the upper certificate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:roconst}(i)]
+Section~\ref{sec:roupper} gives $C_*<C_u$, and Lemma~\ref{lem:lowercert} with the computation gives a finite read-once tree with ratio larger than $C_l$. Both endpoints round to $4.2491015206$.
+\end{proof}
+
+\subsection{Nonattainment}
+
+\begin{proof}[Proof of Theorem~\ref{thm:roconst}(ii)]
+Suppose a finite read-once tree computes a nonconstant $f$ with $\Ent[\hf^{\,2}]=C_*\Inf[f]$. Replace every constant subtree by a leaf. A deepest internal node $u$ then has two leaf children with opposite values, so $f_u=\pm x_r$ is a dictator, with $\Inf=1$ and $\Ent_*=0$. Replace this node by a tree that queries a fresh variable and then computes, on disjoint fresh variables, either the conjunction of two variables or its negation. The new subtree has mean $0$, like the dictator; its nonzero squared Fourier coefficients are $\frac14$ once and $\frac1{16}$ twelve times, so $\Ent_*=\frac72$, and $\Inf=\frac58+1=\frac{13}8$ by Lemma~\ref{lem:ro}. The tree remains read-once, and by Lemma~\ref{lem:ro} the contributions of all other nodes depend only on the means of their children, which are unchanged. Hence $\Ent[\hf^{\,2}]-C_*\Inf[f]$ changes by $w_u(\frac72-\frac58C_*)\ge w_u(\frac72-\frac58\cdot4.25)>0$, contradicting the definition of $C_*$.
+\end{proof}
+
+\subsection{Grid characterization}
+
+In this subsection $m\ge1$, $n=2^m$ and $a=1/n$. A policy $P$ defines a Markov chain on $\{0,\dots,n\}$ that moves from $i<n$ to $i+\delta_i$ or $|i-\delta_i|$ with probability $\frac12$ each and is absorbed at $n$. Unfolding it from a state $i$ with independent fresh variables, as in Section~\ref{sec:rolower}, gives an infinite read-once tree $T_P(i)$ whose node at absolute index $i'$ has $s=\pm i'a$ and $|d|=\delta_{i'}a$. Then $b^P_{i'}$ and $\ell^P_{i'}$ are the local influence and the local increment of $\Ent_*$ given by Lemma~\ref{lem:ro}.
+
+\begin{lemma}[finite systems]\label{lem:finite}
+For every policy, $\mathrm{Id}-M_P$ is invertible, $Z_P=\sum_{k\ge0}M_P^k$ has nonnegative rational entries, and the expected absorption time is at most $n^2$, also for strategies that choose the step depending on the history. Moreover $A_m\le A_{m+1}$ and $A_m\le C_*$.
+\end{lemma}
+
+\begin{proof}
+At every step from a state $i<n$ the expected value of $1-(i'a)^2$ drops by exactly $(\delta a)^2\ge a^2$, by the first identity of \eqref{eq:node}. Summing up to any finite horizon shows that the expected number of steps is at most $n^2$. Hence $\sum_kM_P^k$ converges, its limit is the inverse of $\mathrm{Id}-M_P$, and its entries are nonnegative and rational. Doubling all indices and steps embeds every policy for $m$ into one for $m+1$ with the same ratios, so $A_m\le A_{m+1}$.
+
+Let $(P,i)$ attain the maximum in \eqref{eq:Am}, so that $A_m(Z_Pb^P)_{i'}-(Z_P\ell^P)_{i'}\ge\eta((i'a)^2)\ge0$ for every $i'$, with equality $\eta((ia)^2)$ at $i'=i$. Cut $T_P(i)$ at depth $n^4$ and attach lists to the remaining nonleaf nodes. By the bound on the absorption time and Markov's inequality, the total weight at the cut is at most $n^{-2}$. The removed parts of the infinite tree have nonnegative values of $A_m\Inf-\Ent_*$ by the inequality just stated, and by Lemma~\ref{lem:lists} each attached list contributes at most $5(m+1)$. Summing the local terms of Lemma~\ref{lem:costform} (the matrix expressions are the expected sums of $b^P$ and $\ell^P$ along the chain), the resulting finite tree satisfies $A_m\Inf[f]-\Ent_*[f]\le\eta((ia)^2)+5(m+1)n^{-2}$. Since $\Inf[f]\ge\Var[f]\ge1-(1-a)^2\ge a$, its ratio is at least $A_m-5(m+1)a$. Cutting at larger depths instead, the same argument gives finite trees with ratios tending to $A_m$, so $A_m\le C_*$.
+\end{proof}
+
+From now on let $m\ge21$ and $C=A_m$. By the policy of Section~\ref{sec:rolower} and Lemma~\ref{lem:finite}, $4.2<C_l<A_{21}\le C\le C_*\le4.25$: multiplying \eqref{eq:supersol} by the nonnegative matrix $Z_P$ of that policy gives $Q(Z_P(C_lb^P-\ell^P))_{i_0}\le W_{i_0}<Q\eta((i_0a)^2)$. In particular $\eps=\frac C2-2\in[0.1,0.125]$. Define
+\[
+U_i=\min_P\bigl(Z_P(Cb^P-\ell^P)\bigr)_i\quad(0\le i<n),\qquad U_n=0 .
+\]
+
+\begin{lemma}[grid Bellman function]\label{lem:bellman}
+\begin{enumerate}[label=(\alph*)]
+\item One policy attains all the minima simultaneously, and $U_i\le c_C(ia,ja)+\frac12(U_{i+j}+U_{|i-j|})$ for all $0\le i<n$ and $0\le j\le n-i$. Consequently $U_i$ is at most the expected total cost $\E\sum c_C$ of every strategy on the grid that starts at $i$, may depend on the history and on independent randomness, and is absorbed after a bounded number of steps or completed by a list.
+\item $\eta((ia)^2)\le U_i\le5(m+1)(1-ia)$.
+\item $c_C(s,d)\ge0.05(1-s^2)-20d^2$ for $0\le d\le1-|s|$.
+\item $|U_{i+1}-U_i|\le J_m$ for $0\le i<n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $P$ minimize $\sum_i(Z_P(Cb^P-\ell^P))_i$ and let $U^P=Z_P(Cb^P-\ell^P)$, so that $U^P=Cb^P-\ell^P+M_PU^P$. If some other action at some state had a smaller one-step value $c_C+\frac12(U^P+U^P)$, the policy $P'$ using it would satisfy $U^{P'}=U^P-Z_{P'}\sigma$ with a nonnegative vector $\sigma\ne0$ of one-step savings, and $Z_{P'}$ has nonnegative entries and diagonal at least $1$, contradicting minimality of the sum. So every action satisfies the inequality in (a) with $U^P$ in place of $U$, and multiplying these inequalities by $Z_{P''}$ for any policy $P''$ shows $U^P\le U^{P''}$. Thus $U=U^P$. The inequality with $j=0$ is trivial since $c_C(s,0)\ge0$. Iterating the inequality along any strategy as in (a), and bounding $U$ at a completion by the value of the list policy, gives the last claim.
+
+(b) The lower bound is the definition of $A_m$. The list policy $\delta_i=n-i$ realizes the list $F_{ia}$, so by Lemmas~\ref{lem:costform} and~\ref{lem:lists} $U_i\le C\Inf[F_{ia}]\le5(m+1)(1-ia)$.
+
+(c) For $d\ge2^{-10}$, $\eta(d^2)=2d^2\lg(1/d)\le20d^2$ and $c_C\ge0.1(1-s^2)-16d^2$. For $d<2^{-10}$, $\eta(d^2)=d\cdot2d\lg(1/d)\le\frac{20}{1024}d<0.05d\le0.05(1-s^2)$, since $d\mapsto2d\lg(1/d)$ is increasing on $(0,2^{-10}]$ and $d\le1-|s|\le1-s^2$.
+
+(d) Run the minimizing policy from a state $i<n$ with $t=1-ia$. Let $\Sigma$ be the expected sum of $1-s^2$ over the visited nonterminal states. Since the expected sum of $d^2$ equals $1-(ia)^2\le2t$, (c) and (b) give $\Sigma\le20(U_i+40t)\le100(m+9)t$. Group the nonterminal states into bands $2^{-k-1}<1-|s|\le2^{-k}$, $0\le k\le m$. After the first entry into band $k$ the expected remaining value of $\Sigma$ is at most $100(m+9)2^{-k}$, while each visit to band $k$ adds more than $2^{-k-1}$. So each band is visited at most $200(m+9)$ times in expectation, and the expected absorption time from any state is at most $200(m+1)(m+9)$. By Markov's inequality, applied conditionally in each of $m$ consecutive blocks of length $400(m+1)(m+9)$, the chain is still running after $L=400m(m+1)(m+9)$ steps with probability at most $2^{-m}=a$.
+
+Now let $s,s'$ be neighbouring signed grid means, $|s-s'|=a$. Run the minimizing policy from $s$; when it takes the step $d$ (with a random sign), let the second chain take the step $d'=\min\{d,1-|s'|\}$ with the same sign. Stop when one chain is absorbed or after $L$ steps. Before stopping, $0\le d-d'\le|s-s'|$ (since $d\le1-|s|$), so the order of the two chains is preserved and the gap $|s-s'|$ is a nonnegative martingale, with expectation $a$ at every time and at the stopping time. On $[0,1]$, $|(\eps(1-s^2))'|\le2\eps\le1$ and $|F_C'|\le12$ (indeed $F_C'(d)=2(4+\eps+E)d-4d\lg(1/d)\in[-2.2,11.2]$), so the per-step cost difference is at most $13$ times the gap, and the expected cost difference up to stopping is at most $13La$. After stopping, if the first chain was absorbed, the second is completed by a list of cost at most $5(m+1)$ times the gap; if the second was absorbed, it has no further cost while the first has nonnegative expected remaining cost; and if the time limit was reached, an event of probability at most $a$, the second is completed by a list of cost at most $5(m+1)$. By (a) applied to the second chain,
+\[
+U(s')\le U(s)+13La+5(m+1)a+5(m+1)a\le U(s)+J_m ,
+\]
+using $13L+10(m+1)\le6000(m+9)^3$. Exchanging the roles of $s$ and $s'$ proves (d); for $i+1=n$ it also follows from (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:roconst}(iii)]
+Monotonicity and $A_m\le C_*$ are Lemma~\ref{lem:finite}. Extend $U$ to $[-1,1]$ evenly and linearly between knots; by Lemma~\ref{lem:bellman}(d) it is Lipschitz with constant $J_m/a$. Let $s,d\ge0$ with $s+d\le1$, and let $\bar s,\bar d$ be $s,d$ rounded down to $a\mathbb Z$. Then $(\bar s,\bar d)$ is a grid split, so $r_U(\bar s,\bar d)\ge0$ by Lemma~\ref{lem:bellman}(a). The arguments $s$, $s+d$, $s-d$ move by less than $a$, $2a$, $a$ respectively, and $|c_C(s,d)-c_C(\bar s,\bar d)|\le13a$. Hence
+\begin{equation}\label{eq:realsplit}
+r_U(s,d)\ge-\bigl(\tfrac52J_m+13a\bigr).
+\end{equation}
+Also $U(s)\ge\eta(s^2)-3a$, because $|\frac{d}{ds}\eta(s^2)|\le3$ on $[0,1]$, and $U(s)\le5(m+1)(\delta+a)$ whenever $1-|s|\le\delta:=\sqrt a$, by Lemma~\ref{lem:bellman}(b).
+
+Consider a finite read-once tree whose root mean has distance at least $1/1024$ from $\pm1$, so that $\Inf[f]\ge\Var[f]\ge1/1024$. Stop every root-to-leaf path at the first node whose mean has distance at most $\delta$. Every node before stopping has $v_u\ge\delta$, so by \eqref{eq:flow} the total weight of these nodes is at most $\sum_uw_uv_u/\delta\le2\Inf[f]/\delta$ (for read-once trees $\Cov[T]=0$). On a stopped subtree rooted at a node with mean $s$, summing Lemma~\ref{lem:bellman}(c) over its nodes gives $C\Inf-\Ent_*\ge-20(1-s^2)\ge-40\delta$, so $U(s)$ exceeds the value of this subtree by at most $5(m+1)(\delta+a)+40\delta=5(m+9)\delta+5(m+1)a$. The stopped subtrees have total weight at most $1$. Telescoping \eqref{eq:realsplit} over the nodes before stopping and using Lemma~\ref{lem:costform},
+\[
+\eta(s_{\mathrm{root}}^2)-3a\le U(s_{\mathrm{root}})\le C\Inf[f]-\Ent_*[f]+\frac{2\Inf[f]}{\delta}\Bigl(\frac52J_m+13a\Bigr)+5(m+9)\delta+5(m+1)a .
+\]
+Since $\Inf[f]\ge1/1024$, we have $\frac{2\Inf[f]}{\delta}\cdot\frac32J_m\ge5(m+1)a$, so
+\[
+\Ent[\hf^{\,2}]-C\Inf[f]\le\frac{2\Inf[f](4J_m+13a)}{\delta}+5(m+9)\delta+3a\le\Inf[f]\,\Bigl(\frac{2(4J_m+13a)}{\sqrt a}+1024\bigl(5(m+9)\sqrt a+3a\bigr)\Bigr).
+\]
+Let $\rho_m$ denote the factor in parentheses, which is the right side of \eqref{eq:rate}. We have shown $\Ent\le(C+\rho_m)\Inf$ for roots at distance at least $1/1024$. For the remaining roots we use induction on the number of nodes. If the root has distance $t<1/1024$, then $|d|\le t<1/1024$ at the root, and the potential $\eta(s^2)$ satisfies the local inequality there: $\eta(s^2)-\frac12(\eta((s+d)^2)+\eta((s-d)^2))\le\frac92d^2$ because $\frac{d^2}{ds^2}\eta(s^2)\ge-9$, and $\frac92d^2+\eta(d^2)=d^2(\frac92+2\lg\frac1d)\le0.1\,d\le\eps(1-s^2)$, since $d(\frac92+2\lg\frac1d)$ is increasing on $(0,\frac1{1024}]$ and $d\le1-|s|\le1-s^2$. Hence $\eta(s^2)\le c_C(s,d)+\frac12(\eta((s+d)^2)+\eta((s-d)^2))$. Applying the induction hypothesis $\eta(s_\pm^2)\le(C+\rho_m)\Inf-\Ent_*$ to the two subtrees, Lemma~\ref{lem:costform} at the root and $c_C\le c_{C+\rho_m}$ gives $\Ent\le(C+\rho_m)\Inf$ for the whole tree. Thus $C_*\le A_m+\rho_m$, which is \eqref{eq:rate}.
+\end{proof}
+
+\subsection{An extremal object}
+
+The supremum $C_*$ is attained if outputs may be defined by limits. Let $\mathcal V$ be the set of vertices of the infinite complete binary tree, with depth $|u|$ and weight $w_u=2^{-|u|}$, and give every vertex $u$ its own independent uniform sign $X_u$. A \emph{martingale tree} is an assignment of means $s_u\in[-1,1]$ such that every mean is the average of the means of its two children and $\sum_{u\in\mathcal V}w_u(1-s_u^2)<\infty$. A random path is chosen by the signs. Along it the means form a bounded martingale, the sum of the visited values $1-s_u^2$ is finite almost surely, so $|s_u|\to1$, and since $|d_u|\le1-|s_u|$ the sign of $s_u$ eventually stabilizes. The \emph{output} $f$ is the almost sure limit, a $\{-1,1\}$-valued function of the signs with $\E[f\mid u\text{ reached}]=s_u$. Every finite read-once tree defines a martingale tree with the same function (relabel the variables by the vertices and continue below the leaves with constant means).
+
+\begin{proposition}\label{prop:extremal}
+Every output $f$ of a martingale tree satisfies $\Ent[\hf^{\,2}]\le C_*\Inf[f]$, and some martingale tree with nonconstant output attains equality.
+\end{proposition}
+
+\begin{proof}
+\emph{Spectrum.} The mean at depth $l$ converges to $f$ in $L^2$ and equals
+\[
+s_{\mathrm{root}}+\sum_{|u|<l}d_uX_u\mathbf 1[u\text{ reached}].
+\]
+Expanding the reach indicator as a product of factors $\frac12(1\pm X)$ over the ancestors of $u$, the term of $u$ has $2^{|u|}$ Fourier coefficients of absolute value $w_u|d_u|$, on index sets whose deepest element is $u$. Different vertices give disjoint index sets. Hence $\Inf[f]=\sum_uw_ud_u^2(1+\frac{|u|}2)$ and $\Ent_*[f]=\sum_uw_u(\eta(d_u^2)+2|u|d_u^2)$. In every subtree the weighted sum of $d^2$ equals the variance at its root, so $\sum_uw_u|u|d_u^2=\sum_uw_u(v_u-d_u^2)$. Since $\eta(d^2)\le\frac{2E}e|d|\le\frac{2E}{e}v$, all series converge absolutely and $C\Inf[f]-\Ent_*[f]=\sum_uw_uc_C(s_u,d_u)$ as in Lemma~\ref{lem:costform}.
+
+\emph{Upper bound.} Fix $l$, replace the means at depth $l$ by dyadic approximations in $[-1,1]$, recompute the means above by averaging (this always gives a valid prefix), and attach the lists $F_s$ at depth $l$. For the resulting finite read-once tree, Lemma~\ref{lem:costform}, $\Ent\le C_*\Inf$ and Lemma~\ref{lem:lists} give $\eta(s_{\mathrm{root}}^2)\le\sum_{|u|<l}w_uc_{C_*}(s_u,d_u)+\E\,\beta(1-|s_{u_l}|)$ with $\beta(t)=5t(\lg\frac1t+3)$, $\beta(0)=0$, after letting the dyadic approximations converge (only finitely many continuous terms are involved). As $l\to\infty$ the sum converges to $C_*\Inf[f]-\Ent_*[f]$ and the expectation tends to $0$ by bounded convergence, since $\beta$ is bounded and continuous with $\beta(0)=0$ and $|s_{u_l}|\to1$ almost surely.
+
+\emph{Attainment.} For each $m\ge21$ take a maximizing pair $(P,i)$ in \eqref{eq:Am} and a policy attaining the minima of Lemma~\ref{lem:bellman} at $C=A_m$; at state $i$ the minimum value is $\eta((ia)^2)$. Unfold the minimizing policy from $i$ on $\mathcal V$, with constant means below absorbed vertices, and record at every vertex its mean $s$ and value $U$. Then $0\le U\le\beta(1-|s|)$ by Lemma~\ref{lem:lists}, and $U_u=c_{A_m}(s_u,d_u)+\frac12(U_{u+}+U_{u-})$. By the proof of Lemma~\ref{lem:bellman}(d) and $\eta(1-V)\le EV$, the expected sum of $1-s^2$ along a path is at most $20(E+20)V$, where $V=1-(ia)^2$. The root distance is larger than $2^{-1000}$: otherwise, at depth $k\le998$ every distance is at most $2^k\cdot2^{-1000}$, so $d^2\le2^{k-1000}(1-s^2)$ and the expected value of $1-s^2$ shrinks by a factor at least $1-2^{k-1000}$ per level; it stays above $V/2$ on the first $999$ levels, and $999/2>20(E+20)$ is a contradiction. By a diagonal argument choose a subsequence along which all recorded numbers converge. The limit is a martingale tree: averages pass to the limit, and every finite partial sum of $\sum_uw_u(1-s_u^2)$ is at most $20(E+20)$. The root distance stays at least $2^{-1000}$, so the output is nonconstant. The local identities pass to the limit with $A_m\to C_*$, and the expected value of $U$ at depth $l$ is at most $\E\,\beta(1-|s_{u_l}|)\to0$. Telescoping gives $\eta(s_{\mathrm{root}}^2)=U_{\mathrm{root}}=\sum_uw_uc_{C_*}(s_u,d_u)=C_*\Inf[f]-\Ent_*[f]$.
+\end{proof}
+
+\section{Biased inputs}\label{sec:biased}
+
+In this section the coordinates of $x\in\{-1,1\}^n$ are independent with $\Pr[x_i=1]=p_i\in(0,1)$; deterministic coordinates can be fixed and removed. Write $\mu$ for this product measure, $t_i=4p_i(1-p_i)=\Var[x_i]$ and $\chi_i=(x_i-\E x_i)/\sqrt{t_i}$. The products $\chi_S=\prod_{i\in S}\chi_i$ form an orthonormal basis of $L^2(\mu)$, and coefficients $\hf(S)=\E_\mu[f\chi_S]$, variance, entropy and influences are taken in this basis:
+\[
+J_i=\sum_{S\ni i}\hf(S)^2,\quad \Inf_\mu[f]=\sum_iJ_i,\quad R_\mu[f]=\Inf_\mu[f]-\Var_\mu[f]=\sum_{S\ne\varnothing}(|S|-1)\hf(S)^2,
+\]
+\[
+\Ent^+_\mu[f]=\sum_{S\ne\varnothing}\hf(S)^2\lg\frac{\prod_{i\in S}t_i}{\hf(S)^2}\qquad(\text{zero coefficients contribute }0).
+\]
+For the uniform measure $t_i=1$, $\Ent^+_\mu=\Ent_*$ and $J_i=\Inf_i$. In general the spectral entropy is
+\begin{equation}\label{eq:biasedH}
+\Ent_\mu[\hf^{\,2}]=\eta\bigl(1-\Var_\mu[f]\bigr)+\Ent^+_\mu[f]+\sum_iJ_i\lg\frac1{t_i}.
+\end{equation}
+The inequality $\Ent^+_\mu\le C\,R_\mu$ is a strengthening of the entropy-influence inequality of the kind used in the composition theorem of O'Donnell and Tan~\cite{OT13}; for biased measures see also~\cite{KMS12}. Let $Z_i=\frac12(f|_{x_i=1}-f|_{x_i=-1})\in\{-1,0,1\}$. Conditioning on the other coordinates gives
+\begin{equation}\label{eq:biasedZ}
+J_i=t_i\E Z_i^2,\qquad\hf(\{i\})=\sqrt{t_i}\,\E Z_i,\qquad A_i:=J_i-\hf(\{i\})^2=t_i\Var Z_i,
+\end{equation}
+and $\sum_iA_i=\sum_{|S|\ge2}|S|\hf(S)^2\le2R_\mu[f]$.
+
+\begin{theorem}[biased inputs]\label{thm:biased}
+Let $f$ be computed by a reduced decision tree $T$, with arbitrary biases $p_i\in(0,1)$, and let $R=R_\mu[f]$. Then
+\begin{equation}\label{eq:biasedmain}
+\Ent^+_\mu[f]\le26R+R\lg\Bigl(1+\frac{12}{R}\sum_{i:\,a_i(T)>0}A_i\lg a_i(T)\Bigr)\le\bigl(26+\lg(1+24\lg k)\bigr)R,
+\end{equation}
+where $k=\max_ia_i(T)$ and the right sides are $0$ if $R=0$. Consequently, for every function computed by a read-$k$ decision tree,
+\[
+\Ent_\mu[\hf^{\,2}]\le\eta\bigl(1-\Var_\mu[f]\bigr)+\sum_iJ_i\lg\frac1{t_i}+\bigl(26+\lg(1+24\lg k)\bigr)R_\mu[f].
+\]
+\end{theorem}
+
+The factor does not depend on the biases. The coefficient $1$ of the bias term is necessary: a biased dictator $f=x_i$ has $\Ent_\mu[\hf^{\,2}]=h(t_i)$ and $\Inf_\mu[f]=t_i$, so its ratio is $\lg(1/t_i)+O(1)$.
+
+\begin{theorem}[biased read-once trees]\label{thm:biasedro}
+For every function computed by a read-once decision tree and all biases, $\Ent^+_\mu[f]\le(2+4E)R_\mu[f]$. The constant is optimal: for the conjunction of two variables, each true with probability $p$,
+\[
+\frac{\Ent^+_\mu[f]}{R_\mu[f]}=2+\frac{4p\lg(1/p)}{1-p}\ \longrightarrow\ 2+4E\qquad(p\uparrow1).
+\]
+\end{theorem}
+
+\subsection{The rotation at one node}
+
+Let $T$ be reduced, let $w_u$ be the probability under $\mu$ of reaching $u$, and let $u$ query $r$, with $p=p_r$, $q=1-p$, $t=t_r$ and children $g=g_u$, $h=h_u$. Put $\delta=\frac12(\E g-\E h)$, $d=\sqrt t\,\delta=\hf_u(\{r\})$ and $j=t\Pr[g\ne h]=J_r(f_u)$. Since $\mathbf 1[x_r=1]=p+\sqrt{pq}\,\chi_r$, a nonempty $S\not\ni r$ with child coefficients $x=\widehat g(S)$, $y=\widehat h(S)$ gives the parent coefficients
+\[
+\hf_u(S)=px+qy,\qquad \hf_u(S\cup\{r\})=\sqrt{pq}\,(x-y).
+\]
+If $m=px^2+qy^2>0$, put $b=pq(x-y)^2$, $z=b/m$ and $l=px^2/m$.
+
+\begin{lemma}[rotation identity]\label{lem:rot}
+The contribution of the pair to $\Ent^+_\mu[f_u]-p\Ent^+_\mu[g]-q\Ent^+_\mu[h]$ is
+\begin{equation}\label{eq:rot}
+m\Bigl[D_2(l\Vert p)+h(z)-z\lg\frac1t\Bigr],\qquad D_2(l\Vert p)=l\lg\frac lp+(1-l)\lg\frac{1-l}q .
+\end{equation}
+The singleton $\{r\}$ contributes $d^2\lg(t/d^2)\le2E(j-d^2)$. Moreover $\sum_S b=j-d^2$ at every node and
+\begin{equation}\label{eq:biasedR}
+\sum_uw_u(j_u-d_u^2)=R_\mu[f].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\pi=\prod_{i\in S}t_i$. The parent pair contributes $(m-b)\lg\frac\pi{m-b}+b\lg\frac{\pi t}{b}=m\lg\pi+\eta(m)+mh(z)-b\lg\frac1t$ by \eqref{eq:etascale}. The children contribute $p\,x^2\lg\frac\pi{x^2}+q\,y^2\lg\frac\pi{y^2}=m\lg\pi+\eta(lm)+\eta((1-l)m)+lm\lg p+(1-l)m\lg q=m\lg\pi+\eta(m)-mD_2(l\Vert p)$. Subtracting gives \eqref{eq:rot}. For the singleton, $|\delta|\le\Pr[g\ne h]$, so $j\ge t|\delta|$; with $u=|\delta|$ and $u\ln\frac1u\le1-u$ we get $d^2\lg\frac t{d^2}=2tu\cdot u\lg\frac1u\le2E(tu-tu^2)\le2E(j-d^2)$. The sets containing $r$ carry weight $j$, and they are $\{r\}$ and the sets $S\cup\{r\}$, so $\sum_Sb=j-d^2$. Finally $\Var_\mu[f_u]=d^2+p\Var_\mu[g]+q\Var_\mu[h]$ by the law of total variance, $J_i(f_u)=pJ_i(g)+qJ_i(h)$ for $i\ne r$ by conditioning on $x_r$, and $J_r(f_u)=j$; so $R_\mu[f_u]=(j-d^2)+pR_\mu[g]+qR_\mu[h]$, and summing over the tree gives \eqref{eq:biasedR}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:biasedro}]
+In a read-once tree every pair has $x=0$ or $y=0$. If $y=0$ then $l=1$, $z=q$, $m=b/q$, and the term \eqref{eq:rot} divided by $b$ equals
+\[
+\frac{\lg(1/p)+h(p)}{1-p}+\lg t=2+\frac{2p\lg(1/p)}{1-p}\le2+2E,
+\]
+using $\ln\frac1p\le\frac{1-p}p$. The case $x=0$ is symmetric under $p\leftrightarrow q$. Adding the singleton bound of Lemma~\ref{lem:rot}, each node contributes at most $(2+4E)(j_u-d_u^2)$, and \eqref{eq:biasedR} gives the bound. For the conjunction, $\mathbf 1[x_1=1]\mathbf 1[x_2=1]=(p+\sqrt{pq}\chi_1)(p+\sqrt{pq}\chi_2)$, so $f=2p^2-1+2p\sqrt{pq}(\chi_1+\chi_2)+2pq\chi_1\chi_2$. The squared coefficients are $tp^2,tp^2,t^2/4$ with $t=4pq$, hence $R_\mu[f]=t^2/4$ and $\Ent^+_\mu[f]=4tp^2\lg\frac1p+\frac{t^2}2$, which gives the stated ratio. Its limit as $p\uparrow1$ is $2+4E$.
+\end{proof}
+
+\subsection{Overlapping children}
+
+\begin{lemma}[rotation bound]\label{lem:rotbound}
+For every pair with $b>0$, the term \eqref{eq:rot} is at most $b\bigl[5E+3+\lg(1+t/z)\bigr]$. If $b=0$ then $x=y$ and the term vanishes.
+\end{lemma}
+
+\begin{proof}
+Exchanging the children replaces $(p,l)$ by $(q,1-l)$ and leaves $m,b,z,t$ and $D_2(l\Vert p)$ unchanged, so we may assume $p\le\frac12$. The vector $(\sqrt p\,x,\sqrt q\,y)/\sqrt m$ is a unit vector; writing it and $(\sqrt p,\sqrt q)$ in polar form gives $l-p=(1-2p)z\pm2\sqrt{pqz(1-z)}$, hence $|l-p|\le\sqrt z$ by the Cauchy-Schwarz inequality and $(1-2p)^2+4pq=1$. If $l\le p$, then $p-l\le2\sqrt{pqz}$ and $(\ln2)D_2(l\Vert p)\le(l-p)^2/(pq)\le4z$, by $\ln x\le x-1$. If $l>p$, write $(\ln2)D_2(l\Vert p)=A(l,p)+A(1-l,q)$ with $A(\alpha,\beta)=\alpha\ln\frac\alpha\beta-\alpha+\beta\le\frac{(\alpha-\beta)^2}\beta$. Then $A(1-l,q)\le z/q\le2z$. The function $v\mapsto A(v^2,p)$ and its derivative vanish at $v=\sqrt p$, and its second derivative is $4+4\ln(v/\sqrt p)$; since $\sqrt p<\sqrt l\le\sqrt{p(1-z)}+\sqrt{qz}\le\sqrt p+\sqrt z$, Taylor's formula gives
+\[
+A(l,p)\le z\Bigl[2+2\ln\Bigl(1+\sqrt{z/p}\Bigr)\Bigr]\le z\bigl[2+\ln2+\ln(1+z/p)\bigr].
+\]
+As $t\le4p$, $1+z/p\le4(1+z/t)$. In both cases $D_2(l\Vert p)\le z[4E+3+\lg(1+z/t)]$. Finally $h(z)\le z\lg\frac1z+Ez$, because $(1-z)\ln\frac1{1-z}\le z$. Adding these bounds and subtracting $z\lg\frac1t$ gives $z[5E+3+\lg(\frac tz+1)]$, and multiplying by $m$ proves the claim.
+\end{proof}
+
+For the logarithm in Lemma~\ref{lem:rotbound} note $t/z=4m/(x-y)^2$. We assign to each pair a nonnegative amount $L_S$: for $|S|\ge2$ let $L_S=\min\{x^2,y^2\}$; for $S=\{i\}$ write $x=\sqrt{t_i}\,\alpha$, $y=\sqrt{t_i}\,\alpha'$, where $\alpha,\alpha'$ are the means of $Z_i$ on the two children, and let $L_S=\min\{A_i(g),A_i(h)\}$ and
+\[
+G_S=p\psi(\alpha)+q\psi(\alpha')-\psi(p\alpha+q\alpha'),
+\]
+where $\psi$ is the even convex function on $[-1,1]$ with $\psi(0)=\psi'(0)=0$ and $\psi''(\sigma)=\lg\frac1{1-|\sigma|}$; explicitly $\psi(\sigma)=E\bigl(|\sigma|-\frac34+\frac34(1-|\sigma|)^2\bigr)+\frac14\eta\bigl((1-|\sigma|)^2\bigr)$, and $\psi(\pm1)=E/4$.
+
+\begin{lemma}[assigning the logarithm]\label{lem:assign}
+For every pair with $b>0$,
+\[
+b\lg\Bigl(1+\frac tz\Bigr)\le b\lg17+b\lg\Bigl(1+\frac{8tL_S}b\Bigr)+\begin{cases}4t_iG_S,&S=\{i\},\\0,&|S|\ge2.\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+If $x,y$ have opposite signs, or one of $|x|,|y|$ is at least twice the other, then $(x-y)^2\ge\frac14\max\{x^2,y^2\}\ge\frac m4$, so $1+t/z\le17$; as $G_S\ge0$ by convexity, the claim follows. Otherwise $m\le\max\{x^2,y^2\}\le4\min\{x^2,y^2\}$, which proves the claim for $|S|\ge2$. Let $S=\{i\}$ in the remaining case, so $\alpha,\alpha'$ have the same sign, and put $\rho=1-\min\{|\alpha|,|\alpha'|\}$; then $\rho>0$, since $\alpha\ne\alpha'$. On the segment between $\alpha$ and $\alpha'$ we have $\psi''\ge\lg\frac1\rho$, so the Jensen gap satisfies $4t_iG_S\ge2t_ipq(\alpha-\alpha')^2\lg\frac1\rho=2b\lg\frac1\rho$. If $|\alpha-\alpha'|\ge\rho/2$, then $1+\frac{4m}{(x-y)^2}\le1+\frac{4}{(\alpha-\alpha')^2}\le\frac{17}{\rho^2}$, since $m\le t_i$, which suffices. Otherwise $1-|\alpha|\ge\rho/2$ and $1-|\alpha'|\ge\rho/2$. As $Z_i$ is $\{-1,0,1\}$-valued, $\E Z_i^2\ge|\E Z_i|$ on each child, so $A_i(g)\ge t_i|\alpha|(1-|\alpha|)\ge\frac\rho2x^2$ and likewise $A_i(h)\ge\frac\rho2y^2$. Hence $m\le4\min\{x^2,y^2\}\le8L_S/\rho$ and $1+\frac{tm}b\le\frac1\rho(1+\frac{8tL_S}b)$, and $b\lg\frac1\rho\le2t_iG_S$.
+\end{proof}
+
+\begin{lemma}[potential sums]\label{lem:potsums}
+For every $i$, $\sum_{u:\,\ell(u)\ne i}w_uG_{\{i\},u}\le\frac{3E}4\Var Z_i=\frac{3E}{4t_i}A_i(f)$, where $G_{\{i\},u}$ is the quantity $G_S$ at node $u$ for $S=\{i\}$.
+\end{lemma}
+
+\begin{proof}
+Follow a random path until it reaches a node querying $i$ or a leaf. Until then, the mean of $Z_i$ on the subtree at the current node is the conditional expectation of $Z_i$ given the path, since all queried coordinates differ from $i$, and $G_{\{i\},u}$ is the Jensen gap of $\psi$ in one step of this martingale. At a leaf reached before any $i$-query $Z_i=0$, and below an $i$-query the subtree functions do not depend on $x_i$, so their gaps vanish. Telescoping and conditional Jensen give $\sum_uw_uG_{\{i\},u}\le\E\psi(Z_i)-\psi(\E Z_i)$. Let $\xi=|\E Z_i|\le\zeta=\E Z_i^2$. Then $\E\psi(Z_i)=\zeta\psi(1)$, and the closed form gives $\xi\psi(1)-\psi(\xi)=\frac{3E}4\xi(1-\xi)-\frac14\eta((1-\xi)^2)\le\frac{3E}4\xi(1-\xi)$. Adding $(\zeta-\xi)\psi(1)\le\frac{3E}4(\zeta-\xi)$ gives $\E\psi(Z_i)-\psi(\E Z_i)\le\frac{3E}4(\zeta-\xi^2)=\frac{3E}4\Var Z_i$.
+\end{proof}
+
+\begin{lemma}[derivative variances]\label{lem:dervar}
+For every $i$ with $a_i(T)>0$,
+\[
+\sum_uw_u\,t_{\ell(u)}\min\{A_i(g_u),A_i(h_u)\}\le A_i(f)\lg a_i(T),
+\]
+and the left side vanishes if $a_i(T)=0$. Consequently
+\[
+\sum_uw_ut_{\ell(u)}\sum_SL_{S,u}\le\frac32\sum_{i:\,a_i(T)>0}A_i(f)\lg a_i(T).
+\]
+\end{lemma}
+
+\begin{proof}
+At a node querying $r\ne i$, the law of total variance applied to \eqref{eq:biasedZ} gives
+\begin{equation}\label{eq:Asplit}
+A_i(f_u)=pA_i(g)+qA_i(h)+\hf_u(\{i,r\})^2 .
+\end{equation}
+Put $X=pA_i(g)$, $Y=qA_i(h)$ and, if $X+Y>0$, $\sigma=X/(X+Y)$. The local charge is $t\min\{X/p,Y/q\}=4(X+Y)\min\{q\sigma,p(1-\sigma)\}\le4(X+Y)\sigma(1-\sigma)\le(X+Y)h(\sigma)$; the first inequality follows by distinguishing $\sigma\le p$ and $\sigma\ge p$, and the second from $1-h(\sigma)=E\sum_{j\ge1}\frac{(1-2\sigma)^{2j}}{2j(2j-1)}\le(1-2\sigma)^2$, as the coefficients $\frac{E}{2j(2j-1)}$ sum to $1$. If the children contain $\alpha,\beta>0$ occurrences of $i$, then $X\lg\alpha+Y\lg\beta+(X+Y)h(\sigma)\le(X+Y)\lg(\alpha+\beta)$ by concavity of $\lg$, and $X+Y\le A_i(f_u)$ by \eqref{eq:Asplit}. A child without occurrences of $i$ has $A_i=0$ and the local charge vanishes. Below a node querying $i$ all charges for $i$ vanish. Induction from the leaves, using $a_i=\alpha+\beta$ at nodes not querying $i$ (the tree is reduced), proves the first claim. For the second, the singleton amounts at a node sum to $\sum_i\min\{A_i(g),A_i(h)\}$, and for each $i$ we have $\sum_{S\ni i,|S|\ge2}\min\{x_S^2,y_S^2\}\le\min\{A_i(g),A_i(h)\}$; summing over $i$ counts every $S$ with $|S|\ge2$ at least twice.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:biased}]
+If $R=0$, then by \eqref{eq:biasedR} every pair has $b=0$ and every singleton has $j=d^2$, so $\Ent^+_\mu[f]\le0$. Let $R>0$. Summing Lemmas~\ref{lem:rot}, \ref{lem:rotbound} and~\ref{lem:assign} over all nodes with weights $w_u$ and using \eqref{eq:biasedR},
+\[
+\Ent^+_\mu[f]\le(2E+5E+3+\lg17)R+\sum_uw_u\sum_Sb\lg\Bigl(1+\frac{8tL_S}{b}\Bigr)+\sum_i4t_i\sum_uw_uG_{\{i\},u}.
+\]
+By Lemma~\ref{lem:potsums} the last sum is at most $3E\sum_iA_i(f)\le6ER$. Jensen's inequality with the probability weights $w_ub/R$ and Lemma~\ref{lem:dervar} bound the middle sum by $R\lg\bigl(1+12\sum_iA_i(f)\lg a_i(T)/R\bigr)$. Since $\ln2>0.693$ and $17^{10}<2^{42}$, $13E+3+\lg17<26$. This proves the first inequality of \eqref{eq:biasedmain}; the second follows from $\sum_iA_i\le2R$ and $a_i\le k$. The bound for $\Ent_\mu[\hf^{\,2}]$ follows from \eqref{eq:biasedH}.
+\end{proof}
+
+\subsection{Disjoint composition}
+
+\begin{proposition}[composition]\label{prop:compose}
+Let $f=F(g_1,\dots,g_l)$, where the $g_i$ are nonconstant functions of disjoint blocks of independent biased coordinates, and give the inputs of $F$ the product law of the block outputs, with variances $V_i=\Var_\mu[g_i]$. Then
+\[
+\Ent^+_\mu[f]=\Ent^+[F]+\sum_i\frac{J_i(F)}{V_i}\Ent^+_\mu[g_i],\qquad R_\mu[f]=R[F]+\sum_i\frac{J_i(F)}{V_i}R_\mu[g_i].
+\]
+Consequently, if $F$ and all $g_i$ satisfy $\Ent^+\le\kappa R$ under these laws, then so does $f$.
+\end{proposition}
+
+\begin{proof}
+The input $i$ of $F$ has variance $V_i$ and normalized character
+\[
+\frac{g_i-\E g_i}{\sqrt{V_i}}=\sum_{T\ne\varnothing}\frac{\widehat{g_i}(T)}{\sqrt{V_i}}\,\chi_T .
+\]
+Hence every nonempty index set of $f$ determines a nonempty set $S$ of active blocks and nonempty sets $T_i$ within them, with squared coefficient $\widehat F(S)^2\prod_{i\in S}\widehat{g_i}(T_i)^2/V_i$, and for each $i$ the factors $\widehat{g_i}(T_i)^2/V_i$ sum to $1$ over $T_i\ne\varnothing$. Splitting the logarithm in $\Ent^+_\mu$ into the outer term with the variances $V_i$ and the block terms gives the first identity, and splitting $|\bigcup T_i|-1=(|S|-1)+\sum_{i\in S}(|T_i|-1)$ gives the second.
+\end{proof}
+
+\begin{corollary}\label{cor:compose}
+\begin{enumerate}[label=(\alph*)]
+\item Let $f$ be computed by a formula with distinct input leaves in which every gate is computed by a read-$k$ decision tree on its arguments, with arbitrary arities and depth. Then $\Ent^+_\mu[f]\le(26+\lg(1+24\lg k))R_\mu[f]$ for all biases, and on uniform inputs $\Ent[\hf^{\,2}]\le(26+\lg(1+24\lg k))\Inf[f]$.
+\item If $f$ is computed by a decision tree that queries parities of pairwise disjoint nonempty blocks of variables, each block at most $k$ times, then the bound of (a) holds in the original coordinates.
+\item If $f$ is computed by a decision list whose tests are conjunctions of literals on pairwise disjoint sets of variables, then $\Ent^+_\mu[f]\le(2+4E)R_\mu[f]$ for all biases, and the constant is optimal.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Proposition~\ref{prop:compose}, Theorem~\ref{thm:biased} for each gate (whose inputs are independent with arbitrary biases), and, for uniform inputs, \eqref{eq:biasedH} with $\eta(1-\Var)\le E\Var$ and $26>E$. (b) A product $\chi$ of two signs with variances $t,t'$ has squared coefficients $t(1-t')$, $t'(1-t)$ and $tt'$, so $R=tt'$ and $\Ent^+=t\eta(1-t')+t'\eta(1-t)\le2Ett'$. Parities of arbitrary blocks are built from such gates, and the outer tree is read-$k$ in the block outputs. (c) The outer list is a read-once tree in the test outputs, the tests are read-once trees, and Theorem~\ref{thm:biasedro} applies to both; the two-variable conjunction shows optimality.
+\end{proof}
+
+\section{Limits of local charging}\label{sec:local}
+
+The proof of Theorem~\ref{thm:entropy} controls the entropy increments of Lemma~\ref{lem:pair} by the influence and, through Theorem~\ref{thm:cov}, by the covariance budget $\Cov[T]\le D(k)\Inf[f]$. We show that every argument that charges these increments node by node in this way loses a factor $\lg D(k)-O(1)$, so that Theorem~C is optimal for this class of arguments. In this section the measure is uniform. For an internal node $u$ of a reduced tree let $\Delta_u=\Ent_*[f_u]-\frac12(\Ent_*[g_u]+\Ent_*[h_u])$.
+
+\begin{definition}\label{def:localcert}
+Let $k\ge1$. A \emph{local charging certificate} with constant $A$ for read budget $k$ consists of a function $P\colon[-1,1]\to\mathbb R$ and a number $B_0\ge0$ such that
+\begin{equation}\label{eq:localcert}
+\Delta_u+P(s_u)-\tfrac12\bigl(P(s_u+d_u)+P(s_u-d_u)\bigr)\le A\,j_u+B_0\bigl(c_u-D(k)\,j_u\bigr)
+\end{equation}
+at every internal node $u$ of every reduced read-$k$ decision tree.
+\end{definition}
+
+Summing \eqref{eq:localcert} with weights $w_u$, the left side telescopes to $\Ent_*[f]+P(\E f)-\E[P(f)]$, and by Theorem~\ref{thm:cov} the right side is at most $A\Inf[f]$. This is the shape of the proof of Proposition~\ref{prop:reduction}, and Remark~\ref{rem:linearize} explains how the proof of Theorem~\ref{thm:entropy} fits this shape.
+
+\begin{proposition}\label{prop:local}
+If $k\ge16$, every local charging certificate for read budget $k$ has $A>\lg D(k)-3$. The same holds if $c_u$ is replaced by $|c_u|$ or $D(k)$ by $\lg k$ in \eqref{eq:localcert}, and certificates with $B_0=0$ have $A>\lg k-4$.
+\end{proposition}
+
+\begin{proof}
+Let $M=4^\varrho$ be the largest power of $4$ with $M\le D(k)$; then $M\ge4$ and $M>D(k)/4$. Let $\mathbf u,\mathbf v\in\{0,1\}^\varrho$ and $z\in\{-1,1\}$ be fresh uniform variables, and put
+\[
+g=z(-1)^{\mathbf u\cdot\mathbf v},\qquad h=g\,(1-2\cdot\mathbf 1[\mathbf u=\mathbf v=0]).
+\]
+Let $T$ query a fresh variable at the root, and compute $g$ and $h$ in its two subtrees by querying all $2\varrho$ bits in a fixed order and finally $z$. The variable $z$ occurs $2M$ times, every other variable at most $M$ times, and $2M\le2\lg k\le k$, so $T$ is a reduced read-$k$ tree. All means vanish, so $s=d=0$ at the root and the potential terms cancel; $j=\Pr[\mathbf u=\mathbf v=0]=1/M$ and $c=\E[gh]=1-2/M$, so $c-D(k)j\le0$. Only sets containing $z$ carry Fourier weight. At the frequency $(\alpha,\beta)$ of $(\mathbf u,\mathbf v)$, averaging over $\mathbf v$ first gives $x=\widehat g=(-1)^{\alpha\cdot\beta}/\sqrt M$, and $y=\widehat h=x-2/M$. Hence each of the $M$ pairs has $m_Sq_S=(x-y)^2/4=M^{-2}$ and $m_S\ge x^2/2=1/(2M)$, so $q_S\le2/M$. By Lemma~\ref{lem:pair}, $1-h(p_S)\ge0$ and $h(q)\ge q\lg\frac1q$,
+\[
+\Delta\ge\sum_Sm_Sq_S\lg\frac1{q_S}\ge M\cdot M^{-2}\lg\frac M2=j\lg\frac M2 .
+\]
+Thus \eqref{eq:localcert} forces $A\ge\lg(M/2)>\lg D(k)-3$. Here $c>0$, and $c-\lg k\cdot j\le c-D(k)j$, which covers the variants. If $B_0=0$, take instead the largest power of four $M\le k/2$; then $A\ge\lg(M/2)>\lg k-4$.
+\end{proof}
+
+\begin{remark}\label{rem:linearize}
+The proof of Theorem~\ref{thm:entropy} applies Jensen's inequality to tree-wide totals. Replacing each concave function by its tangent at the tree-wide average turns that proof into inequalities of the form \eqref{eq:localcert} whose constants depend on the tree only through these averages, except for the terms $\eta(d_u^2)$, which vanish in the example above. To cover such adaptive constants, consider the following relaxation: arbitrary nonnegative weighted collections of local rows (pairs of actual sibling functions with means $s\pm d$), with child and parent masses matched by mean only, remaining mass ending at the leaves $\pm1$, the constraint $\sum wc\le D(k)\sum wj$, and the scalar identities $\sum wd^2=\Var$, $\sum wj=\Inf$ and $\sum wv=2\Inf-\Var+\sum wc$ of \eqref{eq:flow}. Let $k=2^{D}$ and $M$ the largest power of four with $M\le D/\lg D$. Take $D$ levels of total weight $1$ each, consisting of the rows of the proof above, followed by one level of dictators. Then $\Var=1$, $\Inf=1+D/M$, $\sum wc=D(1-2/M)\le D\Inf$ and $\sum wv=D+1$, and the entropy credited is at least $\frac DM\lg\frac M2$. The ratio is at least $\frac{D/M}{1+D/M}\lg\frac M2=(1-o(1))\lg D=(1-o(1))\lg\lg k$. These levels need not fit together into a single tree, so this is not a lower bound for the entropy-influence ratio of read-$k$ trees; arguments that use the consistency of children, their influences or their spectra across levels can escape the obstruction.
+\end{remark}
+
+\section{Verification}\label{sec:verify}
+
+The companion script \texttt{verify\_fei\_paper.py} uses only the Python standard library, is deterministic, and refuses to run with assertions disabled. It caps its address space at $96$ MiB; on a standard Linux machine it completes in about $17$ seconds with peak resident memory about $33$ MiB. All certification steps use integers and rationals.
+
+\paragraph{Rigorous logarithms.} For a positive rational $x$ the script extracts a power of two so that $1\le x<2$, sets $a=(x-1)/(x+1)$, and uses $\ln x=2\sum_{j\ge0}a^{2j+1}/(2j+1)$ with $24$ terms, each rounded down in units of $2^{-96}$, plus a rigorous upper bound $2a^{49}/(49(1-a^2))$ for the tail. Division by the endpoints of the enclosure of $\ln2$ gives enclosures of $\lg x$ in units $2^{-64}$, exact on powers of two. Every quantity added in a test uses an upper bound and every quantity subtracted uses a lower bound.
+
+\paragraph{What is checked.}
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item \emph{Lemma~\ref{lem:Kcert}:} the four tangent-line tests, with exact rational $a_0,z_0$.
+\item \emph{Lemma~\ref{lem:FGcert}:} the coefficient sums, the boundary-strip inequalities, and the exhaustive subdivisions; $U$ is evaluated by an exact integer Chebyshev recurrence at grid points $i/2^{16}$ and rounded once.
+\item \emph{Theorems~\ref{thm:cov}, \ref{thm:exact} and Proposition~\ref{prop:distinct}:} the recurrence $\max_j\{\cdot\}$ for the optimal split equals $D(k)$ for $k\le256$; inequality \eqref{eq:Dsplit} on a grid; the selector trees for $k=1,\dots,65$ via exact sparse Fourier expansions; and the closed formulas of Proposition~\ref{prop:distinct}.
+\item \emph{Theorem~\ref{thm:var}:} the tree $P^{(2)}_0$ is built node by node; an exact recursive Fourier computation returns $\Cov=203/128$, $\Var=1$ and $\Inf=461/256$; the integer inequality $2^{203}>3^{128}$; the intermediate influences $\frac34,\frac54,\frac{189}{128}$; identity \eqref{eq:amp} at many rational means and contraction factors; and dyadic approximations of $\frac{\sqrt5-1}2$.
+\item \emph{Theorem~\ref{thm:entropy}:} on all $16430$ reduced trees on three variables, on $10000$ seeded random read-$k$ trees with $k\in\{1,2,3,4,8\}$ and on $4836$ structured trees (threshold functions, exact Hamming layers, parity, tribes, address functions and correlated gadgets), the script compares the node identities, Lemma~\ref{lem:local}, the flows and the bounds \eqref{eq:covbound}, \eqref{eq:entropy}, \eqref{eq:closed} with a full Walsh-Hadamard transform of the truth table. It also checks the pre-maximization expression of \eqref{eq:closed} for $B\in\{\frac18,\frac12,1,\frac32,2,3,7,10,1024,2^{30}\}$, confirming that no lower bound on $B$ is needed.
+\item \emph{Lemma~\ref{lem:overlap} and Theorem~\ref{thm:small}:} the overlap inequality and the strong form $\Ent[\hf^{\,2}]\le C\Inf-\lambda\Var+\rho\mathcal O$ on all three-variable trees and $600$ random trees.
+\item \emph{Theorem~\ref{thm:witness}:} the read-once recursion is first compared, for $48$ random split rules on the grids $2^{-2}\mathbb Z$, $2^{-3}\mathbb Z$ and $2^{-4}\mathbb Z$ and every starting mean, with the explicit trees and their exact sparse Fourier expansions; then the witness is evaluated as described in the proof.
+\end{enumerate}
+The script also retains a few consistency checks of auxiliary statements that are not used in this paper (product measures, parity queries and unfolded branching programs). The finite tests in (3)-(6) are consistency checks of analytic statements; the computations in (1), (2) and (7) are parts of the proofs of Theorems~\ref{thm:small} and~\ref{thm:witness}.
+
+\paragraph{The read-once certificate.} The second script \texttt{verify\_fei\_certificates.py} carries out the computations of Sections~\ref{sec:roupper} and~\ref{sec:rolower}. It uses only the Python standard library, caps its address space at $220$ MiB, and, if a C compiler is available, compiles three embedded integer loops (policy evaluation, policy improvement and the bisection of Lemma~\ref{lem:rowtest}) into a temporary library; the option \texttt{--pure} runs the same loops in Python, and \texttt{--cross-check} repeats the final coverage test with Python integers. With the compiled loops the full run takes about $36$ seconds with peak resident memory about $140$ MiB. All certification steps use integers: the entropy table is enclosed as described in Section~\ref{sec:roupper}, every quantity added in a test is rounded down for the upper certificate and up for the lower certificate, and the $128$-bit intermediates of the bisection test are needed only in the compiled version. The search that produces the integers $u_i$ and $p_i$ is heuristic (its first candidate fails $2307$ tests and is discarded); only the final full pass with zero failures is used. As an independent control, the tests (V1) to (V4), the coverage of (V3) with exact rational thresholds and the inequalities \eqref{eq:supersol} were re-implemented from the mathematical description in this paper, sharing no code with the script; the re-implementation also finds no failure, with the same number $114\,494\,117$ of bisections. The entropy table was compared at every knot with correctly rounded decimal logarithms; the largest deviation is below one unit. The script also runs exploratory consistency checks of the analytic statements of Sections~\ref{sec:biased} and~\ref{sec:local}: exact biased Fourier transforms of all three-variable trees at two bias vectors and of random four-variable trees, the composition identities of Proposition~\ref{prop:compose}, and exact Walsh transforms of the rows in the proof of Proposition~\ref{prop:local} up to $M=65536$. These checks supply no premise to the proofs.
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Is $\Ent[\hf^{\,2}]\le C\Inf[f]$ true for read-$k$ decision trees with $C$ independent of $k$? The doubly logarithmic growth in Theorem~C comes only from the term $\lg B$, that is, from the tree covariance, which can be as large as $D(k)\Inf[f]$ while the entropy vanishes. By Proposition~\ref{prop:local}, an improvement must use information that is not local to a single node, such as the consistency of sibling spectra across levels.
+\item Determine the growth of $\sup\Cov[T]/\Var[f]$ over read-$k$ trees. Theorem~\ref{thm:var} gives at least $\frac{1+\sqrt5}2\log_3k$ for $k=3^m$, and \cite[Lemma~2.7]{WWW14} gives at most $k-1$.
+\item Find a closed form or a finite description of the read-once constant $C_*=4.2491015206\ldots$ of Theorem~\ref{thm:roconst}, or of the extremal martingale tree of Proposition~\ref{prop:extremal}. Is the optimal policy on fine grids eventually self-similar?
+\item Is the factor in Theorem~\ref{thm:biased} of order $\lg\lg k$ for biased inputs as well, with an absolute additive constant much smaller than $26$?
+\end{enumerate}
+
+\section*{Acknowledgments}
+
+This work was carried out with extensive assistance from AI systems. Large language models from two different model families were used to develop and test the proofs, to search for counterexamples, to write the verification code, to carry out independent adversarial checks of all arguments and computations, and to draft the manuscript. The author directed the project and takes full responsibility for the content, including any errors. No funding was received for this work.
+
+\paragraph{Code availability.} Two verification scripts, described in Section~\ref{sec:verify}, accompany this manuscript: \texttt{verify\_fei\_paper.py} and \texttt{verify\_\allowbreak fei\_\allowbreak certificates.py}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Eri26}
+L.~Eriksson.
+\newblock Bellman-Lyapunov potentials for the Fourier entropy-influence conjecture: near-tight read-once formula and decision-tree bounds, golden-ratio obstruction, and product-measure extensions.
+\newblock Manuscript ARR-2026-65BYD2V21B97SAMY, AIRR, 1 December 2026. Not peer reviewed.
+\newblock \url{https://airr.science/papers/ARR-2026-65BYD2V21B97SAMY/}.
+
+\bibitem{FK96}
+E.~Friedgut and G.~Kalai.
+\newblock Every monotone graph property has a sharp threshold.
+\newblock \emph{Proceedings of the American Mathematical Society}, 124(10):2993--3002, 1996.
+
+\bibitem{KMS12}
+N.~Keller, E.~Mossel and T.~Schlank.
+\newblock A note on the entropy/influence conjecture.
+\newblock \emph{Discrete Mathematics}, 312(22):3364--3372, 2012.
+
+\bibitem{OT13}
+R.~O'Donnell and L.-Y.~Tan.
+\newblock A composition theorem for the Fourier entropy-influence conjecture.
+\newblock In \emph{Proceedings of the 40th International Colloquium on Automata, Languages and Programming (ICALP)}, Lecture Notes in Computer Science 7965, pages 780--791. Springer, 2013.
+\newblock arXiv:1304.1347.
+
+\bibitem{OWZ11}
+R.~O'Donnell, J.~Wright and Y.~Zhou.
+\newblock The Fourier entropy-influence conjecture for certain classes of Boolean functions.
+\newblock In \emph{Proceedings of the 38th International Colloquium on Automata, Languages and Programming (ICALP)}, pages 330--341, 2011.
+\newblock Full version: \url{https://www.cs.cmu.edu/~odonnell/papers/fei.pdf}.
+
+\bibitem{Sha18}
+G.~Shalev.
+\newblock On the Fourier entropy influence conjecture for extremal classes.
+\newblock arXiv:1806.03646v2, 2019.
+
+\bibitem{WWW14}
+A.~Wan, J.~Wright and C.~Wu.
+\newblock Decision trees, protocols and the entropy-influence conjecture.
+\newblock In \emph{Proceedings of the 5th Conference on Innovations in Theoretical Computer Science (ITCS)}, pages 67--80. ACM, 2014.
+\newblock arXiv:1312.3003.
+
+\end{thebibliography}
+
+\end{document}

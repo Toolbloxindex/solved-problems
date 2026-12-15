@@ -1,0 +1,856 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bm}
+% Give extensible math delimiters their ordinary Unicode values on copy.
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+\usepackage[margin=26mm,headheight=14pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{booktabs,graphicx,microtype,enumitem,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{15374D}
+\definecolor{link}{HTML}{146063}
+\usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,bookmarks=false]{hyperref}
+\hypersetup{pdfauthor={Tom\'as Correia},pdftitle={Weighted SWAP bounds and approximation algorithms for SU(d) Quantum Max-Cut}}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.6em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.5pt}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\allowdisplaybreaks[2]
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Weighted SWAP bounds and $SU(d)$ Quantum Max-Cut}
+\fancyhead[R]{\small Tom\'as Correia}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\artitle}[1]{\textit{#1}}
+\title{\vspace{-1.3em}\color{ink}\bfseries Weighted SWAP bounds and approximation\\algorithms for $SU(d)$ Quantum Max-Cut}
+\author{Tom\'as Correia\\[3pt]
+\small Independent Researcher, Delft, The Netherlands\\
+\small ORCID \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}
+\quad\href{mailto:research@tomdco.com}{\texttt{research@tomdco.com}}}
+\date{\small Preprint v1.0 \quad 15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the weighted sum of antisymmetric two-site projectors on qudits. Its negative SWAP part is bounded by a maximum-weight simple $(d-1)$-matching on up to eight sites, on graphs whose vertices of degree at least $d$ induce a bipartite graph, and in explicit ranges of large local dimension including $n\le d+2$. We also give a scaled bound on all graphs. Independently of the unresolved general matching inequality, a polynomial-time algorithm achieves an expected ratio of $0.67355$ for qutrits and a deterministic ratio strictly above $1/2$ for every $d\ge4$. The surplus is at least of order $(\log\log d/\log d)^2$ for large $d$. The proof combines a finite integer calculation, ordered tuples, small entangled blocks, Gaussian rounding and metric partitions.
+\end{abstract}
+\section*{Introduction}
+Let $H=(V,E)$ be finite and simple, $n=|V|$, $w_e\ge0$, and $W=\sum_e w_e$. Delete zero weights when discussing the support. Write
+\[
+A(w)=-\sum_e w_e S_e,\qquad
+ h_e^{(d)}=(I-S_e)/2,\qquad
+ \sum_e w_e h_e^{(d)}=(WI+A(w))/2 .
+\]
+We abbreviate $A(w)$ to $A$. Here $I$ denotes the identity and $S_e$ interchanges two factors of $(\mathbb C^d)^{\otimes V}$, $d\ge2$. Each swap is a self-adjoint involution, so $h_e^{(d)}$ projects onto the antisymmetric subspace. The operators commute with $U^{\otimes V}$ for every $U\in SU(d)$.
+
+The $SU(d)$ Quantum Max-Cut problem asks for states of high energy for the displayed projector sum. Write $\operatorname{OPT}$ for its largest eigenvalue, $p_e=\operatorname{Tr}(\rho h_e^{(d)})$ and $y_e=[z_e]_+$ for the positive part of $z_e=2p_e-1$. A simple $b$-matching is an edge subset with degree at most $b$ everywhere, and $M_b(w)$ is its maximum possible weight. We take $b=d-1$ unless otherwise specified.
+
+\begin{theorem}[Weighted matching bounds] The inequality $A\preceq M_b(w)I$ holds for arbitrary nonnegative weights in each of the following regimes.
+
+\begin{itemize}
+\item $n\le8$, by a finite exact computation and the polytope reduction below.
+\item $n\le d+2$, or $r=n-d>0$ with $n\ge7r^2-5r-1$, by the ordered tuple argument in Section~11 and the finite theorem.
+\item The vertices of degree at least $d$ in the positive support induce a bipartite graph.
+\item $d=2$.
+\end{itemize}
+
+For all graphs and $d\ge3$, the bound holds with $M_b(w)$ multiplied by $L_b/(L_b-1)$, where $L_2=15$ and $L_b$ for $b\ge3$ is the least odd integer at least $\max(6b-3,3b+6)$.
+\end{theorem}
+We leave the inequality open for unrestricted graphs and dimensions. The qubit case is known and is reproved in Section~2.
+
+\begin{theorem}[Polynomial-time approximation] For nonnegative rational input weights and $d=3$ the expected approximation ratio is at least \textbf{0.67355}. For $d\ge4$ a deterministic ratio is the explicit one-variable minimum in (35). It exceeds $1/2$ for every such $d$ and is at least
+\[
+\frac12+\Omega\left(\frac{(\log\log d)^2}{(\log d)^2}\right)
+ \quad\text{as }d\longrightarrow\infty .
+\]
+The guarantees are unconditional. They hold for the energy of the output divided by the largest eigenvalue of the weighted sum of antisymmetric projectors, with the expectation taken over the algorithm for $d=3$.
+
+\end{theorem}
+
+The table gives certified lower bounds, with the second column using only the 2-matching construction.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$d$ & Matching and cycle blocks alone & Combined guarantee \\
+\midrule
+3 & $2/3$ & 0.67355 \\
+4 & $699/1064$ & 0.65779 \\
+5 & $179/290$ & 0.61889 \\
+6 & $2629/4428$ & 0.59575 \\
+10 & $15657/28340$ & 0.55624 \\
+20 & $202507/385480$ & 0.53375 \\
+50 & formula (30) & 0.52311 \\
+100 & formula (30) & 0.52147 \\
+1000 & formula (30) & 0.51762 \\
+10000 & formula (30) & 0.51486 \\
+1000000 & formula (30) & 0.50944 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The algorithm takes rational weights in binary. The operator inequalities permit arbitrary nonnegative real weights. Delete isolated sites and zero edges as convenient. For $W=0$ use the trivial zero-energy guarantee, and when $d\ge |V|$ a single alternating state attains $W$. Thus polynomial dependence on $d$ below is harmless. Output means a classical description of a state with efficiently evaluable energy. Mixed states, uniform finite ensembles and compact representation-theoretic descriptions are allowed.
+
+\textbf{Relation to prior work.} Klep, Štrekelj and Volčič \cite{ksv} study qudit SWAP algebras and convergent semidefinite hierarchies. They compute exact spectra for stars (Theorem~7.2) and solve a large family of complete bipartite instances. Their star optimum $2(n+d-2)$ for $2\le d\le n$ corresponds to $(n+d-2)/2$ in projector units here. The unweighted star formula and the representation theory below are background. We use them to treat weighted equality, blossom inequalities and rounding. For qubits the weighted bound follows from the token-graph reductions of Apte, Parekh and Sud \cite{aps} and the spectral bounds of Bakshi et al.\ \cite{bbkl}.
+
+Carlson et al.\ \cite{carlson} give a product-state algorithm for antisymmetric projectors. Eriksson \cite{er1,er2,er3} already reports guarantees above $1/2$ using entangled blocks. The calculations here strengthen the scaling and cycle estimates, combine small blossom constraints with Gaussian rounding at $d=3$, and give a separate metric construction for $d\ge4$. These guarantees do not assume the full matching conjecture.
+
+\textbf{Guide to the proof.} Sections 1 to 8 distinguish the fixed-graph spectral maximum from its least monotone majorant and establish the local inputs. Sections 9 to 11 prove Theorem~1. Sections 12 to 15 prove Theorem~2, with Section 16 comparing simpler rules. The two census computations serve different purposes. Only the second is needed for the approximation theorem.
+
+AI tools assisted with mathematical development, implementation and writing. A second AI model family independently audited both arguments, reran the exact computations and tested selected cases by separate numerical methods.
+
+\section{Spectral and monotone bounds}
+
+Two different optimizations are useful. Even for qubits the matching number can strictly exceed the largest eigenvalue. The parameter that recovers weighted matching is the \textbf{least coordinatewise nondecreasing upper bound}. The pointwise optimal constant can decrease when an edge is added. Both have graph-only formulas.
+
+Write $n=qd+r$ with $0\le r<d$. Form the following finite weighted graph $X_d(H,w)$.
+
+\begin{itemize}
+\item Its vertices are the words on $V$ with $q+1$ occurrences of each of the first $r$ letters and $q$ of each remaining letter in $[d]$.
+\item For every pair of words differing by exchanging distinct letters along $e$, join them once with weight $w_e$. Omit loops. Write $N$ for the number of words.
+\end{itemize}
+
+For a spanning forest $D$ of this graph, including all isolated vertices, write $\mathcal C(D)$ for its components. Define a polynomial using only forest counts, sizes and weights,
+\[
+P_w(t)=\sum_D (-1)^{|D|}(t+W)^{N-|D|}
+       \prod_{a\in D}w(a)\prod_{C\in\mathcal C(D)} |C| .
+ \tag{1}
+\]
+Here $|D|$ counts forest edges. Let $w_F$ retain exactly the weights on $F\subseteq E$, with its own total $W_F$. In particular $P_0(t)=t^N$. For a real-rooted polynomial write $R(P)$ for its largest root. Our two graph parameters are
+\[
+\boxed{\quad a_d(H,w)=R(P_w),\qquad
+ \mu_d(H,w)=R\left(\prod_{F\subseteq E}P_{w_F}\right)
+              =\max_{F\subseteq E}a_d(H,w_F).\quad}
+ \tag{2}
+\]
+Both values are algebraic over the field generated by the edge weights. Formula (1) is expensive. Section 4 gives a much smaller exact calculation. Neither a polynomial-time algorithm nor a finite linear packing formula is assumed.
+
+\textbf{Spectral reformulation.} Equations (1) to (3) apply the rooted-forest expansion of Kelmans and Chelnokov \cite{kc} to the balanced-word Schreier graph of the interchange process \cite{clr}. All polynomials in (2) are real-rooted. For every $d,H,w$,
+\[
+\boxed{
+ \begin{gathered}\lambda_{\max}(A(w))=a_d(H,w)\le\mu_d(H,w),\\
+ \lambda_{\max}\left(\sum_e w_e h_e^{(d)}\right)
+       =\frac{W+a_d(H,w)}2\le\frac{W+\mu_d(H,w)}2 .\end{gathered}}
+ \tag{3}
+\]
+Thus $A(w)\preceq cI$ is equivalent to an energy upper bound $(W+c)/2$. Moreover
+\[
+\mu_d(H,w)=
+ \max_{\rho}\sum_e w_e[-\operatorname{Tr}(\rho S_e)]_+
+ =\max_{0\le u\le w} a_d(H,u),\qquad
+ \mu_2(H,w)=\max_{M\text{ matching}}\sum_{e\in M}w_e .
+ \tag{4}
+\]
+The maximum ranges over positive semidefinite states of trace one. The positive part $[x]_+=\max(0,x)$ is taken after expectation. Thus (2) gives the best possible constant for positive-part monogamy and the unique least monotone majorant of the fixed-graph answer. For $d\ge3$ even $\mu_d$ can be irrational at unit weights and cannot in general be expressed as a finite maximum of linear weight functions. Section 6 proves this on paths.
+
+\textbf{Finite equality test.} For a given weighted graph, put $a=R(P_w)$. A finite necessary and sufficient test for equality in the upper bounds in (3) is
+\[
+\boxed{\qquad P_{w_F}^{(j)}(a)\ \ge0
+       \quad(F\subseteq E,\ 0\le j\le N).\qquad}
+ \tag{5}
+\]
+This decision procedure works with ties and arbitrary nonnegative real weights. It can use the smaller block polynomials in Section 4 separately. Structural descriptions for several families and for supports with equality for every weighting follow below. The test involves up to $2^{|E|}$ determinants. It needs no optimization over quantum states.
+
+\subsection{Derivation of the spectral formulas}
+
+\textbf{One sector suffices.} The word basis splits by letter counts. To move one occurrence from a more frequent letter $i$ to a less frequent $j$, let $U$ sum all such single-site replacements and let $D=U^*$ be the reverse replacement on the full word space. On a sector of counts $m$,
+\[
+DU-UD=(m_i-m_j)I .
+\]
+Replacements at different sites cancel. Replacements at the same site give the indicated diagonal. Hence $\|Uv\|^2=\|Dv\|^2+(m_i-m_j)\|v\|^2$, so $U$ is injective there if $m_i>m_j$. It intertwines every permutation. Repeatedly move from largest to smallest while their difference is at least two. Each step decreases $\sum m_i^2$ and preserves every eigenvalue present. Relabeling letters gives the sector of (1). Its spectrum as a set is the full spectrum, including when $n<d$ or $n=0$.
+
+\textbf{Forest calculation.} On this sector $WI+A(w)$ is exactly the ordinary weighted graph Laplacian $L_X$ of $X_d$. A pair with equal letters contributes zero and a pair with different letters gives the two-vertex Laplacian on each moved pair of words. For an oriented incidence matrix $B$ with columns $b_a$, $L_X=\sum_a w(a)b_ab_a^T$. Expanding $\det(sI-L_X)$ by multilinearity gives, for each edge set $D$ of size at most $N$, the term
+\[
+s^{N-|D|}(-1)^{|D|}\prod_{a\in D}w(a)
+          \det(B_D^T B_D).
+\]
+Indeed, selecting the nonidentity columns first gives principal minors. Expanding each minor of the product sums squares of equal-size incidence minors with the indicated weights. This follows by distributing the products in the determinant, dropping repeated intermediate indices by alternation and collecting permutations of each index set. The same expansion gives the displayed Gram determinant. A cycle makes the columns dependent. In a tree with $k$ vertices, deleting any one row leaves a determinant of absolute value one, by stripping leaves other than the deleted root. In a forest a nonzero square minor must omit precisely one row per component by block sizes. There are $\prod_C |C|$ such choices. Thus $\det((t+W)I-L_X)=P_w(t)$. Real symmetry proves the first assertion and the fixed-graph formula.
+
+\textbf{Monotonicity and equality.} For a density matrix $\rho$ put $z_e=-\operatorname{Tr}(\rho S_e)$. Maximizing $\sum_e u_e z_e$ over $0\le u\le w$ keeps exactly the positive coordinates, with arbitrary decisions at zero. Equivalently, $a_d(H,u)$ is convex in $u$ as a maximum of linear functions, so one of the box corners maximizes it. Maximizing over $\rho$ and the box in either order gives (4) except for the qubit specialization. Every nondecreasing majorant at $w$ must dominate every $a_d(H,u)$ in this box. The maximum itself is nondecreasing. To see (5), a monic real-rooted polynomial has no root above $a$ precisely when all Taylor coefficients at $a$ are nonnegative. One direction follows by factoring into linear terms in $t-a$. The other follows by evaluating at $t>a$. The empty graph gives both constants zero. On disjoint components both constants add, since the eigenvectors of the component operators have a tensor product basis and the edge selections are independent.
+
+The spectral decomposition also gives a sum of squares. For the distinct roots $s$ of $P_w$, let
+\[
+L_s(x)=\prod_{\substack{t\text{ distinct root of }P_w\\t\ne s}}\frac{x-t}{s-t}.
+\]
+For $c=a_d$ or $\mu_d$,
+\[
+cI-A(w)=\sum_s (c-s)L_s(A(w))^*L_s(A(w)).
+ \tag{6}
+\]
+On every eigenvector only its own root contributes. Thus for $c=\mu_d$ the saturating states exist exactly under (5) and are precisely those supported on the $a_d$ eigenspace in that case.
+
+\section{Why matching reappears exactly for qubits}
+
+We give a direct endpoint-deletion proof of the known qubit bound \cite{aps,bbkl}. The three-site identity identifies precisely where this proof uses dimension two.
+
+Set $T_e=I-S_e$ and let $\Pi^-_{ijk}$ be the orthogonal projection onto the alternating subspace on three sites. The signed average of permutations is this projection, since multiplying it by any permutation multiplies it by the sign and it fixes alternating vectors. For adjacent edges $e,f$ on sites $i,j,k$ with outer pair $g$,
+\[
+T_eS_f+T_fS_e=T_g-6\Pi^-_{ijk}.
+ \tag{7}
+\]
+Expanding the six signed permutations proves the formula. For qubits the last projector vanishes because every basis triple repeats a letter. For $d\ge3$ the left side is $-4I$ on alternating triples. More generally the signed sum on $d+1$ sites vanishes by pairing terms at a repeated letter. Substituting zero for the three-site correction in higher dimensions would give a false proof.
+
+Let $m$ be maximum matching weight, $B=mI-A(w)$, and $B_e=m_eI-A(w|_{H-e_{\rm ends}})$ on deleting both endpoints of $e$, extended by identities. Here $m_e$ is the maximum matching weight on the residual graph, and $e\triangle f$ in (8) denotes the outer pair. Then $\delta_e=m-w_e-m_e\ge0$ by adding $e$ to a residual matching. For qubits
+\[
+(W+m)B=B^2+\tfrac12\sum_e w_e T_e(B_e+\delta_e I)T_e
+       +\sum_{\{e,f\}\text{ adjacent}} w_ew_f T_{e\triangle f}.
+ \tag{8}
+\]
+Indeed $((W+m)I-B)B=\sum_e w_eT_eB$. Equal edges use $T_e S_e=-T_e$, adjacent pairs use (7), and disjoint terms commute with $T_e$, which satisfies $T_e^2=2T_e$. This gives (8). Induct on the vertex count, starting with $W=0$. Each sandwich is positive by induction, $T_g=T_g^*T_g/2$, and $W+m>0$ in the remaining case. For each eigenvalue $\beta$ of $B$ we get $(W+m)\beta\ge\beta^2$, hence $\beta\ge0$ and $A(w)\preceq mI$. This also bounds every deletion. A maximum matching alone attains $m$ on the tensor product of its alternating pairs. This finishes (4).
+
+\textbf{Qubit equality criterion.} For $a_2=\mu_2$ the following condition is necessary. In each nonsingleton connected component of the positive support there must be a bipartition $U,V$ with $|U|=a\le b=|V|$, and every injection $U\to V$ must have the same weight sum, counting missing edges as zero. These conditions are also sufficient.
+
+By additivity it suffices to prove the criterion on one nonsingleton connected component. For necessity take a unit vector in the kernel of $B$. By (8) every swap of the ends of a two-edge walk fixes it. Swaps along a connected graph generate all permutations of its vertices, since conjugating along paths produces every transposition. Even walks therefore give symmetry on each side in the bipartite case. An odd cycle would give even walks between every pair by detouring around it, forcing full symmetry, which gives $-W<m$ on that component. In the bipartite case all cross-pair expectations coincide. The qubit star bound applied to all $b$ opposite vertices makes the common $z$ at most $1/b$. Hence $m\le W/b$. A uniformly random injection has expected weight $W/b$, and every injection has weight at most $m$. This proves necessity. Conversely every matching can be completed to an injection using the full array including zero entries, so the common sum is $m=W/b$. In the two-row shape $(b,a)$ of Section 4 the row-filled tableau is symmetric within both sides and has total negative swap on all cross pairs equal to $a$ by the content formula. Thus each cross expectation is $1/b$, giving sufficiency.
+
+\section{General support and cut bounds}
+
+For every $d$,
+\[
+a_d\le 2\,\operatorname{MaxCut}_d(H,w)-W,\qquad
+ \mu_d\le\operatorname{MaxCut}_d(H,w)\le W .
+ \tag{9}
+\]
+Here a cut counts edges whose endpoints have different colors among $d$ choices. On the equal-letter subspace $-S_e=-I$, and on distinct letters $-S_e\preceq I$. Consequently $-S_e\preceq 2D_e-I$, where $D_e$ is the diagonal distinct-letter indicator. Sum and take the largest diagonal entry. For $\mu_d$ apply the same bound to every deletion and use $2C_F-W_F\le C_F\le C_E$ for the respective maximum cuts. In particular maximum weight of a $K_{d+1}$-free subgraph is an upper bound since cross edges of a $d$-coloring contain no such clique. For unit weights the cut bound also implies the Turán bound $\mu_d\le\binom n2-\sum_i\binom{\beta_i}2$, where $\beta$ lists the balanced color sizes. Moving a vertex from a largest to a smallest class strictly decreases the number of within-class pairs whenever their sizes differ by at least two. Maximum $(d-1)$-colorable or $K_d$-free subgraph weight fails on $K_d$.
+
+\textbf{Exact saturation at $W$.} Either constant equals $W$ exactly when every positive component has at most $d$ sites. Equality forces $S_e=-I$ on a common vector for every positive edge, since $I+S_e\succeq0$. The generating argument above makes each component alternating. A repeated letter rules this out for size greater than $d$. Conversely antisymmetrizing distinct letters on each component gives a nonzero product witness. For $\mu_d=W$ no positive edge can have been deleted. In fact equality $\mu_d=\operatorname{MaxCut}_d$ has the same characterization. Indeed if $F$ attains $\mu_d=C_E$, then $C_E=a_d(w_F)\le2C_F-W_F\le C_F\le C_E$. Hence $a_d(w_F)=W_F=C_E$, so every retained component has size at most $d$. Give all sites within each such component distinct colors, with independent uniform permutations of the colors across components. Every retained edge is cut. Any omitted edge within one component is also cut with certainty, and one between components is cut with probability $(d-1)/d$. Thus any omitted positive weight would increase the expected cut beyond $C_E$, a contradiction.
+
+\textbf{All supports giving $a_d=\mu_d$ for every weighting.} They are exactly the graphs with component sizes at most $d$. For the converse direction take a tree on $d$ vertices in a larger component and one more edge from this tree to an outside vertex. Give the tree unit weights. Its top space is the alternating line on its $d$ sites tensored with arbitrary outside factors. The one-site density on that line is $I/d$, as follows by expanding the normalized signed permutation sum of all $d$ letters. Hence every top vector has expectation $-1/d$ on the added negative swap, using $\operatorname{Tr}((R\otimes T)S)=\operatorname{Tr}(RT)$ by matrix entries. For all sufficiently small positive weights $\epsilon$ on that edge the top value strictly falls. Otherwise along a sequence $\epsilon\downarrow0$ unit maximizers with value at least the old top would have nonnegative expectation on the added term. A converging subsequence would limit to an old top vector with that property, a contradiction. Deleting the edge retains the old value. The strict gap survives sufficiently small positive weights on all remaining edges since each constant changes by at most the sum of absolute weight changes, by (3) and (4).
+
+\section{Specht modules and the content formula}
+
+For a partition $\lambda\vdash n$ draw left-justified rows of lengths $\lambda_1\ge\lambda_2\ge\cdots$. A standard tableau fills the boxes by $1,\ldots,n$ increasing along rows and columns. The content of box $(i,j)$ is $j-i$, and $c_k(T)$ denotes the content of the box occupied by $k$. On an orthonormal basis $v_T$ of this shape set
+\[
+s_i v_T=u v_T+\sqrt{1-u^2}\,v_{T'},\qquad
+ u=\frac1{c_{i+1}(T)-c_i(T)},\qquad T'=(i,i+1)T .
+ \tag{10}
+\]
+Omit the second term for a nonstandard exchange. Such an exchange is exactly a pair of adjacent boxes in one row or column, so $u=\pm1$. Incomparable boxes have content difference of absolute value at least two.
+
+We include the standard construction to make the spectral and tuple arguments use the same basis. For general background see \cite{james}.
+
+\begin{enumerate}
+\item On a two-tableau pair (10) has diagonal $u,-u$ and common off-diagonal $\sqrt{1-u^2}$, so it squares to the identity. Distant exchanges commute. For three consecutive entries let their contents be $x,y,z$ and put $a=1/(y-x)$, $b=1/(z-y)$, $c=1/(z-x)$, with $A,B,C$ the respective square roots in (10). The contents are distinct since two boxes on one diagonal require at least two intervening entries. Expanding $s_i s_{i+1}s_i$ in the order $xyz,yxz,xzy,zxy,yzx,zyx$ gives
+   \[
+(a^2b+A^2c,\ aA(b-c),\ aBc,\ aBC,\ bAC,\ ABC).
+\]
+   For $s_{i+1}s_i s_{i+1}$ the first three become $b^2a+B^2c,\ bAc,\ bB(a-c)$ and the rest agree. Use $ab=c(a+b)$. Invalid moves have zero coefficient. These relations present the permutation group. Indeed every word reduces to a word on the first $n-1$ letters followed by $r_j=s_{n-1}\cdots s_j$ or $r_n=1$. To append $s_i$ to $r_j$, commute it left for $i<j-1$, extend or cancel the end for $i=j-1,j$, and use $r_j s_i=s_{i-1}r_j$ by the braid relation for $i>j$. Thus there are at most $n!$ elements and adjacent exchanges generate all $n!$ permutations.
+
+\item In this representation $J_k=\sum_{i<k}(i,k)$ is diagonal with entries $c_k(T)$. Start at $J_1=0$ and use $J_{k+1}=s_k J_k s_k+s_k$. On a pair with contents $x,y$ the off-diagonal vanishes by $u(x-y)+1=0$ and the new diagonals are $y,x$. For a single tableau the increment is $u=\pm1$. Thus
+   \[
+\sum_{i<j}(i,j)=c(\lambda)I,\qquad
+   c(\lambda)=\sum_i\left[\binom{\lambda_i}{2}-(i-1)\lambda_i\right].
+   \tag{11}
+\]
+
+\item The joint content list determines the tableau including its shape, since addable boxes have distinct contents. Products of univariate interpolation polynomials in the $J_k$ therefore select individual basis lines even in the sum of all shapes. Any two standard tableaux of one shape are connected by allowed adjacent exchanges. To transform one ordering of the boxes into another, successively move the next desired box left past the boxes preceding it in the remaining list. They are incomparable to it since the two orders disagree. Sandwiching (10) between the line projections supplies nonzero multiples of matrix units along this connected graph. Products supply every matrix unit. In particular these representations are irreducible.
+
+\item For completeness let $U$ add one box in all possible ways on the orthonormal basis of partitions and $D=U^*$ remove one. Then $DU-UD=I$. There is one more addable than removable corner, by grouping equal row lengths. For distinct shapes of the same size a common upper neighbor exists exactly when they differ by moving one box, and then the union and intersection give the unique common upper and lower neighbors. Thus $D U^k\varnothing=kU^{k-1}\varnothing$, where $\varnothing$ denotes the empty basis shape. The squared norm of $U^n\varnothing$ is $n!$, and its coordinates count standard tableaux by recording addition order. The sum of squared block sizes is therefore $n!$. By step 3 the group algebra maps onto the direct sum of full matrix algebras, now of the same dimension, so this is an isomorphism. In any unitary representation the diagonal units split the space orthogonally and the other units identify the ranges within each block. This proves decomposition into copies of precisely these possible blocks.
+
+\item In the tensor representation no shape with more than $d$ rows occurs. A column-filled tableau of such a shape would alternate on the first $d+1$ letters, contradicting the vanishing signed sum. Every shape with at most $d$ rows does occur. Fill its rows successively and take the corresponding $v_T$, fixed by permutations within each row by (10). Assign a different letter to each row in a word $x$. The equivariant map $|\pi x\rangle\mapsto \pi v_T$ is well defined since the stabilizer of $x$ fixes $v_T$. Its image is the full irreducible block and its adjoint embeds that block. By Section 1 the balanced sector also contains all these blocks, since the transfers intertwine the group.
+
+\end{enumerate}
+Writing $S_e^\lambda$ for the transpositions in (10), it follows that
+\[
+a_d=\max_{\substack{\lambda\vdash n\\\ell(\lambda)\le d}}
+ R\left(\det\left(tI+\sum_e w_e S_e^\lambda\right)\right).
+ \tag{12}
+\]
+For $n=0$ use the trivial one-dimensional block. Transposing every diagram changes all contents to their negatives. Changing basis signs according to the parity of the tableau order flips the off-diagonals of (10). Thus tensoring with the permutation sign takes shape $\lambda$ to $\lambda'$.
+
+\section{Stars, cliques and multipartite graphs}
+
+\textbf{Stars.} Label the center last. For a unit star with $m$ leaves, $-J_{m+1}$ has largest eigenvalue
+\[
+\boxed{a_d(K_{1,m})=\mu_d(K_{1,m})=\min(m,d-1).}
+ \tag{13}
+\]
+The smallest possible content is $-\min(m,d-1)$. For $m\ge1$ put the last entry in the bottom box of the first column of the hook with $1+\min(m,d-1)$ rows. The empty star is immediate.
+
+In fact order the positive weights $w_1\ge\cdots\ge w_m>0$ and put $b=d-1$. Then
+\[
+\mu_d(K_{1,m},w)=\sum_{j=1}^{\min(m,b)} w_j .
+ \tag{14}
+\]
+For $m>b$, $a_d=\mu_d$ \textbf{if and only if} $w_b=w_m$. For $m\le b$ equality always holds.
+
+Indeed set $w_{m+1}=0$ and write the weighted sum as a sum of prefix stars with coefficients $w_k-w_{k+1}$. Equation (13) gives the upper bound, also for every deletion. The first $\min(m,b)$ edges alone attain it. If $b\le k<m$ is a strict drop, equality would require a vector saturating both that prefix and the full star. Order the first $k$ leaves, then the center, then any additional leaf. On the prefix extremal space $c_{k+1}=-b$. The compression of $s_{k+1}$ is strictly positive diagonal by (10). In fact $c_{k+2}>-b$, and an exchanged tableau cannot still have $c_{k+1}=-b$. Thus every additional swap has positive expectation there, excluding full saturation.
+
+For $m>b$, $w_b=w_m$ is equivalent to having fewer than $b$ edges heavier than the minimum. Assume this condition for sufficiency. Use the permutation action on $\bigwedge^b\mathbb C^{m+1}$, with site basis $e_0,\ldots,e_m$. It embeds in the qudit space by putting distinct letters $2,\ldots,b+1$ on the ordered wedge sites in a normalized signed sum over all orders, with letter $1$ elsewhere. Different site sets have orthogonal images and reordering has the wedge sign. On the one-site-index space a transposition is $I-2P$, where $P$ projects onto $e_0-e_i$ for a star edge. On the exterior power $I-\bigwedge^b(I-2P)$ acts as the sum of $2P$ on the individual slots, as seen in a wedge basis containing the projected direction or avoiding it. Summing gives the sum on the slots of the ordinary star Laplacian. This Laplacian has eigenvalue $m+1$ on $m e_0-\sum_{i=1}^m e_i$, eigenvalue $1$ on leaf differences and zero on constants, by direct multiplication. Choose a $b$-plane perpendicular to constants containing the displayed top direction and all heavier edge differences. There are at most $b$ specified vectors. Its top wedge has Laplacian sum $(m+1)+(b-1)$, hence negative swap sum $b$, and alternates on each heavier edge because the plane contains that reflection direction. This realizes (14).
+
+\textbf{Complete graphs.} For unit weights let $\beta=(q+1,\ldots,q+1,q,\ldots,q)$ with $r$ longer rows and zero rows omitted. Then
+\[
+\boxed{a_d(K_n)=-c(\beta)
+   =F_d(n)-\sum_i\binom{\beta_i}{2},\qquad
+ F_d(n)=q\binom d2+\binom r2 .}
+ \tag{15}
+\]
+If the extreme row lengths among $d$ padded rows differ by at least two, move a box from the last longest row to the first shortest row. The content decreases strictly and the result is still a partition. This proves the minimum in (11). The sum $\sum_i(i-1)\beta_i$ counts pairs within columns and equals $F_d(n)$.
+
+For the complete $d$-partite graph with these balanced part sizes, $a_d=F_d(n)$. Removing internal pairs from $K_n$ adds their swaps, each at most $I$. The row-filled tableau for $\beta$ attains both bounds simultaneously. A union of $q$ copies of $K_d$ and one $K_r$ also attains $F_d(n)$ by alternation. These facts alone do not prove a universal $F_d(n)$ bound.
+
+For $n=qd$ with $q\ge1$ there is a weighted equality family. On the complete $d$-partite graph with parts of size $q$, assign every cross edge weight $t_u+t_v$ with $t_v\ge0$. Then
+\[
+a_d=\mu_d=(d-1)\sum_v t_v .
+ \tag{16}
+\]
+The star bound gives the upper bound even after deletions. The balanced row vector just used saturates the sum of the unweighted star bounds since $2F_d(n)=n(d-1)$, hence saturates each one. The same vector works for all $t$. In particular $\mu_d(K_{qd})=F_d(qd)$ for unit weights by summing stars and retaining a clique packing.
+
+\subsection{A sharp local constraint on $d+1$ sites}
+
+For any unit graph $G$ on $n=d+1$ sites, set $C=\binom d2$. Then
+\[
+a_d(G)\le\mu_d(G)\le C .
+ \tag{17}
+\]
+Equality $a_d=C$ holds exactly when the missing edges form a \textbf{nonempty star} (allowing isolated vertices). Equality $\mu_d=C$ holds exactly when $G$ contains $K_d$.
+
+To prove this let $t$ be the number of missing edges. For $t\ge d$ use $W\le C$. Equality requires $t=d$ and alternating components of sizes at most $d$. Such a graph has $C$ edges only for $K_d$ plus one isolate. Indeed moving a vertex from a smaller to a larger component size strictly increases the sum of binomial capacities until a size reaches $d$.
+
+For $t<d$ the only shape of height $d$ is $(2,1^{d-1})$. All shorter shapes give at most $C-d$ on $K_n$ by (15) with row cap $d-1$ for $d\ge3$, and for $d=2$ the one-row value is $-3$. Adding back $t$ swaps gives strictly less than $C$. The height-$d$ shape is the sign twist of the sum-zero permutation representation. Indeed the action on $n$ coordinates splits into constants and the irreducible sum-zero space, since subtracting a transposed vector with unequal coordinates yields a coordinate difference and all its translates span. Its shape is $(n-1,1)$, since it has a vector fixed by $S_{n-1}$ and by (10) restriction to the first $n-1$ entries removes the box of $n$. On the twist the negative swap sum is $|E|I-L_G$ on the sum-zero space. Since $L_{K_n}=nI$ there, its top value is
+\[
+C-1-t+\lambda_{\max}(L_{\overline G}).
+\]
+For $t=0$ this is $C-1$. For $t>0$, any nontrivial complement component on $s$ vertices has Laplacian at most $sI$ by completing it to a clique, and $s\le t+1$. Equality at $t+1$ requires a tree using all $t$ edges and with disconnected complement on its own vertices, because a Laplacian kernel consists of component constants by the edge-square quadratic form. A tree with disconnected complement contains all cross edges of a nontrivial bipartition. Both sides cannot have size at least two because of a four-cycle. Hence it is a star, which conversely attains equality. This proves the fixed-graph claim. A deletion can make the missing edges a nonempty star exactly when a $K_d$ can be retained. This proves (17).
+
+\section{Trees on $d+1$ vertices and nonpolyhedrality}
+
+Let $T$ be a tree on $n=d+1$ vertices with positive edge weights. Let $\gamma(T)$ be the second smallest eigenvalue of its ordinary weighted Laplacian and $m_0=\min_e w_e$. Then
+\[
+\boxed{a_d(T,w)=W-\gamma(T),\qquad
+ \mu_d(T,w)=W-\min\{\gamma(T),m_0\}.}
+ \tag{18}
+\]
+In particular equality in (3) for the full tree is equivalent to $\gamma(T)\le m_0$.
+
+The interchange spectral gap theorem \cite{clr} covers this situation. We give the short tree argument. In every nontrivial irreducible representation of the permutation group on a tree's vertices,
+\[
+\sum_{ij\in T} w_{ij}(I-S_{ij})\succeq \gamma(T)I .
+\]
+In this paragraph $S$ denotes the representation in question. The sum-zero coordinate representation realizes the ordinary Laplacian. This covers the base case of two vertices. For a different nontrivial shape, restrict to the vertices left after removing a leaf. In (10) the subspaces of fixed last box are exactly the smaller shapes obtained by deleting that box. No trivial shape can occur, since adding a box to one row gives only the trivial and the sum-zero shapes. Discard the positive leaf term and apply induction. The smaller tree has gap at least $\gamma(T)$, since extending a mean-zero minimizing vector by its parent's value at the new leaf preserves the edge energy. Subtracting the new mean leaves squared norm equal to the old norm squared plus $(n-1)/n$ times the squared added value. This proves the fact by the Rayleigh quotient.
+
+On $n=d+1$ every shape except the sign occurs. Twisting by sign gives all shapes except the trivial one. The negative swap sum becomes $WI-\sum_e w_e(I-S_e)$ in these twisted blocks. This gives the first formula. Every proper edge deletion leaves components of size at most $d$, so the best proper deletion has value $W-m_0$, proving the second.
+
+For the unit path $P_{d+1}$ with $d\ge3$ this gives
+\[
+a_d=\mu_d=d-2+2\cos\frac{\pi}{d+1}>d-1 .
+ \tag{19}
+\]
+Indeed the path Laplacian has eigenvectors with entries $\cos((j-\tfrac12)k\pi/n)$ for $1\le j\le n$, $0\le k<n$. The addition formula gives the eigenvalues $2-2\cos(k\pi/n)$, using equal reflected endpoint values, and the eigenvalues are distinct. Here $2\cos(\pi/n)$ lies strictly between 1 and 2 and is a root of a monic integer polynomial. Take $p_0=2$, $p_1=x$, $p_{j+1}=xp_j-p_{j-1}$, so $p_n(2\cos(\pi/n))=-2$. A rational root of a monic integer polynomial must be integral by clearing a reduced denominator. Thus (19) is irrational. Any maximum weight of a family of edge subsets at unit weights is integral. Even allowing every block of at most $d$ vertices to keep all its internal edges captures at most $d-1$ on this path, since at least one edge must cross blocks.
+
+On this path the support function also fails to be piecewise linear. Vary only the first edge weight near 1. In a neighborhood $\gamma<m_0$ by continuity of the Rayleigh minimum on the compact unit sphere in the sum-zero space. On no subinterval can $\gamma$ be affine. Otherwise a minimizing unit vector at an interior point would minimize at both endpoints, since its affine energy majorizes the minimum with interior equality. It would be an eigenvector of the difference of the two Laplacians, a nonzero multiple of the projection onto $e_1-e_2$. A vector along that direction cannot be an eigenvector of the path Laplacian by its third coordinate. A vector perpendicular to it has equal first two coordinates, forcing both to vanish by the first row and positive gap, then all coordinates to vanish by propagation. This contradiction proves that no finite maximum of linear weight functions can represent $\mu_d$ in general, even with arbitrary real coefficients.
+
+\section{Exact monogamy body and SDP consequences}
+
+For a state, possibly mixed with outside systems traced out, let
+\[
+z_e=2\operatorname{Tr}(\rho h_e^{(d)})-1,\qquad y_e=[z_e]_+ .
+\]
+Define $\mathcal M_d(H)$ to be the convex hull of all boxes $[0,y(\rho)]$. This is precisely the set
+\[
+\boxed{\quad x\ge0,\qquad w\cdot x\le\mu_d(H,w)\quad\text{for all }w\ge0.\quad}
+ \tag{20}
+\]
+Indeed (4) gives the support for nonnegative weights. For arbitrary real coefficients $c$ the support equals the support at $c_+$ since one may zero unwanted coordinates. The hull is compact, as also follows from the finite lift below. A point $x\ge0$ outside has a nearest hull point $p$. Differentiating squared distance along segments from $p$ shows that $c=x-p$ strictly separates $x$ from the hull. Replacing $c$ by $c_+$ preserves separation. This proves (20).
+
+An exact semidefinite lift of exponential size ($2^{|E|}$ blocks) of $\mathcal M_d(H)$ uses positive semidefinite matrices $R_F$ on the balanced sector, one for each $F\subseteq E$, with
+\[
+\sum_F\operatorname{Tr}R_F=1,\qquad
+ x_e=-\sum_{F\ni e}\operatorname{Tr}(R_F S_e),\qquad x\ge0 .
+ \tag{21}
+\]
+One may equivalently use one matrix per allowed Specht block per $F$ and sum their traces. Any state has the same swap expectations as a state on the balanced sector. Indeed the matrix units of Section 4 identify each set of copies with a block tensored with a multiplicity space. Discard off-block terms and sum the diagonal copy matrices into one copy of each block. This preserves positivity, total trace and all permutation expectations.
+
+For one state each corner of its box is obtained by keeping some subset of its positive coordinates. Such a corner is feasible in (21). Convex combinations therefore give all boxes and their hull. Conversely, normalize each nonzero $R_F$ by its trace. Its masked vector is coordinatewise at most the positive-part vector of that state. Their trace-weighted average thus dominates $x$. To see that $x$ belongs to the hull, shrink each coordinate of all these positive-part vectors by the same coordinatewise factor giving $x$ in the average, using factor zero when the average vanishes. The feasible matrices in (21) are closed and bounded, proving compactness as used above.
+
+For $d=2$ this body is the matching polytope. Its nonnegative support agrees by (4), and the matching hull is downward closed by independently dropping matched edges with chosen retention probabilities. For $d\ge3$ the path in Section 6 shows the body need not be a polytope, since a finite vertex set would give a finite maximum of linear functions. Even on this small support any finite list of ordinary matching-style linear inequalities in edge space cannot be exact.
+
+To strengthen a qudit QMC relaxation carrying edge variables $p_e$ for $\langle h_e^{(d)}\rangle$, introduce $x_e$ and impose
+\[
+\begin{aligned}
+ &0\le x_e\le1,\qquad x_e\ge2p_e-1,\\
+ &\sum_{e\ni v}x_e\le d-1,\qquad
+ \sum_{e\subseteq U}x_e\le\binom d2\quad(|U|=d+1).
+ \end{aligned}
+ \tag{22}
+\]
+One may add any selected inequalities (20) on subgraphs, including (18) for weighted trees, or local lifts (21). Every physical state has a feasible extension $x=y$ by (4), (13) and (17) on the relevant sites. For $d=2$ one may impose the whole matching hull, including $\sum_{e\subseteq U}x_e\le\lfloor |U|/2\rfloor$ for every $U$. For $d\ge3$ the $d+1$ constraint strengthens the fractional degree constraints. On $K_{d+1}$ take every $x_e=(d-1)/d$. Every degree is $d-1$ but the sum is $(d+1)(d-1)/2>\binom d2$. These are valid additions. No assumption about what an unaugmented level-two relaxation already implies is needed.
+
+\subsection{Fermionic consequence}
+
+Let $1\le k\le n$ and write $\ell_1\ge\cdots\ge\ell_n$ for the eigenvalues of the ordinary weighted graph Laplacian $L_H$. On $\bigwedge^k\mathbb C^V$ let $D_k(L_H)$ be the sum of $L_H$ acting on the individual slots, restricted to alternating tensors. Then
+\[
+D_k(L_H)\preceq (W+a_{k+1})I,\qquad
+ \sum_{j=1}^k\ell_j\le W+a_{k+1}\le W+\mu_{k+1}.
+ \tag{23}
+\]
+In the exterior embedding from Section 5 every edge satisfies $D_k(I-(ij))=I-\bigwedge^k(ij)$, by the same rank-one reflection calculation. The sum is the restriction of $WI+A(w)$ for $d=k+1$. Wedges of distinct one-particle eigenvectors form a basis, with eigenvalues equal to their eigenvalue sums. This proves both inequalities. For a unit star on $m\ge k$ leaves the sum of the top $k$ is $m+k$, so both inequalities are equalities.
+
+Kothari and Tudose \cite{kt} address Brouwer's unweighted Laplacian conjecture. Equation (23) is independent of that result. Its correction $a_{k+1}$ can exceed $\binom{k+1}2$, for example on balanced complete $(k+1)$-partite graphs with parts larger than one by Section 5.
+
+\section{Exact calculations and scope of the census}
+
+The entries below are ordered pairs $(a_d,\mu_d)$, with the fixed graph first. All edges have unit weight except the two labeled stars. Let $\xi$ denote the largest root of $t^4-9t^3+19t^2+9t-28$.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Graph & $d=2$ & $d=3$ & $d=4$ \\
+\midrule
+$K_3$ & $(0,1)$ & $(3,3)$ & $(3,3)$ \\
+$K_4$ & $(0,2)$ & $(2,3)$ & $(6,6)$ \\
+$K_4-e$ & $(1,2)$ & $(3,3)$ & $(5,5)$ \\
+$K_5$ & $(-2,2)$ & $(2,4)$ & $(5,6)$ \\
+$P_4$ & $(\sqrt3,2)$ & $(1+\sqrt2,1+\sqrt2)$ & $(3,3)$ \\
+$C_5$ & $(\sqrt5-1,2)$ & $(1+\sqrt5,1+\sqrt5)$ & $((5+\sqrt5)/2,(5+\sqrt5)/2)$ \\
+$K_{3,3}$ & $(3,3)$ & $(3,1+\sqrt{13})$ & $(5,\xi)$ \\
+Star $(2,1)$ & $(\sqrt3,2)$ & $(3,3)$ & $(3,3)$ \\
+Star $(3,2,2)$ & $(2\sqrt3-1,3)$ & $(5,5)$ & $(7,7)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, at $d=3$ adding the missing edge of $K_4-e$ lowers $a_3$ from 3 to 2. A two-edge path at $d=3$ gives 2 with clique packing only 1. Equation (19) rules out the more generous block partition. Maximum degree-$(d-1)$ edge subset weight, the \textbf{simple $b$-matching} with $b=d-1$, is also different from both sharp parameters. On $P_4$ at $d=3$ it gives 3. The census below tests its possible role as an upper bound separately.
+
+Here are reproducible finite computations for the table. Use (10) on each allowed shape, form nonadjacent transpositions by conjugation and take the largest roots in (12). For $C_5$ the winning shapes for increasing $d$ are $(3,2),(2,2,1),(2,1,1,1)$, with respective polynomials
+\[
+t^5+5t^4-20t^2+16,\quad t^5-5t^4+20t^2-16,\quad
+ (t^2-5t+5)^2.
+\]
+For $K_{3,3}$ at $d=3$ retaining a six-cycle gives the block $(2,2,2)$ with polynomial $t(t-2)^2(t^2-2t-12)$. At $d=4$ deleting two disjoint edges has the block $(2,2,1,1)$ with polynomial
+\[
+(t-1)(t-2)(t-4)(t^2-5t+2)(t^4-9t^3+19t^2+9t-28).
+\]
+All competing blocks and deletions are compared by the following recurrence, which is also the finite proof procedure for the table. In increasing order of edge count evaluate
+\[
+R_d(G)=\max\left(\{a_d(G)\}\cup\{R_d(G-e):e\in E(G)\}\right).
+\]
+Every proper subset omits an edge, so $R_d=\mu_d$. In the two weighted star rows use (14) for the second entry.
+
+\subsection{Unit weights through seven vertices}
+
+This census uses unit weights only, $1\le n\le7$, and $d=2,3,4$. The last three columns count connected isomorphism classes with $a_d=\mu_d$. The full computation includes disconnected graphs.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$n$ & All classes & Connected & Labeled connected & $d=2$ & $d=3$ & $d=4$ \\
+\midrule
+1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+2 & 2 & 1 & 1 & 1 & 1 & 1 \\
+3 & 4 & 2 & 4 & 1 & 2 & 2 \\
+4 & 11 & 6 & 38 & 2 & 4 & 6 \\
+5 & 34 & 21 & 728 & 2 & 8 & 17 \\
+6 & 156 & 112 & 26,704 & 3 & 18 & 50 \\
+7 & 1,044 & 853 & 1,866,256 & 3 & 28 & 167 \\
+Total & 1,252 & 996 & 1,893,732 & 13 & 62 & 244 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The following counts are strict violations $a_d>$ candidate on the 996 connected classes. Clique packing counts all edges in vertex-disjoint cliques of size at most $d$. Blocks count every internal edge of arbitrary disjoint sets of size at most $d$. The color column counts violations for maximum $(d-1)$-cut. The last column counts equalities with simple $b$-matching.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$d$ & Clique packing & Blocks & Color & $b$-matching & $F_d(n)$ & $a_d=M_b$ \\
+\midrule
+2 & 0 & 0 & 727 & 0 & 0 & 13 \\
+3 & 335 & 158 & 2 & 0 & 0 & 27 \\
+4 & 810 & 395 & 1 & 0 & 0 & 33 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Scope.} The zero counts for $b$-matching and $F_d(n)$ are finite observations. No general assertion that either bounds all qudit Hamiltonians is used or inferred from the census. The exact all-graph statements are (1) through (5), with the structural results above. In particular (19) precludes an exact edge-subset packing description for $d\ge3$ even if a particular packing gives a valid upper bound.
+
+\subsection{Verification of the spectral census}
+
+On Linux with Python 3.10 or later run
+\begin{center}
+\texttt{python3 -I -B verify\_qudit\_swap.py}
+\end{center}
+It uses only the standard library, requires assertions enabled and caps the process address space at 250,000,000 bytes or the existing lower limit. There are no numerical eigensolvers. The largest Specht block has size 35. The auxiliary forest determinants have size at most 12. Larger word actions are sparse.
+
+\begin{itemize}
+\item \textbf{Completeness of the graph list.} From every representative of order $n-1$, add one vertex with every neighbor set. Deleting any one vertex proves coverage by induction. Refine invariant colors from degrees and sorted neighbor colors, then minimize the edge list over every permutation inside tied classes. Equal minimum codes imply isomorphism and isomorphisms preserve the ordered color classes. The count of minimizing permutations is the automorphism order by composing labelings. The script checks the sum of orbit sizes against $2^{\binom n2}$, and connected orbit sizes against the recurrence obtained by choosing the component of a specified labeled vertex and an arbitrary graph on the rest.
+\item \textbf{Exact matrices.} In (10) one may replace the off-diagonal coefficient on the source tableau by $1+u$ for allowed exchanges. This is a diagonal similarity. For each pair of incomparable cells $P,Q$ in row reading order define $u_{PQ}=1/(c(Q)-c(P))$. Multiply a tableau's diagonal factor by $\sqrt{(1+u_{PQ})/(1-u_{PQ})}$ for each such pair reversed in its entry order. An adjacent swap changes just this pair, producing the required off-diagonal after conjugation. The script uses rational arithmetic, then builds an orbit basis from the row-filled vector. It explicitly checks triangular invertibility and integrality in this basis, the defining relations, contents, Casimir and alternating sums. The alternating sum on $k$ sites is obtained by multiplying that on $k-1$ on the left by $I-J_k$, by the cosets classified by the image of $k$.
+\item \textbf{Independent sector checks.} Traces on permutations of each cycle type are compared with fixed balanced words counted by assigning a letter to each cycle. For $m_i$ cycles of size $i$ there are $n!/\prod_i i^{m_i}m_i!$ permutations, by listing entries in cycles and removing rotations and reorderings. The character rows are checked to be orthonormal under these weights divided by $n!$. Thus the computed multiplicities are the unique expansion of the word traces. The code checks the transfer identity, (6) on stars, the exterior edge identities for (23) through seven sites and three particles, the local identities through five sites, (8) on weighted instances, (18) on trees, and physical edge constraints on integer word vectors. It independently sums 37 small forest cases and compares both determinants and Specht products. The 126 weighted star and general instances use only $\{1,2,4\}$ on stars and six deterministic general-graph formulas per order. There are also separate tree and multipartite tests. These samples do not exhaust real weightings. The proof for all weights through eight sites in Section 10 uses a different reduction.
+\item \textbf{Characteristic polynomials.} On an integral block of size $f$ the sum of absolute coefficients is at most $(1+W)^f$, by the eigenvalue bound $|s|\le W$ and expansion into linear factors. Modular simultaneous row and inverse column operations give an upper Hessenberg matrix $H$, retrying in a larger modulus if a pivot is a nonunit. For leading polynomials $p_0=1$, expansion along column $k$ gives
+  \[
+p_k=t p_{k-1}-\sum_{j=1}^k H_{jk}\left(\prod_{\ell=j}^{k-1} H_{\ell+1,\ell}\right)p_{j-1}.
+\]
+  In the minor the lower block is triangular with the indicated subdiagonal factors. A modulus greater than twice the coefficient bound gives unique signed integer recovery. No primality assumption is needed.
+\item \textbf{Root comparisons.} Taylor signs as in (5) give rational bisection. Overlapping top intervals are refined, with polynomial gcd checks for equal roots. For clarity, the sign variations of the derivatives at a rational point, ignoring zeros, count the roots strictly above it with multiplicity. Indeed these are the variations of the shifted polynomial. Multiplication by $x-r$, $r>0$, adds at least one variation. In descending order retain the coefficients at the first nonzero index of each old sign run, which keep those signs, and the final nonzero coefficient, which has opposite sign to the old last one. Thus variations bound positive roots from above. Apply this also after negating the variable. Between nonzero coefficients separated by $k$ degrees, the two variation counts add at most $k$ (one if $k$ is odd, at most two otherwise). After stripping zero roots their sum is therefore at most the degree. Real-rootedness forces equality in both bounds. Subtracting the count for $\gcd(p,p')$ counts distinct roots. Consequently a shared divisor with a root above both lower endpoints certifies a common top root when each interval contains only one distinct root. The code also accepts equality when every root above each lower endpoint is already in the divisor, counting multiplicity. Distinct roots eventually separate.
+\end{itemize}
+
+The finite checks establish the reported small-instance calculations. The general identities and bounds follow from the proofs independently of the size of the census.
+
+\section{Local bounds and the missing inequality}
+
+We now turn to simple $b$-matchings, using $G$ for the input graph. Write $E(U)$ for the edges inside $U$, $\delta(U)$ for those with precisely one endpoint there and $\delta(v)$ for the edges at $v$. The spectral formulas in Sections~4 and~5 supply two local constraints on the positive parts $y_e$.
+
+Label the center last in any unit star of $m$ leaves. Its negative swap sum has maximum $\min(m,b)$ by the smallest possible last content, attained on a hook. Applying this to precisely the positive $z$ at each center gives
+\[
+0\le y_e\le1,\qquad y(\delta(v))\le b .
+ \tag{24}
+\]
+Here $y(D)=\sum_{e\in D}y_e$. Missing pairs may also be assigned their actual physical expectations.
+
+For $|U|=d+1$, retaining only positive terms and applying the local bound of Section~5 gives $y(E(U))\le\binom d2$.
+
+By the capacitated matching polytope theorem and polynomial separation \cite{sch,lt}, the simple $b$-matching hull $\mathcal B_b$ is defined by (24) together with the blossom inequalities
+\[
+ y(E(U))+y(F)\le (bk+f-1)/2,\qquad
+ k=|U|,\quad F\subseteq\delta(U),\quad f=|F|,\quad bk+f\text{ odd}.
+ \tag{25}
+\]
+
+Each edge has capacity one. If the operator bound holds for all weights, deleting the edges with $z_e\le0$ proves $w\cdot y\le M_b(w)$ for every $w\ge0$. This gives (25) directly. Conversely membership implies the operator bound by taking expectations in every state.
+
+Hence the conjecture is equivalent to an \textbf{unweighted} problem. Let $D$ be any simple internal edge set on $U$, and $F$ any chosen boundary edge set. Prove, for odd $bk+f$,
+\[
+Q=(bk+f)I+2\sum_{e\in D\cup F} S_e \succeq I .
+ \tag{26}
+\]
+Indeed, a violation of (25) retains only positive $z$ internally. If any boundary term has $y_e=0$, (24) summed on $U$ already proves (25), since
+$2y(E(U))+2y(F)\le bk+y(F)\le bk+f-1$. Thus every boundary term may be kept. Conversely a violation of (26) gives a unit-weight counterexample, by counting degrees on $U$ in any integral solution.
+
+The sum of the $k$ restricted star deficits $bI+\sum_{e\ni v} S_e$ plus the $f$ boundary deficits $I+S_e$ equals $Q$. This proves $Q\succeq0$. For odd $bk+f$ the blossom inequality requires one further unit in $Q$, equivalent to half a unit of matching weight. On a qutrit triangle with one pendant boundary edge (26) is tight. The sign-twisted standard vector $(0,1,1,-2)$, in the order of the three triangle sites followed by the leaf, with the pendant incident to site 0, attains negative sum 3. The fractional vector with pendant 1 and internal entries $1/2,1/2,1$ (the last edge opposite site 0) satisfies the degrees and violates (25). Also, integrality of each star spectrum does not give a gap for their sum. For qubits on the four-site path, with all four vertices internal, the even-parity $Q$ has minimum in $(0,1)$, as checked by exact shifted forms in the verifier.
+
+The endpoint identity of Section~2 already settles the qubit case. In the rest of the matching argument take $b\ge2$.
+
+\section{A reduction and a finite weighted theorem}
+
+Choose a violation with smallest $k$ for fixed $b$, and use only positive internal and boundary terms. Internal edges with zero positive part may be discarded, so in the reduction $a_v$ counts only retained edges. Total sites can be kept within any imposed upper limit, since the following reductions only discard vertices or change their role. Write $f_v$ for boundary degree at $v\in U$ and $a_v$ for internal degree.
+
+\begin{itemize}
+\item Every outside endpoint has degree at most $b$. Otherwise $y(F)\le f-1$ by (24). The same applies to $f_v>b$.
+\item If $a_v+f_v<b$, the sum of star deficits has at least one unit of slack. If $a_v+f_v=b$, move $v$ outside, drop its $f_v$ boundary edges, and make its $a_v$ internal edges boundary edges. The new $bk+f$ drops by $2f_v$, while the left side loses at most $f_v$. This contradicts minimality.
+\item If $f_v=b$, discard all edges at $v$ and remove $v$. The new $bk+f$ drops by $2b$ and the objective loses at most $b$ by (24).
+\end{itemize}
+
+Consequently
+\[
+a_v+f_v\ge b+1,\qquad f_v\le b-1,\qquad a_v\ge2,\qquad k\ge3 .
+ \tag{27}
+\]
+Moreover the internal graph must be nonbipartite. For a bipartition $L,R$, bound the left side by $b|L|+f_R$ or $b|R|+f_L$, charging every internal edge to one side and adding the remaining boundary edges individually. Here $f_L$ and $f_R$ count boundary edges with internal endpoint on the indicated side. The two integers sum to the odd number $bk+f$, so the smaller is at most $(bk+f-1)/2$. This proves the unrestricted result when the vertices of degree at least $d$ in the support induce a bipartite graph, since all remaining internal vertices must belong to that set.
+
+\textbf{Finite theorem.} Every graph on at most eight sites satisfies (25) for every state and every $d$. In addition to the proof above, the theorem uses the following reproducible exhaustive integer calculation in \texttt{verify\_qudit\_qmc.py}.
+
+\begin{enumerate}
+\item For $b\ge7$ the full edge set is feasible, and $b=1$ was proved above. For $2\le b\le6$, (27) and odd parity allow $3\le k\le7$, since $k=8$ forces $f=0$. Enumerate internal graphs by adding a vertex with every neighbor set to representatives at the preceding order. This covers all graphs by deleting one vertex. The canonical code starts with internal and external classes, refines by old color and the sorted neighbor colors, then minimizes the sorted relabeled edge list over all orders in the tied classes. An isomorphism preserves all classes, and a common code supplies an isomorphism. The numbers before pruning at $k=1,\ldots,7$ are $1,2,4,11,34,156,1044$.
+\item With $\ell\le8-k$ outside vertices, enumerate multisets of $\ell$ nonempty subsets of $U$ of sizes at most $b$ as their neighborhoods. Repetitions are allowed. Prune only when (27) fails even allowing all remaining outside vertices to join a deficient vertex, or a boundary degree is already too high. Retain odd cases and remove duplicates using the two initial classes. There are respectively $1463,1327,314,32,2$ cases at capacities $2,3,4,5,6$.
+\item Put $t=(bk+f-1)/2$. For shapes of height below $d$, applying the stars with capacity $b-1$ saves at least $k/2$ over $(bk+f)/2$. For height exactly $d$, the negative sum is $-c(\lambda)I$ plus the positive swap sum on missing pairs. The latter is a negative sum in the transposed shape. If its half-sum of star bounds $\frac12\sum_i\min(\deg_{\bar G}(i),\lambda_1-1)$ is at most $t+c(\lambda)$ we are done. The remaining 5,933 forms are tested directly.
+\item Use the standard polytabloid basis theorem \cite{james}. In each tableau take the signed sum over column permutations of the tabloid recording the row of every letter. The tabloid basis is orthonormal. With these columns $P$, form the integer matrix $P^T(tI+\sum S_e)P$ by permuting row labels at the edge endpoints. The script sometimes takes the transposed diagram and negates every transposition, which is equivalent. Congruence on a basis preserves positivity. The Gram form itself is also checked.
+\item Eliminate in reverse order. A negative pivot fails. A zero pivot requires a zero row in the remaining matrix and may then be skipped. For positive pivot $p$ use $(pM_{ij}-M_{ih}M_{jh})/p_{\rm old}$ with $h$ the pivot index and initial divisor 1. This is a positive multiple of a Schur complement. Exact divisibility follows from the bordered minor identity. After eliminating a nonsingular principal block $B$, the active entries are $\det(B)$ times the Schur complement, by the block determinant formula. The next pivot is the determinant of the enlarged block. Skipping a zero row does not change $B$. The verifier checks a zero remainder by \texttt{divmod} at every division, including the rescaling when $M_{ih}=0$. A failed check aborts the census.
+\end{enumerate}
+
+All tests passed. This proves the stated finite theorem for the continuum of weights by (25) and (26). It also proves any individual blossom on a larger graph whose involved sites number at most eight.
+
+\textbf{Uniform relaxation.} For $b\ge3$ let $L_b$ be the smallest odd integer at least $\max(6b-3,3b+6)$, and put $L_2=15$. Then
+\[
+(1-1/L_b)y\in \mathcal B_b,\qquad
+ A\preceq \frac{L_b}{L_b-1} M_b(w)I ,
+ \tag{28}
+\]
+where $\mathcal B_b$ is the simple matching hull of capacity $b$. Indeed for any hypothetical violation reduce as above. The quantity $bk+f$ never increases. At the end $k+f\ge9$ by the finite theorem, so $bk+f\ge3b+6$. For $b\ge3$ also $f\ge k(b+2-k)$ by (27) when $k\le b+2$. The concave function $k(2b+2-k)$ on $[3,b+2]$ has minimum at an endpoint, giving at least $6b-3$ since $b(b+2)-(6b-3)=(b-1)(b-3)$. For $k>b+2$ the same lower bound follows from $bk$. For qutrits $f\le k$ in (27), and $2k+f\le13$ with $f$ odd would imply $k+f\le8$. Thus all smaller odd cases hold, and for the others scaling the unrounded degree estimate suffices.
+\section{A large-dimension theorem using ordered tuples}
+
+\textbf{Ordered tuple bound.} For arbitrary nonnegative weights on $n$ sites the simple matching conjecture holds if $n\le d+2$. More generally, writing $r=n-d>0$, it holds whenever
+\[
+n\ge 7r^2-5r-1 .
+\]
+Thus the dimension may fall an unbounded distance below $n$. The result concerns the full operator and all its positive-part blossom inequalities.
+
+Keep all $n$ sites throughout the reductions, allowing unused exterior sites. There is nothing to prove for $n\le d$. Consider a remaining candidate (27) and write $\ell=n-k$. Let $G_0$ consist of all pairs touching $U$, and let $J=G_0\setminus (D\cup F)$ be the missing edges. Set
+\[
+h=\sum_{i\in U}\deg_J(i),\quad
+ \Delta=kr-h,\qquad 0\le \deg_J(i)\le r-1\quad(i\in U).
+\]
+Indeed the retained degree is at least $d$ on $U$. Then $\Delta\ge k$ and $2|D\cup F|=bk+f+\Delta$, so $\Delta$ is odd.
+
+Heights below $d$ are covered by the star argument of Section~10. At height $d$ transpose the shape. Its first row now has length $d=n-r$. In this sign twist the original negative sum is $|D\cup F|I-L_{D\cup F}$, where $L_K=\sum_{ij\in K}(I-(ij))$ in the twisted representation. It suffices to prove
+\[
+L_{G_0}-L_J\succeq \lceil\Delta/2\rceil I .
+ \tag{A}
+\]
+
+The representation in question embeds in the permutation module on ordered injective $r$-tuples of sites. Indeed the stabilizer of one tuple is $S_d$. A row-filled tableau with the first $d$ letters in the first row is fixed by this subgroup, so mapping the orbit of the tuple to the orbit of the tableau vector gives an equivariant surjection onto the irreducible. Take its adjoint and normalize. No such block occurs on $(r-1)$-tuples, since an $S_{d+1}$-fixed vector would require a first row of length at least $d+1$ by the branching rule (fix the successive last boxes in Young's basis). Equivalently a nonzero intertwiner from the smaller tuple module would map a fixed tuple to such a fixed vector. Therefore any vector in our embedded copy sums to zero over each free coordinate with the others held fixed. The summation maps are equivariant. This use of ordered tuples retains the exchanges of two occupied sites.
+
+For a unit vector $\psi$ in the copy, write $\mathbb E$ for expectation on tuples $a$ with probabilities $|\psi(a)|^2$ and let $u$ count entries in $U$. All form bounds below are in this vector. We first prove
+\[
+\langle L_{G_0}\rangle\ \ge\
+ kr+\mathbb E[u(\ell-2r+1+u)] .
+ \tag{B}
+\]
+Discard positive terms from exchanging two occupied sites, by splitting each transposition into its two-element orbits. Hold all but one coordinate fixed. On the available sites the vector $v$ sums to zero. If there are $k'$ available internal and $\ell'$ available exterior sites, the full clique gives $(k'+\ell')\|v\|^2$. Subtracting the exterior clique costs at most $\ell'\|v_{\rm ext}\|^2$. The remaining lower bound is $k'\|v\|^2+\ell'\|v_{\rm int}\|^2$. Summing over coordinates, each tuple contributes $\sum k'=kr-(r-1)u$ and another $u(\ell-r+u)$. Each one-occupied move was counted once. This proves (B).
+
+Here are two bounds on the missing form, valid even without zero coordinate sums.
+\[
+\langle L_J\rangle\le h+r^2,\qquad
+ \langle L_J\rangle\le (1+1/\lambda)h+
+                  (1+\lambda)(r-1)\mathbb E u \quad(\lambda>0).
+ \tag{C}
+\]
+An internal missing edge costs at most 2, already charged twice in $h$. For a crossing edge $ij$ with $j$ exterior, let $s_j$ be its exterior endpoint's missing degree. On a move from a tuple with $j$ occupied and $i$ free to the reversed situation, write $x,y$ for the amplitudes. Use
+\[
+|x-y|^2\le(1+1/\lambda_j)|x|^2+(1+\lambda_j)|y|^2.
+\]
+With both sites occupied, the exchange form is bounded by 2 times the squared norm there, so charge one to each occupied endpoint. For constant $\lambda_j=\lambda$, the exterior charges are bounded by $1+1/\lambda$ per crossing edge, the internal charges by $(1+\lambda)(r-1)u$ per tuple. This gives the second bound. For the first take $\lambda_j=s_j/r$ when $s_j>0$. At an occupied $j$ the total exterior charges are at most $s_j+r$. At an unoccupied $j$ the extra $s_j/r$ on each occupied internal neighbor sums to at most $s_j$ since there are at most $r$ such neighbors. The remaining unit charges on internal sites cost at most $(r-1)u$. Thus the bound is $h+r(r-u)+(r-1)u\le h+r^2$ pointwise after charging.
+
+Since $u\ge r-\ell$, the extra term in (B) is at least $-r(r-1)$. The first bound in (C) proves (A) whenever $\lfloor\Delta/2\rfloor\ge 2r^2-r$, in particular if $k\ge4r^2-2r$. If $r=1$, $J$ is empty and (B) already suffices. For $r\ge2$ take $\lambda=3(r-1)$. If $\ell\ge3r(r-1)$ then for $u\ge1$,
+\[
+\ell-2r+1+u\ge (1+\lambda)(r-1).
+\]
+Combining (B) and (C) now gives $\langle L_{D\cup F}\rangle\ge\Delta-h/\lambda$. Since $h/\lambda\le k/3\le\lfloor\Delta/2\rfloor$ for $k\ge3$, (A) follows. If both size tests fail then $n\le 7r^2-5r-2$, proving the general threshold.
+
+\textbf{Completing $r=2$.} We may assume $n\ge9$ by Section~10. Every internal vertex has missing degree at most one, so $J$ is a union of disjoint stars, including isolated edges. On ordered pairs,
+$\langle L_J\rangle\le |J|+2\le h+2$.
+To verify this, decompose the tuple module by the component occupied by each coordinate. On a star with $m$ leaves and $s$ occupied positions the permutation action on injective $s$-tuples has first row of length at least $m+1-s$ by the stabilizer argument above. Hence height is at most $s+1$ (also true if all sites are occupied). The star Laplacian is at most $m+s$ by contents. Add the component bounds using $\sum s=2$.
+
+For $\ell\ge2$ the extra term in (B) is nonnegative. For $k\ge4$ we have $\lfloor\Delta/2\rfloor\ge2$, proving (A). For $k=3$ we have $\ell\ge6$ and the earlier large-$\ell$ test applies. For $\ell\le1$ we have $k\ge8$, so $\lfloor\Delta/2\rfloor\ge4$, enough to pay for the extra 2 in the star estimate and the possible loss of 2 in (B). This proves the theorem.
+
+The verifier tests (B), (C) and the two-position star estimate on 132 small signed tuple examples with exactly zero coordinate sums. The proof of the bounds is independent of those examples. This completes the proof of Theorem~1.
+
+\section{From excess to a computable 2-matching}
+
+Let $B=(d-1)/(2d)$ denote the baseline energy per unit weight for independent maximally mixed sites. Define
+\[
+s_d=\begin{cases}14/15&d=3,\\
+ 2(d+2)/((d-1)(d+2)+1)& d\ge4,\end{cases}
+ \quad
+ \eta_d=\begin{cases}5/8&d=3,\\ (d+1)/(d+3)&d\ge4.\end{cases}
+ \tag{29}
+\]
+Then $s_d y\in\mathcal B_2$. For qutrits this is (28). For $d\ge4$ we have $s_d\le2/b$, so degrees and unit capacities hold. Consider a 2-matching blossom, hence $f$ odd. Before scaling its left side is at most $(bk+f)/2$. For $f\ge3$ use $f/b\le(f-1)/2$. For $f=1$ the desired scaled upper bound is $k$. For $k\ge d+2$, use $s_d\le 2k/(bk+1)$. For $1\le k<d$, use $\binom k2+1\le bk/2$ (check $k=1$ separately and use $b-k+1\ge1$ otherwise). For $k=d$ all sites involved fit in $d+1$, so use the local bound $\binom d2$. For $k=d+1$ use that bound internally and add 1. This proves the assertion.
+
+Compute an exact maximum weight simple 2-matching $P$. It satisfies $w(P)\ge s_d w\cdot y$ for each feasible scaled vector, since a linear functional is bounded by its maximum on the vertices of the matching hull. For an optimal quantum state, $w\cdot y\ge w\cdot z=2\operatorname{OPT}-W$. Section~13 constructs a state with energy at least $BW+(1-B)\eta_d w(P)$. Put $C_d=(1-B)s_d\eta_d$. With $x=1-\operatorname{OPT}/W$ and $W>0$, the normalized energy is at least $B+C_d[1-2x]_+$. The matching-only ratio is therefore at least
+\[
+\gamma_d=\min(2B,B+C_d).
+ \tag{30}
+\]
+On $0\le x\le1/2$ the derivative of the ratio has sign $B-C_d$, and beyond this interval use the baseline. For $d\ge4$ we have $B>C_d$ since $2(d+1)^2<(d-1)^2(d+3)$ for $d\ge4$, as expansion about 4 shows. Also $B+C_d>1/2$ since $2(d+2)(d+1)^2>(d+3)((d-1)(d+2)+1)$. For $d=3$, $C_3=7/18$.
+
+Eriksson's working papers \cite{er1,er2} use star inequalities, 2-matchings and alternating blocks, then hook representations and qutrit path and cycle states. The latter reports a hybrid qutrit ratio of $0.671$ and uses factors $2d/(d(d-1)+1)$ and $d/(d+2)$ for $d\ge4$. Each corresponding factor in (29) is strictly larger for $d\ge4$ by cross multiplication. We give the constructions explicitly, including a cycle state on unordered pairs, before a separate distance rounding argument in Section~15.
+
+\section{Rounding paths and cycles while controlling chords}
+
+Measure gain on any pair by $g=(p-B)/(1-B)$. A block of at most $d$ sites in the normalized alternating projector has $g=1$ throughout. This state is the uniform mixture of determinants on distinct basis letters. All blocks used here are independently twirled by a common unitary on the sites of each block. This preserves swaps, gives marginal $I/d$ by unitary invariance, and gives $g=0$ between blocks by $\operatorname{Tr}((R\otimes T)S)=\operatorname{Tr}(RT)$. We require $g\ge0$ on every internal pair, including unused chords.
+
+\subsection{The two representations used for larger blocks}
+
+On $m=d+1$ sites use the sign twist of the sum-zero coordinate representation, of shape $(2,1^{d-1})$. For a real sum-zero vector $v\ne0$, its gain is
+\[
+g_{ij}=1-\frac d{d+1}\frac{(v_i-v_j)^2}{\|v\|^2}.
+ \tag{31}
+\]
+Indeed $-S_{ij}$ acts as the ordinary transposition and $I-(ij)$ is the edge Laplacian.
+
+On $m=d+2$ sites take a real symmetric array $v_{ij}$ with zero diagonal and zero row sums, viewed as a vector on unordered pairs, $D=\sum_{i<j}v_{ij}^2>0$. Its sign twist occurs in the qudit space. In detail the permutation module on pairs is the tabloid module of shape $(m-2,2)$. Its map to row sums has rank $m$ because $a_i+a_j=0$ for all pairs forces $a=0$. Every polytabloid has zero row sums by alternation in two columns. The dimension of this Specht module is $\binom m2-m$, by counting standard tableaux (the second row positions $i<j$ must satisfy $i\ge2,j\ge4$). Thus the kernel equals that module. The transpose has $m-2=d$ rows. The transposition now exchanges pairs meeting exactly one of its endpoints, giving
+\[
+g_{ij}=1-\frac d{d+1}
+ \frac{\sum_{a\ne i,j}(v_{ia}-v_{ja})^2}{D}.
+ \tag{32}
+\]
+Both constructions specify the invariant density by a vector in an explicit permutation model of the Specht factor and the normalized identity on its Schur-Weyl multiplicity space. An isometric identification with that factor is unique up to phase by irreducibility. Thus the array and the model specify the state unambiguously, and (31) and (32) compute all its two-site energies without listing exponentially many amplitudes.
+
+\subsection{Short cycles}
+
+For a cycle of length $m=d+1$ put $\lfloor m/2\rfloor$ copies of $-1$, then a zero if $m$ is odd, then $\lfloor m/2\rfloor$ copies of $1$ in cyclic order. Average over shifts. With $L=d/((d+1)\|v\|^2)$, one has $4L\le1$, so chords are safe. The total loss $\sum(1-g)$ on the cycle is $8L$ for even $m$ and $6L$ for odd $m$. For $d=3$ this gives mean gain $5/8$. For $d\ge4$ the loss is at most $2m/(d+3)$, since $8d/(d+1)^2\le2(d+1)/(d+3)$ for odd $d\ge5$ and $6/(d+1)\le2(d+1)/(d+3)$ for even $d\ge4$.
+
+For $m=d+2$, use (32) and average the following arrays over cyclic shifts. Gains are listed for distances $1$ through $\lfloor m/2\rfloor$. Upper triangles are in lexicographic order, starting at $(0,1)$.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$m$ & Upper triangle & Mean gains by distance \\
+\midrule
+5 & $2,0,-1,-1,-1,-1,0,1,0,1$ & $67/100,13/100$ \\
+6 & $0,0,0,0,0,-2,0,1,1,0,1,1,0,0,-2$ & $11/15,1/3,1/5$ \\
+7 & $0,-2,-2,1,1,2,-1,0,0,1,0,1,1,1,0,1,0,0,-2,-1,-1$ & $137/182,271/546,88/273$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table follows by summing (32) over the $m$ starting positions. Each row sum of each array is zero. Only the averaged state needs nonnegative chord gains.
+
+For $m\ge8$, take $v_{ij}=\cos(2\pi(i-j)/m)+1/(m-1)$ off the diagonal. Summing roots of unity and their squares gives zero row sums and $D=m^2(m-3)/(4(m-1))$. Writing $u=1-\cos(2\pi(i-j)/m)$, the numerator in (32) is $mu-2u^2$. Indeed the full cosine rows have squared difference $mu$, and deleting their two endpoint coordinates removes $2u^2$. The loss is at most
+\[
+\frac{4(m-2)}{m^2(m-3)}(mu-2u^2)\le\frac{m-2}{2(m-3)}<1 .
+\]
+For neighbors $u\le 2\pi^2/m^2<20/m^2$, hence loss is at most $80(m-2)/(m^3(m-3))\le 2/(m+1)$. The last inequality follows by expanding $m^3(m-3)-40(m-2)(m+1)$ in $m-8$ with nonnegative coefficients. These arrays have polynomial descriptions by roots of unity. Only one cyclotomic order $d+2$ is needed for a given input. For exact energy comparisons, reduce sums of powers of the primitive root modulo the cyclotomic polynomial. Zero is then detectable exactly. After clearing denominators the product of the conjugates of any nonzero difference is a nonzero integer. Each conjugate is bounded in absolute value by the sum of absolute coefficients, so a polynomial number of bits suffices to recover the sign of a real difference. The degree is at most $d+2$, and the rational coefficients have polynomial bit length by the explicit formulas and summation over at most polynomially many pairs and rotations. The separate qutrit path formula uses only a square root of two.
+
+\subsection{Longer cycles and paths}
+
+Every component of $P$ is a path, cycle or isolate. Split paths into intervals of length $d$ in vertices, using a uniform offset modulo $d$ and truncating at the ends. Each path edge is retained with probability $1-1/d\ge\eta_d$. For cycles of length at most $d$ keep the whole component. For longer cycles use a uniform rotation of each proposed division into consecutive blocks. The total gain divided by the cycle length is then the gain on each cycle edge, regardless of the input weights.
+
+Write $k=qd+r$ with $0\le r<d$ and suppose $k\ge d+3$. The basic division into alternating blocks loses $q+\mathbf1_{r>0}$ edges. For $d=3$ this suffices except possibly $r=1$, since $2q/(3q)\ge5/8$ and $(2q+1)/(3q+2)\ge5/8$ for $q\ge2$. For $r=1$ use $q-1$ triples and one consecutive four-site block with
+$v=(-\sqrt2,-1,1,\sqrt2)$ in (31). Its diameter squared divided by norm squared is $4/3$. Its three path edges have total gain $(7+2\sqrt2)/4>49/20$. Thus $2(q-1)+49/20\ge5(3q+1)/8$ for $q\ge2$.
+
+For $d\ge4$ and $r=0$ the basic division suffices. For $r>0$ the test is $q(d-3)+2r\ge d+3$. It holds for $q=1$ since $r\ge3$ then. For $q\ge2$ failure requires $d<7$ and $q<(d+1)/(d-3)$. The exceptions $(d,k)$ are $(4,9),(4,10),(4,13),(4,17),(5,11),(6,13)$. Use $r$ blocks of length $d+1$ with the step vector from (31) above, cutting its wrap edge, and $q-r$ blocks of length $d$. Loss is $q+rL'$ where $L'=2/(d+1)$ for even $d$ and $4d/(d+1)^2$ for odd $d$. Substitution in the six cases gives $q+rL'\le2k/(d+3)$.
+
+All mixtures can be specified by one finite list per component. In particular it is unnecessary to sample a shift that might have a bad chord. This finishes the proof of (30).
+\section{Qutrit hybrid with a certified Gaussian estimate}
+
+Use the usual real Gram matrix of local traceless observables. For an orthonormal basis $T_a$ of traceless Hermitian matrices in the trace inner product,
+$\sum_a T_a\otimes T_a=S-I/d$ by completeness after adjoining $I/\sqrt d$, and $\sum_a T_a^2=(d^2-1)I/d$ by unitary invariance and trace. Thus the real Gram matrix of the tuples $(T_a^{(i)}\sqrt\rho)_a$ in Hilbert-Schmidt space after normalization has unit diagonal and off-diagonal entries
+\[
+c_{ij}=\frac{-d z_{ij}-1}{d^2-1}.
+\]
+For $d=3$ maximize $\sum_e w_e(1+z_e)/2$ over a positive semidefinite unit-diagonal matrix with this relation on edges, $-1\le z_e\le1$, and auxiliary $0\le y_e\le1$, $y_e\ge z_e$. Impose (24), the four-site bound, and (25) for $2k+f\le13$. These constraints are valid by Sections~9 and~10. In particular a violating positive-part vector at $2k+f\le13$ would reduce to one with $f\le k$ and $k+f\le8$. Explicit enumeration has a large polynomial exponent. Choose $1\le k\le6$ sites and at most $13-2k$ boundary edges from at most $kn$ candidates. Even the crude count $O(n^{12})$ suffices for polynomial time, without implying a practical implementation. The scaling $14/15$ applies to this SDP as well, by (24) on all larger odd sets. The identity Gram matrix, $z=-1/3$ and $y=1/(10(|V|+1)^2)$ are strictly feasible with inverse polynomial slack after removing vacuous constraints. Variables are bounded. Standard weak SDP optimization on this rational, well-bounded set supplies a feasible point within $10^{-7}W$ of the optimum. Equivalently eliminate affine equalities first and use the interior ball about this point for weak optimization.
+
+Round unit vectors realizing the Gram matrix by two independent standard Gaussian projections and map the plane to three sectors of angle $2\pi/3$. Assign distinct computational basis letters to the sectors. This is equivalent to the three-score Frieze-Jerrum rule by discarding the common score. A cut edge has energy $1/2$. We use the SDP and product rounding framework of Carlson et al.\ \cite{carlson} and the qutrit hybrid idea cited in Section~12.
+
+We bound the rounding probability using the first four Hermite degrees. For two standard planar Gaussians of coordinatewise correlation $c$ with independent coordinate pairs, the same-sector probability has expansion $q(c)=\sum_{j\ge0}a_jc^j$ with nonnegative coefficients summing to one. Indeed expand each sector indicator in orthonormal Gaussian Hermite polynomials. Conditional Gaussian averaging sends each degree $j$ to $c^j$ times itself by the generating function $\exp(tx-t^2/2)$ and independence. Sum squared coefficients over sectors and use Parseval. The result holds for the indicators by $L^2$ approximation.
+
+For a sector centered at the positive horizontal axis let $m=\mathbb E[X\mathbf1_{\rm sector}]$ for coordinates $(X,Y)$. Polar integration gives
+\[
+m=\sqrt{\pi/2}\,\frac{\sin(\pi/3)}{\pi},\quad
+ \mathbb E[(X^2-1)\mathbf1_{\rm sector}]=\frac{\sqrt3}{4\pi},
+ \quad \mathbb E[(Y^2-1)\mathbf1_{\rm sector}]=-\frac{\sqrt3}{4\pi}.
+\]
+Odd powers of $Y$ vanish. The integrals for $X^3$ and $XY^2$ are $9m/4$ and $3m/4$ respectively, using $\mathbb E R^3=3\mathbb E R$ for the radius and integrating $\cos^3\theta,\cos\theta\sin^2\theta$. Thus the third-degree coefficients for $(X^3-3X)/\sqrt6$ and $X(Y^2-1)/\sqrt2$ are $-3m/(4\sqrt6)$ and $-m/(4\sqrt2)$. Rotations preserve the squared norm at each degree. Including the factorial normalizations gives
+\[
+a_0=1/3,\quad a_1=9/(8\pi),\quad a_2=9/(16\pi^2),\quad
+ a_3=a_1/8,\quad r=1-\sum_{j=0}^3a_j .
+\]
+For $t=(1+3z)/8=-c$ the cut probability is at least
+\[
+P(t)=2/3+a_1t-a_2t^2+a_3t^3-rt^4 ,
+\]
+since $|t|^j\le t^4$ for $j\ge4$. This polynomial is concave since $36a_3^2<96a_2r$, as is certified using $3.14<\pi<3.142$. In twice-energy units the matching algorithm gives a global lower bound equal to the weighted sum of $2/3+(7/9)[z]_+$ by (29). Take the Gaussian state with probability $\theta=15689/100000$ and the matching state otherwise, or keep the better energy. To lower bound the expectation it suffices to check
+\[
+(1-\theta)(2/3+(7/9)[z]_+)+\theta P((1+3z)/8)
+ \ \ge\ 0.673552(1+z).
+ \tag{33}
+\]
+This is a scalar comparison of lower bounds after summation. The left side is concave on each of $[-1,0]$ and $[0,1]$. At $-1$ it is positive by direct substitution. At $0,1$, replace $(a_1,a_2,a_3,r)$ by $(0.358,0.0571,0.04475,0.207)$ in the indicated expression for $P$ to round downward. The two left sides divided by $1+z$ are bounded below by
+$4138311491521/6144000000000$ and $193983902381/288000000000$, both above $0.673552$.
+
+For precision, one can realize the rounding to within $10^{-7}W$ in expected energy in polynomial bit time. Here are details. Factor a rational feasible matrix by exact symmetric elimination with nonnegative diagonal pivots, setting zero pivots aside. This yields a Gram factor with rational entries times square roots, with polynomial bit lengths before taking the roots by the minor formula. Approximate the matrix factor and Gaussian inputs sufficiently that all projected coordinates have error at most $10^{-10}$ except with probability $10^{-9}$. For example take $n=|V|\ge2$, mesh $\delta=10^{-14}/(n+1)^3$ for each entry, truncate individual normals outside $[-20n,20n]$ and round within $\delta$. The coordinate error is bounded by $n\delta(20n+2)$ since factor entries have magnitude at most one. A union bound using $2e^{-(20n)^2/2}$ per normal handles the tails. To sample the discretization, partition the interval into equal bins of length at most $\delta$, including the two tails as one exceptional outcome. There are polynomially many bins. Compute bin probabilities to total variation error below $10^{-11}/n$ per input and round cumulative probabilities on a sufficiently fine dyadic grid. This is polynomial even by integrating the Taylor polynomial of $\exp(-u^2/2)$, whose error through degree $j$ in $u^2/2$ is at most $(200n^2)^{j+1}/(j+1)!$. Polynomially many terms suffice, and the normalization is computable by Machin's formula and square roots. The discrete law can therefore be coupled to the continuous one with the claimed error. Use exact comparisons to the fixed algebraic sector boundaries on the rounded coordinates. Each true projection onto a unit normal to a boundary line is standard Gaussian. Within distance $2\cdot10^{-10}$ of any one such line the probability is below $4\cdot10^{-10}$. A union bound over the three lines and both ends of a given edge suffices. Thus (33), the SDP tolerance and $\operatorname{OPT}\ge W/3$ give the claimed \textbf{0.67355} in expectation.
+\section{A distance rounding algorithm for all $d\ge4$}
+
+The key is to use the star constraints on \textbf{all pairs}, together with paths of small antisymmetry loss. This avoids having to capture a fixed fraction of the original weight with a bounded-degree subgraph when almost all the energy is achievable.
+
+\subsection{A polynomial linear relaxation}
+
+For a physical state put $e_{ij}=1-p_{ij}=\langle(I+S_{ij})/2\rangle$ for $i\ne j$ and $e_{ii}=0$. The numbers $\sqrt{e_{ij}}$ satisfy the triangle inequality. Here is a proof on three sites. Twist the permutation action by sign, so $e_{ij}$ is the expectation of $(I-(ij))/2$ in the twisted representation. In the trivial block all are zero, in the sign block they are the same, and in the two-dimensional standard block a vector $v$ contributes $|v_i-v_j|^2/2$. For a mixed state or many copies, sum these contributions with their nonnegative weights. Taking square roots preserves the triangle inequalities by the Euclidean triangle inequality on the list of contributions. Consequently for every walk of length $h$,
+\[
+e_{v_0v_h}\le h\sum_{j=1}^h e_{v_{j-1}v_j}.
+ \tag{34}
+\]
+
+Minimize $\sum_{ij\in E} w_{ij}e_{ij}/W$ over symmetric $0\le e_{ij}\le1$ with zero diagonal, (34) up to length $n-1$, and the star constraints (24) with $y_{ij}\ge 1-2e_{ij}$ on every pair. To implement (34) add variables $D^1_{ij}=e_{ij}$, $0\le D^h_{ij}\le h$ and, for $2\le h<n$, impose $D^h_{ij}\le D^{h-1}_{ia}+e_{aj}$ for each $a$, and $e_{ij}\le h D^h_{ij}$. True minimum costs of length-$h$ walks work in one direction, and induction gives the reverse. Diagonal steps may be included. This is a polynomial-size rational LP. Write $a$ for its optimal objective and use its optimal $e$. We have $0\le a\le x=1-\operatorname{OPT}/W$.
+
+If $a=0$, all support components have every internal $e_{ij}=0$ by (34), so (24) bounds their sizes by $d$ and they can all be alternated. Otherwise take shortest-path distances $\ell$ on the complete site graph with lengths $(e_{ij}+a)/(2\sqrt a)$. For a shortest simple path, (34) and arithmetic-geometric mean give
+\[
+\sqrt{e_{ij}}\le \sqrt{h\sum_{\rm path} e}\le \ell_{ij}.
+ \qquad
+ \sum_{ij\in E} w_{ij}\ell_{ij}/W\le\sqrt a .
+\]
+The second fact uses the direct edges. No square-root variables are needed in the LP.
+
+\subsection{Partition with a survival probability}
+
+For each integer $N$ between $d$ and $2d$ put
+\[
+R_N^2=\frac{N-d+1}{2N},\qquad
+ m_N=\frac{d(d-1)+(N-d)(N-d-1)}{N(N-1)}.
+\]
+Every open ball of radius $R_N$ has at most $N$ sites. Each noncentral site in it contributes strictly more than $1-2R_N^2=b/N$ to the center's degree. Choose a uniform radius $r\in[0,R_N)$ and a uniform permutation of centers. Assign each site to the first center at distance at most $r$. The center can act even if previously assigned to another center. Each resulting class has at most $N$ sites. Randomly order each class of size $s>d$ and split into $d$ and $s-d$ sites, leaving smaller classes intact. The conditional probability of preserving any given within-class pair is at least $m_N$. Indeed the separation probability $2d(s-d)/(s(s-1))$ is nondecreasing for integers $d\le s\le2d$, by comparing successive values.
+
+Fix two distinct sites with distance $u>0$. Let $F(r)$ count centers within $r$ of at least one endpoint. It is between 2 and $2N$ on the radius interval, since both endpoints count. For $r\ge u$, the first eligible center is uniform in this union, and at least $F(r-u)$ centers cover both sites by the triangle inequality.
+
+Define $g_N$ by the following nodes, linear interpolation on $[1/(j+1),1/j]$ for positive integers $j$, and zero on $[1,\infty)$.
+\[
+g_N(0)=1,\qquad g_N(1)=0,\qquad
+ g_N(1/j)=\frac{j-1}{j}N^{-1/(j-1)}\quad(j\ge2).
+\]
+The probability of staying together before the split is at least $g_N(u/R_N)$. For $u\ge R_N$ this is trivial. Otherwise rescale radii to $[0,1)$, put $t=u/R_N$ and $j=\lfloor1/t\rfloor$. Integrate by writing the normalized radius as $s+it$ with $0\le s<t$ and nonnegative integer $i$. For fixed $s$ there are $j+1$ radii when $s<1-jt$ and $j$ otherwise. On any such chain of $h$ radii ignore the first, and sum the $h-1$ lower bounds given by successive ratios of $F$. Their product telescopes to at least $1/N$. The arithmetic-geometric mean inequality bounds their sum below by $A_h=(h-1)N^{-1/(h-1)}$ for $h\ge2$, and use $A_1=0$. Integration in $s$ gives
+\[
+(1-jt)A_{j+1}+((j+1)t-1)A_j,
+\]
+which is exactly the stated interpolation.
+
+This interpolant is decreasing and convex. Its nodes lie on the continuous convex decreasing curve
+$\phi(t)=(1-t)e^{-Lt/(1-t)}$ on $[0,1)$, extended by zero, with $L=\log N$. Indeed the first derivative is $-e^{-Lt/(1-t)}(1+L/(1-t))$ and the second derivative is $L^2 e^{-Lt/(1-t)}/(1-t)^3$. Both value and first derivative tend to zero at 1. Secant slopes are therefore nondecreasing and $g_N\ge\phi$. By Jensen on the edge weights and $\sqrt a\le\sqrt x$, alternating the final blocks gives normalized expected energy at least
+\[
+B+(1-B)m_N g_N(\sqrt x/R_N).
+\]
+
+This guarantee is deterministic as well. Enumerate the radius intervals cut out by the pair distances and use an interior point of each. For one interval, fix the permutation one center at a time to maximize conditional expected \textbf{pre-split} internal weight. A pair whose first eligible center has been exposed has a fixed outcome. For any other pair use the ratio of intersection size to union size among remaining centers. Averaging guarantees a choice at least as good as the running expectation. In each resulting class fix the split by the same method for a uniformly chosen size-$d$ subset. For an undecided pair use the probabilities of both landing in either remaining part, by counting ordered pairs of free slots. With one endpoint fixed use the fraction of free slots in its part. Keeping the best actual outcome over intervals gives at least $m_N$ times the original average pre-split weight. All distances are rational multiples of $1/(2\sqrt a)$ and comparing to $R_N$ uses only rational squares. This is polynomial in the input bit length.
+
+\subsection{Combined guarantee and large dimensions}
+
+Take the highest-energy description among the baseline, the 2-matching construction, and all these partitions. One explicit answer for every $d\ge4$ is
+\[
+\boxed{\displaystyle
+ \alpha(d)=\min_{0\le x\le 1/2}
+ \frac{B+\max\left\{ C_d(1-2x),\
+          (1-B)\max_{d\le N\le 2d}m_Ng_N(\sqrt x/R_N)\right\}}{1-x}.}
+ \tag{35}
+\]
+At $x=1/2$ this expression takes value $2B$, which also lower bounds the ratio for larger $x$. Computing the minimizing $x$ is unnecessary. The expression strictly improves (30) for every $d\ge4$. For $x>0$ the matching ratio is strictly increasing, and at zero $N=d$ gives ratio one. By continuity on the compact interval the improvement is strict at the minimum as well. This completes the proof of Theorem~2.
+
+For the asymptotic bound use $N=2d$, $R_N\ge1/2$, $m_N=(d-1)/(2d-1)\ge 1/3$, $L=\log(2d)$ and $h=\log L/(4L)$. For all sufficiently large $d$, if $x\le h^2$, then $t=\sqrt x/R_N\le2h\le1/2$ and $Lt/(1-t)\le\log L$. Hence $g_N(t)\ge1/(2L)$, giving ratio at least $B+1/(12L)$. For $x\ge h^2$ the baseline alone gives $B/(1-h^2)\ge B+Bh^2$. Both imply the stated asymptotic bound since $B=1/2-1/(2d)$ and $1/d=o(h^2)$.
+
+\subsection{Certification of the table}
+
+For each printed deterministic target $v$, the script selects a single $N$ and uses the matching estimate for $x\ge(v-B-C_d)/(v-2C_d)$, with $v>2C_d$ in the tests. The baseline suffices for $x\ge1-B/v$. Let $x_{\max}$ be the minimum of these thresholds and $1/2$. In all the tests $0<x_{\max}\le R_N^2$. The remaining interval in $t=\sqrt x/R_N$ ends at $\sqrt{x_{\max}/R_N^2}$, rounded up by rational bisection. At $t\le1/10$ the value at $1/10$ suffices by monotonicity. On each other interval use the linear interpolation of rational lower bounds on the two nodes, obtained by integer powers and bisection. For an interpolant $a_0+a_1t$, the required inequality
+\[
+B+(1-B)m_N(a_0+a_1t)-v(1-R_N^2t^2)\ge0
+\]
+is checked at the quadratic's vertex clamped to the interval. This certifies the table with no numerical minimization assumption.
+
+\section{Comparisons and reproducibility}
+
+\begin{itemize}
+\item \textbf{Product states.} The maximally mixed product gives $BW$, hence ratio $B$ using $\operatorname{OPT}\le W$. This worst case is attained by this particular rule on a single edge. A better product choice is possible, but any separable state has $p_{ij}\le1/2$ since $\operatorname{Tr}(RT)\ge0$ for one-site density matrices. A single edge limits every purely separable algorithm to ratio $1/2$. This distinguishes the baseline from the product-state SDP literature, including Carlson et al.\ \cite{carlson}.
+\item \textbf{Randomized $K_d$ packing.} For a uniform partition into $q$ sets of size $d$ and a remainder $r$, where $n=qd+r\ge2$, the expected normalized energy is exactly $B+(1-B)(qd(d-1)+r(r-1))/(n(n-1))$. This follows by counting ordered pairs in the same block. On a disjoint union of $K_d$'s the optimum is $W$ and this random partition tends to ratio $B$ as $q$ grows. If one instead packs only actual $K_d$ subgraphs and leaves the rest maximally mixed, even an optimal such packing can be empty on a matching with optimum $W$. Sections 13 and 15 allow incomplete blocks and exploit edge weights.
+\item \textbf{Pairs and EPR states.} The conventional vector $d^{-1/2}\sum_i |ii\rangle$ is symmetric and earns zero on its matched edge. A fully maximally entangled antisymmetric pair exists for even $d$ by taking a normalized skew-symmetric unitary coefficient matrix (a direct sum of two-dimensional skew blocks, divided by $\sqrt d$). In odd dimension a skew matrix is singular by transposition of its determinant. A uniform choice of two distinct basis labels for a rank-two singlet, independently on each matched pair, works in every dimension in expectation. Equivalently take the normalized alternating projector. Each chosen edge gets 1 and every other edge gets $B$. The best such matching earns $BW+(1-B)M_1(w)$. The rank-one EPR Hamiltonian \cite{epr} has a different projector and its ratios cannot simply be transferred.
+\item For a direct guarantee on that pair rule let $m=1/d$ for odd $d$ and $m=d/(d^2-1)$ for even $d$. Then $my$ is in the ordinary matching hull. Degrees follow from (24), and for an odd set of size $k\ge3$ use $y(E(U))\le\min(k(k-1),kb)/2$. The required upper limit on $m$ is $1/k$ for $k\le d$ and $(k-1)/(kb)$ for $k\ge d$. The tightest of these tests gives the stated values. Ordinary matching odd-set inequalities suffice, or derive all the remaining capacity-one blossoms by charging the selected boundary edges to the degrees of their internal endpoints. More explicitly, if $F$ repeats an internal endpoint the degree constraints give $y'(F)\le f-1$ for $y'=my$. Otherwise remove its $f$ internal endpoints, charge at most $f$ for incident edges and use the ordinary odd-set inequality on the remaining $k-f$ vertices. This proves ratio $\min(2B,B+(1-B)m)$ by the argument for (30). On $K_d$ the pair rule has exact ratio $B+(1-B)\lfloor d/2\rfloor/\binom d2$. Even this last upper bound on its worst case is smaller than the combined guarantees here. For $d=3$ it is $5/9$. For $d\ge4$, $s_d\eta_d>1/(d-1)$ follows by expanding $(d-1)(d+2)(d-1)>d+3$.
+\end{itemize}
+
+\subsection{Reproducing the finite work}
+
+On Linux with Python 3.10 or later run
+\begin{center}
+\texttt{python3 -I -B verify\_qudit\_qmc.py}
+\end{center}
+No outside packages, graph lists, numerical diagonalizations or saved eigenvalues are needed. The script enforces an address-space ceiling of 240,000,000 bytes or the existing lower ceiling. It checks the small obstructions, the elementary qubit identity, the cycle arrays, finite exceptions, Hermite coefficient bounds, scalar approximation inequalities, metric certificates and the full reduced eight-site census. Machin's identity used for the rational $\pi$ intervals follows from the tangent addition formula with both angles in the first quadrant. An independent Linux run reported 22,864 KiB peak resident memory. A run with the additional divisibility checks used 22,952 KiB. These measurements depend on the interpreter and host. The all-size proofs use analytic inequalities in addition to the enumerated checks.
+
+The remaining matching question concerns (26) for nonbipartite residual cases (27) outside the regimes of Theorem~1. For example $b=2,k=8,f=1$ allows an internal cubic nonbipartite graph and a pendant boundary edge. The finite calculation leaves open whether the operator $Q$ in (26) can have an eigenvalue below one in such cases.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{ksv} I. Klep, T. Štrekelj and J. Volčič. Quantum Max $d$-Cut via qudit swap operators. \emph{Quantum} 10 (2026), 2203. \href{https://arxiv.org/abs/2503.20942v5}{arXiv:2503.20942v5}.
+\bibitem{aps} A. Apte, O. Parekh and J. Sud. Conjectured bounds for 2-local Hamiltonians via token graphs. \href{https://arxiv.org/abs/2506.03441}{arXiv:2506.03441}.
+\bibitem{bbkl} A. Bakshi, A. Basu, P. Kothari and A. Li. Sharp bounds on the eigenvalues of Kikuchi graphs and applications to Quantum Max Cut. \href{https://arxiv.org/abs/2605.14994}{arXiv:2605.14994}.
+\bibitem{carlson} C. Carlson, Z. Jorquera, A. Kolla, S. Kordonowy and S. Wayland. Approximation algorithms for Quantum Max-$d$-Cut. \href{https://arxiv.org/abs/2309.10957}{arXiv:2309.10957}.
+\bibitem{er1} L. Eriksson. \href{https://airr.science/papers/ARR-2026-4367SFRYCS9TP9SF/versions/v1/}{Breaking the $1/2$ barrier for Quantum Max-$d$-Cut for all $d\ge3$ via Jucys--Murphy star monogamy and $SU(d)$-invariant Slater-block packings}. AIRR working paper, December 2026.
+\bibitem{er2} L. Eriksson. \href{https://airr.science/papers/ARR-2026-48JMDXQT4H8J0B0T/versions/v1/}{Hook-irrep graph-Laplacian duality for Quantum Max-$d$-Cut}. AIRR working paper, December 2026.
+\bibitem{er3} L. Eriksson. \href{https://airr.science/papers/ARR-2026-2PCB4CCY8K9J0SAY/versions/v1/}{Breaking $2/3$ for Quantum Max-3-Cut, exact $SU(d)$ complete bipartite spectra, and the local-block barrier}. AIRR, December 2026.
+\bibitem{kc} A. K. Kelmans and V. M. Chelnokov. \href{https://doi.org/10.1016/0095-8956(74)90065-3}{A certain polynomial of a graph and graphs with an extremal number of trees}. \emph{J. Combin. Theory Ser. B} 16 (1974), 197--214.
+\bibitem{clr} P. Caputo, T. M. Liggett and T. Richthammer. Proof of Aldous' spectral gap conjecture. \href{https://arxiv.org/abs/0906.1238}{arXiv:0906.1238}.
+\bibitem{james} G. James. \emph{The Representation Theory of the Symmetric Groups}. Lecture Notes in Mathematics 682, Springer, 1978.
+\bibitem{kt} P. K. Kothari and S. Tudose. On Brouwer's Laplacian conjecture. \href{https://arxiv.org/abs/2606.12197}{arXiv:2606.12197}.
+\bibitem{sch} A. Schrijver. \emph{Combinatorial Optimization: Polyhedra and Efficiency}. Springer, 2003, Ch.~33.
+\bibitem{lt} A. N. Letchford and D. O. Theis. Odd minimum cut sets and $b$-matchings revisited. \href{https://arxiv.org/abs/math/0607088}{arXiv:math/0607088}.
+\bibitem{epr} Z. Jorquera, A. Kolla, S. Kordonowy, J. S. Sandhu and S. Wayland. Monogamy of entanglement bounds and improved approximation algorithms for qudit Hamiltonians. \href{https://arxiv.org/abs/2410.15544}{arXiv:2410.15544}.
+\end{thebibliography}
+\end{document}
