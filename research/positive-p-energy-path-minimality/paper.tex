@@ -1,0 +1,367 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\hypersetup{
+  pdftitle={Path-Minimality of Positive Adjacency Energy for All Connected Graphs and All Real Exponents at Least Two},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={positive p-energy, adjacency spectrum, path minimality, spectral graph theory, matching polynomial, square energy, Tang-Liu-Wang conjecture}
+}
+
+\title[Path-Minimality of Positive Adjacency Energy]{Path-Minimality of Positive Adjacency Energy for All Connected Graphs and All Real Exponents at Least Two}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C50; Secondary 05C35, 15A18, 15A42}
+\keywords{positive $p$-energy, adjacency eigenvalues, path-minimality, spectral graph theory, matching polynomials, square energy}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent two-family adversarial auditing, exposition, and verification scripting. Every finite inequality, dual integral quadrature, path-cost coefficient sum, spectral-shift regime comparison, and small-order Sturm root certificate is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_positive\_p\_energy.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We completely resolve the positive $p$-energy path-minimality conjecture of Tang, Liu, and Wang (2026) for every finite simple connected $n$-vertex graph ($n \ge 1$) and every real exponent $p \ge 2$: the sum of $p$-th powers of positive adjacency eigenvalues is at least that of the $n$-vertex path, with equality if and only if the graph is a tree when $p = 2$, and if and only if it is the $n$-vertex path when $p > 2$. Previously this was known only for bipartite graphs, line graphs, odd integers $p \ge 3$, and $p \in \{2, 4\}$, leaving all even integers $p \ge 6$ and all non-integer real exponents $p > 2$ open. For the critical window $2 \le p \le 3$, we introduce a square-energy-subtracted functional admitting a single exponent-independent logarithmic vertex-jump bound, certified by $22$ dual integral rows ($2 \le d \le 319$), spectral-radius pinching ($d \ge 320$), and a $32/25$ surplus induction on high-degree components. For $p \ge 3$, we combine a matching-polynomial tree proof, all-order cycle prefix majorization, odd-walk lifts, bathtub and repeated-squaring bounds, and Fourier path-cost envelopes across four regimes. We also classify the exact continuous non-bipartite minimizers on $p \in [2, 3]$ for all $n \le 9$. Every finite calculation is certified without floating-point arithmetic by \texttt{verify\_positive\_p\_energy.py}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G = (V, E)$ be a finite, simple, undirected, unweighted graph on $n = |V| \ge 1$ vertices with adjacency matrix $A = A(G)$ and eigenvalues $\lambda_1(G) \ge \cdots \ge \lambda_n(G)$. Writing $x_+ := \max(x, 0)$, define for every real exponent $p > 0$ the positive, negative, and total adjacency $p$-energies
+\[
+S_p(G) := \tr(A_+^p) = \sum_{\lambda_i(G) > 0} \lambda_i(G)^p,
+\qquad
+S_p^-(G) := \tr((-A)_+^p) = \sum_{\lambda_i(G) < 0} |\lambda_i(G)|^p,
+\qquad
+E_p(G) := S_p(G) + S_p^-(G).
+\]
+Let $P_n$ and $C_n$ denote the path and cycle on $n$ vertices, and abbreviate $P_p(n) := S_p(P_n)$.
+
+Tang, Liu, and Wang~\cite[Conjecture~4.6]{TLW2026} conjectured that $S_p(G) \ge S_p(P_n)$ holds for every connected $n$-vertex graph $G$ and every real $p \ge 2$. Following the resolution of total $p$-energy path-minimality $E_p(G) \ge E_p(P_n)$ ($p \ge 2$) by Liu and Tang~\cite{LT2026a}, partial cases of Conjecture~4.6 were established by Liu and Tang~\cite{LT2026b} for connected bipartite graphs ($p \ge 2$), line graphs ($p \ge 2$), odd integers $p \ge 3$, and $p = 4$, while $p = 2$ ($S_2(G) \ge n - 1$) was settled by Liu, Tang, and Zhang~\cite{LTZ2026} with equality characterization (trees) by Hu, Liu, and Wang~\cite{HLW2026}. On the other hand, Afrasyab~\cite{Afrasyab2026} disproved universal edge-addition monotonicity of $S_p$ for all real $p > 2$ (extending the $1 \le p < 3$ failures of~\cite{TLW2026} to all $p \ge 1$), ruling out naive spanning-tree deletion arguments. Conjecture~4.6 thus remained open for all even integers $p = 2k \ge 6$ and all non-integer real exponents $p > 2$ on general non-bipartite connected graphs.
+
+We resolve Conjecture~4.6 unconditionally for every real $p \ge 2$ together with its complete equality characterization, in a self-contained treatment that does not invoke external bipartite or square-energy theorems.
+
+\begin{theorem}[Complete resolution of Tang--Liu--Wang Conjecture~4.6]\label{thm:main}
+For every finite simple connected graph $G$ on $n \ge 1$ vertices and every real number $p \ge 2$,
+\begin{equation}\label{eq:main}
+S_p(G) \ge P_p(n) = \sum_{j=1}^{\lfloor n/2 \rfloor} \left(2 \cos\frac{j\pi}{n+1}\right)^p.
+\end{equation}
+Equality holds if and only if $G$ is a tree when $p = 2$, and if and only if $G \cong P_n$ when $p > 2$.
+\end{theorem}
+
+The heart of the window $2 \le p \le 3$, where a vertex of degree $d$ can contribute $S_2(G) - S_2(G - v) < d$ (for instance, $C_5$ over $P_4$ has jump $4 - \sqrt{5} < 2$), is the following uniform subtracted functional.
+
+\begin{theorem}[Uniform logarithmic surplus for $2 \le p \le 3$]\label{thm:surplus}
+For $0 < h \le 1$, set $C := (1 + h/2)e^{3h/10}$, $\lambda := C(1 - h)$, and
+\begin{equation}\label{eq:Fh}
+F_h(G) := \frac{S_{2+h}(G) - \lambda S_2(G)}{h C},
+\qquad
+F_0(G) := \sum_{\lambda_i(G) > 0} \lambda_i(G)^2 \Bigl(\log \lambda_i(G) + \frac{1}{5}\Bigr).
+\end{equation}
+Then for every connected graph $G$ on $n \ge 1$ vertices and every $h \in [0, 1]$,
+\[
+F_h(G) - F_h(P_n) \ge 0.
+\]
+Moreover, $F_h(G) - F_h(P_n) \ge 1/100$ whenever $G$ contains a cycle, and $F_h(G) - F_h(P_n) \ge 32/25$ whenever $\Delta(G) \ge 16$ (including trees). In particular, every connected cyclic graph satisfies
+\[
+S_{2+h}(G) - P_{2+h}(n) \ge \lambda\bigl(S_2(G) - (n - 1)\bigr) + \frac{h C}{100}.
+\]
+\end{theorem}
+
+In addition, Section~\ref{sec:small} determines the exact minimizing non-bipartite isomorphism types across the entire continuum $p \in [2, 3]$ for every order $3 \le n \le 9$ (Theorem~\ref{thm:small}) without relying on any external graph database.
+
+\section{Self-contained square energy and tree minimality}\label{sec:base}
+
+\subsection{Square energy and its tree equality characterization}\label{subsec:sq}
+We record a compact self-contained proof of the $p = 2$ bound and its equality case (cf.~\cite{LTZ2026,HLW2026}). Put $m := |E(G)|$ and $Q := 2m - n + 1$. For any positive semidefinite entrywise nonnegative matrix $M \in \R^{n \times n}$, set $T := \mathbf{1}^\top M \mathbf{1}$ and $U := \sum_{ij \in E(G)} \sqrt{M_{ij}}$. We prove
+\begin{equation}\label{eq:dnn}
+4 U^2 \le Q T.
+\end{equation}
+The cases $n \le 2$ are immediate ($2 M_{12} \le M_{11} + M_{22}$). For $n \ge 3$, \emph{fold} $M$ by adding $M_{ij}(e_i - e_j)(e_i - e_j)^\top$ over all nonedges $ij$; this preserves $T$, $U$, positive semidefiniteness, and nonnegativity while zeroing every nonedge entry. If $G$ has a cut vertex $v$ splitting $G$ into connected induced subgraphs $G_1, G_2$ sharing only $v$, the Gram vectors of $G_1 \setminus \{v\}$ and $G_2 \setminus \{v\}$ for the folded matrix span orthogonal subspaces; splitting the Gram vector of $v$ along these orthogonal projections decomposes the folded matrix into nonnegative PSD matrices on $G_1$ and $G_2$ with $U = U_1 + U_2$, $T = T_1 + T_2$, and $Q = Q_1 + Q_2$, so induction and Cauchy--Schwarz give $2U \le \sqrt{Q_1 T_1} + \sqrt{Q_2 T_2} \le \sqrt{Q T}$. If $G$ is $2$-connected, let $D := \tr M$ and $w := \sum_{ij \in E} M_{ij}$ ($T = D + 2w$). Summing the square-root form of~\eqref{eq:dnn} over the $n$ one-vertex deletions gives $(n - 2) \cdot 2U \le \sum_i \sqrt{Q_i T_i}$ with $\sum U_i = (n-2)U$, $\sum Q_i = (n-2)(Q-1)$, and $\sum T_i = (n-2)T + D$, yielding
+\[
+4 U^2 \le (Q - 1)T + \frac{Q - 1}{n - 2} D,
+\qquad
+4 U^2 \le 4 m w.
+\]
+If $2(n - 1)w \le Q D$, the second inequality gives $4 m w \le Q(D + 2w) = Q T$. Otherwise put $\beta := m - n + 1 \le \binom{n-1}{2}$; then $Q(n - 2) = (n - 1 + 2\beta)(n - 2) \ge 2\beta(n - 1)$, forcing $(n - 2)w > \beta D$ and making the first bound strictly smaller than $Q T$. Applying~\eqref{eq:dnn} to $M = X \circ X$ for $X = A_+$ and $X = (-A)_+$ gives $2U \ge |\tr(A X)| = \tr(X^2) = T$, whence $S_2, S_2^- \le Q$; since $S_2 + S_2^- = 2m$, both satisfy $S_2, S_2^- \ge n - 1$.
+
+If $S_2(G) = n - 1$ ($n \ge 2$), then $X = (-A)_+$ attains $T = Q = 2U$ with $X_{ij} \le 0$ on all edges. Splitting across cut vertices forces $T_B = Q_B = 2 U_B$ on every block $B$ of size $r_B$. On a $2$-connected block ($r_B \ge 3$), the strictness above forces equality in $4U^2 \le 4mw$, so every edge entry equals $(Q_B/(2m_B))^2$, $D_B = Q_B(r_B - 1)/(2m_B)$, and substituting into the first inequality gives $Q_B \ge (r_B - 1)^2$, forcing $B$ to be a clique with $X_{ij} = -(r_B - 1)/r_B$ on edges (and $-1/2$ on bridges). The folded matrix is $\sum_B ((r_B - 1)/r_B)^2 \mathbf{1}_B \mathbf{1}_B^\top$, so for any vector $z$ summing to zero on every block, $X_{ij} = 0$ at every nonedge with $z_i \ne z_j$. Because the block-cut incidence graph is a tree, prescribed zero-sum values on one block extend to all of $G$. A clique block $B$ ($r \ge 3$) cannot meet a bridge $uv$ at $v \in B$: choosing $w \in B \setminus \{v\}$, zero-sum tests show $X_{jw} = 0$ for all $j \in N(u) \setminus \{v\}$ and $X_{uj} = 0$ for all $j \in N(w) \setminus \{v\}$, yielding $(A X)_{uw} = X_{vw} \ne X_{uv} = (X A)_{uw}$, impossible. Thus if $G$ is not a tree, all blocks are cliques of size $\ge 3$. In a leaf (or sole) block, two vertices $i, j$ with no outside neighbors are adjacent twins, so $X(e_i - e_j) = e_i - e_j$, giving $X_{ii} = 1 + X_{ij} = 1/r$ and $X_{ij} = -(r - 1)/r$, contradicting $X \succeq 0$ for $r \ge 3$. Hence $G$ is a tree (and every tree satisfies $S_2 = m = n - 1$ by bipartite symmetry).
+
+\subsection{Trees for all real powers \texorpdfstring{$p > 2$}{p > 2}}\label{subsec:trees}
+For any forest $Y$, let $M_Y(x) := \sum_k m_k(Y) x^k$ be its matching polynomial, so $M_Y(x) = \prod_\mu (1 + x\mu) = \det(I + x B B^\top)$, where $B$ is a biadjacency matrix and the $\mu$ are squared positive eigenvalues of $Y$ (with zeros). For a vertex set $U$ on one side of the bipartition, $M_{Y - U}/M_Y$ is the $U$-principal minor of $(I + x B B^\top)^{-1}$, which by spectral decomposition and Cauchy--Binet is a convex combination of $|U|$-fold products $\prod_{j=1}^{|U|} (1 + s_j x)^{-1}$ with $s_j \ge 0$.
+
+\begin{proposition}\label{prop:trees}
+For every tree $T \not\cong P_n$ on $n$ vertices and every real $p > 2$, $S_p(T) > P_p(n)$.
+\end{proposition}
+
+\begin{proof}
+Choose a branching vertex of $T$ farthest from a root; it carries two pendant paths of lengths $a, b \ge 1$. Relocating the start of the second arm to the tip of the first gives a tree $T'$ with one fewer leaf. Write $h_i := M_{P_i}$ ($h_0 = 1$), let $R$ be the matching polynomial of the remaining forest after removing the branching vertex and both arms, and let $W$ be the sum of its one-vertex deletion polynomials over the former neighbors of the branching vertex in that forest ($W(0) \ge 1$). Set $H := h_{a+b+1}$, $D_0 := h_a h_b$, $D_1 := h_{a+b}$, and $E := h_{a-1} h_{b-1}$, so $D_1 - D_0 = x E$. Define the interpolating polynomial
+\[
+M_\theta(x) := R H + x W\bigl((1 - \theta) D_0 + \theta D_1\bigr),
+\qquad M_0 = M_T, \qquad M_1 = M_{T'}.
+\]
+Write $c := W/R$, $d := ((1-\theta)D_0 + \theta D_1)/H$, and $e := E/H$. Here $c = u^\top (I + x S)^{-1} u$ and $d = v^\top (I + x L)^{-1} v$ for nonnegative diagonal matrices $S, L$ and positive-norm vectors $u, v$, while $e$ is a nonnegative sum of two-factor products $(1 + s_1 x)^{-1}(1 + s_2 x)^{-1}$ (deleting the two neighbors of the branching position on $P_{a+b+1}$). The block matrix
+\[
+K := \begin{pmatrix} S + \|v\|^2 u u^\top & u v^\top \sqrt{L} \\ \sqrt{L}\, v u^\top & L \end{pmatrix}
+\]
+is positive semidefinite (since $a^\top S a + \|(u^\top a) v + \sqrt{L} b\|^2 \ge 0$). In $I + x K$, the Schur complement of $I + x L$ is $I + x S + x d\, u u^\top$, whose inverse tested on $u$ equals $c/(1 + x c d)$ by Sherman--Morrison. Diagonalizing $K$ therefore yields a nonnegative representation
+\begin{equation}\label{eq:tree-log}
+\partial_\theta \log M_\theta(x) = x^2 e \frac{c}{1 + x c d} = x^2 \sum_\nu w_\nu \prod_{i=1}^3 (1 + s_{\nu i} x)^{-1},
+\end{equation}
+with $w_\nu \ge 0$, $\sum_\nu w_\nu = W(0) > 0$, uniformly bounded nodes $s_{\nu i} \ge 0$ on $[0, 1]$, and $\sum_\nu w_\nu s_{\nu 3} \ge \|u\|^4 > 0$ (since $d(0) = 1$). Comparing $[x^k]$ coefficients on both sides of~\eqref{eq:tree-log} and integrating over $\theta \in [0, 1]$ yields, for every polynomial $f$ with $f(0) = 0$ and $g(t) := t f'(t)$,
+\begin{equation}\label{eq:tree-dd}
+\sum_{\mu(T)} f(\mu) - \sum_{\mu(T')} f(\mu) = \int_0^1 \sum_\nu w_\nu\, [s_{\nu 1}, s_{\nu 2}, s_{\nu 3}] g\, d\theta,
+\end{equation}
+where $[a, b, c] g = \int_{\{u, v \ge 0,\, u+v \le 1\}} g''\bigl((1 - u - v)a + ub + vc\bigr)\,du\,dv$ is the second divided difference. Approximating $g''$ uniformly by polynomials extends~\eqref{eq:tree-dd} to all $g \in C^2$ with $g(0) = 0$ and $f(t) = \int_0^t (g(y)/y)\,dy$. Applying this to $g_\epsilon(t) := \alpha((t + \epsilon)^\alpha - \epsilon^\alpha)$ ($\alpha := p/2 > 1$, $\epsilon \in (0, 1]$) and passing to $\epsilon \downarrow 0$ yields $S_p(T) - S_p(T') > 0$ because a fixed positive weight has $s_{\nu 3}$ bounded away from $0$, keeping $g_\epsilon''$ uniformly bounded below on $\{v \ge 1/2\}$. Repeating until two leaves remain proves Proposition~\ref{prop:trees}.
+\end{proof}
+
+\section{Vertex-deletion jumps and proof of Theorem~\texorpdfstring{\ref{thm:surplus}}{2} (\texorpdfstring{$2 \le p \le 3$}{2 <= p <= 3})}\label{sec:window23}
+
+\subsection{Spectral-shift indicators and path-cost bounds}\label{subsec:jumps}
+Let $H := G - v$, $d := \deg_G(v) > 0$, $B := A(H)$, $b := \mathbf{1}_{N(v)}$, and $A_0 := \|B b\|^2$. Write $J_p^\pm := S_p^\pm(G) - S_p^\pm(H)$ and $J_p := J_p^+ + J_p^-$. By Cauchy interlacing of the eigenvalues $x_i$ of $A$ and $y_i$ of $B$, the disjoint half-open intervals $[(y_i)_+, (x_i)_+)$ define a $\{0, 1\}$-valued indicator $\rho_+$ supported on $[0, \|A\|]$ (and symmetrically $\rho_-$ for $-A, -B$) such that
+\begin{equation}\label{eq:shift}
+J_p^\pm = \int_0^\infty p t^{p-1} \rho_\pm(t)\,dt,
+\end{equation}
+and with $\rho := \rho_+ + \rho_- \in [0, 2]$,
+\begin{equation}\label{eq:moments}
+J_1^+ = J_1^-, \qquad J_2 = 2d, \qquad J_4 = 2d^2 + 4 A_0, \qquad J_r^+ - J_r^- = \tr(A^r) - \tr(B^r) \ge 0 \quad (r \ge 3\text{ odd}).
+\end{equation}
+Rearranging a $[0, 1]$-valued density of mass $M$ onto $[0, M]$ minimizes its integral against any increasing weight, giving
+\begin{equation}\label{eq:lift}
+J_p^+ \ge (J_r^+)^{p/r} \ge (J_r / 2)^{p/r} \quad (p \ge r,\ r \ge 3\text{ odd}),
+\qquad J_3 \ge 2 d^{3/2},
+\qquad J_p^+ \ge d^{p/2} \quad (p \ge 3).
+\end{equation}
+
+For path costs when $p \in (2, 3)$ ($\alpha = p/2 \in (1, 3/2)$), the scaling identity $z^\alpha = c_\alpha \int_0^\infty (x z - \log(1 + x z)) x^{-1-\alpha}\,dx$ expresses $P_p(m)$ via $(m - 1)x - \log h_m(x)$. The recurrence $h_m = h_{m-1} + x h_{m-2}$ implies $h_{m-1}/h_m \ge (1 + x)^{-1}$. Given $n = 1 + \sum_{i=1}^q n_i$ ($q, n_i \ge 1$), attaching a vertex to one path endpoint or between two paths multiplies the matching polynomial by at least $1 + q x/(1 + x)$ ($q = 1, 2$), and joining two paths directly multiplies by at least $1 + x/(1 + x)^2 = (1 + \phi^2 x)(1 + \phi^{-2} x)/(1 + x)^2$ ($\phi = (1 + \sqrt{5})/2$). Integrating these ratios gives upper bounds $Q_1 = 2^{p/2} - 1$, $Q_2 = 3^{p/2} - 1$, and $Q_* = \phi^p + \phi^{-p} - 2$ (with square costs $1, 2, 1$). Writing $p = 2 + h$ ($0 < h \le 1$) and $b_* := 32/25$, \nolinkurl{verify_positive_p_energy.py} certifies the Maclaurin partial-sum inequality $Q \le C(k + (L - k)h)$ for $(Q, k, L) \in \{(Q_1, 1, 1), (Q_2, 2, 52/25), (Q_*, 1, 32/25)\}$, proving
+\begin{equation}\label{eq:path-cost-23}
+F_h(P_n) - \sum_{i=1}^q F_h(P_{n_i}) \le B(q),
+\qquad B(1) := 1,
+\qquad B(q) := \frac{52 + 32(q - 2)}{25} \quad (q \ge 2),
+\end{equation}
+and in particular $B(q) \le b_* q$ for all $q \ge 1$.
+
+\subsection{The \texorpdfstring{$h$}{h}-independent logarithmic jump bound and proof of Theorem~\texorpdfstring{\ref{thm:surplus}}{2}}\label{subsec:logjump}
+Let $x := J_2^+$, $y := 2d - x$, and define the $h$-independent logarithmic jump
+\[
+L_v := \int_0^\infty 2t\Bigl(\log t + \frac{7}{10}\Bigr) \rho_+(t)\,dt.
+\]
+From~\eqref{eq:shift} and $e^u \ge 1 + u$, the $(1 + h/2)$ factor cancels identically in $F_h(G) - F_h(H)$, giving for all $h \in (0, 1]$
+\begin{equation}\label{eq:log-jump}
+F_h(G) - F_h(H) = \int_0^\infty 2t\left(1 + \frac{e^{h(\log t - 3/10)} - 1}{h}\right) \rho_+(t)\,dt \ge L_v \ge x\Bigl(\frac{1}{2}\log x + \frac{1}{5}\Bigr),
+\end{equation}
+where the second inequality follows by rearranging $\rho_+$ onto $[0, \sqrt{x}]$.
+
+\begin{lemma}[Certified dual integral bounds for $2 \le d \le 319$]\label{lem:dual22}
+Under~\eqref{eq:shift}--\eqref{eq:moments} with support in $[0, R]$, the following strict lower bounds hold:
+\begin{itemize}
+\item $d = 2$, $R = 2$: $L_v > B(1) + 1/100$;
+\item $3 \le d \le 8$, $R = 8$: $L_v > B(d - 1) + 1/100$;
+\item $9 \le d \le 15$, $R = d$: $L_v > B(d) + 1/100$;
+\item $16 \le d \le 319$, $R = d$: $L_v > B(d) + b_* + 1/100$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+For any triple $(a, b, c) \in \R^3$ with $c \ge 0$, set $f_+(t) := 2t(\log t + 7/10) - a - 2bt - 3ct^2$ and $f_-(t) := a - 2bt + 3ct^2$. Integrating $f_+ \rho_+ + f_- \rho_-$ over $[0, R]$ via~\eqref{eq:moments} cancels the $a$-terms and subtracts $2bd + c(J_3^+ - J_3^-) \ge 2bd$, yielding
+\begin{equation}\label{eq:dual-int}
+L_v \ge 2bd + \int_0^R \bigl(\min(f_+(t), 0) + \min(f_-(t), 0)\bigr)\,dt.
+\end{equation}
+On a uniform grid of $N = 2048$ cells of width $\eta = R/N$, concavity of $z \mapsto \min(z, 0)$ and second-derivative bounds ($f_-'' = 6c$, $f_+''(t) \le 2/t$ for $t \ge \eta$, and chord deficit $\eta^2/2$ for $2t\log t$ on $[0, \eta]$ with $\sum_{i=1}^{N-1} 1/i < 10$) guarantee that the lower-enclosed trapezoid sum minus $\eta^2(1/2 + 10/6 + c R/2)$ is a rigorous lower bound for the integral in~\eqref{eq:dual-int}. Table~\ref{tab:dual22} lists the $22$ integer rows $(d_0, d_1, R, 10^6 a, 10^6 b, 10^6 c)$ certified in \nolinkurl{verify_positive_p_energy.py} across all $2 \le d \le 319$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{The $22$ certified dual integral rows $(d_0, d_1, R, 10^6 a, 10^6 b, 10^6 c)$ establishing Lemma~\ref{lem:dual22}.}
+\label{tab:dual22}
+\small
+\begin{tabular}{@{}rrr|rrr@{\qquad}rrr|rrr@{}}
+\toprule
+$d_0$ & $d_1$ & $R$ & $10^6 a$ & $10^6 b$ & $10^6 c$ & $d_0$ & $d_1$ & $R$ & $10^6 a$ & $10^6 b$ & $10^6 c$ \\
+\midrule
+$2$ & $2$ & $2$ & $0$ & $523255$ & $246680$ & $16$ & $16$ & $16$ & $2304243$ & $965262$ & $101817$ \\
+$3$ & $3$ & $8$ & $341656$ & $598588$ & $180142$ & $17$ & $18$ & $18$ & $2561650$ & $964649$ & $94893$ \\
+$4$ & $4$ & $8$ & $456415$ & $670662$ & $173634$ & $19$ & $22$ & $22$ & $3037322$ & $962676$ & $83806$ \\
+$5$ & $5$ & $8$ & $556213$ & $727580$ & $168466$ & $23$ & $29$ & $29$ & $3830092$ & $963485$ & $69950$ \\
+$6$ & $6$ & $8$ & $644408$ & $774504$ & $164180$ & $30$ & $40$ & $40$ & $5012979$ & $967568$ & $56042$ \\
+$7$ & $7$ & $8$ & $722563$ & $814373$ & $160545$ & $41$ & $60$ & $60$ & $6706482$ & $953425$ & $42084$ \\
+$8$ & $8$ & $8$ & $792932$ & $849068$ & $157366$ & $61$ & $90$ & $90$ & $9236434$ & $951877$ & $31099$ \\
+$9$ & $9$ & $9$ & $990020$ & $871636$ & $146569$ & $91$ & $135$ & $135$ & $12471281$ & $940662$ & $22815$ \\
+$10$ & $10$ & $10$ & $1185576$ & $890904$ & $137379$ & $136$ & $200$ & $200$ & $16498117$ & $923520$ & $16781$ \\
+$11$ & $12$ & $12$ & $1482799$ & $898612$ & $124017$ & $201$ & $270$ & $270$ & $21444178$ & $930189$ & $13159$ \\
+$13$ & $15$ & $15$ & $1935544$ & $916682$ & $108175$ & $271$ & $319$ & $320$ & $26257005$ & $957112$ & $11398$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Large-degree pinching for $\Delta \ge 320$]\label{lem:deg320}
+Let $v$ be a vertex of maximum degree $d = \Delta(G) \ge 320$, and let $q_0$ be the number of components of $H = G - v$ with maximum degree at most $15$. Then $L_v > b_*(q_0 + 1)$.
+\end{lemma}
+
+\begin{proof}
+Let $\ell := \int \rho_+ = \int \rho_-$. Initial-interval rearrangement gives $\ell^2 \le x$; Cauchy--Schwarz on $\rho_-$,~\eqref{eq:moments}, and support in $[0, d]$ give $\frac{3}{4} y^2 / \sqrt{x} \le J_3^- \le J_3^+ \le \frac{3}{2} d x$, so $(2d - x)^2 \le 2d x^{3/2}$. Since $(640 - 64)^2 > 640 \cdot 512$, we obtain $x > 64$, and~\eqref{eq:log-jump} gives $L_v > 64(\frac{1}{2}\log 64 + 1/5) > 110 b_*$, settling $q_0 \le 109$.
+
+If $q_0 \ge 110$, form the induced subgraph $G'$ on $v$ and the $q_0$ small-degree components, with $d' := \deg_{G'}(v) \ge q_0 \ge 110$. Pinching $A(G)$ into $G'$ and the remaining components decreases $\tr(A_+^2)$ by convexity of $t \mapsto t_+^2$ (Jensen in an eigenbasis of the diagonal blocks), so canceling the discarded components leaves $x = J_2^+(G, v) \ge J_2^+(G', v) =: x'$. Testing $A(G')$ on block norms $(s, t)$ gives $|u^\top A(G') u| \le 2\sqrt{d'}\,st + 15 t^2$, bounding $\|A(G')\|$ by $(15 + \sqrt{225 + 4d'})/2 \le R_0 \sqrt{d'}$ with $R_0 := 39/20$. Rearranging $\rho_-'$ onto $[0, \sqrt{2d' - x'}]$ gives $(2d' - x')^{3/2} \le J_3^-(G', v) \le J_3^+(G', v) \le \frac{3}{2} R_0 \sqrt{d'}\,x'$. With $r_0 := 577/1000$, we have $(2 - r_0)^3 > (\frac{3}{2} R_0 r_0)^2$, so $x \ge x' > r_0 d'$, and $r_0(\frac{1}{2}\log(110 r_0) + 1/5) > b_* \cdot \frac{111}{110}$ gives $L_v > b_*(d' + 1) \ge b_*(q_0 + 1)$ by~\eqref{eq:log-jump}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:surplus} and Theorem~\ref{thm:main} for $2 \le p \le 3$]
+Fix $h \in (0, 1]$ and induct on $n = |V(G)|$ ($n = 1$ is trivial). For any deleted vertex $v$ leaving $q$ components,~\eqref{eq:path-cost-23} and~\eqref{eq:log-jump} give
+\[
+F_h(G) - F_h(P_n) \ge \sum_{i=1}^q \bigl(F_h(H_i) - F_h(P_{n_i})\bigr) + L_v - B(q).
+\]
+If $\Delta(G) \ge 320$, delete a maximum-degree vertex $v$; letting $q_0$ and $q_1 = q - q_0$ count components of maximum degree $\le 15$ and $\ge 16$, induction and Lemma~\ref{lem:deg320} yield surplus $> q_1 b_* + b_*(q_0 + 1) - b_* q = b_*$. If $9 \le \Delta(G) \le 319$, delete a maximum-degree vertex ($q \le d$); Lemma~\ref{lem:dual22} directly yields surplus $> 1/100$ for $9 \le d \le 15$ and $> b_*$ for $16 \le d \le 319$. If $\Delta(G) \le 8$: trees satisfy $S_2(T) = n - 1$ and Proposition~\ref{prop:trees}, giving $F_h(T) \ge F_h(P_n)$ (strict for $T \not\cong P_n$); cycles $C_n$ lose a vertex of degree $d = 2$ with $q = 1$ and $R = 2$, giving $> 1/100$ by Lemma~\ref{lem:dual22}; and any other cyclic graph has a cycle vertex $v$ of degree $d \in \{3, \ldots, 8\}$ whose deletion leaves $q \le d - 1$ components, again giving $> 1/100$ by Lemma~\ref{lem:dual22}. Letting $h \downarrow 0$ extends the bound to $F_0$. Since $\lambda \ge 0$ and $S_2(G) \ge n - 1$ (Section~\ref{subsec:sq}), Theorem~\ref{thm:main} follows for all $p \in [2, 3]$ with full equality characterization.
+\end{proof}
+
+\section{All-order cycles and completion of Theorem~\texorpdfstring{\ref{thm:main}}{1} above \texorpdfstring{$3$}{3}}\label{sec:above3}
+
+\subsection{Strict squared-eigenvalue prefix majorization for all cycles}\label{subsec:cycles}
+For $C_n$ ($n \ge 3$), the positive eigenvalues in decreasing order are $c_1 = 2$ and $c_{2j} = c_{2j+1} = 2\cos(2j\pi/n)$ for $1 \le j \le r := \lfloor(n - 1)/4\rfloor$. Comparing against the path eigenvalues $z_i = 2\cos(i\pi/(n+1))$ ($1 \le i \le \lfloor n/2 \rfloor$, padding the shorter list by $0$), every nonempty prefix satisfies $D_k := \sum_{i=1}^k (c_i^2 - z_i^2) > 0$. Indeed, $D_1 > 0$; for $n \ge 5$, $D_2/4 = \sin^2(\pi/(n+1)) + \sin^2(2\pi/(n+1)) - \sin^2(2\pi/n)$ is checked directly for $5 \le n \le 8$ and exceeds $(\frac{5}{4}(\frac{n}{n+1})^2 - 1)\sin^2(2\pi/n) > 0$ for $n \ge 9$ since $\sin x / x$ decreases on $(0, \pi)$. For $2 \le j \le r$, setting $A := (4j - 2)\pi/n < B := (4j - 1)\pi/(n+1) < \pi$ gives $(D_{2j} - D_{2j-2})/4 = \cos A \cos(2\pi/n) - \cos B \cos(\pi/(n+1))$, which is positive immediately if $\cos B \le 0$, and otherwise implies $n \ge 14$, $B - A > \pi/(2n)$, and $\cos B/\cos A \le e^{-A(B-A)} < e^{-3u} < 1 - 2u \le \cos(2\pi/n)$ ($u = \pi^2/n^2 < 1/6$). For odd prefixes $2j + 1$, $2j/n < (2j + 1)/(n + 1)$ gives $c_{2j+1} > z_{2j+1}$; if $4 \mid n$, the final padded prefix is $D_{n/2} = n - (n - 1) = 1$. Summation by parts against the tangent slopes $\alpha (z_i^2)^{\alpha - 1}$ of $t^\alpha$ ($\alpha = p/2 \ge 1$) proves $S_p(C_n) > P_p(n)$ for all $n \ge 3$ and all $p \ge 2$.
+
+\subsection{Higher-power vertex gains and uniform Fourier path bounds}\label{subsec:gains}
+Beyond the universal bound $J_p^+ \ge d^{p/2}$ ($p \ge 3$) in~\eqref{eq:lift}, we use three local walk comparisons:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Bathtub bound ($\Delta \le 4$):} On $[0, 4]$, $f(t) := 3t^2 - 4t - t^3/2 = -t(t - 2)(t - 4)/2$ is $\le 0$ on $[0, 2]$ (integral $-2$) and $\ge 0$ on $[2, 4]$. Integrating against $\rho \in [0, 2]$ via~\eqref{eq:moments} gives $J_3 \ge 4d + (d^2 + 2 A_0)/4 - 4$; hence $d = 3, A_0 \ge 3$ gives $J_3 \ge 47/4$ and $J_p^+ \ge (47/8)^{p/3}$ for $p \ge 3$.
+\item \emph{Repeated squaring:} Let $B_k := A^{2^k}$ have top-left block $P_k$ on $H$, off-diagonal column $u_k$, and $(v, v)$-entry $r_k$ ($r_1 = d$, $\|u_1\|^2 = A_0$, $r_2 = d^2 + A_0$). Pinching $B_m$ and applying superadditivity $\tr(X + Y)^s \ge \tr X^s + \tr Y^s$ ($s \ge 1$, $X, Y \succeq 0$) downward via $P_{k+1} = P_k^2 + u_k u_k^\top$, followed by Jensen on $\tr(B^2 + b b^\top)^{r/2} - \tr(B^2)^{r/2} = \frac{r}{2} d \int_0^1 w^\top (B^2 + \theta d w w^\top)^{r/2 - 1} w\,d\theta$ ($w = b/\sqrt{d}$), proves for every integer $m \ge 2$ and real $r \ge 2^m$
+\begin{equation}\label{eq:squaring}
+J_r \ge (d + A_0/d)^{r/2} - (A_0/d)^{r/2} + A_0^{r/4} + r_m^{r/2^m}.
+\end{equation}
+\item \emph{Rooted infinite-tree walk lower bounds:} If $v$ lies on a cycle and has an extra neighbor outside two chosen cycle neighbors, mapping the infinite line $\Z$ periodically around the cycle and attaching a single leaf (type~I) or a two-edge arm (type~II, when the extra neighbor has another neighbor) injects every closed root walk into closed walks at $v$. Testing $T^k e_0$ against the explicit $\ell^2$ eigenvector yields $(A^{2k})_{vv} \ge c \xi^{2k}$ and $\lambda_1(G) \ge \xi$, with $\xi > l := 2.058171$, $c > c_{\mathrm{I}} := 0.223606$ (type~I) and $\xi > L := 2.0935$, $c > c_{\mathrm{II}} := 0.2594$ (type~II).
+\end{enumerate}
+
+For $p \ge 3$, put $k := \lfloor p/2 \rfloor$, $\delta := p/2 - k$, and $U := 2^{p-1}$, and define the Fourier integrals $\alpha := \frac{1}{\pi}\int_0^{\pi/2} (2\cos t)^p\,dt$ and $a_j := \frac{2}{\pi}\int_0^{\pi/2} (2\cos t)^p \cos(2jt)\,dt$. Poisson summation of $|2\cos t|^p$ on $j\pi/M$ ($M := m + 1$) gives
+\begin{equation}\label{eq:poisson}
+P_p(m) = M \alpha - U + R(m), \qquad R(m) := M \sum_{\ell \ge 1} a_{\ell M}.
+\end{equation}
+Integration by parts yields $a_j = \frac{p/2 + 1 - j}{p/2 + j} a_{j-1}$ ($a_j \ge 0$ for $j \le k + 1$). Beyond $k + 2$, $j^3 |a_j|$ decreases strictly, bounding $|R(m)|$ by $\zeta(3)(k + 2)|a_{k+2}| < 1/5$ for all $m \ge k + 1$ (and $R(m) > -1/5$ for all $m \ge 1$) via log-convexity of $\Gamma$ ($\Gamma(1 + \delta) > 3/4$) and certified quadratic bounds on $u(1 - u) 5^{-u}$ and $u(1 - u) 6^{-u}$. Consequently, deleting $v$ from $G$ ($n \ge k + 1$) to leave $t \ge 1$ non-singleton components and $s$ singletons ($q = t + s$) satisfies
+\begin{equation}\label{eq:path-cost-3}
+P_p(n) - \sum_{i=1}^t P_p(n_i) < D(t, s) := (s + 1)\alpha + (t - 1)(U - \alpha) + \frac{t + 1}{5},
+\end{equation}
+where $2^p / \sqrt{2\pi(p+1)} < \alpha < 2^p / \sqrt{2\pi p}$, $\alpha \ge 2^{p/2}/4$, and $\alpha/U$ decreases log-convexly ($\alpha/U < 1/2$ for $p \ge 3$, $> 0.36$ on $[3, 17/4]$, $> 1/3$ on $[3, 5]$).
+
+\subsection{Completion of Theorem~\texorpdfstring{\ref{thm:main}}{1} for \texorpdfstring{$p \ge 3$}{p >= 3}}\label{subsec:regimes}
+Induct on $n$ ($p \ge 3$). Trees and cycles are settled by Proposition~\ref{prop:trees} and Section~\ref{subsec:cycles}. Otherwise $G$ has a cycle vertex $v$ of degree $d \ge 3$ (so deleting $v$ leaves $q \le d - 1$ components and $A_0 \ge d - s$). If $n \le k$, then $p \ge 6$, $\lambda_1(G) \ge l$, and $P_p(n)/l^p < \frac{p/2 + 1}{\sqrt{2\pi p}} e^{-\gamma p} < 0.6788 < 1$ ($\gamma = \log(l/2) > 0.02867$), giving strict inequality directly. Otherwise $n \ge k + 1$, and by~\eqref{eq:path-cost-3} it suffices to find a vertex with $J_p^+ \ge D(t, s)$ across four regimes (all rational endpoint comparisons certified in \nolinkurl{verify_positive_p_energy.py}):
+\begin{enumerate}[label=\textbf{\Roman*.}]
+\item \emph{$3 \le p \le 17/4$:} Delete $v$; $J_p^+ \ge d^{p/2}$ dominates $D(q, 0) < (0.64 q - 0.28)U + (q + 1)/5$ for all $q \ge 1$ by convexity in $q$ and endpoint checks at $p \in \{3, 17/4\}$.
+\item \emph{$17/4 \le p \le 5$:} If $\Delta \ge 5$, delete a maximum-degree vertex ($D(d, 0) < (2d - 1)U/3 + (d + 1)/5 < d^{p/2}$; at $p = 17/4, d = 5$, $3U + 6/5 < 29.75 < 30.57 < 5^{17/8}$). Otherwise delete $v$: $d = 4$ gives $D(3, 0) < 2U$; $d = 3, t = 1$ gives $D(1, s) \le 2\alpha + 2/5 < 3^{p/2}$; and $d = 3, t = 2$ has $s = 0, A_0 \ge 3$, so the bathtub bound gives $J_p^+ \ge (47/8)^{p/3} > U + 3/5 = D(2, 0)$.
+\item \emph{$p \ge 5$, cycle vertex $d \ge 4$:} Delete $v$; $d = 4$ gives $D(3, 0) = 2U - \alpha + 4/5 < 2U$, while $d \ge 5$ gives $D(d - 1, 0) < (d - 2)(U + 1/3) < d^{p/2}$ (decreasing in $d \ge 5$ and $p \ge 5$, verified at $d = 5, p = 5$ by $49^2 < 5^5$).
+\item \emph{$p \ge 5$, cycle vertex $d = 3$:} Delete $v$ and let $r \ge 5$ be the largest odd integer $\le p$ ($1 \le p/r < 1 + 2/r$). Choose $m \ge 2$ with $2^m \le r$ and set $Y := r_m^{r/2^m}/2^r \ge \theta^r$, where $\theta = (12/16)^{1/4}$ ($s = 0$) or $(11/16)^{1/4}$ ($s = 1$) at $m = 2$, and $\theta = c_{\mathrm{II}}^{1/2^m} L/2$ ($s = 0$) or $c_{\mathrm{I}}^{1/2^m} l/2$ ($s = 1$) for $m \ge 4$. By~\eqref{eq:lift} and~\eqref{eq:squaring}, $J_p^+/2^p > ((1 + Y)/2)^{p/r}$ ($s = 0$, $A_0 \ge 3$) and $J_p^+/2^p > (((11/12)^{r/2} + Y)/2)^{p/r}$ ($s = 1$, $t = 1, A_0 \ge 2$). Partitioning odd $r \ge 5$ into $9$ exact blocks ($m \in \{2, 4, 5, 6\}$, plus $m = 5$ for $s = 0, r \ge 33$ where $\theta > 1.0035$) certifies $J_p^+/2^p > D(t, s)/2^p$ everywhere, completing Theorem~\ref{thm:main}.
+\end{enumerate}
+
+\section{Exact continuous non-bipartite minimizers through order nine}\label{sec:small}
+
+Let $T_{k, j}$ be a $k$-cycle with a path of $j$ edges attached at one end, let $B_i$ be $C_5$ joined by one edge to a vertex carrying $i$ leaves, and let $Y$ be $C_5$ joined by one edge to a vertex carrying two paths of lengths $1$ and $2$.
+
+\begin{theorem}[Small-order non-bipartite minimizers on {$p \in [2, 3]$}]\label{thm:small}
+For every $3 \le n \le 9$, Table~\ref{tab:small} lists the exact isomorphism types minimizing $S_p(G)$ over all connected non-bipartite $n$-vertex graphs as $p$ increases continuously from $2$ to $3$. Each adjacent pair crosses uniquely strictly inside $(j/16384, (j+1)/16384)$ for the listed integer $j$.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact non-bipartite minimizers of $S_p(G)$ across $p \in [2, 3]$ for $3 \le n \le 9$, unique transition cells $(j/16384, (j+1)/16384)$, and $\lfloor 10^6 \min_G (S_p(G) - P_p(n)) \rfloor$ at $p = 2, 5/2, 3$.}
+\label{tab:small}
+\small
+\begin{tabular}{@{}cllrrr@{}}
+\toprule
+$n$ & Ordered minimizers on $[2, 3]$ & Transition $j$ & $p = 2$ & $p = 5/2$ & $p = 3$ \\
+\midrule
+$3$ & $C_3$ & -- & $2{,}000{,}000$ & $3{,}278{,}440$ & $5{,}171{,}572$ \\
+$4$ & $T_{3,1}$ & -- & $1{,}806{,}063$ & $3{,}360{,}845$ & $5{,}777{,}510$ \\
+$5$ & $C_5$ & -- & $763{,}932$ & $1{,}309{,}198$ & $2{,}275{,}983$ \\
+$6$ & $T_{5,1}$ & -- & $854{,}799$ & $1{,}577{,}851$ & $2{,}817{,}695$ \\
+$7$ & $T_{5,2},\, C_7$ & $43258$ & $797{,}054$ & $1{,}485{,}379$ & $2{,}292{,}589$ \\
+$8$ & $B_2,\, T_{5,3}$ & $34924$ & $786{,}640$ & $1{,}533{,}151$ & $2{,}762{,}061$ \\
+$9$ & $B_3,\, Y,\, T_{5,4},\, C_9$ & $33018,\, 33933,\, 40574$ & $781{,}529$ & $1{,}491{,}127$ & $2{,}297{,}667$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof sketch and certification]
+To exclude all graphs with $m \ge n + 1$ edges analytically without trusting an external graph database, we certify $|u|u \ge 0.3094 u + 0.7182 u^3 - 0.028$ on $[-1, 1]$ via Bernstein coefficients on $128$ subintervals; summing over $\lambda_i / \lambda_1$ with $x := \lambda_1^2 \ge \sum d_i^2/n \ge 4 + 10/n$ yields $S_2 \ge m - 0.014 n x$. By Caro--Wei, $G$ has an independent set of size $\ge \lceil n^2/(2m + n) \rceil$, capping the remaining positive eigenvalues at $R = n - \lceil n^2/(2m + n) \rceil - 1$ for $m = n + 1$ (and $R = n - 2$ for $m \ge n + 2$). Jensen's inequality gives $S_p \ge x^{p/2} + R((m_0 - (1 + 0.014n)x)_+/R)^{p/2}$; dyadic rectangle bisection in $(x, p)$ certifies this strictly exceeds a listed candidate across all $p \in [2, 3]$ and $4 \le n \le 9$. Every remaining non-bipartite graph is odd unicyclic ($m = n$); \nolinkurl{verify_positive_p_energy.py} generates all $1, 1, 4, 8, 23, 55, 155$ non-isomorphic odd unicyclic graphs for $n = 3, \ldots, 9$ canonically as cyclic lists of rooted trees, isolates all positive eigenvalues to width $\le 16 \cdot 2^{-84}$ via exact Sturm chains, eliminates every non-candidate across $[2, 3]$ by convexity secant-tangent comparisons, and certifies the unique strict derivative crossing inside each transition cell $(j/16384, (j+1)/16384)$.
+\end{proof}
+
+\section{Exact verification and reproducibility}\label{sec:verify}
+
+The bundled standalone Python~3 script \nolinkurl{verify_positive_p_energy.py} (812 lines, SHA-256 digest \texttt{2bdfbf2a9ab4d8e17ad8dfb16b9520f9}\penalty0\texttt{e6c4056c915f087b8149450f096399a3}) uses only the standard library (\texttt{fractions}, \texttt{functools}, \texttt{itertools}, \texttt{math}, \texttt{resource}), zero floating-point literals or calls, zero true-divisions, zero \texttt{assert} statements, and enforces \texttt{RLIMIT\_AS = 235\_000\_000} bytes internally. Running
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 -I -B verify_positive_p_energy.py
+prlimit --as=235000000:235000000 python3 -I -B -O verify_positive_p_energy.py
+\end{verbatim}
+executes in $8.54\,\mathrm{s}$ (peak RSS $17.9\,\mathrm{MiB}$) in normal mode and $11.76\,\mathrm{s}$ ($17.4\,\mathrm{MiB}$) under \texttt{-O} with byte-identical output (SHA-256 \texttt{2a15382df39d39b27ae437ba804079f6}\penalty0\texttt{9666e12f666e27a4f15ac0bdcfc98487}). Using directed $2^{84}$-scaled dyadic arithmetic, Machin $\pi$ enclosures, and exact Sturm chains, it certifies: (1) all $22$ dual integral rows (Table~\ref{tab:dual22}) and large-degree inequalities ($\Delta \ge 320$); (2) normalized path costs on $[2, 3]$; (3) all Fourier, cycle, bathtub, infinite-tree, and Regime~I--IV rational inequalities for $p \ge 3$; (4) telescoping and closed-walk checks through length $64$; (5) $2{,}113$ adversarial vertex deletions, all $27{,}476$ connected labelled graphs of orders $1 \le n \le 6$ at $11$ exponents, and $34$ additional graphs through order $101$ at $9$ exponents; and (6) the complete continuous non-bipartite classification of Theorem~\ref{thm:small}.
+
+\begin{thebibliography}{10}
+
+\bibitem{Afrasyab2026}
+K.~Afrasyab,
+\emph{Edge-addition monotonicity of positive $p$-energy fails for every $p \ge 1$},
+preprint, September 2026,
+\href{https://arxiv.org/abs/2609.13476}{arXiv:2609.13476v1}.
+
+\bibitem{HLW2026}
+X.~Hu, Y.~Liu, and W.~Wang,
+\emph{Equality characterization for positive square energy of connected graphs},
+preprint, August 2026,
+\href{https://arxiv.org/abs/2608.17329}{arXiv:2608.17329v1}.
+
+\bibitem{LT2026a}
+Y.~Liu and Q.~Tang,
+\emph{Path-minimality of $p$-energy for connected graphs},
+preprint, May--July 2026,
+\href{https://arxiv.org/abs/2605.22730}{arXiv:2605.22730v3}.
+
+\bibitem{LT2026b}
+Y.~Liu and Q.~Tang,
+\emph{Path-minimality for positive $p$-energies, Laplacian-type spectra, and line graphs},
+preprint, June 2026,
+\href{https://arxiv.org/abs/2606.30996}{arXiv:2606.30996v1}.
+
+\bibitem{LTZ2026}
+Y.~Liu, Q.~Tang, and H.~Zhang,
+\emph{Positive square energy of graphs via doubly nonnegative relaxations},
+preprint, July 2026,
+\href{https://arxiv.org/abs/2607.18031}{arXiv:2607.18031v1}.
+
+\bibitem{TLW2026}
+Q.~Tang, Y.~Liu, and W.~Wang,
+\emph{On the positive and negative $p$-energies of graphs under edge addition},
+Discrete Appl.\ Math.\ \textbf{388} (2026), 25--33,
+\href{https://arxiv.org/abs/2410.09830}{arXiv:2410.09830v4}.
+
+\end{thebibliography}
+
+\end{document}
