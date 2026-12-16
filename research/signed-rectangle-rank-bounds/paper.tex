@@ -1,0 +1,286 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\srr}{\operatorname{srr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\hypersetup{
+  pdftitle={Signed Rectangle Rank: Coupled Lattice Bounds, Linear Separation, Exact Small-Rank Classification, and Cartesian Power Dichotomy},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={signed rectangle rank, log-rank conjecture, Boolean matrices, dissociated sets, differential entropy, Spencer discrepancy, communication complexity}
+}
+
+\title[Signed Rectangle Rank: Lattices, Linear Separation, and Boolean Lifts]{Signed Rectangle Rank: Coupled Lattice Bounds, Linear Separation, Exact Small-Rank Classification, and Cartesian Power Dichotomy}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05B20, 68Q17; Secondary 15A03, 52C07, 94A17}
+\keywords{signed rectangle rank, log-rank conjecture, Boolean matrices, dissociated sets, lattice minors, Spencer discrepancy}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent two-family adversarial auditing, exposition, and exact verification scripting. Every finite configuration census, dictionary exclusion, local gadget check, detecting-matrix verification, and partition identity is certified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_srr.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish quantitative lower bounds, upper bounds, exact small-rank classifications, and structural thresholds for the signed rectangle rank of Boolean matrices of real rank $r$, advancing Question~1.5 of Hambardzumyan, Lovett, and Shirley (CCC 2026), which remains open in general. Writing $F(r)$ for the maximum signed rectangle rank over Boolean matrices of real rank $r$, we prove $(1 + 1/3047) r - O(1) \le F(r) \le \frac{1}{2} r \log_2 r + r \log_2 \log_2 r + O(r)$. The linear separation comes from Cartesian row powers of a $386$-point hyperplane gadget via an inverse concentration lemma and two-prime modular obstructions; more generally, we prove an exact integer-generation dichotomy characterizing when Cartesian row powers of a fixed zero-row Boolean table have sublinear excess $O(k^{3/4}\sqrt{\log k})$ versus linear excess $\Theta(k)$. The upper bound couples the row and column integer lattices through differential entropy and proves $O(r)$ whenever the maximal-minor ratio is exponential in $r$; we also prove that the leading constant $1/2$ is sharp for the two-sided maximal dissociated-set procedure. Finally, we determine the exact values $(F(0), \ldots, F(5)) = (0, 1, 2, 4, 6, 7)$ with full extremizer classification at ranks $3$ and $4$, and prove the tight asymptotic order $k + \Theta((k^2 \log k)^{1/3})$ for the matrix of $k$ Boolean literals and their complements. All finite computations are certified without floating-point arithmetic by \texttt{verify\_srr.py}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+All logarithms in this paper are base $2$. A Boolean matrix $M \in \{0, 1\}^{m \times n}$ is \emph{primitive} (a rectangle) if $M = \1_A \1_B^\top$ for subsets $A \subseteq [m]$ and $B \subseteq [n]$. Hambardzumyan, Lovett, and Shirley~\cite{HLS2026} introduced the \emph{signed rectangle rank} $s(M) := \srr(M)$ as the minimum integer $s$ such that $M = \sum_{i=1}^s \varepsilon_i R_i$ with $\varepsilon_i \in \{+1, -1\}$ and each $R_i$ primitive (equivalently, $M = Z W$ with $Z \in \{0, 1\}^{m \times s}$ and every row of $W \in \{-1, 0, 1\}^{s \times n}$ equal to a Boolean vector or its negative). Writing $r(M) := \rk_\R(M)$ and $p(M)$ for the partitioning number (minimum positive rectangle count), one has $r(M) \le s(M) \le p(M)$. Deleting zero or duplicate rows and columns preserves all three parameters; a matrix after such deletions is called \emph{reduced}.
+
+Hambardzumyan, Lovett, and Shirley~\cite[Theorem~1.2]{HLS2026} proved $s(M) \le O(r \log r)$ via maximal dissociated column subsets and asked~\cite[Question~1.5]{HLS2026} whether $s(M) \le O(r(M))$ holds universally. Letting $F(r) := \max \{s(M) : M \text{ Boolean},\ r(M) = r\}$, Question~1.5 remains open. Here we establish both a first strict constant-factor separation $F(r) \ge (1 + c) r - O(1)$ and a sharpened coupled-lattice upper bound with optimal leading constant $1/2$ for the two-sided dissociated-set method, determine $F(r)$ exactly through $r \le 5$, pinpoint the asymptotic excess for the Boolean literal table, and prove an exact dichotomy for Cartesian row powers.
+
+\begin{theorem}[Linear excess and coupled-lattice upper bound]\label{thm:main}
+For every integer $r \ge 1$,
+\[
+\left(1 + \frac{1}{3047}\right) r - O(1) \le F(r) \le \frac{1}{2} r \log r + r \log \log r + O(r).
+\]
+Specifically, for $X := \{x \in \{0, 1\}^{12} : 2(x_1 + \cdots + x_7) = 3(x_8 + \cdots + x_{12})\}$ ($|X| = 386$) and $P_k$ the table of all $k$-fold concatenations of rows of $X$ ($12k$ columns), $r(P_k) = 11 k$ and $11 k + \lceil k/277 \rceil \le s(P_k) \le 12 k$ for all $k \ge 1$.
+\end{theorem}
+
+The upper bound comes from a refined determinant-ratio inequality coupling the integer lattices on both sides of $M$. Let $D$ be the maximum absolute $r$-minor of $M$ and $G$ the greatest common divisor of all $r$-minors of $M$, and let $d := \min(d_{\mathrm{row}}(M), d_{\mathrm{col}}(M))$ be the smaller maximum dissociated size (where a family of vectors is \emph{dissociated} if all its $2^d$ subset sums are distinct).
+
+\begin{theorem}[Coupled row--column lattice bound and sharpness of the two-sided HLS procedure]\label{thm:lattice}
+The following hold for every Boolean matrix $M$ of rank $r > 0$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item With $D, G, d$ defined above,
+\begin{equation}\label{eq:lattice}
+s(M) \le 2 d, \qquad
+4^d \le \left(\frac{2\pi e}{3}\right)^r \binom{d}{r} \frac{D}{G} \le 9^r \binom{d}{r} \frac{D}{G},
+\end{equation}
+and consequently $s(M) \le \log(D/G) + r \log\bigl(1 + \log(D/G)/r\bigr) + O(r)$. In particular, $s(M) = O(r)$ whenever $D/G \le C^r$ (including all matrices whose nonzero maximal minors have equal magnitude), and $s(M) = O(r \log(2 + w))$ whenever every row (or every column) has Hamming weight at most $w$.
+\item Let $H(M)$ be the minimum number of nonempty signed supports obtained by taking any inclusion-maximal dissociated family on either side of $M$ and writing every vector as a $\{-1, 0, 1\}$-combination of that family. There exists an explicit sequence of Boolean matrices with $H(M) = (\frac{1}{2} + o(1)) r \log r$ and $s(M) = (1 + o(1)) r$. Thus $\limsup \max_{r(M)=r} H(M)/(r \log r) = \frac{1}{2}$.
+\end{enumerate}
+\end{theorem}
+
+Let $E_k$ be the $2^k \times (2k + 1)$ Boolean table on $x \in \{0, 1\}^k$ with columns $x_i, 1 - x_i$ ($1 \le i \le k$) and the constant column $\1$, and let $E_k^-$ omit $\1$ (both have rank $k + 1$).
+
+\begin{theorem}[Exact small ranks and complementary-literal asymptotics]\label{thm:small-lit}
+The following exact small-rank and asymptotic literal bounds hold:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $(F(0), F(1), F(2), F(3), F(4), F(5)) = (0, 1, 2, 4, 6, 7)$. Up to permutations and transposition, the unique reduced extremizers are $E_2^-$ and $E_2$ at rank $3$, and $E_3$ alone at rank $4$; $E_4$ attains $F(5) = 7$.
+\item For both $E = E_k^-$ and $E = E_k$, $p(E) = 2k$ whereas $s(E) = k + \Theta\bigl((k^2 \log k)^{1/3}\bigr)$ as $k \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+Finally, for any fixed nonzero Boolean table $A$ containing a zero row and having real rank $d$, let $A^{[k]}$ be the table of all $k$-fold row concatenations, and let $\mathcal{B}$ be the set of nonzero Boolean vectors in the real column span of $A$.
+
+\begin{theorem}[Cartesian row-power dichotomy]\label{thm:dichotomy}
+The following are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Some $d$ vectors in $\mathcal{B}$ generate every column of $A$ by integer linear combinations.
+\item $s(A^{[k]}) = d k + o(k)$ as $k \to \infty$.
+\end{enumerate}
+Under \textup{(1)}, $s(A^{[k]}) \le d k + O_A(k^{3/4}\sqrt{\log(2k)})$; when \textup{(1)} fails, $s(A^{[k]}) = d k + \Theta_A(k)$.
+\end{theorem}
+
+Section~\ref{sec:ext} additionally records unequal-mode tensor bounds, an exact $2^{\ell-1}$ order-dependent parity separation, a $s + q$ refinement for $\{a, a+1\}$-cross-intersecting set systems, and convex-relaxation/counting barriers.
+
+\section{Concentration and linear separation (Proof of Theorem~\texorpdfstring{\ref{thm:main}}{1}, lower bound)}\label{sec:linear}
+
+Partition the columns of a real matrix $A$ into input blocks, with each block equipped with a finite domain of input vectors; an \emph{allowed direction} in a block is the difference of two domain elements. A choice of $h$ output rows and two lists of $h$ allowed directions is \emph{admissible} if the $2h$ directions lie in distinct blocks (one per chosen block) and both $h \times h$ evaluation submatrices are invertible.
+
+\begin{lemma}[Inverse concentration]\label{lem:conc}
+If for every input in the product of block domains one of at most $2^t$ fixed translations makes $A x$ Boolean, then every admissible size satisfies $h \le 5t$.
+\end{lemma}
+
+\begin{proof}
+Choose uniformly and independently between the two endpoints of each of the $2h$ selected directions and freeze all other blocks. On the $h$ selected output rows, the random output takes the form $c_0 + B \xi + C \eta$ for invertible $h \times h$ matrices $B, C$ and independent uniform $\xi, \eta \in \{0, 1\}^h$. For independent copies $\xi', \eta'$, each coordinate of $\xi - \xi'$ takes values $(-1, 0, 1)$ with probabilities $(1, 2, 1)/4$, whose squared mass sum is $6/16 = 3/8$. Since $B$ and $C$ are invertible, Cauchy--Schwarz bounds the collision probability of $Z := c_0 + B\xi + C\eta$ by
+\[
+\sum_z \Pr(Z = z)^2 = \sum_v \Pr\bigl(B(\xi - \xi') = v\bigr)\Pr\bigl(C(\eta' - \eta) = v\bigr) \le (3/8)^h.
+\]
+A second Cauchy--Schwarz inequality over any translate $w + \{0, 1\}^h$ (of size $2^h$) gives $\Pr(Z \in w + \{0, 1\}^h) \le 2^{h/2} (3/8)^{h/2} = (3/4)^{h/2}$. Summing over all $\le 2^t$ translates yields $1 \le 2^t (3/4)^{h/2}$, i.e., $(4/3)^h \le 4^t$. Since $(4/3)^5 = 1024/243 > 4$, this forces $h \le 5t$.
+\end{proof}
+
+\begin{lemma}[Block decoupling]\label{lem:decouple}
+Suppose allowed directions span every block. Fixing a maximal admissible choice of size $h$ and deleting its $2h$ input blocks decomposes the remaining columns of $A$ as $R + S$, where $\rk(R) \le h$ and each row of $S$ is supported on at most one remaining block.
+\end{lemma}
+
+\begin{proof}
+For each unselected row $i$, form residuals $r_i^{(1)}, r_i^{(2)}$ by subtracting unique combinations of the $h$ selected rows vanishing on the first and second direction lists, respectively. If $r_i^{(1)}$ were nonzero on a remaining block $b_1$ and $r_i^{(2)}$ nonzero on a distinct remaining block $b_2 \ne b_1$, choosing allowed directions $u \in b_1, v \in b_2$ with $r_i^{(1)}(u) \ne 0, r_i^{(2)}(v) \ne 0$ would extend both invertible $h \times h$ matrices by nonzero Schur complements, contradicting maximality of $h$. Hence on remaining blocks either one residual vanishes identically or both are supported on the same single block; choosing the valid residual for every row (and subtracting each selected row from itself) puts all subtracted rows inside the $h$-dimensional span of the selected rows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} (lower bound)]
+The points of $X = \{x \in \{0, 1\}^{12} : a \cdot x = 0\}$ with primitive normal $a := (2^7, (-3)^5)$ have weight pairs $(0, 0), (3, 2), (6, 4)$, so $|X| = 1 + \binom{7}{3}\binom{5}{2} + \binom{7}{6}\binom{5}{4} = 386$. Middle-layer swaps span both zero-sum subspaces and any middle point adds one dimension, giving $\rk(X) = 11$ and $r(P_k) = 11k$ (since $0 \in X$). Moreover, the only nonzero Boolean linear forms on $X$ are the $12$ coordinate projections (verified both analytically by middle/top-layer exchange and exhaustively across all $2^{11}$ labels in \nolinkurl{verify_srr.py}).
+
+Let $P_k = Z W$ be a shortest factorization with $s = 11k + t$, $z(x) \in \{0, 1\}^s$, and $W$ integral. Working in linear coordinates on each $11$-dimensional block span, $x$ is a rank-$11k$ linear image of $z(x)$; appending $t$ standard rows and inverting gives
+\[
+z(x) = A x + B b(x), \qquad b(x) \in \{0, 1\}^t.
+\]
+Applying Lemmas~\ref{lem:conc}--\ref{lem:decouple} and setting the $2h$ removed blocks ($h \le 5t$) to $0 \in X$, on the remaining blocks $z(x) = f(x) + e(x)$, where each row $f_m$ depends linearly on at most one block and $e(x)$ lies in a fixed subspace of dimension at most $u := t + h \le 6t$.
+
+Call a surviving block \emph{bad} if some assigned row $f_m$ takes two values on $X$ whose difference lies outside $\{0, 1, -1\}$. Pick one such row $f_{m_j}$ and witness pair $\{p_j, q_j\} \subset X$ per bad block $j \in [b]$; the rows $m_1, \ldots, m_b$ are distinct since each $f_m$ depends on at most one block. Varying $(x_1, \ldots, x_b) \in \prod_j \{p_j, q_j\}$ (with all other blocks at $0$), the two possible error sets $\{-f_{m_j}(p_j), 1 - f_{m_j}(p_j)\}$ and $\{-f_{m_j}(q_j), 1 - f_{m_j}(q_j)\}$ for $e_{m_j}(x) = z_{m_j}(x) - f_{m_j}(x_j)$ are disjoint, each of size $2$. Thus $(e_{m_1}(x), \ldots, e_{m_b}(x))$ assumes at least $2^b$ distinct values inside a subspace of dimension $\le u$, where every coordinate takes at most $4$ values, forcing $2^b \le 4^u$ and $b \le 2u$.
+
+Setting all bad blocks to $0$ leaves $g \ge k - 2h - 2u \ge k - 22t$ good blocks. On each good block, every nonzero $f_m$ vanishes at $0$ and has all pairwise differences in $\{0, 1, -1\}$, hence equals $\pm x_{i, j}$ for a unique coordinate $j \in [12]$ of a unique surviving block $i \in [g]$. On $X^g$, the restricted table $M$ satisfies $M - F W = E W$ of real rank at most $u$. Because evaluation on $X^g$ identifies the real extension of the free lattice $L := \bigoplus_{i=1}^g (\Z^{12}/\Z a)$ with the column span of $M$, the columns of $M - F W$ define an integer matrix in $L$ of real rank at most $u$, hence of rank at most $u$ modulo every prime $p$. Modulo $2$, $\bar{a} = (0^7, 1^5)$ leaves all $7g$ first-part coordinates free in $L/2L$, so $F$ can omit at most $u$ of them (up to sign); modulo $3$, $\bar{a} = (2^7, 0^5)$ leaves all $5g$ second-part coordinates free in $L/3L$, so $F$ can omit at most $u$ of them. Counting distinct rows of $F$ gives
+\[
+11k + t = s \ge 12 g - 2 u \ge 12(k - 22 t) - 12 t,
+\]
+i.e., $277 t \ge k$. For arbitrary $r$, restricting $P_{\lfloor r/11 \rfloor} \oplus I_{r \bmod 11}$ to $P_{\lfloor r/11 \rfloor}$ gives $F(r) \ge (1 + \frac{1}{3047}) r - O(1)$.
+\end{proof}
+
+\section{Coupled row--column lattices and sharpness (Proof of Theorem~\texorpdfstring{\ref{thm:lattice}}{2})}\label{sec:lattice}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lattice}\textup{(a)}]
+The HLS bound $s(M) \le 2d$ holds on the smaller side: if $S$ is an inclusion-maximal dissociated family of size $d$, any vector $c \notin S$ induces a collision in $S \cup \{c\}$ placing $c$ on one side and expressing $c$ as a $\{-1, 0, 1\}$-combination of $S$; splitting positive and negative supports gives at most $2d$ rectangles.
+
+Take a $\Z$-basis of the integer column span of $M$ as columns of $U \in \Z^{m \times r}$, so $M = U V$ with columns of $V \in \Z^{r \times n}$ generating $\Z^r$. Next take a $\Z$-basis of the integer row span of $U$ as rows of $B \in \Z^{r \times r}$, writing $U = X B$ with rows of $X \in \Z^{m \times r}$ generating $\Z^r$. Because $X$ and $V$ each admit integral one-sided inverses, the greatest common divisor of all $r$-minors is $1$ for both $X$ and $V$. Hence $M = X B V$ yields
+\[
+D = D_X |\det B| D_V, \qquad G = |\det B|, \qquad D_X D_V = \frac{D}{G},
+\]
+where $D_X, D_V$ denote the largest absolute $r$-minors of $X, V$. Injectivity preserves dissociation between columns of $M$ and $V$, and between rows of $M$ and $X$.
+
+Let $A \in \Z^{r \times d}$ consist of $d$ dissociated integer columns spanning $\R^r$ with maximum absolute $r$-minor $\Delta$, and let $B_0$ be a nonsingular $r \times r$ column submatrix of $A$. For uniform $\xi \in \{0, 1\}^d$, $Z := A \xi$ has discrete entropy $H(Z) = d$. Let $Q := Z \bmod B_0 \Z^r$ ($H(Q) \le \log |\det B_0|$) and let $N \sim \mathrm{Unif}(B_0[0, 1)^r)$ be independent of $Z$. Conditional on $Q$, the translates $z + B_0[0, 1)^r$ have disjoint interiors and volume $|\det B_0|$, so differential entropy $h$ (in bits) satisfies
+\[
+d = H(Q) + H(Z \mid Q) \le \log|\det B_0| + H(Z \mid Q) = h(Z + N \mid Q) \le h(Z + N).
+\]
+Since $\operatorname{Cov}(Z + N) = \frac{1}{4} A A^\top + \frac{1}{12} B_0 B_0^\top \preceq \frac{1}{3} A A^\top$, Gaussian entropy maximization and Cauchy--Binet yield
+\[
+2^d \le \left(\frac{2\pi e}{3}\right)^{r/2} \sqrt{\det(A A^\top)} \le \left(\frac{2\pi e}{3}\right)^{r/2} \sqrt{\binom{d}{r}}\,\Delta.
+\]
+Each side of $M$ has a spanning maximal dissociated set of size $\ge d$; retaining a basis inside each and truncating to $d$ vectors, applying the display to $V$ and $X^\top$ and multiplying yields~\eqref{eq:lattice}. Setting $v := 2d/r$ and $L := \log(D/G)/r$, $\binom{d}{r} \le (ed/r)^r$ gives $v \le L + \log v + O(1)$, whence $v = O(1 + L)$ and substituting back proves $s(M) \le \log(D/G) + r\log(1 + \log(D/G)/r) + O(r)$.
+
+For any Boolean $r \times r$ submatrix $A$, bordering by a first row and column of $1$'s with interior $J - 2A \in \{\pm 1\}^{r \times r}$ and subtracting row $1$ yields $(-2)^r \det A$, so Hadamard gives $D \le (r + 1)^{(r + 1)/2} 2^{-r}$, proving the upper bound in Theorem~\ref{thm:main}. When rows (or columns) have weight at most $w$, Hadamard directly gives $D \le w^{r/2}$ and $s(M) = O(r \log(2 + w))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lattice}\textup{(b)}]
+For $h \ge 2$, set $q := 2^h - 1$ and $m := h 2^{h - 1}$. Construct Lindstr\"om's~\cite{Lindstrom1965} $q \times m$ detecting matrix: rows are nonempty $T \subseteq [h]$, and for each nonempty $S \subseteq [h]$ and $0 \le j < |S|$, include the column indicating whether $T \cap S$ lies among the first $2^j$ odd-size subsets of $S$ in mask order. Extending by $0$ at $\varnothing$, the M\"obius functional $\phi_U(f) := \sum_{T \subseteq U} (-1)^{|U| - |T|} f(T)$ vanishes unless $U \subseteq S$ and equals $(-1)^{|S| - 1} 2^j$ at $U = S$. A maximal $S$ in any nonzero ternary relation yields a vanishing signed sum of distinct powers of $2$, impossible; hence the $m$ columns are dissociated and have rank $q$.
+
+Form $b := h^3$ block-diagonal copies ($N := b m$ columns), append $m \lceil \log(b + 1) \rceil$ check rows encoding the binary tag of copy $i \in [b]$ in the $j$-th check block for position $j \in [m]$ (and $0$ elsewhere), and append a final zero row, obtaining $n \times N$ columns $c_1, \ldots, c_N$ with $b q \le r([c_i]) \le n - 1 = (1 + o(1)) b q$. In any nontrivial linear relation on $\{c_i\}$ with at most two coefficients outside $\{-1, 0, 1\}$, every active copy requires an exceptional coefficient by dissociation, leaving at most two active copies; their distinct nonzero binary tags are linearly independent over $\R$, forcing all coefficients to vanish, and the final zero row prevents any extra multiple of $\1$.
+
+Let $B$ consist of all $N$ complementary pairs $c_i, \1 - c_i$. In any ternary relation among columns of $B$, exceptional $c_i$-coefficients arise only from complete pairs, while two complete pairs already collide by subtracting their sums; hence every inclusion-maximal dissociated family in $B$ selects one member from every pair and both members from exactly one complete pair. Representing any target column leaves at most two pairs with exceptional $c_i$-coefficients (the complete pair and the target pair), forcing all $c_i$-coefficients to vanish and forcing every singleton column to appear with $+1$ (for itself) and $-1$ (for its mate), while both complete-pair columns appear positively. Thus every maximal representation on the column side of $B$ uses exactly $2N$ signed supports. Finally, $M := B \oplus B^\top$ decouples dissociation by block, forcing $H(M) \ge 2N \sim \frac{1}{2} r \log r$ in both orientations (matching Theorem~\ref{thm:lattice}(a)), whereas partitioning $B$ by rows and $B^\top$ by columns gives $s(M) \le 2n \sim r$.
+\end{proof}
+
+\section{Exact small ranks and complementary literals (Proof of Theorem~\texorpdfstring{\ref{thm:small-lit}}{3})}\label{sec:small}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small-lit}\textup{(a)}]
+Ranks $0, 1, 2$ are elementary ($F(0..2) = (0, 1, 2)$). For lower bounds at ranks $3, 4, 5$, observe that if $s \le r + 1$ in $M = Z W$, Sylvester's inequality gives $\rk Z + \rk W \le s + r \le 2r + 1$, forcing $\rk Z = r$ or $\rk W = r$. Thus at least one orientation admits a signed dictionary of length $s$ whose unsigned generators lie inside the real span of $M$. For $E_k$, the only nonzero Boolean vectors in the column span are its columns (an affine Boolean form on $\{0, 1\}^k$ has integral slopes summing in magnitude to at most $1$) and in the row span are its rows (each literal pair sums to the constant entry); for $E_2^-$ only $\1$ is additionally allowed on the column side. Testing all multisets $V$ of unsigned span generators of length $s - 1$ containing at least $r$ distinct vectors across all translates $L - t$ ($t \in L$, the subset-sum set of $V$) in \nolinkurl{verify_srr.py} excludes length $3$ for $E_2$ ($10$ column, $4$ row multisets) and $E_2^-$, length $5$ for $E_3$ ($161$ column, $336$ row multisets), and length $6$ for $E_4$ ($714$ column, $29{,}848$ row multisets). Conversely, literal partitioning gives $s(E_2^-) = s(E_2) = 4$ and $s(E_3) = 6$, while the seven signed $9$-bit row generators $271, 307, 341, 406, 488, -299, -468$ explicitly certify $s(E_4) = 7$.
+
+For upper bounds at $(r, z, s) \in \{(3, 4, 4), (4, 6, 6), (5, 8, 7)\}$, any reduced rank-$r$ matrix with either side $< z$ immediately satisfies $s \le z - 1 \le s$. Otherwise, projecting onto $r$ independent columns places rows inside $C := \{0, 1\}^r \setminus \{0\}$, and every column is a nonzero Boolean linear form $v/q$ ($q > 0$, $\gcd(q, v) = 1$) on a spanning subset $A \subseteq C$. By Cramer's rule and the bordered Hadamard bound of Section~\ref{sec:lattice}, $q$ and every $|v_i|$ are bounded by $2, 3, 6$ for $r = 3, 4, 5$, respectively. Traversing all isomorphism classes of closed spanning domain intersections $S \subseteq C$ of size $\ge z$ (cf.~\cite{FMP2018}) via maximal proper domain cuts yields $(13, 15, 5, 2)$ (domains, forms, closed tables, final tables) at rank $3$, $(231, 249, 27, 14)$ at rank $4$, and $(5863, 6367, 393, 209)$ at rank $5$. Every final table admits an explicitly verified signed decomposition of length $s$ (using $0, 1$, or $2$ negative generators: counts $(2, 0, 0)$, $(14, 0, 0)$, and $(171, 36, 2)$). At ranks $3$ and $4$, every closed table except $E_2, E_3$ admits length $s - 1$, and all $15$ single-row/column deletions of $E_3$ admit length $5$ (for $E_3^-$, signed row generators $7, -11, -21, 25, 63$), proving both extremizer classifications.
+\end{proof}
+
+\begin{lemma}[Box covering by signed Boolean vectors]\label{lem:box}
+For every power of two $d \ge 1$ and $b \ge 1$, there exists a fixed list of $O(d \log(2d) + b\sqrt{d})$ signed Boolean vectors in $\{-1, 0, 1\}^d$ whose subset sums contain every integer vector in $[-b, b]^d$.
+\end{lemma}
+
+\begin{proof}
+First, for every $n \ge 1$ and $N := 192 n$, an $n \times N$ random $\{\pm 1\}$-matrix $V$ satisfies $\E|\langle v_i, x \rangle| \ge \|x\|_2/\sqrt{3}$ by $\E\langle v_i, x \rangle^4 \le 3\|x\|_2^4$ and H\"older. Symmetrization and contraction for $f_x(v) := |\langle v, x \rangle|$ give $\E\sup_{\|x\|_2 \le 1} \sum_{i=1}^N (\E f_x(v_i) - f_x(v_i)) \le 2\sqrt{N n}$, so some $V$ satisfies $\|V^\top x\|_1 \ge \frac{N}{2\sqrt{3}}\|x\|_2 \ge n\|x\|_2 \ge \sqrt{n}\|x\|_1$, whence $V[-1, 1]^N \supseteq [-\sqrt{n}, \sqrt{n}]^n$ by convex separation. Second, by Spencer's discrepancy theorem~\cite{Spencer1985} (applied to positive and negative indicator rows of column subsets) and dyadic rounding from finest to coarsest bit, any $y \in \R^N$ rounds to an integer vector $\tilde{y}$ (each coordinate $\lfloor y_i \rfloor$ or $\lceil y_i \rceil$) with $\|V(y - \tilde{y})\|_\infty \le C\sqrt{n}$.
+
+Apply this at dimension $d$ with coefficient bound $b/\sqrt{d}$ and round to integers, leaving a residual in $[-C\sqrt{d}, C\sqrt{d}]^d$. Split the residual into two halves of dimension $d/2$, where each half requires only constant coefficient bound $C\sqrt{2}$, and recurse down to $d = 1$. Expanding each sign column with integer bound $L$ into at most $4\lceil L \rceil$ signed Boolean vectors costs $O(d + b\sqrt{d})$ at the root and $O(d)$ at each of the $\log d$ subsequent levels.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small-lit}\textup{(b)}]
+For $p(E)$, any all-$1$ rectangle meeting $j$ literal columns fixes $j$ distinct input bits and has area at most $j 2^{k - j} \le 2^{k - 1}$, while $E_k^-$ has $k 2^k$ ones; thus $p(E) = 2k$.
+
+\emph{Lower bound for $s(E_k^-)$.} Write $s = k + t$ ($t \ge 1$). Replacing each negative row-code bit $z_j$ by $1 - z_j$ yields Boolean matrices $A, A' \in \{0, 1\}^{k \times s}$, $H := A + A' \in \{0, 1, 2\}^{k \times s}$ (no zero column, $\rk H \le t$), and fixed vectors $b, c, c'$ such that for every $x \in \{0, 1\}^k$ a code $z(x) \in \{0, 1\}^s$ satisfies $A z = x + c$, $A' z = \1 - x + c'$, and $H z = b$. A uniform $s$-bit input hits $c + \{0, 1\}^k$ with probability $\ge 2^{-t}$, so the collision argument of Lemma~\ref{lem:conc} bounds the largest admissible size of $A$ by $h \le 5t$. By Lemma~\ref{lem:decouple} (folding the $2h$ deleted columns into the low-rank error), $A = P + L$ with $\rk L \le a := 3h \le 15t$ and each row of $P$ having at most one nonzero entry; hence at least $k - a$ rows have distinct assigned columns. Since $x - P z = L z - c$ lies in an $a$-dimensional affine space with $\le 4$ values per coordinate, it assumes at most $4^a$ values, and at most $2a$ assigned rows can have coefficient $\lambda \notin \{1, -1\}$ (which would uniquely fix $x_i$). This matches a set $G$ of $|G| \ge k - 3a \ge k - 45t$ code coordinates to distinct input bits $y_j$ (or their complements) so that $\delta_j := z_j - y_j$ on $G$ takes at most $2^{30t}$ vector values, leaving at most $46t$ unmatched code coordinates.
+
+From $H z = b$, $H_G y$ takes at most $2^{76t}$ values on $\{0, 1\}^{|G|}$. Greedily select $l$ rows of $H$ each hitting at least $k^{1/4}$ previously unhit columns of $G$. Toggling prefixes within the $l$ disjoint fresh blocks produces at least $(1 + k^{1/4})^l$ distinct images of $H_G y$, forcing $l \le 304 t / \log k$. After termination, any row basis of $H$ ($\le t$ rows) covers all remaining columns of $G$, so at most $t k^{1/4}$ columns of $G$ remain unhit.
+
+For any real combination $v$ of the $l$ selected rows, $v \cdot z$ is constant. Compare two product laws on $y_G$ with $\Pr(y_j = 1) = \frac{1}{2} \pm \frac{1}{4}\sgn(v_j)$ (freezing unmatched input bits). Any fixed correction $\delta$ of weight $w = |\supp\delta|$ forces $w$ bits of $y_G$, occurring with probability $\le (3/4)^w$, so $\E|\supp\delta| \le 100t + \sum_{w > 100t} 2^{30t}(3/4)^w \le 104t$. Setting $T := 64\sqrt{l}$ ($l > 0$) and comparing $\frac{1}{2}\sum_{j \in G} |v_j| = \E_+[v_G \cdot y] - \E_-[v_G \cdot y]$ against the constant $v \cdot z$ gives
+\[
+\frac{1}{2}\sum_{j \in G} |v_j| \le 2 \cdot 104 t T + 2 \sum_{j \in G} |v_j|\1_{\{|v_j| > T\}} + 2\sum_{j \notin G} |v_j|.
+\]
+Taking $v$ to be a uniform random signing of the $l$ selected rows with $\sigma_j^2 := \E v_j^2 \le 4l$, we have $\E|v_j| \ge \sigma_j/\sqrt{3} > \sigma_j/2$, $\E[|v_j|\1_{\{|v_j| > T\}}] \le \sigma_j^2/T \le \sigma_j/32$, and $\E|v_j| \le 2\sqrt{l} \le T$ for $j \notin G$. Writing $B := \sum_{j \in G} \sigma_j$, we get $(1/4 - 1/16) B \le 2 \cdot 150 \cdot 64 t \sqrt{l}$, so $B \le 102{,}400 t\sqrt{l}$. Each hit column of $G$ has $\sigma_j \ge 1$, whence $k \le 45t + t k^{1/4} + 102{,}400 t\sqrt{304 t/\log k}$, forcing $t = \Omega((k^2 \log k)^{1/3})$.
+
+\emph{Upper bound for $s(E_k)$.} Choose a power of two $d \asymp (k/\log k)^{2/3}$ and partition $[k]$ into $d$ groups of size at most $b := \lceil k/d \rceil$. Include one positive rectangle per variable $i$ (active on $x_i = 1$) emitting $1$ on positive literal $x_i$ and on every \emph{other} negative literal $1 - x_j$ in its group $G$, which produces $\sum_{i \in G} x_i - x_j$ at negative literal $j$. The common group correction $1 - \sum_{i \in G} x_i \in [-b, 1]$ across all $d$ groups is supplied via Lemma~\ref{lem:box} (repeating each generator entry across all negative literals of its group), plus one rectangle for $\1$, costing $O(d \log(2d) + b\sqrt{d}) = O((k^2 \log k)^{1/3})$ extra rectangles.
+\end{proof}
+
+\section{Cartesian row-power dichotomy (Proof of Theorem~\texorpdfstring{\ref{thm:dichotomy}}{4})}\label{sec:dichotomy}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
+\emph{Necessity.} Since $A$ has a zero row, $r(A^{[k]}) = d k$. Writing $s = d k + t$ and repeating the inversion, Lemmas~\ref{lem:conc}--\ref{lem:decouple}, and bad-block removal of Section~\ref{sec:linear} leaves $g \ge k - 22t$ surviving blocks on which $M - F W$ has real rank at most $u \le 6t$, with every nonzero row of $F$ equal to $\pm v$ for some $v \in \mathcal{B}$ supported on a single surviving block. Let $\Lambda$ be the free integer lattice generated by $\mathcal{B}$. The columns of $M - F W$ generate a subgroup of $\Lambda^g$ of real rank at most $u$, hence generated by at most $u$ elements over $\Z$.
+
+Suppose condition~(1) fails. For each subset $S \subseteq \mathcal{B}$ of size at most $d$, some column $w$ of $A$ lies outside $\Z S$. Projecting the error subgroup onto the $m$ surviving blocks whose used generator set equals $S$ and reducing modulo $\Z S$ produces $m$ independent copies of the nontrivial cyclic group $\langle w + \Z S \rangle$ (which maps onto $\F_p^m$ for some prime $p$), forcing $m \le u$. Letting $N$ be the number of subsets of $\mathcal{B}$ of size $\le d$, at least $g - N u$ surviving blocks use at least $d + 1$ generators each, so $d k + t \ge (d + 1)(k - 22 t - 6 N t)$, giving $t = \Omega_A(k)$.
+
+\emph{Sufficiency.} Suppose $d$ vectors in $\mathcal{B}$ generate every column of $A$ with integer coefficients of magnitude at most $C$. Treat each of the $d$ basis vectors separately, letting $z_i$ be its bit on block $i$. Set $q := \lceil k^{1/4}\sqrt{\log(2k)} \rceil$, partition $[k]$ into batches of size $\le q^2$, and index each batch by distinct $(a, b) \in \{0, \ldots, q - 1\}^2$. For $0 \le h < C$, let $L_h$ be the equivalence-relation matrix of equality in $a + h b$ within a batch, and $J_0$ the batch equivalence matrix. Because two distinct pairs in a batch agree on $a + h b$ for at most one $h$, for every $1 \le l \le C$ the matrix $P_l := \sum_{h < l} L_h - l I$ is Boolean with zero diagonal, yielding
+\[
+-l I = P_l - \sum_{h < l} L_h, \qquad l I = (J_0 - P_l) + \sum_{h < l} L_h - J_0.
+\]
+Concatenating the first (Boolean) term across output types uses exactly $k$ positive rectangles (row masks $z_i$) per basis vector. For each fixed output type and partition ($O_A(k/q)$ parts of size $\le q$, plus $O(k/q^2)$ batches of size $\le q^2$), Lemma~\ref{lem:box} supplies the remaining signed group-sum corrections using
+\[
+O_A\bigl((k/q)\log(2k) + \sqrt{k q} + (k/q^2)\log(2k) + q\sqrt{k}\bigr) = O_A\bigl(k^{3/4}\sqrt{\log(2k)}\bigr)
+\]
+auxiliary rectangles, completing the proof.
+\end{proof}
+
+\section{Extensions, barriers, and verification}\label{sec:ext}
+
+\emph{Unequal-mode tensors and parity separation.} Writing $r_1, \ldots, r_\ell$ for the positive single-mode flattening ranks of an order-$\ell$ Boolean tensor $T$, let $f(u)$ be the running maximum over $1 \le w \le u$ of the largest $a \ge w$ satisfying $2^a \le 3^w \sqrt{\binom{a}{w}}(w + 1)^{(w + 1)/2} 2^{-w}$, and $g(u)$ the running maximum of $2a$ for $4^a \le 9^w \binom{a}{w}(w + 1)^{(w + 1)/2} 2^{-w}$. Iterating maximal dissociated slice extraction across the first $\ell - 2$ modes and applying Theorem~\ref{thm:lattice}(a) to the final two modes bounds the signed box rank of $T$ by $g(\min(r_{\ell - 1}, r_\ell)) \prod_{i=1}^{\ell - 2} 2 f(r_i)$, with $2f(u) \le u\log u + u\log\log u + O(u)$ and $g(u) \le \frac{1}{2} u\log u + u\log\log u + O(u)$. For odd parity on $\{0, 1\}^\ell$ ($\ell \ge 2$), the identity $(1 - \prod_i (-1)^{x_i})/2$ gives real tensor rank $2$, whereas inner product against $(-1)^{\sum x_i}$ is at most $1$ on every box and $2^{\ell - 1}$ on parity, proving exact signed and positive box rank $2^{\ell - 1}$.
+
+\emph{Adjacent cross-intersecting set systems.} If $M$ has a length-$s$ signed decomposition with $q$ negative terms, keeping positive terms and rewriting each negative rectangle via $J - u v^\top = (\1 - u)\1^\top + u(\1 - v)^\top$ realizes $M + q J$ as the intersection matrix of set families over a universe of size $d_+(M) \le s + q$ (sharpening $2s$ in~\cite[Section~3]{HLS2026}; combined with Theorem~\ref{thm:lattice}(a) this uses at most $3d$ elements).
+
+\emph{Convex-relaxation and counting barriers.} For every rank-$r$ matrix with entries in $[-1, 1]$, John's ellipsoid gives factorization norm $\gamma_2(M) \le \sqrt{r}$, and Grothendieck-style Gaussian sign projection yields a real rectangle combination of total $\ell_1$-mass at most $2\pi\sqrt{r}$ (ruling out any linear dual witness for superlinear $F(r)$); similarly, counting rank-$r$ Boolean tables ($\le \binom{m}{r} 2^{r(m + n - r)}$) against $2^{(m + n + 1)s}$ signed descriptions cannot force superlinear $s$. Moreover, Theorem~\ref{thm:lattice}(a) implies $\lim_{j \to \infty} s(M^{\otimes j})^{1/j} = r(M)$ for every fixed nonzero $M$.
+
+\emph{Verification.} The standalone Python~3 standard-library script \nolinkurl{verify_srr.py} ($502$ lines; SHA-256 \texttt{776de800\allowbreak 76d8e18e\allowbreak e6b7a74b\allowbreak 1afdd65c\allowbreak ebc64452\allowbreak 1ee4370f\allowbreak 8ae27bb0\allowbreak 5a2bf93e}) uses exclusively integer arithmetic with zero floating-point operations, zero true-divisions, and zero \texttt{assert} statements. It certifies the $386$-point gadget and $12$ local forms of Theorem~\ref{thm:main}, all literal exclusions and closed-table censuses through rank $5$ (Theorem~\ref{thm:small-lit}(a)), Lindstr\"om detecting matrices through $h = 5$, benchmark full-rank matrices, parity tensors through order $8$, and sample grids for Theorem~\ref{thm:dichotomy}. Independent replay under \texttt{prlimit} \nolinkurl{--as=235000000:235000000} passed in $7.12\,\mathrm{s}$ ($18.1\,\mathrm{MiB}$ RSS) normal and $7.16\,\mathrm{s}$ ($18.5\,\mathrm{MiB}$) under \texttt{-O}, producing byte-identical output (SHA-256 \texttt{de05b5bc\allowbreak 4ce603ac\allowbreak 681e7b23\allowbreak 37433ea0\allowbreak ab1054c0\allowbreak 1f7662a6\allowbreak 5b98ae10\allowbreak 975915b6}).
+
+\begin{thebibliography}{9}
+
+\bibitem{FMP2018}
+S.~Fiorini, M.~Macchia, and K.~Pashkovich,
+\emph{Extension complexity of low-dimensional polytopes},
+preprint (2018),
+\href{https://arxiv.org/abs/1806.06011}{arXiv:1806.06011}.
+
+\bibitem{HLS2026}
+L.~Hambardzumyan, S.~Lovett, and M.~Shirley,
+\emph{The log-rank conjecture: new equivalent formulations},
+Proc. 41st Computational Complexity Conference (CCC 2026), LIPIcs \textbf{383}, article 7,
+\href{https://arxiv.org/abs/2510.02583}{arXiv:2510.02583v3}.
+
+\bibitem{Lindstrom1965}
+B.~Lindstr\"om,
+\emph{On a combinatorial problem in number theory},
+Canad. Math. Bull. \textbf{8} (1965), 477--490,
+\href{https://doi.org/10.4153/CMB-1965-034-2}{\nolinkurl{doi:10.4153/CMB-1965-034-2}}.
+
+\bibitem{Spencer1985}
+J.~Spencer,
+\emph{Six standard deviations suffice},
+Trans. Amer. Math. Soc. \textbf{289} (1985), 679--706,
+\href{https://doi.org/10.1090/S0002-9947-1985-0784009-0}{\nolinkurl{doi:10.1090/S0002-9947-1985-0784009-0}}.
+
+\end{thebibliography}
+
+\end{document}
