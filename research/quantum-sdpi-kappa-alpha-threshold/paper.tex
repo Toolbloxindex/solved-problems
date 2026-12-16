@@ -1,0 +1,544 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\sgn}{sign}
+
+\hypersetup{
+  pdftitle={A Universal Tensorization Interval and Four-Level Counterexample for Fixed-Reference Quantum Chi-Square SDPI},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={quantum strong data processing, contraction coefficient, tensorization, operator interpolation, BKM metric}
+}
+
+\title[Tensorization Threshold for Quantum $\kappa_\alpha$-SDPI]{A Universal Tensorization Interval and Four-Level Counterexample\\for Fixed-Reference Quantum Chi-Square SDPI}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 81P45; Secondary 47A64, 94A17}
+\keywords{quantum SDPI, contraction coefficient, tensorization, operator interpolation, BKM metric}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. All finite dyadic interval inequalities for the four-level counterexample and auxiliary checks are verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_quantum\_sdpi.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For a finite-dimensional quantum channel with faithful input and output states, let $\eta_\alpha$ denote the fixed-reference quantum chi-square strong data processing contraction coefficient associated with the symmetric power kernel $\kappa_\alpha(z) = (z^{-\alpha} + z^{\alpha-1})/2$ ($0 \le \alpha \le 1/2$). It was previously known that $\eta_{1/2}$ tensorizes universally on arbitrary product channels and product states, whereas tensorization can fail near $\alpha = 0$, leaving open whether $\alpha = 1/2$ is unique or whether a nontrivial interval below $1/2$ tensorizes. We resolve this dichotomy by proving $107667/1000000 < \alpha_* \le 1/3$ for the supremal failure parameter $\alpha_*$. In arbitrary finite dimensions, an elementary harmonic-mean identity combined with quadratic operator interpolation proves universal fixed-reference tensorization for all $\alpha \in [1/3, 1/2]$, together with a multi-site restriction showing that any finite-product violation on $[1/4, 1/3)$ already occurs on pairs. Conversely, an explicit four-to-three-dimensional channel violates tensorization across the entire closed interval $[0, 107667/1000000]$, certified over $157$ exact dyadic rational intervals with gap exceeding $10^{-14}$. We further determine the exact transition $\alpha_{\mathrm{sep}} \approx 0.076257$ for spectral-ratio-separating channels, establish two fixed-product-reference Bogoliubov-Kubo-Mori tensorization theorems via convex-order comparison and exponential quantile transport, and prove that optimizing over correlated references yields exact contraction $1 - 2^{-k}$ versus $1/2$ for $k$ half-erasure channels across every normalized symmetric kernel.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $E\colon \mathcal{M}_{d_{\mathrm{in}}}(\mathbb{C}) \to \mathcal{M}_{d_{\mathrm{out}}}(\mathbb{C})$ be a completely positive trace-preserving (CPTP) map between finite-dimensional matrix algebras, and let $S > 0$ be a faithful density matrix whose output $S' = E(S) > 0$ is also faithful. Given a positive continuous kernel $\kappa\colon (0,\infty) \to (0,\infty)$, the associated quantum chi-square quadratic form and fixed-reference strong data processing inequality (SDPI) contraction coefficient are
+\begin{equation}\label{eq:eta-def}
+  Q_S^\kappa(F) = \sum_{j,k} |F_{jk}|^2\,\frac{\kappa(s_j/s_k)}{s_k},
+  \qquad
+  \eta_\kappa(E, S) = \sup_{\substack{F = F^\dagger \ne 0 \\ \Tr F = 0}} \frac{Q_{E(S)}^\kappa(E(F))}{Q_S^\kappa(F)},
+\end{equation}
+where $F$ is written in an eigenbasis of $S$ with eigenvalues $s_j > 0$, $E(F)$ is written in an eigenbasis of $E(S)$, and a zero-dimensional traceless subspace contributes constant $0$. Write $\Omega_S^\kappa$ for the diagonal weight operator on matrix units satisfying $Q_S^\kappa(F) = \langle F, \Omega_S^\kappa F\rangle_{\mathrm{HS}}$.
+
+We study the one-parameter symmetric power (mean-$\alpha$) family
+\[
+  \kappa_\alpha(z) = \frac{z^{-\alpha} + z^{\alpha-1}}{2}, \qquad 0 \le \alpha \le \frac{1}{2},
+\]
+with contraction coefficient $\eta_\alpha(E, S) := \eta_{\kappa_\alpha}(E, S)$, alongside the Bogoliubov-Kubo-Mori (BKM) kernel $\kappa_{\mathrm{BKM}}(z) = (\log z)/(z - 1)$ and the Wigner-Yanase kernel $\kappa_{\mathrm{WY}}(z) = 4/(\sqrt{z} + 1)^2$. Fixed-reference \emph{tensorization} means that for all channels $E_1, E_2$ and faithful states $S_1, S_2$ with faithful outputs,
+\begin{equation}\label{eq:tensorization}
+  \eta_\kappa(E_1 \otimes E_2, S_1 \otimes S_2) = \max\bigl\{\eta_\kappa(E_1, S_1),\, \eta_\kappa(E_2, S_2)\bigr\}.
+\end{equation}
+Tensoring a single-site traceless perturbation with the other reference state always yields $\eta_\kappa(E_1 \otimes E_2, S_1 \otimes S_2) \ge \max_i \eta_\kappa(E_i, S_i)$ by homogeneity of the weights.
+
+Cao and Lu~\cite{CL19} proved universal fixed-reference tensorization~\eqref{eq:tensorization} at the geometric point $\alpha = 1/2$ (see also~\cite{GT26}). In contrast, Cao~\cite{Cao26} recently constructed counterexamples showing that tensorization fails for small $\alpha$ (including $\alpha = 0$ and a neighborhood reaching $\alpha \approx 0.01$), and in~\cite[Section~4]{Cao26} raised the central structural question of locating the critical threshold
+\[
+  \alpha_* := \sup\bigl\{\alpha \in [0, 1/2] : \text{\eqref{eq:tensorization} fails strictly for some } (E_1, S_1), (E_2, S_2)\bigr\},
+\]
+asking in particular whether $\alpha = 1/2$ is the unique universally tensorizing parameter ($\alpha_* = 1/2$) or whether a nontrivial interval below $1/2$ shares its tensorization property.
+
+Our main theorem resolves this dichotomy affirmatively: universal fixed-reference tensorization holds across the entire closed interval $[1/3, 1/2]$ in arbitrary finite dimensions, while failure persists throughout $[0, 107667/1000000]$ (more than an order of magnitude above the previous lower bound $0.01$).
+
+\begin{theorem}\label{thm:threshold}
+The critical fixed-reference tensorization threshold $\alpha_*$ for the mean-$\alpha$ family satisfies
+\begin{equation}\label{eq:threshold-box}
+  \frac{107667}{1000000} < \alpha_* \le \frac{1}{3}.
+\end{equation}
+More precisely:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Universal tensorization on $[1/3, 1/2]$.)} For every $\alpha \in [1/3, 1/2]$, every finite family of channels $E_1,\ldots,E_m$, and all faithful references $S_1,\ldots,S_m$ with faithful outputs $E_i(S_i) > 0$,
+\[
+  \eta_\alpha\Bigl(\bigotimes_{i=1}^m E_i,\ \bigotimes_{i=1}^m S_i\Bigr) = \max_{1 \le i \le m} \eta_\alpha(E_i, S_i).
+\]
+Furthermore, for any $\alpha \in (0, 1/3)$, if a finite product violates~\eqref{eq:tensorization}, some subproduct with at least $2$ and strictly fewer than $(1-\alpha)/\alpha$ factors already violates it (in particular, pairwise checks suffice on $[1/4, 1/3)$).
+\item \textup{(Certified four-level counterexample.)} There is an explicit CPTP map $E\colon \mathcal{M}_4(\mathbb{C}) \to \mathcal{M}_3(\mathbb{C})$ and faithful diagonal state $S$ (with rational parameters $x = 3/65$, $t = 167/16$, $p = 10^{-8}$) such that for every $\alpha \in [0, 107667/1000000]$,
+\[
+  \eta_\alpha(E^{\otimes 2}, S^{\otimes 2}) > \eta_\alpha(E, S) + 10^{-14}.
+\]
+The same strict violation extends to unequal channel pairs $(E, E_\epsilon)$ and to all tensor powers $E^{\otimes k}$ ($k \ge 2$), with an explicit algebraic input witness for every real $\alpha$ in the interval.
+\end{enumerate}
+\end{theorem}
+
+We next characterize two natural structural regimes where exact transitions or BKM tensorization can be proved, and clarify the effect of optimizing over arbitrary correlated reference states.
+
+\begin{theorem}\label{thm:classes}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Spectral-ratio-separating channels.)} For the class of pairs $(E, S)$ whose traceless subspace admits a $P_{1/2}$-orthonormal basis supported on single logarithmic spectral ratios with mutually orthogonal single-ratio images (including all diagonal-reference qubit amplitude-damping channels and classical-output channels), fixed-reference mean-$\alpha$ tensorization holds universally if and only if $\alpha \in [\alpha_{\mathrm{sep}}, 1/2]$, where
+\[
+  u_0 = \sqrt{2\sqrt{3} - 3}, \qquad
+  M = \frac{4 u_0}{1 + u_0^2} - u_0, \qquad
+  \alpha_{\mathrm{sep}} = \frac{1 - 1/M}{2} \approx 0.0762567.
+\]
+Fixed-reference BKM tensorization holds unconditionally throughout this class.
+\item \textup{(Multi-ratio BKM tensorization.)} Fixed-product-reference BKM tensorization holds for any finite product of channels satisfying the output spectral-sector pullback orthogonality condition~\eqref{eq:bkm-orth}, which allows each output coherence to mix arbitrarily many input spectral ratios and strictly includes the four-level counterexample of Theorem~\ref{thm:threshold}\textup{(ii)}.
+\item \textup{(Optimizing over correlated references.)} For the $50\%$ qubit erasure channel $\mathcal{E}(M) = \frac{1}{2} M \oplus \frac{1}{2}\Tr(M)$ and every $k \ge 1$, the supremum over all faithful (possibly correlated) input references satisfies
+\[
+  \sup_{S > 0} \eta_\kappa(\mathcal{E}^{\otimes k}, S) = 1 - 2^{-k}
+\]
+for every mean-$\alpha$ kernel ($0 \le \alpha \le 1/2$), the BKM kernel, and the Wigner-Yanase kernel, whereas restricting $S$ to faithful product states gives $\eta_\kappa(\mathcal{E}^{\otimes k}, \bigotimes_{i=1}^k S_i) = 1/2$ for every $k \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes our results and their relationship to prior work~\cite{Cao26,CL19,GT26,He26,HGNW26,HRSF22,Mer26,New26,San26}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of fixed-reference and optimized-reference quantum chi-square SDPI results.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem / regime & Prior status & Present work \\
+\midrule
+Mean-$\alpha$ universal upper bound & Only $\alpha = 1/2$~\cite{CL19,GT26} & All $\alpha \in [1/3, 1/2]$ (Thm.~\ref{thm:threshold}(i)) \\
+Mean-$\alpha$ failure lower bound & $\alpha_* \ge 0.01$~\cite{Cao26} & $\alpha_* > 107667/1000000 \approx 0.107667$ (Thm.~\ref{thm:threshold}(ii)) \\
+Multi-site reduction below $1/3$ & Open & Subproducts of size $< (1-\alpha)/\alpha$ suffice (Sec.~\ref{sec:positive}) \\
+Spectral-ratio-separating class & Open & Exact $\alpha_{\mathrm{sep}} \approx 0.076257$ + BKM holds (Thm.~\ref{thm:classes}(i)) \\
+Multi-ratio BKM (incl.\ 4-level $E$) & General BKM open~\cite{Mer26} & Tensorizes under sector orthogonality~\eqref{eq:bkm-orth} (Thm.~\ref{thm:classes}(ii)) \\
+Wigner-Yanase fixed-reference & Failure proved~\cite[Thm.~4]{Mer26} & Credited; short independent check in Remark~\ref{rem:wy} \\
+Correlated-reference supremum & Distinct from~\eqref{eq:tensorization}~\cite{HRSF22} & Exact $1 - 2^{-k}$ vs $1/2$ on $\mathcal{E}^{\otimes k}$ (Thm.~\ref{thm:classes}(iii)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Complexification}
+Throughout the paper, all reference states $S$ and channel outputs $E(S)$ are faithful. Because $\kappa_\alpha$, $\kappa_{\mathrm{BKM}}$, and $\kappa_{\mathrm{WY}}$ give symmetric positive entry weights $w_{jk} = w_{kj} > 0$ in an eigenbasis of $S$, the weighted inner product of any two Hermitian matrices $F, G$ is real, so $Q_S^\kappa(F + i G) = Q_S^\kappa(F) + Q_S^\kappa(G)$. Since $E$ preserves adjoints and trace, $\Tr(F + i G) = 0$ implies $\Tr F = \Tr G = 0$, and the supremum in~\eqref{eq:eta-def} is unchanged if we allow arbitrary nonzero complex traceless matrices $F$.
+
+\section{Universal tensorization on \texorpdfstring{$[1/3, 1/2]$}{[1/3, 1/2]} and multi-site reduction}\label{sec:positive}
+
+\subsection{Two elementary norm lemmas}
+For a faithful state $S$ with eigenvalues $s_j > 0$, define the diagonal operator $P_u(S)$ on matrix units $|j\rangle\langle k|$ by $(P_u(S))_{jk} = s_j^{-u} s_k^{u-1}$ ($u \in \mathbb{R}$), and write
+\[
+  W = \frac{P_\alpha + P_{1-\alpha}}{2}
+\]
+for the mean-$\alpha$ weight operator $\Omega_S^{\kappa_\alpha}$. Denote $\|F\|_D^2 = \langle F, D F\rangle_{\mathrm{HS}}$, and use primes for weights at $S' = E(S)$. Throughout this section, a contraction bound with constant $c$ always means a \emph{squared}-norm bound $\|T(h)\|_{D'}^2 \le c\|h\|_D^2$.
+
+\begin{lemma}[Boundary contractions]\label{lem:boundary}
+Every CPTP map $E$ with $S > 0$ and $E(S) > 0$ contracts both $P_0$ and $P_1$ with constant $1$:
+\[
+  \|E(F)\|_{P_0'}^2 \le \|F\|_{P_0}^2, \qquad \|E(F)\|_{P_1'}^2 \le \|F\|_{P_1}^2 \qquad \forall F.
+\]
+\end{lemma}
+
+\begin{proof}
+In the Hilbert-Schmidt inner product, the dual weight $P_0(S)^{-1}$ assigns weight $s_k$ to $|j\rangle\langle k|$, giving $\|G\|_{P_0(S)^{-1}}^2 = \sum_{j,k} |G_{jk}|^2 s_k = \Tr(S G^\dagger G)$. For the unital completely positive adjoint $U = E^*$, applying the $2$-amplification of $U$ to the positive semidefinite block matrix $\begin{psmallmatrix} G^\dagger G & G^\dagger \\ G & I \end{psmallmatrix} \ge 0$ and taking the Schur complement yields the Kadison-Schwarz inequality $U(G)^\dagger U(G) \le U(G^\dagger G)$. Tracing against $S$ gives
+\[
+  \|U(G)\|_{P_0(S)^{-1}}^2 = \Tr\bigl(S\, U(G)^\dagger U(G)\bigr) \le \Tr\bigl(S\, U(G^\dagger G)\bigr) = \Tr\bigl(E(S) G^\dagger G\bigr) = \|G\|_{P_0(E(S))^{-1}}^2.
+\]
+By Cauchy-Schwarz duality ($\|E(F)\|_{P_0'} = \sup_{G \ne 0} |\langle E(F), G\rangle_{\mathrm{HS}}| / \|G\|_{(P_0')^{-1}}$, attained at $G = P_0' E(F)$), $E$ contracts $P_0$ with constant $1$. Applying the same dual bound to $G^\dagger$ (since $U(G^\dagger) = U(G)^\dagger$ and $\|G\|_{P_1(S)^{-1}}^2 = \Tr(S G G^\dagger)$) proves contraction for $P_1$.
+\end{proof}
+
+\begin{lemma}[Harmonic-mean and power interpolation]\label{lem:interp}
+Let $T\colon V \to V'$ be a linear map between finite-dimensional complex inner product spaces. Suppose $D, F > 0$ are diagonal in a common orthonormal basis of $V$, $D', F' > 0$ are diagonal in a common orthonormal basis of $V'$, and
+\[
+  \|T(h)\|_{D'}^2 \le c\,\|h\|_D^2, \qquad \|T(h)\|_{F'}^2 \le d\,\|h\|_F^2 \qquad \forall h \in V,
+\]
+with $c, d \ge 0$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for every $t \in (0, 1)$, $\|T(h)\|_{(D')^{1-t}(F')^t}^2 \le c^{1-t} d^t\,\|h\|_{D^{1-t} F^t}^2$ for all $h \in V$;
+\item if $c = d = 1$, then $T$ contracts the harmonic mean $2(D^{-1} + F^{-1})^{-1} \to 2((D')^{-1} + (F')^{-1})^{-1}$ with constant $1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $c = 0$ or $d = 0$, then $T = 0$ and both claims are trivial. Otherwise replace $D', F'$ by $D'/c, F'/d$ so that $c = d = 1$. For any $v > 0$, minimizing coordinatewise in the common diagonal basis gives the exact parallel-sum identity
+\[
+  \|h\|_{(D^{-1} + v F^{-1})^{-1}}^2 = \inf_{h = h_1 + h_2}\bigl(\|h_1\|_D^2 + v^{-1}\|h_2\|_F^2\bigr).
+\]
+For any decomposition $h = h_1 + h_2$, mapping to $T(h) = T(h_1) + T(h_2)$ gives
+\[
+  \|T(h)\|_{((D')^{-1} + v (F')^{-1})^{-1}}^2 \le \|T(h_1)\|_{D'}^2 + v^{-1}\|T(h_2)\|_{F'}^2 \le \|h_1\|_D^2 + v^{-1}\|h_2\|_F^2.
+\]
+Taking the infimum over $h_1 + h_2 = h$ proves contraction for $(D^{-1} + v F^{-1})^{-1}$ with constant $1$ for every $v > 0$. Setting $v = 1$ proves~(ii). Integrating both sides against $v^{t-1}\,dv$ on $(0, \infty)$ evaluates coordinatewise via $v = (f/e)w$:
+\[
+  \int_0^\infty \frac{v^{t-1}}{e^{-1} + v f^{-1}}\,dv = e^{1-t} f^t \int_0^\infty \frac{w^{t-1}}{1 + w}\,dw,
+\]
+where the positive finite constant $\int_0^\infty w^{t-1}(1+w)^{-1}\,dw$ cancels on both sides. Undoing the rescaling of $D', F'$ yields~(i).
+\end{proof}
+
+By Lemmas~\ref{lem:boundary} and~\ref{lem:interp}, $E$ contracts $P_u = P_0^{1-u} P_1^u$ with constant $1$ for every $u \in [0, 1]$, hence also contracts $W = (P_\alpha + P_{1-\alpha})/2$. Crucially, Lemma~\ref{lem:interp} applies directly on the complex traceless subspace $\mathcal{T} = \{F : \Tr F = 0\}$: on diagonal matrix units $|j\rangle\langle j|$, every weight $P_u(S)$ has the identical value $s_j^{-1}$ independent of $u$, and the traceless diagonal subspace $\mathcal{D}_0$ is orthogonal to all off-diagonal units $|j\rangle\langle k|$ ($j \ne k$) in every $P_u(S)$. Choosing an orthonormal basis of $\mathcal{D}_0$ for the common diagonal inner product $\sum_j s_j^{-1}|F_{jj}|^2$ together with all off-diagonal matrix units yields a common basis of $\mathcal{T}$ (and likewise of $\mathcal{T}'$) in which all weights built algebraically from $\{P_u\}$ are simultaneously diagonal, with identity block on $\mathcal{D}_0$. Because $E$ is trace-preserving, $E(\mathcal{T}) \subseteq \mathcal{T}'$.
+
+\subsection{Oriented recovery and proof of Theorem~\ref{thm:threshold}\textup{(i)}}
+
+\begin{proposition}[Oriented power recovery on {$[1/3, 1/2]$}]\label{prop:recovery}
+Let $\alpha \in [1/3, 1/2]$ and $c = \eta_\alpha(E, S)$. Then for every traceless $F \in \mathcal{T}$,
+\begin{equation}\label{eq:sqrt-c}
+  \|E(F)\|_{P_\alpha'}^2 \le \sqrt{c}\,\|F\|_{P_\alpha}^2, \qquad
+  \|E(F)\|_{P_{1-\alpha}'}^2 \le \sqrt{c}\,\|F\|_{P_{1-\alpha}}^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Compute entrywise on matrix units $|j\rangle\langle k|$: since $(P_{1-\alpha} P_\alpha^{-2})_{jk} = s_j^{3\alpha - 1} s_k^{2 - 3\alpha} = (P_{3\alpha - 1})_{jk}^{-1}$, we have the exact identity
+\begin{equation}\label{eq:magic-id}
+  \frac{P_\alpha^2}{W} = \frac{2 P_\alpha^2}{P_\alpha + P_{1-\alpha}} = 2\bigl(P_\alpha^{-1} + P_{3\alpha - 1}^{-1}\bigr)^{-1}.
+\end{equation}
+Because $\alpha \in [1/3, 1/2]$, both $\alpha$ and $3\alpha - 1$ lie in $[0, 1]$, so $E$ contracts both $P_\alpha$ and $P_{3\alpha - 1}$ with constant $1$. By Lemma~\ref{lem:interp}(ii), $E$ contracts $P_\alpha^2 / W$ with constant $1$, and hence also on $\mathcal{T}$. Meanwhile, by definition of $c = \eta_\alpha(E, S)$, $E|_{\mathcal{T}}$ contracts $W$ with constant $c$. Applying Lemma~\ref{lem:interp}(i) on $\mathcal{T}$ with $t = 1/2$ to $D = W$ and $F = P_\alpha^2/W$ (whose geometric mean is $W^{1/2}(P_\alpha^2/W)^{1/2} = P_\alpha$) proves the first inequality in~\eqref{eq:sqrt-c}. Applying it to $F^\dagger$ yields the second inequality since $E(F^\dagger) = E(F)^\dagger$ and $\|F^\dagger\|_{P_{1-\alpha}}^2 = \|F\|_{P_\alpha}^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}\textup{(i)}]
+Consider two channels $(E_1, S_1)$ and $(E_2, S_2)$ with single-site constants $c_i = \eta_\alpha(E_i, S_i)$. On each site, the decomposition $\mathcal{M}_{d_i}(\mathbb{C}) = \mathbb{C} S_i \oplus \mathcal{T}_i$ is orthogonal in every $P_u(S_i)$, because $\langle S_i, F\rangle_{P_u(S_i)} = \sum_j s_{i,j} s_{i,j}^{-1} F_{jj} = \Tr F = 0$ for all $F \in \mathcal{T}_i$, and $\|S_i\|_{P_u(S_i)}^2 = \Tr S_i = 1$. Moreover, $E_i(\mathbb{C} S_i) = \mathbb{C} S_i'$ and $E_i(\mathcal{T}_i) \subseteq \mathcal{T}_i'$.
+
+Because oriented weights factor exactly across tensor products, $P_u(S_1 \otimes S_2) = P_u(S_1) \otimes P_u(S_2)$, the four summands
+\[
+  \mathbb{C}(S_1 \otimes S_2) \oplus (\mathcal{T}_1 \otimes \mathbb{C} S_2) \oplus (\mathbb{C} S_1 \otimes \mathcal{T}_2) \oplus (\mathcal{T}_1 \otimes \mathcal{T}_2)
+\]
+are pairwise orthogonal for both $P_\alpha$ and $P_{1-\alpha}$, and hence also for their average $W$. The traceless subspace of the product is the orthogonal sum of the last three summands, each mapped by $E_1 \otimes E_2$ into its output counterpart. On $\mathcal{T}_1 \otimes \mathbb{C} S_2$ and $\mathbb{C} S_1 \otimes \mathcal{T}_2$, homogeneity yields the exact bounds $c_1$ and $c_2$. On $\mathcal{T}_1 \otimes \mathcal{T}_2$, applying Proposition~\ref{prop:recovery} to $E_1 \otimes I$ and $I \otimes E_2$ sequentially (expanding the untouched factor in an orthonormal basis for its oriented norm) yields
+\[
+  \|(E_1 \otimes E_2)(G)\|_{P_u'}^2 \le \sqrt{c_1 c_2}\,\|G\|_{P_u}^2 \qquad (u \in \{\alpha, 1-\alpha\}).
+\]
+Averaging $u = \alpha$ and $u = 1 - \alpha$ gives $\|(E_1 \otimes E_2)(G)\|_{W'}^2 \le \sqrt{c_1 c_2}\,\|G\|_W^2 \le \max(c_1, c_2)\|G\|_W^2$. Summing over the three orthogonal traceless summands proves $\eta_\alpha(E_1 \otimes E_2, S_1 \otimes S_2) = \max(c_1, c_2)$, and induction establishes all finite products.
+
+For the multi-site restriction on $\alpha \in (0, 1/3)$, set
+\[
+  b = 1 - 2\alpha \in \left(\frac{1}{3}, 1\right), \qquad \theta = \frac{\alpha}{b} \in (0, 1), \qquad r = \frac{\alpha}{1-\alpha} \in \left(0, \frac{1}{2}\right),
+\]
+and define the auxiliary weight $J = P_0^{1-\theta}\bigl[2(P_0^{-1} + P_b^{-1})^{-1}\bigr]^\theta$. By Lemmas~\ref{lem:boundary} and~\ref{lem:interp}, $E$ contracts $J$ with constant $1$. Dividing by $P_0$ and writing $z = s_j/s_k$ gives $W/P_0 = z^{-(\alpha+b)}(1 + z^b)/2$ and $J/P_0 = [2/(1+z^b)]^\theta$. Since $\theta(1 - r) = r$ and $r(\alpha + b) = \alpha$, we obtain the exact entrywise identity $W^r J^{1-r} = P_\alpha$. Applying Lemma~\ref{lem:interp}(i) on $\mathcal{T}$ therefore yields
+\[
+  \|E(F)\|_{P_\alpha'}^2 \le c^r\,\|F\|_{P_\alpha}^2 \qquad (F \in \mathcal{T}),
+\]
+and likewise for $P_{1-\alpha}$. On a product summand with traceless factors on a nonempty subset $I \subseteq \{1,\ldots,m\}$, the contraction factor is at most $\prod_{i \in I} c_i^r \le (\max_i c_i)^{r|I|}$. Whenever $|I| \ge 1/r = (1-\alpha)/\alpha$, this is at most $\max_i c_i$. By orthogonality of the $2^m - 1$ traceless summands, any violation on $\bigotimes_{i=1}^m E_i$ must occur on some summand with $2 \le |I| < (1-\alpha)/\alpha$, and hence already on the subproduct indexed by $I$.
+\end{proof}
+
+\begin{remark}[Openness of the failure set and sharpness of the exponent $r$]
+For any fixed pair of channels and faithful references, $\alpha \mapsto \eta_\alpha(E, S)$ is continuous on $[0, 1/2]$ (as the maximum of a continuous family of ratios with strictly positive denominators on the compact Hilbert-Schmidt unit sphere of $\mathcal{T}$). Hence the failure set $\{\alpha \in [0, 1/2] : \text{\eqref{eq:tensorization} fails}\}$ is relatively open in $[0, 1/2]$, so~\eqref{eq:tensorization} holds at $\alpha_*$ itself (and Theorem~\ref{thm:threshold}(ii) gives the strict inequality $\alpha_* > 107667/1000000$).
+
+Moreover, the exponent $r = \alpha/(1-\alpha)$ in the separate oriented bound $\|E(F)\|_{P_\alpha'}^2 \le c^r \|F\|_{P_\alpha}^2$ is unimprovable: for diagonal qubit amplitude damping (Section~\ref{sec:sep}) with odds $R = 1/n \to 0$ damped to $R' = 4/n$ ($x = \frac{1}{2}\log R$, $d = \log 2$, $b = 1 - 2\alpha$), the single-site constant is $c = e^{-d}\cosh(b(x+d))/\cosh(bx) \to e^{-(1+b)d}$ as $n \to \infty$, whereas the forward off-diagonal matrix unit has $P_\alpha$-quotient $e^{-(1-b)d}$. Bounding $e^{-(1-b)d} \le c^\rho$ for all $n$ requires $\rho \le (1-b)/(1+b) = r$. Thus improving $\alpha_* \le 1/3$ requires exploiting coupling between $P_\alpha$ and $P_{1-\alpha}$ beyond separate oriented-power bounds.
+\end{remark}
+
+\section{A certified four-level counterexample for \texorpdfstring{$\alpha \in [0, 107667/1000000]$}{alpha in [0, 107667/1000000]}}\label{sec:counterexample}
+
+\subsection{Dual variational formulation}
+Put
+\[
+  m(u, v) = \frac{2 u v}{u^\alpha v^{1-\alpha} + u^{1-\alpha} v^\alpha}, \qquad f(z) = m(z, 1) = \frac{2 z}{z^\alpha + z^{1-\alpha}}.
+\]
+Then $m(u, v) = (\Omega_S^{\kappa_\alpha})_{jk}^{-1}$ is homogeneous of degree $1$, and the squared dual norm of an observable $G$ at $S$ is $\|G\|_{W^{-1}}^2 = \sum_{j,k} m(s_j, s_k) |G_{jk}|^2$. The annihilator of $\mathcal{T}$ in the Hilbert-Schmidt pairing is $\mathbb{C} I$, and for any observable $G$ the minimum of $\|G - \lambda I\|_{W^{-1}}^2$ over $\lambda \in \mathbb{C}$ is attained at $\lambda = \Tr(S G)$, leaving a centered observable ($\Tr(S G) = 0$). Because $E^*$ is unital, $E^*$ maps $S'$-centered observables to $S$-centered observables. By duality,
+\begin{equation}\label{eq:dual-eta}
+  \eta_\alpha(E, S) = \sup_{\substack{G \ne 0 \\ \Tr(S' G) = 0}} \frac{\|E^*(G)\|_{W(S)^{-1}}^2}{\|G\|_{W(S')^{-1}}^2}.
+\end{equation}
+
+\subsection{Channel construction and sector decomposition}
+Fix the exact rational parameters
+\begin{equation}\label{eq:params}
+  x = \frac{3}{65}, \qquad t = \frac{167}{16}, \qquad p = 10^{-8}, \qquad q = t p.
+\end{equation}
+On input space $\mathbb{C}^4$ with orthonormal basis $e_1, e_2, e_3, e_4$, define the faithful diagonal reference $S = \operatorname{diag}(x, xt, 1, 1/t)/Z$, where $Z = x + xt + 1 + 1/t$. Define rotated orthonormal pairs
+\[
+  u = \sqrt{1-p}\,e_1 + \sqrt{p}\,e_2, \quad u' = -\sqrt{p}\,e_1 + \sqrt{1-p}\,e_2, \qquad
+  v = \sqrt{1-q}\,e_3 + \sqrt{q}\,e_4, \quad v' = -\sqrt{q}\,e_3 + \sqrt{1-q}\,e_4,
+\]
+and let $E\colon \mathcal{M}_4(\mathbb{C}) \to \mathcal{M}_3(\mathbb{C})$ (output basis $a, b, c$) have the three Kraus operators
+\[
+  K_1 = |a\rangle\langle u| + |b\rangle\langle v|, \qquad
+  K_2 = |c\rangle\langle u'|, \qquad
+  K_3 = |c\rangle\langle v'|.
+\]
+Orthonormality of $\{u, u', v, v'\}$ gives $\sum_{\ell=1}^3 K_\ell^\dagger K_\ell = I_4$, so $E$ is CPTP. Using $q/t = p$, the output reference is diagonal and faithful: $E(S) = \operatorname{diag}(A, B, C)/Z$, where
+\[
+  A = x\bigl(1 + (t-1)p\bigr), \qquad B = 1 - (t-1)p, \qquad C = Z - A - B > 0.
+\]
+We omit the common factor $Z$ in homogeneous norm ratios.
+
+\begin{lemma}[Exact single-site upper bound and two-copy witness]\label{lem:4level}
+With $E, S$ as above, put $\Delta = 1 + t - 2 f(t)$ and
+\begin{equation}\label{eq:D-bound}
+  D = 1 - p\Delta\,\min\left\{\frac{(1-p)x}{A},\ \frac{1-q}{B}\right\}.
+\end{equation}
+For $i \in \{1, 2\}$, define the centered Hermitian output observable $F_i = |a^{\otimes i}\rangle\langle b^{\otimes i}| + |b^{\otimes i}\rangle\langle a^{\otimes i}|$, and let $c_0^{(i)}, \ldots, c_{2i}^{(i)}$ be the coefficients of $z^j$ in $\bigl[(1 - p + p z)(1 - q + (q/t) z)\bigr]^i$. Then the exact squared dual quotient of $(E^*)^{\otimes i}(F_i)$ is
+\begin{equation}\label{eq:Li}
+  L_i = \frac{\sum_{j=0}^{2i} c_j^{(i)} f(x^i t^j)}{B^i f\bigl((A/B)^i\bigr)},
+\end{equation}
+and whenever $\Delta > 0$,
+\begin{equation}\label{eq:eta-sandwich}
+  \eta_\alpha(E, S) \le \max(D, L_1), \qquad \eta_\alpha(E^{\otimes 2}, S^{\otimes 2}) \ge L_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Observe that $E^*(|a\rangle\langle c|) = E^*(|b\rangle\langle c|) = 0$ and their adjoints vanish as well, while $E^*(|a\rangle\langle b|) = |u\rangle\langle v|$ (supported on $\{1,2\}\times\{3,4\}$), $E^*(|b\rangle\langle a|) = |v\rangle\langle u|$ (supported on $\{3,4\}\times\{1,2\}$), and for any diagonal $M = \operatorname{diag}(d_a, d_b, d_c)$,
+\[
+  E^*(M) = \bigl(d_a |u\rangle\langle u| + d_c |u'\rangle\langle u'|\bigr) \oplus \bigl(d_b |v\rangle\langle v| + d_c |v'\rangle\langle v'|\bigr)
+\]
+is supported on $\{1,2\}^2 \cup \{3,4\}^2$. Thus the three output sectors (diagonal, $ab$, $ba$) have pairwise disjoint supports after applying $E^*$, so they remain orthogonal in $W(S)^{-1}$, and $\eta_\alpha(E, S)$ is the maximum of the sector suprema.
+
+On the centered diagonal sector ($A d_a + B d_b + C d_c = 0$), the scaled output squared norm is $V = A|d_a|^2 + B|d_b|^2 + C|d_c|^2$. In each $2\times 2$ block $M_1 = d_a|u\rangle\langle u| + d_c|u'\rangle\langle u'|$, unitary invariance of $\Tr(S_1 M_1^\dagger M_1)$ gives $\sum_{r,s \in \{1,2\}} s_r |(M_1)_{rs}|^2 = A|d_a|^2 + (Z\langle u'|S|u'\rangle)|d_c|^2$, whereas the dual norm replaces $s_1 + s_2$ on the off-diagonal pair by $2 m(s_1, s_2)$. Since $|(M_1)_{12}|^2 = p(1-p)|d_a - d_c|^2$ and $x + xt - 2m(x, xt) = x\Delta$, the drop in block $1$ is $p(1-p)x\Delta |d_a - d_c|^2$; similarly, block $2$ has $1 + 1/t - 2m(1, 1/t) = \Delta/t$ and $|(M_2)_{34}|^2 = q(1-q)|d_b - d_c|^2$, giving drop $p(1-q)\Delta |d_b - d_c|^2$ since $q/t = p$. Centering minimizes the weighted second moment over scalar shifts, so $V \le A|d_a - d_c|^2 + B|d_b - d_c|^2$. For $\Delta > 0$, this bounds the entire diagonal sector by $1 - \text{drop}/V \le D$.
+
+On the $ab$ sector, $E^*(|a\rangle\langle b|) = |u\rangle\langle v|$ has squared dual norm
+\[
+  (1-p)(1-q)m(x, 1) + (1-p)q\,m(x, 1/t) + p(1-q)m(xt, 1) + pq\,m(xt, 1/t) = \sum_{j=0}^2 c_j^{(1)} f(x t^j)
+\]
+by homogeneity of $m$, while $\||a\rangle\langle b|\|_{W(S')^{-1}}^2 = m(A, B) = B f(A/B)$; the $ba$ sector gives the identical ratio $L_1$, proving $\eta_\alpha(E, S) \le \max(D, L_1)$. For $i = 2$, tensoring $F_1$'s components yields $F_2$ with output squared norm $2 B^2 f((A/B)^2)$ and pullback squared norm $2\sum_{j=0}^4 c_j^{(2)} f(x^2 t^j)$, giving $\eta_\alpha(E^{\otimes 2}, S^{\otimes 2}) \ge L_2$.
+\end{proof}
+
+\subsection{Exact dyadic rational interval certificate}
+To prove $\Delta > 0$ and $L_2 > \max(D, L_1) + 10^{-14}$ for every real $\alpha \in [0, 107667/1000000]$ without sampling or floating-point rounding, the companion script \texttt{verify\_quantum\_sdpi.py} executes the following exact integer dyadic bisection:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For each of the three positive rational bases $z \in \{x, t, h\}$ with $h = A/(xB) > 1$, store integer enclosures $[l, u]$ of $10^{36} z^\alpha$ at dyadic endpoints $\alpha$, starting at $\alpha = 0$ with $[10^{36}, 10^{36}]$ and at $\alpha = 1$ with $[\lfloor 10^{36} z\rfloor, \lfloor 10^{36} z\rfloor + 1]$. By the geometric mean identity $z^{(\alpha_1 + \alpha_2)/2} = \sqrt{z^{\alpha_1} z^{\alpha_2}}$, enclosures $[l, u]$ and $[r, v]$ at endpoints yield the certified midpoint enclosure $[\lfloor\sqrt{lr}\rfloor, \lfloor\sqrt{uv}\rfloor + 1]$ via exact \texttt{math.isqrt}. By monotonicity of $\alpha \mapsto z^\alpha$, the hull of the two endpoint enclosures (scaled by $10^{-36}$) encloses $z^\alpha$ uniformly across the entire subinterval.
+\item Given $l \le z^\alpha \le u$, $f(z) = 2z/(z^\alpha + z/z^\alpha)$ lies in $[2z/(u + z/l),\, 2z/(l + z/u)]$.
+\item To preserve the $O(p)$ cancellation in the leading $j = 0$ term of $L_i$, put $y = x^i$, $w = y/(y + y^{2\alpha}) \in (0, 1)$, $s = h^{-i\alpha}$, and $r = (h^\alpha/h)^i$. Since $h > 1$ and $\alpha \le 1/2$, we have $s \ge r$ and
+\[
+  R := \frac{f(y)}{f(y h^i)} = r + w(s - r), \qquad
+  L_i = B^{-i} R \left(c_0^{(i)} + \sum_{j=1}^{2i} c_j^{(i)} \frac{f(y t^j)}{f(y)}\right).
+\]
+Bounding $R$ between $r_{\min} + w_{\min}\max(0, s_{\min} - r_{\max})$ and $r_{\max} + w_{\max}(s_{\max} - r_{\min})$ yields tight exact rational enclosures of $L_1$, $L_2$, and $D$.
+\item Starting from $[0, 1/2]$, accept a dyadic interval when $\Delta_{\min} > 0$ and $L_{2,\min} > \max(D_{\max}, L_{1,\max}) + 10^{-14}$; otherwise bisect and process the left subinterval first until the contiguous accepted prefix covers $[0, 107667/1000000]$.
+\end{enumerate}
+The verifier certifies contiguous coverage of $[0, 107667/1000000]$ using exactly $157$ dyadic intervals of maximum depth $26$ in pure integer and \texttt{Fraction} arithmetic, proving $\eta_\alpha(E^{\otimes 2}, S^{\otimes 2}) > \eta_\alpha(E, S) + 10^{-14}$ everywhere on $[0, 107667/1000000]$.
+
+\subsection{Algebraic primal witness, unequal channels, and arbitrary powers}
+For any real $\alpha \in [0, 107667/1000000]$, set $a_0 = 2^{-64}\lfloor 2^{64}\alpha\rfloor$, $G = (E^*)^{\otimes 2}(F_2)$, and define the traceless Hermitian algebraic input matrix $H_{jk} = m_{a_0}(\lambda_j, \lambda_k) G_{jk}$ in the two-copy eigenbasis with eigenvalues $\lambda_j$. Since single-site unnormalized masses lie in $[1/32, 1]$, every two-copy ratio $z = \lambda_j/\lambda_k$ satisfies $|\log z| < 16$. Because $|\partial_\alpha \log f_\alpha(z)| \le |\log z|$, putting $\xi = 16 \cdot 2^{-64}$ gives $e^{-\xi} \le m_{a_0}(\lambda_j, \lambda_k)/m_\alpha(\lambda_j, \lambda_k) \le e^\xi$. Writing $M = \|G\|_{W_\alpha^{-1}}^2$, we obtain $\langle G, H\rangle_{\mathrm{HS}} \ge e^{-\xi} M$ and $\|H\|_{W_\alpha}^2 \le e^{2\xi} M$, so weighted Cauchy-Schwarz against $F_2$ gives primal quotient at least $e^{-4\xi} L_2$. Since $L_2 \le 1$ and $1 - e^{-4\xi} \le 4\xi < 10^{-14} - 10^{-15}$, $H$ witnesses a strict violation in the primal variational problem~\eqref{eq:eta-def}.
+
+For an unequal channel pair, compose the second copy of $E$ with a flagged erasure of probability $\epsilon = 10^{-15}$, $E_\epsilon(M) = (1-\epsilon)E(M) \oplus \epsilon \Tr(M)$. This preserves faithfulness and multiplies the single-site contraction coefficient by $1 - \epsilon$. Extending $F_2$ by zero on the flag multiplies its squared dual quotient by $1 - \epsilon$, leaving $(1-\epsilon)L_2 > \max(D, L_1) + 10^{-14} - 10^{-15} > \max(\eta_\alpha(E, S), \eta_\alpha(E_\epsilon, S))$. For any $k \ge 2$, tensoring $F_2$ with $I^{\otimes (k-2)}$ preserves the dual quotient $L_2$ (since $E^*$ is unital and $\|I\|_{W(S')^{-1}}^2 = \Tr S' = 1$), proving Theorem~\ref{thm:threshold}(ii).
+
+\section{Exact transition for spectral-ratio-separating channels}\label{sec:sep}
+
+For a faithful state $S$, assign to each matrix unit $|j\rangle\langle k|$ the logarithmic spectral ratio $z = \frac{1}{2}\log(s_j/s_k) \in \mathbb{R}$. Equip $\mathcal{T}$ with the base inner product $P_{1/2}(S)$. Say a pair $(E, S)$ is \emph{spectral-ratio-separating} if $\mathcal{T}$ admits a $P_{1/2}(S)$-orthonormal basis $\{B_r\}$ such that each $B_r$ is supported on a single logarithmic ratio $z_r$, each image $E(B_r)$ is either $0$ or supported on a single output ratio $z_r'$, and the nonzero images $\{E(B_r)\}$ are mutually orthogonal in $P_{1/2}(E(S))$. This class includes all diagonal-reference qubit amplitude-damping channels (where the traceless diagonal and the two off-diagonal units stay separate) and all quantum-to-classical channels with diagonal outputs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:classes}\textup{(i)}]
+Relative to $P_{1/2}(S)$, the extra scalar weight factor on ratio $z$ is
+\[
+  b(z) = \cosh(\beta z) \quad (\beta = 1 - 2\alpha) \qquad \text{for mean-}\alpha,
+  \qquad\text{and}\qquad
+  b(z) = \frac{z}{\sinh z} \quad (b(0) = 1) \qquad \text{for BKM},
+\]
+since $(\log(s_j/s_k))/(s_j - s_k) = (s_j s_k)^{-1/2} z/\sinh z$. Adjoining the unit vector $S$ (ratio $0$, orthogonal to all traceless images) shows that tensor products of such bases remain spectral-ratio-separating, with additive labels and orthogonal images. Hence it suffices to bound single-basis-element quotients on products.
+
+For a nonzero basis image with input label $x$, output label $x + d$, and base $P_{1/2}$-quotient $e^{-\ell}$, Lemma~\ref{lem:boundary} applied to $P_0$ and $P_1$ gives $e^{-\ell \pm d} \le 1$, so $\ell \ge |d|$. The negative logarithm of the weighted quotient is $L = \ell - \log b(x + d) + \log b(x)$. Write $g = (\log b)'$; in both cases $|g(z)| < 1$ for all $z \in \mathbb{R}$, so $L(t) = t\ell - \log b(x + t d) + \log b(x)$ is strictly increasing on $[0, 1]$ unless $\ell = d = 0$.
+
+Given two nonzero basis images $(x_1, d_1, \ell_1)$ and $(x_2, d_2, \ell_2)$, advance $t_1, t_2 \in [0, 1]$ simultaneously at equal local negative log-quotient rate $L_1'(t_1)\,dt_1 = L_2'(t_2)\,dt_2 = ds$ until one reaches $1$, then advance the remaining parameter alone to $1$. Along the joint path, the joint negative log-quotient is
+\[
+  \Phi(t_1, t_2) = t_1 \ell_1 + t_2 \ell_2 - \log b(x_1 + x_2 + t_1 d_1 + t_2 d_2) + \log b(x_1 + x_2).
+\]
+On the single-site final segment, $\Phi$ is nondecreasing since $\ell_i \ge |d_i|$ and $|g| < 1$. On the simultaneous segment, with current labels $x = x_1 + t_1 d_1$, $y = x_2 + t_2 d_2$, and $w_i = d_i/\ell_i \in [-1, 1]$,
+\[
+  \frac{d\Phi}{ds} = \frac{1 - w_1 g(x + y)}{1 - w_1 g(x)} + \frac{1 - w_2 g(x + y)}{1 - w_2 g(y)} \ge r(x, y) + r(y, x),
+\]
+where $r(x, y) = \min_{w \in [-1, 1]} \frac{1 - w g(x + y)}{1 - w g(x)}$. Consequently, if
+\begin{equation}\label{eq:rxy}
+  r(x, y) + r(y, x) \ge 1 \qquad \forall x, y \in \mathbb{R},
+\end{equation}
+then $\Phi(1, 1) \ge \min(L_1, L_2)$, proving the max formula~\eqref{eq:tensorization} (and all finite products by induction).
+
+To verify~\eqref{eq:rxy}, let $J(x) = g(x) = \beta\tanh(\beta x)$ for mean-$\alpha$ and $J(x) = -g(x) = \coth x - 1/x$ for BKM (extended by $0$ at $0$). Replacing $g$ by $-g$ preserves $r(x, y)$, and in both cases $J$ is odd, strictly increasing, and maps $\mathbb{R}$ into $(-1, 1)$. Differentiating in $w$ shows the minimum defining $r(x, y)$ is attained at $w = \sgn(y)$. If $x = 0$ or $y = 0$, one term equals $1$. If $x y < 0$, the two numerators $(1 \pm J(x+y))$ sum to $2$ while each denominator is at most $2$, so $r(x,y) + r(y,x) \ge 1$. By oddness, it remains to check $x, y > 0$, where $r(x,y) = (1 - J(x+y))/(1 - J(x))$.
+
+For BKM, $x(1 - J(x)) = 1 - 2x/(e^{2x} - 1)$ is increasing on $(0, \infty)$ because $e^v(1 - v) < 1$ for $v > 0$; thus $r(x, y) \ge x/(x+y)$ and $r(x, y) + r(y, x) \ge 1$ unconditionally.
+
+For mean-$\alpha$, the case $\beta = 0$ is immediate. For $\beta > 0$, set $U = \tanh(\beta x)$, $V = \tanh(\beta y)$, $W_0 = \tanh(\beta(x+y)) = (U + V)/(1 + U V)$, and $a = 1/\beta$. Clearing positive denominators turns~\eqref{eq:rxy} into
+\[
+  (a - W_0)^2 \ge (W_0 - U)(W_0 - V) = U V (1 - W_0^2).
+\]
+Because $(\log\tanh s)' = 2/\sinh(2s)$ is strictly decreasing on $(0, \infty)$, at fixed $x + y$ the product $U V$ is maximized at $x = y$ ($U = V$, $W_0 = 2U/(1 + U^2)$), where~\eqref{eq:rxy} simplifies to
+\[
+  a \ge W_0 + U\frac{1 - U^2}{1 + U^2} = \frac{4U}{1 + U^2} - U.
+\]
+The derivative of the right-hand side has numerator $3 - 6 U^2 - U^4$, which vanishes uniquely on $(0, 1)$ at $u_0 = \sqrt{2\sqrt{3} - 3}$, yielding the exact maximum $M = 4 u_0/(1 + u_0^2) - u_0$ (with $M^2 = 6\sqrt{3} - 9 < 25/16$, so $\alpha_{\mathrm{sep}} = (1 - 1/M)/2 < 1/10$). Thus~\eqref{eq:tensorization} holds on $[\alpha_{\mathrm{sep}}, 1/2]$.
+
+Conversely, suppose $0 \le \alpha < \alpha_{\mathrm{sep}}$. Then $a = 1/\beta < M$, so by continuity and density of rationals there exists a rational $R > 1$ with $x = \frac{1}{2}\log R$ satisfying $\delta := 2 g(2x) - g(x) - 1 > 0$. Choose an integer $N > 10/\delta$ and set $R' = R(1 + 1/N)$, $S = \operatorname{diag}(R, 1)/(1 + R)$, and $s = (1 + R)/(1 + R') \in (0, 1)$. The qubit amplitude-damping channel with Kraus operators $\operatorname{diag}(1, \sqrt{s})$ and $\sqrt{1 - s}\,|0\rangle\langle 1|$ is spectral-ratio-separating with output odds $R'$. Writing $d = \frac{1}{2}\log(R'/R) \in (0, 1/(2N)]$, the single-site traceless diagonal quotient is $e^{-2d}$, while the off-diagonal coherence quotient is $e^{-d} b(x + d)/b(x) > e^{-2d}$, which therefore equals $\eta_\alpha(E, S)$. On two copies, the Hermitian coherence $|00\rangle\langle 11| + |11\rangle\langle 00|$ has quotient $e^{-2d} b(2x + 2d)/b(2x)$. The log-ratio
+\[
+  \psi(d) := \log\frac{e^{-2d} b(2x + 2d)/b(2x)}{e^{-d} b(x + d)/b(x)} = -d + \log\frac{b(2x + 2d)}{b(2x)} - \log\frac{b(x + d)}{b(x)}
+\]
+satisfies $\psi(0) = 0$, $\psi'(0) = 2 g(2x) - g(x) - 1 = \delta > 0$, and $|\psi''(u)| = |4 g'(2x + 2u) - g'(x + u)| \le 5$ (since $|g'| \le 1$). Hence $\psi(d) \ge d(\delta - \frac{5}{2} d) > 0$ because $d \le 1/(2N) < \delta/20$, establishing strict failure of tensorization for every $\alpha \in [0, \alpha_{\mathrm{sep}})$.
+\end{proof}
+
+\section{A multi-ratio BKM tensorization theorem}\label{sec:bkm}
+
+We now establish fixed-product-reference BKM tensorization under a condition formulated directly on output observables that allows each output coherence to pull back onto arbitrarily many input spectral ratios.
+
+Write $U = E^*$ and $D_p(S) = P_p(S)^{-1}$ ($0 \le p \le 1$). On the output observable space with faithful reference $S' = E(S)$, decompose the centered subspace $\{G : \Tr(S' G) = 0\}$ into spectral-ratio subspaces $V_z$ supported on entries $(j, k)$ satisfying $\log(s_k'/s_j') = z$ (with the centered diagonal block forming $V_0$). Assume that for every $z \ne w$,
+\begin{equation}\label{eq:bkm-orth}
+  U(V_z) \perp U(V_w) \qquad \text{in } D_p(S) \text{ for every } p \in [0, 1].
+\end{equation}
+No orthogonality is required within any single $V_z$. In particular, the four-level channel $E$ of Section~\ref{sec:counterexample} satisfies~\eqref{eq:bkm-orth} because $E^*(V_0)$, $E^*(|a\rangle\langle b|)$, and $E^*(|b\rangle\langle a|)$ have pairwise disjoint matrix supports and all other off-diagonals vanish.
+
+\begin{proof}[Proof of Theorem~\ref{thm:classes}\textup{(ii)}]
+The inverse BKM weight is the logarithmic mean $m_{\mathrm{BKM}}(u, v) = \int_0^1 u^p v^{1-p}\,dp$, so the squared dual BKM norm is the integral over $p \in [0, 1]$ of the squared $D_p$-norms. Centered observables are orthogonal to $I$ in every $D_p$ and remain so after $U$. Because $D_p(S_1 \otimes S_2) = D_p(S_1) \otimes D_p(S_2)$, hypothesis~\eqref{eq:bkm-orth} ensures that all tensor products of $\{I, V_z\}$ across two sites are pairwise orthogonal before and after $U_1 \otimes U_2$ in every $D_p$, and hence also in the integrated BKM dual norm. Summands with a single centered factor reproduce the single-site BKM problem.
+
+Fix a nonzero $F \in V_x \otimes V_y$ normalized so that $\|F\|_{D'_{1,0} \otimes D'_{2,0}}^2 = 1$. On $V_x$, the weight $(D'_{1,s})_{jk} = (s'_j)^s (s'_k)^{1-s} = s'_k (s'_j/s'_k)^s = e^{-xs}(D'_{1,0})_{jk}$, and similarly on $V_y$. Define three scalar functions on $[0, 1]^2$ and $[0, 1]$:
+\[
+  H(s, t) = e^{xs + yt}\|(U_1 \otimes U_2)F\|_{D_{1,s} \otimes D_{2,t}}^2, \quad
+  A(s) = e^{xs}\|(U_1 \otimes I)F\|_{D_{1,s} \otimes D'_{2,0}}^2, \quad
+  B(t) = e^{yt}\|(I \otimes U_2)F\|_{D'_{1,0} \otimes D_{2,t}}^2.
+\]
+By Lemma~\ref{lem:boundary} and Lemma~\ref{lem:interp}(i), each adjoint $U_i$ contracts $D_{i,p}' \to D_{i,p}$ with constant $1$ for every $p \in [0, 1]$. Applying this one site at a time gives
+\begin{equation}\label{eq:H-AB}
+  H(s, t) \le \min\bigl\{A(s),\, B(t)\bigr\} \qquad \forall (s, t) \in [0, 1]^2.
+\end{equation}
+Furthermore, expanding $\|(U_1 \otimes U_2)F\|_{D_{1,s} \otimes D_{2,t}}^2$ in the product eigenbasis expresses $H(s, t)$ as a finite nonnegative linear combination of exponentials of affine functions of $(s, t)$, so $H$ is jointly convex on $[0, 1]^2$.
+
+For any $a \in \mathbb{R}$, define the tilted probability measure $d\mu_a(s) = Z_a^{-1} e^{-as}\,ds$ on $[0, 1]$, where $Z_a = \int_0^1 e^{-as}\,ds$. The squared BKM dual quotient of $(U_1 \otimes U_2)F$ is $\int_0^1 H(s, s)\,d\mu_{x+y}(s)$. Expanding the untouched site in a $D'_0$-orthonormal basis and applying the single-site BKM constants $c_1, c_2$ yields
+\begin{equation}\label{eq:AB-int}
+  \int_0^1 A(s)\,d\mu_x(s) \le c_1, \qquad \int_0^1 B(t)\,d\mu_y(t) \le c_2.
+\end{equation}
+We bound $\int H(s, s)\,d\mu_{x+y}(s) \le \max(c_1, c_2)$ in two exhaustive cases.
+
+\emph{Case 1: $x y \le 0$.} If $x = 0$ or $y = 0$, then $\mu_{x+y}$ equals $\mu_y$ or $\mu_x$, and~\eqref{eq:H-AB}--\eqref{eq:AB-int} conclude immediately. Suppose $x y < 0$. The mean $m(a) = \int_0^1 s\,d\mu_a(s)$ satisfies $m'(a) = -\mathrm{Var}_{\mu_a}(s) < 0$, so $m(x + y)$ lies strictly between $m(x)$ and $m(y)$. Pick $\lambda \in (0, 1)$ so that $\nu = \lambda \mu_x + (1 - \lambda)\mu_y$ has the same mean as $\mu_{x+y}$. The Radon-Nikodym derivative
+\[
+  \frac{d\nu}{d\mu_{x+y}}(s) = \lambda \frac{Z_{x+y}}{Z_x} e^{ys} + (1 - \lambda)\frac{Z_{x+y}}{Z_y} e^{xs}
+\]
+is strictly convex on $[0, 1]$, and $\frac{d\nu}{d\mu_{x+y}} - 1$ integrates to $0$ against both $1$ and $s$ under $\mu_{x+y}$. Hence it has exactly two zeros $0 < s_1 < s_2 < 1$, is positive on $[0, s_1) \cup (s_2, 1]$, and is negative on $(s_1, s_2)$. For the convex function $h(s) = H(s, s)$, let $\ell(s)$ be the affine secant through $(s_1, h(s_1))$ and $(s_2, h(s_2))$; then $(h - \ell)(d\nu - d\mu_{x+y}) \ge 0$ pointwise. Integrating yields
+\[
+  \int_0^1 H(s, s)\,d\mu_{x+y}(s) \le \int_0^1 H(s, s)\,d\nu(s) \le \lambda \int_0^1 A\,d\mu_x + (1 - \lambda)\int_0^1 B\,d\mu_y \le \max(c_1, c_2).
+\]
+
+\emph{Case 2: $x y > 0$.} Replacing $(s, t)$ by $(1 - s, 1 - t)$ if necessary, assume $x, y > 0$ and put $a = x + y$, $\lambda = x/a \in (0, 1)$. For $b \in \{x, y\}$, let $u_b\colon [0, 1] \to [0, 1]$ be the increasing quantile transport pushing $\mu_a$ forward to $\mu_b$, defined by
+\[
+  1 - e^{-b u_b(s)} = \frac{1 - e^{-b}}{1 - e^{-a}}(1 - e^{-a s}).
+\]
+Since $0 < b < a$, the density ratio $d\mu_a/d\mu_b(t) \propto e^{-(a-b)t}$ is strictly decreasing, so $\mu_b$ stochastically dominates $\mu_a$, giving $u_b(s) \ge s$ for all $s \in [0, 1]$. On the other hand, $(1 - e^{-b})/(1 - e^{-a}) < 1$ implies $1 - e^{-b u_b(s)} \le 1 - e^{-as}$, whence $(b/a) u_b(s) \le s$. Consequently $\lambda u_x(s) \le s$ and $(1 - \lambda) u_y(s) \le s$, so setting
+\[
+  w(s) = \frac{s - \lambda u_x(s)}{1 - \lambda} \in [0, s], \qquad v(s) = \frac{s - (1 - \lambda)u_y(s)}{\lambda} \in [0, s]
+\]
+decomposes the diagonal point as the convex combination $(s, s) = \lambda\bigl(u_x(s), v(s)\bigr) + (1 - \lambda)\bigl(w(s), u_y(s)\bigr)$ inside $[0, 1]^2$. By joint convexity of $H$ and~\eqref{eq:H-AB},
+\[
+  H(s, s) \le \lambda H\bigl(u_x(s), v(s)\bigr) + (1 - \lambda)H\bigl(w(s), u_y(s)\bigr) \le \lambda A\bigl(u_x(s)\bigr) + (1 - \lambda) B\bigl(u_y(s)\bigr).
+\]
+Integrating against $d\mu_a(s)$ and using $(u_b)_*\mu_a = \mu_b$ with~\eqref{eq:AB-int} yields $\int H(s,s)\,d\mu_a \le \lambda c_1 + (1 - \lambda)c_2 \le \max(c_1, c_2)$.
+
+Because~\eqref{eq:bkm-orth} is inherited by tensor products (distinct label sums require at least one coordinate with distinct local labels, and $I$ is orthogonal to centered subspaces), induction establishes arbitrary finite products.
+\end{proof}
+
+\section{Optimizing over correlated references and Wigner-Yanase attribution}\label{sec:opt}
+
+\begin{proof}[Proof of Theorem~\ref{thm:classes}\textup{(iii)}]
+Let $\mathcal{E}(M) = \frac{1}{2}M \oplus \frac{1}{2}\Tr(M)$ be the $50\%$ qubit erasure channel. For every faithful qubit state $S$, $\mathcal{E}(S) = \frac{1}{2} S \oplus \frac{1}{2}$ is faithful, and every traceless $F$ maps to $\frac{1}{2}F \oplus 0$; by homogeneity of $\Omega_S^\kappa$ (degree $-1$ in $S$), $Q_{\mathcal{E}(S)}^\kappa(\mathcal{E}(F)) = \frac{1}{2} Q_S^\kappa(F)$, so $\eta_\kappa(\mathcal{E}, S) = 1/2$ for every $S > 0$.
+
+For any $k \ge 1$ and any faithful state $S$ on $(\mathbb{C}^2)^{\otimes k}$, the output $\mathcal{E}^{\otimes k}$ decomposes into $2^k$ orthogonal flag blocks indexed by the retained subset $I \subseteq \{1,\ldots,k\}$, each occurring with probability $2^{-k}$ and carrying the partial trace $\Tr_{I^c}$. Every mean-$\alpha$ kernel ($0 \le \alpha \le 1/2$), the BKM kernel $\kappa_{\mathrm{BKM}}(u/v)/v = \int_0^1 (tu + (1-t)v)^{-1}\,dt$ (an integral of weighted harmonic means of $P_0, P_1$), and the Wigner-Yanase kernel (whose inverse weight $(u + v + 2\sqrt{uv})/4$ is a convex combination of the dual weights $P_0^{-1}, P_1^{-1}, P_{1/2}^{-1}$) satisfy data processing under every CPTP map preserving faithfulness by Lemmas~\ref{lem:boundary} and~\ref{lem:interp}. Since $\Tr_{I^c}$ is CPTP and preserves faithfulness, each of the $2^k - 1$ nonempty subsets $I$ contributes at most $2^{-k} Q_S^\kappa(F)$, while $I = \emptyset$ contributes $0$ since $\Tr F = 0$. Hence $\eta_\kappa(\mathcal{E}^{\otimes k}, S) \le 1 - 2^{-k}$.
+
+For the matching lower bound, take the faithful diagonal reference $S_e = (1 - e)\frac{|0^k\rangle\langle 0^k| + |1^k\rangle\langle 1^k|}{2} + e\,2^{-k} I_{2^k}$ ($0 < e < 1$) and traceless diagonal perturbation $F = |0^k\rangle\langle 0^k| - |1^k\rangle\langle 1^k|$. For every nonempty subset $I$ of size $j \ge 1$, the reduced state assigns mass $(1-e)/2 + e 2^{-j}$ to both $0^j$ and $1^j$, giving $Q_{\Tr_{I^c} S_e}^\kappa(\Tr_{I^c} F) = 2 / ((1-e)/2 + e 2^{-j}) \to 4$ as $e \to 0^+$, while $Q_{S_e}^\kappa(F) = 2/((1-e)/2 + e 2^{-k}) \to 4$. Letting $e = 1/n \to 0^+$ proves $\sup_{S > 0} \eta_\kappa(\mathcal{E}^{\otimes k}, S) = 1 - 2^{-k}$. Already at $k = 2$ with $e = 1/2$, $S = \operatorname{diag}(3,1,1,3)/8$ yields the exact rational ratio $(16/3 + 4 + 4)/(4 \cdot 16/3) = 5/8 > 1/2$.
+
+Finally, for any faithful product reference $S = \bigotimes_{i=1}^k S_i$, the commuting maps $\Pi_i(X) = \Tr_i(X) \otimes S_i$ are orthogonal projections in the $Q_S^\kappa$ inner product (for $Y = \Tr_i(X) \otimes S_i$, homogeneity yields $\Omega_S^\kappa(Y) = \Omega_{S_{\setminus i}}^\kappa(\Tr_i X) \otimes I_i$, establishing both isometry and orthogonality to $\ker\Tr_i$). Averaging over all $2^k$ erasure masks gives the quadratic form of $\prod_{i=1}^k ((I + \Pi_i)/2)$ relative to $Q_S^\kappa$. On the joint eigenspace where $j$ projections vanish, this operator has eigenvalue $2^{-j}$; since $j = 0$ is $\mathbb{C} S$, the maximum on traceless matrices is $2^{-1} = 1/2$ for every $k \ge 1$.
+\end{proof}
+
+\begin{remark}[Prior Wigner-Yanase counterexample]\label{rem:wy}
+Failure of fixed-reference tensorization for the Wigner-Yanase kernel $\kappa_{\mathrm{WY}}(z) = 4/(\sqrt{z} + 1)^2$ was already established by Mergen~\cite[Theorem~4]{Mer26} and is not claimed as new here. For completeness, our companion script verifies a concise two-copy check of that phenomenon: for qubit amplitude damping with survival $r = 3/4$ and diagonal reference $\operatorname{diag}(1-p, p)$ at $p = 99/100$, the diagonal quotient is $r(1-p)/(1-rp) = 3/103$ and the single-copy coherence quotient is $r(1 + 2\sqrt{p(1-p)})/(1 + 2\sqrt{rp(1-rp)}) < (3/4)(6/5)/(9/5) = 1/2$, whereas the two-copy coherence $|00\rangle\langle 11| + |11\rangle\langle 00|$ achieves $r^2 = 9/16 > 1/2$ because $m_{\mathrm{WY}}((1-u)^2, u^2) = 1/4$ independently of $u \in (0, 1)$.
+\end{remark}
+
+\begin{remark}[Scope and open problems]
+Determining the exact threshold $\alpha_* \in (107667/1000000,\, 1/3]$ (and the structure of the failure set in $(107667/1000000, 1/3)$) and settling fixed-product-reference BKM tensorization for general channels violating~\eqref{eq:bkm-orth} remain open.
+\end{remark}
+
+\section{Computational reproducibility}\label{sec:repro}
+
+The standalone Python script \texttt{verify\_quantum\_sdpi.py} ($171$ lines, using only the standard library modules \texttt{fractions} and \texttt{math}, with zero floating-point operations, zero true-divisions, and zero \texttt{assert} statements) verifies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item the exact Kraus orthogonality, output spectrum, disjoint support, and coherence convolution identities of the four-to-three-dimensional channel $E$ in Section~\ref{sec:counterexample}, together with the primal algebraic-witness error margin $4\xi + \epsilon < 10^{-14}$;
+\item contiguous exact dyadic interval coverage of $[0, 107667/1000000]$ across $157$ intervals (maximum depth $26$) certifying $\Delta > 0$ and $L_2 > \max(D, L_1) + 10^{-14}$;
+\item the exact rational inequalities for the two-copy Wigner-Yanase check (Remark~\ref{rem:wy}) and the correlated-reference erasure quotient $5/8 > 1/2$ (Section~\ref{sec:opt}).
+\end{enumerate}
+
+The script executes identically under both normal and optimized Python modes with a strict $235$\,MB virtual-memory cap:
+\begin{center}
+\footnotesize\ttfamily
+prlimit -{-}as=235000000:235000000 python3 verify\_quantum\_sdpi.py\\
+prlimit -{-}as=235000000:235000000 python3 -O verify\_quantum\_sdpi.py
+\end{center}
+Under Python 3.14.4, both runs exited with status $0$ in under $0.5$ seconds with peak resident memory under $13$\,MiB ($12{,}380$\,KiB and $12{,}412$\,KiB) and produced byte-identical stdout, with SHA-256 digests:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+Script: & \texttt{c1c107ba5e4a0aa104ce8e63c4cdb83c010650693c80d99ef46428a0baa32e9f} \\
+Stdout: & \texttt{02197f3eed61792f74d88aa27b7c23ab0f6f9c11e2e7ae644eee656ce95fbed6}
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+
+\bibitem{Cao26}
+Y.~Cao,
+\emph{Counterexamples to the tensorization property of strong data processing inequalities for quantum divergences},
+preprint, arXiv:2608.13204v2 (28 October 2026).
+
+\bibitem{CL19}
+Y.~Cao and J.~Lu,
+\emph{Tensorization of the strong data processing inequality for quantum chi-square divergences},
+preprint, arXiv:1904.06562v2 (2019).
+
+\bibitem{GT26}
+I.~George and M.~Tomamichel,
+\emph{A unified approach to quantum contraction and correlation coefficients},
+preprint, arXiv:2505.15281v3 (2026).
+
+\bibitem{He26}
+Z.~He,
+\emph{Exact complete BKM and Umegaki contraction for unital qubit channels},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.24801266}.
+
+\bibitem{HGNW26}
+C.~Hirche, I.~George, T.~Nuradha, and M.~M.~Wilde,
+\emph{Conditional contraction coefficients and their applications to quantum networks},
+preprint, arXiv:2608.27171v1 (2026).
+
+\bibitem{HRSF22}
+C.~Hirche, C.~Rouz\'e, and D.~Stilck Fran\c{c}a,
+\emph{On contraction coefficients, partial orders and approximation of capacities for quantum channels},
+Quantum \textbf{6} (2022), 862.
+
+\bibitem{Mer26}
+G.~Mergen,
+\emph{Product bounds, noncommutative repetition, and Petz chi-squared tensorization boundaries for quantum strong data-processing inequalities},
+preprint (13 December 2026; revised 14 December 2026), \url{https://www.gokhanmergen.com/agentic-information-theory/papers/quantum-sdpi-product-boundaries.html}.
+
+\bibitem{New26}
+T.~Newton,
+\emph{Two-copy stabilization of arithmetic quantum maximal correlation},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25191171}.
+
+\bibitem{San26}
+H.~Sandhu,
+\emph{Exact reference-assisted entropy contraction from the Choi matrix},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.24218265}.
+
+\end{thebibliography}
+
+\end{document}
