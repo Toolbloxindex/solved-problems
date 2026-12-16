@@ -1,0 +1,403 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\hypersetup{
+  pdftitle={Reduced-Nilpotency Group-Ring Bounds Below Base 4 for Erdos-Ginzburg-Ziv Constants, Product-Code Hollow Bounds, and Weighted Zero-Sum Variants},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Erdos-Ginzburg-Ziv constant, zero-sum sequences, cap sets, hollow sets, group ring, product codes, weighted zero-sum, Lucas congruence}
+}
+
+\title[Reduced-Nilpotency EGZ Bounds Below Base 4 and Product-Code Hollow Bounds]{Reduced-Nilpotency Group-Ring Bounds Below Base 4 for Erd\H{o}s--Ginzburg--Ziv Constants, Product-Code Hollow Bounds, and Weighted Zero-Sum Variants}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 11B75; Secondary 11P70, 05D40, 20K01, 94B05}
+\keywords{Erd\H{o}s--Ginzburg--Ziv constant, zero-sum sequences, cap sets, $p$-hollow sets, group ring, product codes, weighted zero-sum}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent two-family adversarial auditing, exposition, and verification scripting. Every finite combinatorial identity, exact rational base bracket, product-code test, and constructive zero-sum extraction is certified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_egz\_below4.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Building on the nested affine-hull and group-ring elementary-symmetric framework introduced by Han and Zhang, we establish explicit exponential upper bounds strictly below $4^n$ for Erd\H{o}s--Ginzburg--Ziv constants across every fixed prime modulus $p \ge 2$ and composite modulus $m \ge 2$, together with four structural extensions. Exploiting the sharp reduced nilpotency $(J^d)^p = 0$ at $d = \lfloor n(p - 1)/p \rfloor + 1$ in $\mathbb{F}_p[\mathbb{F}_p^n]$, we prove $s(\mathbb{F}_p^n) \le 1 + 2(p - 1)M_p(n, \lfloor n(p - 1)/p \rfloor) \le 1 + 2(p - 1)\Gamma_{p, p}^n$ and $s(C_m^n) \le 1 + 2(m - 1)\Gamma_{P, P}^n$ ($P = P^+(m)$), where $\Gamma_{p, p} \le 4 \cdot 2^{-1/p}(1 - 2^{-p}) < 4$, strictly sharpening Han and Zhang's $\binom{2n}{n}(m - 1) + 1$ bound for all $n > P$ and giving the first explicit bases below $4$ for fixed primes $p \ge 5$. We further prove: (1) unequal-subspace degree splitting and coordinate-capacity pruning for mixed $p$-groups alongside optimal prime-layer sorting for general finite abelian groups; (2) a product-code bound for $p$-hollow sets via Mirandola--Z\'emor's code Kneser inequality and splitting-component affine dimension, strictly improving Petrov's asymptotic coefficient in all three ternary cap-set residue classes; (3) an exact Lucas cancellation criterion and formal obstruction for prescribed lengths $s_L(G)$ with composite allocations; and (4) an exact truncated-logarithm rank theorem for weighted zero-sum constants $s_W(\mathbb{F}_p^n)$. A standalone zero-float Python script certifies all finite results in under nine seconds.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a finite abelian group $G$ of exponent $m \ge 2$, the \emph{Erd\H{o}s--Ginzburg--Ziv (EGZ) constant} $s(G)$ is the least positive integer $N$ such that every indexed sequence of $N$ elements in $G$ (repetitions allowed) contains $m$ terms at distinct positions summing to $0$. More generally, for $m \mid L$, $s_L(G)$ forces a zero-sum subsequence of exact length $L$, $\eta(G)$ forces a nonempty zero-sum subsequence of length at most $m$, $g(G) - 1$ denotes the maximum size of a subset $A \subseteq G$ avoiding $m$ pairwise distinct elements summing to $0$, and $w(G)$ denotes the maximum size of an \emph{$m$-hollow} subset $A \subseteq G$ (one in which every zero-sum $m$-tuple from $A$, with repetitions allowed, is constant). Write $C_m = \Z/m\Z$ and $P^+(m)$ for the largest prime divisor of $m$.
+
+Prior to October 2026, explicit exponential upper bounds on $s(\F_p^n)$ and $g(\F_p^n)$ for fixed primes $p \ge 5$ progressed from the partition-rank bound of Naslund~\cite{Naslund2020} and the $3$-AP reduction of Fox and Sauermann~\cite{FS2018} (both achieving exponential base $\Gamma_{p, 3} \in [0.84p, 0.92p]$) to Sauermann's bound~\cite{Sauermann2021} with base $\sqrt{p\Gamma_{p, p}} < 2\sqrt{p}$ (still exceeding $4$ for every prime $p \ge 5$). Sauermann and Zakharov~\cite{SZ2024} proved $s(C_m^n) \le D_{\varepsilon, m}(C_\varepsilon m^\varepsilon)^n$ via a higher-uniformity Balog--Szemer\'edi--Gowers recursion without an explicit constant $C_\varepsilon$. On 29 October 2026, Han and Zhang~\cite{HZ2026a} resolved Alon--Dubiner's Problem~1 and Sauermann--Zakharov's Question~1.3 by introducing a nested affine-hull block decomposition and an elementary-symmetric cancellation in the group ring $\F_p[\F_p^n]$, proving the uniform bound
+\[
+s(C_m^n) \le \binom{2n}{n}(m - 1) + 1 \le 4^n m
+\]
+for all $m, n \ge 1$. In subsequent fixed-rank work~\cite{HZ2026b}, Han and Zhang obtained $s(C_m^3) = 9m + o(m)$ (improved to exact $9m - 8$ for large odd $m$ in v2) and fixed-rank asymptotics $\bigl(\binom{2n-1}{n} + 1\bigr)m + o_n(m)$ for $n \ge 4$ as $m \to \infty$ (in v1).
+
+For integers $q \ge 2$, $L \ge 2$, $n \ge 1$, and $D \ge 0$, define the reduced-monomial count and $L$-colored sum-free base
+\[
+N_q(t) = \sum_{j=0}^{q-1} t^j, \qquad M_q(n, D) = \sum_{j=0}^D [t^j] N_q(t)^n, \qquad \Gamma_{q, L} = \inf_{0 < t \le 1} \frac{N_q(t)}{t^{(q - 1)/L}},
+\]
+with $M_q(n, D) = 0$ for $D < 0$. Abbreviate $D_p = \lfloor n(p - 1)/p \rfloor = n - \lceil n/p \rceil$ and $b_p(n) = M_p(n, D_p)$.
+
+Our first result observes that replacing the degree-$n$ cutoff $J^n$ in Han and Zhang's group-ring framework~\cite{HZ2026a} with the sharp reduced-nilpotency cutoff $J^{D_p + 1}$ (exploiting $J^{n(p - 1) + 1} = 0$ in $\F_p[\F_p^n]$) immediately drops the exponential base strictly below $4$ for every fixed prime $p \ge 2$ and composite modulus $m \ge 2$.
+
+\begin{theorem}[Sharp reduced-nilpotency EGZ bounds below $4^n$]\label{thm:main}
+For every prime $p \ge 2$, every integer $m \ge 2$ with $P = P^+(m)$, and every integer $n \ge 1$,
+\begin{equation}\label{eq:egzmain}
+s(\F_p^n) \le 1 + 2(p - 1) b_p(n) \le 1 + 2(p - 1)\Gamma_{p, p}^n, \qquad
+s(C_m^n) \le 1 + 2(m - 1) b_P(n) \le 1 + 2(m - 1)\Gamma_{P, P}^n,
+\end{equation}
+with $g(\F_p^n) - 1 \le 2(p - 1) b_p(n)$ and $w(\F_p^n) \le 2 b_p(n)$. Moreover, $\lim_{n \to \infty} b_p(n)^{1/n} = \Gamma_{p, p}$, and
+\begin{equation}\label{eq:gammabounds}
+4 \cdot 4^{-1/p}\bigl(1 - (3/4)^p\bigr) \le \Gamma_{p, p} \le 4 \cdot 2^{-1/p}\bigl(1 - 2^{-p}\bigr) < 4.
+\end{equation}
+For every $n \le P$, $2 b_P(n) = \binom{2n}{n}$; for every $n > P$, $2 b_P(n) \le 2\binom{2n - 2}{n} < \binom{2n - 1}{n} < \binom{2n}{n}$.
+\end{theorem}
+
+\begin{remark}[Attribution and honest frontier boundaries]
+Principal credit for the nested affine-hull and elementary-symmetric group-ring mechanism belongs to Han and Zhang~\cite{HZ2026a}. Note carefully the domain of improvement: for fixed primes $p \ge 5$ (and composite moduli with $P^+(m) \ge 5$), Theorem~\ref{thm:main} yields the first explicit exponential bases strictly below $4$ (Table~\ref{tab:bases}). By contrast, for $p = 2$, Harborth's exact value $s(\F_2^n) = 2^n + 1$ is classical; for $p = 3$ and moduli supported on $\{2, 3\}$ (such as $m = 6$), Ellenberg--Gijswijt~\cite{EG2017} and Petrov~\cite{Petrov2016} already yielded base $\Gamma_{3, 3}$ (and Petrov already achieved the factor $2$ or better for cap sets, correcting any claim that $w(\F_3^n) \le 2 b_3(n)$ is new). Moreover, $\Gamma_{p, p} \to 4^-$ as $p \to \infty$, so Theorem~\ref{thm:main} does not beat $4^n$ uniformly over unbounded $P$, and for fixed $n \ge 4$ with $P^+(m) \to \infty$, Han and Zhang's fixed-rank bound~\cite{HZ2026b} has smaller leading coefficient $\binom{2n - 1}{n} + 1$. On the lower-bound side, recent work includes Lu~\cite{Lu2026} (ternary cap-set capacity $> 2.229206$) and Bhowmick~\cite{Bhowmick2026} (EGZ base $> 2$ for every non-power-of-two modulus, $\ge 2.0491$ at $m = 6$).
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Zero-float certified $10^{-9}$ lower brackets for $\Gamma_{p, L}$ (upper endpoint $+10^{-9}$, exact at $p = 2, L = 2$) alongside prior explicit fixed-prime EGZ bases.}
+\label{tab:bases}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Prime $p$ & $\Gamma_{p, p}$ (Thm.~\ref{thm:main}) & $\Gamma_{p, 2p}$ & $\Gamma_{p, p^2}$ (Thm.~\ref{thm:lucas}) & Han--Zhang~\cite{HZ2026a} & Sauermann~\cite{Sauermann2021} $\sqrt{p\Gamma_{p, p}}$ \\
+\midrule
+$2$  & $2.000000000$ & $1.754765350$ & $1.754765350$ & $4.000000$ & -- \\
+$3$  & $2.755104613$ & $2.075960078$ & $1.773113909$ & $4.000000$ & $2.874945$ \\
+$5$  & $3.371186330$ & $2.306159652$ & $1.592539872$ & $4.000000$ & $4.105597$ \\
+$7$  & $3.585682323$ & $2.392748293$ & $1.472272968$ & $4.000000$ & $5.009967$ \\
+$11$ & $3.746519349$ & $2.467969102$ & $1.339128941$ & $4.000000$ & $6.419634$ \\
+$13$ & $3.786205853$ & $2.488039967$ & $1.298590298$ & $4.000000$ & $7.015744$ \\
+$17$ & $3.836747767$ & $2.513979222$ & $1.242444523$ & $4.000000$ & $8.076180$ \\
+$19$ & $3.853957232$ & $2.522845936$ & $1.222129005$ & $4.000000$ & $8.557171$ \\
+$23$ & $3.879376033$ & $2.535946857$ & $1.190874861$ & $4.000000$ & $9.445932$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Beyond Theorem~\ref{thm:main}, we develop four new structural theorems pushing the polynomial and group-ring methods significantly further:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Flexible unequal subspaces, mixed $p$-groups, and optimal prime-layer sorting} (Theorem~\ref{thm:flex}, Section~\ref{sec:flex}): removing the requirement of a uniform ideal across blocks yields degree-splitting and coordinate-capacity pruning (e.g., $s(C_2^8 \oplus C_{64}) \le 205$ versus $637$ from prime layers, and exact $s(\F_2^n) = 2^n + 1$ in all dimensions), while optimal decreasing-cost sorting strictly improves general non-homogeneous abelian groups (e.g., $s(C_2 \oplus C_6 \oplus C_{12}) \le 45$ versus $221$).
+\item \emph{Product-code hollow-set bound strictly beating Petrov} (Theorem~\ref{thm:hollow}, Section~\ref{sec:hollow}): combining polynomial orthogonality with Mirandola--Z\'emor's code Kneser inequality~\cite{MZ2015} and an affine-dimension bound on splitting parts strictly improves Petrov's asymptotic coefficient~\cite{Petrov2016} in all three ternary cap-set residue classes $n \bmod 3 \in \{0, 1, 2\}$.
+\item \emph{Exact Lucas cancellation criterion and prescribed-length allocations} (Theorem~\ref{thm:lucas}, Section~\ref{sec:lucas}): characterizes precisely when $e_L$ cancels intermediate error terms ($L = p^a$ only), exhibits an unavoidable formal obstruction for every non-$p$-power length $L$ even under arbitrary weighted squarefree sums, and establishes composite length-allocation chains (reducing e.g.\ the exponential base of $s_{36}(C_6^n)$ below $1.774$).
+\item \emph{Truncated-logarithm basis for weighted zero-sum constants} (Theorem~\ref{thm:weighted}, Section~\ref{sec:weighted}): introduces the coordinate-wise truncated logarithm $Z_i = \sum_{j=1}^{p-1} (-1)^{j-1} T_i^j / j$ to compute the exact reduced moment rank $b_W(D; c)$ for any weight set $W \subseteq \F_p^\times$, yielding sharp subgroup-coset savings (e.g., $s_{\{\pm 1\}}(\F_5^4) \le 89$ versus $281$, and $s_{\{\pm 1\}}(\F_7^4) \le 133$ versus $421$).
+\end{enumerate}
+
+\section{Group-ring nilpotency, proof of Theorem~\texorpdfstring{\ref{thm:main}}{1}, and base analysis}\label{sec:core}
+
+Let $G = \bigoplus_{i=1}^n C_{q_i}$ be a finite abelian $p$-group with $q_i = p^{e_i}$ ($e_i \ge 1$), exponent $Q = \max_i q_i$, and Olson capacity $S = \sum_{i=1}^n (q_i - 1)$. Define
+\[
+B(d) = \#\{\alpha \in \Z_{\ge 0}^n : \alpha_i < q_i \text{ for all } i,\; |\alpha| \le d\}, \qquad A(d) = B(d) - B(d - 1),
+\]
+where $|\alpha| = \sum_{i=1}^n \alpha_i$ (with $B(d) = 0$ for $d < 0$).
+
+\begin{lemma}[Reduced group-ring isomorphism and sharp nilpotency]\label{lem:ring}
+In $R = \F_p[G]$ with group basis $\{X^a : a \in G\}$ and augmentation ideal $J = (T_1, \dots, T_n)$ where $T_i = X_i - 1$:
+\begin{enumerate}[label=(\alph*)]
+\item $T_i^{q_i} = 0$, inducing $R \cong \F_p[T_1, \dots, T_n]/(T_1^{q_1}, \dots, T_n^{q_n})$ with reduced basis $\{T^\alpha : 0 \le \alpha_i < q_i\}$.
+\item For every $a = (a_1, \dots, a_n)$ with $0 \le a_i < q_i$, $X^a = \sum_\alpha B_\alpha(a) T^\alpha$, where $B_\alpha(a) = \prod_{i=1}^n \binom{a_i}{\alpha_i} \bmod p$ (evaluated in $\Z$ before reducing modulo $p$).
+\item For every $d \ge 0$, $J^d$ has basis $\{T^\alpha : |\alpha| \ge d, \, 0 \le \alpha_i < q_i\}$, $\dim_{\F_p}(R/J^d) = B(d - 1)$, $J^S \ne 0$, and $J^{S+1} = 0$. Consequently, for any integer $L \ge 1$, the smallest $d \ge 1$ satisfying $(J^d)^L = 0$ is $d = \lfloor S/L \rfloor + 1$, and this threshold is tight whenever $d > 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In characteristic $p$, Frobenius gives $T_i^{q_i} = (X_i - 1)^{q_i} = X_i^{q_i} - 1 = 0$, and $X_i = 1 + T_i$ inverts $T_i = X_i - 1$, proving (a). Expanding $\prod_i (1 + T_i)^{a_i}$ yields (b). Since $J = (T_1, \dots, T_n)$ and $T_i^{q_i} = 0$, $J^d$ is spanned by reduced monomials of degree $\ge d$, which are linearly independent; the maximum reduced degree is $S$, so $J^S \ne 0$, $J^{S+1} = 0$, and $(J^d)^L = J^{Ld} = 0$ iff $Ld \ge S + 1$, i.e., $d \ge \lfloor S/L \rfloor + 1$. Tightness when $L(d - 1) \le S$ follows by taking $L(d - 1)$ copies of coordinate indices respecting capacities $q_i - 1$ and partitioning into $L$ monomials of degree $d - 1$, whose product is nonzero.
+\end{proof}
+
+\begin{lemma}[Han--Zhang elementary-symmetric cancellation]\label{lem:hz}
+In any commutative $\F_p$-algebra $R$, for every $u, y_1, \dots, y_M \in R$ and $1 \le L \le M$,
+\begin{equation}\label{eq:sym}
+e_L(u + y_1, \dots, u + y_M) = \sum_{j=0}^L \binom{M - j}{L - j} u^{L - j} e_j(y_1, \dots, y_M).
+\end{equation}
+When $L = Q = p^e$ and $M = 2Q - 1$, $\binom{2Q - 1 - j}{Q - j} \equiv 1 \pmod p$ for $j \in \{0, Q\}$ and $\equiv 0 \pmod p$ for $1 \le j \le Q - 1$.
+\end{lemma}
+
+\begin{proof}
+Expanding each $L$-fold product and grouping by the $j$-subset of chosen $y$-indices gives~\eqref{eq:sym}. For $M = 2Q - 1$, $\binom{2Q - 1 - j}{Q - j} = [z^{Q - 1}](1 + z)^{2Q - 1 - j}$. Since $(1 + z)^Q = 1 + z^Q$ in $\F_p[z]$, for $j = 0$ we get $[z^{Q - 1}](1 + z^Q)(1 + z)^{Q - 1} = 1$; for $1 \le j \le Q - 1$ we have $2Q - 1 - j = Q + (Q - 1 - j)$ with $Q - 1 - j < Q - 1$, giving coefficient $0$; and for $j = Q$ we get $\binom{Q - 1}{0} = 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+First consider any $p$-group $G = \bigoplus_{i=1}^n C_{q_i}$ of exponent $Q$ and capacity $S$, with $d = \lfloor S/Q \rfloor + 1$ and $b = B(d - 1)$. Given a sequence $(a_1, \dots, a_N)$ in $G$ of length $N = 1 + 2(Q - 1)b$, associate to each position $i$ the moment vector $v_i = (B_\alpha(a_i))_{|\alpha| \le d - 1} \in \F_p^b$ (whose $\alpha = 0$ coordinate is $1$). Iteratively peel off a linear basis $B_1, B_2, \dots, B_M$ of the remaining vectors (following~\cite{HZ2026a}); each $|B_r| \le b$, yielding $M \ge \lceil N/b \rceil = 2Q - 1$ disjoint blocks whose spans nest: $\operatorname{span}\{v_i : i \in B_1\} \supseteq \dots \supseteq \operatorname{span}\{v_i : i \in B_{2Q - 1}\}$. Pick an anchor $i_* \in B_{2Q - 1}$, set $u = X^{a_{i_*}}$, and for each $r \in \{1, \dots, 2Q - 2\}$ express $v_{i_*} = \sum_{i \in B_r} \lambda_{r, i} v_i$ (automatically $\sum_{i \in B_r} \lambda_{r, i} = 1$ by the $\alpha = 0$ coordinate). Set $F_r = \sum_{i \in B_r} \lambda_{r, i} X^{a_i}$ and $F_{2Q - 1} = u$. By Lemma~\ref{lem:ring}(c), $y_r := F_r - u \in J^d$ for every $r$, so $e_Q(y_1, \dots, y_{2Q - 1}) \in J^{Qd} = 0$. Since $u^Q = X^{Q a_{i_*}} = X^0$, Lemma~\ref{lem:hz} gives $e_Q(F_1, \dots, F_{2Q - 1}) = X^0$. Comparing the coefficient of $X^0$ in the group basis forces a $Q$-subset of blocks and one index per block whose elements sum to $0$ in $G$. Thus
+\begin{equation}\label{eq:pgroup}
+s(G) \le 1 + 2(Q - 1) B(\lfloor S/Q \rfloor),
+\end{equation}
+which specializes to $s(\F_p^n) \le 1 + 2(p - 1) b_p(n)$. Listing a distinct-zero-sum-free set once gives $g(\F_p^n) - 1 \le s(\F_p^n) - 1 \le 2(p - 1) b_p(n)$; repeating each element of a $p$-hollow set $A \subseteq \F_p^n$ exactly $p - 1$ times avoids all length-$p$ zero-sums, giving $(p - 1)|A| \le s(\F_p^n) - 1$ and hence $w(\F_p^n) \le 2 b_p(n)$.
+
+For composite $m$, whenever $H \le G$ with $\exp(G) = ab$, $a = \exp(G/H)$, $b = \exp(H)$, repeatedly extracting $s(H)$ disjoint $a$-tuples summing into $H$ yields the classical submultiplicative bound
+\begin{equation}\label{eq:submult}
+s(G) - 1 \le s(G/H) - 1 + a\bigl(s(H) - 1\bigr).
+\end{equation}
+Because $q \le P$ implies $M_q(n, D_q) \le M_P(n, D_P)$ (both the digit box and degree cutoff enlarge), inducting on the prime factors of $m$ via~\eqref{eq:submult} gives $s(C_m^n) \le 1 + 2(m - 1) b_P(n)$.
+
+For any $t \in (0, 1]$, every $\alpha \in \{0, \dots, p - 1\}^n$ with $|\alpha| \le D_p \le n(p - 1)/p$ satisfies $t^{|\alpha|} \ge t^{n(p - 1)/p}$, so $b_p(n) \le N_p(t)^n t^{-n(p - 1)/p}$; taking the infimum yields $b_p(n) \le \Gamma_{p, p}^n$. In $s = \ln t$, the log-objective has strictly positive second derivative (variance of the tilted digit law $\pi_j = t^j/N_p(t)$) and unique minimizer $\tau \in (0, 1]$ ($\tau = 1$ for $p = 2$, unique interior root of $\sum_{j=0}^{p-1}(pj - (p - 1))t^j = 0$ for $p \ge 3$). For $p \ge 3$, setting $k_j = \lfloor n \pi_j \rfloor$ ($j \ge 1$) and $k_0 = n - \sum_{j \ge 1} k_j = n\pi_0 + \delta$ ($0 \le \delta < p - 1$) produces a valid type of degree $\le D_p$ whose multinomial count maximizes the multinomial probability with weights $k_j/n$; hence $b_p(n) \ge (n + 1)^{1 - p} \prod_{k_j > 0}(n/k_j)^{k_j} > (n + 1)^{1 - p} e^{-p - p^3/n} \tau^{p(p - 1)/2} \Gamma_{p, p}^n$ (using $\ln(1 + x) \le x$ and $\pi_0 > 1/p$), proving $\lim_{n \to \infty} b_p(n)^{1/n} = \Gamma_{p, p}$.
+
+Evaluating at $t = 1/2$ yields $\Gamma_{p, p} \le 4 \cdot 2^{-1/p}(1 - 2^{-p}) < 4$. For the matching lower bound in~\eqref{eq:gammabounds}, partition $(0, 1]$ into $(0, 1/4]$ (where $N_p(t) \ge 1$ gives $4^{1 - 1/p}$), $[1/4, 3/4]$ (where $t(1 - t) \le 1/4$ gives $t^{1/p}(1 - t^p)/(t(1 - t)) \ge 4 \cdot 4^{-1/p}(1 - (3/4)^p)$), and $[3/4, 1]$ (where $t^{(p-1)/p} \le 1$ and $N_p(t) \ge N_p(3/4) = 4(1 - (3/4)^p)$). Finally, set $H_n = \binom{2n - 1}{n}$. For $n \le P$, $D_P = n - 1 \le P - 1$ so stars and bars gives $b_P(n) = H_n$ and $2b_P(n) = \binom{2n}{n}$; for $n > P$, $D_P \le n - 2$ gives $2 b_P(n) \le 2\binom{2n - 2}{n} = \frac{2(n - 1)}{2n - 1} H_n < H_n$.
+\end{proof}
+
+\begin{remark}[Sharp polynomial factor]
+By Fourier inversion on the tilted digit sum $Z_n$ at the unique minimizer $\tau$ (for $L > 2$ and variance $\sigma^2$), every fixed integer shift $j$ obeys the local limit law
+\begin{equation}\label{eq:localclt}
+M_q(n, \lfloor n(q - 1)/L \rfloor - j) = \bigl(1 + o(1)\bigr) \frac{\tau^{\rho + j}}{(1 - \tau)\sqrt{2\pi n \sigma^2}}\,\Gamma_{q, L}^n,
+\end{equation}
+where $\rho = n(q - 1)/L - \lfloor n(q - 1)/L \rfloor$. Thus $b_p(n)/\Gamma_{p, p}^n = \Theta_p(n^{-1/2})$ (matching~\cite{Jiang2021} in the cap-set case).
+\end{remark}
+
+\section{Flexible unequal subspaces, mixed \texorpdfstring{$p$}{p}-groups, and general abelian groups}\label{sec:flex}
+
+In Han and Zhang's proof and Theorem~\ref{thm:main}, every block uses the same ideal $J^d$. Removing that symmetry yields strict improvements on mixed $p$-groups, general residue classes, and non-homogeneous finite abelian groups.
+
+\begin{theorem}[Flexible unequal-subspace and prime-layer bounds]\label{thm:flex}
+Let $G = \bigoplus_{i=1}^n C_{q_i}$ be an abelian $p$-group of exponent $Q = \max_i q_i$ and capacity $S = \sum_i (q_i - 1)$, write $S = Q D + r$ ($0 \le r < Q$), and set $\theta = Q - 1 - r$ and $h = Q - r = \theta + 1$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Unequal error spaces.} Suppose each position $i$ carries an element $Y_{a_i} \in R = \F_p[G]$ of augmentation $1$ supported on permitted group values, and $I_1, \dots, I_{2Q - 2} \subseteq J$ are subspaces satisfying $\prod_{j \in E} I_j = 0$ for every $Q$-subset $E \subseteq \{1, \dots, 2Q - 2\}$. If $\dim_{\F_p} \operatorname{span}\{Y_a \bmod I_j\} \le b_j$, then any sequence of length $1 + \sum_{j=1}^{2Q - 2} b_j$ admits a permitted length-$Q$ zero-sum selection.
+\item \emph{Degree-splitting and coordinate-capacity pruning.} For $D \ge 1$, any $0 \le t < h$, and any coordinate subset $U \subseteq \{1, \dots, n\}$ of capacity $c_U = \sum_{i \in U}(q_i - 1)$, setting $a = \lfloor c_U/(h - t) \rfloor + 1$ and letting $E_U$ count reduced monomials of degree $D$ with $\sum_{i \in U} \alpha_i \ge a$,
+\begin{equation}\label{eq:capprune}
+s(G) \le 1 + 2(Q - 1)B(D) - t A(D) - (2Q - 2 - t) E_U.
+\end{equation}
+In particular, $U = \varnothing$ and $t = \theta$ yields $s(G) \le 1 + 2(Q - 1)B(D) - \theta A(D)$, strictly improving~\eqref{eq:pgroup} whenever $r < Q - 1$ (and recovering exact $s(\F_2^n) = 2^n + 1$ for all $n \ge 1$).
+\item \emph{Optimal prime-layer chains for general finite abelian groups.} Write any nontrivial finite abelian group in invariant factors $G = \bigoplus_{i=1}^n C_{m_i}$ with $m_1 \mid \dots \mid m_n = m$. For each prime $q \mid m$ and $1 \le j \le v_q(m)$, let $r_{q, j} = \#\{i : q^j \mid m_i\}$ and $C_{q, j} = 2 b_q(r_{q, j})$. Listing all pairs $(q_t, C_t)$ in \emph{nonincreasing} order of $C_t$ (which preserves each prime's internal decreasing rank order) minimizes the chain cost
+\begin{equation}\label{eq:chain}
+s(G) \le 1 + \sum_{t} \Bigl(\prod_{\ell < t} q_\ell\Bigr)(q_t - 1) C_t \le 1 + (m - 1)\max_t C_t,
+\end{equation}
+strictly improving $1 + 2(m - 1)b_{P^+(m)}(n)$ whenever some invariant factor $m_i < m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), at step $j = 1, \dots, 2Q - 2$, peel a linear basis $B_j$ of the remaining vectors $\{Y_{a_i} \bmod I_j\}$; at least one position $i_*$ survives all $2Q - 2$ steps because $\sum_j |B_j| \le \sum_j b_j$. Setting $u = Y_{a_{i_*}}$ and $F_{2Q - 1} = u$, each block $B_j$ expresses $u \bmod I_j$ as an affine combination $F_j = u + y_j$ with $y_j \in I_j$ (augmentation $1$ forces weights summing to $1$). Since $u^Q = 1$ by Frobenius and every $Q$-fold product of $y_j$'s vanishes, Lemma~\ref{lem:hz} gives $e_Q(F_1, \dots, F_{2Q - 1}) = X^0$, yielding a permitted zero-sum selection across disjoint blocks without requiring nesting between different $I_j$.
+
+For (b), take $t$ blocks with $I_j = J^D$ (quotient dimension $B(D) - A(D)$) and $2Q - 2 - t$ blocks with $I_j = J^{D + 1} + \operatorname{span}\{T^\alpha : |\alpha| = D,\; \sum_{i \in U} \alpha_i \ge a\}$ (quotient dimension $B(D) - E_U$). In any product of $Q$ basis monomials from distinct $I_j$'s, if fewer than $h$ factors have degree $D$, then the total degree is at least $Q(D + 1) - (h - 1) = Q D + r + 1 = S + 1$, giving $0$. Otherwise at least $h$ factors have degree $D$; at most $t$ come from the $J^D$ blocks, so at least $h - t$ come from the remaining blocks and contribute at least $(h - t)a > c_U$ to the $U$-degree, forcing some coordinate exponent $\alpha_i \ge q_i$ and hence $0$. Applying (a) gives~\eqref{eq:capprune}.
+
+For (c), repeatedly quotienting by $qG$ reduces $G$ through elementary layers $\F_q^{r_{q, j}}$ (cf.~\cite{FS2018}), and applying~\eqref{eq:submult} recursively gives~\eqref{eq:chain}. Swapping adjacent steps $(a, C_a)$ and $(b, C_b)$ changes the cost by the prior product times $(a - 1)(b - 1)(C_b - C_a)$, so sorting nonincreasingly by $C_t$ is globally optimal among all valid layer orderings; strictness when some $m_i < m$ follows because $b_q(r)$ is strictly increasing in $r \ge 1$.
+\end{proof}
+
+\begin{remark}[Concrete gains and short zero-sums $\eta(G)$]
+In~\eqref{eq:capprune}, for $G = C_2^8 \oplus C_{64}$ ($S = 71, D = 1, h = 57$), choosing $U$ as the eight $C_2$ coordinates ($c_U = 8$) and $t = 48$ gives $a = 1, E_U = 8$, yielding $s(C_2^8 \oplus C_{64}) \le 205$ versus $637$ from prime layers~\eqref{eq:chain}. For $G = C_2 \oplus C_6 \oplus C_{12}$,~\eqref{eq:chain} orders steps $(2, 8), (3, 6), (2, 2)$ to give $s(G) \le 45$ versus $221$ from the raw largest-prime bound. For short zero-sums, appending $m - 1$ zeros to any sequence avoiding nonempty zero-sums of length $\le m$ proves $\eta(G) \le s(G) - m + 1$, immediately inheriting every refinement in~\eqref{eq:capprune} and~\eqref{eq:chain} (in characteristic $3$, $\eta(\F_3^n) = 2w(\F_3^n) - 1$ exactly).
+\end{remark}
+
+\section{Hollow sets via products of linear codes: beating Petrov's bound}\label{sec:hollow}
+
+For $p$-hollow sets $A \subseteq \F_p^n$ (in particular, cap sets in $\F_3^n$), Petrov~\cite{Petrov2016} established $|A| \le b + c$, where $D = D_p$, $S = n(p - 1)$, $\theta = p - 1 - (S \bmod p)$, $R_0 = D - \theta = S - (p - 1)(D + 1)$, $b = M_p(n, D)$, and $c = M_p(n, R_0)$. Combining polynomial orthogonality with the code Kneser inequality of Mirandola and Z\'emor~\cite{MZ2015} strictly improves Petrov's bound.
+
+\begin{theorem}[Product-code bound for $p$-hollow sets]\label{thm:hollow}
+For every prime $p \ge 2$, every integer $n \ge 1$, and every $p$-hollow subset $A \subseteq \F_p^n$, let $H = \min\bigl(c,\, \lfloor M_p(n, R_0 + 1)/(\theta + 2) \rfloor\bigr)$. Then
+\begin{equation}\label{eq:hollow}
+|A| \le b + \left\lfloor \frac{c + (p - 2)H}{p - 1} \right\rfloor \le b + c \le 2b,
+\end{equation}
+and for every odd prime $p$ and $n \ge 2$, strictly $|A| \le 2b - 1$. In particular, for $p = 3$ ($\tau = (\sqrt{33} - 1)/8 > 1/2$),~\eqref{eq:hollow} strictly improves Petrov's asymptotic leading coefficient $1 + \tau^\theta$ in all three residue classes $n \bmod 3 \in \{0, 1, 2\}$ (Table~\ref{tab:caps}).
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Comparison of cap-set formulas in $\F_3^n$ ($n = 1, \dots, 12$): Ellenberg--Gijswijt $3b$, uniform $2b$, Petrov $b + c$~\cite{Petrov2016}, and Theorem~\ref{thm:hollow}.}
+\label{tab:caps}
+\begin{tabular}{@{}rrrrrrrrrrrrr@{}}
+\toprule
+$n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ \\
+\midrule
+$3b$ (EG)       & $3$ & $9$ & $30$ & $45$ & $153$ & $504$ & $822$ & $2781$ & $9183$ & $15579$ & $52407$ & $173160$ \\
+$2b$            & $2$ & $6$ & $20$ & $30$ & $102$ & $336$ & $548$ & $1854$ & $6122$ & $10386$ & $34938$ & $115440$ \\
+Petrov $b + c$  & $2$ & $4$ & $11$ & $30$ & $72$  & $196$ & $548$ & $1350$ & $3686$ & $10386$ & $25896$ & $70890$ \\
+\textbf{Thm.~\ref{thm:hollow}} & $\mathbf{2}$ & $\mathbf{4}$ & $\mathbf{11}$ & $\mathbf{29}$ & $\mathbf{70}$ & $\mathbf{191}$ & $\mathbf{546}$ & $\mathbf{1293}$ & $\mathbf{3561}$ & $\mathbf{10272}$ & $\mathbf{24594}$ & $\mathbf{67980}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Let $C_j \subseteq \F_p^A$ be the evaluation code of reduced polynomials of degree $\le j$ ($C_j = 0$ for $j < 0$), set $K = C_D^\perp$ ($k = \dim K \ge |A| - b$), denote by $VW$ the span of coordinatewise products, and put $U = K^{*(p - 1)}$. Contracting the degree-$S$ zero-sum indicator $\prod_{\ell=1}^n (1 - (x_{1\ell} + \dots + x_{p\ell})^{p - 1})$ over $A^{p - 1}$ against any $f_1, \dots, f_{p - 1} \in K$ kills every monomial of degree $\le D$ in any of the first $p - 1$ slots, leaving degree $\le S - (p - 1)(D + 1) = R_0$ in the last slot; since $A$ is $p$-hollow, the indicator is diagonal on $A^p$, proving $U \subseteq C_{R_0}$. Taking a systematic basis of $K$ yields $k$ independent $(p - 1)$-st powers in $U$, so $k \le \dim U \le c$. The same contraction at $d = j$ in affine dimension $j$ gives $S_j - (p - 1)(j + 1) < 0$, forcing $C_j^\perp = 0$: every function on any $p$-hollow set of affine dimension $j$ is interpolated in degree $\le j$.
+
+If $k = 0$,~\eqref{eq:hollow} is immediate. Otherwise restrict all powers $K, K^{*2}, \dots, U$ to $T = \operatorname{supp}(K)$, where every power has full support. For any full-support code $V$ on $T$, let $h(V)$ be the largest number of parts in a partition $T = B_1 \sqcup \dots \sqcup B_h$ such that coordinate masking onto each $B_r$ preserves $V$. We recall a self-contained proof of Mirandola--Z\'emor's inequality~\cite{MZ2015}: for full-support $V, W$ on $T$,
+\begin{equation}\label{eq:kneser}
+\dim(VW) \ge \dim V + \dim W - h(VW).
+\end{equation}
+Indeed, let $v_i, w_i$ be the nonzero generator columns of $V, W$, so $VW$ has generator columns $z_i = v_i \otimes w_i$. Fix a basis $I_0 \subseteq T$ of $\{z_i\}$ ($|I_0| = \dim(VW)$), start with $I_0$ partitioned into singletons, and for each $i \in T \setminus I_0$ merge all parts touched by the unique expansion $z_i = \sum_{j \in I_0} c_{ij} z_j$. No merge can cross a splitting of $VW$ (columns in distinct splitting parts have independent spans), while the final partition is block-diagonal in basis coordinates, so it has exactly $h(VW)$ parts. Maintain for each part $B \subseteq I_0$ the invariant $\dim U_B + \dim W_B \le |B| + 1$ (where $U_B = \langle v_j : j \in B \rangle$, $W_B = \langle w_j : j \in B \rangle$). When $z_i$ merges $s$ parts $B_1, \dots, B_s$, its expansion in $(\bigoplus_r U_{B_r}) \otimes (\bigoplus_r W_{B_r})$ is block-diagonal with $s$ nonzero blocks (rank $\ge s$), whereas summation $\phi_V \otimes \phi_W$ maps it to $v_i \otimes w_i$ (rank $1$), forcing $\dim \ker \phi_V + \dim \ker \phi_W \ge s - 1$ and preserving the invariant. Contracting $z_i \in U_{B_r} \otimes W_{B_r}$ shows $v_i \in U_{B_r}$ and $w_i \in W_{B_r}$ for every $i$ assigned to part $r$. Summing over the $h(VW)$ parts proves~\eqref{eq:kneser}.
+
+Because any splitting of $K^{*i}$ persists under multiplication by $K$, we have $h(K^{*i}) \le h := h(U)$ for $1 \le i \le p - 1$. Iterating~\eqref{eq:kneser} gives $(p - 1)k - (p - 2)h \le \dim U \le c$, and clearly $h \le \dim U \le c$. Fix any splitting part $B$ of $U$; since $U$ has full support on $T$, pick a nonzero $g \in U$ masked to $B$ and $f \in K$ nonzero at some point where $g \ne 0$. Restoring zeros on $A \setminus T$, $fg$ is nonzero, supported on $B$, and orthogonal to $C_\theta$ (since $g C_\theta \subseteq C_{R_0 + \theta} = C_D$). By the interpolation property above, $\operatorname{affdim}(B) \ge \theta + 1$. Choosing $\theta + 2$ affinely independent points in $B$, picking $g_j \in U$ masked to $B$ nonzero at the $j$-th point, and multiplying by affine functions $L_j \in C_1$ isolating the $j$-th point produces $\theta + 2$ linearly independent vectors in $UC_1$ supported on $B$. Across all $h$ disjoint parts, $(\theta + 2)h \le \dim(UC_1) \le \dim C_{R_0 + 1} \le M_p(n, R_0 + 1)$, proving~\eqref{eq:hollow}.
+
+Finally, suppose $p \ge 3$, $n \ge 2$, and $|A| = 2b$. Then $k = \dim U = b$, so $(p - 1)b - (p - 2)h \le b$ forces $h = b$. Thus $U$ splits into $b$ one-dimensional codes on disjoint parts $B_1, \dots, B_b$. Each restriction $K|_{B_r}$ has dimension at most $1$ (otherwise a systematic basis would yield $\ge 2$ independent $(p - 1)$-st powers in $U|_{B_r}$), so $K = \bigoplus_{r=1}^b K|_{B_r}$. Since $D \ge 1$, $C_1 \subseteq C_D$ separates points, so every nonzero vector in $K = C_D^\perp$ has weight at least $3$, giving $|A| \ge |T| \ge 3b > 2b$, a contradiction. By~\eqref{eq:localclt}, along each residue class $n \bmod 3$ the ratio of~\eqref{eq:hollow} to $b$ approaches $1 + \frac{\tau^\theta}{2}\bigl(1 + \min\{1, 1/((\theta + 2)\tau)\}\bigr)$, strictly below Petrov's $1 + \tau^\theta$ because $(\theta + 2)\tau > 1$ for all $\theta \in \{0, 1, 2\}$.
+\end{proof}
+
+\section{Prescribed zero-sum lengths and the exact Lucas obstruction}\label{sec:lucas}
+
+When generalizing Theorem~\ref{thm:main} to prescribed zero-sum lengths $L = kp$ (or $L = km$), one might hope to replace $Q$ by $L$ in Lemma~\ref{lem:ring}(c) to obtain base $\Gamma_{p, kp}$. The next theorem shows that this succeeds precisely when $L$ is a power of $p$, and fails uniformly otherwise.
+
+\begin{theorem}[Exact Lucas cancellation criterion and composite length allocations]\label{thm:lucas}
+Let $G$ be a finite abelian $p$-group of exponent $Q$ and capacity $S$, let $Q \mid L$, and write $Q_0 = p^{v_p(L)}$ for the $p$-part of $L$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Exact cancellation iff criterion.} In~\eqref{eq:sym} with $M = L + g$ ($g \ge 0$), the constant coefficient $\binom{M}{L}$ is nonzero modulo $p$ and all intermediate coefficients $\binom{M - j}{L - j}$ ($1 \le j \le L - 1$) vanish modulo $p$ if and only if $L = Q_0$ is a power of $p$, $g \equiv -1 \pmod{L}$, and $(\lfloor g/L \rfloor + 1) \not\equiv 0 \pmod p$ (minimal choice $M = 2L - 1$). Whenever $Q_0 < L$, the $j = Q_0$ term always survives whenever $\binom{M}{L} \not\equiv 0 \pmod p$, and even an arbitrary weighted sum of squarefree $L$-fold products with unit total weight cannot cancel degree-$Q_0$ error terms universally (since $\binom{L}{Q_0} \not\equiv 0 \pmod p$).
+\item \emph{Unconditional $p$-group bound.} Repeating $Q_0$-extractions gives
+\begin{equation}\label{eq:sL}
+s_L(G) \le s_{Q_0}(G) + L - Q_0 \le 1 + L - Q_0 + 2(Q_0 - 1) B(\lfloor S/Q_0 \rfloor)
+\end{equation}
+(along with~\eqref{eq:capprune} at length $Q_0$, and exact $s_L(G) = L + S$ whenever $S < Q_0$). For $\F_p^n$, this achieves exponential base $\Gamma_{p, p^{1 + v_p(k)}}$ at $L = kp$.
+\item \emph{Composite length allocations.} For a general finite abelian group $G = \bigoplus_{i=1}^n C_{m_i}$ ($m_1 \mid \dots \mid m_n = m$) with prime layers $(q_t, r_t)$ from Theorem~\ref{thm:flex}(c) and any $k \ge 1$, allocating prime-power divisors $q_t^{a_t}$ of $k$ to matching layers with $\prod_t q_t^{a_t} \mid k$, $L_t = q_t^{1 + a_t}$, and $k' = k / \prod_t q_t^{a_t}$ gives
+\begin{equation}\label{eq:compL}
+s_{km}(G) - 1 \le \sum_t \Bigl(\prod_{\ell < t} L_\ell\Bigr) 2(L_t - 1) M_{q_t}\!\bigl(r_t, \lfloor r_t(q_t - 1)/L_t \rfloor\bigr) + (k' - 1)\prod_t L_t.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $M = L + g$. By Lucas' theorem, $\binom{L - j + g}{g} \not\equiv 0 \pmod p$ iff adding $L - j$ and $g$ in base $p$ has no carries. If $\binom{L + g}{g} \not\equiv 0 \pmod p$, then subtracting $Q_0$ from $L$ simply decrements the lowest nonzero base-$p$ digit of $L$ by $1$, creating no new carry with $g$; hence $\binom{L - Q_0 + g}{g} \not\equiv 0 \pmod p$, making cancellation impossible whenever $Q_0 < L$. For any weighted sum $\sum_{|I| = L} c_I \prod_{i \in I}(1 + y_i)$ with $\sum c_I = 1$, the sum of the coefficients of all degree-$Q_0$ error monomials is $\binom{L}{Q_0} \sum c_I = \binom{L}{Q_0} \not\equiv 0 \pmod p$, proving the universal obstruction. When $L = Q_0 = p^a$, every $0 < L - j < L$ triggers a carry with $g$ iff the lowest $a$ base-$p$ digits of $g$ equal $p - 1$, and $\binom{L + g}{g} \equiv \lfloor g/L \rfloor + 1 \pmod p$, proving (a). (Concrete counterexamples for $Q_0 < L$ take $n = \lceil Q_0/(p - 1) \rceil$ so $Q_0 \le S < L$, packing $Q_0$ linear errors in $J^1$.)
+
+For (b), $u^{Q_0} = 1$ by Frobenius since $Q \mid Q_0$, so Lemma~\ref{lem:hz} applies at length $Q_0$ to yield $s_{Q_0}(G) \le 1 + 2(Q_0 - 1) B(\lfloor S/Q_0 \rfloor)$; repeatedly extracting $L/Q_0$ disjoint $Q_0$-blocks costs $Q_0$ positions per prior block, proving~\eqref{eq:sL}. For (c), the submultiplicative proof of~\eqref{eq:submult} extends directly to $s_{AB}(G) - 1 \le s_A(G/H) - 1 + A(s_B(H) - 1)$ for any $A, B$ divisible by $\exp(G/H)$ and $\exp(H)$, yielding~\eqref{eq:compL}.
+\end{proof}
+
+\begin{remark}
+In~\eqref{eq:compL}, for $m = 6$ and $k = 6$ ($L = 36$), allocating $2$ to the binary layer ($L_1 = 4$) and $3$ to the ternary layer ($L_2 = 9$) gives exponential base $\max(\Gamma_{2, 4}, \Gamma_{3, 9}) < 1.774$, whereas simply repeating the ordinary $6$-term bound retains the ternary base $\Gamma_{3, 3} \approx 2.7551$.
+\end{remark}
+
+\section{Truncated-logarithm basis for weighted zero-sum constants}\label{sec:weighted}
+
+For a nonempty weight set $W \subseteq \F_p^\times$, let $s_W(\F_p^n)$ be the least $N$ such that every sequence $(a_1, \dots, a_N)$ in $\F_p^n$ admits $p$ distinct positions $i_1, \dots, i_p$ and independent weights $w_1, \dots, w_p \in W$ with $\sum_{r=1}^p w_r a_{i_r} = 0$.
+
+\begin{theorem}[Exact truncated-logarithm weighted rank]\label{thm:weighted}
+Let $p$ be prime, $n \ge 1$, and $W \subseteq \F_p^\times$ be nonempty. For any coefficients $(c_w)_{w \in W} \subset \F_p$ with $\sum_{w \in W} c_w = 1$, set $\lambda_j = \sum_{w \in W} c_w w^j \in \F_p$ and $b_W(D; c) = \sum_{0 \le j \le D,\, \lambda_j \ne 0} A(j)$. Then in $R = \F_p[\F_p^n]$, the weighted elements $Y_a = \sum_{w \in W} c_w X^{wa}$ span a subspace of $R / J^{D + 1}$ of exact dimension $b_W(D; c)$, and
+\begin{equation}\label{eq:weighted}
+s_W(\F_p^n) \le 1 + 2(p - 1) \min_{\sum c_w = 1} b_W(D_p; c),
+\end{equation}
+together with the unequal-subspace refinements of Theorem~\ref{thm:flex}(a)--(b) in the logarithmic basis. In particular, if $W$ contains a coset of a multiplicative subgroup of order $l \mid (p - 1)$, uniform averaging kills all degrees $j$ not divisible by $l$, reducing the uniform bound asymptotically by the exact factor $(1 - \tau)\tau^{D_p \bmod l} / (1 - \tau^l)$.
+\end{theorem}
+
+\begin{proof}
+In each coordinate of $R \cong \F_p[T_1, \dots, T_n]/(T_1^p, \dots, T_n^p)$, introduce the truncated logarithm $Z_i = \sum_{j=1}^{p - 1} (-1)^{j - 1} T_i^j / j \in R$. Since the linear term is $T_i$, the map $T_i \mapsto Z_i$ is a degree-filtration-preserving automorphism of $R$ with $Z_i^p = 0$. Truncating the rational formal identity $\exp(a \ln(1 + T)) = (1 + T)^a$ below degree $p$ (every denominator $j!$ for $j < p$ is invertible modulo $p$) yields $(1 + T)^a = \sum_{j=0}^{p - 1} \frac{a^j}{j!} Z^j$ in $\F_p[T]/(T^p)$. Multiplying across all $n$ coordinates gives $[Z^\alpha] Y_a = \sum_{w \in W} c_w \prod_{i=1}^n (w a_i)^{\alpha_i}/\alpha_i! = \lambda_{|\alpha|} \prod_{i=1}^n a_i^{\alpha_i}/\alpha_i!$.
+(Note that working in the raw $T$-basis fails to preserve parity: e.g., at $p = 5$, $[T^3]\frac{1}{2}(X + X^{-1}) = 2 \ne 0$.) Because distinct reduced monomial functions on $\F_p^n$ are linearly independent, the exact rank of $\{Y_a \bmod J^{D + 1} : a \in \F_p^n\}$ equals $b_W(D; c)$. Furthermore, $Y_a$ has augmentation $\sum c_w = 1$ and satisfies $Y_a^p = \sum_{w \in W} c_w^p X^{p w a} = (\sum c_w)^p X^0 = 1$ by Frobenius (mixed terms vanish collectively). Applying Theorem~\ref{thm:flex}(a) with the same $c$ across all blocks yields~\eqref{eq:weighted}. Uniform averaging over a coset of a subgroup of order $l$ makes $\lambda_j \ne 0$ iff $l \mid j$, and summing~\eqref{eq:localclt} over degrees $D_p - s - ml$ ($s = D_p \bmod l$) yields the stated limiting ratio.
+\end{proof}
+
+\begin{remark}
+For arbitrary $W$ of size $l$, Lagrange coefficients $c_w = \prod_{v \ne w}(-v)/(w - v)$ kill $\lambda_1 = \dots = \lambda_{l - 1} = 0$, matching Adhikari--Grynkiewicz--Sun~\cite{AGS2014} in the small-rank regime $n \le l$ and strictly extending beyond it. For signed weights $W = \{\pm 1\}$, Theorem~\ref{thm:weighted} already yields e.g.\ $s_{\{\pm 1\}}(\F_3^2) \le 5$, $s_{\{\pm 1\}}(\F_5^4) \le 89$ (versus $281$), and $s_{\{\pm 1\}}(\F_7^4) \le 133$ (versus $421$).
+\end{remark}
+
+\section{Exact verification and reproducibility}\label{sec:verify}
+
+The standalone Python~3 verifier \texttt{verify\_egz\_below4.py} ($1{,}139$ lines; SHA-256 \texttt{8cc45a68\allowbreak 2bf901d5\allowbreak 2eab5654\allowbreak 3a6f9904\allowbreak b56d6426\allowbreak d19d6f94\allowbreak c295d26e\allowbreak a670b8b9}) relies solely on the Python standard library (\texttt{fractions}, \texttt{functools}, \texttt{itertools}, \texttt{math.comb}, \texttt{math.factorial}, \texttt{math.prod}, \texttt{resource}), contains zero floating-point literals or calls, zero true-division operators, and zero \texttt{assert} statements, and enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes. It certifies:
+\begin{enumerate}[label=(\roman*),nosep]
+\item Exact reduced-monomial tables via both sliding convolution and inclusion--exclusion, crossover comparisons against Han--Zhang~\cite{HZ2026a,HZ2026b}, and $10^{-9}$-precision zero-float brackets for $\Gamma_{p, L}$ (Table~\ref{tab:bases}), universal inequalities~\eqref{eq:gammabounds}, and tilted multinomial types across all $p \in \{2, 3, 5, 7, 11, 13, 17, 19, 23\}$ and $n = 1, \dots, 12$.
+\item Direct group-ring multiplication, ideal-power bases, slice telescoping, Lucas cancellation and non-$p$-power failure witnesses, truncated logarithm $Z$-basis identities, weighted exact ranks, and stabilizer-component verification of~\eqref{eq:kneser} and Theorem~\ref{thm:hollow} on exhaustive ternary planes, cubes, the $20$-point elliptic quadric in $\F_3^4$, product caps, and random codes.
+\item End-to-end constructive zero-sum extraction (finite-field peeling, affine solves, and DP backtracking) across $245$ prime-field, mixed $p$-group, weighted, short-sum, and prescribed-length witnesses plus composite/non-homogeneous chains and compressed coordinate-line extractions on the full prime--rank grid.
+\end{enumerate}
+Independent replays under both \texttt{python3} and \texttt{python3 -O} produced byte-identical output in $8.22\text{ s}$ and $7.84\text{ s}$ (peak RSS $25.9\text{ MiB}$) with $0$ failures.
+
+\begin{thebibliography}{99}
+\bibitem{AGS2014}
+S.~D.~Adhikari, D.~J.~Grynkiewicz, and Z.-W.~Sun,
+\emph{On weighted zero-sum sequences},
+Adv.\ in Appl.\ Math.\ \textbf{48} (2012), 506--527.
+
+\bibitem{Bhowmick2026}
+A.~Bhowmick,
+\emph{New lower bounds on the Erd\H{o}s--Ginzburg--Ziv constant},
+preprint, November 2026,
+\href{https://arxiv.org/abs/2611.15210}{arXiv:2611.15210}.
+
+\bibitem{EG2017}
+J.~S.~Ellenberg and D.~Gijswijt,
+\emph{On large subsets of $\mathbb{F}_q^n$ with no three-term arithmetic progression},
+Ann.\ of Math.\ (2) \textbf{185} (2017), 339--343,
+\href{https://arxiv.org/abs/1605.09223}{arXiv:1605.09223}.
+
+\bibitem{FS2018}
+J.~Fox and L.~Sauermann,
+\emph{Erd\H{o}s--Ginzburg--Ziv constants by avoiding three-term arithmetic progressions},
+Electron.\ J.\ Combin.\ \textbf{25} (2018), Paper~2.14,
+\href{https://arxiv.org/abs/1708.09100}{arXiv:1708.09100}.
+
+\bibitem{HZ2026a}
+D.~Han and H.~Zhang,
+\emph{On the Erd\H{o}s--Ginzburg--Ziv problem for $\mathbb{Z}_n^r$},
+preprint, 29 October 2026,
+\href{https://arxiv.org/abs/2610.40095}{arXiv:2610.40095v1}.
+
+\bibitem{HZ2026b}
+D.~Han and H.~Zhang,
+\emph{On the Erd\H{o}s--Ginzburg--Ziv problem for $\mathbb{Z}_n^3$},
+preprint, November--December 2026,
+\href{https://arxiv.org/abs/2611.25050}{arXiv:2611.25050}.
+
+\bibitem{Jiang2021}
+Z.~Jiang,
+\emph{Explicit upper bounds for the cap set problem},
+preprint, March 2021,
+\href{https://arxiv.org/abs/2103.06481}{arXiv:2103.06481}.
+
+\bibitem{Lu2026}
+L.~Lu,
+\emph{Improved lower bounds on the cap set capacity},
+preprint, November 2026,
+\href{https://arxiv.org/abs/2611.30110}{arXiv:2611.30110}.
+
+\bibitem{MZ2015}
+D.~Mirandola and G.~Z\'emor,
+\emph{Critical pairs for the product singleton bound},
+IEEE Trans.\ Inform.\ Theory \textbf{61} (2015), 4928--4937,
+\href{https://arxiv.org/abs/1501.06419}{arXiv:1501.06419}.
+
+\bibitem{Naslund2020}
+E.~Naslund,
+\emph{Exponential bounds for the Erd\H{o}s--Ginzburg--Ziv constant},
+J.\ Combin.\ Theory Ser.\ A \textbf{174} (2020), 105185,
+\href{https://arxiv.org/abs/1701.04942}{arXiv:1701.04942}.
+
+\bibitem{Petrov2016}
+F.~Petrov,
+\emph{Combinatorial results implied by many zero divisors in a group ring},
+preprint, June 2016,
+\href{https://arxiv.org/abs/1606.03256}{arXiv:1606.03256}.
+
+\bibitem{Sauermann2021}
+L.~Sauermann,
+\emph{On the size of subsets of $\mathbb{F}_p^n$ without $p$ distinct elements summing to zero},
+Israel J.\ Math.\ \textbf{243} (2021), 63--79,
+\href{https://arxiv.org/abs/1904.09560}{arXiv:1904.09560}.
+
+\bibitem{SZ2024}
+L.~Sauermann and D.~Zakharov,
+\emph{On the Erd\H{o}s--Ginzburg--Ziv constant of $\mathbb{Z}_n^d$},
+preprint, 2023/2024,
+\href{https://arxiv.org/abs/2302.14737}{arXiv:2302.14737}.
+\end{thebibliography}
+
+\end{document}
