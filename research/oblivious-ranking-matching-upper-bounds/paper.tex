@@ -1,0 +1,317 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\OPT}{OPT}
+\DeclareMathOperator{\area}{area}
+
+\hypersetup{
+  pdftitle={Sharp 3/4 Fixed-Order Oblivious Matching and Sub-0.72355 Random-Order Ranking Upper Bounds},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={oblivious matching, random-order online matching, Ranking algorithm, competitive ratio upper bounds, bipartite matching, exact rational verification}
+}
+
+\title[Sharp 3/4 Oblivious Matching and Sub-0.72355 Ranking Upper Bounds]{Sharp 3/4 Fixed-Order Oblivious Matching and Sub-0.72355 Random-Order Ranking Upper Bounds}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 05C70, 68W20, 90C27}
+\keywords{oblivious matching, random-order online matching, Ranking algorithm, competitive ratio upper bounds, bipartite matching, exact rational verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite first-moment and LP-dual bound, uniform tail inequality, $100{,}000$-knot integer comparison certificate, exhaustive small-graph probe and permutation simulation, and exact dynamic-program cross-check is independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_online\_matching.py} ($1{,}891{,}817$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove two finite competitive-ratio upper bounds for randomized greedy matching. First, every distribution over fixed edge probe orders for oblivious matching has worst-case competitive ratio at most $3/4 = 0.75$ already on unweighted bipartite graphs with a perfect matching (and hence on edge-weighted bipartite and general graphs), with an explicit finite hidden-label bipartite bomb graph ($n = 20000^8$ hubs per side) certifying ratio strictly below $7501/10000$. This improves the previous FOCS 2025 upper bounds applicable to fixed probe orders ($0.7961$ bipartite, $91/120 \approx 0.758333$ general, which also cover adaptive probing) by $0.0461$ on bipartite graphs and $1/120$ on general graphs. Moreover, Ranking attains $3/4 - O(n^{-1/8})$ on this bomb family, showing that $3/4$ is sharp there. Second, random-order online bipartite Ranking (as well as general-graph Ranking on bipartite inputs) has worst-case competitive ratio strictly below $14471/20000 = 0.72355$ on an explicit finite three-block graph ($n = 3 \cdot 10^{98}$, middle ratio $5/3$), improving the fifteen-year-old theoretical upper bound $0.727$ of Karande, Mehta, and Tripathi and rigorously certifying a bound below the $0.724$ experimental benchmark without fluid-limit assumptions. All finite certificates and small-graph cross-checks are verified without floats by \texttt{verify\_online\_matching.py} ($1{,}891{,}817$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In \emph{fixed-order oblivious matching}, a randomized algorithm selects a probe ordering of all potential vertex pairs before observing which edges exist (knowing all potential pair weights, which are $1$ in the unweighted setting) and greedily adds each existing probed edge whose endpoints are both free. In \emph{random-order online bipartite matching} (ROM), one side of a bipartite graph arrives in a uniformly random permutation revealing its incident edges, and the classical \emph{Ranking} algorithm~\cite{KVV90,KMT11,MY11} assigns an independent uniform priority order to the offline side and matches each arrival to its highest-priority free neighbor.
+
+\begin{theorem}[Sharp $3/4$ upper bound for fixed-order oblivious matching]\label{thm:bomb}
+Let $B_n$ be the unweighted bipartite graph on $2n$ vertices per side consisting of $n$ hubs on each side with all $n^2$ hub-to-hub edges plus one private degree-$1$ leaf attached to each hub on the opposite side ($\OPT = 2n$), presented under two independent uniform bijections from roles to labels. For every integer $m \ge 1000$ and $n := m^8$, put $d := 1/m$, $e_0 := d^2$, $b := d^4$, and $\eta := 2 e_0 + (e_0 + b)/(d - 2 e_0)$. Every deterministic (and hence every randomized) fixed order of all $4n^2$ pairs satisfies
+\begin{equation}\label{eq:bomb_upper}
+  \frac{\mathbb{E}|M|}{2n} \le \frac{3}{4} + e_0 + \frac{d + 1/n + 3(\eta + b)}{4} < \frac{3}{4} + \frac{2}{m}.
+\end{equation}
+In particular, $m = 20000$ yields an explicit finite instance with competitive ratio strictly below $7501/10000$, and the universal competitive ratio of fixed-order oblivious matching on unweighted bipartite, edge-weighted bipartite, and general graphs is at most $3/4$. Conversely, on $B_{m^8}$ ($m \ge 1$), Ranking attains
+\begin{equation}\label{eq:bomb_lower}
+  \frac{\mathbb{E}|\mathrm{Ranking}|}{2n} \ge \frac{3}{4} - \frac{1}{2m} - \frac{1}{2m^3},
+\end{equation}
+so the limiting optimal fixed-order ratio on the hidden-label bomb family $B_n$ equals $3/4$ exactly.
+\end{theorem}
+
+\begin{theorem}[Finite sub-$0.72355$ upper bound for random-order bipartite Ranking]\label{thm:ranking}
+Set $H := 10^{14}$, $n := 3 H^7$, and $\sigma := 5/3$. On each side of a bipartite graph, take three blocks $A, B, C$ of sizes $n, \sigma n, n$, include the identity matching in all three blocks, the complete rectangle from online block $A$ to offline block $B$, and the complete rectangle from online block $B$ to offline block $C$ ($\OPT = (2 + \sigma) n$). Then random-order Ranking (and standard general-graph Ranking on this bipartite input) satisfies
+\begin{equation}\label{eq:ranking}
+  \frac{\mathbb{E}|\mathrm{Ranking}|}{(2 + \sigma) n}
+  \le \frac{14470984580521312058867430099441403776737789}{20000000000000000000000000000000000000000000}
+  < \frac{14471}{20000} = 0.72355.
+\end{equation}
+\end{theorem}
+
+\subsection{Literature context through 16 December 2026}
+
+Table~\ref{tab:lit} places Theorems~\ref{thm:bomb} and~\ref{thm:ranking} in the state of the art through 16 December 2026:
+\begin{itemize}
+  \item \emph{Fixed-order oblivious matching:} Huang, Sun, Wu, and Zhao~\cite{HSWZ25} (FOCS 2025) achieved $0.659$ for edge-weighted oblivious bipartite matching and proved upper bounds of $0.7961$ (bipartite) and $91/120 \approx 0.758333$ (general graphs), valid even for adaptive probing. Peng and Tang~\cite{PT26} (12 August 2026) introduced Harmonic Ranking, certifying $P = 0.698015475248$ for edge-weighted oblivious bipartite matching and offline-vertex-weighted ROM (improving Mahdian--Yan~\cite{MY11} $0.6961$ and Peng--Tang~\cite{PT25} $0.6862$). On general graphs, Derakhshan and Yu~\cite{DY26} (STOC 2026) reached $0.560$ unweighted (following Tang--Wu--Zhang~\cite{TWZ20} $0.531$ unweighted / $0.5014$ weighted and Derakhshan et al.~\cite{DRSY26} $0.5469$). Theorem~\ref{thm:bomb} lowers the fixed-order upper bound by $0.0461$ on bipartite graphs and $1/120$ on general graphs (while explicitly noting that adaptive probing remains outside our proof).
+  \item \emph{Random-order Ranking:} Karande, Mehta, and Tripathi~\cite{KMT11} (STOC 2011) proved the longstanding theoretical upper bound $0.727$ for Ranking on unweighted ROM bipartite matching. Chan, Chen, Wu, and Zhao~\cite[Appendix~B]{CCWZ18} introduced the three-block graph pattern and reported an experimental ratio near $0.724$, explicitly leaving rigorous analysis open (see also~\cite{Muk26}). Theorem~\ref{thm:ranking} closes that gap with a finite, zero-float proof below $0.72355$ (and applies equally to Peng--Tang's Harmonic Ranking implementation when ties at unit weights are broken uniformly to match Ranking; it does not constrain unrestricted history-dependent ROM algorithms, where Chierichetti et al.~\cite{CGPV25} proved $1 - e^{1 - e} \approx 0.820626$).
+  \item \emph{Immediate general vertex arrivals:} For completeness, our literature audit also notes that Tang~\cite{Tan26} (February 2026) matched the fractional Wang--Wong~\cite{WW15} guarantee near $0.5261$, closing the unweighted fractional problem.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Competitive-ratio benchmarks for oblivious matching and random-order Ranking through 16 December 2026.}
+\label{tab:lit}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Lower bound & Upper bound (prior $\to$ new) \\
+\midrule
+Fixed-order oblivious (bipartite, unw.\ / wt.) & $0.698015$~\cite{PT26} & $0.7961$~\cite{HSWZ25} $\to$ $\mathbf{3/4 = 0.75}$ (Thm.~\ref{thm:bomb}) \\
+Fixed-order oblivious (general, unw.\ / wt.) & $0.560$~\cite{DY26} / $0.5014$~\cite{TWZ20} & $91/120$~\cite{HSWZ25} $\to$ $\mathbf{3/4 = 0.75}$ (Thm.~\ref{thm:bomb}) \\
+Random-order Ranking (bipartite) & $0.698015$~\cite{PT26} & $0.727$~\cite{KMT11} ($0.724$ exp.) $\to$ $\mathbf{< 0.72355}$ (Thm.~\ref{thm:ranking}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:bomb}: sharp \texorpdfstring{$3/4$}{3/4} bound on the hidden bomb}\label{sec:bomb}
+
+Fix a deterministic probe order of all $4n^2$ label pairs on $B_n$ ($n = m^8$, $m \ge 1000$). Time $t \in \{0, 1, \dots, 4n^2\}$ counts probes, including no-ops. A \emph{cross} is a matched hub-to-hub edge. To create an independent uniform pool of leaf positions, form an auxiliary graph $B_n'$ by suppressing the private edges of a fixed set of $k := m^6$ hubs on each side (leaving their leaves as isolated labels).
+
+\begin{lemma}[Greedy deletion stability]\label{lem:stab}
+Isolating one vertex in an ordered greedy scan changes the free status of at most one other vertex at every prefix $t$, and either preserves $|M|$ or decreases $|M|$ by $1$.
+\end{lemma}
+
+\begin{proof}
+The two scans coincide until the deleted vertex $v_0$ would be matched to some partner $w$, leaving $w$ as the unique non-$v_0$ discrepancy (free only in the deletion scan). Thereafter, any probe not touching the unique differing vertex $u$ acts identically in both scans; a probe $(u, b)$ with $b$ busy in both scans changes nothing; a probe $(u, b)$ with $b$ free in both scans matches $(u, b)$ in the scan where $u$ is free, making $u$ busy in both scans and transferring the unique discrepancy (with reversed sign) to $b$. Probes touching $v_0$ after its match are no-ops in both scans. Counting matched vertices gives $|M'| \le |M| \le |M'| + 1$.
+\end{proof}
+
+By Lemma~\ref{lem:stab}, restoring the $2k$ suppressed private edges adds at most $2k$ edges. In $B_n'$, if $X$ crosses occur, every non-cross matched edge uses a distinct non-crossing hub, so $|M'| \le 2n - X$ and hence $|M| \le 2n - X + 2k$.
+
+Write $\bar{s}$ for the opposite side of $s \in \{L, R\}$. For each hub $i$ in $B_n'$, define its \emph{offer time} $C_i$ to be the first probe of $i$ against an opposite hub that is free just before that probe ($\infty$ if none), ignoring $i$'s own status, and let $P_i$ be its private probe time ($\infty$ if suppressed). Hub $i$ is free after $t$ iff $C_i > t$ and $P_i > t$, and crosses iff $C_i < P_i$.
+
+\begin{lemma}[Conditional leaf uniformity]\label{lem:leaf}
+For an unsuppressed hub $i$ in $B_n'$, expose the labels of all roles except $i$'s private leaf $\ell_i$ and the $k$ isolated leaves on side $\bar{s}$. Conditional on this exposure $\mathcal{F}_i$, the offer time $C_i$ is fixed, and $\ell_i$ is uniformly distributed among the $k + 1$ remaining label slots.
+\end{lemma}
+
+\begin{proof}
+Delete $i$'s private edge $e_i = (i, \ell_i)$ from $B_n'$; the resulting scan depends only on $\mathcal{F}_i$. Let $C_i^{(0)}$ be $i$'s offer time in $B_n' - e_i$. Strictly before $C_i^{(0)}$, every opposite hub probed against $i$ is already busy in $B_n' - e_i$, so $i$ stays free before $C_i^{(0)}$ in $B_n' - e_i$. Reinserting $e_i$ can match $(i, \ell_i)$ earlier, but because no probe $(i, v)$ hits a free opposite hub strictly before $C_i^{(0)}$, hub $i$'s changed status cannot affect any other vertex before $C_i^{(0)}$. Thus $C_i = C_i^{(0)}$ across all $k + 1$ slot assignments, which are equiprobable by bijection symmetry.
+\end{proof}
+
+For each side $s$, time $t$, and label subset $S$ on side $s$, define
+\[
+  U_s(t) := \frac{1}{n} \sum_{i \text{ hub on } s} \Pr(C_i \le t), \qquad
+  F_s(t) := \frac{1}{n}\,\mathbb{E}\,\#\{\text{free hubs on } s \text{ after } t\},
+\]
+and let $U_s(S, t), F_s(S, t)$ restrict the sums to hubs labeled in $S$, with $p(S) := |S|/(2n)$. For a fixed label $a$, let $S_a(t)$ be the set of opposite labels probed against $a$ by time $t$, and put $p_a(t) := |S_a(t)|/(2n)$. There are at most $4n(2n + 1)$ distinct prefixes $S_a(t)$ across both sides.
+
+\begin{lemma}[Simultaneous concentration]\label{lem:conc}
+Outside an event of probability at most $b = m^{-4}$, simultaneously:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For every prefix $S$ on side $s$ and every $t \in \{0, \dots, 4n^2\}$, the empirical free hub fraction in $S$ after $t$ differs from $F_s(S, t)$ by at most $e_0 = m^{-2}$.
+  \item For every unsuppressed hub $i$ and every prefix $S$ on the side of its private leaf, the fraction of $i$'s $k + 1$ leaf slots in $S$ differs from $p(S)$ by at most $e_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Revealing the two random bijections one position at a time gives a martingale whose step differences are bounded by the effect $c$ of transposing two labels on one side (since completions after two choices pair via one transposition). Azuma--Hoeffding bounds each two-sided tail at level $u$ over $r$ steps by $2\exp(-u^2/(2 r c^2))$. Isolating the two swapped roles in both scans and applying Lemma~\ref{lem:stab} twice per scan bounds any free-count transposition change by $c = 6$ ($r = 4n$, $u = e_0 n$, exponent $m^4/288 \ge m^2/288$). For a fixed hub's $(k + 1)$-subset of leaf slots drawn without replacement, $c = 1, r = k + 1, u = e_0(k + 1)$ gives exponent $(k+1)/(2m^4) > m^2/288$. The total number of monitored events is at most $4n(2n+1)[2(4n^2+2) + 2(n-k)]$, so twice the union count is at most $1024 n^4$. Using $e^x \ge x^{100}/100!$, \texttt{verify\_online\_matching.py} checks $1024 n^4 \cdot 100! \le b (m^2/288)^{100}$ uniformly for all $m \ge 1000$.
+\end{proof}
+
+Call a realization satisfying Lemma~\ref{lem:conc} \emph{good}. Suppose $F_L(t), F_R(t) \ge d$. In a good realization, if hub $i$ (side $s$, label $a$) has $C_i > t$, then $S_a(t)$ contains zero currently free opposite hubs, so Lemma~\ref{lem:conc}(1) yields $F_{\bar{s}}(S_a(t), t) \le e_0$, and bounding free mass outside $S_a(t)$ by $1 - p_a(t)$ gives
+\begin{equation}\label{eq:prefix_rough}
+  F_{\bar{s}}(S_a(t), t) \le e_0, \qquad
+  p_a(t) \le 1 - F_{\bar{s}}(t) + e_0 \le 1 - d + e_0.
+\end{equation}
+
+\begin{lemma}[Bootstrapped prefix bound]\label{lem:prefix}
+Whenever $F_L(t), F_R(t) \ge d$, in every good realization every hub $i$ with $C_i > t$ and label $a$ satisfies
+\begin{equation}\label{eq:prefix_sharp}
+  p_a(t) \le U_{\bar{s}}(t) + e_0 + \frac{e_0 + b}{d - 2 e_0}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix any deterministic prefix $S$ on side $s$. For an unsuppressed hub $j$ on side $s$, let $E_j := \{\text{label}(j) \in S,\ C_j > t\}$, which is $\mathcal{F}_j$-measurable by Lemma~\ref{lem:leaf}, as is the fraction $\hat{p}_j$ of $j$'s $k + 1$ leaf slots in $S_{\text{label}(j)}(t)$. On every good realization of $E_j$, \eqref{eq:prefix_rough} and Lemma~\ref{lem:conc}(2) force $\hat{p}_j \le 1 - d + 2 e_0$. Hence exposures $\mathcal{F}_j \in E_j$ with $\hat{p}_j > 1 - d + 2 e_0$ have no good completion and therefore total unconditioned probability at most $b$. On every remaining exposure in $E_j$, Lemma~\ref{lem:leaf} gives $\Pr(P_j > t \mid \mathcal{F}_j) = 1 - \hat{p}_j \ge d - 2 e_0$. Suppressed hubs survive automatically when unoffered. Summing over all $n$ hubs on side $s$ and dividing by $n$ yields
+\begin{equation}\label{eq:survival_S}
+  F_s(S, t) \ge (d - 2 e_0)\bigl[p(S) - U_s(S, t)\bigr] - b.
+\end{equation}
+Applying~\eqref{eq:survival_S} on side $\bar{s}$ to $S = S_a(t)$ using $F_{\bar{s}}(S_a(t), t) \le e_0$ and $U_{\bar{s}}(S_a(t), t) \le U_{\bar{s}}(t)$ yields~\eqref{eq:prefix_sharp}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bomb}]
+Let $T + 1$ be the first time at which $\min(F_L(t), F_R(t)) < d$ (existence follows because the hubs induce $K_{n, n}$, so every realization ends with zero free hubs on at least one side, preventing both expectations from remaining $\ge d > e_0$ on good realizations). Since one probe changes a fraction by at most $1/n$, $\min_s F_s(T) \le d + 1/n$.
+
+Put $\Delta U_s(r) := U_s(r) - U_s(r - 1)$. On $C_i > T$, combining~\eqref{eq:prefix_sharp} with Lemma~\ref{lem:conc}(2) shows that exposures $\mathcal{F}_i$ whose slot fraction in $S_{\text{label}(i)}(T)$ exceeds $U_{\bar{s}}(T) + \eta$ have no good completion (total probability $\le b$); averaging over all $n$ hubs gives
+\begin{equation}\label{eq:FT}
+  F_s(T) \ge \bigl(1 - U_s(T)\bigr)\bigl(1 - U_{\bar{s}}(T)\bigr) - \eta - b.
+\end{equation}
+Similarly, for an unsuppressed hub $i$, the events $\{C_i = r\}$ ($1 \le r \le T$) are pairwise disjoint and $\mathcal{F}_i$-measurable, and a hub-to-hub probe at $r$ cannot be $i$'s private edge, so $P_i > r \iff P_i > r - 1$. Exposures with $C_i = r \le T$ violating the slot bound $U_{\bar{s}}(r - 1) + \eta$ at their own $r - 1$ have no good completion, so their union over all $r \le T$ together has probability at most $b$ (introducing no factor $T$). Summing over $r = 1, \dots, T$ and averaging over $i$ yields
+\begin{equation}\label{eq:EX}
+  \frac{\mathbb{E} X}{n} \ge \sum_{r=1}^T \bigl(1 - U_{\bar{s}}(r - 1)\bigr)\,\Delta U_s(r) - \eta - b.
+\end{equation}
+Putting $J(t) := (1 - U_L(t))(1 - U_R(t))$, \eqref{eq:FT} gives $J(T) \le d + 1/n + \eta + b$. Summing~\eqref{eq:EX} over $s \in \{L, R\}$ telescopes via $(1 - U_R(r-1))\Delta U_L(r) + (1 - U_L(r-1))\Delta U_R(r) = J(r - 1) - J(r) + \Delta U_L(r)\Delta U_R(r) \ge J(r - 1) - J(r)$, yielding
+\[
+  \frac{2\,\mathbb{E} X}{n} \ge 1 - J(T) - 2(\eta + b) \ge 1 - d - \frac{1}{n} - 3(\eta + b).
+\]
+Substituting into $\mathbb{E}|M|/(2n) \le 1 - \mathbb{E} X/(2n) + k/n$ gives~\eqref{eq:bomb_upper} (equivalently certified by the $5$-row rational LP dual $(1, 1/4, 1/4, 1/4, 1/4)$ in \texttt{finite\_bound}, and extended to all intermediate $n \ge 1000^8$ via $m = \lfloor n^{1/8} \rfloor$, $k = \lceil n/m^2 \rceil$). Disclosing the bipartition transfers the bound to general graphs, and assigning unit weight to all pairs transfers it to edge-weighted oblivious matching.
+
+For sharpness~\eqref{eq:bomb_lower} under Ranking on $B_{m^8}$, assign independent uniform arrival times to left vertices and ranks to right vertices, plotting each left hub's private edge (red) and each right hub's private edge (blue) in $[0, 1]^2$ by $(\text{left time}, \text{right rank})$, and mark points whose hub crosses ($|M| = 2n - X$). No marked red $(x, y)$ and marked blue $(s, t)$ can satisfy $x > s$ and $y < t$: the right hub chosen by the red hub at time $x$ has rank $< y < t$ and was still free when the earlier left hub matched the blue hub of rank $t$ before time $s$, contradiction. Partitioning $[0, 1]^2$ into $m^2$ equal cells, at most $2m - 1$ cells can contain marks of both colors (forming a monotone staircase). Charging the full count of the present color(s) in each cell (mean $\mu = n/m^2$, expected absolute deviation $\le \sqrt{\mu}$) gives $2\,\mathbb{E} X \le (m^2 + 2m)\mu + 2m^2\sqrt{\mu}$, yielding~\eqref{eq:bomb_lower}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:ranking}: finite sub-\texorpdfstring{$0.72355$}{0.72355} Ranking bound}\label{sec:ranking}
+
+Consider the three-block bipartite graph of Theorem~\ref{thm:ranking} with block sizes $n, \sigma n, n$ ($H = 10^{14}$, $n = 3 H^7$, $\sigma = 5/3$). Assign independent uniform arrival times $x \in (0, 1)$ to rows and uniform priority ranks $v \in (0, 1)$ to columns, plotting each diagonal pair at $(x, v) \in (0, 1)^2$.
+
+\begin{lemma}[Transpose equivalence]\label{lem:trans}
+Scanning pairs by row time (breaking ties within a row by column rank) produces the exact same greedy matching as scanning by column rank (breaking ties within a column by row time), and coincides with general-graph Ranking on bipartite graphs.
+\end{lemma}
+
+\begin{proof}
+The two edge orderings agree on every pair of incident edges. Reordering one list into the other via adjacent swaps only exchanges vertex-disjoint pairs, whose greedy steps commute. Likewise, general-graph Ranking processes each edge at the earlier of its endpoints and orders incident pairs by the opposite endpoint's rank, reducing to the same scan by disjoint swaps.
+\end{proof}
+
+Let $y(t)$ be the minimum rank of a free $B$ column after scanning rows of time $\le t$, and let $z(t)$ be the minimum time of a free $B$ row after the transposed scan through column rank $t$ (sentinel $1$ if none). Both are nondecreasing right-continuous step functions; write $y^-(x), z^-(v)$ for left limits.
+
+\begin{lemma}[Exact finite prefix counts]\label{lem:prefix_rank}
+Let $D(t)$ be the number of $A$ rows through time $t$ matched to $B$ columns divided by $n$, and let $K(t, u)$ be the fraction of $B$ diagonal pairs with $v < u$ not matched on their diagonal through time $t$. Then
+\begin{align*}
+  D(t) &= \frac{1}{n}\,\#\{A\text{ points with } x \le t,\ v > y^-(x)\}, \\
+  K(t, u) &= \frac{1}{\sigma n}\,\#\{B\text{ points with } v < u,\ (x > t \text{ or } v < y^-(x) \text{ or } x < z^-(v))\}, \\
+  D(t) &= \sigma K\bigl(t, y(t)\bigr),
+\end{align*}
+and the transposed identities hold with $(y, z)$ and $(A, C)$ exchanged and coordinates reversed.
+\end{lemma}
+
+\begin{proof}
+An $A$ row has its private column free and picks a $B$ column iff $v > y^-(x)$. A $B$ diagonal pair $(x, v)$ has its column free before time $x$ iff $v \ge y^-(x)$ (only earlier $A$ rows take $B$ columns, always picking the minimum free rank) and by Lemma~\ref{lem:trans} has its row free before rank $v$ iff $x \ge z^-(v)$, so it matches diagonally iff both hold. Every $B$ column with $v < y(t)$ is matched by time $t$, and every $B$ column taken by an $A$ row by time $t$ lies below $y(t)$; subtracting diagonal matches gives $D(t) = \sigma K(t, y(t))$.
+\end{proof}
+
+\subsection{Uniform grid discrepancy and exact integer sandwich comparison}
+
+Partition $[0, 1]^2$ into $H \times H$ equal grid cells. Each block ($N \ge n$ points) has cell-fraction variance at most $1/(N H^2)$, so by Chebyshev and a union bound over all $3 H^2$ cells, outside an event of probability at most $q := 3 H^6 / n = 1/H$, every cell of every block has empirical error at most $H^{-3}$. On this simultaneous event, any monotone curve in $[0, 1]^2$ (with vertical jump segments inserted) meets at most $4H$ closed grid cells; every region in Lemma~\ref{lem:prefix_rank} and the final unmatched count is bounded by at most $4$ monotone, horizontal, or vertical curves, so inner and outer cell unions differ in area by at most $16/H$ and each union has empirical error at most $1/H$, giving uniform empirical-versus-area discrepancy at most $\delta := 32/H$ even for trajectory-dependent regions.
+
+Write $I_f(t) := \int_0^t f(x)\,dx$ and $\mathcal{K}(t, u) := u - \area\{0 \le x \le t,\ 0 \le v \le u,\ v \ge y(x),\ x \ge z(v)\}$. On the simultaneous event, Lemma~\ref{lem:prefix_rank} gives for all $t \in [0, 1]$ (with $\sigma = 5/3$),
+\begin{equation}\label{eq:K_approx}
+  \left|\mathcal{K}\bigl(t, y(t)\bigr) - \frac{3}{5}\bigl(t - I_y(t)\bigr)\right| \le \left(1 + \frac{3}{5}\right)\delta < 2\delta,
+\end{equation}
+along with its transpose for $z$.
+
+Set $M := 100{,}000$, $a := 1/M$, and define for continuous nondecreasing functions $A, B : [0, 1] \to [0, 1]$ the residual functional
+\[
+  R(A, B, t) := (1 - t) A(t) + I_B\bigl(A(t)\bigr) + \frac{8}{5} I_B(t) - \frac{3}{5} t.
+\]
+
+\begin{lemma}[Barrier comparison]\label{lem:comp}
+Let $L, U : [0, 1] \to [0, 1]$ be continuous, nondecreasing, and piecewise linear on the uniform $1/M$ grid with slopes in $[0, 2]$, $L \equiv 0$ on $[0, a]$, $0 \le L < U$ everywhere, and $U(t) < t$ on $[a, 1]$. If
+\begin{equation}\label{eq:R_signs}
+  R(U, L, t) > 2\delta \quad (0 \le t \le 1), \qquad
+  R(L, U, t) < -2\delta \quad (a \le t \le 1),
+\end{equation}
+then~\eqref{eq:K_approx} and its transpose imply $L(t) \le y(t), z(t) \le U(t)$ for all $t \in [0, 1]$.
+\end{lemma}
+
+\begin{proof}
+Suppose the set of strict violations is nonempty and let $t$ be its infimum, so $L \le y, z \le U$ on $[0, t)$. For $u := U(t)$, the excluded region inside $[0, t] \times [0, u]$ contains the two strips $\{v < L(x)\}$ and $\{x < L(v)\}$, which are disjoint (since $L(s) \le s$) and lie wholly inside $[0, t] \times [0, u]$ (for $t \ge a$ because $L(t) < u < t$; for $t < a$ because $u \le U(a) < a$ makes the second strip empty). Hence $\mathcal{K}(t, U(t)) \ge (1 - t) U(t) + I_L(t) + I_L(U(t))$. If $y(t) \ge U(t)$, monotonicity of $\mathcal{K}$ and $I_y(t) \ge I_L(t)$ force $\mathcal{K}(t, y(t)) - \frac{3}{5}(t - I_y(t)) \ge R(U, L, t) > 2\delta$, contradicting~\eqref{eq:K_approx}. Similarly, for $t \ge a$ and $u := L(t) < t$, the excluded region lies inside $\{v < U(x)\} \cup \{x < U(v)\}$, giving $\mathcal{K}(t, L(t)) \le (1 - t) L(t) + I_U(t) + I_U(L(t))$; thus $y(t) \le L(t)$ forces $\mathcal{K}(t, y(t)) - \frac{3}{5}(t - I_y(t)) \le R(L, U, t) < -2\delta$, contradiction. The same argument applies to $z$. By right-continuity of $y, z$ and continuity of $L, U$, there is a right neighborhood of $t$ free of violations, contradicting the definition of $t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ranking}]
+At scale $h := 10^{10}$, $D := M h$, routine \texttt{ranking\_certificate} constructs integer ordinates $l_i, u_i$ defining $L, U$ and verifies all slope, ordering, and endpoint hypotheses of Lemma~\ref{lem:comp}. Using exact integer antiderivatives $S_g(i) = 2 D^2 I_{g/D}(i/M)$ and $J_g(z) \le 2 D^2 I_{g/D}(z/D) < J_g(z) + 1$, it verifies $R(U, L, i/M) \ge 5/M^2$ ($0 \le i \le M$) and $R(L, U, i/M) \le -5/M^2$ ($1 \le i \le M$). On every open knot interval $(i/M, (i+1)/M)$, the derivative $R'(A, B, t) = -A(t) + (1 - t) A'(t) + B(A(t)) A'(t) + \frac{8}{5} B(t) - \frac{3}{5}$ has Lipschitz constant at most $2 + 2 + 8 + 16/5 < 16$ (even across knots of $B \circ A$), so $R$ differs from its linear chord on an interval of length $a = 1/M$ by at most $8 \cdot (a^2/4) = 2/M^2$. Thus both margins in~\eqref{eq:R_signs} are at least $3/M^2 > 2\delta$ everywhere, certifying $L \le y, z \le U$.
+
+Finally, on the simultaneous grid event, the unmatched offline columns consist of all $A$ columns whose row matched into $B$ (count $\ge n(1 - I_U(1) - \delta)$) and all $B$ columns with $v \ge y(1)$ whose own row matched into $C$ before rank $v$ (count $\ge \sigma n(I_L(1) - I_L(U(1)) - \delta)$, since $y(1) \le U(1)$ and $z \ge L$). Multiplying the total unmatched fraction by $1 - q$, dividing by $2 + \sigma$, and subtracting from $1$ yields the exact rational upper bound~\eqref{eq:ranking}.
+\end{proof}
+
+\section{Reproducibility and standalone verification}\label{sec:verify}
+
+All finite certificates and exhaustive small-graph cross-checks are verified without floating-point literals, true integer divisions, or \texttt{assert} statements by the bundled standalone script \texttt{verify\_online\_matching.py} (Python standard library only; SHA-256 digest \texttt{dbbd7846\allowbreak f09a37e9\allowbreak eb049b58\allowbreak 3fa9b015\allowbreak 4e51dbae\allowbreak ce0870e0\allowbreak f405853d\allowbreak 84267808}). On Linux with Python 3.10 or later, run
+\begin{center}
+  \texttt{python3 -I -B verify\_online\_matching.py}\\
+  \texttt{python3 -I -B -O verify\_online\_matching.py}
+\end{center}
+The script enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup and checks every step via explicit \texttt{require} calls raising \texttt{ArithmeticError}. Beyond certifying Theorems~\ref{thm:bomb} and~\ref{thm:ranking}, it exhaustively tests all $24$ full probe lists on $B_1$ (optimal hidden-label score $7/8$), $7$ distinct probe orders across all $(4!)^2$ labelings of $B_2$ ($k = 0, 1$, verifying Lemmas~\ref{lem:stab}, \ref{lem:leaf}, and the product potential at every probe), exact subset DPs and permutation enumerations for Ranking on $B_1, \dots, B_4$ ($7/8, 121/144, 329/400, 6361/7840$), exhaustive order pairs for three-block sizes $(1, 1), (1, 2), (2, 1)$ verifying Lemmas~\ref{lem:trans}--\ref{lem:prefix_rank} and the loss identity, and direct enumeration of Ranking on $H_6$ ($3869/4860$). Independent replay on Linux (Python 3.14.4) passed all $1{,}891{,}817$ exact checks with $0$ failures in $7.10$\,s (normal, peak RSS $37{,}812$\,KiB) and $10.48$\,s (\texttt{-O}, peak RSS $37{,}468$\,KiB).
+
+\begin{thebibliography}{99}
+
+\bibitem{CCWZ18}
+T.-H.~H.~Chan, F.~Chen, X.~Wu, and Z.~Zhao, \emph{Ranking on arbitrary graphs: remixed}, SIAM J. Discrete Math. \textbf{32} (2018), 1605--1622, \href{https://arxiv.org/abs/1307.2696}{arXiv:1307.2696}.
+
+\bibitem{CGPV25}
+F.~Chierichetti, M.~Giacchini, A.~Panconesi, and A.~Vattani, \emph{On the competitiveness of random-order online bipartite matching}, in \emph{Proceedings of ICALP 2025}, LIPIcs \textbf{334}, article~58.
+
+\bibitem{DRSY26}
+M.~Derakhshan, M.~Roghani, M.~Saneian, and H.~Yu, \emph{Beating $0.5469$ for oblivious matching on general graphs}, in \emph{Proceedings of SODA 2026}, \href{https://arxiv.org/abs/2511.06504}{arXiv:2511.06504}.
+
+\bibitem{DY26}
+M.~Derakhshan and H.~Yu, \emph{Oblivious matching beyond $0.560$ on general graphs}, in \emph{Proceedings of STOC 2026}, \href{https://arxiv.org/abs/2604.00331}{arXiv:2604.00331}.
+
+\bibitem{HSWZ25}
+Z.~Huang, E.~Sun, X.~Wu, and J.~Zhao, \emph{Edge-weighted matching in the dark}, in \emph{Proceedings of FOCS 2025}, \href{https://arxiv.org/abs/2507.19366}{arXiv:2507.19366}.
+
+\bibitem{KMT11}
+C.~Karande, A.~Mehta, and P.~Tripathi, \emph{Online bipartite matching with unknown distributions}, in \emph{Proceedings of STOC 2011}, 587--596.
+
+\bibitem{KVV90}
+R.~M.~Karp, U.~V.~Vazirani, and V.~V.~Vazirani, \emph{An optimal algorithm for on-line bipartite matching}, in \emph{Proceedings of STOC 1990}, 352--358.
+
+\bibitem{MY11}
+M.~Mahdian and Q.~Yan, \emph{Online bipartite matching with random arrivals: an approach based on strongly factor-revealing LPs}, in \emph{Proceedings of STOC 2011}, 597--606.
+
+\bibitem{Muk26}
+R.~Mukherjee, \emph{Hard instances for Ranking and randomized greedy matching}, \href{https://arxiv.org/abs/2611.01177}{arXiv:2611.01177} (November 2026).
+
+\bibitem{PT25}
+B.~Peng and Z.~G.~Tang, \emph{Vertex-weighted random-order online bipartite matching}, in \emph{Proceedings of EC 2025}, \href{https://arxiv.org/abs/2503.04196}{arXiv:2503.04196}.
+
+\bibitem{PT26}
+B.~Peng and Z.~G.~Tang, \emph{Harmonic Ranking for edge-weighted oblivious matching}, \href{https://arxiv.org/abs/2608.12176}{arXiv:2608.12176} (August 2026).
+
+\bibitem{Tan26}
+Z.~G.~Tang, \emph{Tight bounds for fractional online matching with immediate general vertex arrivals}, \href{https://arxiv.org/abs/2602.18049}{arXiv:2602.18049} (February 2026).
+
+\bibitem{TWZ20}
+Z.~G.~Tang, X.~Wu, and Y.~Zhang, \emph{Towards a better understanding of randomized greedy matching}, in \emph{Proceedings of STOC 2020}, 1097--1110, \href{https://arxiv.org/abs/1907.05135}{arXiv:1907.05135}.
+
+\bibitem{WW15}
+Y.~Wang and S.~C.-W.~Wong, \emph{Two-sided online bipartite matching and vertex cover: beating the greedy algorithm}, in \emph{Proceedings of ICALP 2015}, 1070--1081.
+
+\end{thebibliography}
+
+\end{document}
