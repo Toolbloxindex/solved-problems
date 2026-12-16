@@ -1,0 +1,558 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A 22/27 Maximin Share Guarantee for Four Additive Agents},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={fair division, maximin share, additive valuations, indivisible goods, four agents, exact linear programming}
+}
+
+\title[A 22/27 Maximin Share Guarantee for Four Additive Agents]{A \texorpdfstring{$22/27$}{22/27} Maximin Share Guarantee for Four Additive Agents}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 91B32; Secondary 68W25, 90C05}
+\keywords{fair division, maximin share, additive valuations, indivisible goods, four agents, exact linear programming}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite algebraic and linear-programming certificate is checked in pure integer arithmetic without floating-point operations by the bundled standalone Python script \texttt{verify\_mms4\_22\_27.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that for any four agents with arbitrary nonnegative real additive valuations over any finite set of indivisible goods, there exists a complete allocation granting every agent at least $22/27$ of her maximin share. This guarantee improves the classical $4/5$ bound by $2/135$ and improves the strongly polynomial $13/16$ bound by $1/432$. After ordering and zero-padding, the allocation procedure executes exact $k$-item reductions for $k \in \{1, 2, 3, 4\}$, selects a maximal late pair or maximal late triple when available, and finishes with a bag-filling round otherwise. For every maximal pair or triple, we prove individually for each remaining agent that her residual three-agent maximin share is at least $8/9$ of her original four-agent maximin share, combining analytic late-rank arguments with exact integer Farkas certificates over greedy-filling disjunctions and finite partition-rearrangement witnesses. To make the proof entirely self-contained without invoking external mixed-integer computations, we include an independent exact-integer proof of the three-agent $11/12$ maximin share guarantee via $518$ excluded grid-split prefixes and $36$ three-set covering checks. All $4{,}080$ four-agent linear-programming certificates and all $518$ three-agent exclusions are independently checked by the bundled pure-integer script \texttt{verify\_mms4\_22\_27.py}. We also exhibit an exact feasible witness proving that $22/27$ is the sharp ceiling of this linear relaxation, and note that our construction proves existence via finite search rather than polynomial running time.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $M$ be a finite set of indivisible goods, and let $v \colon 2^M \to \mathbb{R}_{\ge 0}$ be a nonnegative additive valuation, meaning $v(S) = \sum_{g \in S} v(g)$ with $v(g) \ge 0$ for every $g \in M$. For any integer $k \ge 1$, the $k$-agent \emph{maximin share} (MMS) of $v$ on $M$ is
+\begin{equation}\label{eq:mms-def}
+  \mu_k(v, M)
+  = \max_{(P_1, \dots, P_k)} \min_{1 \le t \le k} v(P_t),
+\end{equation}
+where the maximum ranges over all labelled partitions $(P_1, \dots, P_k)$ of $M$ allowing empty parts. Since $M$ is finite, the maximum in \eqref{eq:mms-def} is always attained. For integers $h, p, q$, we write $[h] = \{1, \dots, h\}$ and $[p, q] = \{i \in \mathbb{Z} : p \le i \le q\}$, which is empty when $p > q$.
+
+For $n$ additive agents, exact MMS allocations need not exist even for $n = 3$, where the strongest known impossibility ratio is $39/40$ \cite{FST21} while the strongest known positive guarantee is $11/12$ \cite{FN22}. For arbitrary $n$, positive guarantees have progressed from $3/4 + 1/(12n)$ \cite{GT20} to $3/4 + 3/3836$ \cite{AG24} and $7/9$ \cite{HZ25}. For the benchmark four-agent case $n = 4$, Ghodsi et al.\ \cite[Theorem~A.6]{GHSSY18} proved a $4/5 = 0.8000$ guarantee, and our recent companion preprint \cite{Cor26} gave a strongly polynomial-time $13/16 = 0.8125$ guarantee for rational valuations (which extends to real existence by continuity and compactness). On the negative side, Ezra and Garbuz \cite[Theorem~2]{EG26} constructed a four-agent instance with $11$ goods showing that no universal ratio above $20/21$ can hold.
+
+In this paper we push the unconditional four-agent existence threshold strictly past both $4/5$ and $13/16$ to $22/27 = 0.814814\ldots$, exceeding $4/5$ by $2/135$ and exceeding $13/16$ by $1/432$.
+
+\begin{theorem}\label{thm:main}
+Let $M$ be any finite set of indivisible goods and let $v_1, v_2, v_3, v_4$ be arbitrary nonnegative real additive valuations on $M$. Then there exists a complete partition $(A_1, A_2, A_3, A_4)$ of $M$ such that
+\begin{equation}\label{eq:main-bound}
+  v_i(A_i) \ge \frac{22}{27}\,\mu_4(v_i, M) \qquad \text{for every } i \in [4].
+\end{equation}
+\end{theorem}
+
+The proof is constructive given unrestricted finite search over partitions of $M$, and makes no claim of polynomial running time; by contrast, \cite{Cor26} remains the strongest known strongly polynomial four-agent algorithm at $13/16$. Every mathematical claim in this paper is completely self-contained: in Section~\ref{sec:three-agents} we give an independent exact-integer proof of the three-agent $11/12$ lemma following the row-and-column grid architecture of Feige and Norkin \cite{FN22}, replacing their mixed-integer formulation with $518$ exact Farkas exclusion certificates and $36$ three-set covering checks. All finite checks are executed by the bundled standalone Python~3 standard-library verifier \texttt{verify\_mms4\_22\_27.py}.
+
+We also establish that $22/27$ cannot be improved merely by raising the numerical target inside the present linear relaxation.
+
+\begin{proposition}\label{prop:obstruction}
+In the Step~2 linear relaxation of Section~\ref{sec:pairs-direct} for the maximal pair $(\ell, j) = (1, 5)$ under the three-bin greedy-filling alternative, the point $(v_1, \dots, v_{13}, P, z) = (19, 11, 11, 11, 11, 3, \dots, 3, 45, 24)$ satisfies every valid monotonicity, reduction, maximality, total-value, merger, and greedy-filling inequality at target $22$ with equality $z = 24$. Consequently, any strict increase of the target above $22$ in units of $\mu_4/27$ while retaining the $11/12$ three-agent reduction requires strictly stronger inequalities than those of this relaxation.
+\end{proposition}
+
+\section{Exact integer linear-programming certification}\label{sec:lp-cert}
+
+Every finite check in Sections~\ref{sec:three-agents}, \ref{sec:step2}, and \ref{sec:step3} tests a finite system of linear inequalities of the form
+\begin{equation}\label{eq:primal-sys}
+  Ax \le b, \qquad x \ge 0,
+\end{equation}
+where $A \in \mathbb{Z}^{m \times n}$ and $b \in \mathbb{Z}^m$ have integer entries, and $x \in \mathbb{R}_{\ge 0}^n$ is a vector of nonnegative \emph{real} variables whose last coordinate is the objective variable $z = x_n$ (with unit vector $e = e_n \in \mathbb{Z}^n$). Equalities $c^\top x = d$ are encoded as the pair $c^\top x \le d$ and $-c^\top x \le -d$.
+
+\begin{lemma}[Exact real-valued dual certification]\label{lem:farkas}
+Let $T \in \mathbb{Z}$ and suppose there exists an integer vector $y \in \mathbb{Z}_{\ge 0}^m$ and an integer scale $D \in \mathbb{Z}_{\ge 0}$ such that
+\begin{equation}\label{eq:farkas-cond}
+  A^\top y + D e \ge 0
+  \qquad\text{and}\qquad
+  \begin{cases}
+    b^\top y \le -D T & \text{if } D > 0,\\
+    b^\top y < 0 & \text{if } D = 0.
+  \end{cases}
+\end{equation}
+Then every real solution $x \in \mathbb{R}_{\ge 0}^n$ of \eqref{eq:primal-sys} satisfies $z \ge T$ when $D > 0$, and \eqref{eq:primal-sys} has no real solution $x \in \mathbb{R}_{\ge 0}^n$ when $D = 0$.
+\end{lemma}
+
+\begin{proof}
+For any $x \in \mathbb{R}_{\ge 0}^n$ satisfying $Ax \le b$, nonnegativity of $x$ and $y$ together with \eqref{eq:farkas-cond} gives
+\[
+  0 \le (A^\top y + D e)^\top x = y^\top A x + D z \le y^\top b + D z.
+\]
+If $D > 0$, then $D z \ge -b^\top y \ge D T$, so $z \ge T$. If $D = 0$, then $0 \le b^\top y < 0$, a contradiction.
+\end{proof}
+
+Crucially, the validity of Lemma~\ref{lem:farkas} holds for arbitrary real valuations $x \in \mathbb{R}_{\ge 0}^n$; integrality is required only for the constraint coefficients $(A, b)$ and the dual witness $(y, D)$. In \texttt{verify\_mms4\_22\_27.py}, the pivoting routine \texttt{search} is completely untrusted: it proposes integer pairs $(y, D)$, and only the independent checker \texttt{check} certifies a system by recomputing $A^\top y + D e$ and $b^\top y$ directly from the original rows and testing \eqref{eq:farkas-cond} in exact Python integers. No assumption on optimality, pivot termination, or completeness of \texttt{search} is ever used for soundness.
+
+Many proof steps produce a conjunction of disjunction lists $\mathcal{L}_1, \dots, \mathcal{L}_r$, where each list $\mathcal{L}_t$ is a finite family of linear inequalities at least one of which must hold. The verifier traverses these lists recursively: branching on every inequality in the next list, it calls \texttt{closed}; as soon as \texttt{check} certifies a prefix, every extension of that prefix inherits the conclusion and the branch terminates. In the four-agent proof, reaching the end of all lists without certification raises an immediate \texttt{RuntimeError}; in Section~\ref{sec:three-agents}, uncertified full leaves are collected for an explicit covering test, so an unfound multiplier can never discard a valid configuration.
+
+\section{A self-contained three-agent \texorpdfstring{$11/12$}{11/12} lemma}\label{sec:three-agents}
+
+We begin with a self-contained proof of the three-agent base guarantee, adapting the $3 \times 3$ grid decomposition of Feige and Norkin \cite{FN22} to an exact integer certification without external solvers or tolerance parameters.
+
+\begin{lemma}\label{lem:three-agents}
+Suppose three agents with nonnegative real additive valuations $u_1, u_2, u_3$ on a finite set of goods $M'$ each admit a $3$-partition of $M'$ whose parts are all worth at least $s_i \ge 0$ to agent $i$ ($i \in [3]$). Then $M'$ admits a complete partition $(B_1, B_2, B_3)$ such that $u_i(B_i) \ge \frac{11}{12} s_i$ for every $i \in [3]$.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $s_i = 0$ for at least one agent $i$. Allocate $\varnothing$ to agent $i$. Pick one of the two remaining agents and merge two parts of her $3$-partition to form a bipartition $(X, Y)$ of $M'$, each part worth at least her requirement. The third agent chooses a preferred part from $\{X, Y\}$, which is worth at least half of her total value $\frac{1}{2}(3 s_j) \ge s_j$, and the divider receives the remaining part. This handles both a single zero requirement and multiple zero requirements (including $s_1 = s_2 = s_3 = 0$).
+
+Assume now that $s_1, s_2, s_3 > 0$, and rename the three agents $R, C, U$. Form a $3 \times 3$ grid of nine pairwise disjoint (possibly empty) cells $G = \{a, b, c, d, e, f, g, h, i\}$ indexed in row-major order, where the three rows $(a, b, c)$, $(d, e, f)$, $(g, h, i)$ are the parts of $R$'s given $3$-partition and the three columns $(a, d, g)$, $(b, e, h)$, $(c, f, i)$ are the parts of $C$'s given $3$-partition. For the proof only, rescale $R$'s values separately inside each row so that every row has value exactly $12$, rescale $C$'s values separately inside each column so that every column has value exactly $12$, and rescale $U$'s values uniformly so that $U(G) = 36$. Since each original row had $R$-value at least $s_R$, each original column had $C$-value at least $s_C$, and the total $U$-value was at least $3 s_U$, every rescaling factor is at most $12/s_i$; hence any complete partition of the nine cells giving $R$ at least $11$, $C$ at least $11$, and $U$ at least $12$ in the rescaled units satisfies $u_i(B_i) \ge \frac{11}{12} s_i$ in the original units.
+
+Assume for contradiction that no such partition of the nine cells exists. By averaging, both $C$ and $U$ value at least one row at $12$ or more. If they admit distinct suitable rows, give them those rows and give $R$ the remaining row (worth $12 \ge 11$). Hence $C$ and $U$ each have exactly one suitable row, and it is the same row; permuting rows, place it first. Thus rows $2$ and $3$ are each worth strictly less than $11$ to $C$ and strictly less than $12$ to $U$. By symmetry between $R$ and $C$, permuting columns places the unique suitable column for $R$ and $U$ first, so columns $2$ and $3$ are each worth strictly less than $11$ to $R$ and strictly less than $12$ to $U$.
+
+Now fix $j \in \{2, 3\}$ and reserve the row $\{2, 3\} \setminus \{j\}$ for $R$ (worth $12$). Partition the six cells of rows $1$ and $j$ into two complementary sides $(S, \bar{S})$ by choosing one cell of row $1$ together with an arbitrary subset of row $j$ to form $S$, and placing the remaining cells of rows $1$ and $j$ into $\bar{S}$. As $j \in \{2, 3\}$, the row-$1$ cell ranges over $3$ choices, and the row-$j$ subset ranges over $2^3 = 8$ subsets, this yields $2 \cdot 3 \cdot 8 = 48$ splits. In every split, the union $S \cup \bar{S}$ omits a single row of $\{2, 3\}$, so
+\[
+  C(S) + C(\bar{S}) > 36 - 11 = 25
+  \qquad\text{and}\qquad
+  U(S) + U(\bar{S}) > 36 - 12 = 24.
+\]
+Consequently, in every one of the $48$ splits:
+\begin{enumerate}[label=(\roman*)]
+  \item Exactly one side of $\{S, \bar{S}\}$ has $C$-value strictly less than $11$: both cannot be below $11$ since their sum exceeds $25$, and if both were at least $11$ then $U$ could choose her preferred side (worth $> 12$) while $C$ took the other (worth $\ge 11$) and $R$ took the reserved row (worth $12$).
+  \item That unique \emph{low side} for $C$ must have $U$-value strictly less than $12$, since otherwise $U$ could take that low side while $C$ took its complement (worth $> 25 - 11 > 11$) and $R$ took the reserved row.
+\end{enumerate}
+
+To classify all realizable combinations of low sides for $C$, introduce ten nonnegative variables $(x_a, \dots, x_i, t) \in \mathbb{R}_{\ge 0}^{10}$, impose the three column equalities $x_a + x_d + x_g = 12$, $x_b + x_e + x_h = 12$, $x_c + x_f + x_i = 12$, and impose the linear row
+\begin{equation}\label{eq:low-side-row}
+  \sum_{h \in L} x_h - t \le 10
+\end{equation}
+for rows $2$ and $3$ and for every side $L$ designated as low. For any actual nonnegative valuation $C$ realizing a given prefix of low sides, every low sum is strictly below $11$, so setting $t = \max\bigl(0, \max_L (C(L) - 10)\bigr)$ produces a real feasible solution with $t < 1$. Therefore, any exact integer certificate of $t \ge 1$ via Lemma~\ref{lem:farkas} excludes that prefix unconditionally with zero numerical tolerance.
+
+The routine \texttt{three\_agents} orders the $48$ splits by row-$j$ subset size $k = 0, 1, 2, 3$, then row-$1$ cell from left to right, then $j = 2, 3$, then row-$j$ subsets of size $k$ lexicographically, branching on the two low-side choices at each split. Exact integer certification prunes $518$ prefixes and leaves precisely $6$ surviving complete low-side patterns (each containing $50$ designated low sets: rows $2$ and $3$ plus $48$ split sides). Their inclusion-maximal low sets are displayed in Table~\ref{tab:grid-patterns}.
+
+\begin{table}[htbp]
+\centering
+\caption{Inclusion-maximal low sets (for $C$) in the six surviving complete patterns of the $3 \times 3$ grid $\{a,b,c; d,e,f; g,h,i\}$.}
+\label{tab:grid-patterns}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+Pattern & Inclusion-maximal low sets (concatenated cell labels) \\
+\midrule
+1 & \texttt{abd}, \texttt{acd}, \texttt{abe}, \texttt{ace}, \texttt{abf}, \texttt{acf}, \texttt{adef}, \texttt{abhi}, \texttt{achi}, \texttt{aghi} \\
+2 & \texttt{abef}, \texttt{acef}, \texttt{adef}, \texttt{abg}, \texttt{acg}, \texttt{abh}, \texttt{ach}, \texttt{abi}, \texttt{aci}, \texttt{aghi} \\
+3 & \texttt{acd}, \texttt{bcd}, \texttt{ace}, \texttt{bce}, \texttt{acf}, \texttt{bcf}, \texttt{cdef}, \texttt{acgh}, \texttt{bcgh}, \texttt{cghi} \\
+4 & \texttt{abd}, \texttt{bcd}, \texttt{abe}, \texttt{bce}, \texttt{abf}, \texttt{bcf}, \texttt{bdef}, \texttt{abgi}, \texttt{bcgi}, \texttt{bghi} \\
+5 & \texttt{acde}, \texttt{bcde}, \texttt{cdef}, \texttt{acg}, \texttt{bcg}, \texttt{ach}, \texttt{bch}, \texttt{aci}, \texttt{bci}, \texttt{cghi} \\
+6 & \texttt{abdf}, \texttt{bcdf}, \texttt{bdef}, \texttt{abg}, \texttt{bcg}, \texttt{abh}, \texttt{bch}, \texttt{abi}, \texttt{bci}, \texttt{bghi} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By symmetry, $R$'s realizable low-side patterns are precisely the transposes of these six patterns under the grid involution $(a,b,c,d,e,f,g,h,i) \mapsto (a,d,g,b,e,h,c,f,i)$. For every one of the $6 \times 6 = 36$ ordered pairs $(p, q)$ of a pattern $p$ for $C$ and the transpose of a pattern $q$ for $R$, every set in the combined pool $p \cup q^\top$ has $U$-value strictly less than $12$. The verifier directly checks all $36$ pairs and confirms that every combined pool contains three sets whose union is the entire grid $G$ (for example, pattern $1$ paired with its own transpose contains $\{\texttt{acd}, \texttt{abeh}, \texttt{afgi}\}$). Since $U$ is nonnegative additive, the sum of the $U$-values of those three sets is at least $U(G) = 36$, contradicting that each is strictly below $12$.
+
+Thus at least one of the whole-row, whole-column, reserved-row split, or transposed reserved-column split allocations succeeds, establishing the lemma.
+\end{proof}
+
+\section{Ordering, normalization, and the four-step procedure}\label{sec:procedure}
+
+Let $v_1, \dots, v_4$ be four nonnegative real additive valuations on $M$, and set $m = |M|$.
+
+\begin{lemma}[Zero shares, scaling, and rank reduction]\label{lem:reduction}
+To prove Theorem~\ref{thm:main}, it suffices to prove that whenever $p = \max(m, 13) + 1$ and four nonnegative ordered sequences $v_i(1) \ge v_i(2) \ge \dots \ge v_i(p) = 0$ ($i \in [4]$) each satisfy $\mu_4(v_i, [p]) = 27$, there exists a complete partition $(S_1, S_2, S_3, S_4)$ of $[p]$ with $v_i(S_i) \ge 22$ for every $i \in [4]$.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $\mu_4(v_i, M) = 0$ for some agent $i \in [4]$ (which automatically includes the case $m < 4$). Give agent $i$ the empty bundle $\varnothing$. For each remaining agent $j \ne i$, merging any two parts of an optimal $4$-partition of $M$ yields a $3$-partition whose minimum part value is at least $\mu_4(v_j, M)$. Applying Lemma~\ref{lem:three-agents} with $s_j = \mu_4(v_j, M)$ produces a complete allocation of $M$ to the three remaining agents giving each at least $\frac{11}{12}\mu_4(v_j, M) \ge \frac{22}{27}\mu_4(v_j, M)$ (this holds equally if multiple agents have zero maximin share).
+
+Suppose now that $\mu_4(v_i, M) > 0$ for all $i \in [4]$. Rescale each agent's valuation separately by $27 / \mu_4(v_i, M)$ so that $\mu_4(v_i, M) = 27$; then $v_i(M) \ge 108$, and achieving value at least $22$ in the rescaled units is equivalent to \eqref{eq:main-bound}. Define the ordered rank valuations on $[p]$ where $p = \max(m, 13) + 1$ by letting $v_i(r)$ be the $r$-th largest entry of $\{v_i(g) : g \in M\}$ for $1 \le r \le m$ and $v_i(r) = 0$ for $m < r \le p$. Since individual relabelling and adding zero-valued dummy goods preserve the maximin share, $\mu_4(v_i, [p]) = 27$ for every $i \in [4]$, and $v_i(p) = 0$.
+
+Finally, any complete partition $(S_1, \dots, S_4)$ of $[p]$ with $v_i(S_i) \ge 22$ lifts to a complete partition $(A_1, \dots, A_4)$ of $M$ with $v_i(A_i) \ge 22$: initialize $A_i = \varnothing$ and iterate over rounds $r = 1, \dots, m$, letting the unique agent $i$ with $r \in S_i$ pick an arbitrary remaining good of maximum $v_i$-value from $M$. At the start of round $r$, exactly $r - 1$ goods have been picked, so at least one of agent $i$'s $r$ most valuable goods remains; thus her pick has value at least $v_i(r)$, and summing over $r \in S_i \cap [m]$ gives $v_i(A_i) \ge v_i(S_i \cap [m]) = v_i(S_i) \ge 22$ while assigning every good of $M$ exactly once.
+\end{proof}
+
+Henceforth we work on the common rank set $[p]$ under the hypotheses of Lemma~\ref{lem:reduction}. Call a subset $S \subseteq [p]$ \emph{acceptable} if $v_i(S) \ge 22$ for \emph{at least one} agent $i \in [4]$; conversely, a rejected subset satisfies $v_i(S) < 22$ for \emph{every} agent $i \in [4]$. Execute the first applicable step below. In Steps~1--3, allocate the selected subset $S$ to any accepting agent $i^*$ (who gets $v_{i^*}(S) \ge 22$) and allocate the complement $[p] \setminus S$ among the remaining three agents via Lemma~\ref{lem:three-agents}.
+
+\begin{enumerate}[label=\textbf{Step~\arabic*.}, leftmargin=*, align=left]
+  \item \emph{Exact reductions.} Test the four sets
+  \[
+    R_1 = \{1\},\quad R_2 = \{4, 5\},\quad R_3 = \{7, 8, 9\},\quad R_4 = \{10, 11, 12, 13\}
+  \]
+  (i.e.\ $R_k = [3k - 2, 4k - 3]$ for $k = 1, 2, 3, 4$) in order, and select the first acceptable $R_k$.
+  \item \emph{Maximal pair.} If $\{1, 5\}$ is acceptable, choose the maximum $j \in [5, p]$ such that $\{1, j\}$ is acceptable; with $j$ fixed, choose the maximum $\ell \in [1, j - 1]$ such that $\{\ell, j\}$ is acceptable. Select $S = \{\ell, j\}$.
+  \item \emph{Maximal triple.} If $\{1, 5, 9\}$ is acceptable, choose the maximum $c \in [9, p]$ such that $\{1, 5, c\}$ is acceptable; next choose the maximum $b \in [5, 8]$ such that $\{1, b, c\}$ is acceptable; finally choose the maximum $a \in [1, 4]$ such that $\{a, b, c\}$ is acceptable. Select $S = \{a, b, c\}$.
+  \item \emph{Bag filling.} Otherwise execute the four-bag procedure of Section~\ref{sec:step4}.
+\end{enumerate}
+
+Notice that in Steps~2 and~3 each maximization begins from a feasible candidate, and the accepting agent may change from one test to another. Every rejected subset satisfies strict inequality $< 22$ for all four agents; using weak upper bounds $\le 22$ inside our linear systems only enlarges the feasible region. To invoke Lemma~\ref{lem:three-agents} in Steps~1--3, it suffices to prove individually for each remaining agent $v$ that her residual three-agent maximin share $z = \mu_3(v, [p] \setminus S)$ satisfies $z \ge 27$ in Step~1 and $z \ge 24$ in Steps~2 and~3, since $24 \cdot \frac{11}{12} = 22$.
+
+\begin{lemma}[Step~1 exact reductions]\label{lem:step1}
+If Step~1 selects $S = R_k$ for some $k \in [4]$, then $\mu_3(v, [p] \setminus R_k) \ge 27$ for every remaining agent $v$.
+\end{lemma}
+
+\begin{proof}
+Fix a remaining agent $v$ and an optimal $4$-partition $(B_1, B_2, B_3, B_4)$ of $[p]$ with $v(B_t) \ge 27$ for all $t \in [4]$. Since the prefix $[4k - 3]$ has size $4k - 3 > 4(k - 1)$, by the pigeonhole principle some part $B_d$ contains at least $k$ ranks from $[4k - 3]$. Let $r = |B_d \cap R_k| \le k$. Then $B_d$ contains at least $k - r$ ranks strictly earlier than $R_k = [3k - 2, 4k - 3]$, while the three other parts $\{B_t : t \ne d\}$ together lose exactly $k - r$ ranks in $R_k$. Dropping $B_d$, replacing each lost rank in $\bigcup_{t \ne d} (B_t \cap R_k)$ injectively by a distinct earlier rank from $B_d \cap [3k - 3]$, and distributing any remaining goods of $B_d \setminus R_k$ arbitrarily produces a $3$-partition of $[p] \setminus R_k$ whose three parts each have value at least $27$ (because earlier ranks have no smaller value).
+\end{proof}
+
+\section{Residual partition framework and greedy filling}\label{sec:framework}
+
+For Steps~2 and~3, fix one remaining agent $v$, abbreviate $v_r = v(r)$, let $(B_1, B_2, B_3, B_4)$ be an optimal $4$-partition of $[p]$ with $v(B_t) \ge 27$ for all $t \in [4]$, and write $z = \mu_3(v, [p] \setminus S)$. Assume for contradiction that $z < 24$.
+
+Every $3$-partition of $[p] \setminus S$ has a part of value at most $z$. In particular:
+\begin{itemize}
+  \item whenever we can construct two disjoint subsets of $[p] \setminus S$ each worth at least $27$, the complement (or any subset of the complement) must have value at most $z$;
+  \item whenever we can construct one subset of $[p] \setminus S$ worth at least $27$, any $2$-partition of its complement must have minimum part value at most $z$.
+\end{itemize}
+Because these facts hold simultaneously for the fixed agent $v$, different trial repartitions of $[p] \setminus S$ yield valid inequalities that may be combined inside the same linear system.
+
+Since Step~1 did not fire, every linear system in Steps~2 and~3 includes the nonnegative rank variables $v_1, \dots, v_{13}$, monotonicity $v_1 \ge v_2 \ge \dots \ge v_{13} \ge 0$, and the four Step~1 rejection bounds $v(R_k) \le 22$ ($k \in [4]$). In the actual instance all four inequalities are strict, so in particular
+\begin{equation}\label{eq:basic-caps}
+  v_1 < 22, \qquad v_9 < \frac{22}{3}, \qquad v_{13} < \frac{22}{4} = \frac{11}{2}.
+\end{equation}
+
+\begin{lemma}[Greedy filling]\label{lem:greedy}
+Start with $q \in \{2, 3\}$ bins having initial loads $u = (u_1, \dots, u_q) \in \mathbb{R}_{\ge 0}^q$. Assign every good of a remaining pool of total value $P \ge 0$ and maximum individual good value at most $d \ge 0$ sequentially, in any order, to a currently least loaded bin. If the final minimum load is at most $z$, then both of the following disjunctions hold:
+\begin{align}
+  W(u, P, d) &:\quad \bigvee_{\varnothing \ne I \subseteq [q]} \Bigl(\sum_{i \in I} u_i + P - (|I| - 1) d - |I| z \le 0\Bigr), \label{eq:disj-W}\\
+  D(u) &:\quad \bigvee_{i \in [q]} (u_i - z \le 0). \label{eq:disj-D}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $h \le z$ be the final minimum load over the $q$ bins. Since loads are nondecreasing, $\min_i u_i \le h \le z$, proving $D(u)$. Let $I \subseteq [q]$ be the set of bins whose final load is at most $h + d$; then $I$ is nonempty because a bin attaining $h$ belongs to $I$. Any bin that received at least one pool good had load at most $h$ immediately before its last addition (otherwise a bin ending at $h$ would have had strictly smaller load at that step), so its final load is at most $h + d$ and therefore it belongs to $I$. Hence every good of the pool was placed into a bin in $I$. Summing the final loads of all bins in $I$ yields
+\[
+  \sum_{i \in I} u_i + P \le h + (|I| - 1)(h + d) = |I| h + (|I| - 1) d \le |I| z + (|I| - 1) d,
+\]
+which rearranges to the inequality indexed by $I$ in \eqref{eq:disj-W}. The argument remains valid when the pool is empty ($P = 0$).
+\end{proof}
+
+\section{Step~2: the maximal pair}\label{sec:step2}
+
+Suppose Step~2 selects $S = \{\ell, j\}$ with $5 \le j \le p$ and $1 \le \ell \le j - 1$. Since $v_p = 0$ and $\{1\}$ was rejected in Step~1, $\{1, p\}$ is not acceptable, so $j < p$. Since $\{4, 5\}$ was rejected in Step~1, every pair $\{4, j\}$ with $j \ge 5$ has value at most $v_4 + v_5 < 22$, so $\ell \le 3$ and hence $\ell + 1 < j$. By maximality of $j$ and then $\ell$,
+\begin{equation}\label{eq:pair-max}
+  v_1 + v_{j + 1} \le 22, \qquad v_{\ell + 1} + v_j \le 22.
+\end{equation}
+
+If $\ell$ and $j$ belong to the same part $B_t$ of the fixed agent's $4$-partition, dropping $B_t$ and distributing $B_t \setminus \{\ell, j\}$ arbitrarily leaves three parts worth at least $27 > 24$. Otherwise relabel the parts so that $\ell \in B_1$ and $j \in B_2$. Keeping $B_3$ and $B_4$ intact (each worth at least $27$) and merging $(B_1 \setminus \{\ell\}) \cup (B_2 \setminus \{j\})$ yields a third part of value at least $54 - v_\ell - v_j$, so
+\begin{equation}\label{eq:pair-merge}
+  54 - v_\ell - v_j \le z.
+\end{equation}
+If $j \ge 9$, then \eqref{eq:basic-caps} gives $v_\ell + v_j \le v_1 + v_9 < 22 + 22/3 = 88/3$, whence \eqref{eq:pair-merge} forces $z > 54 - 88/3 = 74/3 > 24$, contradiction. Thus only $j \in \{5, 6, 7, 8\}$ and $\ell \in \{1, 2, 3\}$ remain.
+
+\subsection{Direct three-bin test}\label{sec:pairs-direct}
+
+Set aside the three pairs $(3, 7)$, $(3, 8)$, and $(2, 8)$. For each of the remaining nine pairs $(\ell, j)$ with $5 \le j \le 8$ and $1 \le \ell \le 3$ (and redundantly for the three pairs with $j = 9$), introduce the pool variable $P = v([j + 1, p]) \ge 0$, which satisfies
+\begin{equation}\label{eq:pair-pool}
+  v([j]) + P \ge 108, \qquad P \ge v([j + 1, 13]),
+\end{equation}
+together with \eqref{eq:pair-max} and \eqref{eq:pair-merge}. List the $j - 2$ ranks of $[j] \setminus \{\ell, j\}$ in increasing order, assign the first three to bins $1, 2, 3$ respectively, and assign the remaining ranks in order to bins $3, 2, 1, 3$ until exhausted (for example, $(\ell, j) = (1, 8)$ forms initial bins $\{2, 7\}$, $\{3, 6\}$, $\{4, 5\}$). Every good in the pool $[j + 1, p]$ has value at most $v_{j + 1}$, so Lemma~\ref{lem:greedy} yields $W(u, P, v_{j + 1})$. Across these $12$ pairs, branching over the $7$ nonempty subsets $I \subseteq [3]$ produces $12 \times 7 = 84$ exact integer certificates of $z \ge 24$.
+
+As an explicit illustration, for $(\ell, j) = (1, 5)$ with $I = \{1, 2, 3\}$ (initial bins $\{2\}, \{3\}, \{4\}$), summing the valid inequalities
+\begin{align*}
+  v_5 - v_4 &\le 0, &
+  v_4 + v_5 &\le 22, &
+  2(v_1 + v_6) &\le 44,\\
+  -v([5]) - P &\le -108, &
+  -v_1 - v_5 - z &\le -54, &
+  v_2 + v_3 + v_4 + P - 2v_6 - 3z &\le 0
+\end{align*}
+collapses directly to $-4z \le -96$, i.e.\ $z \ge 24$.
+
+\subsection{The three remaining pairs \texorpdfstring{$(3,7), (3,8), (2,8)$}{(3,7), (3,8), (2,8)}}\label{sec:pairs-special}
+
+Recall $\ell \in B_1$ and $j \in B_2$. We first observe three forbidden configurations, each of which would yield three parts worth at least $27$:
+\begin{enumerate}[label=(\alph*)]
+  \item $B_1 \setminus \{\ell\}$ contains no rank $x < j$: otherwise drop $B_1$ and send $x$ to $B_2$ to replace $j$.
+  \item $B_2$ contains no rank $x < \ell$: otherwise drop $B_2$ and send $x$ to $B_1$ to replace $\ell$.
+  \item Neither intact part $B_3, B_4$ contains two ranks $x < y < j$ with $x < \ell$: otherwise drop that intact part and send $x$ to $B_1$ and $y$ to $B_2$.
+\end{enumerate}
+
+\emph{Cases $(3, 7)$ and $(3, 8)$.} By (a)--(c), ranks $1$ and $2$ must lie in distinct intact parts (say $1 \in B_3$, $2 \in B_4$), and every rank of $[4, j - 1]$ must belong to $B_2$ (since it cannot lie in $B_1$ by (a) nor in $B_3$ or $B_4$ by (c)). Since $|[4, j - 1]| \ge 3$, the remnant $B_2 \setminus \{j\}$ has value at least $\max(3 v_j, 27 - v_j) \ge \frac{81}{4}$ (attained at $v_j = 27/4$). Meanwhile $v(B_1 \setminus \{3\}) \ge 27 - v_3 > 27 - 22 = 5$. Merging the two remnants while keeping $B_3, B_4$ gives $z > \frac{81}{4} + 5 = \frac{101}{4} > 24$, contradiction.
+
+\emph{Case $(2, 8)$.} Relabel $B_3, B_4$ so that $1 \in B_3$. By (a) and (c), none of the five ranks in $F = [3, 7]$ may lie in $B_1$ or $B_3$, so $F \subseteq B_2 \cup B_4$. Put $Q = B_4 \cap F$.
+\begin{itemize}
+  \item If $|Q| \le 2$, then $|B_2 \cap F| \ge 3$, so $v(B_2 \setminus \{8\}) \ge \max(3 v_8, 27 - v_8) \ge \frac{81}{4}$ while $v(B_1 \setminus \{2\}) > 5$, giving $z > \frac{101}{4} > 24$.
+  \item If $|Q| \ge 4$, let $x = \max Q < 8$. Drop $B_4$, send $x$ to $B_2$ to replace $8$ (restoring $B_2$ to at least $27$), keep $B_3$, and merge $B_4 \setminus \{x\}$ with $B_1 \setminus \{2\}$. Since $B_4 \setminus \{x\}$ retains at least $3$ items of value at least $v_x$, $v(B_4 \setminus \{x\}) \ge \max(3 v_x, 27 - v_x) \ge \frac{81}{4}$, so again $z > \frac{81}{4} + 5 > 24$.
+  \item If $|Q| = 3$, there are $\binom{5}{3} = 10$ choices for $Q$. Put $E = F \setminus Q$, $x = \max Q$, $r_t = v(B_t \cap [9, p]) \ge 0$ for $t \in [4]$, and $P = \sum_{t=1}^4 r_t \ge v([9, 13])$. The prefixes $B_t \cap [8]$ are $\{2\}$, $\{8\} \cup E$, $\{1\}$, and $Q$ respectively, so $v(B_t \cap [8]) + r_t \ge 27$ for all $t \in [4]$. Setting $H = v(E) + r_2$, three distinct trial repartitions each restore two parts to at least $27$ and therefore force simultaneously
+  \begin{equation}\label{eq:pair-28-mergers}
+    H + r_1 \le z, \qquad
+    H + r_3 \le z, \qquad
+    v(Q \setminus \{x\}) + r_4 + r_1 \le z,
+  \end{equation}
+  corresponding respectively to merging $(B_1 \setminus \{2\}) \cup (B_2 \setminus \{8\})$, dropping $B_3$ to replace $2$ by $1$ and giving $B_3 \setminus \{1\}$ to $B_2 \setminus \{8\}$, and dropping $B_4$ to replace $8$ by $x$ and merging $(B_4 \setminus \{x\}) \cup (B_1 \setminus \{2\})$. Finally, applying Lemma~\ref{lem:greedy} to the initial bins $\{1\}, \{3, 6, 7\}, \{4, 5\}$ with pool $P$ and cap $v_9$ imposes $W(u, P, v_9)$. Across all $10$ choices of $Q$, the verifier certifies all $10 \times 7 = 70$ leaves ($z \ge 24$).
+\end{itemize}
+Combined with Section~\ref{sec:pairs-direct}, Step~2 closes with $84 + 70 = 154$ certificates.
+
+\section{Step~3: the maximal triple}\label{sec:step3}
+
+Suppose Step~3 selects $S = \{a, b, c\}$ with $1 \le a \le 4$, $5 \le b \le 8$, and $9 \le c \le p$. Since Step~2 did not fire, $\{1, 5\}$ was rejected, so $v_1 + v_5 < 22$; since $v_p = 0$, $\{1, 5, p\}$ is not acceptable, forcing $c < p$. In addition to the Step~1 constraints and $v_1 + v_5 \le 22$, maximality of $c$, $b$, and $a$ gives
+\begin{align}
+  v_1 + v_5 + v_{c + 1} &\le 22 \qquad (\text{when } c \le 12), \label{eq:trip-max-c}\\
+  v_1 + v_{b + 1} + v_c &\le 22 \qquad (\text{when } b < 8), \label{eq:trip-max-b}\\
+  v_{a + 1} + v_b + v_c &\le 22 \qquad (\text{when } a < 4). \label{eq:trip-max-a}
+\end{align}
+(Inequality \eqref{eq:trip-max-c} also holds for $c \ge 13$, though we omit it in the unified $c \ge 13$ model below.)
+
+If $S$ intersects only one part of $(B_1, \dots, B_4)$, dropping that part leaves three parts worth at least $27$. If $S$ intersects exactly two parts, merging their remnants while keeping the other two parts gives a third part of value at least $54 - v_a - v_b - v_c \ge 54 - (v_1 + v_5) - v_9 > 54 - 22 - \frac{22}{3} = \frac{74}{3} > 24$, contradiction. Hence $a, b, c$ lie in three distinct parts; relabel the $4$-partition so that $a \in B_1$, $b \in B_2$, $c \in B_3$, and $B_4$ is intact.
+
+\subsection{Common three-bin tests and Step~3A}\label{sec:step3a}
+
+Let $H = [12] \setminus \{a, b, c\}$ in increasing order (so $|H| = 9$ if $c \le 12$ and $|H| = 10$ if $c \ge 13$), and define the tail pool $P = v([13, p] \setminus \{c\}) \ge 0$.
+\begin{itemize}
+  \item When $c \le 12$, rank $13$ lies in $[13, p] \setminus \{c\}$, so $P \ge v_{13}$, and every rank in $[13, p] \setminus \{c\}$ has value at most $v_{13}$.
+  \item When $c \ge 13$, we cover \emph{all} values $c \ge 13$ simultaneously in one finite linear model by introducing a single separate variable $v_c \ge 0$ constrained by $v_c \le v_{13}$. In this unified model we require only $P \ge 0$ (never $P \ge v_{13}$, which could fail at $c = 13$), and every rank in $[13, p] \setminus \{c\}$ still has value at most $v_{13}$.
+\end{itemize}
+
+For each regime we use the three fixed partitions of $H$ specified in Table~\ref{tab:triple-templates}, where each digit denotes a $1$-based position in the sorted list $H$ (with $\mathrm{A}$ denoting position $10$). Since the three initial bins together with the tail pool $[13, p] \setminus \{c\}$ form an exact partition of $[p] \setminus \{a, b, c\}$ and every pool item has value at most $v_{13}$, Lemma~\ref{lem:greedy} implies that both $W(u, P, v_{13})$ and $D(u)$ hold for all three templates. The verifier branches on the three $W$ disjunctions in order, followed by the three $D$ disjunctions.
+
+\begin{table}[htbp]
+\centering
+\caption{Three-bin initial templates on the sorted set $H = [12] \setminus \{a, b, c\}$ ($1$-based positions; $\mathrm{A} = 10$).}
+\label{tab:triple-templates}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime & First template & Second template & Third template \\
+\midrule
+$c \le 12$ ($|H| = 9$) & \texttt{167} / \texttt{258} / \texttt{349} & \texttt{147} / \texttt{258} / \texttt{369} & \texttt{12} / \texttt{345} / \texttt{6789} \\
+$c \ge 13$ ($|H| = 10$) & \texttt{16A} / \texttt{259} / \texttt{3478} & \texttt{12A} / \texttt{345} / \texttt{6789} & \texttt{147} / \texttt{258} / \texttt{369A} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among the $4 \times 4 \times 4 = 64$ triples $(a, b, c)$ with $9 \le c \le 12$, set aside the two exceptions $(4, 8, 11)$ and $(3, 8, 12)$. For each of the remaining $62$ triples (Step~3A), adding the total-value inequality $v([12]) + P \ge 108$ together with the six common disjunctions of Table~\ref{tab:triple-templates} already yields an exact certificate of $z \ge 24$, closing in $446$ certified leaves.
+
+\subsection{Step~3B: witness-partition blocks and exact replacements}\label{sec:step3b}
+
+There remain $18$ cases: the two exceptions $(4, 8, 11)$ and $(3, 8, 12)$, plus the $16$ pairs $(a, b) \in [1, 4] \times [5, 8]$ representing all $c \ge 13$. Partition the six remaining top ranks $[8] \setminus \{a, b\}$ into consecutive nonempty blocks obtained from
+\[
+  U = [1, a - 1], \qquad M_0 = [a + 1, b - 1], \qquad L = [b + 1, 8],
+\]
+except that when $a \in \{1, 2\}$ and $b = 8$ (which occurs only with $c \ge 13$), we split $M_0$ into $[a + 1, 4]$ and $[5, 7]$; empty blocks are discarded and the remaining blocks are listed in increasing rank order. Notice that no block straddles $a$, $b$, or $c$.
+
+For each block $X$, let $k_{Xt} = |B_t \cap X|$ ($t \in [4]$), so $(k_{X1}, k_{X2}, k_{X3}, k_{X4})$ is a weak composition of $|X|$ into $4$ nonnegative integers. Introduce nonnegative variables
+\[
+  w_{Xt} = v(B_t \cap X), \qquad
+  r_t = v\bigl(B_t \cap ([9, p] \setminus \{c\})\bigr), \qquad
+  h_t = r_t + \sum_X w_{Xt},
+\]
+so $h_t$ is the residual value of $B_t \setminus S$. Impose the exact conservation and partition-value constraints
+\begin{align}
+  \sum_{t=1}^4 w_{Xt} &= v(X) \quad (\text{for each block } X), &
+  \sum_{t=1}^4 r_t &= P + v([9, 12] \setminus \{c\}), \label{eq:3b-cons}\\
+  h_1 + v_a &\ge 27, \quad h_2 + v_b \ge 27, &
+  h_3 + v_c &\ge 27, \quad h_4 \ge 27, \label{eq:3b-parts}
+\end{align}
+and, for every block $X$ and part $t$ with count $k = k_{Xt}$, impose the order bounds
+\begin{equation}\label{eq:3b-order}
+  v(\text{last } k \text{ ranks of } X) \le w_{Xt} \le v(\text{first } k \text{ ranks of } X)
+\end{equation}
+(both bounds equal $0$ when $k = 0$).
+
+\emph{Exact replacement pruning.} Write $(m_1, m_2, m_3) = (a, b, c)$. Consider dropping part $B_d$ ($d \in [4]$) and list in increasing order the missing ranks of the three kept parts, namely $(m_t : t \in [3] \setminus \{d\})$. Suppose that for every position $k \ge 1$ in this missing-rank list (with entry $x$), the donor $B_d$ contains at least $k$ items in blocks strictly earlier than $x$:
+\[
+  \sum_{X : \max X < x} k_{Xd} \ge k.
+\]
+Then processing the missing ranks in increasing order, at step $k$ at most $k - 1$ earlier items of $B_d$ have been used, so at least one unused item of $B_d$ strictly earlier than $x$ remains to replace $x$. Hence all three kept parts are restored to at least $27$, giving $z \ge 27 > 24$. Because no block straddles any $m_t$, this count criterion is equivalent to the existence of an injective replacement from $B_d \cap ([8] \setminus \{a, b\})$ into the missing ranks. As an independent sanity check, \texttt{verify\_mms4\_22\_27.py} enumerates all $18 \times 4^6 = 73{,}728$ labelled placements of the six ranks of $[8] \setminus \{a, b\}$ into $B_1, \dots, B_4$, verifies that the count tuples coincide bijectively with the $10{,}434$ enumerated tuples, and confirms that the count criterion agrees with explicit permutation search on every single placement ($57{,}417$ prunable labelled placements; $2{,}235$ surviving count tuples across the $18$ cases).
+
+\subsection{Necessary repair inequalities for surviving tuples}\label{sec:step3c}
+
+For each surviving count tuple, we add all applicable necessary inequalities arising from trial redistributions of one dropped part $B_d$. Say that a block $X$ is \emph{occupied} in donor $d$ if $k_{Xd} > 0$.
+
+First, for each damaged donor $d \in \{1, 2, 3\}$, keep the intact part $B_4$ (worth $\ge 27$) and let $i < j$ be the two remaining indices in $\{1, 2, 3\} \setminus \{d\}$. Any redistribution of $B_d \setminus \{m_d\}$ into the remnants of $B_i$ and $B_j$ must produce minimum value at most $z$, forcing:
+\begin{enumerate}[label=\textbf{R\arabic*.}, leftmargin=*, align=left]
+  \item \emph{No occupied block in $B_d$.} Every item of $B_d \setminus \{m_d\}$ has rank at least $9$, hence value at most $v_9$. Pouring $B_d \setminus \{m_d\}$ (total value $h_d$) greedily into initial loads $(h_i, h_j)$ imposes $W((h_i, h_j), h_d, v_9)$ by Lemma~\ref{lem:greedy}.
+  \item \emph{Single exact replacement.} For each choice $(t, s) \in \{(i, j), (j, i)\}$, if $B_d$ has an occupied block strictly earlier than $m_t$, let $X$ be the last such occupied block. Removing a least valuable item of $B_d \cap X$ (whose value is at most the block average $w_{Xd} / k_{Xd}$) and sending it to $B_t$ restores $B_t$ to at least $27$ alongside $B_4$; pouring all remaining goods of $B_d \setminus \{m_d\}$ into $B_s$ forces
+  \begin{equation}\label{eq:repair-single}
+    k_{Xd}(h_s + h_d - z) - w_{Xd} \le 0.
+  \end{equation}
+  The two choices of $t$ correspond to separate trial partitions, so both inequalities hold simultaneously whenever available.
+  \item \emph{Single late donor item ($d = 3$).} If $d = 3$ and $B_3$ has exactly one occupied block $X$, with $k_{X3} = 1$ and $\min X > b$ (so $X = L$), give that single item (value $w_{X3}$) to $B_2$ and give the remaining goods of $B_3 \setminus \{c\}$ to $B_1$, imposing
+  \begin{equation}\label{eq:repair-late}
+    (h_1 + h_3 - w_{X3} - z \le 0) \;\vee\; (h_2 + w_{X3} - z \le 0).
+  \end{equation}
+  \item \emph{At least two occupied blocks in $B_d$.} Let $X$ be the first occupied block of $B_d$. Give $B_d \cap X$ to $B_i$, give all remaining block items of $B_d$ (total value $h_d - r_d - w_{Xd}$) to $B_j$, and pour the tail $B_d \cap ([9, p] \setminus \{c\})$ (total value $r_d$, individual cap $v_9$) greedily into these two bins. By Lemma~\ref{lem:greedy},
+  \begin{equation}\label{eq:repair-two-blocks}
+    W\bigl((h_i + w_{Xd},\; h_j + h_d - r_d - w_{Xd}),\; r_d,\; v_9\bigr).
+  \end{equation}
+\end{enumerate}
+
+Second, consider \emph{dropping the intact part $B_4$} (\textbf{R5}). Attempt to select a donor item from the last block $X$ occupied in $B_4$ with $\max X < b$, decrement its available count by $1$, and then select a second distinct donor item from the last block $Y$ still having an available item in $B_4$ with $\max Y < c$. Whenever both selections succeed, send a least valuable available item from $B_4 \cap X$ to replace $b$ in $B_2$, send a least valuable remaining item from $B_4 \cap Y$ to replace $c$ in $B_3$ (restoring both $B_2$ and $B_3$ to at least $27$), and pour the rest of $B_4$ into $B_1$. If $X \ne Y$, the two transferred items have values at most $w_{X4}/k_{X4}$ and $w_{Y4}/k_{Y4}$ respectively; if $X = Y$, then $k_{X4} \ge 2$ and the two smallest items in $B_4 \cap X$ have average at most the overall average $w_{X4}/k_{X4}$, so their sum is at most $2 w_{X4}/k_{X4}$. Clearing positive integer denominators $k = k_{X4}$ and $l = k_{Y4}$ gives the valid linear inequality
+\begin{equation}\label{eq:repair-part4}
+  k l (h_1 + h_4 - z) - l w_{X4} - k w_{Y4} \le 0.
+\end{equation}
+
+\subsection{Exhaustion of Step~3B}\label{sec:step3d}
+
+For each of the $2{,}235$ surviving tuples across the $18$ cases, the verifier appends all mandatory single-row repairs (\textbf{R2} and \textbf{R5}), attempts immediate certification of $z \ge 24$, and otherwise branches recursively on the remaining repair disjunctions (\textbf{R1}, \textbf{R3}, \textbf{R4}) in donor order followed by the six common disjunctions of Table~\ref{tab:triple-templates}. Every branch closes with an exact certificate of $z \ge 24$: the two exceptional triples $(4, 8, 11)$ and $(3, 8, 12)$ close with $13$ and $38$ certificates respectively, and the $16$ unified $c \ge 13$ cases close with the certificate counts shown in Table~\ref{tab:step3b-counts}, summing to $3{,}480$ certificates ($13 + 38 + 3{,}429 = 3{,}480$). Combined with Step~3A ($446$ certificates), Step~3 closes completely.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact LP certificate counts for Step~3B across the $16$ unified $c \ge 13$ cases $(a, b) \in [1, 4] \times [5, 8]$ (plus $13$ for $(4, 8, 11)$ and $38$ for $(3, 8, 12)$, totaling $3{,}480$).}
+\label{tab:step3b-counts}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$a \setminus b$ & $b = 5$ & $b = 6$ & $b = 7$ & $b = 8$ \\
+\midrule
+$a = 1$ & 498 & 380 & 233 & 288 \\
+$a = 2$ & 467 & 344 & 203 & 258 \\
+$a = 3$ & 232 & 170 & 108 & 38 \\
+$a = 4$ & 48 & 69 & 80 & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Step~4: bag filling and completion of Theorem~\ref{thm:main}}\label{sec:step4}
+
+Suppose Steps~1--3 all failed. Then $\{1, 5, 9\}$ was rejected in Step~3, and $\{10, 11, 12, 13\}$ was rejected in Step~1, so every agent $i \in [4]$ satisfies $v_i(\{1, 5, 9\}) < 22$ and $v_i(13) < 22/4 = 11/2$.
+
+Form the four disjoint three-rank seed bags
+\[
+  K_r = \{r, r + 4, r + 8\} \qquad (r = 1, 2, 3, 4),
+\]
+and let the remaining pool consist of ranks $13, 14, \dots, p$. By monotonicity, $v_i(K_r) \le v_i(K_1) < 22$ for every $i \in [4]$ and every $r \in [4]$. Execute three rounds $r = 1, 2, 3$: initialize bag $B^{(r)} = K_r$ and repeatedly add the next unassigned pool rank in increasing order until at least one still-active agent values $B^{(r)}$ at $22$ or more; allocate $B^{(r)}$ to any such agent and deactivate her.
+
+Because $v_i(K_r) < 22$ for every agent, each completed bag $B^{(r)}$ ($r \le 3$) absorbs at least one pool rank. Immediately before its last added rank, every still-active agent valued the bag strictly below $22$, and the final added rank has value at most $v_i(13) < 11/2$ to every agent $i$. Consequently, for every agent $i$ who remains active after round $r$,
+\[
+  v_i(B^{(r)}) < 22 + \frac{11}{2} = \frac{55}{2}.
+\]
+Could the pool be exhausted during some round $r \in \{1, 2, 3\}$ without any active agent reaching $22$? If so, consider any active agent $i$: the $r - 1$ completed bags, the current unaccepted bag (worth $< 22$), and the $4 - r$ untouched seed bags (each worth $< 22$) together partition all of $[p]$, giving
+\[
+  v_i([p]) < (r - 1)\frac{55}{2} + (5 - r)\cdot 22 = 110 + \frac{11}{2}(r - 3) - 11 \le 99 < 108,
+\]
+contradicting $v_i([p]) \ge 108$ (equivalently $19 \cdot 22 < 16 \cdot 27$ for the third-round boundary, and the left side is increasing in $r \le 3$ with maximum $2 \cdot \frac{55}{2} + 2 \cdot 22 = 99$).
+
+Therefore all three rounds $r = 1, 2, 3$ complete, and we allocate $K_4$ together with all remaining pool goods to the sole remaining active agent $i_4$. Since each of the three earlier bags was worth strictly less than $55/2$ to agent $i_4$, her bundle has value
+\[
+  v_{i_4}\bigl([p] \setminus (B^{(1)} \cup B^{(2)} \cup B^{(3)})\bigr)
+  > 108 - 3 \cdot \frac{55}{2} = \frac{51}{2} > 22.
+\]
+Every rank of $[p]$ is allocated exactly once, and every agent receives value at least $22$. By Lemma~\ref{lem:reduction} (together with Lemma~\ref{lem:three-agents}, Lemma~\ref{lem:step1}, and Sections~\ref{sec:step2}--\ref{sec:step3}), Theorem~\ref{thm:main} is proved. \qed
+
+\section{Relaxation tightness and independent verification}\label{sec:verify}
+
+We first prove Proposition~\ref{prop:obstruction}, demonstrating that $22/27$ is sharp for the current linear relaxation.
+
+\begin{proof}[Proof of Proposition~\ref{prop:obstruction}]
+In the Step~2 direct test of Section~\ref{sec:pairs-direct} for $(\ell, j) = (1, 5)$, set $v_1 = 19$, $v_2 = v_3 = v_4 = v_5 = 11$, $v_6 = \dots = v_{13} = 3$, $P = 45$, and $z = 24$. Clearly $v_1 \ge \dots \ge v_{13} \ge 0$. Checking every constraint of the system:
+\begin{itemize}
+  \item Step~1 rejections: $v(R_1) = 19 \le 22$, $v(R_2) = 22 \le 22$, $v(R_3) = 9 \le 22$, $v(R_4) = 12 \le 22$.
+  \item Maximality \eqref{eq:pair-max}: $v_1 + v_6 = 19 + 3 = 22$ and $v_2 + v_5 = 11 + 11 = 22$.
+  \item Total value and pool \eqref{eq:pair-pool}: $v([5]) + P = 19 + 44 + 45 = 108$ and $P = 45 \ge v([6, 13]) = 24$.
+  \item Merger bound \eqref{eq:pair-merge}: $54 - v_1 - v_5 = 54 - 19 - 11 = 24 = z$.
+  \item Greedy filling $W(u, P, v_6)$ with initial bins $\{2\}, \{3\}, \{4\}$ (all loads $11$) and $I = \{1, 2, 3\}$: $u_1 + u_2 + u_3 + P - 2 v_6 - 3z = 33 + 45 - 6 - 72 = 0$.
+\end{itemize}
+Notice that every inequality holds even at target $22$ (and in fact every upper bound holds with equality or strict margin when $22$ is raised slightly, because the upper bounds relax upward). However, improving the final four-agent ratio strictly above $22/27$ via Lemma~\ref{lem:three-agents} would require certifying $z > 24$, which this feasible point with $z = 24$ precludes.
+\end{proof}
+
+Note that Proposition~\ref{prop:obstruction} constrains only the linear relaxation of Section~\ref{sec:pairs-direct}, not the true optimal four-agent MMS ratio (which remains open in $[22/27, 20/21]$).
+
+\subsection*{Reproducible verification record}
+
+The bundled script \texttt{verify\_mms4\_22\_27.py} (484 lines, using only \texttt{itertools} from the Python~3 standard library, with zero floating-point operations, zero true-division operators, and zero \texttt{assert} statements) regenerates all linear systems, exact replacement checks, and covering checks from scratch and validates every certificate independently through \texttt{check}. Table~\ref{tab:verification} records the exact deterministic replay under a $235\,\mathrm{MB}$ address-space limit in both normal and optimized (\texttt{-O}) modes:
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 verify_mms4_22_27.py
+prlimit --as=235000000:235000000 python3 -O verify_mms4_22_27.py
+\end{verbatim}
+Both runs exit with status $0$ and produce byte-identical standard output, with SHA-256 digests:
+\begin{quote}\small\ttfamily
+\begin{tabular}{@{}ll@{}}
+verify\_mms4\_22\_27.py & c4bb182072c44138718fffd3bf407d6d5cbf5f8806b9625fcc68d04334f8c499 \\
+standard output & 2fb068e26a61adc269d13d18878344ab0167a92f30876513bbab0cf336c2d817
+\end{tabular}
+\end{quote}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact summary of the standalone integer verification in \texttt{verify\_mms4\_22\_27.py} (normal: $15.82\,\mathrm{s}$, $12.4\,\mathrm{MiB}$ RSS; \texttt{-O}: $15.73\,\mathrm{s}$, $12.4\,\mathrm{MiB}$ RSS).}
+\label{tab:verification}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Component & Verified objects & Certificates \\
+\midrule
+Step~1 reduction ($k = 1, 2, 3, 4$) & all weak compositions & exact \\
+Three-agent $11/12$ lemma (Lemma~\ref{lem:three-agents}) & 48 splits, 6 patterns, 36 covers & 518 \\
+Step~2 maximal pairs (Section~\ref{sec:step2}) & 12 direct + 10 choices for $(2, 8)$ & 154 \\
+Step~3A direct triples (Section~\ref{sec:step3a}) & 62 triples ($9 \le c \le 12$) & 446 \\
+Step~3B witness triples (Sections~\ref{sec:step3b}--\ref{sec:step3d}) & 73,728 placements, 2,235 survivors & 3,480 \\
+\midrule
+Total four-agent LP certificates & 10,434 count tuples across 18 cases & 4,080 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As supplementary end-to-end validation beyond the proof certificates, a separate external Python harness executed $10{,}144$ four-agent adversarial instances (spanning zero-share cases, all Step~1--4 branches, all $15$ pair categories and $80$ triple categories, threshold perturbations around $4/5$ and $22/27$, and constructed profiles including \cite{EG26} and \cite{Cor26}) plus $1{,}200$ isolated three-agent grid instances, lifting every allocation back to the original goods and verifying completeness, disjointness, and \eqref{eq:main-bound} in exact cross-multiplied integer arithmetic with zero failures.
+
+\begin{thebibliography}{99}
+
+\bibitem{AG24}
+H.~Akrami and J.~Garg,
+\emph{Breaking the $3/4$ barrier for approximate maximin share},
+Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA), 2024, pp.~74--91, \url{https://arxiv.org/abs/2307.07304}.
+
+\bibitem{Cor26}
+T.~Correia,
+\emph{Strongly polynomial-time $13/16$-MMS allocation for four additive agents},
+Zenodo preprint (13 December 2026), \url{https://doi.org/10.5281/zenodo.25166317}.
+
+\bibitem{EG26}
+T.~Ezra and T.~Garbuz,
+\emph{Improved impossibility bounds for maximin share allocations},
+preprint (2026), \url{https://arxiv.org/abs/2609.15085}.
+
+\bibitem{FN22}
+U.~Feige and A.~Norkin,
+\emph{Improved maximin fair allocation of indivisible items to three agents},
+preprint (2022), \url{https://arxiv.org/abs/2205.05363}.
+
+\bibitem{FST21}
+U.~Feige, A.~Sapir, and L.~Tauber,
+\emph{A tight negative example for MMS fair allocations},
+Web and Internet Economics (WINE 2021), Lecture Notes in Comput.\ Sci.\ \textbf{13112}, Springer, 2022, pp.~355--372, \url{https://arxiv.org/abs/2104.04977}.
+
+\bibitem{GT20}
+J.~Garg and S.~Taki,
+\emph{An improved approximation algorithm for maximin shares},
+Artif.\ Intell.\ \textbf{300} (2021), 103547, \url{https://arxiv.org/abs/1903.00029}.
+
+\bibitem{GHSSY18}
+M.~Ghodsi, M.~Hajiaghayi, M.~Seddighin, S.~Seddighin, and H.~Yami,
+\emph{Fair allocation of indivisible goods: improvement and generalization},
+Artif.\ Intell.\ \textbf{290} (2021), 103400 (preliminary version in EC 2018), \url{https://arxiv.org/abs/1704.00222}.
+
+\bibitem{HZ25}
+X.~Huang and S.~Zhou,
+\emph{A strongly polynomial-time $7/9$-approximation algorithm for maximin share allocations},
+preprint (2025), \url{https://arxiv.org/abs/2511.13056}.
+
+\end{thebibliography}
+
+\end{document}
