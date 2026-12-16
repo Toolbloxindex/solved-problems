@@ -1,0 +1,339 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\tr}{tr}
+
+\hypersetup{
+  pdftitle={Certified Local Algorithms for Independent Sets and Max-Cut in Large-Girth Regular Graphs},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={large-girth regular graphs, independence ratio, Max-Cut, local algorithms, invariant Gaussian processes, reverse edge permissions, exact integer verification}
+}
+
+\title[Independent Sets and Max-Cut in Large-Girth Regular Graphs]{Certified Local Algorithms for Independent Sets and Max-Cut in Large-Girth Regular Graphs}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C69; Secondary 05C35, 05C80, 60G15, 68W20}
+\keywords{large-girth regular graphs, independence ratio, Max-Cut, local algorithms, invariant Gaussian processes, reverse edge permissions, exact integer verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite integer round transition, reverse edge-permission color mass, fixed-point Gaussian quadrature enclosure, finite Petersen/Heawood/McGee consistency test, and RSB upper-bound enclosure is independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_large\_girth\_indep.py} ($2{,}253{,}836$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish rigorously certified, zero-floating-point lower bounds on both the independence ratio $i_\infty(d)$ and the Max-Cut edge fraction $c_\infty(d)$ of every finite simple $d$-regular graph of sufficiently large girth via finite-radius local randomized algorithms. For independent sets, we introduce a one-sided edge-permission invariant during reversal of a simultaneous integer-rounded star-folding and vertex-deletion procedure: when an excluded degree-$2$ folded node has all external ports of one leaf permitted, restoring that leaf in place of the center preserves the solution size while freeing a contact for later deleted-center insertions. This certifies $i_\infty(3) \ge 0.445464$, $i_\infty(5) \ge 0.365276$, and $i_\infty(6) \ge 0.336039$ (improving prior benchmarks $0.445327$, $0.35930$, and $0.33296$ by $+0.000137$, $+0.005976$, and $+0.003079$, respectively, with the first certified zero-float proof above Cs\'oka's uncertified cubic calculation), alongside $i_\infty(4) \ge 0.400880$ (below Cs\'oka's uncertified $0.404073$). For Max-Cut, coupling a finite-radius Gaussian wave to the exact eigenvector field on the $d$-regular tree and analyzing two-pass alternating-path cleanup ($d = 3$) and priority-charged greedy flips ($d = 4, 5$) with exact integer quadrature enclosures certifies $c_\infty(3) \ge 0.912920$, $c_\infty(4) \ge 0.844349$, and $c_\infty(5) \ge 0.812440$, advancing prior deterministic large-girth bounds ($0.9068$--$0.912$, $5/6$, and $0.801405$) by $+0.00092$ to $+0.01103$. We also provide independent outward-rounded integer enclosures of Harangi's replica-symmetry-breaking upper formulas. All $2{,}253{,}836$ checks pass with $0$ failures in \texttt{verify\_large\_girth\_indep.py}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For integers $d \ge 3$ and $g \ge 3$, let $i(d, g) := \inf\{\alpha(G)/|V(G)|\}$ and $c(d, g) := \inf\{\mathrm{mc}(G)/|E(G)|\}$ denote the worst-case independence ratio (per vertex) and Max-Cut fraction (per edge) over all nonempty finite simple $d$-regular graphs $G$ of girth at least $g$. Define the asymptotic large-girth thresholds
+\[
+  i_\infty(d) := \lim_{g \to \infty} i(d, g), \qquad
+  c_\infty(d) := \lim_{g \to \infty} c(d, g).
+\]
+Any finite-radius local randomized algorithm (a radius-$R$ block factor of i.i.d.\ vertex labels) that outputs a valid independent set or cut on every finite simple $d$-regular graph and achieves root expectation $p$ on the infinite $d$-regular tree $\mathbb{T}_d$ proves $i(d, g) \ge p$ (or $c(d, g) \ge p$) deterministically for \emph{every} finite $d$-regular graph of girth $g > 2R + 1$, with zero $o(1)$ error.
+
+\begin{theorem}[Certified large-girth independence ratios]\label{thm:indep}
+For each $d \in \{3, 4, 5, 6\}$, there exists a finite-radius local randomized algorithm whose expected independent-set density on every nonempty finite simple $d$-regular graph of girth at least $g_0$ is strictly greater than the exact rational lower bound in Table~\ref{tab:main} (consequently every such graph contains an independent set of at least that fraction of vertices). In particular,
+\[
+  i_\infty(3) \ge \frac{445464}{1000000}, \qquad
+  i_\infty(4) \ge \frac{400880}{1000000}, \qquad
+  i_\infty(5) \ge \frac{365276}{1000000}, \qquad
+  i_\infty(6) \ge \frac{336039}{1000000}.
+\]
+\end{theorem}
+
+\begin{theorem}[Certified large-girth Max-Cut fractions]\label{thm:maxcut}
+For each $d \in \{3, 4, 5\}$, there exists a finite-radius local randomized algorithm whose expected cut edge fraction on every nonempty finite simple $d$-regular graph of girth at least $g_0 = 2 \cdot 10^{98} + 82$ is strictly greater than the exact rational lower bound in Table~\ref{tab:main}. In particular,
+\[
+  c_\infty(3) \ge \frac{912920}{1000000}, \qquad
+  c_\infty(4) \ge \frac{844349}{1000000}, \qquad
+  c_\infty(5) \ge \frac{812440}{1000000}.
+\]
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Certified exact rational lower bounds (denominators $10^6$), sufficient inclusive girth thresholds $g_0$, prior large-girth benchmarks, and independently enclosed RSB upper bounds from Harangi~\cite{Har22,Har25}.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Quantity & Prior benchmark & Certified lower bound & Sufficient girth $g_0$ & Enclosed upper bound~\cite{Har22,Har25} \\
+\midrule
+$i_\infty(3)$ & $0.445327^*$~\cite{Cso16} & $\mathbf{0.445464}$ & $2^{413242} + 2$ & $0.450785209434$ \\
+$i_\infty(4)$ & $0.404073^*$~\cite{Cso16} & $0.400880$ & $2^{57330} + 2$ & $0.411094130388$ \\
+$i_\infty(5)$ & $0.35930$~\cite{HW18} & $\mathbf{0.365276}$ & $2^{75954} + 2$ & $0.379170309147$ \\
+$i_\infty(6)$ & $0.33296$~\cite{HW18} & $\mathbf{0.336039}$ & $2^{101138} + 2$ & $0.352899484557$ \\
+\midrule
+$c_\infty(3)$ & $0.9068$--$0.912$~\cite{CGHV15,FGRV25} & $\mathbf{0.912920}$ & $2 \cdot 10^{98} + 82$ & $0.9238674767$ \\
+$c_\infty(4)$ & $5/6 \approx 0.833333$~\cite{HW18} & $\mathbf{0.844349}$ & $2 \cdot 10^{98} + 82$ & $0.8679013143$ \\
+$c_\infty(5)$ & $0.801405$~\cite{CFNS25} & $\mathbf{0.812440}$ & $2 \cdot 10^{98} + 82$ & $0.8346377979$ \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{\footnotesize $^*$Uncertified numerical ODE integration in~\cite{Cso16}; at $d = 4$ our certified bound lies $0.003193$ below~\cite{Cso16}.}
+\end{tabular}
+\end{table}
+
+The central new mechanism in Theorem~\ref{thm:indep} is a one-sided \emph{edge-permission} invariant propagated backward through a simultaneous star-folding and vertex-deletion algorithm: when reversing a degree-$2$ fold whose composite node was excluded, if all external ports of one original leaf carry permission marks, restoring that leaf instead of the fold center preserves the exact selection count while granting a permission mark on the sibling's internal edge, unlocking additional deleted-center insertions in earlier rounds without ever violating independence. In Theorem~\ref{thm:maxcut}, the gains come from exact alternating-path counting up to length $9$ plus a second-pass flip witness at $d = 3$, and priority-charged greedy flip rules with exact equicorrelated Gaussian survival recursions at $d = 4, 5$. All finite arithmetic is verified with zero floating-point operations in \texttt{verify\_large\_girth\_indep.py}.
+
+\section{Literature context and configuration-model transfer}\label{sec:lit}
+
+We summarize the sharpest explicit large-girth bounds located through 16 December 2026:
+\begin{itemize}
+  \item \emph{Independence ratios:} Hoppen and Wormald~\cite{HW18} transfer Duckworth and Zito's prioritized algorithm to large girth, yielding $0.43475$, $0.39213$, $0.35930$, and $0.33296$ for $d = 3, 4, 5, 6$ (plus $0.43757463$ at $d = 3$). Cs\'oka, Gerencs\'er, Harangi, and Vir\'ag~\cite{CGHV15} obtain $0.4361$ at $d = 3$ via invariant Gaussian processes. Cs\'oka~\cite{Cso16} reports numerical ODE evaluations $0.445312$ (base folding), $0.445327$ (modified, rounded up to $0.44533$ in the abstract), and $0.404073$ ($d = 4$), explicitly noting the absence of a rigorous numerical error bound. Gerencs\'er and Harangi~\cite{GH25} still credit~\cite{Cso16} for $d = 3, 4$ and~\cite{HW18} for $d = 5, 6$ (their random-graph second-moment improvements begin at $d = 10$ and do not transfer to deterministic large-girth graphs). Theorem~\ref{thm:indep} advances $d = 3, 5, 6$ by $+0.000137$, $+0.005976$ (closing $30.1\%$ of the gap to Harangi's ceiling), and $+0.003079$ ($15.4\%$ of the gap) with exact zero-float certification. On the upper side, Harangi~\cite{Har22} supersedes McKay's $0.45537$ and Balogh--Kostochka--Liu's $0.454$ via multi-step RSB interpolation; Section~\ref{sec:rsb} independently encloses Harangi's published parameters in exact integer arithmetic.
+  \item \emph{Max-Cut fractions:} Prior deterministic large-girth cubic bounds include Cs\'oka~\cite{Cso16} ($1.34105/1.5 \approx 0.8940$), Gamarnik and Li~\cite{GL18} ($1.36/1.5 \approx 0.9067$), Cs\'oka et al.~\cite{CGHV15} ($0.9068$ from the displayed formula, cited as $0.912$ with path terms in Farhi, Gutmann, Ranard, and Villalonga~\cite{FGRV25}, whose depth-$17$ QAOA reaches $0.8971$ at girth $\ge 36$). Morone, Rawat, and Sels~\cite{MRS26} report a statistical confidence lower bound of $0.9127$ (point estimate $0.913183$) at girth $66$, which is not a deterministic proof. At $d = 4$, Hoppen and Wormald~\cite{HW18} give $5/6 \approx 0.833333$. At $d = 5$, Hoppen and Wormald give $1 - 0.5028/2.5 = 0.79888$, and Cs\'oka, Fekete, Nagy, and Szemer\'edi~\cite{CFNS25} obtain $2.003/2.5 = 0.8012$ (and $0.8014048$ via bisection symmetry). Theorem~\ref{thm:maxcut} beats all three deterministic records, jumping by $+0.011016$ ($d = 4$, closing $31.9\%$ of the gap to Harangi~\cite{Har25}) and $+0.011035$ ($d = 5$, closing $33.2\%$ of the gap).
+\end{itemize}
+
+For fixed $d, g$, the uniform pairing of $nd$ stubs has expected number of length-$j$ cycles $\frac{(n)_j [d(d-1)]^j}{2j\prod_{a=1}^j (nd - 2a + 1)} \to \frac{(d-1)^j}{2j}$, with factorial moments converging to independent Poisson products (every overlapping short-cycle pattern has expectation $O(n^{-1})$). Hence a uniform simple $d$-regular graph has girth $\ge g$ with probability bounded away from zero, so every high-probability random-regular upper bound (such as Harangi~\cite{Har22,Har25}) applies verbatim to $i_\infty(d)$ and $c_\infty(d)$.
+
+\section{Exact independence construction with reverse edge permissions}\label{sec:indep}
+
+\subsection{Pairing calculus and integer forward rounds}
+
+Live nodes carry binary selection decisions; open edges forbid adjacent selections; retired nodes hold out and leave unexamined \emph{dummy stubs} active at the next exposure; any degree-$0$ live node is selected immediately. Measuring all node and stub populations in units of $1/(dV)$ per original vertex, fix the exact integer constants
+\[
+  U := 10^{22}, \qquad V := U^2 = 10^{44}, \qquad L := 2520 = \mathrm{lcm}(1, \dots, 9), \qquad K := 9.
+\]
+At the start of a round, let $x_i$ ($1 \le i \le K$) be the integer population of live degree-$i$ nodes, $S := z^2$ the total open stub population, and $T := \sum_{i=1}^K i x_i \le S$ the live stub population (so $S - T$ are dummy stubs). Initially $z = dU$, $x_d = L\lfloor dV/L \rfloor$ (achieved by independent initial vertex thinning, converting discarded vertices' stubs to dummies), and $x_i = 0$ for $i \ne d$.
+
+\begin{lemma}[Pairing lemma]\label{lem:pairing}
+For a fixed finite number of rounds in the uniform configuration model as $n \to \infty$, exposure frequencies computed by sampling bounded neighborhoods independently in proportion to current stub populations converge in probability to those deterministic tree intensities. At every boundary between rounds, conditional on past exposures, the future states of any bounded list of distinct live nodes with positive limiting degree populations are asymptotically independent given their degrees, with uniformly random port permutations of the permission marks defined below.
+\end{lemma}
+
+\begin{proof}
+Conditional on current stub counts (with positive limiting density), sampling a bounded list of edges without replacement couples within $O(1/n)$ probability to independent sampling, and encountering a previously visited node in a bounded exploration has probability $O(1/n)$. Computing two disjoint explorations of uniformly chosen nodes shows the variance of every normalized frequency vanishes as $O(1/n)$, establishing concentration inductively over forward rounds. For future states at a round boundary, forgetting past labels and uniformly permuting ports on every residual node preserves uniformity of the remaining pairing; bounded exploration of future rounds gives asymptotic independence across distinct live nodes and port-exchangeability of marks. Because a uniform vertex in the configuration model has a tree ball of any fixed radius $R$ with probability $1 - O(1/n)$ and local outputs are bounded, the configuration-model limit equals the exact $\mathbb{T}_d$ root expectation (with an arbitrary conflict-removal safeguard that never fires on $\mathbb{T}_d$ or above girth $2R + 1$).
+\end{proof}
+
+Set $(D, C) := (40000, 200)$ for $d = 3$ and $(D, C) := (4000, 60)$ for $d \in \{4, 5, 6\}$, and put $\delta := \lfloor U/D \rfloor$. While $C z > U$, select the next round type (\texttt{schedule}) with threshold $M := \delta z$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item If $20 x_1 > M$, run a degree-$1$ star round; else if $10 x_2 > M$, run a degree-$2$ star round.
+  \item Otherwise let $j := \max\{i \le K : 10 x_i > M\}$. If $d \ge 4$ and $j \le d$, prefer a degree-$3$ star round if $10 x_3 > M$, else a degree-$4$ star round if $d \ge 5$ and $10 x_4 > M$.
+  \item Otherwise run a degree-$j$ deletion round.
+\end{enumerate}
+For the chosen degree $k \in \{1, \dots, 9\}$, set $t := \min(x_k, M)$ in a star round and $t := \min(x_k, 3M)$ in a deletion round, and compute the exact integers
+\[
+  e := L \left\lceil \frac{T - kt}{L z} \right\rceil, \qquad
+  a := \frac{T - z e}{k}, \qquad
+  A := S - z e = z(z - e).
+\]
+Because $L$ divides $z, e, x_i$ and every $k \le 9$ divides $L = 2520$, $a$ is exact; the verifier checks $0 < e < z$ and $0 < a \le x_k$. Each live degree-$k$ node becomes an active center independently with probability $a/x_k$. Active stubs consist of all $ka$ center stubs plus all $S - T$ dummy stubs, totaling $A = z(z-e)$. In the uniform pairing, each passive stub hits an active stub with probability $A/S = (z-e)/z$ and remains open (passive-to-passive) with probability $e/z$, leaving next open stub population $S' = (ze)(e/z) = e^2$ (so the new $z$ is $e$).
+
+With $y_i := x_i - a \mathbf{1}_{i=k}$, passive degree-$i$ nodes receive $h$ hits at population $B_{ih} = y_i \binom{i}{h} (z-e)^h e^{i-h} / z^i$, and a specified active stub lands on a singly-hit passive degree-$i$ node with probability $\ell_i = \frac{i y_i}{S}(e/z)^{i-1}$. In a star round, a center uses its star only when every neighbor is passive and singly hit (ensuring leaf-disjointness across all used stars) with sorted leaf degrees $J = (j_1, \dots, j_k)$ in the allowed list ($1 \le j_r \le 9$ for $k \le 2$; $3 \le j_r \le 7$ with $j_3 \ge 4$ for $k = 3$ or $j_3 + j_4 \ge 8$ for $k = 4$). The exact mass $w_J = a(k!/\prod m_i!)\prod_{j \in J} \ell_j$ is independently thinned down to $f_J := L\lfloor w_J/L \rfloor$:
+\begin{itemize}
+  \item For $k = 1$: take the center, exclude the leaf (its other stubs become dummies), and add base reward $f_J$.
+  \item For $k \ge 2$: exclude leaves $j_3, \dots, j_k$, contract the center and first two leaves $j_1, j_2$ into a single composite node of degree $m = j_1 + j_2 - 2$ (holding out if $m > K = 9$, selecting immediately if $m = 0$), and add base reward $f_J$ (representing $1$ selection from the center or one leaf when the composite is excluded, and the first of the two leaves when the composite is selected).
+  \item Unused star centers and deletion-round centers are held out pending reversal.
+\end{itemize}
+For passive nodes outside used stars, subtract $\sum_J m_i f_J$ from $B_{i1}$, independently thin every class $(i, h)$ down to the next lower multiple of $L$ to obtain exact retained flows $W_{i, i-h}$ (discarded fractions become retired nodes with dummy stubs), and select retained isolates ($h = i$). Thus every integer rounding in the forward pass is realized by an actual independent thinning coin, requiring zero numerical stability assumptions.
+
+\subsection{Reversal with one-sided edge permissions}
+
+At each round boundary, decorate every live node as either \emph{selected} (color $i = \deg(v)$) or \emph{excluded} with a subset of $c \in \{0, \dots, i - 1\}$ \emph{permitted} open ports (color $c$). We maintain inductively the \emph{one-sided permission invariant}:
+\begin{quote}
+  \emph{On every open edge $uv$, at most one endpoint is either selected or permitted on $uv$.}
+\end{quote}
+At termination, all remaining live nodes are excluded with $0$ permissions (color $0$). Reversing one round:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Retained passive nodes and isolates:} Discarded passive nodes reinstate excluded with $0$ permissions. Retained isolates are selected. A retained passive node of pre-round degree $i$ and post-round degree $j \ge 1$ keeps its post-round state (selected stays color $i$; excluded with $c < j$ permissions keeps those $c$ permissions on its $j$ surviving ports and receives \emph{no} permission on its $i - j$ newly reattached hit ports).
+  \item \emph{Deletion round centers:} Every port of a restored degree-$k$ center receives an \emph{offer} only if its neighbor is a retained passive node that is currently excluded (no offer from active centers, dummies, or selected passive nodes). Thin valid offers independently to exact marginal probability $b/V \le p$ (where $p$ is the exact tree offer probability and $b := \lfloor V H / A \rfloor$ is computed from lower bounds below). If all $k$ ports offer, select the center (color $k$, adding reversal bonus $+1$); if $j < k$ ports offer, exclude the center and permit exactly its $j$ offering ports (color $j$).
+  \item \emph{Star round folds:} Unused centers reinstate excluded with $0$ permissions; $k = 1$ stars take the center and exclude the leaf; overflow composites ($m > K$) take the center and exclude all leaves; selected composites ($m \le K$, color $m$) expand to both leaves $u, v$ selected and the center (plus extra leaves) excluded with $0$ permissions; for $k \in \{3, 4\}$, excluded composites take the center and drop external marks. For $k = 2$ with an excluded composite $M$ of degree $m = i + j - 2$ carrying $c \le m - 1$ permitted external ports (with $l$ landing on leaf $u$'s $i - 1$ external ports and $c - l$ on leaf $v$'s $j - 1$ external ports, so $l = i - 1$ and $c - l = j - 1$ cannot occur simultaneously):
+  \begin{itemize}
+    \item If $l = i - 1$ (all external ports of $u$ are permitted): select $u$ (color $i$), exclude the center $w$ with $0$ permissions (color $0$), and exclude $v$ keeping its $c - l$ external permissions \emph{plus} a new permission on edge $vw$ (color $c - l + 1 \le j - 1 < j$).
+    \item Symmetrically, if $c - l = j - 1$: select $v$ (color $j$), exclude $w$ (color $0$), and exclude $u$ with color $l + 1 \le i - 1 < i$.
+    \item If neither leaf has full external permission: select $w$ (color $2$), and exclude $u, v$ keeping their respective $l$ and $c - l$ external permissions with no permission toward $w$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{proposition}[Invariant preservation and exact integer lower propagation]\label{prop:reverse}
+Reversal rules \textup{(i)--(iii)} preserve the one-sided permission invariant, produce a valid independent set of the original graph with size equal to the base reward plus all deletion-round bonuses, and are rigorously lower-bounded by propagating separate downward-rounded color masses $Y_{ic}$ in \texttt{undo}.
+\end{proposition}
+
+\begin{proof}
+In a star round, used stars consume only singly-hit passive nodes, so passive nodes remaining in ordinary flows are hit solely by dummies or unused centers (both excluded with $0$ permissions). In a deletion round, a selected passive node sends no offer, so no adjacent center can be selected or permitted on the connecting edge; an excluded passive node has no permission on its hit edge, so the center may be selected or permitted there without violating the invariant, and two adjacent centers never offer to each other. In the refined $k = 2$ split, whenever leaf $u$ is selected, all $i - 1$ of its external neighbors were excluded with no permission toward $M$ (by the invariant on $M$), while $w$ is excluded with $0$ permissions, permitting $v$ on $vw$ safely. Every branch selects exactly $1$ vertex in $\{u, v, w\}$ when $M$ is excluded and $2$ when $M$ is selected, matching the base reward accounting.
+
+For the lower calculation, maintain integer lower bounds $Y_{ic}$ on the true color-$c$ mass at degree $i$ without inferring any color by subtraction, setting $P_{ic} := \lfloor V Y_{ic} / x'_i \rfloor$ ($P_{00} := V$). All forward-to-reverse transitions (ordinary flows, hypergeometric splits $\binom{i-1}{l}\binom{j-1}{c-l}/\binom{i+j-2}{c}$ by Lemma~\ref{lem:pairing}'s port exchangeability, and deletion offers) have nonnegative coefficients; in deletion rounds, the offering-port mass among the $A$ active stubs is at least $H := \sum_{i > j}\lfloor (i - j) W_{ij} \sum_{c < j} P_{jc}/V \rfloor$, so thinning offers to $b/V$ ($b = \lfloor VH/A \rfloor$) yields exact independent binomial counts $\lfloor a \binom{k}{j} b^j (V-b)^{k-j} / V^k \rfloor$ at every active degree-$k$ center by Lemma~\ref{lem:pairing}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:indep}]
+After $t$ forward rounds, every live node occupies a connected cluster of at most $3^t$ original vertices. Each forward or reverse round uses at most $8$ adjacent-cluster messages (each simulated in $\le 2(3^t + 1)$ hops), giving total locality radius $R \le 32 T_0 (3^{T_0} + 1) + 4 < 2^{8 T_0 + 9}$ after $T_0$ rounds (including conflict-removal safeguard), so girth $g_0 = 2^{8 T_0 + 10} + 2 > 2R + 1$ guarantees exact tree balls at every vertex. Executing \texttt{independence} in \texttt{verify\_large\_girth\_indep.py} (saving checkpoints every $384$ rounds and verifying exact state match on replay) certifies the exact rational base and reversal bonuses in Table~\ref{tab:indep_detail}, establishing Theorem~\ref{thm:indep}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact certified forward-base and reverse edge-permission bonus breakdowns from \texttt{verify\_large\_girth\_indep.py} (downward decimal truncations).}
+\label{tab:indep_detail}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$d$ & Rounds $T_0$ & Base density & Reversal bonus & Certified total \\
+\midrule
+$3$ & $51{,}654$ & $0.4452562936$ & $0.0002084893$ & $> 0.445464$ \\
+$4$ & $7{,}165$ & $0.4004044000$ & $0.0004764305$ & $> 0.400880$ \\
+$5$ & $9{,}493$ & $0.3646879843$ & $0.0005886271$ & $> 0.365276$ \\
+$6$ & $12{,}641$ & $0.3355544973$ & $0.0004849886$ & $> 0.336039$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Max-Cut via finite-radius Gaussian waves and local cleanup}\label{sec:maxcut}
+
+\subsection{Finite-radius Gaussian wave and tree eigenvector coupling}
+
+For $d \in \{3, 4, 5\}$, put $b := d - 1$, $\lambda := 2\sqrt{b}$, $\rho := \lambda/d$, and $N := 10^{98}$. Assign i.i.d.\ standard normal variables $Z_w \sim \mathcal{N}(0, 1)$ to vertices $w \in V$, and initialize each vertex spin to $\operatorname{sgn}(X_v)$, where
+\begin{equation}\label{eq:wave}
+  X_v := \sum_{\dist(v, w) \le N} (-1)^{\dist(v, w)} b^{-\dist(v, w)/2} Z_w.
+\end{equation}
+On any tree ball of radius $N + 40$ (guaranteed when girth $g \ge 2 \cdot 10^{98} + 82$), flip signs of spins and normals on one bipartition class for analysis only; then coefficients are $+b^{-\dist(v,w)/2}$, cut edges correspond to \emph{agreement} (good edges), and uncut edges correspond to \emph{opposite signs} (bad edges).
+
+Center a sphere $\mathcal{S}$ of radius $R := 40$ at one endpoint of a tested edge. For each $w \in \mathcal{S}$, let $Z'_w$ be the normalized sum of $Z_u b^{-l/2}$ over outward descendants $u$ of $w$ at depths $0 \le l \le N - 2R$ (unit variance, mutually independent across $w \in \mathcal{S}$), and define the interior comparison field
+\[
+  Y_v := \sqrt{\frac{b}{d}} \sum_{w \in \mathcal{S}} b^{-\dist(v, w)/2} Z'_w.
+\]
+Direct path counting shows $\mathrm{Var}(Y_v) = 1$, every interior vertex satisfies the exact eigenvector identity $\sum_{u \sim v} Y_u = \lambda Y_v$, and interior vertices at distance $l$ have covariance $C_l = (1 + \frac{d-2}{d}l) b^{-l/2}$ (so $C_1 = \rho$ and $1 - C_2 = (d-2)^2/(db) =: s^2$). Because the aligned $X_v$ equals $\sqrt{(d/b)(N - 2R + 1)}\, Y_v$ plus an independent residual whose variance fraction is at most $(2R + 1)/N$, the probability that $\operatorname{sgn}(X_v) \ne \operatorname{sgn}(Y_v)$ is at most $\sqrt{(2R + 1)/N}$; even summing over all vertices in the radius-$40$ sphere ($< 5^{41}$ vertices) gives disagreement probability $< 10^{-12}$.
+
+By the eigenvector identity and distance equality on $\mathbb{T}_d$, conditioning on an edge's aligned endpoints $(Y_u, Y_v) = (x, -y)$ ($x, y > 0$) makes the $b$ other neighbors of $u$ distributed as common mean $(\lambda x + y)/b$ plus $b$ centered equicorrelated Gaussians of marginal variance $\frac{b-1}{b} s^2 = \frac{(d-2)^3}{d b^2}$ and pairwise correlation $-1/(b-1)$ (equivalently $b$ i.i.d.\ $\mathcal{N}(0, s^2)$ variables minus their sample mean), with standardized distance from zero
+\begin{equation}\label{eq:std_t}
+  t = (\lambda x + y)\sqrt{\frac{d}{(d-2)^3}}.
+\end{equation}
+Moreover, conditional on an edge, sibling contrast vectors at distinct tree nodes are mutually independent. Before cleanup, the cut fraction of $Y$ is $1 - \arccos(\rho)/\pi$, and no vertex has all $d$ edges bad (by $\sum_{u \sim v} Y_u = \lambda Y_v$). Every cleanup rule below has radius $\le 25$, staying strictly inside the comparison sphere (so total radius $\le N + 40$ and error reserve $10^{-12}$ suffices).
+
+\subsection{Cubic graphs (\texorpdfstring{$d = 3$}{d = 3}): two-pass alternating-path cleanup}
+
+\emph{Pass 1:} Call a vertex \emph{active} if it has exactly $2$ bad edges, and consider the subgraph $H_{\mathrm{act}}$ of bad edges between active vertices (maximum degree $\le 2$). On each path component of $H_{\mathrm{act}}$ with $n \le 10$ vertices, flip a maximum independent set starting from the endpoint of smaller fresh i.i.d.\ rank ($\lceil n/2 \rceil$ flips); on paths with $n \ge 11$, flip the vertices at distances $0, 2, 4$ from either end ($6$ nonadjacent flips, decidable within radius $12$); ignore cycles. In the comparison field $Y$, two active vertices cannot share a good edge (otherwise aligned values $x, y > 0$ would satisfy $x > \lambda y$ and $y > \lambda x$), so every flip adds $+1$ to the cut. Letting $P_k$ be the density (per graph edge) of unoriented length-$k$ paths in $H_{\mathrm{act}}$, checking $1 \le n \le 10$, $n \ge 11$, and cycles of length $> 10$ (no shorter cycles exist) shows the Pass~1 gain is at least
+\[
+  P_0 - P_1 + P_2 - P_3 + P_4 - P_5 + P_6 - P_7 + P_8 - P_9.
+\]
+With $\alpha := \arccos(\sqrt{8}/3)$ and $\beta := \arccos(5/6)$, any fixed pair of neighbors are both bad with probability $(2\alpha - \beta)/(2\pi)$ (disjoint across the $3$ pairs at a vertex), so the initial sign cut plus $P_0$ equals exactly $1 + (\alpha - \beta)/\pi$. For $1 \le k \le 9$, the joint density of an opposite-sign edge $(x, -y)$ (summing both orientations) is $D(x, y) := \frac{3}{\pi}\exp\bigl(-(9x^2 + 9y^2 + 6\lambda xy)/2\bigr)$, and the transition kernel for a positive $x$ with predecessor $-y$ to have a negative child $-z \le 0$ (unique since the two children sum to $\lambda x + y > 0$ and each has conditional variance $1/12$) is $K(x, y, z) := \sqrt{24/\pi}\exp\bigl(-3(2z + \lambda x + y)^2/2\bigr)$. Thus $\mathbb{E}[P_k]$ is the positive-orthant integral over $(x_0, \dots, x_k, z_L, z_R) \in \mathbb{R}_+^{k+3}$ of $D(x_0, x_1) K(x_0, x_1, z_L) \prod_{r=1}^{k} K(x_r, x_{r-1}, x_{r+1})$ (identifying $x_{k+1} = z_R$).
+
+\begin{lemma}[{Rigorous midpoint and tail bounds for $\mathbb{E}[P_k]$}]\label{lem:midpoint}
+Writing the integrand of $\mathbb{E}[P_k]$ ($m := k + 3$) as a positive constant times $e^{-q(x)}$ with $q(x) = x^\top A x$ ($A \succeq 0$ entrywise nonnegative), the matrix $A$ satisfies $6 \le A_{ii} \le 22$ and row sums at most $54$ (hence $\tr(A) \le 22m$ and $\|Ax\|^2 \le 54 q(x)$). Letting $M$ be the exact midpoint Riemann sum of mesh $h := 1/160$ over $[0, 3/2]^m$ and $\eta := 10 h^2$,
+\begin{equation}\label{eq:mid_bound}
+  \left(1 - \frac{22 m h^2}{12}\right) M \le \mathbb{E}[P_k] \le \frac{(1 + \eta)^{\lceil m/2 \rceil}}{1 - 2m \cdot 10^{-6}} M.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Each kernel $K$ contributes $\frac{3}{2}(2, \lambda, 1)^\top(2, \lambda, 1)$ to $A$, and $D$ contributes $\frac{9}{2}$ diagonally and $(9+3\lambda)/2$ to row sums; every coordinate appears at most once as center, predecessor, and child, confirming $6 \le A_{ii} \le 22$ and row sum $\le 54$. Conditioned on the remaining coordinates, each coordinate's density has a decreasing exponential tilt relative to $e^{-6 t^2}$, so truncating at $3/2$ loses at most $e^{-6(3/2)^2} = e^{-27/2} < 2 \cdot 10^{-6}$ per coordinate (union bound $2m \cdot 10^{-6}$). On a grid cell $x + u$ ($u \sim \mathrm{Unif}[-h/2, h/2]^m$), Jensen's inequality gives $\mathbb{E}[e^{-q(x+u)}] \ge e^{-q(x)}(1 - h^2 \tr(A)/12)$. Conversely, dropping $-u^\top A u \le 0$ and using $\sinh(t)/t \le e^{t^2/6}$ yields $\mathbb{E}[e^{-(1+\eta)q(x+u)}] \le e^{-(1+\eta)q(x) + (1+\eta)^2 h^2 \|Ax\|^2 / 6} \le e^{-q(x)}$ (since $9(1+\eta)^2 \le 10$); rescaling $x \mapsto (1+\eta)^{-1/2} x$ over $\mathbb{R}_+^m$ yields the upper bound in~\eqref{eq:mid_bound}.
+\end{proof}
+
+\emph{Pass 2:} After Pass~1, consider every vertex $y$ with exactly $1$ originally bad edge whose bad neighbor did not flip and at least one originally good neighbor flipped in Pass~1. Flip every such candidate that has no Pass~2 candidate across its originally bad edge, and the lower-ranked vertex of each conflicting candidate pair (a matching). This flips at least half of all Pass~2 candidates, each gaining $\ge 1$. On an ordered good edge $(x, y)$ (aligned positive), consider the event that both other neighbors $-u, -v$ of $x$ are negative and inactive (forcing $x$ to flip as an isolated Pass~1 vertex, with $y = \lambda x + u + v > \lambda x$), while one other neighbor $-z$ of $y$ is negative and inactive. Then the remaining neighbor $w = \lambda y - x + z > (\lambda - 1/\lambda) y > y$ is positive and inactive (as activity would require $y > \lambda w$), making $x$ the unique Pass~1 witness for $y$. Putting $F(t) := 2\bar{\Phi}(\sqrt{3}\,t)$ and changing variables $(x, y, u) \mapsto (x, u, v)$ (Jacobian $1$) gives the Pass~2 edge-fraction lower bound
+\[
+  \iiint_{\mathbb{R}_+^3} \frac{3}{\pi} e^{-[x^2 + 9(y - \rho x)^2]/2} \sqrt{\frac{6}{\pi}}\, e^{-3(u-v)^2/2} \bigl(1 - F(\lambda u + x)\bigr)\bigl(1 - F(\lambda v + x)\bigr) F(\lambda y - x)\bigl(1 - F(y)\bigr)\,dx\,du\,dv,
+\]
+with $y = \lambda x + u + v$. Together, \texttt{cubic\_paths} ($> 0.9128865$) and \texttt{cubic\_extra} ($> 0.0000346$) certify $c_\infty(3) \ge 0.912920$.
+
+\subsection{Degrees \texorpdfstring{$d = 4$}{d = 4} and \texorpdfstring{$d = 5$}{d = 5}: priority-charged flips}
+
+Let $j$ be the number of originally bad edges incident to a vertex (individual flip gain $2j - d$). Simultaneous flips across a bad edge lose $2$ relative to the sum of individual gains (good-edge simultaneous flips gain $\ge 0$).
+\begin{itemize}
+  \item For $d = 4$, flip every vertex with $j = 3$ (individual gain $+2$, distributed as $4/3$ per directed bad edge across both ends; subtract $2$ per bad edge joining two $j = 3$ vertices).
+  \item For $d = 5$, flip every vertex with $j = 4$ (individual gain $+3$, $3/2$ per directed bad edge) and flip a vertex with $j = 3$ (individual gain $+1$, $2/3$ per directed bad edge) iff it has no bad neighbor with $j = 4$ and has smaller fresh rank than every bad neighbor with $j = 3$. Whenever a $j = 3$ candidate fails to flip, charge its lost $1$ unit to a bad edge connecting it either to a $j = 4$ neighbor or to a smaller-ranked $j = 3$ neighbor; each bad edge between two candidates is charged at most once, and each bad edge between two $j = 4$ vertices loses $2$.
+\end{itemize}
+For a bad edge $(x, -y)$ with standardized argument $t = (\lambda x + y)\sqrt{d/(d-2)^3}$ at $x$, let $T_{b, r}(t)$ be the probability that $r$ specified standardized centered children ($b$ variables of correlation $-1/(b-1)$) all lie below $-t$. Then $T_{b, 1} = \bar{\Phi}$ and differentiating with respect to the boundary coordinate yields the exact recursion
+\begin{equation}\label{eq:Tbr}
+  T_{b, r}(t) = \int_t^\infty r \phi(s)\, T_{b-1, r-1}\!\left(\sqrt{\frac{b}{b-2}}\,s\right)\,ds \qquad (2 \le r < b).
+\end{equation}
+Define $F_x, H_x, G_x$ by $(F, H, G) = (3 T_{3,2}, 3 T_{3,2}, 4 T_{3,2})$ at $d = 4$, and $(F, H, G) = (6 T_{4,2} - 8 T_{4,3},\ 4 T_{4,3},\ 4 T_{4,2} - 2 T_{4,3})$ at $d = 5$ (all three functions are decreasing in $t$ by monotone coupling). By conditional independence across a bad edge, the cleanup gain per edge is at least
+\[
+  \iint_{\mathbb{R}_+^2} \frac{d}{\pi(d-2)}\exp\!\left(-\frac{d[d(x^2 + y^2) + 2\lambda xy]}{2(d-2)^2}\right) \left(\frac{G_x + G_y}{2} - F_x F_y - H_x H_y\right)\,dx\,dy.
+\]
+Outside $[0, 3/2]^2$, the larger coordinate forces $t \ge 5/2$, so $F \le 4\bar{\Phi}(5/2) < 1/6$ and $F_x F_y + H_x H_y \le 2 F_x F_y \le (F_x + F_y)/3 \le (G_x + G_y)/2$, making the integrand nonnegative outside $[0, 3/2]^2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:maxcut}]
+In \texttt{verify\_large\_girth\_indep.py}, fixed-point arithmetic at scale $Q = 10^{15}$ certifies Machin's $\pi$ bounds, base-$1000$ repeated-squaring lower bounds \texttt{expneg} (error $\le 2/Q$ via $(1 - v/2^{60})^{2^{60}}$ at scale $Q^3$), recursive monotone survival tables \texttt{gauss\_tables} on mesh $1/5000$ through $8$ (omitted tail $\bar{\Phi}(8) < 1/Q$), exact propagated error $< 10^{-9}$ for \texttt{cubic\_paths}, conservative box lower sums in \texttt{cubic\_extra} (mesh $1/400$) and \texttt{other\_cut} (mesh $1/320$ on $[0, 3/2]^2$), and the $10^{-12}$ finite-coupling margin. Subtracting $10^{-12}$ certifies $c_\infty(3) > 0.912920$, $c_\infty(4) > 0.844349$, and $c_\infty(5) > 0.812440$.
+\end{proof}
+
+\section{Independent exact integer enclosures of Harangi's RSB upper bounds}\label{sec:rsb}
+
+For clean two-sided reference in Table~\ref{tab:main}, \texttt{verify\_large\_girth\_indep.py} independently encloses the discrete RSB interpolation upper formulas of Harangi~\cite{Har22} (examples 11, 20, 24, and 29, converted to exact integers at scale $J = 10^{13}$) and~\cite{Har25} (Table~2 parameters at scale $10^5$) using outward-rounded $70$-bit and $90$-bit binary square-root power enclosures (\texttt{independence\_upper} at scale $10^{24}$ and \texttt{maxcut\_upper} at scale $10^{32}$). Because every star expectation is rounded upward and every edge expectation downward before testing $S^2(1/\lambda_0)^{2vM} \le E^d$ (independence) and $S^2 \le E^d z^{dm(1-u)}$ (Max-Cut), every decimal in the rightmost column of Table~\ref{tab:main} is a mathematically safe upper bound assuming Harangi's interpolation theorems.
+
+\section{Reproducibility and finite high-girth graph tests}\label{sec:verify}
+
+All finite integer certificates are verified without floating-point operations by the bundled standalone standard-library script \texttt{verify\_large\_girth\_indep.py} (SHA-256 digest \texttt{327b936a17254c18\allowbreak 866aaf9680eb4e61\allowbreak 1b9c288440c47914\allowbreak 0872b02917699682}). On Linux with Python 3.10 or later, run
+\begin{center}
+  \texttt{python3 -I -B verify\_large\_girth\_indep.py}\\
+  \texttt{python3 -I -B -O verify\_large\_girth\_indep.py}
+\end{center}
+The script caps virtual address space at $235{,}000{,}000$ bytes immediately after importing \texttt{resource}, uses pure integers and \texttt{fractions.Fraction}, raises \texttt{ArithmeticError} on any failed \texttt{require} check (unaffected by \texttt{-O}), and uses zero external data files or random samples. Independent replay on Linux (Python 3.14.4) passed all $2{,}253{,}836$ exact checks with $0$ failures in $67.3$\,s (normal, peak RSS $46{,}404$\,KiB) and $70.0$\,s (\texttt{-O}, peak RSS $46{,}408$\,KiB).
+
+In addition to certifying all bounds in Table~\ref{tab:main}, \texttt{graph\_checks} verifies exact degrees and girths ($5, 6, 7$) on the Petersen, Heawood, and McGee graphs, integrates every coin of the stopped first deletion round over all $2^9$ two-hop configurations around every root (matching the integer binomial bonus to its last floor), executes explicit realizations of the cubic fold-and-restore traces (checking every edge of the output independent set), evaluates the exact $a + b\sqrt{2}$ spin filter on deterministic labels, and tests cut-size monotonicity of the two-pass cubic cleanup across all $2^{10}$ and $2^{14}$ sign patterns on Petersen and Heawood and $1{,}024$ patterns on McGee. Independent $400{,}000$-sample Monte Carlo checks of the exact comparison star at $d = 4, 5$ additionally confirmed the Max-Cut lower integrals ($0.84489$ and $0.81311$ versus our conservative certified $0.844349$ and $0.812440$).
+
+\begin{thebibliography}{99}
+
+\bibitem{BKL19}
+J.~Balogh, A.~Kostochka, and X.~Liu, \emph{Cubic graphs without large independent sets}, Electron. J. Combin. \textbf{26} (2019), no.~1, P1.43.
+
+\bibitem{Cso16}
+E.~Cs\'oka, \emph{Independent sets and cuts in large-girth regular graphs}, \href{https://arxiv.org/abs/1602.02747}{arXiv:1602.02747} (2016).
+
+\bibitem{CFNS25}
+E.~Cs\'oka, P.~T.~Fekete, Z.~L.~Nagy, and L.~Szemer\'edi, \emph{Bisection width, max-cut and internal partitions of $5$-regular graphs}, \href{https://arxiv.org/abs/2509.08531}{arXiv:2509.08531} (2025).
+
+\bibitem{CGHV15}
+E.~Cs\'oka, B.~Gerencs\'er, V.~Harangi, and B.~Vir\'ag, \emph{Invariant Gaussian processes and independent sets on regular graphs of large girth}, Random Structures Algorithms \textbf{47} (2015), 284--303, \href{https://arxiv.org/abs/1305.3977}{arXiv:1305.3977}.
+
+\bibitem{FGRV25}
+E.~Farhi, S.~Gutmann, D.~Ranard, and B.~Villalonga, \emph{Lower bounding the MaxCut of high girth $3$-regular graphs using the QAOA}, \href{https://arxiv.org/abs/2503.12789}{arXiv:2503.12789} (2025).
+
+\bibitem{GL18}
+D.~Gamarnik and Q.~Li, \emph{On the max-cut of sparse random graphs}, Random Structures Algorithms \textbf{52} (2018), 219--262, \href{https://arxiv.org/abs/1411.1698}{arXiv:1411.1698}.
+
+\bibitem{GH25}
+B.~Gerencs\'er and V.~Harangi, \emph{Boosted second moment method in random regular graphs}, \href{https://arxiv.org/abs/2510.12600}{arXiv:2510.12600} (2025).
+
+\bibitem{Har22}
+V.~Harangi, \emph{Improved replica bounds for the independence ratio of random regular graphs}, J. Stat. Phys. \textbf{190} (2023), 60, \href{https://arxiv.org/abs/2204.01353}{arXiv:2204.01353}.
+
+\bibitem{Har25}
+V.~Harangi, \emph{RSB bounds on the maximum cut}, \href{https://arxiv.org/abs/2506.21296}{arXiv:2506.21296} (2025).
+
+\bibitem{HW18}
+C.~Hoppen and N.~Wormald, \emph{Local algorithms, regular graphs of large girth, and random regular graphs}, Combinatorica \textbf{38} (2018), 619--664, \href{https://arxiv.org/abs/1308.0266}{arXiv:1308.0266}.
+
+\bibitem{MRS26}
+F.~Morone, M.~Rawat, and D.~Sels, \emph{Whither quantum advantage? New classical lower bounds for Max-Cut on large-girth $3$-regular graphs}, \href{https://arxiv.org/abs/2610.17236}{arXiv:2610.17236} (2026).
+
+\end{thebibliography}
+
+\end{document}
