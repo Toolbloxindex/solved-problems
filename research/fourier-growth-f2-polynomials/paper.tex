@@ -1,0 +1,272 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\rk}{\operatorname{rank}}
+
+\hypersetup{
+  pdftitle={Sharp Bias-Sensitive Level-One Bounds, Improved Cubic Bases, and Multi-Block Symmetry for Fourier Growth of Binary Polynomial Phases},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Fourier growth, binary polynomials, Boolean function analysis, Walsh spectrum, block-symmetric polynomials, polynomial matrix rank}
+}
+
+\title[Absolute Fourier Growth of Binary Polynomial Phases]{Sharp Bias-Sensitive Level-One Bounds, Improved Cubic Bases, and Multi-Block Symmetry for Fourier Growth of Binary Polynomial Phases}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 42C10, 68Q17; Secondary 06E30, 15A03}
+\keywords{Fourier growth, binary polynomial phases, Walsh spectrum, block-symmetric polynomials, polynomial matrix rank}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent two-family adversarial auditing, exposition, and exact verification scripting. Every rational threshold, polynomial identity, finite enumeration, and block-spectrum check is certified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_fourier\_growth\_f2.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish three quantitative advances on the level-$k$ absolute Fourier weight $L_k := \sum_{|S| = k} |\widehat{f}(S)|$ of binary polynomial phases $f = (-1)^p : \mathbb{F}_2^n \to \{-1, 1\}$ of multilinear degree at most $d \ge 1$ (while the general $O(d^2)$ level-two and $(C d)^k$ all-levels conjectures remain open). First, via an orthogonal-subspace filtration for $\mathbb{F}_2$-polynomial matrices, we prove the matrix-rank inequality $\sum_i |\widehat{r}(\{i\})| \le d\,\mathbb{E} r$, yielding the exact bias-sensitive first-level bound $L_1 \le d(1 - |\mathbb{E} f|)$, attained by the $d$-bit conjunction for every $d \ge 1$. Second, separating high-marginal coordinates in the derivative-intersection recurrence via marginal-preserving product type classes lowers the universal exponential base for cubics from the $3 + 2\sqrt{2}$ benchmark of Lee, Lovett, Nareddy, and Viola (2026) combined with Becker, Slote, Volberg, and Zhang (2024) down to $5731/1000$, yielding $L_k \le (1 - |\mathbb{E} f|)(6731 \cdot 2^{d - 3}/1000 - 1)^k$ for all $d \ge 3$ and $L_2 < 53/5$ for cubics (using a self-contained proof of quadratic level-$4$ extrema that avoids a small-dimension caveat in the literature). Third, for polynomials invariant under independent permutations within $m$ blocks of sizes at least $b$, dyadic conditional pairing and multi-scale telescoping prove $L_k \le (1032 d)^k \exp(\min(k, m)^2 d^2 / b)$, giving $L_2 \le (9288 d)^2$ uniformly in $m$ whenever $b \ge d^2$. All finite checks are certified without floating-point arithmetic by \texttt{verify\_fourier\_growth\_f2.py}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a Boolean phase $f = (-1)^p : \F_2^n \to \{-1, 1\}$ where $p \in \F_2[x_1, \ldots, x_n]$ has multilinear degree at most $d \ge 1$, write $\chi_S(x) := (-1)^{\sum_{i \in S} x_i}$, $a_S := |\widehat{f}(S)| = |\E_x[f(x)\chi_S(x)]|$, $\mu := |\E f|$,
+\[
+L_k := L_{1, k}(f) := \sum_{|S| = k} a_S \qquad (k \ge 1), \qquad Z_f(t) := \sum_{S \subseteq [n]} a_S t^{|S|}.
+\]
+Bounding $L_k$ for degree-$d$ binary polynomial phases is a central problem in Boolean function analysis and pseudorandomness~\cite{CHHL2019,CHLT2019,BIJLSV2021,BSVZ2024,CHLLTV2026}. Chattopadhyay, Hatami, Lovett, and Tal~\cite{CHLT2019} conjectured $L_2 \le O(d^2)$, and B\l asiok, Ivanov, Jin, Lee, Servedio, and Viola~\cite{BIJLSV2021} conjectured $L_k \le (C d)^k$ for an absolute constant $C$ (proving it for fully symmetric and read-$\Delta$ polynomials). For general polynomials, Chattopadhyay et al.~\cite{CHHL2019} proved $L_k \le (k 2^{3d})^k$; recently, Lee, Lovett, Nareddy, and Viola~\cite{LLNV2026} removed the factor $k$ via the degree-reduction recurrence $B \mapsto 1 + 2 B$, which combined with the exact quadratic base $B_2 = 1 + \sqrt{2}$ of Becker, Slote, Volberg, and Zhang~\cite{BSVZ2024} yields $(2 + \sqrt{2}) 2^{d - 2} - 1$ (specifically $3 + 2\sqrt{2} \approx 5.8284$ for cubics). Meanwhile, Chattopadhyay et al.~\cite{CHLLTV2026} bounded the \emph{signed} level-$k$ norm by $(16 d)^k$ while explicitly keeping absolute growth $L_k \le (C d)^k$ open.
+
+While the general $O(d^2)$ and $(C d)^k$ conjectures remain open here, we prove three sharp and quantitative advances across level one, general and cubic exponential bases, and multi-block symmetric polynomials.
+
+\begin{theorem}[Polynomial-matrix rank inequality and sharp bias-sensitive level one]\label{thm:level1}
+Let $A(x)$ be a rectangular matrix over $\F_2$ whose entries have multilinear degree at most $d$, and let $r(x) := \rk_{\F_2}(A(x))$ be its integer rank. Then
+\begin{equation}\label{eq:rank}
+\sum_{i=1}^n |\widehat{r}(\{i\})| \le d\,\E r.
+\end{equation}
+Consequently, every degree-$d$ binary polynomial phase $f = (-1)^p$ satisfies
+\begin{equation}\label{eq:level1}
+L_1(f) \le d(1 - \mu),
+\end{equation}
+with equality attained for every $d \ge 1$ by the $d$-bit conjunction $\mathrm{AND}_d$. Moreover, the same upper bound $d(1 - \mu)$ holds for $\sum_{S \in \mathcal{I}} a_S$ over any linearly independent family $\mathcal{I} \subset \F_2^n$.
+\end{theorem}
+
+\begin{theorem}[Improved cubic and higher-degree exponential bases]\label{thm:cubic}
+Set $B_1 := 1$, $B_2 := 1 + \sqrt{2}$, and $B_d := \frac{6731}{1000}\, 2^{d - 3} - 1$ for $d \ge 3$. Then every degree-$d$ binary polynomial phase $f$ satisfies
+\[
+Z_f(1 / B_d) \le 1 \qquad\text{and}\qquad L_k(f) \le (1 - \mu) B_d^k \quad (k \ge 1).
+\]
+In particular, $B_3 = 5731/1000 < 3 + 2\sqrt{2}$, and every cubic phase satisfies $L_2(f) < 53/5$ (while the XOR of six disjoint $3$-bit conjunctions achieves $L_2 = 15309/4096 > 21/8$, and any universal cubic base satisfies $B \ge (2^{1/3} - 1)^{-1}$).
+\end{theorem}
+
+\begin{theorem}[Block-symmetric polynomials with arbitrarily many blocks]\label{thm:blocks}
+Suppose $p : \F_2^n \to \F_2$ of total degree at most $d \ge 1$ is invariant under independent coordinate permutations within $m$ disjoint blocks of sizes $n_1, \ldots, n_m \ge N \ge 1$. Putting $R := \min(k, m)$,
+\[
+L_k(f) \le (1032 d)^k \exp\left(\frac{R^2 d^2}{N}\right).
+\]
+In particular, $L_k(f) \le (3096 d)^k$ whenever $N \ge k d^2$, and $L_2(f) \le (9288 d)^2$ uniformly in the number of blocks $m$ whenever $N \ge d^2$ (where the order $d^2$ is necessary for blocks of size $d^2$, with a shifted-step witness achieving $L_k \ge (d/16)^k$).
+\end{theorem}
+
+\section{Polynomial-matrix rank filtration (Proof of Theorem~\texorpdfstring{\ref{thm:level1}}{1})}\label{sec:rank}
+
+\begin{proof}[Proof of Theorem~\ref{thm:level1}]
+Replacing each input $x_i$ by $x_i + 1$ as needed preserves entry degrees $\le d$ and ensures $\widehat{r}(\{i\}) \ge 0$ for every $i \in [n]$, so~\eqref{eq:rank} is equivalent to $\sum_{x \in \F_2^n} (n - 2|x|) r(x) \le d \sum_{x \in \F_2^n} r(x)$. At each $x \in \F_2^n$, choose a full-rank factorization $A(x) = U_x V_x$ with inner dimension $r(x)$, so both $V_x$ and $U_x^\top$ are surjective onto $\F_2^{r(x)}$. Equip $H := \bigoplus_{x \in \F_2^n} \F_2^{r(x)}$ with the standard nondegenerate dot product ($\dim_{\F_2} H = \sum_x r(x)$).
+
+For any integer $t$, define two subspaces of $H$:
+\[
+W_1(t) := \bigl\{(V_x v(x))_x : \deg v \le t\bigr\},
+\qquad
+W_2(t) := \bigl\{(U_x^\top u(x))_x : \deg u \le n - 1 - d - t\bigr\},
+\]
+where vector polynomials of negative degree are zero. Under inclusion order, the evaluation matrix of squarefree monomials of degree $\le t$ on the Hamming ball $\{x : |x| \le t\}$ is unitriangular, so vector values $v(x)$ can be prescribed arbitrarily on $\{|x| \le t\}$. By surjectivity of each $V_x$, $\dim W_1(t) \ge \sum_{|x| \le t} r(x)$, and identically $\dim W_2(t) \ge \sum_{|x| \le n - 1 - d - t} r(x)$.
+
+For any $v, u$ with $\deg v \le t$ and $\deg u \le n - 1 - d - t$, the inner product in $H$ is
+\[
+\sum_{x \in \F_2^n} u(x)^\top U_x V_x v(x) = \sum_{x \in \F_2^n} u(x)^\top A(x) v(x) = 0 \pmod{2},
+\]
+because every monomial of $u(x)^\top A(x) v(x)$ has degree at most $(n - 1 - d - t) + d + t = n - 1 < n$ and hence has even support on $\F_2^n$. Thus $W_1(t) \perp W_2(t)$ in $H$, giving $\dim W_1(t) + \dim W_2(t) \le \dim H$, or
+\[
+\sum_{|x| \le t} r(x) \le \sum_{|x| \ge n - d - t} r(x).
+\]
+Summing this inequality over $t = -d, -d + 1, \ldots, n$, a point $x$ of weight $w = |x| \in \{0, \ldots, n\}$ appears $n - w + 1$ times on the left and $d + w + 1$ times on the right, yielding $\sum_x (n - 2|x|) r(x) \le d \sum_x r(x)$ and proving~\eqref{eq:rank}.
+
+Applying~\eqref{eq:rank} to the $1 \times 1$ matrix of whichever of $p, 1 + p$ has smaller support gives $\E r = (1 - \mu)/2$ and $2|\widehat{r}(\{i\})| = a_{\{i\}}$, proving~\eqref{eq:level1}. Equality holds for $\mathrm{AND}_d$, which has $\mu = 1 - 2^{1 - d}$ and $a_S = 2^{1 - d}$ for every nonempty $S \subseteq [d]$ ($L_1 = d 2^{1 - d}$). Finally, extending any linearly independent set $\mathcal{I} \subset \F_2^n$ to a basis and making an invertible linear change of variables (preserving $\deg p \le d$ and $\mu$) gives $\sum_{S \in \mathcal{I}} a_S \le d(1 - \mu)$.
+\end{proof}
+
+\section{Quadratic extrema, weighted derivative splitting, and Theorem~\texorpdfstring{\ref{thm:cubic}}{2}}\label{sec:cubic}
+
+\subsection{Self-contained quadratic bounds}\label{subsec:quad}
+For a quadratic $p$, its alternating polar form $p(x + y) + p(x) + p(y) + p(0)$ has even rank $h$ and kernel $K$. Squaring $|\widehat{f}(S)|^2 = 2^{-n} \sum_{y \in K} (-1)^{p(y) + p(0)} \chi_S(y)$ shows that $\operatorname{supp}(\widehat{f})$ is an affine $h$-flat in $\F_2^n$ on which every nonzero magnitude equals $2^{-h/2}$. Bijective projection onto $h$ information coordinates gives
+\begin{equation}\label{eq:quad-Z}
+Z_f(t) \le 2^{-h/2}(1 + t)^h \quad (0 \le t \le 1), \qquad Z_f(\sqrt{2} - 1) \le 1.
+\end{equation}
+
+We also require the exact quadratic maxima $M_1 = 3/2$, $M_2 = 21/8$, and $M_4 = 715/64$ (attained by $e_2$ on $n = 3$, $e_2 + e_1$ on $n = 7$, and $e_2$ on $n = 13$). As written,~\cite[Lemma~5]{BSVZ2024} states that any affine $h$-flat contains at most $\binom{h + 1}{k}$ weight-$k$ points; however, the $2$-flat $\{(a, b, 1 + a, 1 + b)\}$ has $4 > \binom{3}{2}$ points of weight $2$ (and a single weight-$4$ point at $h = 0$ exceeds $\binom{1}{4} = 0$). Writing the $h$-flat as $(z, L(z))$ ($z \in \F_2^h$, $L$ affine) avoids this caveat:
+\begin{itemize}
+\item For $k = 4$ and $h \ge 10$: if some extra affine coordinate $L_m(z)$ is nonzero on $\{|z| = 4\}$, either $L_m \equiv 1$ there (losing all $\binom{h}{4}$ weight-$4$ inputs) or two coordinates have distinct linear coefficients in $L_m$, so swapping them across any $3$-subset of the remaining $h - 2$ coordinates loses at least $\binom{h - 2}{3}$ weight-$4$ inputs. Since $\binom{h - 2}{3} \ge 1 + h + \binom{h}{2}$ for all $h \ge 10$, the total count is at most $\binom{h}{4} + \binom{h}{3} = \binom{h + 1}{4}$. If instead every $L_m$ vanishes on $\{|z| = 4\}$, swapping shows each $L_m$ is $0$ or parity $\sum z_i$, so even $z$ contributes only $|z| = 4$ and odd $z$ contributes at most one odd layer ($\le \binom{h}{3}$), again yielding $\le \binom{h + 1}{4}$.
+\item For $k = 4$ and $h < 10$ (or $k = 2$ and $h \le 2$), the projection bound $\sum_{i=0}^k \binom{h}{i}$ suffices directly. Since $2^{-j}\binom{2j + 1}{k}$ is nonincreasing from $j = 1, 3, 6$ for $k = 1, 2, 4$, checking the finite prefixes in \nolinkurl{verify_fourier_growth_f2.py} certifies $M_1 = 3/2$, $M_2 = 21/8$, and $M_4 = 715/64$.
+\end{itemize}
+
+\subsection{Weighted coordinate splitting and proof of Theorem~\texorpdfstring{\ref{thm:cubic}}{2}}\label{subsec:split}
+Fix $t \in (0, 1]$ such that every phase $g$ of degree at most $d - 1$ satisfies $Z_g(t) \le 1$. For any fixed index set $I$, assignments $z, w \in \F_2^I$ producing restrictions $f_z, f_w$, and shift $h$ on $[n] \setminus I$, the product $g(x) := f_z(x + h) f_w(x)$ has degree at most $d - 1$. Expanding $\widehat{f_z}(A)\widehat{f_w}(B) = \E_h[\chi_A(h)\widehat{g}(A \triangle B)]$ and averaging over $z, w$ gives the intersection bound~\cite{LLNV2026}
+\begin{equation}\label{eq:inter}
+a_{I \cup A} a_{I \cup B} \le \E_{z, w, h}|\widehat{g}(A \triangle B)| \qquad (A, B \subseteq [n] \setminus I).
+\end{equation}
+
+Partition $[n] = U \sqcup V$, and let $b, x > 0$ satisfy $2/b \le t$ and $2x/(1 + x^2) \le t$. Fix $I \subseteq V$ and sum over ordered pairs $(S, T)$ with $(S \cap T) \cap V = I$. For each symmetric difference $D = S \triangle T$, each coordinate in $V \setminus I$ contributes $2/b$ if in $D$ and $1$ otherwise, while each coordinate in $U$ contributes $2x$ if in $D$ and $1 + x^2$ otherwise (allowing $i \in S \cap T \cap U$). Factoring out $(1 + x^2)^{|U|}$ and applying~\eqref{eq:inter} with $Z_g(t) \le 1$ proves
+\begin{equation}\label{eq:weighted-pair}
+\sum_{(S \cap T) \cap V = I} a_S a_T\, b^{-|(S \triangle T) \cap V|} x^{|S \cap U| + |T \cap U|} \le (1 + x^2)^{|U|}.
+\end{equation}
+
+Let $\mathcal{A}$ be any family of sets with $|S \cap V| = r$ and $|S \cap U| = s$ for all $S \in \mathcal{A}$, and write $W := \sum_{S \in \mathcal{A}} a_S > 0$. Draw $S, T \in \mathcal{A}$ independently with probabilities $a_S / W$, and set $P_I := \Prob((S \cap T) \cap V = I) \le \beta_I^2$, where $\beta_I := \Prob(I \subseteq S)$ ($I \subseteq V$). Restricting~\eqref{eq:weighted-pair} to $\mathcal{A}$ yields $W^2 P_I \le b^{2(r - |I|)} x^{-2s} (1 + x^2)^{|U|}$, and taking geometric means with $P_I \le \beta_I^2$ gives
+\begin{equation}\label{eq:gm-step}
+W P_I \le \beta_I\, b^{r - |I|} x^{-s} (1 + x^2)^{|U|/2}.
+\end{equation}
+(When $U = \varnothing$, summing~\eqref{eq:gm-step} over $I$ yields $W \le (1 + b)^r$, recovering the recurrence $B \mapsto 1 + 2 B$ of~\cite{LLNV2026}.) For any $\theta \in (0, 1)$, the thinned probabilities $\nu_I := \beta_I \theta^{|I|} (1 - \theta)^{r - |I|}$ satisfy $\sum_{I \subseteq V} \nu_I = 1$. Writing~\eqref{eq:gm-step} as $W \le x^{-s}(1 + x^2)^{|U|/2} (b/(1 - \theta))^{r - |I|} \theta^{-|I|} (\nu_I / P_I)$ on $\{P_I > 0\}$ and taking the $P$-weighted geometric mean (using $\prod (\nu_I / P_I)^{P_I} \le \sum \nu_I = 1$) gives, with $J := \sum_I |I| P_I = \sum_{i \in V} \Prob(i \in S)^2$,
+\begin{equation}\label{eq:thin}
+W \le x^{-s} (1 + x^2)^{|U|/2} \left(\frac{b}{1 - \theta}\right)^{r - J} \theta^{-J}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cubic}]
+Let $L := L_k(f) > 0$, $\lambda_S := a_S / L$ on its $M$-element support, and $p_i := \Prob_\lambda(i \in S)$. Set $U := \{i : p_i \ge \theta\}$ and $V := [n] \setminus U$. Since every $\lambda_S$ is rational, let $l$ range over positive multiples of their common denominator, and form the degree-$\le d$ phase $f^{\otimes l}$ on $l$ disjoint variable copies. Let $\mathcal{A}$ be the type class of $l$-tuples in which each $S$ occurs exactly $l \lambda_S$ times. Because this count vector maximizes the multinomial probability over at most $(l + 1)^M$ count vectors and every tuple in $\mathcal{A}$ has equal Fourier magnitude, $W := \sum_{\mathcal{A}} a_{\mathbf{S}} \ge L^l / (l + 1)^M$. By permutation symmetry, every copy has marginal $\lambda$, so $r := l \sum_{i \in V} p_i$, $s := l \sum_{i \in U} p_i$ ($r + s = l k$), $J = l \sum_{i \in V} p_i^2 \le \theta r$, and $l |U| \le s/\theta$. Assuming $b \theta < 1 - \theta$ (so the right-hand side of~\eqref{eq:thin} increases with $J$), \eqref{eq:thin} gives
+\[
+\frac{L^l}{(l + 1)^M} \le \left[\left(\frac{b}{1 - \theta}\right)^{1 - \theta} \theta^{-\theta}\right]^r \left[\frac{(1 + x^2)^{1/(2\theta)}}{x}\right]^s.
+\]
+Taking $l$-th roots and letting $l \to \infty$ proves $L_k(f) \le C^k$ for $C$ equal to the larger bracket.
+
+For $d = 3$, take $t = \sqrt{2} - 1$ (from~\eqref{eq:quad-Z}), $b = 482843/100000$, $x = 13/60$, $\theta = 53/500$, and $c = 5731/1000$. Exact integer checks in \nolinkurl{verify_fourier_growth_f2.py} verify $(1 + 2/b)^2 \le 2$, $(1 + x)^4 \le 2(1 + x^2)^2$, $b\theta < 1 - \theta$, and both brackets $\le c$ (with $(c - 3)^2 < 8$, so $c < 3 + 2\sqrt{2}$). Because $f^{\otimes l}$ has series $Z_f^l$ with at most $l n + 1$ levels, $L_k \le B^k$ for all $k \ge 1$ in a tensor-closed class implies $Z_f(1/B)^l \le l n + 1$ for all $l$, hence $Z_f(1/B) \le 1$ and $L_k \le (1 - \mu) B^k$. Iterating the unmarked step $B_d = 1 + 2 B_{d - 1}$ for $d \ge 4$ yields $B_d = \frac{6731}{1000} 2^{d - 3} - 1$ (note $B_d \le 2^d$).
+
+\emph{Cubic level two ($L_2 < 53/5$).} Let $w := L_2(f)$, $u^2 := \sum_{i < j} a_{ij}^2 \le 1$ (Parseval), $t_i := \sum_{j \ne i} a_{ij}$, and $G := \sum_i t_i^2$. Each star $\{\{i, j\} : j \ne i\}$ is linearly independent in $\F_2^n$, so Theorem~\ref{thm:level1} gives $t_i \le 3$ and $G \le 3\sum t_i = 6w$. Splitting $w^2$ into disjoint edge pairs (bounded by $6 M_4 = 6 \cdot 715/64$ via~\eqref{eq:inter} with $I = \varnothing$ and Section~\ref{subsec:quad}) and intersecting pairs ($G - u^2$), while bounding $t_i + t_j \le 3 + \sqrt{t_i t_j}$ and applying Cauchy--Schwarz with $\sum_{i < j} t_i t_j = 2 w^2 - G/2$, yields
+\begin{equation}\label{eq:cubic-l2}
+w^2 \le 6 M_4 + G - u^2, \qquad G = \sum_{i < j} a_{ij}(t_i + t_j) \le 3w + u\sqrt{2 w^2 - G/2}.
+\end{equation}
+If $w \ge 53/5$, then $D := \sqrt{2w^2 - G/2} \ge \sqrt{2w^2 - 3w} \ge 2$, so $u D - u^2 \le D - 1$ (since $(1 - u)(D - 1 - u) \ge 0$). Setting $H := w^2 - 6 M_4 + 1$, \eqref{eq:cubic-l2} forces $H \le 3w + \sqrt{2w^2 - (H - 1)/2}$. Dividing by $w$, the left side increases and the right side decreases for $w \ge 53/5$, yet exact rational arithmetic at $w = 53/5$ gives $H > 3w$ and $(H - 3w)^2 > 2w^2 - (H - 1)/2$, a contradiction. The lower-bound witnesses follow from $Z_{\mathrm{AND}_d}(t) = 1 + 2^{1 - d}((1 + t)^d - 2)$ and $L_2 = \binom{l + 1}{2}(3/4)^l$ for $l = 6$ disjoint triple products ($15309/4096$).
+\end{proof}
+
+\section{Arbitrarily many symmetric blocks (Proof of Theorem~\texorpdfstring{\ref{thm:blocks}}{3})}\label{sec:blocks}
+
+\subsection{Residue-conditioned Krawtchouk decay}\label{subsec:kraw}
+Let $W \sim \mathrm{Bin}(n, 1/2)$ and $K_t(w) := [z^t](1 - z)^w (1 + z)^{n - w} = \sum_{|S| = t} \chi_S(x)$ for $|x| = w$. For a power of two $q \ge 1$ and any positive-probability residue $a \bmod q$, set $G_{q, t}(a) := \E[K_t(W) \mid W \equiv a \bmod q]$.
+
+\begin{lemma}\label{lem:residue}
+For every $n \ge 1$, power of two $q \ge 1$, $t \ge 1$, and nonempty residue $a \bmod q$,
+\begin{equation}\label{eq:residue}
+|G_{q, t}(a)| \le 32 (2q)^t \exp(-n / q^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $q = 1$, $G_{1, t} = 0$. Fix $q \ge 2$ and $\rho := 1/(2q)$. If $n \ge q^2$, filtering $W \equiv a \bmod q$ with $\zeta := e^{2\pi i / q}$ expresses $q\,\E[(1 - z)^W (1 + z)^{n - W} \1_{W \equiv a \bmod q}]$ as
+\[
+\sum_{j=0}^{q-1} \zeta^{-j a}\left(\frac{1 + \zeta^j}{2} + z\frac{1 - \zeta^j}{2}\right)^n.
+\]
+For $j \ge 1$, put $h := \min(j, q - j)$ and $s := \sin(\pi h/q) \ge 2h/q$. Since $\rho \le s/4$, Cauchy's bound on $|z| = \rho$ bounds $\rho^t$ times the $z^t$-coefficient of the $j$-th term by $(\sqrt{1 - s^2} + \rho s)^n \le (1 - s^2/4)^n \le e^{-n h^2/q^2}$ (and by $e^{-2 n h^2/q^2}$ at $t = 0$). Putting $v := n/q^2 \ge 1$, the denominator $q\Prob(W \equiv a \bmod q)$ is at least $1 - 2\sum_{h \ge 1} e^{-2vh} \ge 1/3$ while the scaled numerator at $t \ge 1$ is at most $2\sum_{h \ge 1} e^{-vh} \le 4 e^{-v}$, proving~\eqref{eq:residue}.
+
+If $n < q^2$, split the residue class into $w \ge n/2$ and $w < n/2$ (reflecting the latter via $w \mapsto n - w$, which preserves $|K_t|$). On each nonempty half, $w_j = w_0 + j q$ ($0 \le w_0 - n/2 < q$) satisfies consecutive binomial ratio
+\[
+\prod_{i=1}^q \frac{n - w_j - q + i}{w_j + i} \le \exp\left(-\frac{q(2 w_j + q - n)}{n}\right) \le e^{-(2j + 1)},
+\]
+so $\binom{n}{w_j}/\binom{n}{w_0} \le e^{-j^2}$. Pairing $(1 - z^2)^{n - w_j}(1 - z)^{2 w_j - n}$ on $|z| = \rho$ yields $\rho^t |K_t(w_j)| \le (1 + \rho^2)^{n - w_j}(1 + \rho)^{2 w_j - n} \le e^{1/8 + j + 1}$. Averaging over $j \ge 0$ bounds the scaled conditional expectation by $e^{9/8}\sum_{j \ge 0} e^{j - j^2} \le 4(2 + 1/3) < 32 e^{-1} < 32 e^{-n/q^2}$.
+\end{proof}
+
+\subsection{Dyadic conditional pairing and multi-scale telescoping}\label{subsec:telescope}
+
+\begin{proof}[Proof of Theorem~\ref{thm:blocks}]
+Let $q$ be the least power of two strictly exceeding $d$ ($d < q \le 2d$). By block symmetry and unique multilinear representation, $p$ is a sum of products of within-block elementary symmetric polynomials $e_a(x^{(i)}) = \binom{W_i}{a} \bmod 2$ of total degree $\le d$. By $(1 + z)^{W_i} = \prod_{j : (W_i)_j = 1} (1 + z^{2^j})$ in $\F_2[z]$, $p$ depends only on $(W_1, \ldots, W_m) \bmod q$ and has weighted degree $\le d$ when binary digit $j$ of $W_i$ has weight $2^j$.
+
+For any power of two $w \mid q$, condition on all low residues $W_i \bmod w$, draw two independent conditional copies $A_i, B_i$ of $W_i$ in each block, let $y \in \F_2^m$ be uniform, and set $F(y) := f(X(y))$ where $X_i(0) = A_i, X_i(1) = B_i$. Every digit of weight $< w$ is fixed and every digit of weight $\ge w$ is affine in $y_i$, so every monomial of $F$ using $r$ bits $y_i$ costs at least $r w$ in weighted degree, proving $\deg_{\F_2}(F) \le \lfloor d/w \rfloor$. Moreover, for any subset $J \subseteq [m]$ and functions $\psi_i(W_i)$ with $\E[\psi_i(W_i) \mid W_i \bmod w] = 0$, expanding $\widehat{F}(J)$ over $y$ and averaging out unselected conditional copies yields the shared-phase pairing identity
+\begin{equation}\label{eq:pairing}
+\E\left[f \prod_{i \in J} \psi_i(W_i)\right] = \E\left[\widehat{F}(J) \prod_{i \in J}\bigl(\psi_i(A_i) - \psi_i(B_i)\bigr)\right].
+\end{equation}
+
+For any $r$-subset $J \subseteq [m]$ ($1 \le r \le R := \min(k, m)$) and positive counts $(t_i)_{i \in J}$ summing to $k$, block symmetry equates the sum of $a_S$ over all $S$ with $|S \cap B_i| = t_i$ to $|\E[f \prod_{i \in J} K_{t_i}(W_i)]| = |\E[f \prod_{i \in J} G_{q, t_i}(W_i)]|$. Put $H_{w, t} := G_{q, t} - G_{w, t}$ (conditionally centered mod $w$, with $H_{1, t} = G_{q, t}$ and $H_{q, t} = 0$). Telescoping $\prod_{i \in J} G_{q, t_i}$ across scales $w = 1, 2, \ldots, q/2$ splits each scale transition into $r$ products with one distinguished factor $G_{2w, t_s} - G_{w, t_s}$ bounded in magnitude by $64(4w)^{t_s} e^{-N/(4w^2)} \le 64(2q)^{t_s}(2w/q) e^{-N/(4w^2)}$ via Lemma~\ref{lem:residue}, and $r - 1$ ordinary factors bounded by $64(2q)^{t_i}$. Applying~\eqref{eq:pairing} (each difference adds a factor $2$), summing over all $J$ of size $r$, and bounding the shared phase sum $L_r(F) \le 2^{r\lfloor d/w \rfloor} \le e^{r d / w}$ by Theorem~\ref{thm:cubic} yields
+\[
+128^r (2q)^k \frac{2w}{q} \exp\left(-\frac{N}{4w^2} + \frac{r d}{w}\right) \le 128^r (2q)^k \frac{2w}{q} \exp\left(\frac{R^2 d^2}{N}\right),
+\]
+since $-\frac{N}{4w^2} + \frac{r d}{w} = \frac{r^2 d^2}{N} - (\frac{\sqrt{N}}{2w} - \frac{r d}{\sqrt{N}})^2$. Summing over scales ($\sum 2w/q < 2$), $r$ distinguished positions, and $\binom{k - 1}{r - 1}$ positive compositions gives
+\[
+L_k(f) \le 2(2q)^k e^{R^2 d^2 / N} \sum_{r=1}^R r \binom{k - 1}{r - 1} 128^r \le 2 k (4 d)^k \cdot 128 \cdot 129^{k - 1} e^{R^2 d^2 / N} \le (1032 d)^k e^{R^2 d^2 / N}.
+\]
+
+For the matching order at block size $n = d^2$ ($d \ge 2$ a power of two), the shifted step $s_a(W) := (-1)^{\lfloor (W + a)/d \rfloor}$ ($0 \le a < 2d$) has binary degree $d$ and level-$1$ weight $|c_a| = |\E[(n - 2W) s_a(W)]|$. Extracting the first cyclic Fourier coefficient on $2d$ residues ($\omega := e^{\pi i / d}$, $\alpha := \pi/(2d)$) gives $\max_a |c_a| \ge \frac{1}{d\sin\alpha} |\E[(n - 2W)\omega^W]| = d \cos^{d^2 - 1}\alpha \ge d/16$; multiplying $k$ disjoint blocks achieves $L_k \ge (d/16)^k$.
+\end{proof}
+
+\section{Exact verification replay}\label{sec:verify}
+
+The standalone Python~3 standard-library script \nolinkurl{verify_fourier_growth_f2.py} ($405$ lines; SHA-256 \texttt{ea5a733b\allowbreak a31b4965\allowbreak ccffe6e0\allowbreak 94552ffe\allowbreak 5a81c24c\allowbreak 824a471c\allowbreak cf639c59\allowbreak c76c825c}) uses exclusively exact integer and \texttt{fractions.Fraction} arithmetic with zero floating-point operations, zero true-divisions, and zero \texttt{assert} statements. It certifies all rational threshold comparisons of Theorems~\ref{thm:cubic}--\ref{thm:blocks}, Newton-basis polynomial tail bounds,~\eqref{eq:rank} across all $65{,}536$ affine $2 \times 2$ matrices on $3$ bits, all $32{,}768$ four-bit cubic phases (level-$1$/level-$2$ maxima $24/16$ and $32/16$), all $512$ two-block size-$3$ cubic representatives (level-$1, 2, 3$ maxima $96/64, 168/64, 208/64$), all $55{,}296$ restricted $3$-bit derivatives, all $262{,}144$ Walsh coefficients of the six-triple witness ($L_2 = 15309/4096$), and $11{,}090$ residue cells through $n = 40$. Independent replay under \texttt{prlimit} \nolinkurl{--as=235000000:235000000} completed in $3.41\,\mathrm{s}$ ($22.1\,\mathrm{MiB}$ RSS) normal and $3.34\,\mathrm{s}$ ($22.0\,\mathrm{MiB}$) under \texttt{-O}, producing byte-identical output (SHA-256 \texttt{2a94f4d3\allowbreak 26a297c5\allowbreak 3934e862\allowbreak 181201cf\allowbreak 2a2aac34\allowbreak 9162c846\allowbreak 3ccacb70\allowbreak 70458a10}).
+
+\begin{thebibliography}{9}
+
+\bibitem{BSVZ2024}
+L.~Becker, J.~Slote, A.~Volberg, and H.~Zhang,
+\emph{Fourier growth of degree-$2$ $\mathbb{F}_2$-polynomials},
+preprint (v2, December 2024),
+\href{https://arxiv.org/abs/2412.10842}{arXiv:2412.10842v2}.
+
+\bibitem{BIJLSV2021}
+J.~B\l asiok, P.~Ivanov, Y.~Jin, C.~H. Lee, R.~A. Servedio, and E.~Viola,
+\emph{Fourier growth of structured $\mathbb{F}_2$-polynomials and applications},
+preprint (v2, October 2024),
+\href{https://arxiv.org/abs/2107.10797}{arXiv:2107.10797v2}.
+
+\bibitem{CHHL2019}
+E.~Chattopadhyay, P.~Hatami, K.~Hosseini, and S.~Lovett,
+\emph{Pseudorandom generators from polarizing random walks},
+Theory of Computing \textbf{15} (2019), article 10, 1--26,
+\href{https://doi.org/10.4086/toc.2019.v015a010}{\nolinkurl{doi:10.4086/toc.2019.v015a010}}.
+
+\bibitem{CHLLTV2026}
+E.~Chattopadhyay, P.~Hatami, C.~H. Lee, S.~Lovett, A.~Tal, and E.~Viola,
+\emph{Exponential correlation bounds for polynomials},
+preprint (v2, October 2026),
+\href{https://arxiv.org/abs/2609.28839}{arXiv:2609.28839v2}.
+
+\bibitem{CHLT2019}
+E.~Chattopadhyay, P.~Hatami, S.~Lovett, and A.~Tal,
+\emph{Pseudorandom generators from the second Fourier level and applications to $\mathsf{AC}^0$ with parity gates},
+Proc. 10th ITCS (2019), LIPIcs \textbf{124}, article 22,
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2019.22}{\nolinkurl{doi:10.4230/LIPIcs.ITCS.2019.22}}.
+
+\bibitem{LLNV2026}
+C.~H. Lee, S.~Lovett, T.~Nareddy, and E.~Viola,
+\emph{Pseudorandom bits for low-degree modular polynomials},
+ECCC Report TR26-251 (October 2026),
+\href{https://eccc.weizmann.ac.il/report/2026/251/}{ECCC TR26-251}.
+
+\end{thebibliography}
+
+\end{document}
