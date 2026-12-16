@@ -1,0 +1,462 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\sgn}{sign}
+
+\hypersetup{
+  pdftitle={Finite-Blocklength Superactivation Thresholds: Routed Side Channels, Cloning Converses, and a Signed Qubit Code},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={quantum capacity, superactivation, finite blocklength, channel fidelity, PPT channels, cloning converse}
+}
+
+\title[Finite-Blocklength Superactivation Thresholds]{Finite-Blocklength Superactivation Thresholds:\\Routed Side Channels, Cloning Converses, and a Signed Qubit Code}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 81P45; Secondary 81P70, 94A40}
+\keywords{quantum capacity, superactivation, finite blocklength, channel fidelity, PPT channels}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite matrix, Schur-complement, weak-measurement converse, two-angle grid, and 16-use signed-code certificate is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_superactivation\_onset.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We determine sharp finite-blocklength thresholds for the superactivation of quantum capacity in the channel-fidelity framework, where two zero-capacity channels used jointly $n$ times must strictly outperform every finite number of uses of either channel alone. First, we prove that one use ($n_* = 1$) suffices for a positive-partial-transpose (PPT) channel paired with an antidegradable channel in every target dimension $d \ge 2$, with joint fidelity arbitrarily close to $1$, using a uniform two-register routed side channel. Second, when the antidegradable partner is a single $50\%$ quantum erasure channel, we establish that the exact minimum threshold over PPT partners is $n_* = 2$ for every $d \ge 2$; for qubits, we determine the exact optimal CPTP-decoder fidelity for a two-angle encoder family and prove that the exact minimum Fourier-private shield dimension within that family is $s = 20$. Third, for the fixed four-dimensional Smith-Yard channel pair, an unrestricted weak-measurement cloning converse proves that the effective flagged qubit channel cannot surpass $3/4$ in at most $4$ uses (and excludes shields $s \le 10$ at $2$ uses), while an explicit asymmetric two-Kraus signed code certified in exact integer arithmetic achieves fidelity strictly above $75000963/10^8 > 3/4$ in $16$ uses, improving the prior $17$-use upper bound and narrowing the threshold to $2 \le n_* \le 16$ overall ($5 \le n_* \le 16$ on the effective channel). Finally, we prove that the effective fidelity curves are strictly decreasing semialgebraic functions whose unique algebraic crossing thresholds tend to $1/2$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the celebrated phenomenon of superactivation of quantum capacity, discovered by Smith and Yard~\cite{SY08}, two zero-capacity quantum channels (a four-dimensional positive-partial-transpose (PPT) private channel $\mathcal{P}$ built from the Horodecki construction~\cite{HPHH08} and a $50\%$ quantum erasure channel $\mathcal{A}$) acquire strictly positive quantum capacity when used in tandem. Recently, Parentin, Bergh, Datta, and Wilde~\cite{PBDW26} initiated the study of superactivation in the finite-blocklength (non-asymptotic) regime. Writing $\Phi_d = |\phi_d\rangle\langle\phi_d|$ with $|\phi_d\rangle = d^{-1/2}\sum_{j=0}^{d-1}|jj\rangle$, the maximum channel fidelity for transmitting a $d$-dimensional maximally entangled state through a channel $\mathcal{M}$ using arbitrary completely positive trace-preserving (CPTP) encoding $\mathcal{E}$ and decoding $\mathcal{D}$ is
+\[
+  F_c(\mathcal{M}, d) = \sup_{\mathcal{E}, \mathcal{D}} \bigl\langle \phi_d \big|\, (\mathrm{id}_R \otimes (\mathcal{D} \circ \mathcal{M} \circ \mathcal{E}))(\Phi_d) \,\big| \phi_d \bigr\rangle.
+\]
+Following~\cite[eq.~(6)]{PBDW26}, two zero-capacity channels $\mathcal{P}$ and $\mathcal{A}$ exhibit \emph{$n$-shot superactivation} at target dimension $d \ge 2$ if
+\begin{equation}\label{eq:n-shot}
+  F_c\bigl((\mathcal{P} \otimes \mathcal{A})^{\otimes n}, d\bigr) > \max\left\{\sup_{m \ge 1} F_c(\mathcal{P}^{\otimes m}, d),\ \sup_{m \ge 1} F_c(\mathcal{A}^{\otimes m}, d)\right\},
+\end{equation}
+and the \emph{superactivation threshold} $n_*$ is the least positive integer $n$ for which~\eqref{eq:n-shot} holds.
+
+For the four-dimensional Smith-Yard pair $\mathcal{P}_2 \otimes \mathcal{E}_4$ (denoting by $\mathcal{E}_q$ the $50\%$ erasure channel of input alphabet size $q \ge 2$), Parentin et al.~\cite[Proposition~1 and Result~1]{PBDW26} showed that both individual suprema are at most $c_2 = 3/4$, reduced $\mathcal{P}_2 \otimes \mathcal{E}_4$ via single-copy pre- and post-processing to the qubit-input flagged channel
+\begin{equation}\label{eq:Neff}
+  \widetilde{\mathcal{N}}_p(\rho) = \frac{1}{2}\,\rho \otimes |0\rangle\langle 0|_Z + \frac{1}{2}\,(X_p \circ \Delta)(\rho) \otimes |1\rangle\langle 1|_Z, \qquad p = p_2 = \frac{1}{1+\sqrt{2}} = \sqrt{2} - 1,
+\end{equation}
+where $\Delta(\rho) = \frac{1}{2}(\rho + Z\rho Z)$ and $X_p(\rho) = (1-p)\rho + p X\rho X$, and used permutation-invariant symmetric seesaw semidefinite programs to certify $F_c(\widetilde{\mathcal{N}}_{p_2}^{\otimes 17}, 2) \approx 0.75013 > 3/4$, yielding $n_* \le 17$.
+
+In this paper we determine exact minimum thresholds across channel classes, establish unrestricted weak-measurement cloning converses on the effective channel, improve the fixed Smith-Yard upper bound from $17$ to $16$ uses via an explicit asymmetric signed code with an exact integer certificate, and characterize the effective fidelity curves $F_n(p) := F_c(\widetilde{\mathcal{N}}_p^{\otimes n}, 2)$. Set $c_d = (1 + 1/d)/2$, and let $\mathcal{P}_s$ ($s \ge 1$) denote the explicit flat-Fourier private PPT channel of shield dimension $s$ from Section~\ref{sec:fourier} with error probability $p_s = 1/(1 + \sqrt{s})$ and visibility $\tau_s = 1 - 2 p_s$. Table~\ref{tab:summary} summarizes our main results alongside prior work.
+
+\begin{theorem}[Exact minimum thresholds across channel pairs]\label{thm:minima}
+Let $d \ge 2$ be any target transmission dimension.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(One-shot PPT + antidegradable superactivation.)} There exist a PPT channel $\mathcal{P}$ and an antidegradable (two-extendible) channel $\mathcal{A}$ exhibiting $1$-shot superactivation ($n_* = 1$) at dimension $d$, with $F_c(\mathcal{P} \otimes \mathcal{A}, d)$ arbitrarily close to $1$. For qubits ($d = 2$), shield $s = 10$ already achieves $F_c(\mathcal{P}_{10}^{\otimes 2} \otimes \mathcal{A}, 2) \ge \sqrt{10}/(1 + \sqrt{10}) > 3/4$.
+\item \textup{(Single half-erasure exact minimum $n_* = 2$.)} For every $q \ge 2$, $\sup_{m \ge 1} F_c(\mathcal{E}_q^{\otimes m}, d) = c_d$, and for every PPT channel $\mathcal{P}$, $F_c(\mathcal{P} \otimes \mathcal{E}_q, d) \le c_d$, so $1$-shot superactivation with a single half-erasure channel is impossible. Conversely, there exists a PPT partner $\mathcal{P}$ such that $\mathcal{P} \otimes \mathcal{E}_q$ achieves $n_* = 2$.
+\item \textup{(Two-angle qubit shield optimum.)} For the two-angle two-use encoder family~\eqref{eq:two-angle} on $\widetilde{\mathcal{N}}_{p_s}^{\otimes 2}$ with unrestricted CPTP decoding, the exact optimal channel fidelity is given in closed form by~\eqref{eq:two-angle-opt}, and the least integer shield dimension $s$ strictly exceeding $3/4$ is exactly $s = 20$. In particular, $\mathcal{P}_{20} \otimes \mathcal{E}_{40}$ has $n_* = 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Fixed Smith-Yard bounds and unrestricted cloning converse]\label{thm:fixed}
+Let $F_n(p) = F_c(\widetilde{\mathcal{N}}_p^{\otimes n}, 2)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Unrestricted effective-channel converse.)} For every $n \ge 1$, every $p \in [0, 1/2]$ with $\tau = 1 - 2p$, and every $0 < r \le (1 + \sqrt{1 - \tau^2})/2$, the weak-measurement cloning bound~\eqref{eq:converse} holds without any symmetry assumption on encoder or decoder. In particular, $F_n(p_2) < 3/4$ for all $1 \le n \le 4$, and $F_2(p_s) < 3/4$ for all $1 \le s \le 10$.
+\item \textup{(16-use signed asymmetric code.)} At $p_2 = \sqrt{2} - 1$, an explicit two-Kraus asymmetric signed encoder and $120$ exact integer-specified CPTP decoders certify
+\begin{equation}\label{eq:f16}
+  F_{16}(p_2) > \frac{75000963}{10^8} > \frac{3}{4}.
+\end{equation}
+Consequently, the superactivation threshold of the fixed Smith-Yard pair $\mathcal{P}_2 \otimes \mathcal{E}_4$ satisfies $2 \le n_* \le 16$, and the first strict crossing of $3/4$ for $\widetilde{\mathcal{N}}_{p_2}$ lies in $[5, 16]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Structure of the effective fidelity curves]\label{thm:curves}
+For every $n \ge 1$, $F_n(p)$ is a continuous, strictly decreasing, semialgebraic function on $[0, 1/2]$ with Lipschitz constant at most $n/2$, satisfying
+\begin{equation}\label{eq:endpoints}
+  F_1(p) = \frac{3 - p}{4}, \qquad F_n(0) = 1 - 2^{-n-1}, \qquad F_n(1/2) \le \frac{3}{4} - 2^{-n-2}.
+\end{equation}
+Its exact graph is computable by a terminating polynomial sign-elimination algorithm. For each $n \ge 2$, there is a unique algebraic crossing $\pi_n \in (0, 1/2)$ such that $F_n(p) > 3/4$ if and only if $p < \pi_n$; the sequence $\{\pi_n\}_{n \ge 2}$ is nondecreasing and satisfies $\lim_{n \to \infty} \pi_n = 1/2$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of finite-blocklength superactivation thresholds compared with prior work.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime & Prior status & Present work \\
+\midrule
+PPT + arbitrary antidegradable ($d \ge 2$) & Open~\cite{PBDW26} & Exact minimum $n_* = 1$, fidelity $\to 1$ (Thm.~\ref{thm:minima}(i)) \\
+PPT + single half-erasure $\mathcal{E}_q$ ($d \ge 2$) & Open~\cite{PBDW26} & Exact minimum $n_* = 2$ for every $d \ge 2$ (Thm.~\ref{thm:minima}(ii)) \\
+Fixed Smith-Yard pair $\mathcal{P}_2 \otimes \mathcal{E}_4$ & $n_* \le 17$~\cite{PBDW26} & $2 \le n_* \le 16$ (Thms.~\ref{thm:minima}(ii) and~\ref{thm:fixed}(ii)) \\
+Effective channel $\widetilde{\mathcal{N}}_{p_2}$ ($p_2 = \sqrt{2}-1$) & $n_* \le 17$ (symm.\ SDP~\cite{PBDW26}) & $5 \le n_* \le 16$, $F_{16} > 75000963/10^8$ (Thm.~\ref{thm:fixed}) \\
+Two-angle family on $\widetilde{\mathcal{N}}_{p_s}^{\otimes 2}$ & Open & Exact minimum shield $s = 20$ (Thm.~\ref{thm:minima}(iii)) \\
+Unrestricted 2-use effective / direct shield & Open & $[11, 20]$ effective; $[2, 20]$ direct (Thms.~\ref{thm:minima}, \ref{thm:fixed}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Channel fidelity conventions and individual suprema}\label{sec:conventions}
+
+All Hilbert spaces are finite-dimensional. If a channel $\mathcal{L}\colon \mathcal{M}_d(\mathbb{C}) \to \mathcal{M}_d(\mathbb{C})$ has Kraus operators $\{L_i\}$, then $\langle \phi_d | (I \otimes L_i)|\phi_d\rangle = d^{-1}\tr(L_i)$ gives the exact channel fidelity formula
+\begin{equation}\label{eq:kraus-fid}
+  \bigl\langle \phi_d \big|\, (\mathrm{id} \otimes \mathcal{L})(\Phi_d) \,\big| \phi_d \bigr\rangle = d^{-2}\sum_i |\tr L_i|^2.
+\end{equation}
+The unnormalized Choi matrix of $\{K_i\}$ is $\sum_i |\mathrm{vec}\, K_i\rangle\langle\mathrm{vec}\, K_i|$ (input then output order), whose output partial trace equals $(\sum_i K_i^\dagger K_i)^{\mathsf{T}}$. By compactness of CPTP maps, the supremum $F_c(\mathcal{M}, d)$ is always attained. Throughout, any trace-nonincreasing Kraus list with effect $G = \sum_i K_i^\dagger K_i \le I$ is completed to a CPTP map by appending $\rho \mapsto \tr[(I - G)\rho]\,|0\rangle\langle 0|$ (Kraus rows $|0\rangle\langle j|\sqrt{I - G}$), whose nonnegative fidelity contribution in~\eqref{eq:kraus-fid} may be discarded for lower bounds.
+
+\begin{lemma}[PPT and weighted two-receiver cloning bounds]\label{lem:cloning}
+For every $m \ge 1$ and $d \ge 2$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every PPT channel $\mathcal{P}$ satisfies $F_c(\mathcal{P}^{\otimes m}, d) \le 1/d$.
+\item If two simultaneous decoders acting on the two outputs of a single bipartite channel produce $d$-dimensional outputs with fidelities $f, g$ against the same reference share of $\Phi_d$, then for all $a, b \ge 0$,
+\begin{equation}\label{eq:weighted-clone}
+  a f + b g \le \lambda_d(a, b) := \frac{a + b + \sqrt{(a - b)^2 + 4 a b / d^2}}{2}.
+\end{equation}
+In particular, any two-extendible (antidegradable) channel $\mathcal{A}$ satisfies $F_c(\mathcal{A}^{\otimes m}, d) \le c_d = (1 + 1/d)/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) A channel is PPT if its Choi matrix has positive partial transpose, equivalently if output transposition composed with the channel is CP; this persists under tensor powers and pre/post-processing. Since the partial transpose of $\Phi_d$ is the swap operator divided by $d$ (with largest eigenvalue $1/d$), every PPT output state has fidelity at most $1/d$ with $\Phi_d$.
+
+(ii) Let $P, Q$ be the projections onto $\Phi_d$ on $(R, B_1)$ and $(R, B_2)$ respectively, tensored with identity on the other output. Let $V_1\colon \mathcal{H}_{B_2} \to \mathcal{H}_{R B_1 B_2}$ insert $|\phi_d\rangle_{R B_1}$ and $V_2\colon \mathcal{H}_{B_1} \to \mathcal{H}_{R B_1 B_2}$ insert $|\phi_d\rangle_{R B_2}$; then $V_1 V_1^\dagger = P$, $V_2 V_2^\dagger = Q$, and contracting sums yields $V_1^\dagger V_2 = d^{-1} I$ (after identifying $\mathcal{H}_{B_1} \simeq \mathcal{H}_{B_2}$). Thus the nonzero spectrum of $a P + b Q$ coincides with the spectrum of $\begin{psmallmatrix} a & \sqrt{ab}/d \\ \sqrt{ab}/d & b \end{psmallmatrix} \otimes I$, whose largest eigenvalue is $\lambda_d(a, b)$, proving~\eqref{eq:weighted-clone}. Tensoring a symmetric broadcast extension of $\mathcal{A}$ and applying the same decoder to both outputs with $a = b = 1$ gives $2 F_c(\mathcal{A}^{\otimes m}, d) \le \lambda_d(1, 1) = 1 + 1/d$, so $F_c(\mathcal{A}^{\otimes m}, d) \le c_d$. Both bounds preclude asymptotically reliable qubit transmission and imply zero quantum capacity.
+\end{proof}
+
+\begin{lemma}[Exact supremal fidelity of half-erasure channels]\label{lem:erasure-sup}
+For every input alphabet size $q \ge 2$ and every target dimension $d \ge 2$,
+\begin{equation}\label{eq:erasure-sup}
+  \sup_{m \ge 1} F_c(\mathcal{E}_q^{\otimes m}, d) = c_d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Routing the input uniformly to one of two receivers while sending an erasure flag to the other gives a symmetric broadcast extension of $\mathcal{E}_q$, so $\sup_m F_c(\mathcal{E}_q^{\otimes m}, d) \le c_d$ by Lemma~\ref{lem:cloning}(ii). For the reverse inequality, we adapt the background and single-excitation code of Castro-Landolt, Ahmed, and Smith~\cite[Theorem~1 and eq.~(16)]{CLAS26} to arbitrary $q \ge 2$ using only binary physical symbols embedded in $\mathbb{C}^q$ and a repeated classical label.
+
+Fix an integer $L \ge 1$ and put $t = 2/(d+1)$, $u = 1/(d+1)$ (so $t + (d-1)u = 1$). Allocate $d - 1$ disjoint blocks of $L$ qubits plus $\lceil\log_2 d\rceil L$ label qubits. For each $i \in \{0,\ldots,d-1\}$, define a Kraus operator $K_i$ mapping $|i\rangle$ to $\sqrt{t}\,|0\rangle^{\otimes (d-1)L}$ and each $|j\rangle$ ($j \ne i$) to $\sqrt{u}$ times the uniform normalized single-excitation $W$-state on block $j$ (all other blocks in $|0\rangle^{\otimes L}$), tensored with the binary label of $i$ with every bit repeated $L$ times. Within each $K_i$ the $d$ output columns are pairwise orthogonal, and $\sum_{i=0}^{d-1} K_i^\dagger K_i = (t + (d-1)u) I_d = I_d$, so $\{K_i\}$ is CPTP.
+
+If every label bit survives at least once (which fails with probability at most $\lceil\log_2 d\rceil 2^{-L}$), the decoder reads $i$ and coherently maps the surviving all-zero state to $|i\rangle$ and each nonempty block's normalized surviving single-excitation state to $|j\rangle$, completing unused subspaces as above. Given $i$, label recovery, and $M_j$ surviving qubits in block $j$, the Kraus branch where all erased excitation qubits collapse to $|0\rangle$ contributes
+\[
+  d^{-2}\left(\sqrt{t} + \sqrt{u}\sum_{j \ne i}\sqrt{\frac{M_j}{L}}\right)^2
+\]
+to~\eqref{eq:kraus-fid}. Because each $M_j/L$ has mean $1/2$ and variance $1/(4L)$, bounded convergence in probability as $L \to \infty$ gives the limiting fidelity lower bound
+\[
+  \sum_{i=0}^{d-1} d^{-2}\left(\sqrt{\frac{2}{d+1}} + (d-1)\sqrt{\frac{1}{2(d+1)}}\right)^2
+  = \frac{1}{d(d+1)}\cdot \frac{(d+1)^2}{2} = c_d.\qedhere
+\]
+\end{proof}
+
+\begin{proposition}[One-shot impossibility for PPT + single half-erasure]\label{prop:one-shot-no}
+For every PPT channel $\mathcal{P}$ and all $q, d \ge 2$, $F_c(\mathcal{P} \otimes \mathcal{E}_q, d) \le c_d$. Hence $1$-shot superactivation in the sense of~\eqref{eq:n-shot} is impossible for $\mathcal{P} \otimes \mathcal{E}_q$.
+\end{proposition}
+
+\begin{proof}
+On one use of $\mathcal{P} \otimes \mathcal{E}_q$, with probability $1/2$ the erasure register arrives (fidelity at most $1$), and with probability $1/2$ it is erased, leaving an encoded input into $\mathcal{P}$ alone (fidelity at most $1/d$ by Lemma~\ref{lem:cloning}(i)). Hence $F_c(\mathcal{P} \otimes \mathcal{E}_q, d) \le \frac{1}{2}(1) + \frac{1}{2}(1/d) = c_d$. Comparing against the exact individual supremum~\eqref{eq:erasure-sup} excludes $n = 1$ in~\eqref{eq:n-shot}.
+\end{proof}
+
+\section{The flat-Fourier PPT private channel family and exact minimum thresholds}\label{sec:fourier}
+
+For each integer shield dimension $s \ge 1$, let $\omega = e^{2\pi i/s}$ and define the flat-Fourier specialization of the Horodecki et al.~\cite[eqs.~(10)--(13)]{HPHH08} private channel $\mathcal{P}_s\colon \mathcal{M}_{2s}(\mathbb{C}) \to \mathcal{M}_{2s}(\mathbb{C})$ via the operators on $\mathbb{C}^s \otimes \mathbb{C}^s$ (input shield then output shield):
+\[
+  U = \sum_{a,b=0}^{s-1} \omega^{ab}\,|ab\rangle\langle ba|, \qquad
+  V = \sum_{a,b=0}^{s-1} \omega^{ab}\,|aa\rangle\langle bb|, \qquad
+  \Pi = \sum_{a=0}^{s-1} |aa\rangle\langle aa|.
+\]
+In key order $00, 01, 10, 11$ (input key then output key), define the normalized Choi state
+\begin{equation}\label{eq:Js}
+  J_s = \frac{1}{2s(s + \sqrt{s})}
+  \begin{pmatrix}
+    I & 0 & 0 & U \\
+    0 & \sqrt{s}\,\Pi & V & 0 \\
+    0 & V^\dagger & \sqrt{s}\,\Pi & 0 \\
+    U^\dagger & 0 & 0 & I
+  \end{pmatrix}.
+\end{equation}
+Here $U$ is a unitary phase permutation and $H = V/\sqrt{s}$ is unitary on $\Pi$ (extended by identity on $\Pi^\perp$ when used as a gate). The unscaled even and odd key blocks factor as $L L^\dagger$ with stacked block columns $(I, U^\dagger)^{\mathsf{T}}$ and $s^{1/4}(\Pi, H^\dagger \Pi)^{\mathsf{T}}$, so $J_s \ge 0$. Taking the partial transpose on the output key and output shield satisfies $U^{\Gamma_B} = V$ (since $(|ab\rangle\langle ba|)^{\Gamma_B} = |aa\rangle\langle bb|$) and fixes $J_s$ identically, while the unscaled output partial trace is $(s + \sqrt{s}) I_{2s}$. Thus~\eqref{eq:Js} defines a CPTP PPT channel $\mathcal{P}_s$. At $s = 2$, the even and odd twists and mixture weights match~\cite[Lemma~5]{PBDW26} verbatim.
+
+Set $p_s = 1/(1 + \sqrt{s})$ and $\tau_s = 1 - 2 p_s = (\sqrt{s} - 1)/(\sqrt{s} + 1)$. Couple $\mathcal{P}_s$ to a side register $C$ of dimension $2s$ via the encoding isometry
+\begin{equation}\label{eq:side-iso}
+  |i\rangle \longmapsto s^{-1/2}\sum_{a=0}^{s-1} |i, a\rangle_P |i, a\rangle_C \qquad (i \in \{0, 1\}).
+\end{equation}
+If $C$ arrives intact, the receiver reads its key $i$, reversibly computes the shift $l = i \oplus (\text{key}_P)$, applies the controlled shield untwist $T_{i,l}^\dagger$ ($T_{0,l} = I$, $T_{1,0} = U^\dagger$, $T_{1,1} = H^\dagger$), and discards the shields and $l$. Inserting~\eqref{eq:side-iso} into~\eqref{eq:Js} produces the block $q_l |i\rangle\langle j| \otimes T_{i,l}\sigma_l T_{j,l}^\dagger$ ($(q_0, q_1) = (1 - p_s, p_s)$, $\sigma_0 = I/s^2$, $\sigma_1 = \Pi/s$), so controlled untwisting leaves the exact identity channel on the qubit $|i\rangle$. If $C$ is lost, tracing $C$ dephases the key ($i = j$) and puts the input shield in $I/s$, so discarding the output shield yields a $Z$-basis measurement passed through a binary symmetric channel (BSC) of flip probability $p_s$ (visibility $\tau_s$). Thus pairing~\eqref{eq:side-iso} with $\mathcal{E}_{2s}$ reduces $\mathcal{P}_s \otimes \mathcal{E}_{2s}$ to $\widetilde{\mathcal{N}}_{p_s}$ (also written $N_{\tau_s}$); moreover, any smaller nonnegative visibility $\tau' \le \tau$ is simulated by independent classical flips of probability $(1 - \tau'/\tau)/2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:minima}\textup{(i)--(ii)}]
+Fix $d \ge 2$ and let $r = \lceil\log_2 d\rceil$. Encode a $d$-symbol share into the first $d$ binary words of length $r$ across $r$ copies of~\eqref{eq:side-iso}, using $\mathcal{P}_s^{\otimes r}$ and packing the $r$ side registers into one register of size $q = (2s)^r$. If the side register arrives, the $d$-level share is recovered intact; if it is lost, all $r$ bits are measured in the computational basis and reported correctly with probability $b = (1 - p_s)^r$ (mapping any out-of-range binary string to symbol $0$).
+
+Now encode a $d$-dimensional logical state into two shares via the additive-secret-sharing isometry
+\begin{equation}\label{eq:share-iso}
+  |j\rangle \longmapsto d^{-1/2}\sum_{x \in \mathbb{Z}_d} |x,\, j - x\rangle \qquad (j \in \mathbb{Z}_d).
+\end{equation}
+If both side registers arrive, reversibly add the two shares modulo $d$ and discard the uniform superposition on the first register (fidelity $1$). If exactly one side register arrives and the other share's noisy report is error-free (probability $b$), adding the reported symbol modulo $d$ to the surviving share recovers the logical state coherently (fidelity $\ge b$). If both side registers are lost and both reports are error-free (probability $b^2$), preparing their sum yields computational-basis dephasing (fidelity $\ge b^2/d$).
+
+For~(i), take the PPT channel $\mathcal{P} = \mathcal{P}_s^{\otimes 2r}$ and define the two-register routed side channel $\mathcal{A}$ accepting $(C_0, C_1)$, choosing $i \in \{0, 1\}$ uniformly, and outputting $C_i \otimes |i\rangle\langle i|$. Sending $C_i \otimes |i\rangle\langle i|$ to Bob~$1$ and $C_{1-i} \otimes |1 - i\rangle\langle 1 - i|$ to Bob~$2$ gives a symmetric broadcast extension of $\mathcal{A}$, so $\mathcal{A}$ is antidegradable and Lemma~\ref{lem:cloning} bounds both individual suprema by $c_d$. On a single use of $\mathcal{P} \otimes \mathcal{A}$, the router always delivers exactly one side register intact and loses the other, achieving joint fidelity $F_c(\mathcal{P} \otimes \mathcal{A}, d) \ge b = (1 - p_s)^r \to 1$ as $s \to \infty$. Specifically, $s = (16r)^2$ yields $b \ge 1 - r/(16r + 1) > 15/16 > c_d$, and for $d = 2$ ($r = 1$), $s = 10$ already gives $b = \sqrt{10}/(1 + \sqrt{10}) > 3/4$.
+
+For~(ii), Proposition~\ref{prop:one-shot-no} rules out $n = 1$. On two uses of $\mathcal{P}_s^{\otimes r} \otimes \mathcal{E}_q$ with~\eqref{eq:share-iso}, the four arrival patterns give
+\[
+  F_c\bigl((\mathcal{P}_s^{\otimes r} \otimes \mathcal{E}_q)^{\otimes 2}, d\bigr) \ge \frac{1 + 2b + b^2/d}{4},
+\]
+which exceeds $c_d = (1 + 1/d)/2$ whenever $2b - 1 > (2 - b^2)/d$ (already satisfied for all $d \ge 2$ when $b > 15/16$). Thus $n_* = 2$ is the exact minimum over PPT partners.
+\end{proof}
+
+At $d = 2$, retaining double-flip parity agreement on the all-bad branch of~\eqref{eq:share-iso} gives fidelity $7/8 - 3p/4 + p^2/4 > 3/4$ for $p < (3 - \sqrt{7})/2$, which first holds for $p_s$ at $s = 22$. The next section lowers this integer to $s = 20$.
+
+\section{Exact two-angle two-use optimum and shield threshold \texorpdfstring{$s = 20$}{s = 20}}\label{sec:two-angle}
+
+Work in the Hadamard basis on each physical qubit so that a bad site measures $X$ and reports the sign with visibility $\tau = 1 - 2p$. For angles $u, w \in [0, \pi/2]$ with $(a, b, c, d') = (\cos u, \sin u, \cos w, \sin w)$, define the two-qubit encoding isometry
+\begin{equation}\label{eq:two-angle}
+  |0\rangle \longmapsto a|00\rangle - b|11\rangle, \qquad
+  |1\rangle \longmapsto c|01\rangle + d'|10\rangle.
+\end{equation}
+Set $A(x,y) = a + y$, $B(x,y) = b + x$, and
+\[
+\begin{aligned}
+  M(x, y) &= \frac{1}{8}\Bigl(A^2 + B^2 + \sqrt{(A^2 - B^2)^2 + 4\tau^2 A^2 B^2}\Bigr), \\
+  z &= \tau(ac - b d'), \qquad w_1 = \tau(a d' - b c), \qquad h = \tau^2(a b + c d'), \\
+  L &= \frac{1}{4} + \frac{1}{8}\Bigl(\sqrt{(z + w_1)^2 + h^2} + \sqrt{(z - w_1)^2 + h^2}\Bigr).
+\end{aligned}
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:minima}\textup{(iii)}]
+We first prove that the exact maximum of the channel fidelity of~\eqref{eq:two-angle} over all CPTP decoders on $N_\tau^{\otimes 2}$ is
+\begin{equation}\label{eq:two-angle-opt}
+  F_{u,w}(\tau) = \frac{1 + M(c, d') + M(d', c) + L}{4}.
+\end{equation}
+When both qubits arrive, inverting~\eqref{eq:two-angle} achieves $1$. When both fail with reported signs $(s_1, s_2) \in \{\pm 1\}^2$, the induced POVM effect on the logical qubit is the compression of $\bigotimes_{i=1}^2 (I + s_i \tau X)/2$ by~\eqref{eq:two-angle}, whose $(X, Z)$ Bloch vector is $(s_1 w_1 + s_2 z,\, -s_1 s_2 h)/4$ (and trace $1/2$). Preparing a leading eigenstate of each effect maximizes the measure-and-prepare fidelity in~\eqref{eq:kraus-fid}, giving $\frac{1}{4}\sum_{s_1,s_2} \lambda_{\max}(E_{s_1,s_2}) = L$.
+
+Now suppose only the first qubit survives, and set $(x, y) = (c, d')$ (exchanging $c, d'$ handles the second survivor). In the $+1$ report branch, the two true-sign matrices mapping logical input to surviving qubit are $(K \pm H)^{\mathsf{T}}/\sqrt{2}$, where
+\[
+  K = \begin{pmatrix} a & 0 \\ 0 & y \end{pmatrix}, \qquad H = \begin{pmatrix} 0 & -b \\ x & 0 \end{pmatrix}.
+\]
+Using row vectorization (decoder output index first), define
+\[
+  W = \bigl(|K\rangle, |H\rangle\bigr)\begin{pmatrix} 1 & \tau \\ \tau & 1 \end{pmatrix}\bigl(|K\rangle, |H\rangle\bigr)^\dagger, \qquad
+  G = \begin{pmatrix} A^2 & \tau A B \\ \tau A B & B^2 \end{pmatrix}.
+\]
+Any CPTP decoder with Choi matrix $J_D \ge 0$ ($\Tr_{\mathrm{out}} J_D = I_2$) contributes $\tr(W J_D)/8$ on the $+1$ report branch (and negating $H$ gives the $-1$ report branch). Let $(C, S)$ be the nonnegative unit leading eigenvector of $G$ with eigenvalue $\lambda = 8 M(x, y)$. Applying the orthogonal decoder $R = \begin{psmallmatrix} C & -S \\ S & C \end{psmallmatrix}$ on report $+1$ (and negating $S$ on report $-1$) achieves $\lambda/8$ per report, hence $M(x, y)$ in total.
+
+To certify that no complex or nonunitary CPTP decoder can exceed $\lambda/8$, take interior angles and $0 < \tau < 1$, and put $U_0 = A C + \tau B S$, $U_1 = B S + \tau A C$, $D = U_0 K + U_1 H$, and $Y = R^{\mathsf{T}} D$. Then $W|R\rangle = |D\rangle$, $A U_0 = \lambda C$, and $B U_1 = \lambda S$, so $Y$ is symmetric with $\tr Y = \lambda$ and $\det Y = \delta := a y U_0^2 + b x U_1^2 > 0$. By congruence with $I_2 \otimes Y^{-1/2}$, the dual matrix inequality $I_2 \otimes Y \ge W$ reduces to showing that the rank-at-most-$2$ positive semidefinite matrix $(I_2 \otimes Y^{-1/2}) W (I_2 \otimes Y^{-1/2})$ (which already has eigenvalue $1$ on $(I_2 \otimes Y^{1/2})|R\rangle$) has trace at most $2$. Expanding $\tr[\adj(Y)(K^{\mathsf{T}} K + H^{\mathsf{T}} H + \tau(K^{\mathsf{T}} H + H^{\mathsf{T}} K))]$ and substituting $C = A U_0/\lambda$, $S = B U_1/\lambda$ yields
+\begin{equation}\label{eq:dual-trace}
+  \tr\bigl[(I_2 \otimes Y^{-1}) W\bigr] = \frac{A^2 + B^2}{\lambda} + \frac{(a b - x y)^2(1 - \tau^2)}{\delta}.
+\end{equation}
+Writing $y = \cos v$, $x = \sin v$, $\alpha = (u + v)/2$, $\beta = (u - v)/2$, and $e = |\cos(2\alpha)|$, trigonometric identities give $|a y - b x| = e$, $|A^2 - B^2| = e(A^2 + B^2)$, and $(a b - x y)^2 = e^2 \sin^2\beta\,(A^2 + B^2)$. Since $A \ge B$ implies $a y \ge b x$, $C \ge S$, and $U_0 \ge U_1$ (all reversed when $A < B$), we have $\delta \ge e\max(U_0^2, U_1^2) \ge e\lambda(1 - \tau^2)/2$. As $\sin^2\beta \le 1/2$, the second term of~\eqref{eq:dual-trace} is at most $e(A^2 + B^2)/\lambda = |A^2 - B^2|/\lambda$, and since $2\lambda \ge A^2 + B^2 + |A^2 - B^2|$, the trace~\eqref{eq:dual-trace} is at most $2$. Thus $I_2 \otimes Y \ge W$ holds, and tracing against $J_D$ proves $\tr(W J_D) \le \tr Y = \lambda$. Continuity over compact sets covers boundary angles, completing~\eqref{eq:two-angle-opt}.
+
+Finally, we certify the exact integer threshold $s = 20$ in \texttt{verify\_superactivation\_onset.py} using exact rational arithmetic and integer square-root brackets of width $10^{-12}$:
+\begin{itemize}
+\item At $s = 20$, degrading to $\tau = 634/1000 < \tau_{20}$ at $(a, b, c, d') = (12/13, 5/13, 4/5, 3/5)$ yields $F_{u,w}(634/1000) \ge 78069758336539/104000000000000 > 75067/100000 > 3/4$.
+\item At $s = 19$, upgrading to $\tau = 627/1000 > \tau_{19}$, evaluate upper brackets on the $65 \times 65$ rational grid $u_j, w_k = 2\arctan(j/64)$ ($0 \le j, k \le 64$, with $(\cos, \sin) = (64^2 - j^2, 128 j)/(64^2 + j^2)$). Every subinterval has length $h_0 \le 2/64$. For any fixed decoder with $0 \le T \le I$ and encoded Bell vector $|\psi(u, w)\rangle$, we have $\|\partial_u \psi\| = \|\partial_u^2 \psi\| = 1/\sqrt{2}$, so $|\partial_u^2 \langle\psi|T|\psi\rangle| \le 2\|\psi''\| + 2\|\psi'\|^2 = 1 + \sqrt{2} < 3$ (and likewise in $w$). Successive linear interpolation in $(u, w)$ therefore errs by at most $2 \cdot \frac{3}{8}(2/64)^2 = 3/64^2$. Taking the maximum over all $4{,}225$ grid points (and independently certifying the $4\times 4$ dual slack $I_2 \otimes Y - W \ge 0$ at every grid point via exact fraction-free Schur complements over $\mathbb{Z}[\sqrt{\delta}]$) gives
+\[
+  \max_{u, w \in [0, \pi/2]} F_{u,w}(\tau_{19}) \le \frac{91983193867503770973}{122674576000000000000} < \frac{3}{4}.
+\]
+\end{itemize}
+Monotonicity in $\tau$ and Proposition~\ref{prop:one-shot-no} prove that $s = 20$ is the exact minimum shield dimension in the family~\eqref{eq:two-angle} and that $\mathcal{P}_{20} \otimes \mathcal{E}_{40}$ has $n_* = 2$.
+\end{proof}
+
+\section{Unrestricted weak-measurement cloning converse}\label{sec:converse}
+
+We now prove Theorem~\ref{thm:fixed}(i) without imposing any symmetry restriction on encoders or decoders.
+
+\begin{theorem}[Weak-measurement cloning converse]\label{thm:weak-converse}
+Let $p \in [0, 1/2]$, $\tau = 1 - 2p$, and $0 < r \le (1 + \sqrt{1 - \tau^2})/2$. Define
+\[
+  H_n = 2^{-n}\sum_{j=0}^n \binom{n}{j}\bigl|(1 + \tau)^j (1 - \tau)^{n-j} - 1\bigr|.
+\]
+Then for every $n \ge 1$,
+\begin{equation}\label{eq:converse}
+  F_n(p) \le 2^{-n}\left[1 + \frac{1 + H_n}{4} + \frac{1}{2}\sum_{k=1}^{n-1}\binom{n}{k}\lambda_2(r^{-k}, r^{k-n})\right],
+\end{equation}
+and for $n = 2$ one may replace $H_2$ by $\tau$. Consequently, $F_n(p_2) < 3/4$ for $n = 1, 2, 3, 4$, and $F_2(p_s) < 3/4$ for all $1 \le s \le 10$.
+\end{theorem}
+
+\begin{proof}
+Fix an arbitrary CPTP encoder and decoder for $\widetilde{\mathcal{N}}_p^{\otimes n}$, and let $f_S$ denote the conditional channel fidelity when precisely the subset $S \subseteq \{1,\ldots,n\}$ of sites arrives intact (since bad-site outputs are classical, they may always be read first). Clearly $f_{[n]} \le 1$.
+
+On the all-bad branch ($S = \emptyset$), the $Z$-measurements induce a POVM $\{M_x\}_{x \in \{0,1\}^n}$ on the logical qubit, followed by the product BSC transition $B(y \mid x)$. Writing $M_x = a_x I + v_x \cdot \sigma$ (with $\sum_x a_x = 1$, $\sum_x v_x = 0$, $\|v_x\| \le a_x$), the optimal measure-and-prepare score is
+\[
+  f_\emptyset \le \frac{1}{4}\left(1 + \sum_y \Bigl\|\sum_x B(y \mid x) v_x\Bigr\|\right)
+  = \frac{1}{4}\left(1 + \sum_y \Bigl\|\sum_x \bigl(B(y \mid x) - b_0\bigr) v_x\Bigr\|\right)
+  \le \frac{1}{4}\left(1 + \max_x \sum_y \bigl|B(y \mid x) - b_0\bigr|\right)
+\]
+for every constant $b_0 \in \mathbb{R}$. Setting $b_0 = 2^{-n}$ yields $f_\emptyset \le (1 + H_n)/4$; for $n = 2$, setting $b_0 = (1 - \tau^2)/4$ gives $\max_x \sum_y |B(y \mid x) - b_0| = \tau$.
+
+Now consider any complementary pair of proper nonempty subsets $(S, S^c)$. Perform the weak measurement with Kraus operators $L_\pm = \sqrt{(I \pm \tau Z)/2}$ independently on every one of the $n$ encoded qubits (note $L_+^2 + L_-^2 = I$). Send the post-measurement quantum systems in $S$ together with the classical outcomes in $S^c$ to Bob~$1$, and send the post-measurement systems in $S^c$ together with the classical outcomes in $S$ to Bob~$2$. On any site whose quantum system is discarded, the outcome distribution $\tr(L_\pm^2 \rho) = (1 \pm \tau \tr(Z\rho))/2$ reproduces the exact noisy $Z$-report of $\widetilde{\mathcal{N}}_p$. On any site whose outcome is ignored, the post-measurement channel $\rho \mapsto L_+ \rho L_+ + L_- \rho L_-$ multiplies off-diagonal $Z$-coherences by $\sqrt{1 - \tau^2}$, which is precisely the $Z$-dephasing channel $\rho \mapsto r_* \rho + (1 - r_*) Z\rho Z$ with $r_* = (1 + \sqrt{1 - \tau^2})/2 \ge r$. Applying the original conditional decoders for $S$ and $S^c$ to Bob~$1$ and Bob~$2$ yields simultaneous fidelities $g_1 \ge r^{|S|} f_S$ and $g_2 \ge r^{n-|S|} f_{S^c}$ (retaining only the nonnegative no-phase-error branch). Applying Lemma~\ref{lem:cloning}(ii) with $a = r^{-|S|}$, $b = r^{|S|-n}$ yields
+\[
+  f_S + f_{S^c} \le r^{-|S|} g_1 + r^{|S|-n} g_2 \le \lambda_2\bigl(r^{-|S|}, r^{|S|-n}\bigr).
+\]
+Averaging over all $2^n$ subsets $S$ (counting each complementary pair $\{S, S^c\}$ once) proves~\eqref{eq:converse}.
+
+Finally, \texttt{verify\_superactivation\_onset.py} evaluates~\eqref{eq:converse} in exact rational arithmetic: at $s = 2$ (using the stronger visibility $43/250 > \tau_2$ and $r = 397/400$), the upper bounds for $n = 1, 2, 3, 4$ are strictly below $647/1000$, $703/1000$, $734/1000$, and $749/1000$ respectively (all $< 3/4$); at $s = 10$ (using $13/25 > \tau_{10}$ and the lower square-root bracket for $r$), the two-use bound is $46322911991863/61805542005400 < 3/4$.
+\end{proof}
+
+Note that for direct coding on $\mathcal{P}_s \otimes \mathcal{E}_{2s}$, $s = 1$ is also excluded because $\mathcal{P}_1$ applies $I$ or $X$ with equal probability (a classical $X$-basis measure-and-prepare channel, which is antidegradable, so $\mathcal{P}_1 \otimes \mathcal{E}_2$ is itself antidegradable with fidelity at most $3/4$); thus the unrestricted shield intervals are $[11, 20]$ (effective) and $[2, 20]$ (direct).
+
+\section{A sixteen-use asymmetric signed code for the fixed Smith-Yard pair}\label{sec:signed16}
+
+We now prove Theorem~\ref{thm:fixed}(ii), lowering the fixed Smith-Yard upper bound from $17$ to $16$ uses.
+
+\subsection{Asymmetric two-Kraus encoder and orthogonal survivor subspaces}
+First degrade the bad-site visibility from $\tau_2 = 3 - 2\sqrt{2}$ to the exact rational visibility $\tau = U/T$, where $U = 171572875$ and $T = 10^9$ (valid since $3T - U > 0$ and $(3T - U)^2 > 8 T^2$). Work in the Hadamard basis $\{|+\rangle, |-\rangle\}^{\otimes 16}$, indexed by $[16] = \{1,\ldots,16\}$. Define the integer coefficients and asymmetric site signs
+\[
+  c = (1000000,\ 178650,\ -928,\ 661,\ -129), \qquad
+  N = \sum_{j=0}^4 \binom{16}{j} c_j^2, \qquad
+  \epsilon_{0,i} = 1, \qquad
+  \epsilon_{1,i} = \begin{cases} -1, & 1 \le i \le 7, \\ +1, & 8 \le i \le 16. \end{cases}
+\]
+For $l \in \{0, 1\}$ and $A \subseteq [16]$, let $l^A \in \{0, 1\}^{16}$ be the constant word $l^{16}$ toggled at all positions in $A$. Define the two encoder Kraus operators $E_0, E_1\colon \mathbb{C}^2 \to (\mathbb{C}^2)^{\otimes 16}$ by
+\begin{equation}\label{eq:signed-enc}
+  E_l |j\rangle = N^{-1/2} \sum_{\substack{|A| \le 4 \\ |A| \equiv j \oplus l \pmod 2}} c_{|A|} \left(\prod_{i \in A} \epsilon_{l,i}\right) |l^A\rangle \qquad (j, l \in \{0, 1\}).
+\end{equation}
+For each $l$, the two columns $E_l|0\rangle$ and $E_l|1\rangle$ have opposite toggle parity and hence disjoint support, while swapping $l$ interchanges their squared norms, giving $E_0^\dagger E_0 + E_1^\dagger E_1 = I_2$. The receiver is not given $l$.
+
+On a survivor set $S \subseteq [16]$ of size $m = |S|$, define the normalized signed Dicke vectors
+\[
+  |l, a\rangle_m = \binom{m}{a}^{-1/2} \sum_{\substack{A_S \subseteq S \\ |A_S| = a}} \left(\prod_{i \in A_S} \epsilon_{l,i}\right) |l^{A_S}\rangle.
+\]
+For $m \ge 3$, set $h = \min(4, \lfloor(m+1)/2\rfloor)$; since $2(h - 1) < m$, the Hamming weights $a < h$ and $m - a' > h - 1$ are disjoint, so $\{|0, a\rangle_m, |1, a\rangle_m : 0 \le a < h\}$ are pairwise orthonormal. Crucially, for $m = 2$, whenever $S$ contains one site from $\{1,\ldots,7\}$ and one site from $\{8,\ldots,16\}$ ($7 \times 9 = 63$ mixed pairs), setting $h = 2$ yields $|0, 1\rangle_2 = (|10\rangle + |01\rangle)/\sqrt{2}$ and $|1, 1\rangle_2 = \pm(|10\rangle - |01\rangle)/\sqrt{2}$, which are also orthogonal. Breaking permutation symmetry via $\epsilon_{1,i}$ unlocks $h = 2$ orthogonal decoding on all $63$ mixed pairs (whereas the remaining $\binom{7}{2} + \binom{9}{2} = 57$ equal-sign pairs share the one-toggle line).
+
+On every ordinary branch ($m \ge 3$, or $m = 2$ with a mixed pair), the decoder projects orthogonally onto $\operatorname{span}\{|0, a\rangle_m\}_{a < h}$ and $\operatorname{span}\{|1, a\rangle_m\}_{a < h}$; on outcome $l$, it identifies $|l, a\rangle_m$ with $|a\rangle$, applies the qubit-output Kraus list specified below, and toggles the logical output bit by $l$. Retaining only matching terms where the projector label agrees with the encoder Kraus index $l$ gives a rigorous lower bound by~\eqref{eq:kraus-fid}.
+
+\subsection{Walsh amplitudes, exact integer decoder specification, and certified floor}
+Let $k = 16 - m$. On the $k$ failed sites, multiply each reported $X$-sign (and each true $X$-sign) by $\epsilon_{l,i}$; let $y$ be the number of negative corrected reports and $i$ the number of negative corrected true signs. With Krawtchouk polynomials $K_j(k, i) = \sum_{b=0}^j (-1)^b \binom{i}{b}\binom{k-i}{j-b}$ (impossible binomials $0$), define for $q \in \{0, 1\}$ and $0 \le a < h$ (writing index $qa := qh + a$)
+\begin{equation}\label{eq:v-walsh}
+  v_{i, qa} = \sum_{\substack{a \le j \le 4 \\ j \equiv q \pmod 2}} c_j K_{j-a}(k, i).
+\end{equation}
+For encoder index $l$ and true corrected weight $i$, the amplitude in~\eqref{eq:signed-enc} from logical input $q \oplus l$ to $|l, a\rangle_m$ equals $\pm \sqrt{\binom{m}{a}/(2^k N)}\, v_{i, qa}$ up to a common background sign that cancels in the trace. For corrected report weight $y$, define exact integers $w_0, \ldots, w_k$ by
+\[
+  \sum_{i=0}^k w_i z^i = \bigl((T - U) + (T + U)z\bigr)^y \bigl((T + U) + (T - U)z\bigr)^{k-y},
+\]
+so $w_i/(2T)^k$ sums the BSC report probabilities over all true sign strings of corrected weight $i$. Put $D_0 = (2T)^k$, $H_{uv} = \sum_{i=0}^k w_i v_{i, u} v_{i, v}$, and $b_{qa} = \sqrt{\binom{m}{a}}$.
+
+With $S = 10^{17}$, $B = S + 10^6$, $R_u = \lfloor S b_u\rfloor$, and $G_{uv} = \lfloor H_{uv} R_u R_v / (D_0 S N)\rfloor$ (mathematical floor throughout), specify an exact integer matrix $D$ with even row count (each pair of consecutive rows forming one $2 \times h$ Kraus matrix after dividing by $B$) for each of the $120$ cases $(m, y)$ ($2 \le m \le 16$, $0 \le y \le 16 - m$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Initialize $D$ with rows $S e_j^{\mathsf{T}}$ in row order $(0, 1)$ for $h = 2$, $(0, 1, 2, -1)$ for $h = 3$, and $(0, 1, 3, 2)$ for $h = 4$ (with $e_{-1} = 0$).
+\item Repeat $9$ times: concatenate each consecutive row pair into a column $z \in \mathbb{Z}^{2h}$, replace $z \leftarrow \lfloor G z / S\rfloor + \lfloor z / 10^8\rfloor$, split back into $X$, rescale $X \leftarrow \lfloor S X / (1 + \lfloor\|X\|_F\rfloor)\rfloor$, and execute $56$ simultaneous updates $X \leftarrow \lfloor (3 S^2 X - X(X^{\mathsf{T}} X))/(2 S^2)\rfloor$, ending with $D \leftarrow X$.
+\end{enumerate}
+Neither convergence nor optimality of the iteration is assumed: \texttt{verify\_superactivation\_onset.py} directly checks the exact integer row-sum bound $\max_u \sum_v |(D^{\mathsf{T}} D)_{uv}| \le B^2$ on all $120$ matrices $D$, certifying $D^{\mathsf{T}} D \le B^2 I_h$ (the residual $B^2 I_h - D^{\mathsf{T}} D$ decomposes explicitly as a sum of rank-one Gram matrices $e_i + \sgn(z) e_j$ plus nonnegative diagonal).
+
+Writing $P$ for the sum of outer products of concatenated row pairs of $D$, summing the equal contributions of $l = 0$ and $l = 1$ in~\eqref{eq:kraus-fid} yields
+\begin{equation}\label{eq:fm}
+  f_m = \sum_{y=0}^k \frac{\binom{k}{y}\sum_{u,v} P_{uv} H_{uv} b_u b_v}{2^k D_0 B^2 \cdot 2 N}.
+\end{equation}
+Replacing $b_u b_v$ by $R_u R_v / S^2$ when $P_{uv} H_{uv} \ge 0$ and by $(R_u + 1)(R_v + 1)/S^2$ when $P_{uv} H_{uv} < 0$ produces an exact rational lower bound $\underline{f}_m \le f_m$. For the remaining branches (ignoring noisy reports), put $J_m(\eta) = (2^k \cdot 2 N)^{-1}\sum_{i=0}^k \binom{k}{i}(v_{i,00} + \eta v_{i,11})^2$ ($h = 2$):
+\begin{itemize}
+\item At $m = 0$, prepare $|0\rangle$ (score $1/4$).
+\item At $m = 1$, map the surviving Hadamard basis directly to the logical basis, scoring $J_1(1)$ on each of the $9$ positive sites and $[J_1(1) + J_1(-1)]/2$ on each of the $7$ negative sites.
+\item At $m = 2$ on the $57$ equal-sign pairs, apply two Kraus operators mapping $|l, 0\rangle_2 \mapsto |l\rangle$ and $|l, 1\rangle_2 \mapsto |1 - l\rangle/\sqrt{2}$ (their shared one-toggle projector has total weight $1/2 + 1/2 = 1$, and $1/\sqrt{2}$ cancels $\sqrt{\binom{2}{1}}$), giving score $J_2(1)$.
+\end{itemize}
+Combining all $2^{16}$ erasure patterns yields the exact rational lower bound
+\[
+  L_{16} = 2^{-16}\left[\frac{1}{4} + 9 J_1(1) + \frac{7}{2}\bigl(J_1(1) + J_1(-1)\bigr) + 57 J_2(1) + 63 \underline{f}_2 + \sum_{m=3}^{16}\binom{16}{m}\underline{f}_m\right].
+\]
+Exact integer execution in \texttt{verify\_superactivation\_onset.py} (independently cross-checked by bracketing each Kraus trace before squaring, agreeing to within $10^{-13}$ on every branch) gives $\lfloor 10^{10} L_{16}\rfloor = 7500096306$, proving $F_{16}(p_2) \ge L_{16} > 75000963/10^8 > 3/4$. Combining with Theorem~\ref{thm:weak-converse} and Proposition~\ref{prop:one-shot-no} completes the proof of Theorem~\ref{thm:fixed}.
+
+\section{Structure and exact algebraic evaluation of the effective curves}\label{sec:curves}
+
+\begin{proof}[Proof of Theorem~\ref{thm:curves}]
+Coupling two parameters $p, p' \in [0, 1/2]$ via common uniform random variables on the $n$ bad-site flips yields disagreement probability at most $n|p - p'|/2$ (each flip probability $p$ occurs only when a site is bad, with probability $1/2$). Since any fixed code scores in $[0, 1]$, taking suprema proves $F_n$ is $(n/2)$-Lipschitz.
+
+For~\eqref{eq:endpoints}: at $n = 1$, Theorem~\ref{thm:weak-converse} gives $F_1(p) \le (1 + (1 + \tau)/4)/2 = (3 - p)/4$, attained by identity encoding. At $p = 0$, the parity code $|j\rangle \mapsto 2^{-(n-1)/2}\sum_{|x|\equiv j} |x\rangle$ scores $1$ whenever at least one qubit survives and $1/2$ on the all-bad branch, matching the upper bound $2^{-n}(2^n - 1 + 1/2) = 1 - 2^{-n-1}$. At $p = 1/2$, bad bits carry zero information, so Lemma~\ref{lem:cloning}(ii) bounds every complementary proper pair by $f_S + f_{S^c} \le 3/2$ while $f_{[n]} + f_\emptyset \le 1 + 1/4$, giving $F_n(1/2) \le 2^{-n}(5/4 + (2^n - 2)(3/4)) = 3/4 - 2^{-n-2}$.
+
+To prove strict monotonicity, take an optimal code at $p = 1/2$. Its encoder cannot be constant (since one unencoded use already achieves $5/8 > 1/2$), so some traceless input difference has a nonzero image, which has nonzero trace inner product with some tensor product of Pauli matrices. Applying local unitaries (reversed on survivors) diagonalizes that Pauli product, making the all-bad computational-basis POVM nonscalar. For any $p < 1/2$, the $n$-fold BSC matrix is invertible, so some noisy all-bad effect remains nonscalar, beating $1/4$ strictly on the all-bad branch while preserving all other branches; hence $F_n(p) > F_n(1/2)$. Now if $F_n(p) = F_n(p')$ for some $0 \le p < p' < 1/2$, simulating $p'$ from $p$ via extra flips makes each report at $p$ induce a strictly positive convex mixture of all decoders of the $p'$-optimal code for that pattern. Optimality forces every component decoder to be optimal for every report, yielding a common decoder ignoring all noisy bits and contradicting $F_n(p) > F_n(1/2)$. Thus $F_n$ is strictly decreasing on $[0, 1/2]$.
+
+\emph{Exact semialgebraic representation.} Setting $b = 2^n$, represent an arbitrary encoder by $2b$ complex $b \times 2$ Kraus matrices $\{E_i\}$ and each conditional decoder by $2^{m+1}$ complex $2 \times 2^m$ Kraus matrices $\{D_{S,y,j}\}$ (suffices by maximum Choi ranks), imposing the polynomial CPTP constraints $\sum E_i^\dagger E_i = I_2$ and $\sum D_{S,y,j}^\dagger D_{S,y,j} = I_{2^m}$ in real and imaginary parts. By~\eqref{eq:kraus-fid}, the channel fidelity is the explicit polynomial
+\[
+  B_n = 2^{-n-2} \sum_{S, x, y, i, j} p^{|x \oplus y|}(1 - p)^{n - |S| - |x \oplus y|} \bigl|\tr(D_{S,y,j} C_{S,x} E_i)\bigr|^2,
+\]
+where $C_{S,x}$ applies the partial basis bra $\langle x|$ on $S^c$. Appending $B_n \ge z$ and eliminating all matrix variables existentially via univariate Hermite-signature quantifier elimination (on the real symmetric trace matrices $[\Tr_{\mathbb{R}[x]/(Q)}(\text{mult.\ by } x^{a+b} g)]_{0 \le a,b < \deg Q}$ for $Q = P P'$ and products $g = \prod f_i^{e_i}$, $e_i \in \{0, 1, 2\}$, inverting $[s^e]_{e \in \{0,1,2\},\, s \in \{-1,0,1\}}$ and clearing pivot denominators by positive squares) produces a finite Boolean combination of polynomial sign conditions $T_n(p, z)$ characterizing $z \le F_n(p)$. Thus $F_n$ is semialgebraic, and its unique crossing $\pi_n \in (0, 1/2)$ where $F_n(\pi_n) = 3/4$ is real algebraic. Monotonicity $\pi_{n+1} \ge \pi_n$ follows by discarding one channel use.
+
+\emph{Asymptotic limit $\lim_{n \to \infty} \pi_n = 1/2$.} Fix any $p \in (0, 1/2)$, pick rational $p' \in (p, 1/2)$, and degrade reports to $p'$. Conditional on the flags, good sites suffer error $I$ and bad sites suffer Pauli errors $(I, Z, X, XZ)$ with probabilities $((1 - p')/2, (1 - p')/2, p'/2, p'/2)$. The negative log-likelihood $-\log_2 q_z(e)$ of error $e$ given flag $z$ has mean per site $\mu = (1 + h_2(p'))/2 < 1$. Choose rational $\gamma \in (\mu, 1)$ and declare candidate errors $q_z(e) \ge 2^{-n\gamma}$ (at most $2^{n\gamma}$ per flag; omission probability tends to $0$ by Chebyshev's inequality). Identifying $n$-qubit Paulis modulo phase with $\mathbb{F}_2^{2n}$ under the nondegenerate symplectic pairing, a uniform $(n - 1)$-dimensional isotropic subspace $L$ captures any fixed nonzero difference in $L^\perp$ with probability $(2^{n+1} - 1)/(2^{2n} - 1)$ by Witt transitivity. Deterministically selecting the lexicographically first reduced-row-echelon isotropic basis minimizing total omission plus collision mass yields a stabilizer code (encoding in the all-plus syndrome subspace via exact Gram-Schmidt, inverting the first matching candidate per syndrome) whose error probability is at most the omission probability plus $2^{n\gamma}(2^{n+1} - 1)/(2^{2n} - 1) \to 0$. Hence $\lim_{n \to \infty} F_n(p) = 1$, forcing $\lim_{n \to \infty} \pi_n = 1/2$.
+\end{proof}
+
+\begin{remark}[Scope and remaining gaps]
+For the fixed four-dimensional Smith-Yard pair $\mathcal{P}_2 \otimes \mathcal{E}_4$, deciding the exact threshold inside $[2, 16]$ (and inside $[5, 16]$ for $\widetilde{\mathcal{N}}_{p_2}$), as well as pinning the unrestricted two-use minimum shield dimension inside $[11, 20]$ (effective) or $[2, 20]$ (direct), remain open. In Theorem~\ref{thm:minima}(i)--(ii), the physical partner channels depend on the target dimension $d$, and the $1$-shot construction uses a routed side channel rather than depolarizing or arbitrary antidegradable channels.
+\end{remark}
+
+\section{Computational reproducibility}\label{sec:repro}
+
+The standalone Python script \texttt{verify\_superactivation\_onset.py} ($432$ lines, using only the standard library modules \texttt{collections}, \texttt{fractions}, \texttt{functools}, and \texttt{math}, with zero floating-point operations, zero true-divisions, and zero \texttt{assert} statements) verifies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item exact Fourier character orthogonality, PPT/CPTP Choi entries, and untwisting identities for $\mathcal{P}_s$ across $1 \le s \le 22$, plus multi-dimensional share codes for $d \in \{2, 3, 4, 5, 8, 17\}$ and the $d = 2, s = 10$ one-shot router bound;
+\item the unrestricted weak-measurement cloning converses (Theorem~\ref{thm:weak-converse}) proving $F_n(p_2) < 3/4$ for $1 \le n \le 4$ and $F_2(p_{10}) < 3/4$;
+\item the exact two-angle threshold $s = 20$ (Theorem~\ref{thm:minima}(iii)) across all $4{,}225$ grid points at $s = 19$ (including exact $4\times 4$ quadratic-extension fraction-free Schur-complement duals at both survivor positions) and the $s = 20$ witness $> 75067/100000$;
+\item all $120$ exact integer-specified CPTP decoders ($D^{\mathsf{T}} D \le B^2 I$), Walsh normalization identities, and dual-method lower bounds for the $16$-use signed asymmetric code (Theorem~\ref{thm:fixed}(ii)), certifying $\lfloor 10^{10} L_{16}\rfloor = 7500096306 > 7500000000$.
+\end{enumerate}
+
+The script executes identically under both normal and optimized Python modes with a strict $235$\,MB virtual-memory cap:
+\begin{center}
+\footnotesize\ttfamily
+prlimit -{-}as=235000000:235000000 python3 verify\_superactivation\_onset.py\\
+prlimit -{-}as=235000000:235000000 python3 -O verify\_superactivation\_onset.py
+\end{center}
+Under Python 3.14.4, both runs exited with status $0$ in under $4$ seconds with peak resident memory under $15$\,MiB ($14{,}740$\,KiB and $14{,}768$\,KiB) and produced byte-identical stdout, with SHA-256 digests:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+Script: & \texttt{18c7f586a881f4fb8c38562d1b9a303f25656f1c9e269122b6ea8342435103f7} \\
+Stdout: & \texttt{69b90530008c6bd3b3ae4536c5b96dd46fdec8122008cd80db9a27b1045cf710}
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+
+\bibitem{AS26}
+R.~G.~Ahmed and G.~Smith,
+\emph{Distributed monogamy of entanglement limits quantum channel simulation},
+preprint, arXiv:2607.08591v2 (22 July 2026).
+
+\bibitem{CLAS26}
+C.~Castro-Landolt, R.~G.~Ahmed, and G.~Smith,
+\emph{Optimal fidelity over zero-capacity erasure channels},
+arXiv preprint arXiv:2611.30902v2 (27 November 2026).
+
+\bibitem{HPHH08}
+K.~Horodecki, L.~Pankowski, M.~Horodecki, and P.~Horodecki,
+\emph{Low-dimensional bound entanglement with one-way distillable cryptographic key},
+IEEE Trans. Inform. Theory \textbf{54} (2008), 2621--2625 (arXiv:quant-ph/0506203).
+
+\bibitem{PBDW26}
+M.~Parentin, B.~Bergh, N.~Datta, and M.~M.~Wilde,
+\emph{Onset of superactivation of quantum capacity},
+preprint, arXiv:2604.27042v2 (4 May 2026).
+
+\bibitem{SY08}
+G.~Smith and J.~Yard,
+\emph{Quantum communication with zero-capacity channels},
+Science \textbf{321} (2008), 1812--1815 (arXiv:0807.4935).
+
+\end{thebibliography}
+
+\end{document}
