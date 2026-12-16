@@ -1,0 +1,387 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Improved Approximation Algorithms and a 2.98 Path-Configuration Integrality Gap for Metric Minimum Latency},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={minimum latency problem, traveling repairman problem, multi-vehicle routing, approximation algorithms, configuration LP integrality gap}
+}
+
+\title[Improved Bounds for Metric Minimum Latency]{Improved Approximation Algorithms and a \texorpdfstring{$2.98$}{2.98} Path-Configuration Integrality Gap for Metric Minimum Latency}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 90C27, 05C85, 90B06}
+\keywords{minimum latency problem, traveling repairman problem, multi-vehicle routing, configuration LP, integrality gap, approximation algorithms}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent cross-family adversarial auditing, exposition, and exact verification scripting. Every rational constant bound, linear combination, dual-weight cancellation, and finite metric test is checked without floating-point arithmetic, true divisions on raw integers, or assertion statements by the bundled standalone Python script \texttt{verify\_min\_latency.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish four unconditional improvements for the symmetric metric Minimum Latency Problem (Traveling Repairman Problem) on arbitrary finite undirected metric spaces. First, for a single vehicle, we give a deterministic polynomial-time approximation algorithm with factor $35911/10000 = 3.5911$, strictly improving the classical benchmark $\mu_* \approx 3.59112148$ (the root of $\mu\ln\mu = \mu + 1$) by combining a hard-budget bounded-tree path oracle with an augmented snapshot linear program comparing far open-spine traversals against discounted difference draws and stage skipping. Second, for an arbitrary fleet of $k$ vehicles starting at a common depot, we give a completely independent deterministic polynomial-time algorithm with factor $14363/2000 = 7.1815$, strictly improving $2\mu_* \approx 7.18224295$ by surcharging edge portions inside a thin outer annulus and cutting a doubled tree cyclically at a uniform random offset. Third, for $k$ vehicles starting at arbitrary depots, assigning independent logarithmic phase offsets to distinct vehicles yields a deterministic polynomial-time approximation factor of $2041/250 = 8.164$, improving $8.4965$ by more than $0.333$. Fourth, for the single-vehicle path configuration linear program, backwards non-nesting suffix trimming and retention paired with a four-branch stationary traversal law lower the integrality gap from above $3.0339$ across the barrier $3$ to $149/50 = 2.98$. All rational certificates and finite structural tests are verified in exact integer and rational arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the symmetric metric \emph{Minimum Latency Problem} (MLP, also called the \emph{Traveling Repairman Problem}), we are given a finite symmetric nonnegative metric (or pseudometric) space $(V, d)$ together with $k \ge 1$ vehicles starting at depot locations $r_1,\dots,r_k \in V$. Vehicles move concurrently at unit speed; each client $v \in V$ pays its earliest arrival time across the $k$ routes, and the objective is to minimize the sum of client arrival times $\mathrm{OPT}$. Clients at distance $0$ from any depot are served at time $0$ and discarded, leaving $n$ remaining clients.
+
+Since the concatenation-graph framework of Goemans and Kleinberg \cite{GK98}, the classical single-vehicle polynomial-time approximation barrier on general metrics has stood at $\mu_* = 3.591121476668622\ldots$ (the unique root in $(1,\infty)$ of $\mu \ln \mu = \mu + 1$), attained by Chaudhuri, Godfrey, Rao, and Talwar \cite{CGRT03} and matched LP-relatively by Post and Swamy \cite{PS15}. For multi-vehicle general-metric MLP, Post and Swamy \cite{PS15} established polynomial-time guarantees of $2\mu_* + \varepsilon < 7.1823 + \varepsilon$ for a common depot (later implemented combinatorially in \cite{DFPS21}) and $8.4965 + \varepsilon$ for arbitrary depots, improving \cite{FHR07}. Meanwhile, Archer and Blasiak \cite{AB10} bounded the single-vehicle integrality gap relative to the stroll lower bound (and hence the path configuration relaxation \textup{(LP2P)} of \cite{PS15}) by the root of $\mu \ln \mu = \mu + 1/3$, which lies strictly in $(3.0339, 3.0340)$. (Polynomial-time approximation schemes are known on restricted metrics such as weighted trees and fixed-dimensional Euclidean spaces \cite{Sit21}, whereas general metrics remain APX-hard.)
+
+We break all four standing general-metric constants unconditionally.
+
+\begin{theorem}\label{thm:main}
+For every finite symmetric nonnegative metric space on $n$ clients with rational distances (or via an exact comparison oracle):
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Single vehicle:} There is a deterministic polynomial-time algorithm achieving total latency at most $(35911/10000)\,\mathrm{OPT} = 3.5911\,\mathrm{OPT}$ (strictly below $\mu_* \approx 3.59112148$).
+\item \emph{Common depot, arbitrary fleet size $k$:} There is a deterministic polynomial-time algorithm achieving total latency at most $(14363/2000)\,\mathrm{OPT} = 7.1815\,\mathrm{OPT}$ (strictly below $2\mu_* \approx 7.18224295$).
+\item \emph{Arbitrary depots, arbitrary fleet size $k$:} There is a deterministic polynomial-time algorithm achieving total latency at most $(2041/250)\,\mathrm{OPT} = 8.164\,\mathrm{OPT}$ (improving $8.4965$ by more than $0.333$).
+\item \emph{Path configuration LP integrality gap ($k = 1$):} Every instance admits a single-vehicle tour of total latency at most $(149/50)\,\mathrm{OPT}_{\mathrm{LP2P}} = 2.98\,\mathrm{OPT}_{\mathrm{LP2P}}$ (strictly below $3$ and below the Archer--Blasiak constant $\approx 3.03396$).
+\end{enumerate}
+All three algorithmic ratios include all grid and rounding losses, with no additive $\varepsilon > 0$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Standing general-metric Minimum Latency bounds versus Theorem~\ref{thm:main}.}
+\label{tab:summary}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Problem variant & Prior best (general metric) & Certified upper bound & Theorem~\ref{thm:main} \\
+\midrule
+Single vehicle ($k = 1$, poly-time) & $\mu_* \approx 3.59112148$ \cite{CGRT03,PS15} & $3.5910997279$ & $\mathbf{35911/10000 = 3.5911}$ \\
+Common depot ($k \ge 1$, poly-time) & $2\mu_* \approx 7.18224295$ \cite{PS15,DFPS21} & $7.1814078428$ & $\mathbf{14363/2000 = 7.1815}$ \\
+Multiple depots ($k \ge 1$, poly-time) & $8.4965 + \varepsilon$ \cite{PS15} & $8.1629485297$ & $\mathbf{2041/250 = 8.164}$ \\
+Single-vehicle \textup{(LP2P)} gap & $\approx 3.033956$ \cite{AB10,PS15} & $2.9795867093$ & $\mathbf{149/50 = 2.98}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope, complexity, and open problems]\label{rem:scope}
+No claim of practical running time is made: Sections~\ref{sec:single} and~\ref{sec:multi} rely on the hard-budget bounded-tree path oracle of Section~\ref{sec:oracle}, which enumerates anchor sets of fixed constant size up to $4{,}000{,}002$ (independent of input size and of any accuracy parameter). Section~\ref{sec:common} (the $7.1815$ common-depot algorithm) is completely independent of Sections~\ref{sec:oracle}--\ref{sec:single} and runs in ordinary low-degree polynomial time. Section~\ref{sec:gap} ($2.98$) is existential and leaves improving the multi-depot integrality gap of \textup{(LP2P)} below $\mu_*$ open. The bounded-tree oracle in Section~\ref{sec:oracle} adapts the moat-growth, closure, and single-vertex size-interpolation technique of Gholami, Hajiaghayi, Jabbarzade, Mahdavi, and Yun \cite{GHJMY26} (without invoking any improved $k$-MST approximation factor) to handle two prescribed path endpoints, hard per-sample cost caps, and arbitrary vertex rewards.
+\end{remark}
+
+\subsection*{Geometric scaling identity and classical barrier}
+For $c > 1$, let stages be $t = c^{j + U}$ ($j \in \mathbb{Z}$) with uniform random phase $U \in [0, 1)$. By changing variables on each unit interval, every nonnegative measurable function $F$ satisfies
+\begin{equation}\label{eq:geom-int}
+\mathbb{E}_U \sum_{j \in \mathbb{Z}} t F(t) = \frac{1}{\ln c} \int_0^\infty F(x)\,dx.
+\end{equation}
+Doubling a rooted tree of length $m$ and traversing the closed walk in a uniformly random direction charges expected discovery at most $m$ per newly visited client and $2m$ per surviving client, yielding stage charge at most $m(R_{\mathrm{before}} + R_{\mathrm{after}})$. For a residual curve $R(t)$ with $\int_0^\infty R(x)\,dx = L$, \eqref{eq:geom-int} gives the classical benchmark $\mathbb{E}\sum_t t[R(t/c) + R(t)] = \frac{c + 1}{\ln c} L$, minimized at $c = \mu_*$ where $\mu_* \ln \mu_* = \mu_* + 1$. Note that parity or open-tree traversal alone cannot beat $2m$ uniformly on closed tours: a single distant client forces closed tour length $2d(r, v)$, and a star makes spine depth $D/m$ arbitrarily small while losing all $D - d(r, w)$ open-path savings upon return.
+
+\section{Hard-budget bounded-tree oracle for rooted paths}\label{sec:oracle}
+
+Fix $\kappa = 1000001/1000000$. Given a metric $(V_0, d)$, budget $B > 0$, nonnegative rational rewards $w_v$, root $r$, and optionally a prescribed last vertex $w$ with $d(r, w) \le B$, we prove a polynomial-time oracle returning a rooted tree $T$ of cost $c(T) \le \kappa B$ (containing $w$ when specified) whose reward is at least the maximum reward of any feasible rooted path of length at most $B$ (ending at $w$ when specified). Free endpoints reduce to trying all choices of $w$ (plus the trivial root tree); repeated endpoints at $r$ use a distance-$0$ copy.
+
+\begin{proposition}[Hard-budget bounded-tree path oracle]\label{prop:oracle}
+For fixed $\kappa = 1000001/1000000$, the bounded-tree path oracle runs in deterministic polynomial time and returns a tree $T$ containing $\{r, w\}$ with $c(T) \le \kappa B$ and $w(T) \ge w(P)$ for every $r$-$w$ path $P$ of length at most $B$.
+\end{proposition}
+
+\begin{proof}
+Set $\rho = B/4000000$, so $4\rho = (\kappa - 1) B$. Clear denominators so all rewards $w_v$ and any candidate integral quota $K$ are integers. Enumerate all compulsory anchor subsets $A \supseteq \{r, w\}$ of size $|A| \le 2 + \lceil B/\rho \rceil = 4{,}000{,}002$, and restrict to $V = \{v \in V_0 : \mathrm{dist}(v, A) \le \rho\}$. For any comparison path $P$ of length $\le B$, marking $r$, then each vertex where path distance from the previous mark first exceeds $\rho$, and finally $w$ produces a valid guess $A \subseteq V(P)$ with $V(P) \subseteq V$.
+
+At a nonnegative rational price $\lambda$, run moat growth from singletons: components meeting $A$ are permanently active with frozen funds; every other vertex $v \notin A$ starts with budget $\lambda w_v$, and any component disjoint from $A$ stays active while its members retain positive funds, paying at rate $1$ from the earliest positive account in a fixed order. Each active block grows its cut variable at rate $1$, edge load equals the sum of cut variables separating its endpoints, and tight edges merge blocks until one spanning tree $F$ of tight edges is formed (recording all inactive blocks on positive time intervals). Every vertex merges into a compulsory block by time $\rho$ via its edge to a designated anchor in $A$. Letting $a(t)$ be the active block count and $Y = \int (a(t) - 1)\,dt$, at any time $t$ when $a_P(t)$ active blocks meet $P$, summing degrees of those blocks on $P$ gives at least $2 a_P(t) - 2$ (allowing degree $1$ at each endpoint block of $P$). Active blocks disjoint from $P$ are disjoint from $A$ and pay from $V \setminus V(P)$, so integrating gives
+\begin{equation}\label{eq:oracle-lb}
+2\bigl[Y - \lambda(w(V) - K)\bigr] \le c(P) \qquad \text{whenever } w(P) \ge K.
+\end{equation}
+
+For any laminar permission family $\mathcal{D}$ of connected sets allowed to be omitted and required set $Z \supseteq A$, let the \emph{closure} be the minimal connected subtree $S \supseteq Z$ whose complement is a union of sets in $\mathcal{D}$ (computed greedily by pruning leaf permissions avoiding $Z$). For the initial recorded inactive permissions and $Z = A$, every omitted vertex spent its full budget inside a wholly omitted block, and contracting $S$ onto current components at time $t$ gives a tree in which every inactive node has degree at least $2$, whence
+\begin{equation}\label{eq:oracle-ub}
+c(F[S]) \le 2\bigl[Y - \lambda w(V \setminus S)\bigr].
+\end{equation}
+If $\lambda = 0$ attains quota $K$, \eqref{eq:oracle-lb}--\eqref{eq:oracle-ub} yield $c(F[S]) \le c(P)$. At $\lambda = 2\rho + 1$, every positive-reward vertex retains unspent funds and cannot be omitted. Bisect $\lambda$ between a sub-quota and super-quota price; since fixed trace decisions make event times and balances affine in $\lambda$ with polynomial bit-length boundary rationals (bounded by $b$ bits), bisecting to width $< 2^{-2b - 2}$ yields a common rational critical price $\lambda$ where the two limiting traces intersect on closed validity intervals. By vertex-height continuity, both traces share identical active blocks and payments on all open positive-duration time intervals. Refining inactive blocks on each interval into largest common former active blocks gives a common permission family $\mathcal{D}_*$ respecting the common hierarchy.
+
+Following \cite{GHJMY26}, transform the first closure into the second via single-permission additions/removals and tight-edge exchanges within common hierarchy nodes; each step reduces to adding or removing at most two temporary required vertices $Z \to Z \cup \{z\}$ (in fact one at a time). Fill each jump $Z \to Z \cup \{z\}$ one vertex at a time, maintaining a current subtree $S$ and the set $\Omega$ of omitted vertices in no wholly omitted permission, with two invariants after each insertion $v$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item every permitted set avoiding $Z$ that meets $S$ and has one boundary edge in $F[S]$ contains $v$;
+\item every hierarchy node meeting both $S$ and $\Omega$ contains $v$.
+\end{enumerate}
+At each step, pick the smallest hierarchy node $X$ of the second kind (or $V$ if $\Omega = \varnothing$), aim at a vertex in $X \cap \Omega$ (or $z$), and insert the first vertex outside $S$ along the tree path from $S$ to the destination, reusing the stored destination of the smallest set $Q$ of the first kind whenever $Q \subsetneq X$ (laminarity ensures that destination remains valid and exits $S$ through $Q$).
+
+Stopping at a completed closure of weight $K$ or at the first insertion reaching weight $\ge K$: before time $\rho$, at most one inactive leaf meets an old temporary requirement (costing at most $\rho$ total). Any other inactive leaf avoids $Z$ and contains the latest insertion $v$ (growing load at rate $\ge 1$ on the edge from $v$ to its designated anchor $a_v \in A$), whereas any omitted payment inside an active block meeting $S$ comes from $\Omega$, hence inside a unique active block containing $v$ and disjoint from $A$ (growing load at rate $2$ on $(v, a_v)$, paying for the factor $2$ in \eqref{eq:oracle-ub}). These two events for $v$ are disjoint, so the edge $(v, a_v)$ of length $\le \rho$ pays for both together, yielding
+\[
+c(F[S]) \le 2\bigl[Y - \lambda w(V \setminus S)\bigr] + 2\rho.
+\]
+Finally, an overshooting insertion $v$ was wholly omitted in the preceding closure, so $\lambda w_v \le \rho$, adding at most $2\rho$ to \eqref{eq:oracle-lb}. Thus $c(F[S]) \le c(P) + 4\rho \le \kappa B$. Binary searching integer quota $K$ and retaining the best valid output across all anchor guesses proves the proposition.
+\end{proof}
+
+\section{Snapshot linear programs via approximate separation}\label{sec:lp}
+
+Let $d_0 > 0$ be the smallest positive client-to-depot distance, $D_{\max}$ the diameter, and $h = \kappa$. Define the polynomial-size grid $t_l = d_0 h^l$ through the first $H \ge 2(n+1) D_{\max}$, extended to at least $100 H$. Cumulative served fractions $y_v(t)$ are piecewise constant between grid points, nondecreasing, zero before $d_0$, and $1$ from $H$ onward, with residual $R(t) = \sum_v (1 - y_v(t))$ and linear objective $L = \int_0^\infty R(t)\,dt \le h\,\mathrm{OPT}$ for rounded integral routes.
+
+In Sections~\ref{sec:single} and~\ref{sec:multi}, each comparison LP specifies polynomially many configuration groups $g$ of prescribed mass $p_g$ (consisting of paths with a fixed root, budget $B_g$, and optional endpoint) covering linear lower bounds $b_{av}$ on client coverages. In the dual, nonnegative coverage prices $\theta_{av}$ and equality multipliers $\pi_g$ impose column constraints $\sum_{v \in C} \sum_{a : g \in I_a} \theta_{av} \le \pi_g$. Separating each group with Proposition~\ref{prop:oracle} either certifies that all comparison path constraints hold, or returns a tree column of budget $\le \kappa B_g$ violating the dual inequality. Running the rational ellipsoid feasibility test on a polynomial-bit bounding box with uniform inverse-exponential slack $\xi$ on non-sign rows (and exact sign constraints $\theta_{av} \ge 0$) either proves the comparison LP optimum is at least a candidate threshold, or terminates with polynomially many collected tree rows whose restricted tree primal LP has optimum strictly below the threshold. Bisecting the threshold below the rational separation of basic feasible values yields in deterministic polynomial time a polynomial-support tree distribution with budgets scaled by $\kappa$ and objective $L \le h\,\mathrm{OPT}$.
+
+To achieve \emph{exact} marginal coverages, each sampled column independently designates each visited client $v$ with probability equal to its required marginal divided by its available marginal (coupled via a single thresholded uniform per column, yielding polynomial support); undesignated visits are ignored in latency upper bounds.
+
+\section{Single-vehicle minimum latency: \texorpdfstring{$35911/10000 = 3.5911$}{35911/10000 = 3.5911}}\label{sec:single}
+
+Set $c = 35911/10000$, $\delta = 13/1000$, $\beta = 1/20$, $e_0 = 1301/100000$, $\alpha = 2 e_0$, $b_0 = \beta - \alpha > 0$, and $\delta_0 = 12999/1000000 \le \kappa\delta/h$. Augment the single-vehicle snapshot LP of Section~\ref{sec:lp} with $y_v(s) = 0$ for $s < d_v := d(r, v)$ and two families of path distributions:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item At each grid time $s$, a full unit-mass distribution covering $y_v(s)$ with budget $s$, split into mass $q_s$ unrestricted and mass $1 - q_s$ required to end at distance at least $(1 - \delta) s$ from $r$ (attaching to each vertex $u$ with $d_u < (1 - \delta) s$ a private dummy leaf of length $(1 - \delta) s - d_u$ carrying zero demand).
+\item For every pair of grid floors $s = \lfloor a \rfloor_{\mathrm{grid}}$, $z = \lfloor c^2 a \rfloor_{\mathrm{grid}}$ occurring for $d_0 \le a \le H$, a unit-mass difference distribution covering at least $y_v(z) - y_v(s)$ using mass $q_s$ of budget $z - \delta s$ and mass $1 - q_s$ of budget $z$.
+\end{enumerate}
+
+\begin{lemma}[Feasibility of the augmented snapshot LP]\label{lem:single-lp}
+Every integral single-vehicle tour induces a feasible solution to the augmented comparison LP with $L \le h\,\mathrm{OPT}$.
+\end{lemma}
+
+\begin{proof}
+At grid time $s$, let $u$ be the last client reached by the optimal tour at or before $s$, arriving at time $l \le s$ (or $u = r, l = 0$). If $l - d_u \le \delta s$, then appending $u$'s dummy leaf yields a far path of length $l + \max(0, (1 - \delta) s - d_u) \le s$, so set $q_s = 0$ (and use the full budget-$z$ prefix for every difference pair $(s, z)$). Otherwise $l - d_u > \delta s$: set $q_s = 1$; for any $z > s$, walking directly from $r$ to $u$ and following the optimal tour from $u$ up to time $z$ covers every client arriving in $(s, z]$ with length $d_u + (z - l) < z - \delta s$.
+\end{proof}
+
+Apply Section~\ref{sec:lp} to obtain polynomial-support tree distributions with exact designated marginals; for real $a$, evaluate at grid floors and put $q(a) = q_{\lfloor a \rfloor_{\mathrm{grid}}}$. Fix a random phase $U \in [0, 1)$ in \eqref{eq:geom-int}, write $R_- = R(t/c)$, $R = R(t)$, $R_+ = R(ct)$, and let
+\[
+B_0 = \kappa \sum_{t} t(R_- + R),
+\]
+and let $X$ be $B_0$ minus the minimum expected designated latency over the finite family of schedules below.
+
+\begin{lemma}[Four savings relative to $B_0$]\label{lem:four-savings}
+Put $W_t = \sum_v y_v(t/c)(1 - y_v(t))$, $W = \sum_t t W_t$, $S = \sum_t t[(c+1) R - (c-1) R_-]_+$, $Q = \sum_a a q(a) R(ca)$, $\Delta_v(t) = y_v(t) - y_v(t/c)$, $N_t(u) = \sum_{d_v > (1 - u)t} \Delta_v(t)$, $N(u) = \sum_t t N_t(u)$, and $G = \sum_t t[R_- - R - q(t) R_- - N_t(\beta)]_+$. Then:
+\begin{align}
+X &\ge \kappa W, \label{eq:sav1}\\
+2 X &\ge \kappa S, \label{eq:sav2}\\
+\delta_0 Q &\le 2 X + \kappa c(1 + c) W, \label{eq:sav3}\\
+b_0 G &\le X + e_0\bigl[N(\alpha) + W\bigr]. \label{eq:sav4}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For \eqref{eq:sav1}, in the randomly oriented full baseline, independence of stages $t/c$ and $t$ makes the expected residual after stage $t$ at most $\sum_v (1 - y_v(t/c))(1 - y_v(t)) = R - W_t$, saving $\kappa W$ against $B_0$.
+
+For \eqref{eq:sav2}, skipping a nonadjacent stage $t$ replaces $\kappa t(R_- + R) + \kappa ct(R + R_+)$ by $\kappa ct(R_- + R_+)$, saving $\kappa t[(c+1)R - (c-1)R_-]$. Taking the better of the two stage parities proves \eqref{eq:sav2}.
+
+For \eqref{eq:sav3}, on one parity of replacement indices $T = c^2 a$ (so $b = ca$ and $cT$ are untouched full stages), replace the full draw at $T$ by the difference draw from $a$ with random orientation. For each client $v$, independence of stages $b$ and $T$ gives post-stage miss probability
+\[
+(1 - y_v(b))(1 - y_v(T) + y_v(a)) \le 1 - y_v(T) + y_v(a)(1 - y_v(b)),
+\]
+so expected post-stage residual is at most $R(T) + W_b$. The expected half-length of the difference tree is at most $\kappa T - \delta_0 a q(a)$ (independent of the preceding residual $R(b)$), while its uniform half-length cap is $\kappa T$ (used for the correlated post-stage residual and the following full stage $cT$). Summing over both parities saves at least $\delta_0 Q - \kappa(c + c^2) W$, giving \eqref{eq:sav3}.
+
+For \eqref{eq:sav4}, replace random orientation on every \emph{far} tree (containing a point $w$ at distance $d \ge (1 - \delta) t / h$) by an open traversal along the spine path $P_{rw}$ (length $D \ge d$) with off-spine subtrees doubled, followed by the direct return $w \to r$ of length $d \le D$. Total closed tour length is $(2M - D) + d \le 2M \le 2\kappa t$. Along any walk from $r$, elapsed time minus current distance from $r$ is nondecreasing by the triangle inequality, so every client $v$ on the far tree is discovered by time
+\[
+d_v + (2M - D - d) \le d_v + 2\bigl[\kappa - (1 - \delta)/h\bigr] t \le d_v + 2 e_0 t = d_v + \alpha t,
+\]
+and the worst-case discovery overrun above $\kappa t$ is at most $(2M - D) - \kappa t \le e_0 t$. Thus relative to the baseline discovery charge $\kappa t$, a far discovery with $d_v \le (1 - \beta) t$ saves at least $b_0 t$ (with nonnegative charge $\kappa t - b_0 t > 0$), a discovery with $(1 - \beta) t < d_v \le (1 - \alpha) t$ has zero overrun, and only discoveries with $d_v > (1 - \alpha) t$ can overrun by at most $e_0 t$. Because every per-client per-stage charge is nonnegative, charging every client missed by stage $t/c$ upper-bounds true expected latency. The expected number of clients missed by $t/c$ and designated at $t$ is $\sum_v (1 - y_v(t/c)) y_v(t) = (R_- - R) + W_t$, of which at most $q(t) R_-$ fall on unrestricted draws (by independence of stages $t/c$ and $t$). Hence at least $[R_- - R - q(t) R_- - N_t(\beta)]_+$ expected far discoveries save $b_0 t$, while at most $N_t(\alpha) + W_t$ incur overrun $e_0 t$, proving \eqref{eq:sav4}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+Directly from $S_t = [(c+1)R - (c-1)R_-]_+$, we have $(c+1)(R_- - R) \ge 2 R_- - S_t$, hence
+\[
+\frac{2}{c+1} R_- \le G_t + \frac{S_t}{c+1} + q(t) R_- + N_t(\beta).
+\]
+Multiplying by $R_+/R_- \in [0,1]$ (taking $0$ when $R_- = 0$, where $R_+ = 0$) converts $q(t) R_-$ to $q(t) R_+$ without increasing any nonnegative right-hand term, yielding
+\[
+\frac{2}{c+1} \sum_t t R(ct) \le G + \frac{S}{c+1} + Q + N(\beta).
+\]
+For any $u \in (0,1)$, an LP increment at grid time $s \ge d_v$ contributes to $N(u)$ only when $s \le t < d_v/(1-u) \le s/(1-u)$, so \eqref{eq:geom-int} yields $\mathbb{E}[N(u)] \le \frac{u}{(1-u)\ln c} L$ and $\mathbb{E}\sum_t t R(ct) = \frac{1}{c\ln c} L$. Combining \eqref{eq:sav1}--\eqref{eq:sav4} with exact positive rational multipliers cancels $W, S, G, Q$ and gives
+\[
+\mathbb{E}[X] \ge \frac{L}{\ln c}\cdot \frac{2/[c(c+1)] - \beta/(1-\beta) - (e_0/b_0)\alpha/(1-\alpha)}{(1 + e_0/\kappa)/b_0 + 2/[\kappa(c+1)] + (2 + c(1+c))/\delta_0}.
+\]
+Subtracting from $\kappa(c+1) L/\ln c$ and using $L \le h\,\mathrm{OPT}$ yields factor $\le 3.5910997279 < 35911/10000$ (certified in \texttt{single}). For deterministic polynomial-time execution, partition the phase $u \in [1, c)$ at all finitely many grid crossings of active stages through the first two stages $\ge H$ (including difference predecessors); within each open subinterval all configuration distributions and skip signs are constant, so evaluating one rational interior representative per subinterval across the six schedule types and derandomizing each finite-support independent draw by conditional expectation yields a deterministic tour within $35911/10000\,\mathrm{OPT}$.
+\end{proof}
+
+\section{Common-depot \texorpdfstring{$k$}{k}-vehicle minimum latency: \texorpdfstring{$14363/2000 = 7.1815$}{14363/2000 = 7.1815}}\label{sec:common}
+
+This section is self-contained and independent of Sections~\ref{sec:oracle}--\ref{sec:single}. Set $c = 35911/10000$, $\eta = 1/100$, $\lambda = 1/50$, and $\gamma = 1/220 \le \min\{\eta/2, \lambda/[4(1+\lambda)]\}$. At each grid time $s$, restrict to the closed ball $B(r, s) = \{v : d(r, v) \le s\}$. Interpolate endpoint radii linearly by arclength along each edge $e$, let $\ell_{\mathrm{high}}(e)$ be the length of the portion of $e$ at interpolated radius $\ge (1 - \eta) s$, and define the surcharged length $\ell'(e) = \ell(e) + \lambda \ell_{\mathrm{high}}(e)$. Along any rooted path $P$ of original length $\le s$, triangle inequality makes interpolated radius at most elapsed distance everywhere, so $\ell_{\mathrm{high}}(P) \le \eta s$ and $\ell'(P) \le (1 + \lambda\eta) s$. Thus any $k$ rooted paths of length $\le s$ have total modified length at most $k M s$, where $M = 1 + \lambda\eta$.
+
+\begin{lemma}[Combinatorial prize-collecting out-tree and mixtures \cite{DFPS21}]\label{lem:pco}
+At each grid time $s$ and integer count $b \in \{1,\dots,n\}$, one can compute in polynomial time a rooted tree or two-tree mixture in $B(r, s)$ covering $b$ clients in expectation with expected modified length at most the minimum modified total length of any collection of rooted paths covering at least $b$ clients.
+\end{lemma}
+
+\begin{proof}
+Bidirect $B(r, s)$ with costs $\ell'$, omit arcs into $r$, and assign nonroot penalties $p_v \ge 0$. Recursively subtract $m_v = \min(p_v, \min_{u \to v} c(u, v))$ from $p_v$ and incoming arcs of $v$ (charging every out-tree once and every walk collection at least once per $v$). If some $p_v = 0$, delete $v$ while shortcutting two-arc paths through $v$; if a zero-cost cycle avoids $r$, contract it summing its penalties; otherwise zero-cost incoming arcs yield a zero-cost spanning out-tree. Expanding recursively proves prize-collecting optimality against any walk collection. Scaling modified costs to integers and bisecting a common penalty $x$ down to width $< 1/(n+1)^2$ gives two bracketing trees whose convex mixture attains count $b$ and expected cost strictly below $O + 1/(n+1)$, hence $\le O$ by integrality (since mixing denominator is $\le n$).
+\end{proof}
+
+\begin{lemma}[Random cyclic cuts and the two-saving dichotomy]\label{lem:cut-dichotomy}
+Let $T$ be a rooted tree in $B(r, s)$ with modified length $\ell'(T) = m k s$, and set $A(m) = 1 + m - \gamma\min(1, m)$. Parameterizing the doubled Euler cycle of $T$ by modified arclength, cutting it into $k$ intervals of modified length $J = 2 m s$ with uniform shift $U \in [0, J)$, joining each interval's designated clients in order to $r$ with independent random orientation, and uniformly permuting vehicles yields expected discovery time at most $s A(m)$ for every designated client in $T$ and expected half-length at most $s A(m)$ for a uniformly random vehicle.
+\end{lemma}
+
+\begin{proof}
+Because interpolated radius is $1$-Lipschitz in original arclength, each interval tour has original length at most $\ell_{\mathrm{orig}}(\mathrm{interval}) + r_{\mathrm{left}} + r_{\mathrm{right}}$, and every unit of modified high length saves $\lambda/(1+\lambda)$ units of original travel. Fix a designated occurrence at coordinate $0$ on the periodic extension; its cut interval is $[-U, J - U]$, whose two endpoints sweep $[-J, J]$ uniformly. Let $p$ be the modified-length fraction of high points in $[-J, J]$. If $p \le 1/2$, then $\frac{1}{2}\mathbb{E}[r(-U) + r(J - U)] \le s - \eta s/2$, giving expected half-length $\le s(1 + m - \eta/2) \le s A(m)$. If $p > 1/2$, each point $x \in [-J, J]$ lies in $[-U, J - U]$ with probability $1 - |x|/J$; among subsets of measure $\ge J$, the integral of $1 - |x|/J$ is minimized on $[-J, -J/2] \cup [J/2, J]$ with value $J/4$, saving at least $\frac{\lambda}{1+\lambda}\cdot\frac{J}{8} \ge \gamma m s$ in expected half-length and yielding $\le s(1 + m - \gamma m) \le s A(m)$. Applying the same window bound at a uniform point of the cycle bounds a uniformly chosen vehicle.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+By Lemma~\ref{lem:cut-dichotomy}, any sequence of trees with strictly increasing client counts $0 = N_0 < N_1 < \dots < N_q = n$ yields expected latency at most $\sum_r s_r A(m_r)[(n - N_{r-1}) + (n - N_r)]$, which is minimized deterministically by dynamic programming over the polynomial tree list (and derandomized via the finite shift-partition, orientation, and sequential vehicle-assignment expectations).
+
+To bound the dynamic program, at each geometric stage $t = c^{j+U}$ take the optimal residual $R = n - b$ at grid floor $s$ and the Lemma~\ref{lem:pco} two-tree mixture ($\mathbb{E}[m] \le M$, $\mathbb{E}[n - N] = R$; if the larger-count tree is cheaper, keep it alone at target count so $\operatorname{Cov}(A(m), N) \ge 0$). Set $D = 1 + M$ and $\sigma = 1/1800$. At any stage with preceding nominal residual $P = R(t/c) > 0$, measured in units of $t$, the expected charge is $\mathbb{E}[A(m)](P + R) - \operatorname{Cov}(A(m), N)$. We save at least $\sigma P$ relative to $D(P + R)$:
+\begin{itemize}
+\item if $\mathbb{E}[m] \le 9/10$, by the mean alone ($M - 9/10 \ge \sigma$);
+\item if $\Pr(m \in [1/2, 4]) \ge 1/4$, since $\mathbb{E}[\gamma\min(1, m)] \ge \gamma/8 \ge \sigma$;
+\item otherwise, $\Pr(m > 4) \le M/4$, so the two-point mixture has $l < 1/2$, $u > 9/10$, upper probability $p \le \max(1/4, M/4)$, and $p(u - l) > 2/5$. If count gap $g \ge P/20$, covariance saves $(1-p)(1-\gamma)p(u-l)g \ge \sigma P$; if $g < P/20$, replacing the mixture by its lower tree alone ($A(l) < 3/2$) raises post-stage expected residual by $E_j = pg \le P/20$, costing at most $(3/2 + cD) E_j$ across this stage and the next (valid even for adjacent replacements because preceding residual enters linearly), saving at least $[D - 3/2 - (3/2 + cD)/20] P \ge \sigma P$.
+\end{itemize}
+Applying \eqref{eq:geom-int} yields total cost at most $h\frac{D(c+1) - \sigma c}{\ln c}\,\mathrm{OPT} \le 7.1814078428\,\mathrm{OPT} < (14363/2000)\,\mathrm{OPT}$ (certified in \texttt{fleet}).
+\end{proof}
+
+\section{Multiple depots via independent logarithmic offsets: \texorpdfstring{$2041/250 = 8.164$}{2041/250 = 8.164}}\label{sec:multi}
+
+For arbitrary depots $r_1,\dots,r_k$, solve the multi-depot snapshot LP of Section~\ref{sec:lp} with separate nondecreasing cumulatives $y_{iv}(t)$ per vehicle ($\sum_i y_{iv}(t) = y_v(t)$) and unit-mass path distributions from depot $r_i$ covering $y_{iv}(t)$ at every grid time $t$, obtaining polynomial-support tree distributions of cost $\le \kappa t$ and objective $L \le h\,\mathrm{OPT}$ (adding universal spanning tours above $H$). Set $c = 163/100$.
+
+\begin{lemma}[Tail bound under independent vehicle phases]\label{lem:multi-tail}
+Let each vehicle $i$ independently draw a uniform phase $U_i \in [0, 1)$, sample independent randomly oriented doubled trees at nominal stages $d_0 c^{j + U_i}$ (using grid floors), and let $Z$ be the earliest nominal winning stage time across all $k$ vehicles for a fixed client $v$. Writing $x_{is} = \Delta y_{iv}(s)$ and $K_s(z) = \min(1, (s/z)^{1/\ln c})$, we have
+\[
+\Pr(Z > z) \le \sum_{i, s} x_{is} K_s(z), \qquad \mathbb{E}[Z] \le \frac{1}{1 - \ln c} \sum_{i, s} s\,x_{is}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $p_i = y_{iv}(\infty)$ ($\sum_i p_i = 1$, omitting $p_i = 0$). Conditional on $U_i$, each miss factor $1 - y_{iv}(t) = \mathbb{E}_{S_i}[1 - p_i \mathbf{1}_{S_i \le t}]$ for a single random jump time $S_i$ with law $\Pr(S_i = s) = x_{is}/p_i$. Because $s \mapsto 1 - p_i \mathbf{1}_{s \le t}$ are nonnegative and nondecreasing in the same variable $s$, Chebyshev's positive-association inequality implies $\prod_{t \le z} (1 - y_{iv}(t)) \le \mathbb{E}_{S_i}[\prod_{t \le z}(1 - p_i \mathbf{1}_{S_i \le t})]$. For fixed $s \le z$, the number of lattice points $d_0 c^{j + U_i} \in [s, z]$ is $m$ or $m + 1$ with $\Pr(m+1) = f$, where $m + f = \ln(z/s)/\ln c$; averaging over $U_i$ yields
+\[
+(1 - p_i)^m (1 - f p_i) \le e^{-p_i(m + f)} = K_s(z)^{p_i}.
+\]
+Concavity of $u \mapsto u^{p_i}$ gives $\mathbb{E}_{U_i}[\text{vehicle } i \text{ misses by } z] \le (\sum_s (x_{is}/p_i) K_s(z))^{p_i}$. Multiplying across independent vehicles and applying weighted AM-GM ($\prod_i A_i^{p_i} \le \sum_i p_i A_i$) gives $\Pr(Z > z) \le \sum_{i, s} x_{is} K_s(z)$. Since $\ln c < 1$, integrating over $z \in (0, \infty)$ gives $\mathbb{E}[Z] \le \frac{1}{1 - \ln c}\sum_{i, s} s x_{is}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(iii)}]
+Conditional on phases and tree draws (independent of tour orientations), the winning vehicle for client $v$ at stage $Z$ has preceding tour length at most $2\kappa Z/(c - 1)$ and expected discovery time at most $\kappa Z$, totaling $\kappa \frac{c+1}{c-1} Z$. To discretize deterministically, split $[0, 1)$ into $100{,}000$ equal phase bins and round each right endpoint $c^{j'/100000}$ upward to a rational multiplier within additive error $10^{-6}$. Because $(1 + 10^{-5})^{100000} > 2 > c$, every rounded stage time lies in $[t_{\mathrm{ideal}}, \xi t_{\mathrm{ideal}}]$ with $\xi = 100002/100000$, dominating ideal coverages while keeping ratio $c$. Minimizing the deterministic conditional expectation of $\sum_v Z_{\mathrm{round}}(v)$ sequentially over vehicle phase bins, independent tree draws, and tour orientations (orienting each tour to minimize discovery time of its assigned first-hit clients) yields latency at most
+\[
+h \kappa \xi\,\frac{c+1}{(c-1)(1 - \ln c)}\,\mathrm{OPT} \le 8.1629485297\,\mathrm{OPT} < \frac{2041}{250}\,\mathrm{OPT},
+\]
+certified in \texttt{multiple}.
+\end{proof}
+
+\section{A \texorpdfstring{$2.98$}{2.98} integrality gap for single-vehicle \texorpdfstring{\textup{(LP2P)}}{(LP2P)}}\label{sec:gap}
+
+Let $s(x)$ be the minimum length of a rooted path omitting at most $\lfloor x \rfloor$ clients ($s(x) = 0$ for $x \ge n$). As in \cite{PS15}, averaging coverage over path configurations of length $\le t$ shows $\mathrm{OPT}_{\mathrm{LP2P}} \ge \int_0^n s(x)\,dx$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(iv)}]
+Draw a uniform phase $U \in [0, 1)$ and set decreasing residual targets $i_l = (13/4)^{U - l}$ ($j_l = i_{l-1} = (13/4) i_l$), letting $P_l$ be a shortest rooted path omitting at most $\lfloor i_l \rfloor$ clients, of length $S_l = s(i_l)$ (keeping the first full path at $i_l < 1$ intact and ending there). Set $H_l = (295/84) i_l$. Process backwards from the first full path: for $P_l$, find its last intersection with the already prepared path $\widetilde{P}_{l+1}$ (using $r$ if needed), letting the trailing suffix of $P_l$ have length $a$ and contain $m$ clients. Trim this entire suffix iff
+\begin{equation}\label{eq:trim}
+\Bigl(\frac{35}{84} S_l + S_{l+1}\Bigr) m \le \frac{1}{2} H_l a.
+\end{equation}
+On trimming, set $a_l = a$, $m_l = m$, $b_l = e_l = 0$; on retaining, set $b_l = a$, $e_l = m$, $a_l = m_l = 0$. The prepared path $\widetilde{P}_l$ has length $s_l = S_l - a_l$ and backtrack distance $b_l$ from its tail to $\widetilde{P}_{l+1}$. Because the $e_{l-1}$ retained suffix clients of $\widetilde{P}_{l-1}$ lie strictly outside $\widetilde{P}_l$ and were already visited, the true residual $r_l$ after stage $l$ satisfies
+\begin{equation}\label{eq:res-gap}
+r_l \le i_l + m_l - e_{l-1}
+\end{equation}
+(in particular $r_l \le i_l$ whenever stage $l$ is retained).
+
+Traverse $\widetilde{P}_l$ forwards maintaining stationary incoming state probability $49/84$ at the previous tail and $35/84$ at $r$. From the tail state, first backtrack $b_{l-1}$ to the intersection $v^*$ (at coordinate $x$ on $\widetilde{P}_l$); write $s = s_l$ and $d = d_l = d(r, \mathrm{tail}(\widetilde{P}_l))$. Execute four branches with unconditional probabilities:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $31/84$ (from $r$): walk forward along $\widetilde{P}_l$ to its tail (ends at tail);
+\item $4/84$ (from $r$): jump directly to the tail ($d$) and walk backward to $r$ (ends at $r$);
+\item $18/84$ (from $v^*$): walk backward to $r$ ($x$), then forward to the tail ($s$) (ends at tail);
+\item $31/84$ (from $v^*$): walk forward to the tail ($s - x$), then backward to $r$ ($s$) (ends at $r$).
+\end{enumerate}
+Outgoing tail probability is $(31 + 18)/84 = 49/84$. Excluding backtracking, expected duration is $(115 s + 4 d - 13 x)/84$; discovery cost for a client at $z \ge x$ averages $(4 s + 4 d - 13 x + 76 z)/84 \le (80 s + 4 d - 13 x)/84$, and for $z < x$ averages $(66 s + 4 d - 13 x - 22 z)/84$, no larger. Using the triangle inequality $x_l \ge d_{l-1} - b_{l-1}$, regrouping radius terms leaves $(4 r_{l-1} - 13 r_l) d_l/84$ plus backtracking $(62/84) b_l r_l$. Maximizing over $d_l \in [0, s_l]$ bounds total expected latency by $\sum_l [s_l F(r_{l-1}, r_l) + (62/84) b_l r_l]$, where $F(j, i) = \max\{(80j + 35i)/84,\, j + 22i/84\}$.
+
+Both linear forms equal $H_l$ at $((13/4) i_l, i_l)$ with slopes in $[80/84, 1]$ and $[22/84, 35/84]$. By \eqref{eq:res-gap}, splitting $s_l F$ into two halves (replacing $s_l \le S_l$ in the first half since $F \ge 0$, and dropping the negative $e$-terms while keeping $s_l = S_l - a_l$ on $H_l$ in the second) gives
+\[
+s_l F(r_{l-1}, r_l) \le S_l\Bigl(H_l + m_{l-1} + \frac{35}{84} m_l\Bigr) - \frac{1}{2} a_l H_l - \frac{S_l}{168}(80 e_{l-2} + 22 e_{l-1}).
+\]
+The $m_l$ terms cancel against $-a_l H_l / 2$ by \eqref{eq:trim}. For any retained stage $l$, $r_l \le i_l$ and the reverse of \eqref{eq:trim} together with $S_l \le S_{l+1} \le S_{l+2}$ give
+\[
+\frac{62}{84} b_l r_l \le \frac{(62/84) \cdot 2(119/84)}{295/84} S_{l+1} e_l < \frac{51}{84} S_{l+1} e_l \le \frac{22 S_{l+1} + 80 S_{l+2}}{168} e_l,
+\]
+canceling against the available $e_l$ credit (note $P_{l_{\max}-1}$ ends at a client on the full path $P_{l_{\max}}$, so $b_{l_{\max}-1} = e_{l_{\max}-1} = 0$). Applying \eqref{eq:geom-int} on the residual-count axis yields
+\[
+\mathrm{OPT} \le \mathbb{E}_U \sum_l S_l H_l = \frac{295}{84 \ln(13/4)} \int_0^n s(x)\,dx \le 2.9795867093\,\mathrm{OPT}_{\mathrm{LP2P}} < \frac{149}{50}\,\mathrm{OPT}_{\mathrm{LP2P}},
+\]
+certified in \texttt{stroll}.
+\end{proof}
+
+\section{Exact rational certification and verification receipt}\label{sec:verify}
+
+All constants, logarithm enclosures, dual cancellations, and finite diagnostics are verified by the standalone Python script \texttt{verify\_min\_latency.py} (548 lines, standard library only, zero floating-point literals or conversions, zero raw-integer true divisions, zero \texttt{assert} statements). Every $\ln x$ ($x > 1$) is bracketed via $2\sum_{j=0}^{51} z^{2j+1}/(2j+1)$ ($z = (x-1)/(x+1)$) with tail bound $2 z^{105}/[105(1 - z^2)] < 10^{-23}$. For completeness, all three algorithmic ratios are also checked against an optional $(1 + 10^{-9})$ distance-oracle rounding factor (capping distances at $32 n^2 B_*$ and rounding upward to multiples of $B_*/(10^9 n^2)$, where $B_* = \max_v \min_i d(r_i, v)$).
+
+\noindent\textbf{Reproduction commands and receipt.} From any directory containing \texttt{verify\_min\_latency.py}:
+\begin{quote}\ttfamily\small
+prlimit -{-}as=235000000:235000000 python3 verify\_min\_latency.py\\
+prlimit -{-}as=235000000:235000000 python3 -O verify\_min\_latency.py
+\end{quote}
+Under Python 3.14.4, both normal ($0.30\,\mathrm{s}$, peak RSS $18{,}892\,\mathrm{KiB}$) and optimized \texttt{-O} ($0.28\,\mathrm{s}$, peak RSS $18{,}972\,\mathrm{KiB}$) runs exit with status $0$ and produce byte-identical output:
+\begin{quote}\ttfamily\small
+One vehicle upper 3.5910997279 < 35911/10000\\
+Common depot upper 7.1814078428 < 14363/2000\\
+Multiple depots upper 8.1629485297 < 2041/250\\
+One vehicle LP2P gap upper 2.9795867093 < 149/50\\
+Metric split tests passed for five fleet sizes\\
+Weighted growth, tight cut, closure and overshoot passed\\
+LP snapshot, virtual end, independent redraw and phase tests passed\\
+Stroll trim, retain and 96 enumerated sequences passed\\
+Exact rational certificates and finite checks passed
+\end{quote}
+\noindent\textbf{SHA-256 receipts:} \texttt{verify\_min\_latency.py}: {\scriptsize\texttt{9b49c41583f48b6e2083e428b5658d1c3b450f4a1dc702260a4d996132a997e3}}; stdout: {\scriptsize\texttt{9441a0ba4c04fb6e95ef0e2a9b363f9fe9d069736514992d82fd57b69844522a}}.
+
+\begin{thebibliography}{99}
+
+\bibitem{AB10}
+A.~Archer and A.~Blasiak,
+\emph{Improved approximation algorithms for the minimum latency problem via prize-collecting strolls},
+Proc.\ 21st ACM-SIAM Symp.\ Discrete Algorithms (SODA 2010), 429--447.
+
+\bibitem{ALW08}
+A.~Archer, A.~Levin, and D.~P.~Williamson,
+\emph{A faster, better approximation algorithm for the minimum latency problem},
+SIAM J.\ Comput.\ \textbf{37} (2008), no.~5, 1472--1498.
+
+\bibitem{CGRT03}
+K.~Chaudhuri, B.~Godfrey, S.~Rao, and K.~Talwar,
+\emph{Paths, trees, and minimum latency tours},
+Proc.\ 44th IEEE Symp.\ Found.\ Comput.\ Sci.\ (FOCS 2003), 36--45.
+
+\bibitem{DFPS21}
+M.~Dezfuli, Z.~Friggstad, I.~Post, and C.~Swamy,
+\emph{Combinatorial algorithms for rooted prize-collecting walks and applications to orienteering and minimum-latency problems},
+preprint (2021), \href{https://arxiv.org/abs/2111.07414}{arXiv:2111.07414v1}.
+
+\bibitem{FHR07}
+J.~Fakcharoenphol, C.~Harrelson, and S.~Rao,
+\emph{The $k$-traveling repairmen problem},
+ACM Trans.\ Algorithms \textbf{3} (2007), no.~4, Art.~40.
+
+\bibitem{GHJMY26}
+M.~Gholami, M.~Hajiaghayi, P.~Jabbarzade, M.~Mahdavi, and C.~Yun,
+\emph{A $1.94281$-approximation for $k$-MST},
+preprint (14 December 2026), \href{https://arxiv.org/abs/2612.22839}{arXiv:2612.22839v1}.
+
+\bibitem{GK98}
+M.~X.~Goemans and J.~M.~Kleinberg,
+\emph{An improved approximation ratio for the minimum latency problem},
+Math.\ Program.\ \textbf{82} (1998), 111--124.
+
+\bibitem{PS15}
+I.~Post and C.~Swamy,
+\emph{Linear-programming based approximation algorithms for multi-vehicle minimum latency problems},
+Proc.\ 26th ACM-SIAM Symp.\ Discrete Algorithms (SODA 2015), 512--531, \href{https://arxiv.org/abs/1411.4573}{arXiv:1411.4573v1}.
+
+\bibitem{Sit21}
+R.~Sitters,
+\emph{Polynomial time approximation schemes for the traveling repairman and other minimum latency problems},
+SIAM J.\ Comput.\ \textbf{50} (2021), no.~5, 1580--1602, \href{https://arxiv.org/abs/1307.4289}{arXiv:1307.4289}.
+
+\end{thebibliography}
+
+\end{document}
