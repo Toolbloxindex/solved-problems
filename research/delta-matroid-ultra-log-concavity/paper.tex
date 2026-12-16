@@ -1,0 +1,430 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\AdS}{\mathrm{AdS}}
+\newcommand{\env}{\operatorname{env}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\hypersetup{
+  pdftitle={Ultra-Log-Concavity of Independent Sets of Delta-Matroids and Multimatroids via Sign-Averaged Lorentzian Polynomials},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={delta-matroid, multimatroid, ultra-log-concavity, Lorentzian polynomials, Mason conjecture, rank-generating polynomial, enveloping matroid}
+}
+
+\title[Ultra-Log-Concavity of Delta-Matroids and Multimatroids]{Ultra-Log-Concavity of Independent Sets of Delta-Matroids and Multimatroids via Sign-Averaged Lorentzian Polynomials}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05B35; Secondary 05A20, 12D10, 52B40}
+\keywords{delta-matroids, multimatroids, ultra-log-concavity, Lorentzian polynomials, Mason's conjecture, rank-generating function, enveloping matroids}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every exhaustive small-order census, sampled family test, envelope verification, and Hessian obstruction is certified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_delta\_matroid\_ulc.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We resolve all three parts of Larson's log-concavity conjecture for independent sets of arbitrary delta-matroids (and more generally arbitrary multimatroids), removing every hypothesis on enveloping matroids, sheltering matroids, parity, or representability. For a delta-matroid on $n$ signed pairs with $a_k$ independent partial transversals of size $k$, we prove the strongest Mason-type ultra-log-concavity inequality $k(n-k)a_k^2 \ge (k+1)(n-k+1)a_{k-1}a_{k+1}$ for all $1 \le k < n$. The proof establishes a weighted Lorentzian strengthening valid at every fixed nullity parameter $q \in [0, 1]$ and arbitrary nonnegative sign weights: placing one coordinate variable $x_i$ on each omitted pair yields a degree-$n$ homogeneous polynomial that arises by averaging dual-matroid homogenized Potts polynomials over full transversals one coordinate at a time. At each averaging step, every order-$(n-2)$ derivative either coincides across the sign choices or produces two symmetric Hessians sharing the same nonzero isotropic row, which forces nonpositivity on a common codimension-one hyperplane and preserves the Lorentzian signature under convex combinations. We also give a self-contained linear-algebraic proof of the required Lorentzian preservation via Perron--Frobenius, show why variable placement is essential by characterizing Lorentzianity of the fully signed form (exact Boolean cube faces) and constructing an explicit ten-element binary matroid obstruction for the selected-pair form, and determine the exact envelope status of Morales's non-normal polytope (enveloped) and Duchamp's four-element delta-matroid (non-sheltered). A standalone zero-float Python script certifies all $4{,}980{,}259$ labelled delta-matroids through $n = 5$ and $6{,}720$ sampled families through $n = 10$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $E := [n] = \{1, \ldots, n\}$ and let $[n, \bar{n}] := \{1, \ldots, n, \bar{1}, \ldots, \bar{n}\}$ be the signed ground set of $n$ skew pairs $\{i, \bar{i}\}$. A \emph{delta-matroid} $D = (E, \mathcal{F})$ is specified by a nonempty family $\mathcal{F} \subseteq 2^E$ of \emph{feasible sets} satisfying the symmetric exchange axiom:
+\begin{equation}\label{eq:sym-exch}
+X, Y \in \mathcal{F},\quad i \in X \triangle Y
+\quad\Longrightarrow\quad
+\exists\, j \in X \triangle Y \text{ such that } X \triangle \{i, j\} \in \mathcal{F},
+\end{equation}
+where $j = i$ is allowed. Associate to each $X \subseteq E$ its full transversal $\widehat{X} := X \cup \{\bar{i} : i \notin X\} \subset [n, \bar{n}]$. A subset $S \subseteq [n, \bar{n}]$ is \emph{admissible} ($S \in \AdS_n$) if $|S \cap \{i, \bar{i}\}| \le 1$ for every $i \in E$; write $\pi S \subseteq E$ for the set of coordinates occupied by $S$. Define
+\[
+h(S) := \max_{X \in \mathcal{F}} |S \cap \widehat{X}|,
+\qquad
+g_D(S) := 2 h(S) - |S|,
+\qquad
+\nu(S) := |S| - h(S) = \frac{|S| - g_D(S)}{2}.
+\]
+An admissible set $S$ is \emph{independent} in $D$ precisely when $\nu(S) = 0$, i.e., $S \subseteq \widehat{X}$ for some $X \in \mathcal{F}$. Following Larson~\cite[Definition~1.3 and Proposition~3.4]{Larson2025}, the rank-generating polynomial of $D$ is
+\begin{equation}\label{eq:U-poly}
+U_D(u, q) := \sum_{S \in \AdS_n} u^{n - |S|} q^{\nu(S)},
+\qquad
+U_D(u, 0) = \sum_{k=0}^n a_k u^{n-k},
+\end{equation}
+with $0^0 = 1$, where $a_k$ counts the independent admissible sets of $D$ of cardinality $k$ (so $a_0 = 1$ and $a_n = |\mathcal{F}|$). Equivalently, writing $b_A := |\{X \cap A : X \in \mathcal{F}\}| \ge 1$ for the number of distinct traces of $\mathcal{F}$ on $A \subseteq E$, the independent sign assignments supported on $A$ biject with $\{X \cap A : X \in \mathcal{F}\}$, so
+\begin{equation}\label{eq:trace-count}
+a_k = \sum_{\substack{A \subseteq E \\ |A| = k}} b_A.
+\end{equation}
+
+Inspired by Mason's ultra-log-concavity theorem for ordinary matroids (proved independently by Br\"and\'en and Huh~\cite{BH2020} and Anari, Liu, Oveis Gharan, and Vinzant~\cite{ALGV2018}), Larson~\cite[Conjecture~1.5]{Larson2025} conjectured three log-concavity inequalities for every delta-matroid $D$ and every $1 \le k \le n - 1$:
+\begin{align}
+a_k^2 &\ge \frac{n - k + 1}{n - k}\, a_{k+1} a_{k-1}, \label{eq:conj1}\\
+a_k^2 &\ge \frac{2n - k + 1}{2n - k} \frac{k + 1}{k}\, a_{k+1} a_{k-1}, \label{eq:conj2}\\
+a_k^2 &\ge \frac{n - k + 1}{n - k} \frac{k + 1}{k}\, a_{k+1} a_{k-1}. \label{eq:conj3}
+\end{align}
+Previously,~\eqref{eq:conj1} was known only when $D$ admits an enveloping matroid via the algebro-geometric methods of Eur, Fink, Larson, and Spink~\cite[Theorem~B]{EFLS2024}, while~\eqref{eq:conj2} was proved by Larson~\cite[Theorem~1.6 and Remark~3.17]{Larson2025} under an enveloping (or sheltering) matroid hypothesis by homogenizing a $2n$-element matroid polynomial to degree $2n$ (which introduced the factor $(2n - k + 1)/(2n - k)$ instead of $(n - k + 1)/(n - k)$). Recently, Schweitzer~\cite[Corollary~3]{Schweitzer2026} established ultra-log-concavity for $M_2^\natural$-concave functions, which implies~\eqref{eq:conj3} for the special class of matroid-basis delta-matroids. All three inequalities remained open for non-enveloped delta-matroids (such as Bouchet's and Duchamp's examples), and~\eqref{eq:conj3} remained open even for general enveloped and realizable delta-matroids.
+
+We settle all three inequalities unconditionally in full generality by proving a degree-$n$ weighted $q$-Lorentzian strengthening valid for every delta-matroid and, more generally, every multimatroid.
+
+\begin{theorem}[Weighted $q$-Lorentzian theorem for delta-matroids and multimatroids]\label{thm:main}
+Let $D = (E, \mathcal{F})$ be any delta-matroid on $n$ pairs. Assign arbitrary nonnegative real weights $\lambda_s \ge 0$ to the $2n$ elements $s \in [n, \bar{n}]$. Then for every fixed $q \in [0, 1]$, the degree-$n$ homogeneous polynomial
+\begin{equation}\label{eq:G-def}
+G_{D, q, \lambda}(z, \mathbf{x})
+:= \sum_{S \in \AdS_n} q^{\nu(S)} \Biggl(\prod_{s \in S} \lambda_s\Biggr) z^{|S|} \prod_{i \notin \pi S} x_i
+\end{equation}
+is Lorentzian in $(z, x_1, \ldots, x_n)$. In particular,
+\[
+G_{D, 0, \mathbf{1}}(z, \mathbf{x}) = \sum_{A \subseteq E} b_A z^{|A|} \mathbf{x}^{E \setminus A},
+\qquad
+G_{D, 0, \mathbf{1}}(z, u, \ldots, u) = \sum_{k=0}^n a_k z^k u^{n-k} = z^n U_D(u/z, 0),
+\]
+and for $n \ge 2$ the Hessian of~\eqref{eq:G-def} at every strictly positive point has at most one positive eigenvalue (and exactly one whenever $G_{D, q, \lambda} \not\equiv 0$). More generally, the same statement holds for every multimatroid on a finite ground set partitioned into $n$ nonempty skew classes $U_1, \ldots, U_n$ with nullity $\nu(S) := |S| - r(S)$ on subtransversals $S$.
+\end{theorem}
+
+\begin{corollary}[Resolution of Larson's Conjecture~1.5]\label{cor:larson}
+For every delta-matroid (or multimatroid on $n$ skew classes), every fixed $q \in [0, 1]$, and arbitrary weights $\lambda_s \ge 0$, the coefficients $a_k(q, \lambda) := [z^k u^{n-k}]\,G_{D, q, \lambda}(z, u, \ldots, u)$ satisfy
+\begin{equation}\label{eq:ulc-boxed}
+k(n - k)\, a_k(q, \lambda)^2 \ge (k + 1)(n - k + 1)\, a_{k-1}(q, \lambda)\, a_{k+1}(q, \lambda)
+\qquad (1 \le k \le n - 1).
+\end{equation}
+In particular, the independent-set counts $a_k = a_k(0, \mathbf{1})$ satisfy~\eqref{eq:conj3}, and hence also~\eqref{eq:conj1} and~\eqref{eq:conj2}, without any hypothesis on enveloping matroids, sheltering matroids, parity, or representability. Equality holds in~\eqref{eq:conj3} both when $|\mathcal{F}| = 1$ ($a_k = \binom{n}{k}$) and when $\mathcal{F} = 2^E$ ($a_k = 2^k \binom{n}{k}$).
+\end{corollary}
+
+The key structural insight behind Theorem~\ref{thm:main} is placing the coordinate variables $x_i$ on the \emph{omitted} pairs $i \notin \pi S$ rather than on the selected pairs. We prove that this placement is strictly necessary for a multivariate Lorentzian theorem.
+
+\begin{theorem}[Obstructions for alternative variable placements]\label{thm:obstructions}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $F_D(z, \mathbf{w}) := \sum_{S \text{ indep.}} z^{n - |S|} \prod_{s \in S} w_s$ be the fully signed degree-$n$ independent-set polynomial ($w_i = x_i$, $w_{\bar{i}} = y_i$). For $n \ge 2$, the Hessian of $F_D$ has exactly one positive eigenvalue throughout $\R_{>0}^{2n+1}$ (equivalently, $F_D$ is Lorentzian) if and only if $\mathcal{F}$ is a face of the Boolean cube $\{0, 1\}^n$.
+\item Let $P_D(z, \mathbf{w}) := \sum_{A \subseteq E} b_A z^{n - |A|} \mathbf{w}^A$ be the unsigned polynomial marking \emph{selected} pairs. There exists an explicit enveloped binary-matroid delta-matroid on $n = 10$ elements for which $P_D$ fails to be Lorentzian and its undifferentiated Hessian has two positive eigenvalues at a strictly positive point, even though $(a_0, \ldots, a_{10})$ satisfies~\eqref{eq:conj3}.
+\end{enumerate}
+\end{theorem}
+
+Finally, to clarify the exact scope of the enveloping-matroid condition in the recent literature, we analyze two benchmark four-element delta-matroids: we prove that Morales's non-normal delta-matroid polytope~\cite[Proposition~1.7]{Morales2026} \emph{does} admit a $63$-basis enveloping matroid, whereas Bouchet and Duchamp's four-element delta-matroid~\cite[Example~6.12]{EFLS2024} (together with all its twists and direct sums) admits neither an enveloping nor a sheltering matroid (Section~\ref{sec:examples}).
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:main}}{1} and Corollary~\texorpdfstring{\ref{cor:larson}}{1.1} by sign averaging}\label{sec:proof}
+
+\subsection{The ordinary matroid on a fixed transversal}\label{subsec:matroid}
+Fix any full sign vector $\sigma \in \prod_{i=1}^n \{i, \bar{i}\}$, and write $\sigma_A := \{\sigma_i : i \in A\}$ for its restriction to $A \subseteq E$. The following lemma recovers~\cite[Proposition~2.8]{Larson2025} directly from symmetric exchange.
+
+\begin{lemma}\label{lem:transversal-matroid}
+For every fixed full transversal $\sigma$, the function $A \mapsto h(\sigma_A)$ is the rank function of an ordinary matroid $M_\sigma$ on $E$.
+\end{lemma}
+
+\begin{proof}
+Twisting $D$ by flipping coordinates so that $\sigma$ becomes the all-positive transversal $(1, \ldots, n)$ preserves symmetric differences and therefore~\eqref{eq:sym-exch}, turning $h(\sigma_A)$ into $\max_{X \in \mathcal{F}} |X \cap A|$. For any $A \subseteq E$, the trace family $\mathcal{F}|_A := \{X \cap A : X \in \mathcal{F}\}$ satisfies~\eqref{eq:sym-exch}: given $U = X \cap A$, $V = Y \cap A$, and $i \in U \triangle V \subseteq X \triangle Y$, choose $j \in X \triangle Y$ with $X' := X \triangle \{i, j\} \in \mathcal{F}$; if $j \in A$ then $X' \cap A = U \triangle \{i, j\}$, while if $j \notin A$ then $X' \cap A = U \triangle \{i\} = U \triangle \{i, i\}$.
+
+In any nonempty family $\mathcal{G}$ obeying~\eqref{eq:sym-exch}, every inclusion-maximal member $X \in \mathcal{G}$ has maximum cardinality. Indeed, choose $Y \in \mathcal{G}$ of maximum size minimizing $|X \triangle Y|$. If some $i \in X \setminus Y$ existed, exchanging from $Y$ toward $X$ at $i$ would produce $Y' = Y \triangle \{i, j\} \in \mathcal{G}$; maximality of $|Y|$ excludes $j = i$ and $j \in X \setminus Y$, forcing $j \in Y \setminus X$, which preserves $|Y'| = |Y|$ while strictly reducing $|X \triangle Y'| = |X \triangle Y| - 2$, a contradiction. Thus $X \subseteq Y$, and inclusion-maximality yields $X = Y$.
+
+Let $\mathcal{I} := \{I \subseteq E : \exists\, X \in \mathcal{F},\, I \subseteq X\}$ be the downward closure of $\mathcal{F}$. For every $A \subseteq E$, the maximal sets of $\mathcal{I}|_A$ are the inclusion-maximal sets of $\mathcal{F}|_A$, all of which have the same size $\max_{X \in \mathcal{F}} |X \cap A|$. Applying this purity to $A = I_1 \cup I_2$ for any $I_1, I_2 \in \mathcal{I}$ with $|I_1| < |I_2|$ verifies the matroid augmentation axiom, so $\mathcal{I}$ is the independence family of a matroid $M_\sigma$ of rank $r_{M_\sigma}(A) = h(\sigma_A)$.
+\end{proof}
+
+\subsection{Common isotropic row lemma and coordinate averaging}\label{subsec:averaging}
+
+\begin{lemma}[Common isotropic row of Lorentzian Hessians]\label{lem:common-row}
+Let $H_1, \ldots, H_m \in \R^{d \times d}$ be real symmetric matrices, each having at most one positive eigenvalue. Suppose there exists a vector $e \in \R^d$ and a common nonzero vector $r \in \R^d \setminus \{0\}$ such that
+\[
+H_1 e = \cdots = H_m e = r, \qquad e^\top r = 0.
+\]
+Then every convex combination $\sum_{t=1}^m p_t H_t$ ($p_t \ge 0$, $\sum_t p_t = 1$) has at most one positive eigenvalue.
+\end{lemma}
+
+\begin{proof}
+We show that every matrix $H \in \{H_1, \ldots, H_m\}$ is negative semidefinite on the same codimension-one subspace $r^\perp = \{v \in \R^d : r^\top v = 0\}$. Suppose for contradiction that some $v \in r^\perp$ satisfies $v^\top H v > 0$. Choose any $w_0 \in \R^d$ with $w_0^\top r \ne 0$, and set $w := w_0 - \frac{w_0^\top H v}{v^\top H v} v$. Then $w^\top H v = 0$, $e^\top H v = r^\top v = 0$, and $w^\top H e = w^\top r = w_0^\top r \ne 0$. On $\operatorname{span}\{e, w\} \subseteq \{u : u^\top H v = 0\}$, the Gram matrix of $(e, w)$ with respect to $H$ is
+\[
+\begin{pmatrix} 0 & w^\top r \\ w^\top r & w^\top H w \end{pmatrix},
+\]
+whose determinant is $-(w^\top r)^2 < 0$. Hence there exists $u \in \operatorname{span}\{e, w\}$ with $u^\top H u > 0$ and $u^\top H v = 0$, making $H$ strictly positive definite on the two-dimensional subspace $\operatorname{span}\{v, u\}$, a contradiction. Since every $H_t$ is negative semidefinite on $r^\perp$, so is $\sum_{t=1}^m p_t H_t$, which therefore has at most one positive eigenvalue by Cauchy interlacing.
+\end{proof}
+
+Recall from Br\"and\'en and Huh~\cite[Theorems~2.10, 2.16, and 2.25]{BH2020} that a homogeneous polynomial of degree $n \ge 2$ with nonnegative coefficients is Lorentzian if and only if its support is $M$-convex and every coordinate partial derivative of order $n - 2$ has a Hessian with at most one positive eigenvalue; furthermore, Lorentzianity is preserved by coefficientwise limits and nonnegative linear variable substitutions (Section~\ref{sec:selfcontained} gives a self-contained linear-algebraic proof of all Lorentzian steps needed for Corollary~\ref{cor:larson}). Consider the class of degree-$n$ homogeneous polynomials with full omitted-pair support:
+\begin{equation}\label{eq:class-type}
+P(z, \mathbf{x}) = \sum_{A \subseteq E} c_A z^{|A|} \mathbf{x}^{E \setminus A}, \qquad c_A > 0 \quad (\forall\, A \subseteq E).
+\end{equation}
+The support of~\eqref{eq:class-type} is $\{(\alpha_0, \alpha_1, \ldots, \alpha_n) \in \Z_{\ge 0}^{n+1} : \sum_{j=0}^n \alpha_j = n,\, \alpha_j \le 1\text{ for } j \ge 1\}$, which is $M$-convex: whenever $\alpha_u > \beta_u$, there exists $v$ with $\alpha_v < \beta_v$, and exchanging one unit between $u$ and $v$ preserves both the sum $n$ and the upper bounds $\le 1$ on coordinates $1, \ldots, n$.
+
+\begin{lemma}[Coordinate averaging]\label{lem:coord-avg}
+Let $P_1, \ldots, P_m$ be Lorentzian polynomials of type~\eqref{eq:class-type} sharing the same partial derivative $\partial_{x_i} P_1 = \cdots = \partial_{x_i} P_m$ for a fixed coordinate $i \in E$. Then every convex combination $\sum_{t=1}^m p_t P_t$ is Lorentzian of type~\eqref{eq:class-type}.
+\end{lemma}
+
+\begin{proof}
+The case $n \le 1$ is immediate. For $n \ge 2$, the support of every convex combination remains that of~\eqref{eq:class-type}, which is $M$-convex. Consider any coordinate derivative $\partial$ of order $n - 2$. If $\partial$ differentiates twice in some $x_j$, then $\partial P_t = 0$ by multiaffinity. If $\partial$ contains $\partial_{x_i}$, then $\partial P_1 = \cdots = \partial P_m$ by hypothesis, so the convex combination has the same Lorentzian quadratic. Otherwise $\partial = \partial_{\mathbf{x}}^B \partial_z^{n - 2 - |B|}$ for some subset $B \subseteq E \setminus \{i\}$ with $|B| \le n - 2$. Let $H_t := \nabla^2(\partial P_t)$. Because partial derivatives commute and $\partial_{x_i} P_t$ is independent of $t$, the $x_i$-row $r := H_t e_{x_i}$ is independent of $t$. Its diagonal entry $e_{x_i}^\top r = \partial_{x_i}^2 \partial P_t$ vanishes by multiaffinity, while its $z$-entry equals
+\[
+\partial_{x_i} \partial_z \partial P_t = (n - 1 - |B|)!\, c_{E \setminus (B \cup \{i\})} > 0,
+\]
+since $E \setminus (B \cup \{i\})$ has size $n - 1 - |B| \ge 1$. Applying Lemma~\ref{lem:common-row} with $e = e_{x_i}$ completes the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\texorpdfstring{\ref{thm:main}}{1} and Corollary~\texorpdfstring{\ref{cor:larson}}{1.1}}\label{subsec:proof-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume first that $q \in (0, 1]$ and $\lambda_s > 0$ for all $s \in [n, \bar{n}]$. Set $L_i := \lambda_i + \lambda_{\bar{i}} > 0$, and sample a random full transversal $\sigma = (\sigma_1, \ldots, \sigma_n)$ independently across coordinates with $\Pr(\sigma_i = s) = \lambda_s / L_i$ for $s \in \{i, \bar{i}\}$. For each fixed $\sigma$, define the type-\eqref{eq:class-type} polynomial
+\begin{equation}\label{eq:P-sigma}
+P_\sigma(z, \mathbf{x}) := \sum_{A \subseteq E} q^{|A| - r_{M_\sigma}(A)} \Biggl(\prod_{i \in A} L_i\Biggr) z^{|A|} \mathbf{x}^{E \setminus A}.
+\end{equation}
+Let $M := M_\sigma$ and $M^*$ be its dual matroid on $E$. For $B := E \setminus A$, the dual rank identity $r_{M^*}(B) = |B| + r_M(A) - r_M(E)$ gives $|A| - r_M(A) = n - r_M(E) - r_{M^*}(B)$, whence
+\[
+P_\sigma(z, \mathbf{x}) = q^{n - r_M(E)} \Biggl(\prod_{i=1}^n L_i\Biggr) \sum_{B \subseteq E} q^{-r_{M^*}(B)} z^{n - |B|} \prod_{i \in B} \frac{x_i}{L_i}.
+\]
+Because $q \in (0, 1]$, the sum is the positively rescaled homogenized Potts model partition function of $M^*$ at parameter $q \in (0, 1]$, which is Lorentzian by Br\"and\'en and Huh~\cite[Theorem~4.10]{BH2020} (and proved directly in Section~\ref{subsec:potts}).
+
+We now average $P_\sigma$ over the independent coordinates $\sigma_1, \ldots, \sigma_n$ one coordinate at a time. Inductively, suppose coordinates in $J \subsetneq E$ have been averaged and fix all choices outside $J \cup \{i\}$ for a chosen $i \notin J$. Let $P_+$ and $P_-$ denote the resulting partially averaged polynomials for $\sigma_i = i$ and $\sigma_i = \bar{i}$. By induction both $P_+$ and $P_-$ are Lorentzian of type~\eqref{eq:class-type}. Crucially, $\partial_{x_i} P_\pm$ retains only terms with $i \notin A$, for which $\sigma_A$ does not depend on $\sigma_i$ and the averaging law over $J$ is identical on both sides; thus $\partial_{x_i} P_+ = \partial_{x_i} P_-$. Lemma~\ref{lem:coord-avg} implies that the average $(\lambda_i / L_i) P_+ + (\lambda_{\bar{i}} / L_i) P_-$ is Lorentzian of type~\eqref{eq:class-type}.
+
+After all $n$ coordinates are averaged, the final Lorentzian polynomial equals $\E[P_\sigma]$. For every $A \subseteq E$,
+\[
+\E\Biggl[q^{|A| - h(\sigma_A)} \prod_{i \in A} L_i\Biggr]
+= \sum_{\substack{S \in \AdS_n \\ \pi S = A}} \Biggl(\prod_{s \in S} \frac{\lambda_s}{L_{\pi(s)}}\Biggr) q^{\nu(S)} \prod_{i \in A} L_i
+= \sum_{\substack{S \in \AdS_n \\ \pi S = A}} q^{\nu(S)} \prod_{s \in S} \lambda_s,
+\]
+so $\E[P_\sigma] = G_{D, q, \lambda}(z, \mathbf{x})$. Taking coefficientwise limits as $q \downarrow 0$ and/or $\lambda_s \downarrow 0$ preserves Lorentzianity (performing the averaging before taking limits keeps all $c_A > 0$ so that the common row in Lemma~\ref{lem:common-row} never vanishes).
+
+The proof used only that $r(\sigma_A)$ is a matroid rank function on $E$ for every full transversal $\sigma$. For any multimatroid on a finite ground set partitioned into $n$ nonempty skew classes $U_1, \ldots, U_n$, this holds by definition; setting $L_i := \sum_{s \in U_i} \lambda_s > 0$ and applying Lemma~\ref{lem:coord-avg} to the $|U_i|$-way convex combination at each skew class $i$ gives the full multimatroid theorem verbatim.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:larson}]
+Substituting $x_1 = \cdots = x_n = u$ in Theorem~\ref{thm:main} yields a bivariate Lorentzian polynomial $g(z, u) = \sum_{k=0}^n a_k(q, \lambda) z^k u^{n-k}$. For any $1 \le k \le n - 1$, applying $\partial_z^{k-1} \partial_u^{n - k - 1}$ gives a quadratic whose Hessian in the $(z, u)$ basis is
+\[
+\begin{pmatrix}
+(k + 1)!(n - k - 1)!\, a_{k+1}(q, \lambda) & k!(n - k)!\, a_k(q, \lambda) \\
+k!(n - k)!\, a_k(q, \lambda) & (k - 1)!(n - k + 1)!\, a_{k-1}(q, \lambda)
+\end{pmatrix}.
+\]
+Because this $2 \times 2$ Hessian has at most one positive eigenvalue, its determinant is nonpositive, which simplifies immediately to~\eqref{eq:ulc-boxed}. Dividing by $k(n - k)$ gives~\eqref{eq:conj3}, which strictly implies both~\eqref{eq:conj1} (dropping $(k + 1)/k > 1$) and~\eqref{eq:conj2} (since $(n - k + 1)/(n - k) > (2n - k + 1)/(2n - k)$).
+\end{proof}
+
+\begin{remark}[A second proof when a sheltering matroid exists]\label{rem:shelter}
+If $D$ admits a sheltering matroid $M$ on $[n, \bar{n}]$ agreeing with $D$ on admissible independence, then at $q \downarrow 0$ the omitted-variable form $\sum_{I \text{ indep. in } M} z^{|I|} \prod_{s \notin I} t_s$ is Lorentzian of degree $2n$. Identifying $t_i = t_{\bar{i}} = x_i$ and applying $\partial_{x_1} \cdots \partial_{x_n}$ kills every term containing a doubled pair $\{i, \bar{i}\}$, leaves $1$ for an occupied pair, and leaves $2 x_i$ for an omitted pair, yielding $G_{D, 0, \mathbf{1}}(z, 2\mathbf{x})$. This shortens Larson's degree-$2n$ argument to degree $n$ whenever a shelter exists, whereas Theorem~\ref{thm:main} requires no global matroid at all.
+\end{remark}
+
+\section{Self-contained linear-algebraic proof of the Lorentzian inputs}\label{sec:selfcontained}
+
+Together with Section~\ref{sec:proof}, the two short lemmas below yield a completely self-contained proof of Corollary~\ref{cor:larson} that invokes no external Lorentzian closure theorem.
+
+\subsection{Direct quadratic test for the dual-matroid Potts polynomial}\label{subsec:potts}
+For a polynomial $P$ of type~\eqref{eq:class-type} and any subset $T \subseteq E$ with $m := |T| \ge 2$, differentiating once in each $x_i$ ($i \notin T$) and $m - 2$ times in $z$ produces (up to $(m - 2)! > 0$) the Hessian on $(z, (x_i)_{i \in T})$ with entries
+\begin{equation}\label{eq:H-quad}
+H_{zz} = m(m - 1) c_T, \qquad H_{zi} = (m - 1) c_{T - i}, \qquad H_{ii} = 0, \qquad H_{ij} = c_{T - i - j} \quad (i \ne j).
+\end{equation}
+Since $H_{zz} > 0$, $H$ has at most one positive eigenvalue iff its negative Schur complement scaled by $m c_T$ is positive semidefinite:
+\begin{equation}\label{eq:K-test}
+K_{ij} := (m - 1) c_{T - i} c_{T - j} - m c_T\,\mathbf{1}_{i \ne j}\, c_{T - i - j}, \qquad K \succeq 0.
+\end{equation}
+For $P_\sigma$ in~\eqref{eq:P-sigma}, let $N := (M_\sigma|_T)^*$ be the dual of the restriction of $M_\sigma$ to $T$. For distinct $i, j \in T$, the weights $L_k$ cancel and the dual rank identity on $T$ gives
+\[
+\frac{c_T c_{T - i - j}}{c_{T - i} c_{T - j}}
+= q^{r_{M_\sigma}(T - i) + r_{M_\sigma}(T - j) - r_{M_\sigma}(T) - r_{M_\sigma}(T - i - j)}
+= q^{r_N(\{i\}) + r_N(\{j\}) - r_N(\{i, j\})},
+\]
+which equals $q$ if $i, j$ are parallel nonloops in $N$ and $1$ otherwise. Partition $T$ into the parallel classes of nonloops of $N$ together with a singleton for each loop of $N$, and let $B$ be the block-diagonal all-ones matrix of this partition ($B_{ij} = 1$ within each part, $0$ between parts). Dividing row $i$ and column $j$ of $K$ by $c_{T - i} c_{T - j} > 0$ yields
+\begin{equation}\label{eq:partition-mat}
+m\bigl(q I + (1 - q) B\bigr) - J_m,
+\end{equation}
+where $J_m$ is the $m \times m$ all-ones matrix. For any $v \in \R^m$, Cauchy--Schwarz gives $(\sum_i v_i)^2 \le m \sum_i v_i^2$ (so $m I - J_m \succeq 0$) and, since there are at most $m$ parts $C$, $(\sum_i v_i)^2 = (\sum_C \sum_{i \in C} v_i)^2 \le m \sum_C (\sum_{i \in C} v_i)^2$ (so $m B - J_m \succeq 0$). Taking the convex combination with weights $q$ and $1 - q$ proves~\eqref{eq:partition-mat} positive semidefinite for all $q \in [0, 1]$, establishing~\eqref{eq:K-test} for $P_\sigma$.
+
+\subsection{Preservation of signature under positive directional derivatives}\label{subsec:pf}
+\begin{proposition}\label{prop:dir-deriv}
+Let $d \ge 3$, and let $P(z, \mathbf{x})$ be a homogeneous polynomial of degree $d$ with positive coefficients on all monomials squarefree in $\mathbf{x}$ (with unrestricted $z$) and zero elsewhere. If every order-$(d - 2)$ coordinate derivative of $P$ has a Hessian with at most one positive eigenvalue, then for every strictly positive vector $v > 0$, the directional derivative $D_v P$ retains the same support pattern (of degree $d - 1$) and satisfies the same order-$(d - 3)$ quadratic test.
+\end{proposition}
+
+\begin{proof}
+The support assertion holds because $v_z > 0$ and $\partial_z P$ already has full degree-$(d - 1)$ support. For the signature, apply any $d - 3$ coordinate derivatives first (ignoring zero derivatives and dropping exhausted variables) to obtain a cubic $C$ whose $z^3$ and $z^2 x_j$ coefficients are strictly positive for all remaining variables. Let $H_i := \nabla^2(\partial_i C)$ (including index $z$) and $A := \nabla^2(D_v C) = \sum_i v_i H_i$. Symmetry of third derivatives gives $H_i v = A e_i$, so $v^\top H_i v = (A v)_i > 0$. Because $H_i$ has at most one positive eigenvalue and $v^\top H_i v > 0$, $H_i$ is negative semidefinite on $\{x : x^\top H_i v = 0\}$; applying this to $x - \frac{x^\top H_i v}{v^\top H_i v} v$ yields the rank-one upper bound
+\[
+H_i \preceq \frac{(A e_i)(A e_i)^\top}{(A v)_i}.
+\]
+Summing with weights $v_i > 0$ gives $A \preceq A D^{-1} A$ for $D := \diag((A v)_i / v_i)$. Hence the symmetric nonnegative matrix $Q := D^{-1/2} A D^{-1/2}$ satisfies $Q \preceq Q^2$, is irreducible (all entries in the $z$-row are strictly positive), and has strictly positive eigenvector $D^{1/2} v$ with eigenvalue $1$. By Perron--Frobenius, $1$ is a simple largest eigenvalue of $Q$. Every other eigenvalue $\theta$ of $Q$ satisfies $\theta < 1$ and $\theta \le \theta^2$, forcing $\theta \le 0$. Thus $A$ has exactly one positive eigenvalue.
+\end{proof}
+
+Iterating Proposition~\ref{prop:dir-deriv} down to degree $2$ and approximating nonnegative directions by strictly positive ones (using closedness of symmetric matrices with at most one positive eigenvalue), taking $k - 1$ directions $e_z$ and $n - k - 1$ directions $\sum_{i=1}^n e_{x_i}$ and pulling the resulting quadratic back along $(z, u) \mapsto (z, u, \ldots, u)$ directly produces the $2 \times 2$ Hessian of Corollary~\ref{cor:larson}.
+
+\section{Necessity of omitted-pair placement: proof of Theorem~\texorpdfstring{\ref{thm:obstructions}}{2}}\label{sec:obstructions}
+
+\subsection{Characterization of the fully signed polynomial \texorpdfstring{$F_D$}{F\_D}}\label{subsec:signed}
+If $\mathcal{F}$ is a face of $\{0, 1\}^n$ (each coordinate either fixed to one sign or independently free), then $F_D(z, \mathbf{w}) = \prod_{i=1}^n \bigl(z + \sum_{s \text{ allowed at } i} w_s\bigr)$, a product of nonnegative linear forms, which is Lorentzian~\cite[Corollary~2.32]{BH2020}.
+
+Conversely, suppose $\mathcal{F}$ is not a cube face. Then there exists a minimal non-independent admissible set $S \in \AdS_n$ whose individual elements are all allowed (i.e., each $\{s\} \subseteq S$ is independent, so $|S| \ge 2$). Choose two distinct elements $s, t \in S$ at distinct coordinates $i, j$ and set $R := S \setminus \{s, t\}$. By minimality of $S$, the sets $R \cup \{s\}$ and $R \cup \{t\}$ are independent while $R \cup \{s, t\}$ is not; hence both $R \cup \{s, \bar{t}\}$ and $R \cup \{\bar{s}, t\}$ are independent (where $\bar{\bar{a}} := a$). Consider the $4 \times 4$ principal submatrix of $\nabla^2 F_D$ indexed by $(w_s, w_{\bar{s}}, w_t, w_{\bar{t}})$, which has block form
+\[
+\begin{pmatrix} 0 & C \\ C^\top & 0 \end{pmatrix}.
+\]
+Evaluate at $z = 1$, $w_r = L$ for $r \in R$, and all remaining sign variables equal to $1$. As $L \to \infty$, $L^{-|R|} C$ converges to a $2 \times 2$ matrix whose $(s, t)$ entry is $0$ (since $R \cup \{s, t\}$ is non-independent) and whose $(s, \bar{t})$ and $(\bar{s}, t)$ entries are strictly positive (counting independent supersets of $R \cup \{s, \bar{t}\}$ and $R \cup \{\bar{s}, t\}$). Hence $\det C < 0$ for sufficiently large finite $L$, so $C$ is invertible and $\bigl(\begin{smallmatrix} 0 & C \\ C^\top & 0 \end{smallmatrix}\bigr)$ has two positive eigenvalues (the singular values of $C$). By interlacing, $\nabla^2 F_D$ has at least two positive eigenvalues at a strictly positive point, precluding Lorentzianity. The smallest witness is $n = 2$, $\mathcal{F} = \{\varnothing, \{1, 2\}\}$, where $F_D = z^2 + z(x_1 + x_2 + y_1 + y_2) + x_1 x_2 + y_1 y_2$ has Gram matrix $2 I_2$ on $\{e_{x_1} + e_{x_2},\, e_{y_1} + e_{y_2}\}$.
+
+\subsection{Ten-element enveloped obstruction for the selected-pair form \texorpdfstring{$P_D$}{P\_D}}\label{subsec:selected}
+Let $M$ be the rank-$4$ binary vector matroid on $E = [10]$ given by the column vectors in $\F_2^4$ (encoded in binary with bit $0$ least significant)
+\[
+(1,\; 2,\; 4,\; 5,\; 8,\; 9,\; 14,\; 14,\; 15,\; 15),
+\]
+motivated by the Choe--Wagner Rayleigh matroid obstruction~\cite{CW2006}, and let $\mathcal{F}$ be the family of all independent sets of $M$. Then $D = (E, \mathcal{F})$ is a non-even delta-matroid (removing an element from $X$ works directly, while adding $i \in Y \setminus X$ either stays independent or creates a fundamental circuit meeting $X \setminus Y$) and admits an enveloping matroid~\cite[Proposition~6.11]{EFLS2024}.
+
+Since $\mathcal{F}$ is downward closed, $b_A$ counts independent subsets of $A$. Partitioning all $256$ independent sets of $M$ by their intersection with $\{1, 2\}$ yields exact counts $111, 45, 71, 29$ for $\varnothing, \{1\}, \{2\}, \{1, 2\}$, so $b_A = 111$, $b_{A \cup \{1\}} = 156$, $b_{A \cup \{2\}} = 182$, and $b_E = 256$ for $A := \{3, \ldots, 10\}$. Differentiating $P_D(z, \mathbf{w}) = \sum_{S \subseteq E} b_S z^{10 - |S|} \mathbf{w}^S$ gives
+\[
+\partial_{\mathbf{w}}^A P_D = 111 z^2 + 156 z w_1 + 182 z w_2 + 256 w_1 w_2,
+\]
+whose Hessian in the order $(z, w_1, w_2)$ has determinant $2 \cdot 256 (156 \cdot 182 - 111 \cdot 256) = -12{,}288 < 0$, forcing two positive eigenvalues. Moreover, evaluating the undifferentiated Hessian $\nabla^2 P_D$ at the strictly positive point $z = w_1 = w_2 = 1$, $w_3 = \cdots = w_{10} = 10^4$ gives a $(z, w_1, w_2)$ principal minor $\bigl(\begin{smallmatrix} p & h & r \\ h & 0 & d \\ r & d & 0 \end{smallmatrix}\bigr)$ with $d > 0$ and determinant $d(2hr - pd) < 0$, where exact integer summation certifies
+\[
+2hr - pd = -420765180347936221075035648659601431481738588632691699306474237408 < 0.
+\]
+Here $(a_0, \ldots, a_{10}) = (1, 20, 178, 922, 3044, 6602, 9470, 8878, 5227, 1754, 256)$ still obeys~\eqref{eq:conj3}. Because $G_{D, 0, \mathbf{1}}(1, \mathbf{w}) = (\prod_i w_i) P_D(1, \mathbf{w}^{-1})$, this obstruction demonstrates why marking omitted coordinates is essential for Theorem~\ref{thm:main}.
+
+\section{Benchmark four-element examples: Morales and Duchamp}\label{sec:examples}
+
+Following~\cite[Definition~3.11]{Larson2025}, a matroid $M$ on $[n, \bar{n}]$ with base polytope $P(M) \subset \R^{2n}$ is an \emph{enveloping matroid} of $D$ if the projection $\env(y)_i := y_i - y_{\bar{i}}$ maps $P(M)$ onto $\conv\{2\mathbf{1}_X - \mathbf{1}_E : X \in \mathcal{F}\}$; this implies that $M$ agrees with $D$ on independence of all admissible sets (making $M$ a \emph{sheltering matroid}).
+
+\subsection{Morales's non-normal delta-matroid polytope admits an envelope}\label{subsec:morales}
+Morales~\cite[Proposition~1.7]{Morales2026} introduced the non-normal delta-matroid on $[4]$ whose feasible sets are all eight even subsets of $[4]$ together with $\{4\}$ (so $(a_0, \ldots, a_4) = (1, 8, 24, 32, 9)$). Take as bases on $[4, \bar{4}]$ all $\binom{8}{4} - 7 = 63$ four-subsets \emph{except} the seven forbidden transversals corresponding to odd subsets other than $\{4\}$. Because every forbidden set has odd unsigned cardinality, no two forbidden sets share three elements: removing any element from a basis leaves at most one forbidden replacement, so basis exchange holds (if only one replacement is available, it reaches the target basis). Every allowed transversal maps to its target vertex under $\env$. Every non-transversal basis has two or four zero coordinates under $\env$ (matching doubled and empty pairs); filling those zeros with $\pm 1$ signs so the total number of $+1$'s is even, and negating all filled coordinates, produces two even-cardinality vertices whose midpoint equals the image. Thus Morales's polytope is enveloped (indeed, the same construction envelopes all even subsets plus any collection of odd subsets in every dimension $n$).
+
+\subsection{Duchamp's delta-matroid has no sheltering or enveloping matroid}\label{subsec:duchamp}
+Bouchet's example recorded by Eur, Fink, Larson, and Spink~\cite[Example~6.12]{EFLS2024} (credited to Duchamp) is the nine-set delta-matroid on $[4]$ given by
+\[
+\mathcal{F} = \{\varnothing, \{4\}, \{2,3\}, \{1,3\}, \{1,2\}, \{2,3,4\}, \{1,3,4\}, \{1,2,4\}, \{1,2,3,4\}\},
+\]
+with $(a_0, \ldots, a_4) = (1, 8, 24, 29, 9)$ (the trace on $\{1,2,3\}$ has size $5$, while all other proper traces are full). Suppose a matroid $M$ on $[4, \bar{4}]$ agreed with $D$ on admissible independence. Put $B := \{\bar{1}, \bar{2}, \bar{3}\}$, which is independent via $\varnothing \in \mathcal{F}$. For each $i \in \{1, 2, 3\}$, the pair $B \setminus \{\bar{i}\}$ is independent while $(B \setminus \{\bar{i}\}) \cup \{i\}$ is dependent (the singleton $\{i\}$ is absent from the trace on $\{1, 2, 3\}$), so $i \in \operatorname{cl}_M(B)$. Because $\{1, 2, 3\}$ is independent (via $\{1, 2, 3, 4\}$), it spans the same rank-$3$ flat $\operatorname{cl}_M(B)$. Since $\varnothing \in \mathcal{F}$, $\bar{4} \notin \operatorname{cl}_M(B)$, forcing $\{1, 2, 3, \bar{4}\}$ to be independent in $M$ even though $\{1, 2, 3\}$ is not feasible in $D$, a contradiction. Thus Duchamp's delta-matroid (and every twist or direct sum containing it) admits no sheltering or enveloping matroid, placing it strictly outside all prior proofs of~\eqref{eq:conj1}--\eqref{eq:conj3} yet fully inside Theorem~\ref{thm:main}.
+
+\section{Exact finite verification and reproducibility}\label{sec:verify}
+
+The universal proofs in Sections~\ref{sec:proof}--\ref{sec:examples} are completely self-contained. To provide independent computational corroboration and certify all finite examples and obstructions, the bundled standalone Python~3 script \nolinkurl{verify_delta_matroid_ulc.py} (533 lines, SHA-256 digest \texttt{d6d1014c3419ecd39527da1509fbf119}\penalty0\texttt{67b82c5504afa4fbd495f792c27bf064}) uses only the standard library (\texttt{functools}, \texttt{hashlib}, \texttt{itertools}, \texttt{resource}), zero floating-point literals or calls, zero true-divisions, zero \texttt{assert} statements, and enforces \texttt{RLIMIT\_AS = 235\_000\_000} bytes internally. Running
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 -I -B verify_delta_matroid_ulc.py
+prlimit --as=235000000:235000000 python3 -I -B -O verify_delta_matroid_ulc.py
+\end{verbatim}
+executes in $6.78\,\mathrm{s}$ (peak RSS $93.5\,\mathrm{MiB}$) in normal mode and $6.93\,\mathrm{s}$ ($93.8\,\mathrm{MiB}$) under \texttt{-O} with byte-identical output ending in \texttt{All checks passed.} It certifies:
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Exhaustive census through $n = 5$:} Using exact missing-vertex cylinder tests and $S_4 \ltimes \Z_2^4$ slice orbit reduction, verifies all $3$, $15$, $155$, $5{,}959$, and $4{,}980{,}259$ labelled delta-matroids for $n = 1, \ldots, 5$ (matching Funk, Mayhew, and Noble~\cite[Corollary~3.8]{FMN2016}) with $0$ failures of~\eqref{eq:conj1}--\eqref{eq:conj3}, the omitted-pair Schur test~\eqref{eq:K-test}, or the selected-pair test through $n = 5$, and exact cube-face counts $3^n$ (Table~\ref{tab:census}).
+\item \emph{Structured trials through $n = 10$:} Across $6{,}720$ twisted trials ($160$ each across seven families for $n = 5, \ldots, 10$: $\F_{101}$ alternating Pfaffians, $\F_2$ symmetric determinants, orientable and non-orientable ribbon bouquets, even-plus-odd families, and Morales/Duchamp direct sums; SHA-256 sample digest \texttt{b678e4b2...a854ac71}), verifies symmetric exchange and all three inequalities~\eqref{eq:conj1}--\eqref{eq:conj3} with $0$ failures.
+\item \emph{Direct certificates:} Verifies all $274$ endpoint partition matrices~\eqref{eq:partition-mat} through $m = 10$, $37$ successive sign-averaging steps at $q = 1/2$ via fraction-free Schur elimination, Morales's $63$-basis envelope and $13$ distinct nonempty face restrictions, Duchamp's $15$ restrictions, and both Hessian obstructions in Theorem~\ref{thm:obstructions}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Exhaustive exact census of labelled delta-matroids through $n = 5$ certified by \nolinkurl{verify_delta_matroid_ulc.py}.}
+\label{tab:census}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Labelled families & Slice reps & Distinct $(b_A)$ & Distinct $(a_k)$ & Cube faces ($3^n$) \\
+\midrule
+$1$ & $3$ & $3$ & $2$ & $2$ & $3$ \\
+$2$ & $15$ & $15$ & $6$ & $5$ & $9$ \\
+$3$ & $155$ & $155$ & $29$ & $15$ & $27$ \\
+$4$ & $5{,}959$ & $5{,}959$ & $290$ & $63$ & $81$ \\
+$5$ & $4{,}980{,}259$ & $84{,}214$ & $5{,}308$ & $464$ & $243$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{12}
+
+\bibitem{ALGV2018}
+N.~Anari, K.~Liu, S.~Oveis Gharan, and C.~Vinzant,
+\emph{Log-concave polynomials III: Mason's ultra-log-concavity conjecture for independent sets of matroids},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{149} (2021), 1005--1018,
+\href{https://arxiv.org/abs/1811.01600}{arXiv:1811.01600}.
+
+\bibitem{Bouchet1997}
+A.~Bouchet,
+\emph{Multimatroids I. Coverings by independent sets},
+SIAM J.\ Discrete Math.\ \textbf{10} (1997), 626--646.
+
+\bibitem{BH2020}
+P.~Br\"and\'en and J.~Huh,
+\emph{Lorentzian polynomials},
+Ann.\ of Math.\ (2) \textbf{192} (2020), 821--891,
+\href{https://arxiv.org/abs/1902.03719}{arXiv:1902.03719}.
+
+\bibitem{CCLV2025}
+M.-W.~Cheung, C.~Chin, G.~Liu, and C.~Vinzant,
+\emph{Valuated delta-matroids and principal minors of Hermitian matrices},
+preprint, July 2025,
+\href{https://arxiv.org/abs/2507.16275}{arXiv:2507.16275v1}.
+
+\bibitem{Chin2026}
+C.~Chin,
+\emph{Oriented and valuated delta-matroids from stable polynomials},
+preprint, September 2026,
+\href{https://arxiv.org/abs/2609.13501}{arXiv:2609.13501v1}.
+
+\bibitem{CW2006}
+Y.-B.~Choe and D.~G.~Wagner,
+\emph{Rayleigh matroids},
+Combin.\ Probab.\ Comput.\ \textbf{15} (2006), 765--781.
+
+\bibitem{DZ2026}
+W.~Deng and P.~Zhang,
+\emph{Log-concavity for feasible sets of binary delta-matroids},
+preprint, November 2026,
+\href{https://arxiv.org/abs/2611.25715}{arXiv:2611.25715}.
+
+\bibitem{DK2026}
+Z.~Ding and D.~Kim,
+\emph{Pseudo-orientable ribbon graphs: Matrix--Quasi-tree Theorem and log-concavity},
+preprint, July 2026,
+\href{https://arxiv.org/abs/2603.05702}{arXiv:2603.05702v2}.
+
+\bibitem{EFLS2024}
+C.~Eur, A.~Fink, M.~Larson, and H.~Spink,
+\emph{Signed permutohedra, delta-matroids, and beyond},
+Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{128} (2024), e12592,
+\href{https://arxiv.org/abs/2209.06752}{arXiv:2209.06752v4}.
+
+\bibitem{FMN2016}
+D.~Funk, D.~Mayhew, and S.~Noble,
+\emph{How many delta-matroids are there?},
+European J.\ Combin.\ \textbf{69} (2018), 149--158,
+\href{https://arxiv.org/abs/1609.08244}{arXiv:1609.08244}.
+
+\bibitem{Larson2025}
+M.~Larson,
+\emph{Rank functions and invariants of delta-matroids},
+Electron.\ J.\ Combin.\ \textbf{32} (2025), no.~2, Paper~P2.4,
+\href{https://arxiv.org/abs/2305.01008}{arXiv:2305.01008v3}.
+
+\bibitem{Morales2026}
+S.~Morales,
+\emph{Most $(0,1)$-polytopes are not normal},
+preprint, September 2026,
+\href{https://arxiv.org/abs/2609.02778}{arXiv:2609.02778v1}.
+
+\bibitem{Schweitzer2026}
+A.~Schweitzer,
+\emph{A note on the ultra log-concavity of matroid intersection},
+preprint, August 2026,
+\href{https://arxiv.org/abs/2608.23262}{arXiv:2608.23262v1}.
+
+\end{thebibliography}
+
+\end{document}
