@@ -1,0 +1,319 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headsep=8mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{amsaddr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdfborder={0 0 0}]{hyperref}
+
+\setlist[enumerate]{leftmargin=2em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\OPT}{OPT}
+\DeclareMathOperator{\SWAP}{SWAP}
+
+\hypersetup{
+  pdftitle={Entangling Rotations Chosen by Both Endpoints: Classical Approximation Ratios 0.6305, 0.6315, and 0.8535 for Qubit Quantum Max-Cut},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Quantum Max-Cut, Heisenberg model, semidefinite programming, Lasserre hierarchy, approximation algorithms, Gaussian rounding, commuting quantum circuits}
+}
+
+\title[Entangling Rotations Chosen by Both Endpoints for Qubit QMC]{Entangling Rotations Chosen by Both Endpoints: Classical Approximation Ratios $0.6305$, $0.6315$, and $0.8535$ for Qubit Quantum Max-Cut}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 81P68; Secondary 68W25, 90C22, 82B20}
+\keywords{Quantum Max-Cut, Heisenberg model, semidefinite programming, Lasserre hierarchy, approximation algorithms, commuting quantum circuits}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent two-family adversarial auditing, exposition, and exact verification scripting. Every level-2 sum-of-squares matrix identity, small-Hamiltonian exact spectrum and circuit simulation, closed-form spherical and meridional kernel coefficient, and all $58{,}647$ rational interval boxes are independently verified with zero floating-point arithmetic by the bundled standalone Python script \texttt{verify\_quantum\_maxcut.py} ($235{,}846$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We present classical polynomial-time rounding algorithms from the bare level-$2$ Pauli moment semidefinite relaxation for qubit Quantum Max-Cut (the weighted antiferromagnetic Heisenberg spin-$1/2$ Hamiltonian), outputting succinct descriptions of pure quantum states with classically computable energy. Our algorithms achieve unconditional approximation ratios $1261/2000 = 0.6305$ on general weighted graphs (ideal rounding ratio $0.63052$), $1263/2000 = 0.6315$ on triangle-free weighted graphs (ideal $0.63152$), and a deterministic explicit state construction achieving $1707/2000 = 0.8535$ on bipartite weighted graphs (ideal $0.85352$, whereas bipartite value estimation without explicit states already admits an FPRAS). These guarantees advance prior general ($0.611$--$0.62156$), triangle-free ($0.61383$--$0.62568$), and explicit bipartite state ($0.839511$) bounds using neither matching constraints nor higher-level relaxations. The proof derives an exact scalar star-budget characterization at every vertex from level-$2$ sum-of-squares identities, assigns commuting two-qubit rotations $\exp(\mathrm{i}\phi_{ij} X_i X_j / 2)$ via a dual-endpoint minimum proposal rule $q_{ij} = \min(q_i(x_{ij}), q_j(x_{ij}))$ that enables positive entanglement even at zero singlet excess while eliminating common-neighbor interference above $2B/K$, and pairs vertex-adaptive local transverse Gaussian frames with a closed-form meridional correlation kernel. All matrix identities, kernel series, and $58{,}647$ rational interval boxes are certified in exact integer and rational arithmetic ($235{,}846$ checks, $0$ failures, under $17$\,MiB peak RSS).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G = (V, E)$ be a finite simple undirected graph on $n = |V|$ vertices with nonnegative rational edge weights $w_{ij} \ge 0$ ($ij \in E$). The qubit \emph{Quantum Max-Cut} (QMC) Hamiltonian acts on $(\mathbb{C}^2)^{\otimes n}$ by
+\begin{equation}\label{eq:qmc}
+  P_{ij} := \frac{1}{4}\bigl(I - X_i X_j - Y_i Y_j - Z_i Z_j\bigr), \qquad
+  H := \sum_{ij \in E} w_{ij} P_{ij}, \qquad
+  \OPT := \lambda_{\max}(H),
+\end{equation}
+where $X, Y, Z$ are the Pauli matrices. Let $S_2 \ge \OPT$ denote the optimum of the bare level-$2$ Pauli moment semidefinite relaxation defined in Section~\ref{sec:sdp}.
+
+Following Gharibian and Parekh~\cite{GP19} ($0.498$), Anshu, Gosset, and Morenz~\cite{AGM20} ($0.531$), Parekh and Thompson~\cite{PT21,PT22} ($0.533$ and sharp uniform product factor $1/2$), Lee~\cite{Lee22} ($0.562$), King~\cite{King23} ($0.582$ triangle-free), Lee and Parekh~\cite{LP24} ($0.595$), Jorquera et al.~\cite{JKKSW24} ($0.599$), Gribling, Sinjorgo, and Sotirov~\cite{GSS25} ($0.603$ general, $0.61383$ triangle-free, $0.8162$ bipartite), Apte et al.~\cite{ALMPS25,ALMPS26} ($0.611$ general via partially entangled matchings, $0.614$ with matching-augmented level $2$, and $0.839511$ explicit bipartite state construction at ESA 2026), Bakshi et al.~\cite{BBKL26} ($0.614$), and Eriksson's December 2026 working paper~\cite{Eriksson26} ($0.62156$ general, $0.62568$ triangle-free via Gaussian tangent frames and commuting rotations), we establish three substantial improvements directly from the bare level-$2$ relaxation.
+
+\begin{theorem}[Classical approximation ratios from level-$2$ QMC]\label{thm:main}
+There exists a classical polynomial-time randomized algorithm (deterministic in the bipartite case) that, given any finite weighted graph $(G, w)$ with $w_{ij} \in \mathbb{Q}_{\ge 0}$, outputs a succinct classical description of a pure quantum state $|\Psi\rangle \in (\mathbb{C}^2)^{\otimes n}$ whose exact energy $\langle \Psi | H | \Psi \rangle$ is classically computable in polynomial time and satisfies $\mathbb{E}\langle \Psi | H | \Psi \rangle \ge \alpha S_2 \ge \alpha \OPT$, where:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{General weighted graphs:} $\alpha = 1261/2000 = 0.6305$ (ideal rounding ratio $\alpha_0 = 15763/25000 = 0.63052$).
+  \item \emph{Triangle-free weighted graphs:} $\alpha = 1263/2000 = 0.6315$ (ideal rounding ratio $\alpha_0 = 3947/6250 = 0.63152$).
+  \item \emph{Bipartite weighted graphs (deterministic explicit state):} $\alpha = 1707/2000 = 0.8535$ (ideal rounding ratio $\alpha_0 = 10669/12500 = 0.85352$).
+\end{enumerate}
+In each class, a deterministic polynomial-time algorithm outputs a rational value in $[\alpha S_2, \OPT]$, and every nonzero instance satisfies the level-$2$ integrality bound $\OPT/S_2 \ge \alpha_0$.
+\end{theorem}
+
+\begin{remark}[Distinctions and prior work]
+For bipartite \emph{value estimation} without an explicit variational state, Chen and Liu~\cite{CL26} established an FPRAS achieving ratio $(1 - \varepsilon)/(1 + \varepsilon)$ with high probability; Theorem~\ref{thm:main}(iii) specifically advances explicit classically evaluable bipartite state constructions over Apte et al.~\cite{ALMPS26} ($0.839511$). For unweighted graphs of fixed large minimum degree $d$, product rounding~\cite{PT22} can exceed uniform-in-degree ratios (for example $2126/3333 > 0.6315$ at $d = 100$); Theorem~\ref{thm:main} holds uniformly across all weights and degrees. Table~\ref{tab:compare} summarizes the comparisons.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of classical polynomial-time QMC guarantees (explicit classically evaluable states).}
+\label{tab:compare}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Graph class & Prior published & Dec 2026 preprint & Present ideal $\alpha_0$ & Present finite $\alpha$ \\
+\midrule
+General weighted & $0.611$~\cite{ALMPS25} / $0.614$~\cite{BBKL26} & $0.62156$~\cite{Eriksson26} & $0.63052$ & $1261/2000 = 0.6305$ \\
+Triangle-free weighted & $0.61383$~\cite{GSS25} & $0.62568$~\cite{Eriksson26} & $0.63152$ & $1263/2000 = 0.6315$ \\
+Bipartite (explicit state) & $0.839511$~\cite{ALMPS26} & $0.839511$~\cite{ALMPS26} & $0.85352$ & $1707/2000 = 0.8535$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Level-\texorpdfstring{$2$}{2} Pauli moments and exact star geometry}\label{sec:sdp}
+
+Fix the standard Pauli action $X|a\rangle = |1-a\rangle$, $Z|a\rangle = (-1)^a|a\rangle$, $Y = \mathrm{i}XZ$ ($a \in \{0, 1\}$). The level-$2$ Pauli moment relaxation assigns a real variable $\Lambda(W)$ to every Hermitian Pauli word $W$ of weight at most $4$ with $\Lambda(I) = 1$, extends $\Lambda$ complex-linearly, and enforces the positive semidefinite moment constraint
+\[
+  M_{U, V} := \Lambda(U^\dagger V) \succeq 0 \qquad (|U|, |V| \le 2),
+\]
+maximizing $S_2 := \max \Lambda(H)$. Since every quantum state generates a feasible Gram matrix $M$, $S_2 \ge \OPT$, and $\Lambda(A^\dagger A) \ge 0$ holds for every linear combination $A$ of Pauli words of weight at most $2$.
+
+Writing $L_{ij} := 2P_{ij} = I - \SWAP_{ij}$, we have $P_{ij}^2 = P_{ij} = P_{ij}^\dagger$, so $p_{ij} := \Lambda(P_{ij}) \in [0, 1]$. Define
+\[
+  x_{ij} := 2p_{ij} - 1 \in [-1, 1], \qquad
+  y_{ij} := \sqrt{1 + x_{ij}} = \sqrt{2p_{ij}} \in [0, \sqrt{2}], \qquad
+  t_{ij} := \frac{1 + 2x_{ij}}{3} \in \left[-\frac{1}{3}, 1\right],
+\]
+so $4p_{ij} = 1 + 3t_{ij} = 2(1 + x_{ij})$. Averaging the three real symmetric one-site principal blocks $(\Lambda(\sigma_i \sigma_j))_{i,j}$ ($\sigma \in \{X, Y, Z\}$) yields a real PSD Gram matrix with unit diagonal and off-diagonal entries $-t_{ij}$, supplying unit vectors $v_i \in \mathbb{R}^n$ with $v_i \cdot v_j = -t_{ij}$ for all $i \neq j$.
+
+On any three distinct sites $\{1, 2, 3\}$, put $A = P_{12}, B' = P_{13}, C = P_{23}$, $D = C - A - B'$, and $T = A + B' + C$. Direct Pauli algebra (verified over $\mathbb{Z}$ on $8 \times 8$ matrices in \texttt{three\_sites}) yields $A B' + B' A = -D/2$, $T^2 = \frac{3}{2}T$ (so $(I - \frac{2}{3}T)^2 = I - \frac{2}{3}T$), and for every $a, b \in \mathbb{R}$,
+\begin{equation}\label{eq:pencil}
+  R := a^2 A + ab D + b^2 B' \implies R^2 = (a^2 - ab + b^2) R.
+\end{equation}
+From $\Lambda(T) \le 3/2$ and $\Lambda(R) = (a^2 - ab + b^2)^{-1}\Lambda(R^2) \ge 0$ (as $a^2 - ab + b^2 > 0$ for $(a, b) \neq (0, 0)$) follow the two level-$2$ three-site inequalities
+\begin{equation}\label{eq:tri_sos}
+  x_{12} + x_{13} + x_{23} \le 0, \qquad
+  \bigl|\operatorname{Re}\Lambda(A B')\bigr| = \frac{1}{2}|\Lambda(D)| \le \frac{1}{2}\sqrt{p_{12} p_{13}}.
+\end{equation}
+
+\begin{lemma}[Exact scalar star witness at every vertex]\label{lem:star}
+In every feasible level-$2$ solution, each vertex $i \in V$ admits a scalar $c_i \in [0, 1]$ satisfying
+\begin{equation}\label{eq:star_budget}
+  c_i^2 + \sum_{j \in N(i)} (y_{ij} - c_i)_+^2 \le 1, \qquad r_+ := \max(r, 0).
+\end{equation}
+Conversely, on any star centered at $i$, a nonnegative tuple $(p_{ij})$ is componentwise dominated by a true quantum state if and only if \eqref{eq:star_budget} holds for some $c_i \in [0, 1]$ with $y_{ij} = \sqrt{2p_{ij}}$.
+\end{lemma}
+
+\begin{proof}
+Realify the moment Gram matrix by taking real parts; let $u$ be the unit vector for $I$ and $g_j$ be the unit vector for $P_{ij}/\sqrt{p_{ij}}$ (for $p_{ij} > 0$). Then $\langle u, g_j \rangle = y_{ij}/\sqrt{2}$, and \eqref{eq:tri_sos} gives $\langle g_j, g_k \rangle \le 1/2$ for $j \neq k$. For any $a_j \ge 0$ supported on $\{j : p_{ij} > 0\}$, Cauchy--Schwarz yields
+\begin{equation}\label{eq:cs_star}
+  \Bigl(\sum_j a_j y_{ij}\Bigr)^2 \le 2\Bigl\|\sum_j a_j g_j\Bigr\|^2
+  = 2\sum_j a_j^2 + 2\sum_{j \neq k} a_j a_k \langle g_j, g_k \rangle
+  \le \sum_j a_j^2 + \Bigl(\sum_j a_j\Bigr)^2.
+\end{equation}
+The convex function $f(c) := c^2 + \sum_j (y_{ij} - c)_+^2$ on $c \ge 0$ achieves its unique minimum where $f'(c) = 2c - 2\sum_j (y_{ij} - c)_+ = 0$, i.e.\ $c = \sum_j (y_{ij} - c)_+$. Setting $a_j = (y_{ij} - c)_+$ makes both $\sum_j a_j y_{ij}$ and $\sum_j a_j^2 + (\sum_j a_j)^2$ equal to $f(c)$, so \eqref{eq:cs_star} gives $f(c)^2 \le f(c)$ and hence $f(c) \le 1$ (with $c \in [0, 1]$).
+
+Conversely, given $c \in [0, 1]$ satisfying \eqref{eq:star_budget} with $a_j = (y_{ij} - c)_+$, the unit vector $c|i\rangle_1 - \sum_j a_j|j\rangle_1 + \sqrt{1 - c^2 - \sum_j a_j^2}\,|0\cdots 0\rangle$ (where $|k\rangle_1$ has only qubit $k$ set) achieves $\langle P_{ij} \rangle = (c + a_j)^2/2 \ge y_{ij}^2/2 = p_{ij}$ on every star edge.
+\end{proof}
+
+\section{Dual-endpoint commuting circuit and exact local tensor}\label{sec:circuit}
+
+Fix rational parameters $(K, B)$ by graph class: $(K, B) = (2.73, 0.17)$ (general), $(3, 0.168)$ (triangle-free), and $(4, 0.6931)$ (bipartite). Note $0 < 2B < K$ in all three cases. For each vertex $i$, define its entanglement budget and saturation threshold
+\[
+  b_i := \min\!\bigl\{B,\; K(1 - c_i^2)\bigr\} \in [0, B], \qquad c_* := \sqrt{1 - B/K} \in (0, 1).
+\]
+At each oriented incidence $(i, ij)$ with $x = x_{ij}$ and $y = \sqrt{1 + x}$, vertex $i$ proposes
+\begin{equation}\label{eq:proposal}
+  q_i(x) :=
+  \begin{cases}
+    B x & \text{if } b_i = B \text{ and } y c_* \ge 1, \\
+    K\bigl(y - \sqrt{1 - b_i/K}\bigr)_+^2 & \text{otherwise}.
+  \end{cases}
+\end{equation}
+On every edge $ij \in E$, set $q_{ij} := \min\{q_i(x_{ij}),\, q_j(x_{ij})\}$ (and $q_{ij} = 0$ on nonedges), and define the rotation angle $\phi_{ij} \in [0, \pi/2)$ by $\cos\phi_{ij} = e^{-q_{ij}/2}$, $\sin\phi_{ij} = \sqrt{1 - e^{-q_{ij}}}$.
+
+\begin{lemma}[Budget conservation and triangle exclusion]\label{lem:budget}
+Every vertex $i \in V$ satisfies $\sum_{j \in N(i)} q_{ij} \le b_i$. Moreover, $q_{ij} > 0$ implies $x_{ij} > -B/K$; consequently, no edge with $x_{ij} > 2B/K$ can share a common neighbor $k$ having both $q_{ik} > 0$ and $q_{jk} > 0$.
+\end{lemma}
+
+\begin{proof}
+If $b_i < B$, then $\sqrt{1 - b_i/K} = c_i$ and Lemma~\ref{lem:star} gives $\sum_j q_{ij} \le K\sum_j (y_{ij} - c_i)_+^2 \le K(1 - c_i^2) = b_i$. If $b_i = B$, then $c_i \le c_*$. Minimizing $h(c) := B(y - c)_+^2/(1 - c^2)$ over $c \in [0, c_*]$, its derivative on $c < y$ has the sign of $cy - 1$; hence the minimum equals $B(y^2 - 1) = Bx$ (at $c = 1/y$) when $yc_* \ge 1$, and $B(y - c_*)_+^2/(B/K) = K(y - c_*)_+^2$ (at $c = c_*$) otherwise. Thus $q_i(x_{ij}) \le B(y_{ij} - c_i)_+^2/(1 - c_i^2)$, and summing via \eqref{eq:star_budget} gives $\sum_j q_{ij} \le B = b_i$. Whenever $x_{ij} \le -B/K$, we have $y_{ij} \le c_* \le \sqrt{1 - b_i/K}$ and $y_{ij} c_* < 1$, forcing $q_i(x_{ij}) = 0$. Finally, if $q_{ik}, q_{jk} > 0$ on a common neighbor $k$, then $x_{ik}, x_{jk} > -B/K$, so \eqref{eq:tri_sos} forces $x_{ij} \le -(x_{ik} + x_{jk}) < 2B/K$.
+\end{proof}
+
+Notice that $q_i(0) = K(1 - \sqrt{1 - b_i/K})^2 > 0$ whenever $b_i > 0$, allowing positive entanglement even at zero singlet excess $x_{ij} = 0$ (e.g.\ the central edge of a path) and bypassing the zero-angle barrier of edge-only rules~\cite{ALMPS26}.
+
+\subsection*{Local frames and commuting circuit}
+For general and triangle-free graphs, draw three independent standard Gaussian vectors in the Gram space of $\{v_i\}$ to obtain standard normals $G_i \in \mathbb{R}^3$ with cross-covariance $\mathbb{E}[G_i G_j^{\mathsf{T}}] = -t_{ij} I_3$. Put $u_i := G_i/\|G_i\| = (r\cos\lambda, r\sin\lambda, z)$ ($r = \sqrt{1 - z^2}$) and define the standard spherical tangent basis
+\[
+  e_{\theta, i} := (z\cos\lambda,\, z\sin\lambda,\, -r), \qquad e_{\varphi, i} := (-\sin\lambda,\, \cos\lambda,\, 0)
+\]
+(choosing any right-handed frame on the measure-zero polar event). Choose a deterministic vertex-dependent transverse mixing parameter $s_i = \sin^2\psi_i$ ($\psi_i \in [0, \pi/2]$): set $s_i := 1/2$ for triangle-free graphs, and for general graphs set $s_i := 0.30$ if $b_i < 0.11$ and $s_i := 0.42$ if $b_i \ge 0.11$. Let $V_i \in SU(2)$ implement the right-handed orthonormal frame
+\[
+  \xi_i := \cos\psi_i\, e_{\theta, i} + \sin\psi_i\, e_{\varphi, i}, \qquad
+  \eta_i := -\sin\psi_i\, e_{\theta, i} + \cos\psi_i\, e_{\varphi, i}, \qquad u_i.
+\]
+For bipartite graphs, deterministically assign the identity frame on one side and $(-\mathbf{e}_y, -\mathbf{e}_x, -\mathbf{e}_z)$ on the other (half-turn about $(1, -1, 0)/\sqrt{2}$). Output the pure state
+\begin{equation}\label{eq:state}
+  |\Psi\rangle := \Bigl(\bigotimes_{i \in V} V_i\Bigr) \prod_{ij \in E} \exp\bigl(\mathrm{i}\phi_{ij} X_i X_j / 2\bigr)\,|0^n\rangle.
+\end{equation}
+All two-qubit gates in \eqref{eq:state} mutually commute. Crucially, the angles $\phi_{ij}$ and mixing parameters $s_i$ depend \emph{only} on the deterministic SDP solution, never on the random Gaussians $G_i$.
+
+\begin{lemma}[Exact local two-qubit Pauli tensor]\label{lem:tensor}
+For an edge $ij \in E$, define $A_i := \prod_{k \neq i, j} \cos\phi_{ik}$, $A_j := \prod_{k \neq i, j} \cos\phi_{jk}$, $D_\pm := \prod_{k \neq i, j} \cos(\phi_{ik} \pm \phi_{jk})$, $Z_* := (D_- + D_+)/2$, and $Y_* := (D_- - D_+)/2$. Before applying $\bigotimes V_i$, the sole possibly nonzero two-site Pauli expectations on $(i, j)$ are
+\begin{equation}\label{eq:tensor}
+  \langle Z_i Z_j \rangle = Z_*, \qquad \langle Y_i Y_j \rangle = Y_*, \qquad
+  \langle Y_i X_j \rangle = A_i \sin\phi_{ij}, \qquad \langle X_i Y_j \rangle = A_j \sin\phi_{ij}.
+\end{equation}
+Consequently, the exact realized edge energy $E_{ij} := \langle \Psi | P_{ij} | \Psi \rangle$ satisfies
+\begin{equation}\label{eq:energy_fixed}
+  4 E_{ij} = 1 - Z_* (u_i \cdot u_j) - Y_* (\eta_i \cdot \eta_j) - \sin\phi_{ij}\bigl(A_i(\eta_i \cdot \xi_j) + A_j(\xi_i \cdot \eta_j)\bigr),
+\end{equation}
+with $1 \ge Z_* \ge A_i A_j$ and $0 \le Y_* \le \sqrt{(1 - A_i^2)(1 - A_j^2)} \le \sqrt{b_i b_j}$ (and $Z_* = A_i A_j$, $Y_* = 0$ whenever no common neighbor $k$ has $\phi_{ik}, \phi_{jk} > 0$). On a bipartite graph, \eqref{eq:energy_fixed} simplifies identically to $4 E_{ij} = 1 + A_i A_j + (A_i + A_j)\sin\phi_{ij}$.
+\end{lemma}
+
+\begin{proof}
+Expanding the remaining qubits $k \neq i, j$ in the $X$-eigenbasis yields independent uniform signs $\epsilon_k \in \{\pm 1\}$; gates outside $\{i, j\}$ cancel as global phases. Before the mutual gate $ij$, qubits $i, j$ have conditional Bloch vectors $(0, \sin U, \cos U)$ and $(0, \sin V, \cos V)$ where $U = \sum_{k \neq i, j} \epsilon_k \phi_{ik}$ and $V = \sum_{k \neq i, j} \epsilon_k \phi_{jk}$. The mutual gate commutes with $ZZ, YY, XX, YZ, ZY$ (the last three having zero expectation by zero $X$-components and sign symmetry), while conjugating $YX$ yields $YX\cos\phi_{ij} + ZI\sin\phi_{ij}$ (expectation $A_i\sin\phi_{ij}$) and similarly $XY$ yields $A_j\sin\phi_{ij}$; $ZX, XZ$ average to $0$. Taking $\mathbb{E}[\cos(U \pm V)] = D_\pm$ proves \eqref{eq:tensor}, and rotating by $V_i \otimes V_j$ yields \eqref{eq:energy_fixed}. Expanding $D_\pm = \prod (\cos\phi_{ik}\cos\phi_{jk} \mp \sin\phi_{ik}\sin\phi_{jk})$ shows $Z_* \ge A_i A_j$ and $Y_* \ge 0$; Cauchy--Schwarz on $\mathbb{E}[\sin U \sin V]$ together with $\mathbb{E}[\cos^2 U] \ge A_i^2$, Lemma~\ref{lem:budget}, and $1 - e^{-b} \le b$ gives $Y_* \le \sqrt{(1 - A_i^2)(1 - A_j^2)} \le \sqrt{b_i b_j}$. For bipartite frames, $u_i \cdot u_j = -1$, $\eta_i \cdot \eta_j = 0$, and $\eta_i \cdot \xi_j = \xi_i \cdot \eta_j = -1$.
+\end{proof}
+
+\section{Exact spherical and meridional correlation kernels}\label{sec:kernels}
+
+For standard Gaussians $G, G' \in \mathbb{R}^d$ with cross-covariance $t I_d$, let $F_d(t) := \mathbb{E}[u \cdot u']$, and for $d = 3$ let $T(t) := \mathbb{E}[e_\theta \cdot e'_\theta]$. Notice $\mathbb{E}[e_\varphi \cdot e'_\varphi] = F_2(t)$ and $\mathbb{E}[e_\theta \cdot e'_\varphi] = 0$ (by reflecting the second coordinate). Under the antipodal map $G' \mapsto -G'$, $u$ and $e_\varphi$ are odd whereas $e_\theta$ is even; therefore at actual cross-covariance $-t_{ij} I_3$, taking expectations in \eqref{eq:energy_fixed} with $s = s_i, r = s_j, m = \sqrt{s(1 - r)}, l = \sqrt{r(1 - s)}$ yields the exact edge expectation
+\begin{equation}\label{eq:energy_exp}
+\begin{split}
+  4\mathbb{E}[E_{ij}] &= 1 + F_3(t) Z_* + \bigl(\sqrt{(1 - s)(1 - r)}\,F_2(t) - \sqrt{sr}\,T(t)\bigr) Y_* \\
+  &\quad + \sin\phi_{ij}\bigl[A_i(m T(t) + l F_2(t)) + A_j(l T(t) + m F_2(t))\bigr].
+\end{split}
+\end{equation}
+
+\begin{lemma}[Closed-form kernels and Hermite positivity]\label{lem:kernels}
+With Pochhammer symbol $(a)_n := \prod_{k=0}^{n-1}(a + k)$ and Kamp\'e de F\'eriet specialization $\mathcal{K}(a, b, c, d; z) := \sum_{i, j \ge 0} \bigl(\frac{(a)_{i+j}}{(b)_{i+j}}\bigr)^2 \frac{(3/2)_i^2}{(c)_i\, i!}\frac{(d)_j}{j!} z^{i+j}$, for all $|t| < 1$ ($z = t^2$),
+\begin{align}
+  F_d(t) &= C_d\, t\, {}_2F_1\!\left(\tfrac{1}{2}, \tfrac{1}{2}; 1 + \tfrac{d}{2}; t^2\right), \qquad C_2 = \frac{\pi}{4}, \quad C_3 = \frac{8}{3\pi}, \label{eq:Fd} \\
+  T(t) &= \frac{\pi^2}{16}(1 - z)^{3/2}\!\left[\mathcal{K}\!\left(\tfrac{3}{2}, 2, 1, \tfrac{1}{2}; z\right) + \frac{9z}{32}\mathcal{K}\!\left(\tfrac{5}{2}, 3, 2, \tfrac{3}{2}; z\right)\right], \label{eq:Tt}
+\end{align}
+with $F_d(\pm 1) = \pm 1$ and $T(\pm 1) = 1$. The Maclaurin series of $F_2(t)$, $F_3(t)$ (odd) and $T(t)$ (even) have strictly nonnegative coefficients summing to $1$; in particular $F_d(t) \ge t$ for all $t \in [-1, 0]$.
+\end{lemma}
+
+\begin{proof}
+Rescaling both Gaussians by $\sqrt{1 - t^2}$ writes the joint expectation as an independent polar integral against $(1 - t^2)^{d/2}\exp(t R R' U \cdot U')$. Using $\mathbb{E}[R^h] = 2^{h/2}\Gamma((d+h)/2)/\Gamma(d/2)$ and $\mathbb{E}[(U \cdot U')^{2j}] = (1/2)_j/(d/2)_j$, Euler's hypergeometric transformation $(1 - z)^{c-a-b}{}_2F_1(a, b; c; z) = {}_2F_1(c - a, c - b; c; z)$ proves \eqref{eq:Fd}. For $T(t)$ in $d = 3$, writing $U \cdot U' = rr'\cos\Delta + hh'$ and $e_\theta \cdot e'_\theta = hh'\cos\Delta + rr'$ with $\mathbb{E}[\cos^{2i}\Delta] = \binom{2i}{i}/4^i$ and $\mathbb{E}[r^{2i+1} h^{2j}] = \pi \frac{(1/2)_{i+1}(1/2)_j}{2(n+1)!}$ ($i + j = n$) expands $T(t)/(\pi^2(1 - z)^{3/2})$ as $\sum_{n \ge 0} D_n z^n$, matching \eqref{eq:Tt} termwise (first three coefficients of $T(t)$: $\pi^2$ times $1/16, 21/1024, 429/65536$). Finally, expanding any unit-vector-valued function $f \in L^2(\gamma_d)$ in the orthonormal multivariate Hermite basis gives $\mathbb{E}[f(G) \cdot f(G')] = \sum_\nu \|\widehat{f}_\nu\|^2 t^{|\nu|}$ with nonnegative weights summing to $\mathbb{E}[\|f(G)\|^2] = 1$, proving positivity, total mass $1$, and $F_d(t) \ge t$ on $[-1, 0]$.
+\end{proof}
+
+\section{Reduction to finite rational box inequalities}\label{sec:boxes}
+
+For $x_{ij} \in [-1, -1/2]$, since $2B < K$, Lemma~\ref{lem:budget} gives $\phi_{ij} = 0$, while $t = (1 + 2x)/3 \in [-1/3, 0]$, $F_3(t) \ge t$, $Z_* \le 1$, and $|\mathbb{E}[\eta_i \cdot \eta_j] Y_*| \le B$. Thus $4\mathbb{E}[E_{ij}] \ge 1 + t - B$ (and $\ge 1$ in the bipartite case); checking both affine endpoints $x = -1, -1/2$ against $2\alpha_0(1 + x)$ proves $\mathbb{E}[E_{ij}] \ge \alpha_0 p_{ij}$ on $[-1, -1/2]$.
+
+For $x = x_{ij} \in [-1/2, 1]$ ($t \ge 0$), choose the bottleneck endpoint $i$ attaining $q_{ij} = q_i(x)$ and let $b = b_i$, while $C$ bounds $b_j$ for the frame type of $j$. Put $a := e^{-b/2}$, $A := e^{-C/2}$, $q := q_i(x)$, and $v := \sqrt{e^q - 1}$. By Lemma~\ref{lem:budget}, $\sum_{k \neq j} q_{ik} \le b_i - q_{ij}$, so $A_i \ge a e^{q/2}$, $A_j \ge A e^{q/2}$, $A_i A_j \ge a A(1 + v^2)$, $A_i\sin\phi_{ij} \ge av$, and $A_j\sin\phi_{ij} \ge Av$. Setting $G := m T(t) + l F_2(t)$, $J := l T(t) + m F_2(t)$, and $L := (\sqrt{sr}\,T(t) - \sqrt{(1 - s)(1 - r)}\,F_2(t))_+$, Lemmas~\ref{lem:budget}--\ref{lem:tensor} and \eqref{eq:energy_exp} reduce $\mathbb{E}[E_{ij}] \ge \alpha_0 p_{ij}$ to the two-variable inequalities
+\begin{align}
+  1 + F_3(t) a A(1 + v^2) + (a G + A J)v - \mathbf{1}_{\{\text{general},\, x \le 2B/K\}} L\sqrt{b C} &\ge 2\alpha_0(1 + x), \label{eq:box_gen} \\
+  1 + a A(1 + v^2) + (a + A)v &\ge 2\alpha_0(1 + x) \qquad \text{(bipartite)}. \label{eq:box_bip}
+\end{align}
+
+In \texttt{verify\_quantum\_maxcut.py} (scale $S = 10^{12}$), Machin's formula $16\arctan(1/5) - 4\arctan(1/239)$ encloses $\pi$ to $< 10^{-26}$; the first $13$ Maclaurin coefficients of $F_3(t)/t$, $F_2(t)/t$, and $T(t)$ are evaluated outward by exact Horner schemes, placing all remaining nonnegative mass $1 - \sum_{n=0}^{12} t_n \ge 0$ at degree $13$ for the upper bound on $T(t)$ (valid by Lemma~\ref{lem:kernels} since $z^n \ge z^{13}$ on $[0, 1]$). Exponentials $e^{-H/2}$ use $7$-term alternating lower bounds, $e^q - 1$ uses $9$ positive Taylor terms, and adaptive dyadic bisection in $(x, b)$ certifies every partner-type pair exhaustively (Table~\ref{tab:boxes}), proving $\mathbb{E}[E_{ij}] \ge \alpha_0 p_{ij}$ on every edge and hence $\mathbb{E}\langle \Psi | H | \Psi \rangle \ge \alpha_0 S_2$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact interval-box certification summary in \texttt{verify\_quantum\_maxcut.py} (scale $S = 10^{12}$).}
+\label{tab:boxes}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Graph class & Parameters $(K, B)$ & Ideal $\alpha_0$ & Finite $\alpha$ & Certified boxes & Max depth \\
+\midrule
+General weighted & $(2.73, 0.17)$ & $15763/25000$ & $1261/2000$ & $29{,}838$ & $22$ \\
+Triangle-free weighted & $(3, 0.168)$ & $3947/6250$ & $1263/2000$ & $2{,}810$ & $26$ \\
+Bipartite weighted & $(4, 0.6931)$ & $10669/12500$ & $1707/2000$ & $25{,}999$ & $30$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Finite polynomial-time bit-model implementation}\label{sec:algo}
+
+To remove all exact-SDP or continuous-Gaussian oracle assumptions and justify the finite ratios $\alpha = \alpha_0 - 1/50000$ in Theorem~\ref{thm:main}, rescale nonzero weights so $W = \sum w_{ij} = 1$ (giving $1/4 \le \OPT \le S_2 \le 1$) and put $\varepsilon := 10^{-8}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Feasible rational moments:} The $D = \mathrm{poly}(n)$ real Pauli coordinates satisfy $|z_k| \le 1$ by $2 \times 2$ minors, and $z = 0$ gives $M = I$. Mixing an optimizer with proportion $\varepsilon$ of $z = 0$ yields an interior ball of radius $\rho = \varepsilon/(2m)$ at every threshold $\le S_2 - 2\varepsilon$. Exact rational Schur-complement separation (with polynomial minor bit lengths) and projected gradient steps of length $\in [\rho/2, \rho]$ snapped to a dyadic mesh of spacing $\le \rho^2/(100D)$ find an exactly feasible rational moment matrix of value $\ge S_2 - 3\varepsilon$ in polynomial time.
+  \item \emph{Exact rational star witnesses and frame types:} Mixing with a further $\varepsilon$ of the tracial point yields $U \ge S_2 - 4\varepsilon$ with strict slack $\ge \varepsilon/2$ in \eqref{eq:star_budget} (via $c' = \sqrt{(1-\varepsilon)c^2 + \varepsilon/2}$ and reverse triangle inequality). Rounding $y'_{ij}$ upward to a dyadic mesh of spacing $\le \varepsilon/(32n)$ and evaluating the prefix candidates of Lemma~\ref{lem:star} produces exact rational $c_i$, $b_i$, and frame types $s_i$ satisfying \eqref{eq:star_budget} for the unrounded solution.
+  \item \emph{Rational gates, dyadic Gaussian sampling, and exact energy:} Put $N = n + |E| + 1$ and $\tau = 1/(10^{10}N)$. Rational stereographic parameterization $r \mapsto ((1-r^2)/(1+r^2), 2r/(1+r^2))$ produces exact rational unit-circle pairs $(\cos(\phi_{ij}/2), \sin(\phi_{ij}/2))$ within error $\tau$ (costing $\le 2|E|\tau$ in energy). Truncating each of the $3n$ standard normals to $[-1/\tau, 1/\tau]$ on bins of width $h = \tau^3/(100N)$ couples discrete dyadic samples to exact Gaussians within $h$ outside probability $\le 2\tau$; outside the polar event (probability $\le n\tau^2/2$), exact rational rotation frames differ from ideal frames by $\le 6\tau$ in operator norm, costing $< \varepsilon$ in total expected energy.
+\end{enumerate}
+Hence $\mathbb{E}\langle \Psi | H | \Psi \rangle \ge \alpha_0 U - \varepsilon \ge \alpha_0 S_2 - 5\varepsilon \ge \alpha S_2$ (since $S_2 \ge 1/4$ and $\alpha_0 - \alpha = 1/50000$). Formula \eqref{eq:energy_fixed} evaluates the exact rational energy of the emitted state in $O(n|E|)$ operations, and outputting $\alpha_0 U \in [\alpha S_2, \OPT]$ provides a deterministic value algorithm.
+
+\section{Small-system checks and standalone verification}\label{sec:verify}
+
+The bundled standalone standard-library script \texttt{verify\_quantum\_maxcut.py} (SHA-256 digest \texttt{7c99ce639b938708\allowbreak 2f574f1d256fb33e\allowbreak 5667736f37af49f7\allowbreak 3cb0d07269478907}) enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, uses pure Python integers, \texttt{fractions.Fraction}, and \texttt{math.isqrt} (zero floating-point operations), and verifies every condition via explicit \texttt{require} calls raising \texttt{ArithmeticError} (unaffected by \texttt{-O}). Executing \texttt{python3 -I -B verify\_quantum\_maxcut.py} (and with \texttt{-O}) on Linux exits with status $0$ in $\approx 1.68$\,s after $235{,}846$ exact checks, $0$ failures, and peak RSS $16{,}600$\,KiB. In addition to certifying all $58{,}647$ interval boxes (Table~\ref{tab:boxes}), Machin $\pi$ bounds, Euler hypergeometric identities, and Kamp\'e de F\'eriet coefficients, it explicitly verifies exact integer $2P_{ij} = I - \SWAP_{ij}$ identities, the triangle and two-variable pencil SOS identities \eqref{eq:pencil}--\eqref{eq:tri_sos}, exact optimal Hamiltonians and level-$2$ moment Gram matrices for $K_2, K_3, K_4, P_3, C_4, K_{1,3}, K_{1,4}, K_{1,5}$, and a weighted $3$-star, and full state-vector simulations confirming Lemma~\ref{lem:tensor} with nontrivial rational Pythagorean angles and quaternion frames. Independent auditing additionally cross-checked $F_3(t)$, $F_2(t)$, and the meridional kernel $T(t)$ against $200{,}000$-sample 3D Gaussian Monte Carlo across $t \in [0, 0.9]$.
+
+\begin{thebibliography}{99}
+
+\bibitem{AGM20}
+A.~Anshu, D.~Gosset, and K.~Morenz, \emph{Beyond product state approximations for a quantum analogue of Max Cut}, in \emph{TQC 2020}, LIPIcs vol.~158, 2020, \href{https://arxiv.org/abs/2003.14394}{arXiv:2003.14394}.
+
+\bibitem{ALMPS25}
+A.~Apte, E.~Lee, K.~Marwaha, O.~Parekh, and J.~Sud, \emph{Improved algorithms for Quantum MaxCut via partially entangled matchings}, in \emph{ESA 2025}, LIPIcs vol.~351, \href{https://arxiv.org/abs/2504.15276}{arXiv:2504.15276}.
+
+\bibitem{ALMPS26}
+A.~Apte, E.~Lee, K.~Marwaha, O.~Parekh, L.~Sinjorgo, and J.~Sud, \emph{Nonlinear star inequalities and bipartite Quantum Max-Cut}, in \emph{ESA 2026}, LIPIcs vol.~388, \href{https://arxiv.org/abs/2512.09896}{arXiv:2512.09896}.
+
+\bibitem{BBKL26}
+A.~Bakshi, S.~Basu, P.~K.~Kothari, and J.~Li, \emph{Quantum Max-Cut via token-graph bounds and level-$2$ relaxations}, arXiv preprint (2026), \href{https://arxiv.org/abs/2605.14994}{arXiv:2605.14994}.
+
+\bibitem{CL26}
+Z.~Chen and J.~Liu, \emph{An FPRAS for the bipartite antiferromagnetic Heisenberg model}, arXiv preprint (2026), \href{https://arxiv.org/abs/2610.06724}{arXiv:2610.06724}.
+
+\bibitem{Eriksson26}
+E.~Eriksson, \emph{Gaussian tangent-frame rounding for Quantum Max-Cut}, AIRR working paper v2 (December 2026), \href{https://airr.science/papers/ARR-2026-3WBG0NNYEG9FT9TJ/versions/v2/}{ARR-2026-3WBG0NNYEG9FT9TJ}.
+
+\bibitem{GP19}
+S.~Gharibian and O.~Parekh, \emph{Almost optimal classical approximation algorithms for a quantum generalization of Max-Cut}, in \emph{APPROX/RANDOM 2019}, \href{https://arxiv.org/abs/1909.08846}{arXiv:1909.08846}.
+
+\bibitem{GSS25}
+S.~Gribling, L.~Sinjorgo, and R.~Sotirov, \emph{Improved approximation ratios for the Quantum Max-Cut problem on general, triangle-free and bipartite graphs}, arXiv preprint (2025), \href{https://arxiv.org/abs/2504.11120}{arXiv:2504.11120}.
+
+\bibitem{JKKSW24}
+F.~Jorquera, A.~Kolla, S.~Kordonowy, G.~Sandhu, and S.~Wayland, \emph{Improved Quantum Max-Cut via level-$3$ constraints}, arXiv preprint (2024), \href{https://arxiv.org/abs/2410.15544}{arXiv:2410.15544}.
+
+\bibitem{King23}
+R.~King, \emph{An improved approximation algorithm for Quantum Max-Cut on triangle-free graphs}, Quantum \textbf{7} (2023), 1180, \href{https://arxiv.org/abs/2209.02589}{arXiv:2209.02589}.
+
+\bibitem{Lee22}
+E.~Lee, \emph{Optimizing quantum circuit parameters via SDP}, in \emph{ISAAC 2022}, \href{https://arxiv.org/abs/2209.00789}{arXiv:2209.00789}.
+
+\bibitem{LP24}
+E.~Lee and O.~Parekh, \emph{An improved Quantum Max Cut approximation via maximum matching}, in \emph{ICALP 2024}, \href{https://arxiv.org/abs/2401.03616}{arXiv:2401.03616}.
+
+\bibitem{PT21}
+O.~Parekh and K.~Thompson, \emph{Application of the level-$2$ quantum Lasserre hierarchy in quantum approximation algorithms}, in \emph{ICALP 2021}, \href{https://arxiv.org/abs/2105.05698}{arXiv:2105.05698}.
+
+\bibitem{PT22}
+O.~Parekh and K.~Thompson, \emph{An optimal product-state approximation for $2$-local quantum Hamiltonians with positive terms}, arXiv preprint (2022), \href{https://arxiv.org/abs/2206.08342}{arXiv:2206.08342}.
+
+\end{thebibliography}
+
+\end{document}
