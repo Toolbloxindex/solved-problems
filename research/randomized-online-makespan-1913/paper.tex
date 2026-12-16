@@ -1,0 +1,377 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A 1.913-Competitive Randomized Online Algorithm for Makespan Minimization on Identical Machines},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online scheduling, makespan minimization, identical parallel machines, randomized online algorithms, competitive ratio, oblivious adversary}
+}
+
+\title[\texorpdfstring{$1.913$}{1.913}-Competitive Randomized Online Makespan Scheduling]{A \texorpdfstring{$1.913$}{1.913}-Competitive Randomized Online Algorithm for Makespan Minimization on Identical Machines}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 68W20, 68W40, 90B35}
+\keywords{online scheduling, makespan minimization, identical parallel machines, randomized online algorithms, competitive ratio, oblivious adversary}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every directed fixed-point ODE enclosure, interval cover, parameter check, finite-rounding inequality, and packing test is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_randomized\_makespan.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We study non-preemptive randomized online makespan minimization on $m$ identical parallel machines against an oblivious adversary. For over two decades, the strongest general randomized upper bound has been $1.916$ (Albers, STOC~2002), who also noted that simply biasing her two-schedule mixture does not reach $1.915$. We prove that the optimal randomized competitive ratio is at most $1913/1000 = 1.913$ for every $m \ge 10{,}000$, improving the $24$-year-old upper bound by $0.003$ and nearly doubling the asymptotic randomization advantage over the best known deterministic upper bound $1.9201$ (Fleischer and Wahl, 2000). Our algorithm selects between two coordinated deterministic schedules with probabilities $11/20$ and $9/20$, coupling the second schedule's load cap directly to the sum of the largest $(1 - k)m$ loads in the first schedule so that earlier placements remain protected against subsequent increases in the offline optimum. The analysis introduces a variable-omitted-excess potential that simultaneously tracks critical crossings and charges jobs crossing a load threshold in the first schedule without crossing in the second, certified without floating-point arithmetic across $276$ outer intervals ($188$ direct and $88$ joint) and $6{,}299$ inner boxes. On the lower side, we provide a self-contained finite-rounding refinement of Jianan Lin's November~2026 construction, certifying that the optimal randomized competitive ratio is at least $9896104151/6250000000 - 1/m = 1.58337666416 - 1/m$ for all $m \ge 10{,}000$ (tightening the cutoff from $10^8$ to $10^4$ with an explicit $-1/m$ error term). All $203{,}515$ exact checks pass with zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In \emph{non-preemptive online makespan minimization on $m$ identical parallel machines} ($P_m \mid \text{online-list} \mid C_{\max}$), a finite sequence of jobs with positive real processing times arrives one by one without advance knowledge of the sequence length. Upon arrival, each job is irrevocably assigned to one of $m$ initially empty machines, and the makespan is the maximum total load of any machine at the end. Against an \emph{oblivious adversary} (which fixes the job sequence independently of the algorithm's random bits), the competitive ratio of a randomized algorithm $\mathcal{A}$ is $\sup_\sigma \mathbb{E}[\mathcal{A}(\sigma)]/\mathrm{OPT}(\sigma)$, where $\mathrm{OPT}(\sigma)$ is the minimum offline makespan; let $R_m$ be the infimum over all randomized algorithms.
+
+On the deterministic side, the best known asymptotic competitive ratio $D_m$ satisfies $17/9 \approx 1.8889 \le \liminf_{m \to \infty} D_m \le \limsup_{m \to \infty} D_m \le 1 + \sqrt{(1 + \log 2)/2} < 1.9201$~\cite{FW2000,Correia2026Makespan} (following~\cite{Albers1999,XT2026}). For randomized algorithms on general $m$, Albers~\cite[Theorem~3]{Albers2002} proved the $1.916$ asymptotic upper bound by flipping a fair coin between two coordinated deterministic schedules (noting that simply biasing the coin cannot reach $1.915$). Through 16~December~2026, $1.916$ remained the strongest general randomized upper bound we located. On the lower side, the classical $e/(e - 1) \approx 1.58198$ barrier of Chen, van Vliet, and Woeginger~\cite{CVW1994} and Sgall~\cite{Sgall1997} (tight for preemptive scheduling) stood unbroken for 32~years until Jianan Lin~\cite{Lin2026} achieved $e/(e - 1) + 1/715 \approx 1.58337658$ for all $m \ge 10^8$ on 27~November~2026.
+
+Our main contribution breaks the $24$-year-old $1.916$ randomized upper bound down to $1.913$ for every $m \ge 10{,}000$, complemented by an explicit finite-rounding refinement of Lin's lower bound down to the same cutoff $m \ge 10{,}000$.
+
+\begin{theorem}[$1.913$-competitive randomized algorithm for $m \ge 10{,}000$]\label{thm:upper}
+For every integer $m \ge 10{,}000$, the optimal randomized competitive ratio for non-preemptive online makespan minimization on $m$ identical parallel machines satisfies
+\[
+  R_m \;\le\; \frac{1913}{1000} \;=\; 1.913.
+\]
+\end{theorem}
+
+\begin{theorem}[Explicit finite-rounding lower bound for $m \ge 10{,}000$]\label{thm:lower}
+For every integer $m \ge 10{,}000$, using the construction of Lin~\cite{Lin2026} with tuned rational parameters $U = 0.038228$ and $V = 0.060663$,
+\[
+  R_m \;\ge\; \frac{9896104151}{6250000000} - \frac{1}{m} \;=\; 1.58337666416 - \frac{1}{m}.
+\]
+In particular,
+\[
+  1.58337666416 \;\le\; \liminf_{m \to \infty} R_m \;\le\; \limsup_{m \to \infty} R_m \;\le\; 1.913.
+\]
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Asymptotic randomized online makespan bounds on $m$ identical machines through 16 December 2026.}\label{tab:comparison}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Bound & Prior benchmark & Present result & Valid range \\
+\midrule
+Randomized upper bound & $1.916$ (Albers~\cite{Albers2002}) & $1913/1000 = 1.913$ & All $m \ge 10{,}000$ \\
+Randomized lower bound & $1.5833765815\ldots$ (Lin~\cite{Lin2026}, $m \ge 10^8$) & $1.58337666416 - 1/m$ & All $m \ge 10{,}000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We emphasize the exact scope of both theorems. Theorem~\ref{thm:upper} is our principal new result; no extension of $1.913$ below $m = 10{,}000$ is asserted, and since $1.913 > 17/9 \approx 1.8889$, proving an asymptotic separation $R_m < D_m$ remains open. Theorem~\ref{thm:lower} uses Lin's exact branching adversary structure~\cite{Lin2026} with two tuned rational fractions (improving the limiting value by $8.2 \times 10^{-8}$) and supplies an explicit $-1/m$ finite rounding proof valid from $m \ge 10{,}000$ onward.
+
+\section{The coordinated algorithm and reduction to minimum loads}\label{sec:algo}
+
+Fix $m \ge 10{,}000$ and set the exact rational parameters
+\begin{gather*}
+  T = \frac{913}{1000}, \quad w = \frac{11}{20}, \quad c = \frac{361}{200} = 1.805, \quad X = \frac{9533}{10000}, \quad
+  K = \frac{3}{10}, \quad L = \frac{39}{100}, \quad \eta = \frac{1}{10000}, \\
+  t_A = \frac{53}{50}, \quad t_B = \frac{453}{500}, \qquad
+  \alpha = 1 - \frac{1}{2 t_A} = \frac{28}{53}, \qquad
+  \beta = 1 - \frac{1}{2 t_B} = \frac{203}{453}, \\
+  k = \frac{\lfloor K m \rfloor}{m}, \qquad l = \frac{\lfloor L m \rfloor}{m}, \qquad
+  C = \frac{1 + T - w c}{1 - w} = \frac{409}{200} = 2.045, \qquad
+  D = \frac{1 + T - w(1 + X)}{1 - w} = \frac{167737}{90000}.
+\end{gather*}
+
+The randomized algorithm maintains two virtual deterministic schedules $A$ and $B$ on the same input. Before any job arrives, it flips a single biased coin, selecting $A$ with probability $w = 11/20$ and $B$ with probability $1 - w = 9/20$, and follows the chosen schedule on every job (breaking ties by machine index).
+
+In a schedule with parameters $(b, \rho)$, sort the current machine loads nondecreasingly as $a_1 \le \dots \le a_m$ and let $\mu = (bm)^{-1}\sum_{i=1}^{bm} a_i$ be the mean of the smallest $bm$ loads. Schedule $A$ uses $(k, \alpha)$ and schedule $B$ uses $(l, \beta)$. Call a state \emph{critical} if $\mu > \rho a_{2bm+1}$. Upon arrival of a job of size $p$, the schedule places it on the machine of rank $bm + 1$ if the state before placement is critical and $a_{bm+1} + p$ does not exceed its current cap; otherwise it places the job on rank~$1$ (minimum load). Note that $0 < b < 1/2$ and $bm \ge 1$ is integral.
+
+Write $v$ for the total work of all arrived jobs (including the current job), divided by $m$. On each arrival, update $A$ first using cap $c v$. Let $\lambda$ denote the sum of the \emph{largest} $(1 - k)m$ loads in the updated schedule $A$, divided by $m$. Then update $B$ using the coupled cap
+\begin{equation}\label{eq:capB}
+  \mathrm{cap}_B \;=\; \min\left\{C v,\; \max\left\{D v,\; \frac{D\lambda}{1 - k X}\right\}\right\}.
+\end{equation}
+All decisions are causal and positively homogeneous in the job sizes. Normalize any fixed input by its final offline optimum $\mathrm{OPT} = 1$, so every job has size $p \le 1$, every prefix average satisfies $v \le 1$, and there are at most $m$ \emph{large} jobs (jobs with $p > 1/2$).
+
+\begin{lemma}[Reduction to two prefix assertions]\label{lem:reduce}
+To prove Theorem~\ref{thm:upper}, it suffices to prove that for every common prefix of the normalized input with average load $v \le 1$ and strictly fewer than $m$ large jobs:
+\begin{enumerate}[label=(\arabic*)]
+  \item The minimum load in $A$ is strictly less than $X$.
+  \item Setting $x_* = 1 - (1 - T)/w = 463/550$, for every $x \in [x_*, X]$ and $y = (T - w x)/(1 - w)$, it is impossible for the minimum load in $A$ to be at least $x$ and the minimum load in $B$ to be at least $y$ simultaneously.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $M_A$ and $M_B$ be the final makespans of $A$ and $B$. Every placement in $B$ produces load at most $\max(\mathrm{cap}_B, 2) \le C = 2.045$ (since any minimum-load placement adds at most $1$ to a machine of load at most $1$). If $M_A \le c$, then $w M_A + (1 - w)M_B \le w c + (1 - w)C = 1 + T = 1.913$.
+
+Suppose therefore that $M_A > c = 1.805$. Since $c v \le c$, the job $p_A$ creating $M_A$ must have been placed on rank~$1$ in $A$ over some preceding minimum load $x < 1$, whence $p_A = M_A - x > 0.805 > 1/2$ is large. The prefix strictly preceding $p_A$ has fewer than $m$ large jobs and average at most $1$, so assertion~(1) gives $x < X$, and $M_A \le 1 + x$.
+\begin{itemize}
+  \item If $M_B \le D$, then $w M_A + (1 - w)M_B < w(1 + X) + (1 - w)D = 1 + T$.
+  \item If $M_B > D$ and the job creating $M_B$ was placed at rank $lm + 1$ in $B$, then $M_B \le \mathrm{cap}_B$ at that arrival. Since $M_B > D \ge D v$,~\eqref{eq:capB} implies $M_B \le D\lambda/(1 - kX)$ at that arrival. Because the sum of the largest $(1 - k)m$ loads in $A$ is nondecreasing in time and at the end of the entire input the smallest $km$ loads in $A$ each exceed $x$ (giving total at least $k m x$ out of total volume at most $m$), we have $\lambda \le 1 - k x$ at every arrival (even if $M_B$ occurred earlier when the prefix optimum was smaller). Hence
+  \[
+    w M_A + (1 - w)M_B \;\le\; w(1 + x) + (1 - w)D\,\frac{1 - k x}{1 - k X}.
+  \]
+  Since $(1 - w)D = 1 + T - w - w X$ and $w/k \ge w/K > 1 + T - w$, the right-hand side is strictly increasing in $x$ and equals $1 + T$ at $x = X$, proving $w M_A + (1 - w)M_B < 1 + T$.
+  \item Finally, suppose $M_B > D > 1.5$ was created by a rank-$1$ placement of a job $p_B$, which is therefore also large, over a preceding minimum load $y_{\mathrm{prec}}$ in $B$. If $x < x_*$, then $M_B \le 2$ gives $w(1 + x) + (1 - w)M_B < w(1 + x_*) + 2(1 - w) = 1 + T$. If $x \in [x_*, X]$ and $w(1 + x) + (1 - w)(1 + y_{\mathrm{prec}}) > 1 + T$, then $y_{\mathrm{prec}} > y = (T - w x)/(1 - w)$. Immediately before the later of $p_A$ and $p_B$ (or before $p_A = p_B$ if they coincide), the prefix has fewer than $m$ large jobs, average at most $1$, and by monotonicity of minimum loads has $\min(A) \ge x$ and $\min(B) \ge y_{\mathrm{prec}} > y$, contradicting assertion~(2).\qedhere
+\end{itemize}
+\end{proof}
+
+\section{Threshold crossings, variable-omitted-excess potential, and ODE comparison}\label{sec:potential}
+
+Work inside a common prefix with average load at most $1$ and fewer than $m$ large jobs, and consider a schedule with parameters $(b, \rho)$ whose final minimum load is at least $z > 1/2$. Call a machine \emph{full} once its load reaches $z$; a \emph{crossing} is a step on which a machine becomes full (there are exactly $m$ crossings), and $r$ denotes the fraction of machines still nonfull. Once $r \le b$, rank $bm + 1$ is full, so every subsequent crossing uses rank~$1$, and the mean load of the nonfull machines is nondecreasing while defined.
+
+\subsection{The variable-omitted-excess potential \texorpdfstring{$F_j$}{Fj}}
+For $r \le b$ and $0 \le j \le 1 - b$ with $jm \in \mathbb{Z}$, define
+\[
+  F_j \;:=\; v - \frac{1}{m}\sum_{i = bm + 1}^{(b + j)m} (a_i - z)
+  \;=\; \frac{1}{m}\left(\sum_{i=1}^{bm} a_i + j m z + \sum_{i = (b + j)m + 1}^{m} a_i\right).
+\]
+Clearly $F_0 = v$ and $F_j \le v$ (since $a_{bm+1} \ge z$ when $r \le b$). At fixed $j$, $F_j$ is nondecreasing as loads increase. Moreover, on \emph{any} arrival of size $p$ (whether or not a crossing occurs), decreasing $j \ge 1/m$ by $1/m$ satisfies
+\begin{equation}\label{eq:step}
+  F_{j - 1/m}^{\mathrm{after}} \;\ge\; F_j^{\mathrm{before}} + \frac{p + a_{bm+1}^{\mathrm{before}} - z}{m}.
+\end{equation}
+Indeed, increasing a single entry of a sorted vector $a_1 \le \dots \le a_m$ yields a new sorted vector $a'$ satisfying $a'_i \le a_{i+1}$ for all $1 \le i < m$, so $\sum_{i = bm + 1}^{(b + j)m - 1} (a_{i+1} - a'_i) \ge 0$, proving~\eqref{eq:step}.
+
+Furthermore, if the nonfull mean is at least $t$, then the smallest $bm$ loads sum to at least $m(b z - r(z - t))$, and in any \emph{noncritical} state ($\mu \le \rho a_{2bm+1}$) every load of rank above $2bm$ is at least $(z - r(z - t)/b)/\rho$. Counting the $m\min(1 - 2b, 1 - b - j)$ retained ranks above $2bm$ yields
+\begin{equation}\label{eq:noncrit}
+  F_j \;\ge\; z - r(z - t) + \min(1 - 2b, 1 - b - j)\left(\frac{z - r(z - t)/b}{\rho} - z\right)_+,
+\end{equation}
+where $u_+ = \max(u, 0)$. Without noncriticality, the first two terms $z - r(z - t)$ still hold.
+
+\subsection{Starting state for the final critical crossings}
+
+\begin{lemma}[Large-crossing starting bound]\label{lem:start}
+Suppose either: (a) every critical crossing with $r \le b$ uses a large job, and $t = \min(\rho z, z - 1/2)$; or (b) the bottom-$bm$ mean at the first state with $r = b$ is at least a specified $t \in (0, z)$ (no large-job hypothesis needed). Set
+\[
+  R \;=\; \min\left(b,\, \frac{b(1 - \rho)z}{z - t}\right), \qquad S \;=\; z - (z - t)R, \qquad \gamma \;=\; (z - t)\left(1 + \frac{1 - 2b}{b\rho}\right).
+\]
+Choose the \emph{starting state} immediately after the crossing leaving $\lfloor R m \rfloor$ nonfull machines, or immediately after the last noncritical crossing later than that, whichever is later, and let $s \le R$ be its remaining nonfull fraction. Then all crossings after the starting state are critical, and at the starting state
+\begin{equation}\label{eq:start}
+  F_s \;\ge\; S + \gamma(R - s - \eta).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Under~(b), monotonicity of the nonfull mean gives nonfull mean at least $t$ from $r = b$ onward. Under~(a), consider the state when $r = b$ is first reached and all states immediately before noncritical crossings thereafter; we claim the nonfull mean at the \emph{last} such candidate state is at least $t$. Otherwise, by monotonicity, the bottom-$bm$ mean $\mu$ was below $t$ at $r = b$ and at every earlier time. Between the first state with $2bm$ nonfull machines and the crossing leaving $bm$ nonfull, we have $a_{2bm+1} \ge z$ and $\mu < t \le \rho z \le \rho a_{2bm+1}$, so every state is noncritical and every crossing uses rank~$1$ (from load below $t$). At the start of that phase ($r = 2b$), rank $bm + 1$ must also have load below $t$ (otherwise at most $bm$ machines would have load below $t$, and the $bm$ rank-$1$ crossings to $r = b$ would eliminate all of them, contradicting $\mu < t$ at $r = b$). Thus every crossing before $r = 2b$ (at rank~$1$ or rank~$bm + 1$) and every crossing from $r = 2b$ through the last candidate state started from load below $t$ and hence used a large job ($p > z - t \ge 1/2$). Every subsequent crossing is critical and hence large by hypothesis, giving $m$ large jobs, a contradiction.
+
+For~\eqref{eq:start}: if no noncritical crossing delays the start, then $s = \lfloor Rm \rfloor / m$, so $R - s < 1/m \le \eta$ and $F_s \ge z - s(z - t) \ge S \ge S + \gamma(R - s - \eta)$. In the delayed case, apply~\eqref{eq:noncrit} immediately before the last noncritical crossing with $r' = s + 1/m \le R$ and $j = r' \le b$: since $b(1 - \rho)z \ge R(z - t)$, we obtain $F_{r'}^{\mathrm{before}} \ge S + \gamma(R - r') \ge S + \gamma(R - s - \eta)$. Because $a_{bm+1}^{\mathrm{before}} \ge z$,~\eqref{eq:step} gives $F_s^{\mathrm{after}} \ge F_{r'}^{\mathrm{before}}$, proving~\eqref{eq:start}.
+\end{proof}
+
+\subsection{Continuous ODE comparison and extra-job charging}
+For a nondecreasing Lipschitz cap lower bound $G(v)$ with $G(v) > z$, write $\Psi_z(v, n; G)$ for the solution $u(n)$ of the scalar ODE $u' = G(u) - z$ with $u(0) = v$; for linear $G(v) = c v$, write $\mathcal{L}_c(v, n, z) = z/c + (v - z/c)\exp(cn)$. Since $G$ is nondecreasing, $\Psi_z(v, n; G)$ is increasing in $v, n$, nondecreasing in $G$, decreasing in $z$, and satisfies $\Psi_z(v + \Delta, n; G) \ge \Psi_z(v, n; G) + \Delta$ for all $\Delta \ge 0$.
+
+On any critical crossing where $\mathrm{cap} \ge G(v_{\mathrm{after}})$, rejection at rank $bm + 1$ gives $p + a_{bm+1}^{\mathrm{before}} > G(v_{\mathrm{after}})$. Decreasing the omitted fraction by $1/m$ in~\eqref{eq:step} yields $F_{\mathrm{new}} - F_{\mathrm{old}} > (G(v_{\mathrm{after}}) - z)/m \ge (G(F_{\mathrm{new}}) - z)/m$. Since $G(u) - z$ is positive and nondecreasing, the ODE transit time from $F_{\mathrm{old}}$ to $F_{\mathrm{new}}$ satisfies $\int_{F_{\mathrm{old}}}^{F_{\mathrm{new}}} \frac{du}{G(u) - z} \ge \frac{F_{\mathrm{new}} - F_{\mathrm{old}}}{G(F_{\mathrm{new}}) - z} > 1/m$, so each critical crossing advances ODE time by at least $1/m$. On any extra large job ($p > 1/2$) that is not a crossing (while $r \le b$ so $a_{bm+1}^{\mathrm{before}} \ge z$), decreasing the omitted fraction by $1/m$ adds at least $1/(2m)$ to $F$ by~\eqref{eq:step}. Starting with $r$ crossings left and $h m$ distinct future large non-crossing jobs (with $r + h \le 1 - b$), pushing all $hm$ additive increases to the end yields
+\begin{equation}\label{eq:growth}
+  v_{\mathrm{end}} \;\ge\; \Psi_z(F_{r+h}, r; G) + \frac{h}{2}.
+\end{equation}
+
+\section{Schedule \texorpdfstring{$A$}{A} bounds, cap transfer to \texorpdfstring{$B$}{B}, and critical suffix of \texorpdfstring{$B$}{B}}\label{sec:ab}
+
+In schedule $A$, $G(v) = c v$. Whenever $z \ge 0.911$, every critical crossing of $A$ with $r \le k$ has $a = a_{km+1} \ge z$, $v_{\mathrm{after}} \ge (1 - k + k\alpha)a$, and $p > c v_{\mathrm{after}} - a \ge (c(1 - K + K\alpha) - 1)z > 1/2$, so every such crossing is large. Furthermore, any starting state~\eqref{eq:start} that avoids exceeding final volume $1$ must satisfy $F_s \le U_z(s) := z/c + (1 - z/c)e^{-cs}$. Because $U_z$ is convex in $s$, verifying both endpoint tests
+\begin{equation}\label{eq:conv}
+  S_- + g(R_- - \eta) > 1 \qquad \text{and} \qquad \mathcal{L}_c(S_- - g\eta, R_-, z_1) > 1
+\end{equation}
+for lower bounds $R_- = (K - \eta)\min\{1, z_1(1 - \alpha)/(z_1 - t)\}$, $S_- = \max\{(1 - K)z_0 + K t, z_0(1 - K + K\alpha)\}$, and $g = (z_0 - t)(1 + (1 - 2K)/(K\alpha))$ rules out reaching any threshold $z \in [z_0, z_1]$ with starting parameter $t < z_0$ (implemented in \texttt{a\_start}). Applying~\eqref{eq:conv} at $z_0 = z_1 = X$ and $t = X - 1/2$ immediately proves assertion~(1) of Lemma~\ref{lem:reduce}.
+
+\subsection{Coupled cap lower bound for \texorpdfstring{$B$}{B} under the joint hypothesis}
+Assume now that within our prefix both $\min(A) \ge x \in [x_0, x_1] \subseteq [x_*, X]$ and $\min(B) \ge y = (T - w x)/(1 - w)$. Set $Q = y(1 - l/(2 t_B))$, $P = l\min(1, y/t_B)$, and for the interval $[x_0, x_1]$ define
+\begin{gather*}
+  y_0 = \frac{T - w x_0}{1 - w}, \qquad y_1 = \frac{T - w x_1}{1 - w}, \qquad
+  e = \min\bigl(C,\, 1.985 + 0.83(x_0 - 0.842)\bigr), \\
+  M = \frac{D(1 - K)x_0}{1 - K X}, \qquad p_0 = (L - \eta)\min\!\left(1, \frac{y_1}{t_B}\right), \qquad q_0 = y_1\left(1 - \frac{L}{2 t_B}\right),
+\end{gather*}
+so $y_1 \le y \le y_0$, $p_0 \le P$, and $q_0 \le Q$.
+
+\begin{lemma}[Piecewise cap lower bound for $B$]\label{lem:capB}
+If \texttt{a\_start} holds on $[x_0, x_1]$ with $t = q_0[1 - e(1 - (K - \eta)X)/D]/(K - \eta) \in (0, x_0)$, then at every arrival in the prefix where $v \ge Q$,
+\begin{equation}\label{eq:G}
+  \mathrm{cap}_B \;\ge\; G(v) \;:=\; \max\bigl\{D v,\; \min(e v, M)\bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At an arrival with $v \ge Q \ge q_0$, consider the updated schedule $A$. If $A$ already has at least $(1 - k)m$ machines of load at least $x$, then $\lambda \ge (1 - k)x$, and since $(1 - k)/(1 - kX)$ decreases in $k \le K$, we get $D\lambda/(1 - kX) \ge M$. Otherwise, $A$ has not yet reached its first state with $r_A = k$ (at threshold $x$). Writing $\lambda = v - k\mu$, if $D\lambda/(1 - kX) < e v$, then since $e > D$,
+\[
+  \mu \;>\; \frac{1 - e(1 - k X)/D}{k}\,v \;\ge\; \frac{1 - e(1 - (K - \eta)X)/D}{K - \eta}\,q_0 \;=\; t.
+\]
+By monotonicity of the bottom-$km$ mean, when $A$ first reaches $r_A = k$ its bottom mean is at least $t$, contradicting Lemma~\ref{lem:start}(b) via \texttt{a\_start}. Since $D \le e \le C$,~\eqref{eq:capB} gives~\eqref{eq:G}.
+\end{proof}
+
+\subsection{Critical suffix of \texorpdfstring{$B$}{B} with extra omitted ranks}
+In any critical crossing of $B$ with $r \le l$, we have $a = a_{lm+1} \ge y$, $v_{\mathrm{after}} \ge (1 - l + l\beta)a \ge Q$ (so Lemma~\ref{lem:capB} applies), and $l m y + (1 - l)m a \le m \implies a \le (1 - l y)/(1 - l) \le (1 - L y_1)/(1 - L)$. The verified inequalities $M > 1/2 + (1 - L y_1)/(1 - L)$ and $(e(1 - L + L\beta) - 1)y_1 > 1/2$ force $\mathrm{cap}_B - a > 1/2$, so every such crossing of $B$ uses a large job. Applying Lemma~\ref{lem:start}(a) to $B$ at $z = y$ (where $j_0 = y - t = \max(1/2, y/(2t_B))$, $R = P$, $S = Q$, and $\gamma \ge 1.12$) gives a starting state with remaining fraction $u \le P$ satisfying $F_u \ge Q + 1.12(P - u - \eta)$.
+
+Set $d = \lfloor 0.195 m \rfloor / m$ (so $u + d \le L + 0.195 < 1 - L \le 1 - l$). We claim that at $B$'s starting state,
+\begin{equation}\label{eq:bstart}
+  F_{u+d} \;\ge\; \Psi_y\bigl(Q, (P - u - \eta)_+; G\bigr).
+\end{equation}
+Without a delay, $F_{u+d} \ge Q$ and $P - u < 1/m \le \eta$. With a delay, set $r' = u + 1/m \le P$ and $\delta = P - r' \ge 0$; applying~\eqref{eq:noncrit} at $j = r' + d$ just before the last noncritical crossing (using $\min(1 - 2l, 1 - l - r' - d) \ge 1 - 2L - 0.195 + \min(0.195, \delta)$ and~\eqref{eq:step} afterward) yields
+\[
+  F_{u+d} \;\ge\; Q + j_0 \delta + \frac{j_0}{L\beta}\bigl(1 - 2L - 0.195 + \min(0.195, \delta)\bigr)\delta.
+\]
+For $0 \le \delta \le L$, \texttt{parameters} certifies $\exp(C\delta) \le 1 + C\delta + 3\delta^2$ and, with $\bar{q} = 1 - (L - \eta)/(2t_B) \ge Q/y$ and $j_0/y \ge 1/(2t_B)$,
+\[
+  \frac{1 + (1 - 2L - 0.195)/(L\beta)}{2 t_B} \;>\; C\bar{q} - 1, \qquad
+  \frac{0.195/L}{2 t_B L\beta} \;>\; 3(\bar{q} - 1/C),
+\]
+proving $F_{u+d} \ge \mathcal{L}_C(Q, \delta, y) \ge \Psi_y(Q, (P - u - \eta)_+; G)$. Consequently, at any later state of $B$ with $r$ crossings remaining, ODE comparison with $d$ extra omitted ranks yields
+\begin{equation}\label{eq:br}
+  F_{r+d} \;\ge\; \Psi_y\bigl(Q, (P - r - \eta)_+; G\bigr).
+\end{equation}
+In particular, if $\Psi_{y_0}(q_0, p_0 - \eta; G) > 1$, then already $F_d > 1$ at $r = 0$, immediately ruling out $[x_0, x_1]$ (direct contradiction test).
+
+\section{Joint schedule synchronization and exact interval-cover proof of \texorpdfstring{Theorem~\ref{thm:upper}}{Theorem 1}}\label{sec:joint}
+
+For intervals $[x_0, x_1]$ with $x_0 \ge 0.911$ not eliminated directly by $\Psi_{y_0}(q_0, p_0 - \eta; G) > 1$, schedule $A$ has large critical crossings at threshold $x$ ($t = x - 1/2$). Let $s \le R = kx/t_A \in [R_-, R_+]$ be $A$'s remaining fraction at $A$'s starting state, where $R_- = (K - \eta)x_0/t_A$, $R_+ = K x_1/t_A$, $\Gamma = 1.76$, and $S_0 = x_0(1 - K/(2t_A)) - \Gamma\eta$. By Lemma~\ref{lem:start}(a), at $A$'s starting state and every subsequent state the actual average satisfies
+\begin{equation}\label{eq:vA}
+  v \;\ge\; S_0 + \Gamma(R_- - s)_+,
+\end{equation}
+and every one of $A$'s $sm$ remaining crossings uses a large job.
+
+First, the verified endpoint tests $p_0 > R_+ + \eta$, $q_0 + 1.12(p_0 - \eta) > 1$, and $\mathcal{L}_D(q_0 + 1.12(p_0 - R_+ - \eta), R_+, y_0) > 1$ force $u > R_+$ (otherwise the linear lower bound $F_u \ge q_0 + 1.12(p_0 - u - \eta)$ contradicts the convex upper bound $F_u \le y_0/D + (1 - y_0/D)e^{-Du}$ on $[0, R_+]$).
+
+Now inspect the \emph{later} of $A$'s starting state and $B$'s starting state (including its arriving job in both schedules), and let $r \in [0, L]$ be the remaining fraction of $B$ crossings then. If $A$'s start is later (or tied), at least $(s - r)_+ m$ of $A$'s $sm$ remaining large crossing jobs cannot be crossings of $B$; if $B$'s start is later, then $r = u > R_+ \ge s$, so $(s - r)_+ = 0$. In all cases, after this joint state there are at least $h m$ distinct large jobs that are not crossings of $B$, where $h = \min\{(s - r)_+, \lfloor m/10 \rfloor / m\}$.
+
+Cover $r \in [0, L]$ by closed intervals $[a, b']$. Put $d_0 = 0.195 - \eta \le d$, $H = \min(0.1, (R_+ - a)_+) \ge h$, and $\kappa = (d_0 - H)/(b' + d_0) > 0$. Because omitted excesses $a_i - y \ge 0$ are sorted nondecreasingly, the average of the first $(r + h)m$ excesses is at most the average of the first $(r + d)m$ excesses, yielding
+\[
+  F_{r+h} \;\ge\; F_{r+d} + \frac{d - h}{r + d}(v - F_{r+d}) \;\ge\; F_{r+d} + \kappa(v - F_{r+d}).
+\]
+Let $V$ be a certified lower bound on $\Psi_{y_0}(q_0, (p_0 - b' - \eta)_+; G)$ with $D V > y_0$, so $V \le F_{r+d} \le v$ by~\eqref{eq:br}. Substituting~\eqref{eq:vA} and setting $J = (V - S_0)_+/\Gamma$, exact case analysis on the sign of $S_0 - V$ gives the identity $(S_0 + \Gamma(R_- - s)_+ - V)_+ = (S_0 - V)_+ + \Gamma(R_- - s - J)_+$, whence
+\[
+  F_{r+h} \;\ge\; V + \kappa(S_0 - V)_+ + \kappa\Gamma(R_- - s - J)_+.
+\]
+Applying~\eqref{eq:growth} together with the elementary inequality $\alpha_+ + \min(\beta_+, M) \ge \min(M, (\alpha + \beta)_+)$ for $\alpha = R_- - s - J$, $\beta = s - r$, and $M = 0.1 - \eta$ (so $\alpha + \beta = R_- - r - J \ge R_- - b' - J$) yields
+\begin{equation}\label{eq:joint}
+  v_{\mathrm{end}} \;\ge\; \Psi_{y_0}\bigl(V + \kappa(S_0 - V)_+, a; G\bigr)
+  + \min\Bigl(\frac{1}{2}, \kappa\Gamma\Bigr)\min\bigl\{0.1 - \eta,\, (R_- - b' - J)_+\bigr\}.
+\end{equation}
+
+\begin{proof}[Completion of Theorem~\ref{thm:upper}]
+In \texttt{verify\_randomized\_makespan.py}, \texttt{down} rounds downward to multiples of $10^{-13}$, \texttt{exp\_lower} evaluates the degree-$10$ Taylor polynomial with nonnegative omitted terms, and \texttt{flow} rigorously lower-bounds $\Psi_z(v, n; G)$ across all three regimes ($eu$, constant $M$, and $Du$) of~\eqref{eq:G} by upper-bounding the switching time $\frac{1}{e}\log((M - z)/(ev - z))$ via the positive series $\frac{2}{e}(\sum_{i=0}^4 \xi^{2i+1}/(2i+1) + \xi^{11}/[11(1 - \xi^2)])$ with $\xi = (M - ev)/(M + ev - 2z)$ rounded upward (restarting at $M/e$ after the upper time bound can only delay growth). Starting from $[x_*, 0.911]$ and $[0.911, X]$, adaptive midpoint bisection covers $[x_*, X]$ completely with $188$ direct outer intervals and $88$ joint outer intervals (each covering $r \in [0, L]$ via~\eqref{eq:joint} strictly above $1$, totaling $6{,}299$ certified inner boxes), proving assertion~(2) and hence Theorem~\ref{thm:upper} by Lemma~\ref{lem:reduce}.
+\end{proof}
+
+\section{Explicit finite-rounding lower bound (\texorpdfstring{Theorem~\ref{thm:lower}}{Theorem 2})}\label{sec:lower}
+
+We summarize the self-contained finite-rounding proof of Theorem~\ref{thm:lower}, following the adversary structure of Lin~\cite[Sections~2--4]{Lin2026}. Fix $m \ge 10{,}000$, $q = 1 - 1/m$, $h = \lfloor m/2 \rfloor$, $U = 0.038228$, $V = 0.060663$, $K = \lfloor U m \rfloor$, and $D_0 = \lfloor V m \rfloor$ (so $1 \le K \le D_0 \le h$ and $K < h$). Set $A_0 = q^{m - h - D_0}$, $a_0 = (1 - D_0/m)A_0$, $b_0 = a_0 q^h$, and $N = m^m \operatorname{lcm}(1, \dots, h)$.
+
+Define a prefix consisting of $m b_0 N$ unit jobs of size $1/N$, followed by $m$ nondecreasing jobs
+\[
+  p_i \;=\;
+  \begin{cases}
+    a_0 q^{h - i}, & 1 \le i \le h, \\
+    A_0, & h < i \le h + D_0, \\
+    q^{m - i}, & h + D_0 < i \le m.
+  \end{cases}
+\]
+Let $I_i$ be the prefix stopping after $p_i$. Every size is an integer multiple of $1/N$, total volume at stop $I_i$ is at most $m p_i$ (and equals $m$ at $I_m$), so placing each of the $i$ main jobs on its own machine and filling residual capacity with unit jobs proves $\mathrm{OPT}(I_i) = p_i$. For each $1 \le r \le K$, delete stops $I_r$ and $I_{h+r}$ and replace them by two extensions of $I_m$: with $n_r = m - h + r$ and $U_r = m/(h - r)$, let $J_r$ append $n_r$ jobs of size $U_r$, and let $J'_r$ further append $h$ jobs of size $2 U_r$. Reserving $n_r$ machines for $U_r$ in $J_r$ (respectively $h$ machines for $2 U_r$ and pairing the $n_r \le 2(m - h)$ jobs of size $U_r$ on the rest in $J'_r$) leaves residual capacity at least $m$ on at most $m - h$ machines, allowing backward packing of the prefix and giving $\mathrm{OPT}(J_r) = U_r$ and $\mathrm{OPT}(J'_r) = 2 U_r$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Fix any deterministic online schedule and let $\ell_1 \le \dots \le \ell_m$ be its sorted loads after $I_m$ ($\sum_i \ell_i = m$). For each retained stop $I_i$, at least $i$ machines remain untouched after $I_i$, so $C(I_i) \ge \ell_i$. For each replaced branch $r \in \{1, \dots, K\}$, write $u = U_r$, $C_0 = C(J_r)$, and $C_1 = C(J'_r)$; we claim $C_0 + C_1 \ge 4 u + \ell_r + \ell_{h+r}$. Note $\ell_{h+r} \le \ell_{n_r} \le m/(h - r + 1) < u$ and $C_0 \ge u + \ell_{n_r}$ always. If any machine receives three $u$-jobs, two $2u$-jobs, or one $2u$-job plus two $u$-jobs, then $C_0 + C_1 \ge 6u$ or $C_1 \ge 4u$, which suffices. Otherwise let $d$ count machines receiving two $u$-jobs and $o$ count machines receiving one $u$-job and one $2u$-job; since $n_r - d + h - o \le m$, we have $d + o \ge r$:
+\begin{itemize}
+  \item If $d = 0$, then $o \ge r$ gives $C_1 \ge 3u + \ell_r$, which combines with $C_0 \ge u + \ell_{h+r}$.
+  \item If $o = 0$, the $d$ double-$u$ machines and $h$ machines receiving $2u$ are disjoint, each of size $\ge r$ and jointly of size $\ge h + r$, so their two largest initial loads sum to at least $\ell_r + \ell_{h+r}$, giving $C_0 + C_1 \ge 4u + \ell_r + \ell_{h+r}$.
+  \item If $d \ge 1$ and $o \ge 1$, the $d + o \ge r$ machines in the two disjoint groups include an initial load $\ge \ell_r$, yielding $C_0 + C_1 \ge 5u + \ell_r > 4u + \ell_r + \ell_{h+r}$.
+\end{itemize}
+Weighting each of the $m$ instances in the family proportionally to its optimum $\mathrm{OPT}(I)$ and applying Yao's minimax principle yields
+\[
+  R_m \;\ge\; \frac{1 + 4 H_m}{Q_m + 3 H_m}, \qquad
+  H_m = \sum_{r=1}^K \frac{1}{h - r}, \qquad
+  Q_m = 1 - \frac{K}{m} q^{m - h - D_0} - \left(1 - \frac{D_0}{m}\right)q^{m - D_0 - K}.
+\]
+Setting $B_0 = 9896104151/6250000000 = 1.58337666416$, $g = 3 B_0 - 4$, $a = h/m$, $u = K/m$, $v = D_0/m$, $Q(a, u, v) = 1 - u e^{a + v - 1} - (1 - v)e^{u + v - 1}$, $H(a, u) = \log(a/(a - u))$, and $f(a, u, v) = 1 - B_0 Q(a, u, v) - g H(a, u)$, exact interval arithmetic in \texttt{lower\_certificate} verifies $f(1/2, U, V) > 0$ (and $\Phi(U, V) \in (B_0, B_0 + 10^{-11})$), bounds the partial derivatives $|f_u| < 0.01$, $|f_v| < 0.01$, $0 < f_a < 0.2$ across the rounding box $[1/2 - \eta/2, 1/2] \times [U - \eta, U] \times [V - \eta, V]$ (total drift $\le 0.12/m$), bounds $0 \le Q_m - Q(a, u, v) \le 0.51\cdot(\text{mass})/m$ via $0 \le i(-\log q - 1/m) \le 0.51/m$, bounds $0 \le H_m - H(a, u) \le 0.18/m$, and verifies $Q_m + 3 H_m > 0.8$ and $0.12 + 0.51 B_0(\text{mass}) + 0.18 g < 0.8$, proving $R_m \ge B_0 - 1/m$ for every $m \ge 10{,}000$.
+\end{proof}
+
+\section{Independent verification and reproducibility}\label{sec:repro}
+
+The standalone standard-library script \texttt{verify\_randomized\_makespan.py}, with SHA-256 digest
+\begin{center}
+\small\texttt{99cc0e98aaf8649b301cc6544553a39c4282ed2425d15e67971998852cc9c3a5},
+\end{center}
+enforces \texttt{RLIMIT\_AS = 235,000,000} bytes at startup, contains zero floating-point constants or operations and zero \texttt{assert} statements (every check calls \texttt{require}, raising \texttt{ArithmeticError} on failure). Besides certifying Theorems~\ref{thm:upper} and~\ref{thm:lower}, it executes exact finite sanity checks: $740$ exact integer offline packings and online collision checks for $m \in \{53, 128, 255, 256\}$, exhaustive verification of~\eqref{eq:step} over small sorted load vectors ($m \in \{5, 6, 7\}$), and exact online executions of the coupled $(A, B)$ algorithm at $m \in \{10{,}000, 10{,}003\}$. Independent replay on 64-bit Linux (CPython~3.14.4) with hard external \texttt{prlimit {-}{-}as=235000000:235000000} passes identically in both ordinary and optimized modes:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Invocation & Wall time & Peak RSS & Verified checks & Failures \\
+\midrule
+\texttt{python3 -I -B verify\_randomized\_makespan.py} & $6.27\text{ s}$ & $14{,}016\text{ KiB}$ & $203{,}515$ & $0$ \\
+\texttt{python3 -I -B -O verify\_randomized\_makespan.py} & $6.32\text{ s}$ & $14{,}036\text{ KiB}$ & $203{,}515$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Outside the proof script, we also executed the coupled $(A, B)$ algorithm on six additional adversarial $\mathrm{OPT} = 1000$ multi-stage stress sequences at $m = 10{,}000$, all strictly below $1.913$.
+
+\begin{thebibliography}{99}
+
+\bibitem{Albers1999}
+S.~Albers,
+\emph{Better bounds for online scheduling},
+SIAM J.~Comput. \textbf{29} (1999), no.~2, 459--473.
+
+\bibitem{Albers2002}
+S.~Albers,
+\emph{On randomized online scheduling},
+in \emph{Proc.\ 34th Annual ACM Symp.\ Theory of Computing (STOC 2002)}, 2002, pp.~134--143.
+
+\bibitem{CVW1994}
+B.~Chen, A.~van Vliet, and G.~J.~Woeginger,
+\emph{A lower bound for randomized on-line scheduling algorithms},
+Inform.~Process.~Lett. \textbf{51} (1994), no.~5, 219--222.
+
+\bibitem{Correia2026Makespan}
+T.~Correia,
+\emph{A deterministic $17/9$ lower bound for online makespan scheduling},
+Zenodo preprint (16 December 2026), \href{https://doi.org/10.5281/zenodo.25273497}{doi:10.5281/zenodo.25273497}.
+
+\bibitem{FW2000}
+R.~Fleischer and M.~Wahl,
+\emph{On-line scheduling revisited},
+J.~Sched. \textbf{3} (2000), no.~6, 343--353.
+
+\bibitem{Lin2026}
+J.~Lin,
+\emph{An improved lower bound for randomized online scheduling},
+preprint, 27 November 2026, \href{https://arxiv.org/abs/2611.38209}{arXiv:2611.38209}.
+
+\bibitem{Sgall1997}
+J.~Sgall,
+\emph{A lower bound for randomized on-line multiprocessor scheduling},
+Inform.~Process.~Lett. \textbf{63} (1997), no.~1, 51--55.
+
+\bibitem{XT2026}
+H.~Xiao and Z.~Tan,
+\emph{A new lower bound for online scheduling on identical machines},
+preprint, 24 November 2026, \href{https://arxiv.org/abs/2611.32565}{arXiv:2611.32565}.
+
+\end{thebibliography}
+
+\end{document}

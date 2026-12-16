@@ -1,0 +1,371 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A Deterministic 17/10-Approximation for Prize-Collecting Steiner Tree},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={prize-collecting Steiner tree, approximation algorithms, Goemans-Williamson primal-dual, local search, projected subgradient descent, integrality gap}
+}
+
+\title[A Deterministic \texorpdfstring{$17/10$}{17/10}-Approximation for PCST]{A Deterministic \texorpdfstring{$17/10$}{17/10}-Approximation for Prize-Collecting Steiner Tree}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 05C05, 90C27, 90C35}
+\keywords{prize-collecting Steiner tree, approximation algorithms, Goemans-Williamson primal-dual, local search, projected subgradient descent, integrality gap}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every exact rational parameter inequality, grid-cell bound, piecewise-affine low-score check, step-size identity, LP certificate, and small-graph simulation is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_pcst.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We present a deterministic polynomial-time $17/10$-approximation algorithm for the rooted (and unrooted) prize-collecting Steiner tree problem with nonnegative rational edge costs and vertex penalties, and more generally a deterministic polynomial-time $(1699/1000 + \varepsilon)$-approximation for every fixed rational $\varepsilon > 0$. This improves the previously strongest known approximation ratio of $1.7994$ (Ahmadi, Gholami, Hajiaghayi, Jabbarzade, and Mahdavi, STOC~2024) by $0.0994$, relying solely on classical published Steiner tree ingredients (Goemans--Williamson primal-dual growth, Borchers--Du bounded pieces, harmonic witness trees, and Traub--Zenklusen local search) without any unrefereed external dependencies. At any query score vector in the unit cube, our algorithm combines nine prioritized Goemans--Williamson runs (granting infinite funds to compulsory vertices above nine thresholds and half-penalties below) with a fixed $512$-cell piecewise-constant threshold mixture of subset-priced Steiner trees. The core technical mechanism is a simultaneous subset-pricing lemma for local-search Steiner trees paired with a single-crossing moat charging inequality that subtracts singly crossed low-payer moats from removable edges of any unknown comparison tree. This yields an exact affine majorization certificate directly driving projected subgradient descent in polynomial bit complexity over $4 \times 10^8 n^4 + 1$ rounds. We further prove an upper bound of $1699/1000$ on the integrality gap of a strengthened projected-component relaxation (and $17/10$ for a polynomial-size variant). All $162{,}223$ exact rational checks and finite-graph tests pass with zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the \emph{rooted prize-collecting Steiner tree (PCST)} problem, we are given an undirected graph $G = (V, E)$ with nonnegative rational edge costs $c_e \ge 0$, a root $r \in V$, and nonnegative rational vertex penalties $\pi_v \ge 0$ for $v \in V^\circ := V \setminus \{r\}$ (taking $\pi_r = 0$ in all sums, as $r$ is compulsory). The objective is to find a tree $T = (V(T), E(T))$ containing $r$ minimizing
+\[
+  f(T) \;:=\; c(T) + \Pi(T), \qquad c(T) = \sum_{e \in E(T)} c_e, \qquad \Pi(u) = \sum_{v \in V^\circ} \pi_v (1 - u_v),
+\]
+identifying a tree $T$ with its vertex indicator $o \in \{0, 1\}^V$ ($o_r = 1$). The unrooted version reduces to the rooted version by guessing one vertex of an optimal tree (plus testing the empty tree if permitted).
+
+Goemans and Williamson~\cite{GW1995} gave a classic $(2 - 1/(n - 1))$-approximation via primal-dual moat growth, matching the integrality gap $2$ of the natural undirected cut LP. Archer, Bateni, Hajiaghayi, and Karloff~\cite{ABHK2011} broke the factor-$2$ barrier at $1.9672$ by combining scaled Goemans--Williamson with an ordinary Steiner tree algorithm. Recently, Ahmadi, Gholami, Hajiaghayi, Jabbarzade, and Mahdavi~\cite[Theorem~23]{AGHJM2024} achieved a $1.7994$-approximation (using a recursive zeroed-penalty variant coupled with the $(\ln 4 + \varepsilon)$-approximation of Byrka, Grandoni, Rothvo{\ss}, and Sanit\`a~\cite{BGRS2013}). Through 16~December~2026, $1.7994$ remained the strongest published approximation ratio for PCST we located, while the prize-collecting Steiner forest (PCSF) problem stands at factor~$2$~\cite{AGHJM2025}.
+
+Our main theorem breaks the $1.7994$ barrier by almost a full $0.10$, using solely published classical Steiner tree machinery~\cite{BD1997,BGRS2013,GW1995,TZ2025} and zero unrefereed external preprints. (As in Borchers--Du and Traub--Zenklusen, fixing $k = 2^{10000} + 1$ yields a theoretical polynomial-time algorithm of very large constant degree.)
+
+\begin{theorem}[Deterministic $17/10$- and $(1699/1000 + \varepsilon)$-approximation for PCST]\label{thm:main}
+For rooted (and unrooted) prize-collecting Steiner tree with nonnegative rational edge costs and vertex penalties, there is a deterministic polynomial-time algorithm achieving approximation ratio $17/10 = 1.7000$, and for every fixed rational $\varepsilon > 0$ a deterministic polynomial-time algorithm achieving approximation ratio $1699/1000 + \varepsilon = 1.699 + \varepsilon$.
+\end{theorem}
+
+\begin{theorem}[Strengthened projected-component relaxation]\label{thm:lp}
+Every rooted tree embeds at its true cost in the strengthened projected-component relaxation~\eqref{eq:lp} of Section~\ref{sec:lp}, whose integrality gap is at most $1699/1000$. Moreover, a polynomial-size subset of rows generated on the preprocessed instance has integrality gap at most $17/10$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Prize-collecting Steiner tree approximation guarantees and LP integrality gaps.}\label{tab:summary}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Result / relaxation & Prior benchmark & Present work \\
+\midrule
+PCST deterministic polynomial-time approximation & $1.7994$~\cite{AGHJM2024} & $17/10 = 1.7000$ ($1.699 + \varepsilon$) \\
+Strengthened projected-component LP integrality gap & New relaxation & $\le 1699/1000 = 1.6990$ \\
+Natural undirected cut LP supremal integrality gap & $2$~\cite{GW1995} & $2$ (exact check in Prop.~\ref{prop:cutlp}) \\
+General prize-collecting Steiner forest (PCSF) & $2$~\cite{AGHJM2025} & $2$ (unchanged) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We make no improvement claim for general PCSF (where optional terminal pairs lack a common root for our attachment and single-crossing lemmas). Section~\ref{sec:gw} develops prioritized Goemans--Williamson growth and root-augmentation attachment. Section~\ref{sec:prices} proves the simultaneous subset-pricing lemma via bounded pieces, harmonic witnesses, and clipped Traub--Zenklusen local search. Section~\ref{sec:cert} proves the single-crossing moat charging inequality and the affine majorization certificate. Section~\ref{sec:algo} converts the certificate into deterministic projected subgradient descent with polynomial bit complexity (Theorem~\ref{thm:main}). Section~\ref{sec:lp} analyzes the basic relaxations and proves Theorem~\ref{thm:lp}, and Section~\ref{sec:repro} summarizes independent zero-float verification.
+
+\section{Prioritized Goemans--Williamson growth and attachment}\label{sec:gw}
+
+Work in the connected component of $r$ (adding unavoidable penalties outside it at the end); drop loops and keep cheapest parallel edges. Fix a compulsory set $L \ni r$ and a total priority order on $V$ placing $r$ first, then $L \setminus \{r\}$, then $V \setminus L$. Give every vertex in $L$ infinite funds and every vertex $v \notin L$ funds $\pi_v/2$.
+
+Starting from singleton components, every component containing at least one vertex with positive remaining funds grows at rate~$1$, charging its highest-priority vertex with positive funds. Every crossing edge accumulates load at rate~$1$ from each active endpoint component until tight; tight crossing edges are added to the forest and merge their endpoints (processing all tight mergers before advancing the clock). Record as \emph{dead} every nonroot component having zero remaining funds for a positive duration, splitting intervals at every change of payer. Since $r$ grows forever, growth terminates with a spanning tree. Repeatedly delete the remaining part of any recorded dead component having exactly one incident edge to its complement in the current tree (together with that edge), outputting a pruned tree $G_L$.
+
+For each positive nonroot growth interval record the triple $(S, v, d)$ of active component, payer, and duration, and set $y_v = \sum_{(S, v, d)} d$ and $Y(u) = \sum_{v \ne r} y_v u_v$.
+
+\begin{lemma}[Prioritized growth and pruning]\label{lem:gw}
+The pruned tree $G_L$ contains $L$, $y_v \le \pi_v/2$ for every $v \notin L$, and for every rooted tree $O \ni r$,
+\[
+  \sum_{(S, v, d) : e \in \delta(S)} d \;\le\; c_e \quad (\forall e \in E), \qquad
+  Y(o) \;\le\; c(O), \qquad
+  f(G_L) \;\le\; 2 Y(\mathbf{1}).
+\]
+\end{lemma}
+
+\begin{proof}
+Edge feasibility holds because edges stop accumulating upon becoming internal and dropping root intervals only reduces the sum. Every recorded interval $(S, v, d)$ with $v \in O$ separates $v$ from $r \in O$, so summing edge feasibility over $e \in E(O)$ yields $Y(o) \le c(O)$.
+
+Historical components form a laminar family of subtrees of the unpruned spanning tree, so their intersections with $G_L$ are connected; since vertices of $L$ have infinite funds, $L \subseteq V(G_L)$. During any growth interval, contracting the components that meet $G_L$ inside $G_L$ yields a tree on $k$ active nonroot components, $j$ inactive components, and the active root component. Because pruning removes every remaining part of a recorded dead component of degree~$1$, each of the $j$ inactive components has degree at least~$2$ in this contracted tree, so the sum of degrees of all active components (including the root) is at most $2(k + j) - 2j = 2k$. Moreover, the payer $v$ of each active nonroot component $A$ meeting $G_L$ must survive in $G_L$: any deleted dead component $C \ni v$ is laminar with $A$, cannot satisfy $C \subsetneq A$ (since $v$ still has positive funds while every vertex of $C$ was already depleted), and cannot satisfy $C \supseteq A$ (since $A$ meets $G_L$). Integrating the degree bound yields $c(G_L) \le 2\sum_{v \in G_L \setminus \{r\}} y_v$, while every deleted vertex $v \notin G_L$ exhausted its funds ($2 y_v = \pi_v$), giving $f(G_L) \le 2 Y(\mathbf{1})$.
+\end{proof}
+
+\begin{lemma}[Root-augmentation attachment]\label{lem:attach}
+For every rooted tree $O \ni r$, there exists a tree spanning $L$ of edge cost at most $c(O) + 2[Y(\mathbf{1}) - Y(o)]$.
+\end{lemma}
+
+\begin{proof}
+Add zero-cost edges from $r$ to every vertex of $O$ and run the identical prioritized growth process with the same budgets and priorities. By induction on the joint sequence of event times, at every time the augmented root component is a union of original components containing the original root component, while all unabsorbed nonroot components have identical vertex sets, internal histories, and remaining balances in both runs: edges between unabsorbed components accumulate identically, whereas any crossing edge from an unabsorbed component into the augmented root accumulates at least as fast in the augmented run because the augmented root grows continuously at rate~$1$. Thus an unabsorbed component merges into the augmented root at or before any merger with an original component inside it. Consequently, augmented nonroot spending is zero on $V(O)$ and is a prefix of original spending (at most $y_v$) on every $v \notin V(O)$. By Lemma~\ref{lem:gw} on the augmented graph, the augmented pruned tree spans $L$ using zero-cost links to $O$ plus real edges of cost at most $2[Y(\mathbf{1}) - Y(o)]$. Replacing the zero-cost links by $O$ and taking a spanning tree proves the lemma.
+\end{proof}
+
+Since growth has at most $n - 1$ mergers and at most $n$ balance exhaustions, positive edge rates lie in $\{1, 2\}$, and total elapsed time is bounded by a spanning tree cost, prioritized growth runs in deterministic polynomial time with polynomial bit length.
+
+\section{Simultaneous subset pricing for local-search Steiner trees}\label{sec:prices}
+
+Set $p_0 = 13863/10000$, $\sigma = 1 + 2/10000$, $\eta = 1/5000$, and $p = 1387/1000$; exact verification confirms $\ln 4 < p_0$ (via $4\sum_{i \ge 0} 3^{-(2i+1)}/(2i + 1)$) and $p_0 \sigma \le p(1 - \eta)$.
+
+\begin{lemma}[Simultaneous subset prices]\label{lem:prices}
+For any terminal set $U \ni r$, in deterministic polynomial time one can compute a tree $T_U$ spanning $U$ and nonnegative rational vertex prices $\ell_v \ge 0$ supported on $U \setminus \{r\}$ such that
+\begin{equation}\label{eq:prices}
+  c(T_U) \;\le\; p \sum_{v \in U \setminus \{r\}} \ell_v, \qquad \text{and} \qquad
+  \ell \cdot o \;\le\; c(O_U) \quad \text{for every rooted tree } O \ni r,
+\end{equation}
+where $O_U$ is the minimal subtree of $O$ spanning $U \cap V(O)$.
+\end{lemma}
+
+\begin{proof}
+The singleton case $U = \{r\}$ is trivial ($\ell \equiv 0$). Assume $|U| \ge 2$, and fix constants $d = 10{,}000$ and $k = 2^d + 1$.
+
+\emph{Step 1 (Bounded pieces~\cite{BD1997}).} Any tree spanning a marked set $D$ ($|D| \ge 2$) admits a connected hypergraph decomposition into pieces each containing at most $k$ marks, of total edge cost with multiplicity at most $\sigma$ times the tree cost. Indeed, trim unmarked leaves, suppress unmarked degree-$2$ paths, binarize internal marks and high-degree vertices with zero-cost edges, and root at an edge subdivision to obtain a rooted full binary tree with marks at leaves. Bottom-up, assign each internal node an edge-disjoint downward path to a leaf (each child returns a spare path; prepend its incident edge, assign one to the parent, return the other as spare). Cutting at all internal nonroot nodes of depth $\equiv r_0 \pmod d$ and giving both upper and lower pieces the assigned path from the cut node to its marked leaf produces pieces of height at most $d$ (at most $2^d$ lower leaves/cuts plus $1$ upper cut, hence $\le k$ marks). Summing the duplicated path costs over all $d$ residue classes adds at most twice the tree cost by edge-disjointness, so some residue class adds at most $(2/d) = \sigma - 1$ times the tree cost.
+
+\emph{Step 2 (Harmonic witnesses~\cite{BGRS2013,TZ2025}).} Any component tree on a marked set $K$ admits an abstract link tree on $K$ whose unique physical paths in the component satisfy $\sum_e c_e H_{j_e} \le (\ln 4)\,c(\text{component}) < p_0\,c(\text{component})$, where $j_e$ counts links traversing $e$ and $H_b = \sum_{i=1}^b 1/i$. In the binarized component, link both children's representatives at each internal node and propagate one uniformly at random; each edge has $j_e \ge 1$ and $\mathbb{P}(j_e \ge i) \le 2^{1-i}$, giving expected multiplier $\le \sum_{i \ge 1} 2^{1-i}/i = \ln 4$. For constant $|K| \le k$, deterministic enumeration over all link trees on $K$ minimizes this exact rational potential.
+
+\emph{Step 3 (Local search~\cite{TZ2025}).} Maintain an abstract link tree on $U$ backed by physical edge copies (total copy cost $W$, harmonic potential $\Phi = \sum_e c_e H_{j_e}$, link weights $w_l = \sum_{e \in \mathrm{path}(l)} c_e / j_e$, so $\sum_l w_l = W$ and $W \le \Phi \le |U| W$), initialized with a star of shortest paths from $r$. For any $K \subseteq U$ with $2 \le |K| \le k$, let $c_K$ be the minimum Steiner tree cost on $K$ (computable in polynomial time for constant $k$ by enumerating at most $|K| - 2$ branching vertices and topologies with shortest paths) and let $\Delta_w(K)$ be the maximum weight of old links deletable upon contracting $K$. Writing $\mathcal{P}_b$ for the partition of $U$ induced by old links of weight at most $b$, Kruskal's rule gives
+\begin{equation}\label{eq:drop}
+  \Delta_w(K) \;=\; \int_0^\infty \bigl(\#\{D \in \mathcal{P}_b : D \cap K \ne \emptyset\} - 1\bigr)\,db.
+\end{equation}
+While some $K \subseteq U$ ($2 \le |K| \le k$) satisfies $\Delta_w(K) > p_0 c_K + \delta$ with $\delta = \eta W / |U|$, delete those links from their copies (reducing $\Phi$ by at least $\Delta_w(K)$ since $H_j - H_{j-a} \ge a/j$) and insert fresh copies with a harmonic witness on $K$ (adding at most $p_0 c_K$). Each step reduces $\Phi$ by more than $\delta \ge (\eta/|U|^2)\Phi$, ensuring polynomially many steps in binary input length (between $|U|\,c(\mathrm{MST})$ and the smallest positive edge cost) and polynomial bit lengths. Let $T_U$ be any spanning tree of the surviving physical edges, so $c(T_U) \le W$.
+
+\emph{Step 4 (Clipping and simultaneous prices).} Upon termination, set $w'_l = \max(w_l - \delta, 0)$. Since there are $|U| - 1$ links, $\sum_l w'_l \ge (1 - \eta)W$. Moreover, for every $2 \le |K| \le k$, we have $\Delta_{w'}(K) \le p_0 c_K$: the clipped partition at level $b$ equals $\mathcal{P}_{b + \delta}$, so whenever $\Delta_{w'}(K) > 0$, the integrand in~\eqref{eq:drop} is at least~$1$ throughout $[0, \delta]$, giving $\Delta_{w'}(K) \le \Delta_w(K) - \delta \le p_0 c_K$.
+
+Now define $\ell$ from the clipped partitions $\mathcal{P}'_b$: at each level $b \ge 0$, assign unit rate~$1$ to one arbitrary representative vertex in every block of $\mathcal{P}'_b$ not containing $r$, integrate over $b \in [0, \infty)$ (a finite sum over weight breakpoints), and divide by $p_0 \sigma$. Because the number of nonroot blocks at level $b$ equals the number of links with $w'_l > b$, we get
+\[
+  \sum_{v \in U \setminus \{r\}} \ell_v \;=\; \frac{1}{p_0 \sigma} \sum_l w'_l \;\ge\; \frac{1 - \eta}{p_0 \sigma}\,W \;\ge\; \frac{1}{p}\,c(T_U).
+\]
+Finally, let $O \ni r$ be any rooted tree and set $D = U \cap V(O)$. At every level $b \ge 0$, each nonroot block of $\mathcal{P}'_b$ intersecting $D$ contributes at most~$1$ to $\ell \cdot o$ (and the root block contains $r \in D$ and contributes $0$), so the total rate on $D$ is at most $\#\{B \in \mathcal{P}'_b : B \cap D \ne \emptyset\} - 1$. Apply Step~1 to $O_U$, obtaining a connected hypergraph $\mathcal{H}$ on $D$ of pieces $K \in \mathcal{H}$ ($2 \le |K| \le k$) with $\sum_{K \in \mathcal{H}} c_K \le \sigma c(O_U)$. Contracting blocks of $\mathcal{P}'_b$ meeting $D$, each piece $K$ hitting $j_K$ blocks reduces the component count by at most $j_K - 1$, so $\#\{B \in \mathcal{P}'_b : B \cap D \ne \emptyset\} - 1 \le \sum_{K \in \mathcal{H}} (\#\{B \in \mathcal{P}'_b : B \cap K \ne \emptyset\} - 1)$. Integrating over $b \ge 0$ and dividing by $p_0 \sigma$ yields
+\[
+  \ell \cdot o \;\le\; \frac{1}{p_0 \sigma} \sum_{K \in \mathcal{H}} \Delta_{w'}(K)
+  \;\le\; \frac{1}{p_0 \sigma} \sum_{K \in \mathcal{H}} p_0 c_K \;\le\; c(O_U).\qedhere
+\]
+\end{proof}
+
+\section{Single-crossing moat charging and the affine query certificate}\label{sec:cert}
+
+Set $a = 1699/1000$ and define nine exact rational weight pairs $(g_i, h_i)$ by dividing
+\begin{align*}
+  (10^5 g_i)_{i=1}^9 &\;=\; (4438, 4047, 3717, 3430, 3176, 2947, 2738, 2544, 8188), \\
+  (10^5 h_i)_{i=1}^9 &\;=\; (1216, 1366, 1509, 1646, 1778, 1906, 2030, 2152, 7272)
+\end{align*}
+by $10^5$. Set $g = \sum_{i=1}^9 g_i = 1409/4000$, $h = \sum_{i=1}^9 h_i = 167/800$, $s = 1 - g - h = 439/1000$, $M_i = 2 g_i + 2 p h_i$, $q_i = M_i/(M_i + 2 g_i)$, and $t = 1 - s/a$. Partition $[t, 1]$ into $N = 512$ equal cells with endpoints $t_j = t + j s/(N a)$ ($0 \le j \le N$), and define the piecewise-constant function
+\[
+  b(\theta) \;=\; \frac{p a}{t_j} \quad (t_j < \theta \le t_{j+1}), \qquad
+  B \;=\; \int_t^1 b(\theta)\,d\theta \;=\; \sum_{j=0}^{N-1} \frac{p s}{N t_j}, \qquad
+  R \;=\; \frac{2 g}{B}.
+\]
+The standalone script \texttt{verify\_pcst.py} certifies the exact finite rational inequalities
+\begin{gather}
+  0 < q_1 < \dots < q_9 < t < 1, \quad
+  \frac{70463}{100000} < B < \frac{70464}{100000}, \quad
+  0 < R \le 1, \quad
+  2 g + p h + B < a, \quad
+  M_i < R\,\frac{g_i}{g}\,p a t, \label{eq:param1} \\
+  s + \sum_{i : z \le q_i} \left(h_i + \frac{M_i(1 - z) - 2 g_i z}{2}\right) \;\le\; a(1 - z) \qquad \text{for all } z \in [0, t] \label{eq:param2}
+\end{gather}
+(verifying~\eqref{eq:param2} at both endpoints of all ten affine pieces between $0, q_1, \dots, q_9, t$).
+
+\subsection{One query at a score vector \texorpdfstring{$z \in [0, 1]^V$ ($z_r = 1$)}{z in [0, 1]\^{}V}}
+Order nonroots by decreasing $z_v$ (breaking ties by vertex index). For each $i \in \{1, \dots, 9\}$, set $L_i = \{r\} \cup \{v : z_v > q_i\}$, run Section~\ref{sec:gw} with compulsory set $L_i$ and this priority order to obtain GW tree $G_i$ and spending form $Y_i(u) = \sum_{v \ne r} y_v^i u_v$, and run Lemma~\ref{lem:prices} on $L_i$ to obtain a Steiner tree $H_i$ of cost $C_i = c(H_i)$. For each $\theta \in (t, 1]$, set $U_\theta = \{v : z_v \ge \theta\}$ and run Lemma~\ref{lem:prices} on each distinct $U_\theta$ (at most $n$ distinct sets) to obtain $(T_\theta, \ell^\theta)$. All integrals over $(t, 1]$ are exact finite sums over the at most $N + n$ subintervals cut out by grid points $t_j$ and scores $z_v \in (t, 1)$.
+
+Define the weighted candidate cost $D_z$ (whose weights total $g + h + a(1 - t) = 1$) and the affine function $F_z(u)$ (fixing all terminal sets, spendings, and prices determined by $z$):
+\begin{align}
+  D_z &\;:=\; \sum_{i=1}^9 g_i f(G_i) + \sum_{i=1}^9 h_i\bigl[C_i + \pi(V \setminus L_i)\bigr]
+  + \int_t^1 a\bigl[c(T_\theta) + \pi(V \setminus U_\theta)\bigr]\,d\theta, \nonumber \\
+  F_z(u) &\;:=\; a\Pi(u) + \sum_{i=1}^9 h_i\bigl[C_i - 2 p (Y_i(\mathbf{1}) - Y_i(u))\bigr]
+  + \sum_{i=1}^9 2 g_i Y_i(u)
+  + \int_t^1 b(\theta)\!\left[J_\theta(u) + R \sum_{i=1}^9 \frac{g_i}{g} Y_{i, \theta}^-(u)\right] d\theta, \label{eq:Fz}
+\end{align}
+where $Y_{i, \theta}^-(u) = \sum_{v : z_v < \theta} y_v^i u_v$ and $J_\theta(u) = \ell^\theta \cdot u$.
+
+\begin{lemma}[Single-crossing moat charging]\label{lem:single}
+For every $i \in \{1, \dots, 9\}$, every $\theta \in (t, 1]$, and every rooted tree $O \ni r$,
+\begin{equation}\label{eq:single}
+  Y_i(o) + Y_{i, \theta}^-(o) + J_\theta(o) \;\le\; 2 c(O).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Consider any recorded nonroot growth interval $(S, v, d)$ of run~$i$ counted in $Y_{i, \theta}^-(o)$, so $v \in O$ and $z_v < \theta$. Because $\theta > t > q_i$, every vertex in $U_\theta$ belongs to $L_i$ (infinite funds) and strictly precedes $v$ in priority; hence $S \cap U_\theta = \emptyset$.
+
+Let $D_1$ be the total duration of those intervals $(S, v, d)$ in $Y_{i, \theta}^-(o)$ for which $|\delta_O(S)| = 1$. For any such interval, its unique boundary edge $e_S \in \delta_O(S)$ separates $S \cap O$ (disjoint from $U_\theta$) from $O \setminus S$ (containing $r$ and all of $U_\theta \cap V(O)$), so $e_S \in E(O) \setminus E(O_{U_\theta})$. Edge feasibility in Lemma~\ref{lem:gw} therefore gives $D_1 \le c(O) - c(O_{U_\theta})$.
+
+Meanwhile, every interval in $Y_i(o)$ has $|\delta_O(S)| \ge 1$ (since $v \in S \cap O$ and $r \notin S$), and every interval in $Y_{i, \theta}^-(o)$ not counted in $D_1$ has $|\delta_O(S)| \ge 2$. Summing edge feasibility over $e \in E(O)$ therefore gives
+\[
+  Y_i(o) + Y_{i, \theta}^-(o) - D_1 \;\le\; \sum_{(S, v, d) : v \in O} |\delta_O(S)|\,d \;\le\; c(O).
+\]
+Adding $D_1 \le c(O) - c(O_{U_\theta})$ and $J_\theta(o) \le c(O_{U_\theta})$ (Lemma~\ref{lem:prices}) proves~\eqref{eq:single}.
+\end{proof}
+
+\begin{lemma}[Affine majorization certificate]\label{lem:affine}
+At every query score vector $z \in [0, 1]^V$ ($z_r = 1$) and simultaneously for every rooted tree $O \ni r$,
+\begin{equation}\label{eq:affine}
+  \min_{\text{query candidates } T} f(T) \;\le\; D_z \;\le\; F_z(z), \qquad
+  F_z(o) \;\le\; a f(O).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Comparison side ($F_z(o) \le a f(O)$).} By Lemma~\ref{lem:attach}, there is a tree spanning $L_i$ of cost at most $c(O) + 2[Y_i(\mathbf{1}) - Y_i(o)]$; applying Lemma~\ref{lem:prices} on $L_i$ to that tree yields $C_i \le p[c(O) + 2(Y_i(\mathbf{1}) - Y_i(o))]$, so the second sum in~\eqref{eq:Fz} is at most $p h\,c(O)$. Using $R B = 2 g$, the remaining nonpenalty portion of $F_z(o)$ equals
+\begin{align*}
+  \int_t^1 b(\theta)\left((1 - R)J_\theta(o) + R \sum_{i=1}^9 \frac{g_i}{g}\bigl[J_\theta(o) + Y_i(o) + Y_{i, \theta}^-(o)\bigr]\right) d\theta
+  &\;\le\; \int_t^1 b(\theta)\bigl[(1 - R) + 2 R\bigr] c(O)\,d\theta \\
+  &\;=\; (B + 2 g)c(O),
+\end{align*}
+using $0 < R \le 1$, Lemma~\ref{lem:prices}, and Lemma~\ref{lem:single}. Since $2 g + p h + B < a$ by~\eqref{eq:param1}, we obtain $F_z(o) \le a\Pi(o) + a c(O) = a f(O)$.
+
+\emph{Query side ($D_z \le F_z(z)$).} Averaging yields $\min_T f(T) \le D_z$. Lemma~\ref{lem:gw} gives $f(G_i) \le 2 Y_i(\mathbf{1})$. On every cell $(t_j, t_{j+1}]$, every vertex $v \in U_\theta$ has $z_v \ge \theta > t_j$, so Lemma~\ref{lem:prices} gives $a c(T_\theta) \le a p \sum_{v \in U_\theta} \ell^\theta_v \le (a p / t_j) \sum_{v \in U_\theta} \ell^\theta_v z_v = b(\theta) J_\theta(z)$. Cancelling $h_i C_i$ and $b(\theta) J_\theta(z)$ from $D_z - F_z(z)$, each nonroot vertex $v$ with score $x = z_v \in [0, 1]$ contributes at most
+\begin{equation}\label{eq:excess}
+  \pi_v\left[\sum_{i : x \le q_i} h_i + a\bigl(1 - \max(t, x)\bigr) - a(1 - x)\right]
+  + \sum_{i=1}^9 y_v^i\left[M_i(1 - x) - R\,\frac{g_i}{g}\,x B_x\right],
+\end{equation}
+where $B_x = \int_{\max(t, x)}^1 b(\theta)\,d\theta$.
+\begin{itemize}
+  \item If $x \le t$, then $B_x = B$ and $R(g_i/g)B = 2 g_i$. For each $i$ with $x > q_i = M_i/(M_i + 2 g_i)$, the growth coefficient $M_i(1 - x) - 2 g_i x$ is negative; for each $i$ with $x \le q_i$, we have $v \notin L_i$, so $y_v^i \le \pi_v/2$. Since $a(1 - t) = s$,~\eqref{eq:param2} makes~\eqref{eq:excess} nonpositive.
+  \item If $x > t$, then the penalty bracket in~\eqref{eq:excess} vanishes identically, and $B_x = \int_x^1 b(\theta)\,d\theta \ge p a(1 - x)$ (since $t_j \le 1$). By~\eqref{eq:param1} ($M_i < R(g_i/g)p a t$), every growth coefficient satisfies $M_i(1 - x) - R(g_i/g)x B_x \le (1 - x)[M_i - R(g_i/g)p a t] \le 0$.
+\end{itemize}
+Summing~\eqref{eq:excess} over $v \in V^\circ$ proves $D_z \le F_z(z)$.
+\end{proof}
+
+\section{Projected subgradient algorithm and proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1}}\label{sec:algo}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Preprocessing.} Run Lemma~\ref{lem:gw} with $L = \{r\}$ and half-penalties to obtain an initial tree of cost $U$ satisfying $\mathrm{OPT} \le U \le 2\,\mathrm{OPT}$ (if $U = 0$, return it immediately). Discard all edges of cost strictly above $U$, restrict to the root's connected component (recording the sum $K$ of excluded penalties), and cap every remaining penalty at $2 U$. Let $W_*$ be the optimum of the reduced graph (on $n$ vertices). No original optimum uses a discarded edge, and any tree paying a capped penalty costs at least $2 U > U$, so $W_* + K = \mathrm{OPT}$.
+
+\emph{Projected subgradient rounds.} Initialize $z^{(0)} \in [0, 1]^V$ with $z^{(0)}_r = 1$ and $z^{(0)}_v = 0$ for $v \ne r$. Set step size $\gamma = 1/(200{,}000 n^3 U)$ and run $400{,}000{,}000 n^4 + 1$ rounds. In each round, perform the query of Section~\ref{sec:cert} at $z$ on the reduced graph (recording its candidate trees), extract the nonroot gradient vector $d_z$ of $F_z(u)$ in~\eqref{eq:Fz}, and update every nonroot coordinate via $z_v \leftarrow \max(0, \min(1, z_v - \gamma (d_z)_v))$. Return the cheapest saved tree evaluated in the original instance.
+
+\emph{Correctness.} On the reduced graph, every edge has cost at most $U$, so any spanning tree has cost at most $(n - 1)U$. By Lemmas~\ref{lem:gw} and~\ref{lem:prices}, each run has $\sum_v y_v^i \le (n - 1)U$ and each price vector has $\sum_v \ell^\theta_v \le (n - 1)U$, while $\pi_v \le 2 U$. Thus every coordinate of $d_z$ satisfies $|(d_z)_v| < (2 a + 2 p h + 4 g + B) n U < 10 n U$ (checked in \texttt{verify\_pcst.py}), giving $\|d_z\|_2^2 \le 100 n^3 U^2$. Let $o \in \{0, 1\}^V$ represent a reduced optimum of cost $W_*$. If every round had best reduced candidate cost strictly above $a W_* + U/2000$, then by affinity of $F_z$ and Lemma~\ref{lem:affine}, $d_z \cdot (z - o) = F_z(z) - F_z(o) > U/2000$ in every round. Because projection onto $[0, 1]^{n-1}$ is nonexpansive, $\|z - o\|_2^2$ decreases by more than
+\[
+  2\gamma\,\frac{U}{2000} - 100\gamma^2 n^3 U^2 \;=\; \frac{1}{400{,}000{,}000 n^3}
+\]
+per round, contradicting $\|z^{(0)} - o\|_2^2 \le n$ after $400{,}000{,}000 n^4 + 1$ rounds. Therefore some round produces a tree of reduced cost plus $K$ at most $a W_* + K + U/2000 \le (a + 1/1000)\,\mathrm{OPT} = (17/10)\,\mathrm{OPT} < 2 U$; since its cost is below $2 U$, it pays no capped penalty and has the same cost in the original instance.
+
+\emph{Polynomial bit complexity.} Each query performs $9$ growth runs, $9$ compulsory Steiner calls, and at most $N + n$ threshold Steiner calls, all using the original reduced edge weights and penalties independently of the score vector's bit length. Crucially, because $b(\theta) = p a / t_j$ is piecewise constant on the \emph{fixed} $512$-cell grid, the current score coordinates enter $d_z$ strictly linearly through subinterval lengths (differences of scores and fixed grid endpoints). Consequently, multiplying the common denominator of $z$ by the polynomially bounded fresh denominators of one query yields a valid common denominator for the next iterate, increasing bit length by only a polynomial additive amount per round over polynomially many rounds.
+
+For any fixed rational $0 < \varepsilon \le 1/1000$, replacing $U/2000$ by $\varepsilon U/2$, $\gamma$ by $\varepsilon/(200 n^3 U)$, and the round bound by $\lceil 400 n^4 / \varepsilon^2 \rceil + 1$ yields a deterministic polynomial-time $(1699/1000 + \varepsilon)$-approximation.
+\end{proof}
+
+\section{Basic relaxations and proof of \texorpdfstring{Theorem~\ref{thm:lp}}{Theorem 2}}\label{sec:lp}
+
+\begin{proposition}[Natural undirected cut LP gap]\label{prop:cutlp}
+The supremal integrality gap of the undirected cut relaxation ($\min c \cdot x + \Pi(u)$ subject to $x(\delta(S)) \ge u_v$ for $v \in S \subseteq V^\circ$, $x \ge 0$, $u \in [0, 1]^V$, $u_r = 1$) is exactly~$2$.
+\end{proposition}
+
+\begin{proof}
+Running Section~\ref{sec:gw} with $L = \{r\}$ and half-penalties and weighting each cut $S$ of a recorded interval $(S, v, d)$ by $d$ (at vertex $v$) gives $c \cdot x \ge Y(u)$ and $f(G_{\{r\}}) \le 2 Y(\mathbf{1}) = 2 Y(u) + 2\sum_v y_v(1 - u_v) \le 2 c \cdot x + \Pi(u)$, proving gap at most~$2$. Conversely, on an $n$-cycle of unit edges with nonroot penalties $n$, $\mathrm{OPT} = n - 1$, whereas $x \equiv 1/2, u \equiv 1$ has cost $n/2$ (certified optimal by assigning dual $1/2$ to each nonroot singleton and $1/2$ to $V^\circ$), giving ratio $2 - 2/n \to 2$.
+\end{proof}
+
+\begin{remark}[All-vertex directed component LP and single-threshold ceiling]\label{rem:allv}
+For a fixed ground set $U \ni r$, let $D_k(U, u)$ be the minimum cost of oriented components $(K, w)$ ($2 \le |K| \le k$, $w \in K \subseteq U$, cost $c_K$) whose cut capacities cover $u_v$ on every cut $D \subseteq U \setminus \{r\}$ containing $v$ (computable in polynomial time for constant $k$ via a flow LP with one private node per oriented component). Taking $U = V$ yields the exact same value as buying ordinary directed arcs toward $r$, and scaling an all-vertex solution by $1/\theta$ need not project onto $U_\theta$-columns (e.g., on a unit star with center $b$ of score $0$ and leaves $r, u, v$ of score $1$). Furthermore, even granting a projected LP at every threshold $\theta$, optimizing any threshold distribution solely under edge factor $\rho/\theta$ and omission when $\theta > x$ yields the exact tight ceiling $\alpha_\rho = (1 - e^{-1/\rho})^{-1} \in (1.945, 1.946)$ at $\rho = \ln 4$. Our single-crossing inequality~\eqref{eq:single} bypasses this barrier.
+\end{remark}
+
+\subsection{Strengthened projected-component relaxation}
+On a connected instance, consider variables $E \ge 0$ and $u \in [0, 1]^V$ ($u_r = 1$) minimizing $E + \Pi(u)$. With $k, \sigma$ from Section~\ref{sec:prices}, set $P_U(u) = D_k(U, u)/\sigma$ for each $U \ni r$, and for every run of Section~\ref{sec:gw} with compulsory set $L \ni r$ and priority order, set $Y_{\bar{U}}(u) = \sum_{v \notin U} y_v u_v$. Impose
+\begin{equation}\label{eq:lp}
+\begin{aligned}
+  P_U(u) &\;\le\; E && \text{for all } U \ni r, \\
+  Y(u) &\;\le\; E && \text{for all prioritized runs}, \\
+  P_L(\mathbf{1}) &\;\le\; E + 2\bigl[Y(\mathbf{1}) - Y(u)\bigr] && \text{for all prioritized runs}, \\
+  P_U(u) + Y(u) + Y_{\bar{U}}(u) &\;\le\; 2 E && \text{for all runs and } U \subseteq L \text{ preceding } V \setminus U.
+\end{aligned}
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lp}]
+For any rooted tree $O \ni r$ and any $U \ni r$, orienting the bounded-piece hypergraph decomposition of $O_U$ (Step~1 of Lemma~\ref{lem:prices}) iteratively away from $r$ embeds $O$ into $D_k(U, o)$ at cost at most $\sigma c(O_U)$, giving $P_U(o) \le c(O_U)$. Together with Lemmas~\ref{lem:gw},~\ref{lem:attach}, and~\ref{lem:single}, every rooted tree embeds in~\eqref{eq:lp} at its true cost $E = c(O)$, $u = o$.
+
+Conversely, for any $U \ni r$ and any $u \in [0, 1]^V$, the prices $\ell$ of Lemma~\ref{lem:prices} satisfy $\ell \cdot u \le P_U(u)$: at each level $b$ of the clipped partition $\mathcal{P}'_b$, summing the cut constraint for each nonroot block (at its designated representative) weights every oriented component $(K, w)$ by at most $\#\{B \in \mathcal{P}'_b : B \cap K \ne \emptyset\} - 1$ (since $w$'s block cannot be crossed); integrating over $b$ and dividing by $p_0 \sigma$ bounds each column's contribution by $\Delta_{w'}(K)/(p_0 \sigma) \le c_K/\sigma$. Evaluating the query of Section~\ref{sec:cert} at $z = u$ for any feasible $(E, u)$ of~\eqref{eq:lp} and substituting~\eqref{eq:lp} into Lemma~\ref{lem:affine} yields $D_u \le F_u(u) \le a(E + \Pi(u))$, proving integrality gap at most $a = 1699/1000$.
+
+Finally, retaining solely the polynomially many rows generated during the rounds of Theorem~\ref{thm:main} on the preprocessed graph together with the valid lower bound $E + \Pi(u) + K \ge U/2$ allows running the identical projected-distance argument against any feasible fractional $u$ in place of $o$, yielding an integral tree of cost at most $(17/10)(E + \Pi(u) + K)$ and proving integrality gap at most $17/10$ for this polynomial-size relaxation.
+\end{proof}
+
+\section{Independent verification and reproducibility}\label{sec:repro}
+
+The standalone standard-library script \texttt{verify\_pcst.py}, with SHA-256 digest
+\begin{center}
+\small\texttt{3e9059a9cb2ad4364f1332e587f5f121beae526b8a1190aff6bc4dd110ede75e},
+\end{center}
+enforces \texttt{RLIMIT\_AS = 235,000,000} bytes immediately upon startup, contains zero floating-point constants or operations and zero \texttt{assert} statements (every check calls \texttt{require}, raising \texttt{ArithmeticError} on failure). It verifies all rational envelopes for $\ln 4$ and $\alpha_{\ln 4}$, the published Ahmadi et al.\ slacks, all parameter inequalities~\eqref{eq:param1}--\eqref{eq:param2}, the step-size constants of Theorem~\ref{thm:main}, and exact primal/dual cut LP certificates plus full GW, local-search pricing, attachment, single-crossing, affine-certificate, and projected-step simulations across seven canonical graphs (\texttt{cycle3}, \texttt{cycle4}, \texttt{star6}, \texttt{star6/5}, \texttt{path}, \texttt{zero}, \texttt{star3/2}) and every rooted subtree. Independent replay on 64-bit Linux (CPython~3.14.4) with hard external \texttt{prlimit {-}{-}as=235000000:235000000} passes identically in both ordinary and optimized modes:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Invocation & Wall time & Peak RSS & Verified checks & Failures \\
+\midrule
+\texttt{python3 -I -B verify\_pcst.py} & $3.30\text{ s}$ & $14{,}304\text{ KiB}$ & $162{,}223$ & $0$ \\
+\texttt{python3 -I -B -O verify\_pcst.py} & $3.38\text{ s}$ & $14{,}516\text{ KiB}$ & $162{,}223$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Outside the proof script, we further tested twelve random connected $5$-vertex weighted PCST graphs (including zero-penalty Steiner vertices and tied weights) at three mixed score queries each, verifying Lemmas~\ref{lem:gw}--\ref{lem:affine} across all enumerated rooted subtrees with zero failures.
+
+\begin{thebibliography}{99}
+
+\bibitem{AGHJM2024}
+A.~Ahmadi, I.~Gholami, M.~Hajiaghayi, P.~Jabbarzade, and M.~Mahdavi,
+\emph{Prize-collecting Steiner tree: a $1.79$ approximation},
+in \emph{Proc.\ 56th Annual ACM Symp.\ Theory of Computing (STOC 2024)}, 2024, pp.~1641--1652, \href{https://arxiv.org/abs/2405.03792}{arXiv:2405.03792}.
+
+\bibitem{AGHJM2025}
+A.~Ahmadi, I.~Gholami, M.~Hajiaghayi, P.~Jabbarzade, and M.~Mahdavi,
+\emph{$2$-approximation for prize-collecting Steiner forest},
+J.~ACM \textbf{72} (2025) (preliminary version in SODA~2024), \href{https://arxiv.org/abs/2309.05172}{arXiv:2309.05172}.
+
+\bibitem{ABHK2011}
+A.~Archer, M.~Bateni, M.~Hajiaghayi, and H.~Karloff,
+\emph{Improved approximation algorithms for prize-collecting Steiner tree},
+SIAM J.~Comput. \textbf{40} (2011), no.~2, 309--332.
+
+\bibitem{BD1997}
+A.~Borchers and D.-Z.~Du,
+\emph{The $k$-Steiner ratio in graphs},
+SIAM J.~Comput. \textbf{26} (1997), no.~3, 857--869.
+
+\bibitem{BGRS2013}
+J.~Byrka, F.~Grandoni, T.~Rothvo{\ss}, and L.~Sanit\`a,
+\emph{Steiner tree approximation via iterative randomized rounding},
+J.~ACM \textbf{60} (2013), no.~1, Art.~6.
+
+\bibitem{GORZ2012}
+M.~X.~Goemans, N.~Olver, T.~Rothvo{\ss}, and R.~Zenklusen,
+\emph{Matroids and integrality gaps for hypergraphic Steiner tree relaxations},
+in \emph{Proc.\ 44th Annual ACM Symp.\ Theory of Computing (STOC 2012)}, 2012, pp.~1161--1176, \href{https://arxiv.org/abs/1111.7280}{arXiv:1111.7280}.
+
+\bibitem{GW1995}
+M.~X.~Goemans and D.~P.~Williamson,
+\emph{A general approximation technique for constrained forest problems},
+SIAM J.~Comput. \textbf{24} (1995), no.~2, 296--317.
+
+\bibitem{TZ2025}
+V.~Traub and R.~Zenklusen,
+\emph{Local search for weighted tree augmentation and Steiner tree},
+J.~ACM \textbf{72} (2025) (preliminary version in STOC~2022), \href{https://arxiv.org/abs/2107.07403}{arXiv:2107.07403}.
+
+\end{thebibliography}
+
+\end{document}
