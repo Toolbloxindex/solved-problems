@@ -1,0 +1,417 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headsep=8mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{amsaddr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdfborder={0 0 0}]{hyperref}
+
+\setlist[enumerate]{leftmargin=2em,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+\allowdisplaybreaks
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Chromatic and Antiferromagnetic Potts Zeros Below 3.67(Delta - 1) and Below 5.94 for Subcubic Graphs},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={chromatic polynomial, Potts model, zero-free region, maximum degree, subcubic graphs, support functions, computer-assisted proof}
+}
+
+\title[Chromatic Zeros Below $3.67(\Delta - 1)$ and $5.94$ for Subcubic Graphs]{Chromatic and Antiferromagnetic Potts Zeros Below $3.67(\Delta - 1)$ and Below $5.94$ for Subcubic Graphs}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C31; Secondary 05C15, 82B20, 30C15}
+\keywords{chromatic polynomial, Potts model, zero-free region, maximum degree, subcubic graphs, support functions, computer-assisted proof}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent two-family adversarial auditing, exposition, and exact verification scripting. Every finite interval enclosure, trigonometric bound, polygon recursion step, and final acceptance inequality is independently verified with zero floating-point arithmetic by the bundled standalone Python script \texttt{verify\_chromatic\_zeros\_new.py} ($8{,}138$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove new complex zero-free regions for the chromatic polynomial and the multivariate real antiferromagnetic Potts partition function $Z_G(q, \mathbf{w})$ ($w_e \in [-1, 0]$) on finite simple graphs of bounded maximum degree $\Delta$. For every $\Delta \ge 3$, all complex zeros satisfy $|q| < 3.67(\Delta - 1)$, and $|q| < 3.65(\Delta - 1)$ for triangle-free graphs; more generally, $Z_G(q) \neq 0$ whenever $|q|$ is at least $3.67$ times the maximum weighted remaining degree (and $3.65$ times the maximum of that parameter and $6\max_e(-w_e)$ for triangle-free graphs). For small degrees we establish the tighter bounds $|q| < 5.94$ ($\Delta \le 3$, clearing the threshold $|q| = 6$ for all subcubic graphs), $|q| < 9.63$ ($\Delta \le 4$), $|q| < 13.32$ ($\Delta \le 5$), and $|q| < 16.99$ ($\Delta \le 6$). These results improve the $4.25\Delta$ ($6.963$ subcubic) bounds of Bencs and Regts and our earlier $3.84(\Delta - 1)$ ($6.15$ subcubic) phase-fixed box bounds. The proof introduces a single distinguished-color external field whose exact second-order multiaffine recursion preserves pairwise neighborhood interaction factors $\beta_{ij} = 1 + w_{ij}$, coupled with phase-dependent $32$- to $64$-direction support-function polygons and an overlap-saving large-field extension. All finite inequalities across $216$ contiguous phase intervals are certified in exact integer and rational arithmetic by a standalone $349$-line Python verifier ($8{,}138$ checks, $0$ failures, under $15$\,MiB peak RSS).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G = (V, E)$ be a finite, undirected, simple graph. Assign each edge $e \in E$ an independent real antiferromagnetic weight $w_e \in [-1, 0]$, write $p_e := -w_e \in [0, 1]$ (with $p_{ij} = 0$ on nonedges), and set $\beta_{ij} := 1 - p_{ij} = 1 + w_{ij} \in [0, 1]$. The multivariate Potts partition function is
+\begin{equation}\label{eq:potts}
+  Z_G(q) := \sum_{A \subseteq E} q^{k(V, A)} \prod_{e \in A} (-p_e),
+\end{equation}
+where $k(V, A)$ denotes the number of connected components of $(V, A)$ (including isolated vertices). When $p_e = 1$ for all $e \in E$, \eqref{eq:potts} equals the chromatic polynomial $P_G(q)$. Define the weighted remaining-degree parameter and maximum weight
+\[
+  D := \max\!\left(\max_{e \in E} p_e,\; \max_{v \in V,\; e \ni v} \sum_{f \ni v,\; f \neq e} p_f\right), \qquad
+  p_* := \max_{e \in E} p_e,
+\]
+with empty maxima equal to $0$. Note that $D \le \Delta - 1$ whenever $G$ has maximum degree $\Delta \ge 2$ (and $D \le 1$ for $\Delta \le 1$).
+
+Sokal~\cite{Sokal01} established the first linear complex chromatic zero-free radius $|q| \ge 7.963907\Delta$ via cluster expansion; subsequent refinements lowered the constant to $5.94\Delta$ (Jenssen, Patel, and Regts~\cite{JPR24}), $4.25\Delta$ with $6.963$ for subcubic graphs (Bencs and Regts~\cite{BencsRegts25}), and $3.84(\Delta - 1)$ with $3.82(\Delta - 1)$ for triangle-free graphs and $6.15, 9.99, 13.82, 17.65$ for $\Delta \le 3, 4, 5, 6$ via phase-fixed complex box induction in our earlier preprint~\cite{Correia26}. Here we introduce a new, fully self-contained proof architecture based on a single distinguished-color field, an exact second-order multiaffine recursion that retains mutual interaction factors $\beta_{ij}$ between neighbors, and multi-directional support-function polygons, advancing all six zero-free radii simultaneously.
+
+\begin{theorem}[Weighted general and triangle-free bounds]\label{thm:weighted}
+Let $G = (V, E)$ be a finite simple graph with edge weights $p_e \in [0, 1]$, and let $q \in \mathbb{C} \setminus \{0\}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $|q| \ge \frac{367}{100}\,D = 3.67\,D$, then $Z_G(q) \neq 0$.
+  \item If $G$ is triangle-free and $|q| \ge \frac{365}{100}\max(D, 6p_*) = 3.65\max(D, 6p_*)$, then $Z_G(q) \neq 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Small-degree exterior bounds]\label{thm:small}
+For every finite simple graph $G$ of maximum degree at most $\Delta$ and all edge weights $p_e \in [0, 1]$, $Z_G(q) \neq 0$ throughout the closed exterior $|q| \ge \rho_\Delta$ listed in Table~\ref{tab:small}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Exact certified zero-free radii $\rho_\Delta$ for real antiferromagnetic Potts weights $w_e \in [-1, 0]$ and maximum degree at most $\Delta$.}
+\label{tab:small}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\Delta$ & New exact radius $\rho_\Delta$ & Previous~\cite{Correia26} & Bencs--Regts~\cite{BencsRegts25} \\
+\midrule
+$3$ & $297/50 = 5.94$ & $6.15$ & $6.963$ \\
+$4$ & $963/100 = 9.63$ & $9.99$ & $17.00$ \\
+$5$ & $333/25 = 13.32$ & $13.82$ & $21.25$ \\
+$6$ & $1699/100 = 16.99$ & $17.65$ & $25.50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Unconditional degree bounds]\label{cor:deg}
+For every finite simple graph $G$ of maximum degree at most $\Delta \ge 3$ and every choice of real antiferromagnetic edge weights $w_e \in [-1, 0]$, all complex zeros of $Z_G(q)$ satisfy $|q| < 3.67(\Delta - 1)$, and if $G$ is triangle-free then all complex zeros satisfy $|q| < 3.65(\Delta - 1)$. In particular, $|q| \ge 6$ is zero-free for every subcubic graph ($\Delta \le 3$).
+\end{corollary}
+
+\begin{proof}
+We have $D \le \Delta - 1$. For $\Delta \ge 7$, $6p_* \le 6 \le \Delta - 1$, so Theorem~\ref{thm:weighted} yields both bounds. For $3 \le \Delta \le 6$, every radius in Table~\ref{tab:small} satisfies $\rho_\Delta < 3.65(\Delta - 1)$ (checked explicitly by \texttt{verify\_chromatic\_zeros\_new.py}), so Theorem~\ref{thm:small} yields both bounds.
+\end{proof}
+
+Why does this architecture break the barriers of edge-insertion box induction~\cite{Correia26}? Earlier approaches bound the deletion ratio $R(H, v) = Z_H / (q Z_{H-v})$ via Kruskal/tree-of-walks majorants or star-centered modulus remainders, which discard mutual interactions between neighbors of $v$, decouple modulus and argument intervals into rectangles, and suffer an irreducible barrier at $|q| = 6$ for degree three ($a \ge r(1+B)^2/B \ge 4r$ combined with $1 - 2r$ for two adjacent neighbors forces $1 \ge 6r$). In contrast, introducing a single distinguished-color external field $A \in [0, 1]^{V(H)}$ gives an exact first derivative $-1/q$ at $A = 0$ and exact second derivatives retaining the pairwise factor $\beta_{ij}$ for every pair of neighbors; the exact same weighted average $\lambda_v$ of $\beta_{ij}$ governs both the second-order ratio lower bound and the large-field growth rate, yielding a strict saving whenever neighbors are adjacent and pushing subcubic graphs cleanly below $6$ to $5.94$. Crucially, the only nonvanishing assertion in the induction concerns the \emph{unperturbed} partition function $Z_H(0)$; intermediate field values $Z_H(A)$ are permitted to vanish. No prior bound, graph enumeration, or numerical root estimate is assumed.
+
+\section{The distinguished-color field and exact identities}\label{sec:field}
+
+On an induced subgraph $H$ of $G$, let $A = (A_i)_{i \in V(H)} \in [0, 1]^{V(H)}$. At positive integer $q$, assign color $1$ at vertex $i$ the vertex weight $1 - A_i$, assign colors $2, \dots, q$ weight $1$, and give each edge $ij$ weight $\beta_{ij} = 1 - p_{ij}$ on monochromatic endpoints and weight $1$ otherwise. Expanding $\prod_{e \in E(H)} (1 - p_e \mathbf{1}_{\{\sigma_u = \sigma_v\}})$ forces constant colors on each connected component of $F \subseteq E(H)$, giving the polynomial
+\begin{equation}\label{eq:field_poly}
+  Z_H(A) := \sum_{F \subseteq E(H)} \prod_{e \in F} (-p_e)
+  \prod_{C \in \mathcal{C}(V(H), F)} \left(q - 1 + \prod_{i \in C} (1 - A_i)\right),
+\end{equation}
+which defines $Z_H(A)$ for all $q \in \mathbb{C}$. Write $Z_H := Z_H(0)$, $Q_H(A) := Z_H(A)/Z_H$ when $Z_H \neq 0$, and $R(H, v) := Z_H / (q Z_{H-v})$ when $Z_{H-v} \neq 0$. Define the coordinatewise combination and neighborhood field
+\[
+  (A \vee B)_i := A_i + B_i - A_i B_i, \qquad N_i := (p_{ij})_{j \neq i}.
+\]
+We implicitly restrict fields to the vertex set of the displayed graph, discarding deleted coordinates (so $N_i \vee N_j$ on $H - i - j$ omits the mutual edge $ij$). The operation $\vee$ is associative, commutative, preserves $[0, 1]$, and satisfies $A \vee B \le A + B$. Because $Z_H(A)$ is multiaffine in $(A_i)_{i \in V(H)}$, $Q_H(A)$ equals the expectation of $Q_H(\xi)$ over independent Bernoulli coordinates $\xi_i \sim \mathrm{Bernoulli}(A_i)$ with ordinary nonnegative real probability weights even for complex $q$.
+
+\begin{lemma}[Field identities]\label{lem:field}
+Whenever the displayed denominators are nonzero,
+\begin{align}
+  R(H, v) &= Q_{H-v}(N_v), &
+  \partial_i Q_H(A) &= -\frac{Q_{H-i}(A \vee N_i)}{q R(H, i)}, \label{eq:d1} \\
+  \partial_i \partial_j Q_H(A) &= \frac{\beta_{ij}\, Q_{H-i-j}(A \vee N_i \vee N_j)}{q^2 R(H, i) R(H - i, j)} \qquad (i \neq j). \label{eq:d2}
+\end{align}
+Moreover, $\partial_i Q_H(0) = -1/q$ and $\partial_i^2 Q_H(A) = 0$ identically.
+\end{lemma}
+
+\begin{proof}
+At any positive integer $q$, fixing the color of $v$ in $Z_H$ gives $q$ equal contributions by color symmetry, and fixing $\sigma_v = 1$ multiplies each neighbor $j$'s color-$1$ weight by $\beta_{vj} = 1 - p_{vj}$, proving $Z_H = q Z_{H-v}(N_v)$. Differentiating $Z_H(A)$ with respect to $A_i$ selects colorings with $\sigma_i = 1$, introduces a minus sign, deletes $i$, and multiplies each remaining vertex $j$'s color-$1$ weight by $1 - p_{ij}$, yielding $\partial_i Z_H(A) = -Z_{H-i}(A \vee N_i)$. Differentiating again with respect to $A_j$ ($j \neq i$) fixes $\sigma_i = \sigma_j = 1$, retains the mutual edge factor $\beta_{ij}$, and imposes both neighborhood fields on $H - i - j$, giving $\partial_i \partial_j Z_H(A) = \beta_{ij} Z_{H-i-j}(A \vee N_i \vee N_j)$. Since both sides are polynomials in $q$, these unnormalized identities hold for all $q \in \mathbb{C}$. Dividing by $Z_H = q R(H, i) Z_{H-i} = q^2 R(H, i) R(H - i, j) Z_{H-i-j}$ proves \eqref{eq:d1}--\eqref{eq:d2}. Evaluating \eqref{eq:d1} at $A = 0$ gives $-Q_{H-i}(N_i)/(q R(H, i)) = -1/q$, and multiaffinity gives $\partial_i^2 Q_H \equiv 0$.
+\end{proof}
+
+\section{Normalizations, inductive invariants, and large-field extension}\label{sec:large}
+
+Fix $q \in \mathbb{C} \setminus \{0\}$ and write $z := |q|/q = e^{\mathrm{i}\theta}$. Since $Z_G$ has real coefficients, complex conjugation lets us assume $0 \le \theta \le \pi$. We keep $\theta$ fixed throughout the induction over induced subgraphs $H$ of $G$ (including the empty graph). We treat two parallel normalizations:
+
+\begin{itemize}
+  \item \emph{Continuous normalization (Theorem~\ref{thm:weighted}):} Take $C = 3.67$ (general) or $C = 3.65$ (triangle-free), set $B := |q|/C$ and $x := B/|q| = 1/C$. Then $B \ge D$, and $B \ge 6p_*$ in the triangle-free case. Call a vertex \emph{eligible} in $H$ if the sum of its incident $p_e$ in $H$ is at most $B$. Define the size of a field $A$ to be $t := B^{-1}\sum_{i \in V(H)} A_i$.
+  \item \emph{Discrete normalization (Theorem~\ref{thm:small}):} Set $d := \Delta - 1 \in \{2, 3, 4, 5\}$, fix $|q| = \rho_\Delta$ from Table~\ref{tab:small}, and put $x := d/\rho_\Delta$ and $r := 1/\rho_\Delta = x/d$. Call a vertex \emph{eligible} in $H$ if its ambient degree in $H$ (counting ambient edges even if $p_e = 0$) is at most $d$. We track binary fields $A \in \{0, 1\}^{V(H)}$ supported on $k$ eligible sites at size $t := k/d$, handling fractional fields via multiaffine averaging.
+\end{itemize}
+
+All fields considered are supported on eligible vertices. Deleting a vertex preserves eligibility of remaining vertices and makes every neighbor of the deleted vertex eligible (by definition of $D$ in the continuous case and by losing an ambient edge in the discrete case); hence every field on the right-hand side of \eqref{eq:d1}--\eqref{eq:d2} is eligible whenever $A$ and the differentiated vertices are eligible. At any \emph{unrestricted} vertex $v$, $N_v$ has size at most $2$ in the continuous case (since $\sum_{f \ni v} p_f \le p_{e_0} + D \le 2D \le 2B$ if $v$ has an incident edge $e_0$, and $0$ otherwise) and at most $d + 1$ eligible sites in the discrete case.
+
+For an eligible vertex $v$ in $H$, set $\tau := B^{-1}\sum_j p_{vj} \in [0, 1]$ (continuous) or $\tau := d^{-1}\sum_j p_{vj} \in [0, 1]$ (discrete), and define the pairwise interaction average $\lambda_v \in [0, 1]$ (with ordered sums over distinct neighbors) by
+\begin{equation}\label{eq:lambda}
+  \lambda_v :=
+  \begin{cases}
+    B^{-2} \sum_{i \neq j} p_{vi} p_{vj} \beta_{ij} & \text{(continuous)}, \\
+    [d(d - 1)]^{-1} \sum_{i \neq j} p_{vi} p_{vj} \beta_{ij} & \text{(discrete)}.
+  \end{cases}
+\end{equation}
+In the discrete case we pad the neighborhood of an eligible vertex $v$ with dummy zero-weight slots so that it always has $d$ slots.
+
+Within each phase bin $[\theta_0, \theta_1] \subseteq [0, \pi]$, the certificate prescribes rational parameters $a \in (0, 1)$, an angular sector $[\ell, h] \subset (-\pi/2, \pi/2)$ containing $0$, a cutoff $T \ge 3$ (with $dT \in \mathbb{Z}$ discretely), and a cap $L \ge 1$. Define $b_0 := 2x$, $b_1 := xe$ in the continuous case, and in the discrete case set
+\begin{equation}\label{eq:disc_params}
+  b := \frac{1}{d - 1}, \qquad b_1 := \frac{r}{b}(1 + b)^d, \qquad
+  \delta := \min\!\left\{\frac{b}{1 + b},\; 1 - \frac{b_1}{a(1 + b)}\right\}, \qquad
+  b_0 := b_1 - \delta r \sum_{j=1}^{d-1} (1 + b)^j,
+\end{equation}
+where the verifier checks $0 < \delta < 1$. For an induced subgraph $H$, the inductive invariants assert $Z_H \neq 0$, the ratio bounds for every eligible $v \in V(H)$,
+\begin{equation}\label{eq:ratio_inv}
+  \arg R(H, v) \in [\ell, h], \qquad |R(H, v)| \ge a, \qquad |R(H, v)| \ge b_0 + (b_1 - b_0)\lambda_v,
+\end{equation}
+the global field modulus bound for every eligible field $A$ of size $t$,
+\begin{equation}\label{eq:mod_inv}
+  |Q_H(A)| \le M(t), \qquad M(t) :=
+  \begin{cases}
+    L \exp\bigl((t - T)_+\bigr) & \text{(continuous)}, \\
+    L (1 + b)^{(k - dT)_+} & \text{(discrete, } t = k/d\text{)},
+  \end{cases}
+\end{equation}
+and the normalized derivative bound for every eligible $v \in V(H)$ and every eligible background $A$ on $H - v$ of size $t$,
+\begin{equation}\label{eq:K_inv}
+  \begin{aligned}
+    K_H(v, A) &:= Q_{H-v}(A + N_v) / R(H, v), & |K_H(v, A)| &\le M(t)/x && (0 \le A_i \le \beta_{vi},\; \text{continuous}), \\
+    K_H(v, A) &:= Q_{H-v}(A \vee N_v) / R(H, v), & |K_H(v, A)| &\le (b/r) M(t) && (A \in \{0, 1\}^{V(H-v)},\; \text{discrete}).
+  \end{aligned}
+\end{equation}
+
+\begin{lemma}[Large-field extension]\label{lem:large}
+Assume $Z_H \neq 0$ and \eqref{eq:ratio_inv} hold for $H$, that \eqref{eq:mod_inv} and \eqref{eq:K_inv} hold for all proper induced subgraphs of $H$, and that \eqref{eq:mod_inv} holds for $H$ at all sizes $t \le T$. Then \eqref{eq:K_inv} holds for $H$, and \eqref{eq:mod_inv} holds for $H$ at all sizes $t \ge 0$.
+\end{lemma}
+
+\begin{proof}
+\emph{Continuous case.} Put $a_i := p_{vi}/B$, so $\sum_i a_i = \tau \le 1$. Given eligible $A$ on $H - v$ with $0 \le A_i \le \beta_{vi}$, integrate along $A(u) = A + u N_v \in [0, 1]^{V(H-v)}$ ($0 \le u \le 1$). For any neighbor $i$ of $v$ ($p_{vi} > 0$, hence eligible in $H - v$), $(A(u) \vee N_i)_j = p_{ij} + \beta_{ij}(A_j + u p_{vj})$, so \eqref{eq:d1} writes $\partial_i Q_{H-v}(A(u)) = -K_{H-v}(i, A')/q$ with eligible background $A'_j = \beta_{ij}(A_j + u p_{vj}) \in [0, \beta_{ij}]$ of size at most $t + u c_i$, where $c_i := \sum_{j \neq i, v} a_j \beta_{ij} \le 1$. Using $M(t + s) \le M(t)e^s$ ($s \ge 0$), $p_{vi}/|q| = a_i x$, the chord bound $e^{u c_i} \le 1 + c_i(e^u - 1)$ on $c_i \in [0, 1]$, and smaller-order \eqref{eq:mod_inv}--\eqref{eq:K_inv},
+\[
+  |Q_{H-v}(A + N_v)| \le M(t)\!\left(1 + \sum_i a_i \int_0^1 e^{u c_i}\,du\right)
+  \le M(t)\!\left(1 + \tau + (e - 2)\sum_i a_i c_i\right)
+  \le M(t)\bigl(2 + (e - 2)\lambda_v\bigr).
+\]
+Dividing by $|R(H, v)| \ge x(2 + (e - 2)\lambda_v)$ from \eqref{eq:ratio_inv} establishes \eqref{eq:K_inv}. Now take any eligible $A$ on $H$ of size $t > T$, and integrate along $\gamma(s) = (s/t)A$ ($T \le s \le t$). At every $i$ with $A_i > 0$ ($i$ eligible), $\partial_i Q_H(\gamma(s)) = -K_H(i, \widetilde{A})/q$ with $\widetilde{A}_j = \beta_{ij}\gamma(s)_j \in [0, \beta_{ij}]$ of size at most $s$, so $|\frac{d}{ds} Q_H(\gamma(s))| \le \frac{B}{|q|} \frac{M(s)}{x} = M(s) = L e^{s-T}$. Integrating from $T$ to $t$ adds $L(e^{t-T} - 1)$ to $|Q_H(\gamma(T))| \le L$, giving $|Q_H(A)| \le M(t)$.
+
+\emph{Discrete case.} Write $M_k := M(k/d)$, so $M_{k+j} \le M_k(1 + b)^j$. Start from binary $A$ on $k$ eligible sites in $H - v$ and impose the $d$ (real and dummy) slots of $N_v$ via $\vee$ in a uniformly random order. When real slot $i$ enters after $j$ predecessors (forming $U$ on $H - v - i$, supported on at most $k + j$ eligible sites), the increment is $0$ if $A_i = 1$, and otherwise has modulus $r p_{vi} |K_{H-v}(i, U)|$. Multiaffinity of $K_{H-v}(i, \cdot)$ and smaller-order \eqref{eq:K_inv} bound this by $p_{vi} b M_k (1 + b)^j \le b M_k (1 + b)^j$. For $j \ge 1$, select one predecessor slot $s$ uniformly at random; we claim the increment modulus is at most
+\begin{equation}\label{eq:overlap}
+  b M_k (1 + b)^j \bigl(1 - \delta(1 - p_{vi} p_{vs} \beta_{is})\bigr).
+\end{equation}
+Indeed, if $s$ is real and $p_{is} > 0$, then $s$ belongs to both the $j$ predecessors and the at most $d$ ambient neighbors of $i$ in $H - v$, so $U \vee N_i$ is supported on at most $k + j + d - 1$ eligible sites; smaller-order \eqref{eq:mod_inv} and \eqref{eq:ratio_inv} bound the increment by $r M_k (1 + b)^{j+d-1}/a = b M_k (1 + b)^j \cdot \frac{b_1}{a(1+b)} \le b M_k (1 + b)^j (1 - \delta)$, implying \eqref{eq:overlap}. Otherwise $\beta_{is} = 1$ (including dummy $s$ with $p_{vs} = 0$); averaging over independent activation of slot $s$ with probability $p_{vs}$ (adding at most one site to a background of at most $k + j - 1$ sites) bounds the increment by $r p_{vi} (b/r) M_k (1 + b)^{j-1}(1 + b p_{vs}) = b M_k (1 + b)^j \cdot p_{vi}\frac{1 + b p_{vs}}{1 + b} \le b M_k (1 + b)^j (1 - \delta + \delta p_{vi} p_{vs})$ since $\delta \le \frac{b}{1+b}$ and $p_{vi} \le 1$, again proving \eqref{eq:overlap}. Averaging over the uniform slot order makes $(i, s)$ uniform on all $d(d - 1)$ ordered distinct slots, so $\mathbb{E}[p_{vi} p_{vs} \beta_{is}] = \lambda_v$. Summing $|Q_{H-v}(A)| \le M_k$, the $j = 0$ bound $b M_k$, and \eqref{eq:overlap} for $1 \le j \le d - 1$ gives
+\[
+  |Q_{H-v}(A \vee N_v)| \le M_k\!\left((1 + b)^d - \delta(1 - \lambda_v) b \sum_{j=1}^{d-1} (1 + b)^j\right)
+  = \frac{b}{r} M_k \bigl(b_0 + (b_1 - b_0)\lambda_v\bigr).
+\]
+Dividing by \eqref{eq:ratio_inv} proves \eqref{eq:K_inv}. Finally, adding one binary site at a time beyond $k \ge dT$ increases $|Q_H|$ by at most $r(b/r) M_k = b M_k$ via \eqref{eq:d1} and \eqref{eq:K_inv}, giving $|Q_H(A)| \le (1 + b)M_k = M_{k+1}$.
+\end{proof}
+
+\section{Exact second-order recursion}\label{sec:second}
+
+For any angle $\alpha \in \mathbb{R}$, write $\pi_\alpha(w) := \operatorname{Re}(e^{-\mathrm{i}\alpha} w)$. On a graph $J$ with distinct eligible sites $i, j$ and eligible background $A$ on $J - i - j$, define the normalized pair curvature
+\begin{equation}\label{eq:Wij}
+  W_{ij}(A) := \frac{x^2 z^2\, Q_{J-i-j}(A \vee N_i \vee N_j)}{R(J, i) R(J - i, j)}.
+\end{equation}
+Notice that $A \vee N_i \vee N_j$ has size at most $s + 2$ whenever $A$ has size at most $s$ (using site count in the discrete case). Suppose $F(s) \in \mathbb{R}$ (possibly negative) satisfies $\pi_\alpha(W_{ij}(A)) \le F(s)$ whenever $A$ has size at most $s$.
+
+\begin{lemma}[Second-order projection bound]\label{lem:second}
+Write $c_\alpha := \cos\alpha$, and let $f_\alpha \ge \sup_{\theta \in [\theta_0, \theta_1]} \pi_\alpha(-x z)$. For every eligible field $A$ of size $t$,
+\begin{equation}\label{eq:second}
+  \pi_\alpha(Q_J(A)) \le c_\alpha + t f_\alpha + \max\{0, \mathcal{I}_t F\}, \qquad
+  \mathcal{I}_t F :=
+  \begin{cases}
+    \displaystyle \int_0^t (t - s) F(s)\,ds & \text{(continuous)}, \\[6pt]
+    \displaystyle d^{-2} \sum_{j=0}^{k-2} (k - 1 - j) F(j/d) & \text{(discrete, } t = k/d\text{)},
+  \end{cases}
+\end{equation}
+where the discrete line applies to binary fields on $k$ sites. Moreover, before taking $\max\{0, \cdot\}$, the integral or sum is multiplied by a single deterministic constant in $[0, 1]$ depending only on $A$ and the edge weights between its support.
+\end{lemma}
+
+\begin{proof}
+\emph{Continuous case.} For $A = 0$ the claim is trivial. Otherwise write $A_i = B t u_i$ with $u_i \ge 0$, $\sum_i u_i = 1$, and set $\phi(s) := \pi_\alpha(Q_J(B s u))$ for $s \in [0, t]$. By Lemma~\ref{lem:field}, $\phi(0) = c_\alpha$, $\phi'(0) = \pi_\alpha(-B/q) = \pi_\alpha(-xz) \le f_\alpha$, and
+\[
+  \phi''(s) = \sum_{i \neq j} u_i u_j \beta_{ij}\,\pi_\alpha\bigl(W_{ij}(B s u)\bigr) \le \Bigl(\sum_{i \neq j} u_i u_j \beta_{ij}\Bigr) F(s).
+\]
+Since $\mu := \sum_{i \neq j} u_i u_j \beta_{ij} \in [0, 1]$ is independent of $s$, integrating twice gives $\phi(t) \le c_\alpha + t f_\alpha + \mu \int_0^t (t - s) F(s)\,ds$, implying \eqref{eq:second}.
+
+\emph{Discrete case.} Order the $k$ sites as $(v_1, \dots, v_k)$ and let $A^{(r)}$ be the indicator of $\{v_1, \dots, v_r\}$. Telescoping $Q_J(A) - 1 = \sum_{m=1}^k \partial_{v_m} Q_J(A^{(m-1)})$ and then telescoping each derivative $\partial_{v_m} Q_J(A^{(m-1)}) = -1/q + \sum_{r=1}^{m-1} \partial_{v_r}\partial_{v_m} Q_J(A^{(r-1)})$ by multiaffinity gives
+\[
+  \pi_\alpha(Q_J(A)) = c_\alpha + \frac{k}{d}\pi_\alpha(-xz) + d^{-2} \sum_{j=0}^{k-2} \sum_{m=j+2}^k \beta_{v_{j+1} v_m}\,\pi_\alpha\bigl(W_{v_{j+1} v_m}(A^{(j)})\bigr).
+\]
+Replacing each $\pi_\alpha(W_{v_{j+1} v_m}(A^{(j)}))$ by $F(j/d)$ (valid since $\beta_{v_{j+1} v_m} \ge 0$) and averaging over all $k!$ site orderings yields $\mathbb{E}[\beta_{v_{j+1} v_m}] = \bar{\beta} \in [0, 1]$ independent of $(j, m)$, proving \eqref{eq:second}.
+\end{proof}
+
+We also apply the same identities in reverse to obtain \emph{lower} bounds on $\pi_p(R(H, v)) = \pi_p(Q_{H-v}(N_v))$. In the continuous case, parametrizing the segment $s N_v$ ($0 \le s \le 1$) has background size $s\tau \le s$ and pair multiplier $\sum_{i \neq j} (p_{vi}/B)(p_{vj}/B)\beta_{ij} = \lambda_v$. In the discrete case, telescoping over the $d$ padded slots of $N_v$ with fractional increments $p_{v i_m}$ yields linear term $-\tau x z$, fractional backgrounds $A^{(j)}$ supported on at most $j$ sites, and uniform-order expected pair multiplier $[d(d - 1)]^{-1}\sum_{a \neq b} p_{va} p_{vb}\beta_{ab} = \lambda_v$.
+
+\section{Multi-directional support-function polygons}\label{sec:polygons}
+
+Fix an angular grid of $m$ directions $\alpha_k := 2\pi k/m$ ($0 \le k < m$, $4 \mid m$), step $H_0 := 2\pi/m$, and secant factor $\sigma := \sec(H_0/2)$. Take size knots $s_j := j/n$ ($0 \le j \le E := nT$, with $n = d$ discretely). A table $Y = (Y_k(s_j))$ specifies convex piecewise-linear support bounds $Y_k : [0, T] \to \mathbb{R}$ asserting
+\begin{equation}\label{eq:poly}
+  Q_J(A) \in \Omega_Y(t) := \bigcap_{k=0}^{m-1} \bigl\{w \in \mathbb{C} : \pi_{\alpha_k}(w) \le Y_k(t)\bigr\} \qquad (0 \le t \le T).
+\end{equation}
+The initial table $Y^{(0)}$ is identically $L \ge 1$. Write $c := (\cos\alpha_k)_{k=0}^{m-1}$.
+
+\begin{lemma}[Directional interpolation and arc sweep]\label{lem:arc}
+For $\phi = \alpha_k + u$ ($0 \le u \le H_0$) and any $w \in \Omega_Y(t)$,
+\begin{equation}\label{eq:interp}
+  \pi_\phi(w) \le \frac{\sin(H_0 - u)}{\sin H_0}\, Y_k(t) + \frac{\sin u}{\sin H_0}\, Y_{k+1}(t).
+\end{equation}
+Consequently, on any closed angular arc $I$, defining $\mathcal{A}_I(Y)$ to be the maximum of the endpoint bounds \eqref{eq:interp} and the grid values $Y_j$ at all grid directions $\alpha_j \in I$, multiplied by $\sigma$ if positive and left unchanged if nonpositive, gives $\sup_{\phi \in I} \pi_\phi(w) \le \mathcal{A}_I(Y)$. In particular, $|w| \le \sigma \max_k Y_k$.
+\end{lemma}
+
+\begin{proof}
+Resolving $e^{\mathrm{i}(\alpha_k + u)}$ along $e^{\mathrm{i}\alpha_k}$ and $e^{\mathrm{i}\alpha_{k+1}}$ gives exact nonnegative coefficients $\sin(H_0 - u)/\sin H_0$ and $\sin u / \sin H_0$, proving \eqref{eq:interp}. Splitting $I$ at every interior grid angle yields subarcs of length $v \le H_0$; on each subarc $[\phi_1, \phi_2]$, any $\phi \in [\phi_1, \phi_2]$ is a positive combination of $e^{\mathrm{i}\phi_1}$ and $e^{\mathrm{i}\phi_2}$ whose coefficient sum $\cos(\phi - \frac{\phi_1+\phi_2}{2})/\cos(v/2)$ lies in $[1, \sigma]$. Multiplying a positive upper bound by $\sigma$ and leaving a nonpositive upper bound unchanged (since multiplying a nonpositive number by $\ge 1$ only decreases it) validates $\mathcal{A}_I(Y)$. Taking $I = [0, 2\pi]$ yields $|w| \le \sigma \max_k Y_k$.
+\end{proof}
+
+\subsection*{Polygon update step}
+Given a previous table $Y$ valid on strictly smaller graphs and a phase bin $[\theta_0, \theta_1]$, set
+\[
+  I := [2(\ell - \theta_1),\; 2(h - \theta_0)], \qquad U_* := \sigma \max\!\bigl(1,\; \max_k Y_k(1)\bigr).
+\]
+By \eqref{eq:d1} and Lemma~\ref{lem:arc}, every eligible ratio $R$ satisfies $|R| \le U_*$ (and $\arg R \in [\ell, h]$), so the rotated projection $\pi_\alpha(W_{ij})$ has shifted numerator direction in $\alpha + I$ and denominator modulus product in $[a^2, U_*^2]$. For each direction $\alpha = \alpha_k$ and knot $s = j/n$ with $s + 2 \le T$, set
+\begin{equation}\label{eq:curv}
+  v := \mathcal{A}_{\alpha + I}\bigl(\max(c, Y(s + 2))\bigr), \qquad
+  F_\alpha(s) :=
+  \begin{cases}
+    (x/a)^2 v & (v \ge 0), \\
+    (x/U_*)^2 v & (v < 0),
+  \end{cases}
+\end{equation}
+and for $s + 2 > T$ use $(x/a)^2 M(s + 2)$ from \eqref{eq:mod_inv} (at $s = T - 2$ in the continuous case, use \eqref{eq:curv} on the left cell and $(x/a)^2 M(T)$ on the right cell). Running maxima across increasing knots make $F_\alpha$ nondecreasing.
+
+\begin{lemma}[Polygon update and exact-intercept convexity]\label{lem:step}
+Assume \eqref{eq:mod_inv} and \eqref{eq:poly} hold with table $Y$ on all proper induced subgraphs of $J$, and \eqref{eq:ratio_inv} holds for both denominator ratios in \eqref{eq:Wij}. Then \texttt{Certificate.step} produces a convex table $Y^{\mathrm{new}}$ satisfying \eqref{eq:poly} on $J$ (whenever $Z_J \neq 0$), and the stored zero-knot values may be lowered to the exact cosines $c_k = \cos\alpha_k$ when forming chords from $t = 0$.
+\end{lemma}
+
+\begin{proof}
+In the discrete case, running sums \texttt{deriv} and \texttt{acc} accumulate $d^{-2}\sum_{j=0}^{k-2}(k-1-j)F_\alpha(j/d)$ directly. In the continuous case, since $Y_k$ is convex with exact intercept $c_k$, $u \mapsto \max(c_k, Y_k(u))$ is convex and bounds $Y_k(\tilde{s})$ for all $\tilde{s} \le u$; interpolating fixed-direction bounds across each cell $[j/n, (j+1)/n]$ and applying \eqref{eq:curv} bounds $\pi_\alpha(W_{ij})$ by the linear chord of $F_\alpha$ (and above $T - 2$ by convexity of $M$). Because $F_\alpha$ is nondecreasing, $D(s) := \int_0^s F_\alpha(u)\,du$ is convex with $D(0) = 0$; hence trapezoidal integration bounds $D$ at knots, and integrating the chord of consecutive upper bounds for $D$ bounds $J(t) := \int_0^t D(s)\,ds = \mathcal{I}_t F_\alpha$ for either sign. Moreover, since $D(t)/t$ is nondecreasing and $D(0) = 0$, $J_+(t) = \max(0, J(t))$ is convex on $[0, T]$, so $c_\alpha + t f_\alpha + J_+(t)$ is bounded on every cell by its knot chords. Raising any knot to $\max(2 Y^{\mathrm{new}}_k(s_{j-1}) - Y^{\mathrm{new}}_k(s_{j-2}), Y^{\mathrm{new}}_k(s_j))$ enforces global convexity. Finally, because the exact same rounded intercept $\mathrm{cos\_up}(\alpha_k) = c_k + \varepsilon_k$ ($\varepsilon_k > 0$) is added at every knot $j = 0, \dots, E$, subtracting $\varepsilon_k$ from column $k$ preserves validity and convexity, justifying the exact-intercept convention.
+\end{proof}
+
+\section{Closing the ratio and modulus bounds}\label{sec:close}
+
+Let $Y$ be the final table produced in a bin. By convexity and the exact-intercept convention (Lemma~\ref{lem:step}), for any $t \in [0, T]$ and any direction $\phi$ expressed as $c_1 e^{\mathrm{i}\alpha_k} + c_2 e^{\mathrm{i}\alpha_{k+1}}$ ($c_1, c_2 \ge 0$, $c_1 + c_2 \le \sigma$), we have $c_1 \cos\alpha_k + c_2 \cos\alpha_{k+1} = \cos\phi$. Thus:
+\begin{itemize}
+  \item \emph{Tail cap (\texttt{tail}):} $\sigma \max_k Y_k(T) < L$ implies $|Q_H(A)| \le (1 - t/T)\cdot 1 + (t/T)L \le L$ for all $t \le T$.
+  \item \emph{Unrestricted root positivity (\texttt{root}):} $Y_{m/2}(t_{\max}) < 0$ at $t_{\max} = 2$ (continuous) or $(d + 1)/d$ (discrete), combined with $\cos\pi = -1 < 0$, gives $\operatorname{Re} R(H, v) > 0$ for every unrestricted $v$.
+  \item \emph{Sector rays (\texttt{pos}, \texttt{low}, \texttt{high}):} Since $\ell \le 0 \le h$, $\cos(\ell - \pi/2) = \sin\ell \le 0$ and $\cos(h + \pi/2) = -\sin h \le 0$ at $t = 0$. Strict negativity at $t = 1$ in directions $\pi$, $\ell - \pi/2$, and $h + \pi/2$ proves $\operatorname{Re} R > 0$, $\sin(\arg R - \ell) \ge 0$, and $\sin(\arg R - h) \le 0$, hence $\arg R(H, v) \in [\ell, h]$ for all eligible $v$.
+\end{itemize}
+
+\subsection*{Lower projection retaining \texorpdfstring{$\lambda_v$}{lambda\_v}}
+Fix a projection angle $p \in (-\pi/2, 0]$, set $c_p := \cos p$ and $l_p := x\max(0, \sup_{\theta \in [\theta_0, \theta_1]} \cos(\theta - p))$, and put $u_1 := \max_k Y_k(1) > 0$ and $U(t) := \sigma(1 - t + t u_1)$ on $[0, 1]$. Every eligible ratio of normalized mass $t \in [0, 1]$ satisfies $|R| \le U(t)$ (by convexity from $1$ at $t = 0$ and Lemma~\ref{lem:arc}; discretely, averaging over binary realizations of $N_v$ preserves affine $U(t)$). For $0 \le j \le n$, form
+\begin{equation}\label{eq:gj}
+  w_k := \max\!\bigl(\mathcal{A}_{p+\pi+I}(Y(0)),\; \mathcal{A}_{p+\pi+I}(Y(k/n))\bigr), \qquad
+  g_j := -\max_{0 \le i \le 2n}
+  \begin{cases}
+    x^2 w_{j+i}/a^2 & (w_{j+i} \ge 0), \\
+    x^2 w_{j+i}/U\bigl(\tfrac{i}{2n}\bigr)^2 & (w_{j+i} < 0).
+  \end{cases}
+\end{equation}
+
+\begin{lemma}[Lower curvature bound]\label{lem:lower}
+In \eqref{eq:Wij}, if $A$ has size at most $s_j = j/n$ (discretely: possibly fractional, supported on at most $j$ eligible sites), then $\pi_p(W_{ij}(A)) \ge g_j$. In the continuous case, the linear interpolant $g(s)$ of $(g_j)$ satisfies $\pi_p(W_{ij}(A)) \ge g(s)$ for all $s \in [0, 1]$.
+\end{lemma}
+
+\begin{proof}
+Let $t_1, t_2 \in [0, 1]$ be the normalized masses of $i$ in $J$ and $j$ in $J - i$, and put $u := t_1 + t_2 \in [0, 2]$. We bound $\pi_{p+\pi}(W_{ij}) = -\pi_p(W_{ij})$ from above. In the continuous case, $A \vee N_i \vee N_j$ has size at most $s_j + u$, and the linear interpolant $w(u)$ of $w_{j+i}$ at $u = i/n$ bounds the shifted numerator projection $\pi_\phi(Q_{J-i-j}(A \vee N_i \vee N_j))$ for every $\phi \in p + \pi + I$. If $g_j \le 0$, then $x^2 w(u) \le -g_j a^2 \le -g_j |R_1||R_2|$. If $g_j > 0$, then every $w_{j+i} < 0$, and because $u \mapsto -g_j U(u/2)^2$ is concave while $U$ is affine, AM--GM gives
+\[
+  x^2 w(u) \le -g_j U(u/2)^2 \le -g_j U(t_1) U(t_2) \le -g_j |R_1||R_2|.
+\]
+In the discrete case, independently realize binary activations of $A$ (on at most $j$ sites), $N_i$ (count $k_1$, including the mutual edge $ij$ even though deleted on restriction), and $N_j$ on $J - i$ (count $k_2$); their union has at most $j + k_1 + k_2$ sites, and multiaffinity writes the numerator as their exact expectation because different surviving sites use disjoint activations. Applying the knot bound at $u = (k_1 + k_2)/d$ and taking expectations (using $\mathbb{E}[U(k_1/d) U(k_2/d)] = U(t_1) U(t_2)$ by independence) proves the inequality. Finally, continuous linear interpolation between $s_j$ and $s_{j+1}$ holds for both signs since the denominator product $|R_1||R_2|$ is fixed.
+\end{proof}
+
+Applying Lemma~\ref{lem:lower} to the reverse second-order identity for $R(H, v) = Q_{H-v}(N_v)$ yields
+\begin{equation}\label{eq:R_lower}
+  |R(H, v)| \ge \pi_p(R(H, v)) \ge c_p - l_p \tau + \gamma \lambda_v, \qquad
+  \gamma :=
+  \begin{cases}
+    \displaystyle \int_0^1 (1 - s) g(s)\,ds & \text{(continuous)}, \\[6pt]
+    \displaystyle d^{-2} \sum_{j=0}^{d-2} (d - 1 - j) g_j & \text{(discrete)}.
+  \end{cases}
+\end{equation}
+On each continuous cell $[j/n, (j+1)/n]$, exact integration of $(1 - s)g(s)$ equals $\frac{(3(n-j)-1)g_j + (3(n-j)-2)g_{j+1}}{6n^2}$. Setting $b_{\mathrm{base}} := c_p - l_p$:
+\begin{itemize}
+  \item \emph{Uniform modulus (\texttt{ratio modulus}):} In general, \eqref{eq:R_lower} gives $|R(H, v)| \ge b_{\mathrm{base}} + \min(0, \gamma)$. In the triangle-free continuous case ($B \ge 6p_*$, $\beta_{ij} = 1$ for all $i \neq j$), we have $\lambda_v = \tau^2 - \sum_i (p_{vi}/B)^2 \ge \tau^2 - \tau/6$; whenever $\gamma > 0$ and $l_p \ge 2\gamma$, the quadratic $c_p - l_p \tau + \gamma(\tau^2 - \tau/6)$ has derivative $-l_p + \gamma(2\tau - 1/6) < 0$ on $[0, 1]$, attaining its minimum $b_{\mathrm{base}} + \frac{5}{6}\gamma$ at $\tau = 1$. Checking this lower bound $> a$ proves $|R(H, v)| \ge a$.
+  \item \emph{Tail endpoints (\texttt{tail at zero}, \texttt{tail at one}):} Checking $b_{\mathrm{base}} > b_0$ and $b_{\mathrm{base}} + \gamma > b_1$ implies $c_p - l_p \tau + \gamma \lambda_v \ge b_{\mathrm{base}} + \gamma \lambda_v \ge b_0 + (b_1 - b_0)\lambda_v$ for all $\tau, \lambda_v \in [0, 1]$, completing \eqref{eq:ratio_inv}.
+\end{itemize}
+
+\section{Simultaneous induction and proof of the main theorems}\label{sec:induction}
+
+\begin{lemma}[Simultaneous induction criterion]\label{lem:induct}
+In a fixed phase bin $[\theta_0, \theta_1]$, generate tables $Y^{(0)}, \dots, Y^{(m_*)}$ from $Y^{(0)} \equiv L$ via Lemma~\ref{lem:step}. If all eight acceptance slacks of Section~\ref{sec:close} are positive at $Y^{(m_*)}$, then $Z_G(q) \neq 0$ for every $q$ in the bin under the chosen normalization.
+\end{lemma}
+
+\begin{proof}
+Induct on $|V(H)|$ across all induced subgraphs $H$ of $G$, maintaining $Z_H \neq 0$, \eqref{eq:ratio_inv}, \eqref{eq:mod_inv}, \eqref{eq:K_inv}, and \eqref{eq:poly} for \emph{all} tables $Y^{(0)}, \dots, Y^{(m_*)}$. For $H = \emptyset$, $Z_\emptyset = 1$ and $Q_\emptyset(0) = 1$, so all assertions hold vacuously. For nonempty $H$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item By induction, $Y^{(m_*)}$ holds on every $H - v$. Test \texttt{root} gives $\operatorname{Re} R(H, v) > 0$, whence $Z_H = q R(H, v) Z_{H-v} \neq 0$. Tests \texttt{pos}, \texttt{low}, \texttt{high}, \texttt{ratio modulus}, \texttt{tail at zero}, and \texttt{tail at one} (using only smaller graphs $H - v$ in \eqref{eq:R_lower}) establish \eqref{eq:ratio_inv} for every eligible $v \in V(H)$.
+  \item For each $i = 1, \dots, m_*$, Lemma~\ref{lem:step} applied to $Y^{(i-1)}$ on proper induced subgraphs of $H$ (using the just-proved \eqref{eq:ratio_inv} for $R(H, i')$ and smaller-graph $Y^{(i-1)}$ for $|R(H, i')| \le U_*$ and for $R(H - i', j')$) proves $Y^{(i)}$ on $H$.
+  \item Test \texttt{tail} at $Y^{(m_*)}$ proves \eqref{eq:mod_inv} on $H$ for $t \le T$ (which also validates $Y^{(0)}$ on $H$), and Lemma~\ref{lem:large} extends \eqref{eq:K_inv} and \eqref{eq:mod_inv} to all $t \ge 0$.
+\end{enumerate}
+No numerical convergence or containment $Y^{(m_*)} \subseteq Y^{(m_*-1)}$ is assumed.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:weighted} and~\ref{thm:small}]
+Section~\ref{sec:verify} certifies the hypotheses of Lemma~\ref{lem:induct} across contiguous closed phase bins covering $[0, \pi]$ (and hence $[-\pi, \pi]$ by conjugation). In Theorem~\ref{thm:weighted}, if $D = 0$ then $Z_G(q) = q^{|V|} \neq 0$; otherwise, for any exterior point $|q| \ge C D$ (or $C\max(D, 6p_*)$), setting $B = |q|/C$ satisfies $B \ge D$ (and $B \ge 6p_*$) directly, so Lemma~\ref{lem:induct} proves $Z_G(q) \neq 0$ throughout the entire closed exterior without deterioration as $|q| \to \infty$.
+
+In Theorem~\ref{thm:small}, Lemma~\ref{lem:induct} proves $Z_G(q) \neq 0$ on the circle $|q| = \rho_\Delta$ for all edge weights $p_e \in [0, 1]$. For $s \in [0, 1]$, scale all weights continuously to $s p_e \in [0, 1]$; every resulting $Z_G(q; s)$ is a monic polynomial of degree $|V|$ in $q$ (since $k(V, \emptyset) = |V|$ while any nonempty edge set in a simple graph has $k(V, A) \le |V| - 1$) and never vanishes on $|q| = \rho_\Delta$. By the argument principle, the integer root count $\frac{1}{2\pi\mathrm{i}}\oint_{|q|=\rho_\Delta} \frac{Z'_G(q; s)}{Z_G(q; s)}\,dq$ is continuous in $s$, hence constant. At $s = 0$, $Z_G(q; 0) = q^{|V|}$ has all $|V|$ roots inside $|q| < \rho_\Delta$; therefore $Z_G(q; 1) = Z_G(q)$ has all $|V|$ roots strictly inside $|q| < \rho_\Delta$ and no zeros in $|q| \ge \rho_\Delta$.
+\end{proof}
+
+\section{Exact verification and reproducibility}\label{sec:verify}
+
+The standalone standard-library Python script \texttt{verify\_chromatic\_zeros\_new.py} ($349$ lines, SHA-256 digest \texttt{e46476cb97a0f368\allowbreak 0181ba22169cbe3c\allowbreak 814284cd9e252ad3\allowbreak 39031da240356f83}) enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, contains zero floating-point operations, and checks every acceptance inequality via explicit \texttt{require} calls raising \texttt{ArithmeticError} (unaffected by \texttt{-O}).
+
+\begin{itemize}
+  \item \emph{Exact rational elementary functions:} Angles are integer multiples of $\pi/P$ ($P = 240{,}000$) and table values are scaled integers at scale $S = 10^{10}$. \texttt{check\_constants} proves $\mathrm{PI} < \pi < \mathrm{PI} + 10^{-20}$ using $18$-term Machin alternating sums for $16\arctan(1/5) - 4\arctan(1/239)$ and certifies that degree-$32$ Horner cosine evaluation has combined Taylor and argument error strictly below $1/S$. \texttt{exp\_up} certifies $\exp(x)$ on $[0, 2]$ via $24$-term Taylor sums plus geometric remainder $t_{24}x/(25-x)$. \texttt{weights}, \texttt{Arc.bound}, and \texttt{Arc.sweep} compute signed outward-rounded directional bounds and secant multipliers matching Lemma~\ref{lem:arc}.
+  \item \emph{Certificate replay:} Across all six cases ($216$ contiguous bins covering $[0, \pi]$), Table~\ref{tab:slacks} lists the bin counts, maximum accepted induction depth $m_*$, and minimum strictly positive slack numerator over $S = 10^{10}$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of exact certification across all $216$ phase bins (scale $S = 10^{10}$).}
+\label{tab:slacks}
+\small
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+Case & Radius / coefficient & Phase bins & Max depth $m_*$ & Min slack numerator \\
+\midrule
+$\Delta \le 3$ & $297/50 = 5.94$ & $30$ & $24$ & $6{,}939{,}978$ \\
+$\Delta \le 4$ & $963/100 = 9.63$ & $35$ & $14$ & $1{,}858{,}513$ \\
+$\Delta \le 5$ & $333/25 = 13.32$ & $30$ & $14$ & $20{,}525$ \\
+$\Delta \le 6$ & $1699/100 = 16.99$ & $35$ & $14$ & $855{,}296$ \\
+General ($D$) & $367/100 = 3.67$ & $35$ & $14$ & $1{,}291{,}997$ \\
+Triangle-free & $365/100 = 3.65$ & $51$ & $24$ & $111{,}435$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executing \texttt{python3 -I -B verify\_chromatic\_zeros\_new.py} (or with \texttt{-O}) on Linux completes in $\approx 16.3$\,s with $8{,}138$ exact checks, $0$ failures, and peak RSS $14{,}624$\,KiB. Independent adversarial auditing additionally checked Lemma~\ref{lem:field} to machine precision ($< 5 \times 10^{-15}$) across $K_3, K_4$, diamonds, and random weighted graphs at complex $q$, and stress-tested every trigonometric, exponential, and polygonal arc routine against high-precision sampling.
+
+\begin{remark}[Subcubic root supremum]
+Let $M_3$ denote the supremum of chromatic zero moduli over all finite subcubic graphs ($\Delta \le 3$). The complete graph $K_4$ ($P_{K_4}(q) = q(q-1)(q-2)(q-3)$) gives $M_3 \ge 3$ (cf.~\cite{Sokal01,Sokal05,RoyleSokal15}), while Theorem~\ref{thm:small} establishes $M_3 \le 5.94 < 6$. Determining the exact value of $M_3$ and closing the gap to the conjectured asymptotic chromatic zero constant remain open.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{BencsRegts25}
+F.~Bencs and G.~Regts, \emph{Improved bounds on the zeros of the chromatic polynomial of graphs and claw-free graphs}, Comb.\ Theory \textbf{5} (2025), no.~2, Paper No.~8, \href{https://arxiv.org/abs/2505.04366}{arXiv:2505.04366}.
+
+\bibitem{Correia26}
+T.~Correia, \emph{Chromatic zeros below $3.84(\Delta - 1)$, degree four below $10$, and sharp zero-free regions for Potts and independence polynomials}, Zenodo preprint (2026), v2.0: \href{https://doi.org/10.5281/zenodo.25260609}{doi:10.5281/zenodo.25260609}.
+
+\bibitem{JPR24}
+M.~Jenssen, V.~Patel, and G.~Regts, \emph{Improved bounds for the zeros of the chromatic polynomial via Whitney's broken circuit theorem}, J.\ Combin.\ Theory Ser.\ B \textbf{169} (2024), 233--252, \href{https://arxiv.org/abs/2309.10928}{arXiv:2309.10928}.
+
+\bibitem{RoyleSokal15}
+G.~F.~Royle and A.~D.~Sokal, \emph{Linear bound in terms of maxmaxflow for the chromatic roots of series-parallel graphs}, SIAM J.\ Discrete Math.\ \textbf{29} (2015), 2117--2159, \href{https://arxiv.org/abs/1307.1721}{arXiv:1307.1721}.
+
+\bibitem{Sokal01}
+A.~D.~Sokal, \emph{Bounds on the complex zeros of (di)chromatic polynomials and Potts-model partition functions}, Combin.\ Probab.\ Comput.\ \textbf{10} (2001), 41--77, \href{https://arxiv.org/abs/cond-mat/9904146}{cond-mat/9904146}.
+
+\bibitem{Sokal05}
+A.~D.~Sokal, \emph{The multivariate Tutte polynomial (alias Potts model) for graphs and matroids}, in \emph{Surveys in Combinatorics 2005}, London Math.\ Soc.\ Lecture Note Ser., vol.~327, Cambridge Univ.\ Press, 2005, pp.~173--226, \href{https://arxiv.org/abs/math/0503607}{math/0503607}.
+
+\end{thebibliography}
+
+\end{document}
