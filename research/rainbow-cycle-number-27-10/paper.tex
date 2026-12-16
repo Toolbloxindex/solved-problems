@@ -1,0 +1,643 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\Prob}{Pr}
+
+\hypersetup{
+  pdftitle={A 27/10 Linear Bound on the Rainbow Cycle Number, Approximate EFX Charity, and Exact Small Path Degrees},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={rainbow cycle number, rainbow path degree, approximate EFX, fair division, sequential coupling, relative entropy}
+}
+
+\title[A $27/10$ Bound on the Rainbow Cycle Number]{A $27/10$ Linear Bound on the Rainbow Cycle Number,\\Approximate EFX Charity, and Exact Small Path Degrees}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C38; Secondary 05C20, 68W20, 91B32}
+\keywords{rainbow cycle number, rainbow path degree, approximate EFX, sequential coupling, relative entropy}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite rational estimate and exhaustive rooted-table certificate is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_rainbow\_cycle.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+In a directed $k$-partite graph where every vertex has an in-neighbor in every other color class, a rainbow cycle is a directed cycle using at most one vertex from each class, and the rainbow cycle number $R(d)$ is the maximum number of classes of size at most $d$ that can avoid a rainbow cycle. We prove that any rainbow-cycle-free instance with positive class sizes $n_1,\ldots,n_k$ satisfies $k^2 < (27/10)\sum_{i=1}^k n_i$. In particular, $d \le R(d) < (27/10)d$ for every positive integer $d$, breaking the Euler constant barrier $e d$, and whenever $k^2 \ge (27/10)\sum_{i=1}^k n_i$ a simple random path trial finds a rainbow cycle in at most $11$ expected trials. The proof couples a uniform product transversal sequentially with a uniform Hamiltonian-path transversal, combines a deterministic sink-successor inequality with dual Hoeffding and tangent-logarithm relative entropy estimates, and handles arbitrary class sizes via uniform padding. As consequences we obtain the rainbow path degree lower bound $H(\ell) > (10/27)(\ell-1)^2$ for all $\ell \ge 2$ and an expected polynomial-time partial $(1-\varepsilon)$-EFX allocation leaving fewer than $\sqrt{(27/10)\,n(\lceil 1/\varepsilon\rceil-1)}$ unallocated goods for nonnegative additive valuations. Independently, exhaustive exact integer rooted-table certificates establish $H(5)=12$, $H_p(5)=13$, $H(6)\ge 18$, $5\le R(5)\le 6$, and $6\le R(6)\le 7$, refuting two published conjectures on small rainbow path degrees.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G$ be a directed $k$-partite graph with nonempty vertex classes $V_1,\ldots,V_k$ of sizes $n_i = |V_i| \ge 1$ such that every vertex $v \in V_j$ has at least one in-neighbor in $V_i$ for every $i \ne j$. A \emph{rainbow cycle} is a directed cycle in $G$ containing at most one vertex from each class. Introduced by Chaudhury, Garg, Mehlhorn, Mehta, and Misra~\cite{CGMMM24} to control the number of unallocated charity goods in envy-free up to any good (EFX) allocations, the \emph{rainbow cycle number} $R(d)$ is the largest integer $k$ for which there exists a rainbow-cycle-free $k$-partite digraph satisfying the in-neighbor condition with $|V_i| \le d$ for all $i$. Equivalently, in the dual fixed-point-cycle formulation of Berendsohn, Boyadzhiyska, and Kozma~\cite{BBK22}, $R(d)+1$ is the smallest number of classes of size $d$ forcing a rainbow cycle.
+
+Following a progression of upper bounds from $O(d^4)$~\cite{CGMMM24} through $O(d^2)$~\cite{BBK22} and $O(d\log d)$~\cite{AACGGMM25,CSSS23}, Sivashankar~\cite{Siv26} established the first linear upper bound $R(d) < e d$ for all $d \ge 1$, together with a randomized algorithm finding a rainbow cycle when $k \ge e d$ and a partial $(1-\varepsilon)$-EFX charity bound with constant $2\sqrt{2e} \approx 4.663$. His counting argument observes that failed random path trials produce distinct Hamiltonian-path transversals, so in a rainbow-cycle-free graph the number $N$ of transversals inducing a directed Hamiltonian path satisfies $k!a \le N \le \prod_{i=1}^k n_i \le a^k$, where $a = k^{-1}\sum_{i=1}^k n_i$. Stirling's bound immediately forces $k/a < e$, and beating $e$ requires proving that Hamiltonian-path transversals occupy an exponentially small fraction of all transversals.
+
+In this paper we establish such an exponential decay bound for arbitrary nonuniform class sizes, lowering the universal linear constant strictly below $e$ to $c = 27/10 = 2.7$ with no asymptotic error term. Write
+\[
+  c = \frac{27}{10}, \qquad S = \sum_{i=1}^k n_i, \qquad a = \frac{S}{k}, \qquad Q = \prod_{i=1}^k n_i.
+\]
+Our first main theorem gives the nonuniform threshold, the universal linear bound on $R(d)$, the randomized cycle-finding guarantee, and the resulting rainbow path degree lower bound. Recall that the \emph{rainbow path degree} $H(\ell)$~\cite{CSSS23} is the minimum, over all rainbow-cycle-free $\ell$-partite digraphs satisfying the in-neighbor condition and all vertices $v$, of the number of vertices in the other $\ell-1$ classes having a rainbow directed path to $v$; the permutation restriction $H_p(\ell)$ restricts attention to instances whose inter-class maps are bijections.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a directed $k$-partite graph with nonempty classes $V_1,\ldots,V_k$ of sizes $n_1,\ldots,n_k$ and total size $S = \sum_{i=1}^k n_i$, such that every vertex has an in-neighbor in every other class.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $G$ has no rainbow cycle, then
+\begin{equation}\label{eq:nonuniform-bound}
+  k^2 < \frac{27}{10}\,S.
+\end{equation}
+In particular, $d \le R(d) < (27/10)d$ for every positive integer $d$.
+\item Whenever $k^2 \ge (27/10)S$, the random path trial of Section~\ref{sec:path} finds a rainbow cycle in at most $11$ trials in expectation, with each trial taking $O(k^2)$ elementary graph operations after tabulating one incoming edge per vertex and other class.
+\item For every integer $\ell \ge 2$, the rainbow path degree satisfies
+\begin{equation}\label{eq:path-degree}
+  H(\ell) > \frac{10}{27}(\ell-1)^2.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The nonuniform bound~\eqref{eq:nonuniform-bound} directly strengthens approximate EFX charity guarantees. Instead of bucketing goods or capping class sizes separately, we place all unallocated goods simultaneously into a single group champion graph and tighten the demand threshold by retaining the approximation factor $1-\varepsilon$.
+
+\begin{theorem}\label{thm:efx}
+For $n \ge 1$ agents with nonnegative additive valuations over a finite set of goods and any $0 < \varepsilon \le 1/2$, there exists a partial $(1-\varepsilon)$-EFX allocation whose pool $P$ of unallocated goods satisfies
+\begin{equation}\label{eq:efx-pool}
+  |P| < \sqrt{\frac{27}{10}\,n\bigl(\lceil 1/\varepsilon\rceil - 1\bigr)} \le \sqrt{\frac{27}{10}}\,\sqrt{\frac{n}{\varepsilon}}.
+\end{equation}
+For binary rational input valuations and rational $\varepsilon$, such an allocation is computed in expected time polynomial in the input bit length and $1/\varepsilon$.
+\end{theorem}
+
+The numerical constant in~\eqref{eq:efx-pool} is $\sqrt{27/10} \approx 1.6432$, nearly a factor of $3$ smaller than the constant $2\sqrt{2e} \approx 4.663$ obtained from uniform bucketing with $R(d) < e d$~\cite{Siv26} (the same proof applies verbatim for all $0 < \varepsilon < 1$).
+
+Independently of the entropy argument, we give an exact integer rooted-table enumeration that determines the small rainbow path degrees and narrows $R(5)$ and $R(6)$ to intervals of width one. Table~\ref{tab:summary} summarizes the main bounds alongside prior work.
+
+\begin{theorem}\label{thm:finite}
+The rainbow path degrees and rainbow cycle numbers satisfy
+\begin{equation}\label{eq:finite-values}
+  H(5) = 12, \qquad H_p(5) = 13, \qquad H(6) \ge 18, \qquad 5 \le R(5) \le 6, \qquad 6 \le R(6) \le 7.
+\end{equation}
+In particular, both Conjecture~6.1 ($H(\ell) = \lfloor \ell^2/2\rfloor - 1$) and Conjecture~6.2 ($H_p(\ell) = H(\ell)$) of Chashm Jahan et al.~\cite{CSSS23} fail at $\ell = 5$, and Conjecture~6.1 also fails at $\ell = 6$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of bounds in Theorems~\ref{thm:main}--\ref{thm:finite} compared with prior results.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Previous best / published value & Present work \\
+\midrule
+$R(d)$ upper bound ($d \ge 1$) & $R(d) < e d \approx 2.7183\,d$~\cite{Siv26} & $R(d) < \frac{27}{10} d = 2.7\,d$ (Thm.~\ref{thm:main}) \\
+Nonuniform acyclic bound & $k^2 < e S$ (implicit in~\cite{Siv26}) & $k^2 < \frac{27}{10} S$ (Thm.~\ref{thm:main}) \\
+$H(\ell)$ lower bound ($\ell \ge 2$) & $H(\ell) > e^{-1}(\ell-1)^2$~\cite{Siv26} & $H(\ell) > \frac{10}{27}(\ell-1)^2$ (Thm.~\ref{thm:main}) \\
+$(1-\varepsilon)$-EFX pool $|P|$ & $2\sqrt{2e}\sqrt{n/\varepsilon} \approx 4.663\sqrt{n/\varepsilon}$~\cite{Siv26} & $\sqrt{\frac{27}{10}n(\lceil 1/\varepsilon\rceil-1)} \le 1.643\sqrt{n/\varepsilon}$ (Thm.~\ref{thm:efx}) \\
+$H(5)$ and $H_p(5)$ & Reported $11$~\cite{CSSS23}; $H(5)\le 12$~\cite{Uma26} & $H(5) = 12$ and $H_p(5) = 13$ (Thm.~\ref{thm:finite}) \\
+$H(6)$ & Reported $\le 17$ (Table~1~\cite{CSSS23}) & $H(6) \ge 18$ (Thm.~\ref{thm:finite}) \\
+$R(5)$ and $R(6)$ & $R(5)\ge 5$~\cite{KS24}, $R(d) < e d$~\cite{Siv26} & $5 \le R(5) \le 6$ and $6 \le R(6) \le 7$ (Thm.~\ref{thm:finite}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Proof overview}
+Reversing one retained incoming edge per vertex and other class yields arbitrary maps $f_{ij}\colon V_i \to V_j$ ($i \ne j$). Let $N$ be the number of transversals whose induced digraph contains a directed Hamiltonian path. The key counting estimate (Theorem~\ref{thm:counting}) states that for arbitrary maps, without assuming acyclicity, $k^2 \ge (27/10)S$ implies $N \le e^{-1/10} k!$. To prove it, we couple a uniform product transversal $Y$ sequentially with a uniform Hamiltonian-path transversal $X$ so that future coordinates of $Y$ stay independent of the joint past. Every unchanged sink of $Y$ except possibly the last vertex of a Hamiltonian path in $X$ must have a changed successor in $X$, and these successors are distinct. Via the Donsker-Varadhan variational inequality, we bound the resulting expectation against the relative entropy $D = \log((\prod_i m_i)/N)$ using two competing upper bounds per coordinate (a Hoeffding variance bound and a tangent-logarithm bound that discounts changes to vertices with no outgoing arc). Ordering classes by nonincreasing size converts the coordinate sum into an explicit integral lower bound $D \ge k J(s) - 2t$ (Section~\ref{sec:packing}), and uniform padding to $m_i = \max(n_i, \lceil a/4\rceil)$ controls arbitrary nonuniform class sizes for $k \ge 132$ (Section~\ref{sec:threshold}). All numerical inequalities are certified in pure rational arithmetic (Section~\ref{sec:cert}). Section~\ref{sec:lower} derives the lower bound $R(d) \ge d$, the path-degree bound~\eqref{eq:path-degree}, and a remark on group-labeled digraphs; Section~\ref{sec:efx} proves Theorem~\ref{thm:efx}; Section~\ref{sec:finite} proves Theorem~\ref{thm:finite}; and Section~\ref{sec:repro} documents standalone computational reproducibility.
+
+\section{Path transversals and the random trial}\label{sec:path}
+
+Given a $k$-partite digraph $G$ satisfying the in-neighbor condition, retain exactly one incoming arc to each vertex from every other class and reverse all retained arcs. The resulting digraph has functions $f_{ij}\colon V_i \to V_j$ for all $i \ne j$, with directed arcs $v \to f_{ij}(v)$. Reversing arcs preserves rainbow cycles, and removing excess incoming arcs can only destroy cycles. Throughout Sections~\ref{sec:path}--\ref{sec:cert}, all transversal counts refer to this reversed orientation.
+
+A \emph{transversal} is an element $x = (x_1,\ldots,x_k) \in \prod_{i=1}^k V_i$. We say $x$ is a \emph{path transversal} if its induced subdigraph on $\{x_1,\ldots,x_k\}$ contains a directed Hamiltonian path visiting all $k$ vertices. Let $N$ denote the number of path transversals, with each transversal counted once regardless of how many Hamiltonian paths it supports.
+
+\begin{theorem}\label{thm:counting}
+For any $k \ge 1$, any positive integers $n_1,\ldots,n_k$ with $S = \sum_{i=1}^k n_i$, and arbitrary maps $f_{ij}\colon V_i \to V_j$ ($i \ne j$),
+\begin{equation}\label{eq:counting}
+  k^2 \ge \frac{27}{10}\,S \quad \Longrightarrow \quad N \le e^{-1/10}\,k!.
+\end{equation}
+\end{theorem}
+
+Note that~\eqref{eq:counting} requires no assumption that the digraph is rainbow-cycle-free. Since $S \ge k \ge 1$, the hypothesis $k^2 \ge (27/10)S$ automatically forces $k \ge 3$ and $a = S/k \ge 1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)--(ii)} assuming Theorem~\ref{thm:counting}]
+Consider the random path trial of Sivashankar~\cite[Theorem~3 and Lemma~4]{Siv26}: choose a starting vertex $v_1$ uniformly among all $S$ vertices (say in class $i_1$), choose a uniform random permutation $(i_2,\ldots,i_k)$ of the remaining $k-1$ classes, and follow the reversed maps inductively via $v_{r+1} = f_{i_r i_{r+1}}(v_r)$ for $r = 1,\ldots,k-1$. This produces a transversal $x$ together with a directed Hamiltonian path $(v_1,\ldots,v_k)$.
+
+Inspect all $\binom{k}{2}$ pairs $(r,s)$ with $1 \le r < s \le k$: if $f_{i_s i_r}(v_s) = v_r$ for some $r < s$, then $(v_r,v_{r+1},\ldots,v_s,v_r)$ is a rainbow cycle in the reversed digraph, and reversing its arcs yields a rainbow cycle in $G$. Otherwise, the trial fails and the induced digraph on $x$ has no backward arc relative to $(v_1,\ldots,v_k)$. Because every consecutive pair has a forward arc $v_r \to v_{r+1}$, the ordering $(v_1,\ldots,v_k)$ is then the unique topological ordering of the induced digraph on $x$. Consequently, distinct failed trials yield distinct path transversals.
+
+There are $(k-1)!S = k!a$ equally likely trials, and at most $N$ of them can fail. When $k^2 \ge (27/10)S$, Theorem~\ref{thm:counting} bounds the failure probability by
+\[
+  \frac{N}{k!a} \le \frac{e^{-1/10}}{a} \le e^{-1/10} \le \frac{10}{11},
+\]
+since $a \ge 1$ and $e^{1/10} \ge 1 + 1/10$. Hence each independent trial succeeds with probability at least $1/11$, giving at most $11$ expected trials. After tabulating the maps $f_{ij}$, each trial uses $O(k^2)$ elementary operations, and exact uniform choices over $S$ and the $(k-1)!$ permutations are implemented with unbiased random bits by rejection sampling from the next power of two in expected polynomial time.
+
+If $G$ has no rainbow cycle, every trial fails, so $k!a \le N$. Theorem~\ref{thm:counting} therefore forbids $k^2 \ge (27/10)S$, proving $k^2 < (27/10)S$. Taking $n_i \le d$ gives $S \le k d$ and hence $R(d) < (27/10)d$. The matching lower bound $R(d) \ge d$ is proved in Section~\ref{sec:lower}.
+\end{proof}
+
+\section{Sequential coupling and relative entropy}\label{sec:coupling}
+
+In this section we work on a $k$-partite reversed-map system with class sizes $m_1,\ldots,m_k \ge 2$ indexed in an order to be fixed in Section~\ref{sec:packing}. Define
+\begin{equation}\label{eq:sqp}
+  s_i = \prod_{j \ne i}\left(1 - \frac{1}{m_j}\right), \qquad
+  q_i = \prod_{j > i}\left(1 - \frac{1}{m_j}\right), \qquad
+  p_i = \prod_{j < i}\left(1 - \frac{1}{m_j}\right),
+\end{equation}
+with empty products equal to $1$, so that $s_i = p_i q_i$. Let $Y = (Y_1,\ldots,Y_k)$ be a uniform random transversal in $\prod_{i=1}^k V_i$. We call index $i$ a \emph{sink} of $Y$ if $f_{ij}(Y_i) \ne Y_j$ for all $j \ne i$. Conditional on any fixed value of $Y_i$, independence of the other coordinates gives $\Prob(i\text{ is a sink of }Y \mid Y_i) = s_i$.
+
+Assume $N > 0$ (otherwise every upper bound on $N$ is trivial) and let $X = (X_1,\ldots,X_k)$ be uniform on the $N$ path transversals. Logarithms are natural. For probability distributions $v,u$ on a finite set with $u > 0$ everywhere, write $D(v\Vert u) = \sum_{z : v(z) > 0} v(z)\log(v(z)/u(z))$, and denote by $u(h) = \sum_z u(z) h(z)$ the expectation of a function $h$ under $u$. Let $u_i$ be the uniform distribution on $V_i$ and let $v_i$ be the conditional law of $X_i$ given $(X_1,\ldots,X_{i-1})$. By the chain rule for relative entropy,
+\begin{equation}\label{eq:chain-rule}
+  D := \log\frac{\prod_{i=1}^k m_i}{N} = \sum_{i=1}^k \E\bigl[D(v_i \Vert u_i)\bigr].
+\end{equation}
+
+We couple $X$ and $Y$ sequentially for $i = 1,\ldots,k$. Given the past $\mathcal{H}_{i-1} = (X_1,Y_1,\ldots,X_{i-1},Y_{i-1})$, draw $(X_i,Y_i)$ from a maximal coupling of $v_i$ and $u_i$: place mass $\min(u_i(z), v_i(z))$ on each diagonal pair $(z,z)$, and couple the remaining mass on disjoint residual supports arbitrarily. This preserves both joint marginals of $X$ and $Y$. Crucially, because $u_i$ depends on neither past, successive conditioning shows that conditional on $\mathcal{H}_i = (X_1,Y_1,\ldots,X_i,Y_i)$, the future coordinates $(Y_{i+1},\ldots,Y_k)$ are independent and uniform on $\prod_{j>i} V_j$.
+
+Given $\mathcal{H}_{i-1}$, define the deficit set $B_i = \{z \in V_i : u_i(z) > v_i(z)\}$, the backward-avoidance set
+\[
+  A_i = \{z \in V_i : f_{ij}(z) \ne Y_j \text{ for all } j < i\},
+\]
+and the random score function $g_i\colon V_i \to [0, 1 + q_i]$ by
+\begin{equation}\label{eq:score}
+  g_i(z) = \mathbf{1}_{B_i}(z)\bigl(1 + q_i \mathbf{1}_{A_i}(z)\bigr).
+\end{equation}
+
+\begin{lemma}[Sink-successor inequality]\label{lem:sink}
+Under the sequential maximal coupling above,
+\begin{equation}\label{eq:score-id}
+  \E\bigl[(u_i - v_i)(g_i)\bigr] = \Prob(X_i \ne Y_i) + \Prob(X_i \ne Y_i,\ i\text{ is a sink of }Y)
+\end{equation}
+for every $i = 1,\ldots,k$, and
+\begin{equation}\label{eq:sink-sum}
+  \sum_{i=1}^k s_i - 1 \le \sum_{i=1}^k \E\bigl[(u_i - v_i)(g_i)\bigr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Under the maximal coupling given $\mathcal{H}_{i-1}$, the event $\{X_i \ne Y_i,\, Y_i = z\}$ has conditional probability $(u_i(z) - v_i(z))_+ = (u_i(z) - v_i(z))\mathbf{1}_{B_i}(z)$. Furthermore, conditioned on $\mathcal{H}_{i-1}$ and $(X_i, Y_i)$ with $Y_i = z$, index $i$ is a sink of $Y$ if and only if $z \in A_i$ and $f_{ij}(z) \ne Y_j$ for all $j > i$. Because $(Y_{i+1},\ldots,Y_k)$ is independent of $\mathcal{H}_i$ with uniform marginals, the latter event has conditional probability $q_i$. Summing over $z \in V_i$ and taking expectations gives~\eqref{eq:score-id}.
+
+For~\eqref{eq:sink-sum}, fix any realization of $(X,Y)$ and choose a directed Hamiltonian path in $X$. Let $I_{\mathrm{sink}}$ be the set of sinks of $Y$, and partition $I_{\mathrm{sink}}$ into changed sinks ($X_i \ne Y_i$) and unchanged sinks ($X_i = Y_i$). Every unchanged sink $i \in I_{\mathrm{sink}}$ other than the last vertex of the chosen Hamiltonian path in $X$ has a successor $j$ on that path with an arc $X_i \to X_j$. Since $X_i = Y_i$ and $i$ is a sink of $Y$, we cannot have $X_j = Y_j$, so $X_j \ne Y_j$. Different unchanged sinks have distinct successors on the Hamiltonian path. Therefore, deterministically,
+\[
+  |I_{\mathrm{sink}}| - 1 \le |\{j : X_j \ne Y_j\}| + |\{i \in I_{\mathrm{sink}} : X_i \ne Y_i\}|.
+\]
+Taking expectations and invoking~\eqref{eq:score-id} together with $\E|I_{\mathrm{sink}}| = \sum_{i=1}^k s_i$ yields~\eqref{eq:sink-sum} without assuming any independence among sink events.
+\end{proof}
+
+We now convert~\eqref{eq:sink-sum} into a lower bound on $D$ using two competing Donsker-Varadhan estimates per coordinate. Fix the rational constants
+\begin{equation}\label{eq:constants}
+  t = \frac{1}{5}, \qquad b = \frac{1}{200} = \frac{t^2}{8}, \qquad L = \frac{22067}{20000}, \qquad A = \frac{194}{10000}, \qquad B = \frac{181}{10000}.
+\end{equation}
+
+\begin{lemma}[Dual entropy lower bound]\label{lem:dual-entropy}
+With the constants in~\eqref{eq:constants}, the relative entropy~\eqref{eq:chain-rule} satisfies
+\begin{equation}\label{eq:entropy-sum}
+  D \ge -t - kb + \sum_{i=1}^k \max\bigl\{t s_i - b(2q_i + q_i^2),\ s_i(t - A - B q_i)\bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix a coordinate $i$ and a history $\mathcal{H}_{i-1}$, suppressing the subscript $i$ temporarily. For any real function $g$ on $V$ and any $\lambda \ge 0$, define the tilted law $w(z) = u(z)e^{-\lambda g(z)}/u(e^{-\lambda g})$. Applying $-\log x \ge 1 - x$ on the support of $v$ yields $D(v\Vert w) \ge 0$, which rearranges to the Donsker-Varadhan inequality
+\begin{equation}\label{eq:dv}
+  \lambda (u - v)(g) \le D(v \Vert u) + \lambda u(g) + \log u(e^{-\lambda g}).
+\end{equation}
+We bound the cumulant penalty $\psi(\lambda) := \lambda u(g) + \log u(e^{-\lambda g})$ at $\lambda = t$ in two ways.
+
+\emph{First estimate (Hoeffding).} We have $\psi(0) = \psi'(0) = 0$, and $\psi''(\lambda)$ is the variance of $g$ under the tilted law $w_\lambda \propto u e^{-\lambda g}$. Because $g$ takes values in $[0, 1+q]$, Popoviciu's bound around the midpoint $(1+q)/2$ gives $\psi''(\lambda) \le (1+q)^2/4$ for all $\lambda \ge 0$. Integrating twice from $0$ to $t$ yields
+\begin{equation}\label{eq:est1}
+  \psi(t) \le \frac{t^2}{8}(1+q)^2 = b(1 + 2q + q^2).
+\end{equation}
+
+\emph{Second estimate (tangent logarithm).} Since $\log z \le Lz - 1 - \log L$ for all $z > 0$,
+\[
+  \psi(t) \le (L - 1 - \log L) + u\bigl(t g + L(e^{-t g} - 1)\bigr).
+\]
+By the exact rational inequalities certified in Lemma~\ref{lem:cert}, we have $L - 1 - \log L \le b$ and $L(1 - e^{-t}) \ge t$. Set $\phi(x) = t x + L(e^{-t x} - 1)$. Then $\phi(0) = 0$ and $\phi(1) = t - L(1 - e^{-t}) \le 0$. Since $g(z)$ takes only the three values $0$, $1$, and $1+q$, and assumes $1+q$ only when $z \in A$, we have $\phi(g(z)) \le \mathbf{1}_{A}(z)\bigl(\phi(1+q) - \phi(1)\bigr)$. Using $1 - e^{-x} \ge x - x^2/2$ for $x \ge 0$ (obtained by integrating $e^{-x} \ge 1 - x$) together with the certified bounds $t(1 - Le^{-t}) \le A$ and $Le^{-t}t^2/2 \le B$ from Lemma~\ref{lem:cert}, we obtain
+\[
+  \phi(1+q) - \phi(1) = t q - L e^{-t}(1 - e^{-tq}) \le t(1 - Le^{-t})q + \frac{L e^{-t} t^2}{2}\,q^2 \le A q + B q^2.
+\]
+Hence $\psi(t) \le b + u(A_i)(A q_i + B q_i^2)$ for coordinate $i$. By independence of $(Y_1,\ldots,Y_{i-1})$, every $z \in V_i$ satisfies $\Prob(z \in A_i) = p_i$, so $\E[u_i(A_i)] = p_i$. Since $p_i q_i = s_i$, taking expectations gives
+\begin{equation}\label{eq:est2}
+  \E\bigl[\psi_i(t)\bigr] \le b + s_i(A + B q_i).
+\end{equation}
+
+Combining~\eqref{eq:dv} at $\lambda = t$ with the smaller of~\eqref{eq:est1} and~\eqref{eq:est2} for each $i = 1,\ldots,k$, summing over $i$, and substituting~\eqref{eq:chain-rule} and~\eqref{eq:sink-sum} gives
+\[
+  t\left(\sum_{i=1}^k s_i - 1\right) \le D + \sum_{i=1}^k \min\bigl\{b(1 + 2q_i + q_i^2),\ b + s_i(A + B q_i)\bigr\}.
+\]
+Rearranging yields~\eqref{eq:entropy-sum}.
+\end{proof}
+
+\begin{remark}[Short asymptotic proof beating $e$]\label{rem:short-e}
+Even the first estimate~\eqref{eq:est1} alone already beats $e$ asymptotically. Since $q_i \le 1$, it gives $\psi_i(\lambda) \le \lambda^2/2$ for every $\lambda \ge 0$. Combining~\eqref{eq:chain-rule}, \eqref{eq:sink-sum}, and~\eqref{eq:dv} yields $D \ge \lambda(\sum_i s_i - 1) - k\lambda^2/2$, and optimizing $\lambda = (\sum_i s_i - 1)_+/k$ gives $D \ge (\sum_i s_i - 1)_+^2/(2k)$. For $k = R(d)$, pad every class to size $d$ by directing new vertices only to old vertices (preserving acyclicity). Since $N \ge k!d$ and $\log(k!) \ge k\log k - k + 1$, we get $D/k \le 1 - \log(k/d)$ and $k/d \le e$. Along a subsequence with $k/d \to r_* = \limsup_{d\to\infty} R(d)/d$, we have $k \ge d \to \infty$ and $s_i = (1-1/d)^{k-1} \to e^{-r_*}$, whence $\frac{1}{2}e^{-2e} \le \frac{1}{2}e^{-2r_*} \le 1 - \log r_*$ and thus $r_* \le \exp(1 - e^{-2e}/2) < e$. Retaining the second estimate~\eqref{eq:est2} sharpens this tiny saving to $27/10$ uniformly for all $d \ge 1$.
+\end{remark}
+
+\section{A nonuniform packing inequality}\label{sec:packing}
+
+Order the classes so that $m_1 \ge m_2 \ge \cdots \ge m_k \ge 2$, and set
+\begin{equation}\label{eq:FJ}
+  s = \prod_{j=1}^k\left(1 - \frac{1}{m_j}\right), \qquad
+  F(s,y) = \max\bigl\{ts - b(2s^y + s^{2y}),\ s(t - A - B s^y)\bigr\}, \qquad
+  J(s) = \int_0^1 F(s,y)\,dy - b.
+\end{equation}
+
+\begin{lemma}\label{lem:integral-bound}
+For classes ordered with $m_1 \ge \cdots \ge m_k \ge 2$, the relative entropy satisfies
+\begin{equation}\label{eq:D-J}
+  D \ge k J(s) - 2t.
+\end{equation}
+Furthermore, the function $J\colon (0,1) \to \mathbb{R}$ is nondecreasing and $t$-Lipschitz, and at $s_0 = e^{-27/10}$ it satisfies
+\begin{equation}\label{eq:J-s0}
+  J(s_0) > \frac{68}{10000}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $m_1 \ge \cdots \ge m_k \ge 2$, the sequence $\log(1 - 1/m_j)$ is nonincreasing in $j$. Hence every suffix average is at most the full average:
+\[
+  \log q_i = \sum_{j=i+1}^k \log\left(1 - \frac{1}{m_j}\right) \le \frac{k-i}{k}\sum_{j=1}^k \log\left(1 - \frac{1}{m_j}\right) = \frac{k-i}{k}\log s,
+\]
+including the empty suffix $i = k$. Thus $q_i \le s^{(k-i)/k}$, while $s_i = s/(1-1/m_i) \ge s$. Because $t > A + B$ (by~\eqref{eq:constants}), both branches inside the maximum in~\eqref{eq:entropy-sum} are nondecreasing in $s_i$ and nonincreasing in $q_i$, so the $i$-th summand is at least $F(s, (k-i)/k)$.
+
+For fixed $s \in (0,1)$, the map $y \mapsto F(s,y)$ is nondecreasing on $[0,1]$ and takes values in $[0, t]$ (nonnegativity holds because $t - A - B > 0$ and $s^y \le 1$). Comparing the left Riemann sum on the grid $0, 1/k, \ldots, (k-1)/k$ with the right Riemann sum gives
+\[
+  \sum_{i=1}^k F\left(s, \frac{k-i}{k}\right)
+  = \sum_{r=0}^{k-1} F\left(s, \frac{r}{k}\right)
+  \ge k \int_0^1 F(s,y)\,dy - \bigl(F(s,1) - F(s,0)\bigr)
+  \ge k \int_0^1 F(s,y)\,dy - t.
+\]
+Substituting into~\eqref{eq:entropy-sum} proves~\eqref{eq:D-J}.
+
+Next fix $y \in [0,1]$ and differentiate the two branches of $F(s,y)$ with respect to $s \in (0,1)$. For the second branch $F_2(s,y) = s(t - A - B s^y)$, we have
+\[
+  \partial_s F_2(s,y) = t - A - B(1+y)s^y \in [t - A - 2B,\, t] \subset [0, t],
+\]
+since $t - A - 2B = 1444/10000 > 0$. For the first branch $F_1(s,y) = t s - b(2s^y + s^{2y})$, at any point where $F_1(s,y) \ge F_2(s,y)$ we have $b(2s^y + s^{2y}) \le s(A + B s^y)$, and therefore
+\[
+  0 \le \partial_s\bigl(b(2s^y + s^{2y})\bigr) = \frac{2y b}{s}(s^y + s^{2y}) \le \frac{2b}{s}(2s^y + s^{2y}) \le 2(A + B s^y) \le 2(A + B) < t.
+\]
+Hence $\partial_s F_1(s,y) \in [0, t]$ wherever $F_1 \ge F_2$. Since the maximum of two smooth functions is absolutely continuous on each compact subinterval of $(0,1)$, it follows that $s \mapsto F(s,y)$ is nondecreasing and $t$-Lipschitz on $(0,1)$. Integrating over $y \in [0,1]$ transfers both properties to $J$.
+
+Finally, set $s_0 = e^{-c}$ and $h = s_0^{3/4} = e^{-3c/4}$. Lower-bounding $F(s_0,y)$ by $F_2(s_0,y)$ on $[0, 3/4]$ and by $F_1(s_0,y)$ on $[3/4, 1]$, and integrating $s_0^y$ and $s_0^{2y}$ explicitly using $\log(1/s_0) = c$, gives
+\begin{equation}\label{eq:J-exact}
+  J(s_0) \ge t s_0 - b
+  - s_0\left(\frac{3A}{4} + B\,\frac{1 - h}{c}\right)
+  - \frac{b}{c}\left(2(h - s_0) + \frac{h^2 - s_0^2}{2}\right)
+  > \frac{68}{10000},
+\end{equation}
+where the final strict inequality is certified in pure rational arithmetic in Section~\ref{sec:cert}.
+\end{proof}
+
+\begin{corollary}[Nonuniform packing inequality]\label{cor:packing}
+In any rainbow-cycle-free $k$-partite digraph with class sizes $n_1,\ldots,n_k$, total size $S = \sum_i n_i$, and product $Q = \prod_i n_i$, for every choice of integers $m_i \ge \max(2, n_i)$ with $s = \prod_i (1 - 1/m_i)$,
+\begin{equation}\label{eq:packing}
+  (k-1)!S \le \min\left\{Q,\ \left(\prod_{i=1}^k m_i\right)\exp\bigl(2t - k J(s)\bigr)\right\}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Enlarging each class $V_i$ from size $n_i$ to $m_i$ while keeping every reversed map unchanged on old vertices and assigning arbitrary outputs on new vertices preserves every original path transversal, so $N_{\mathrm{orig}} \le N_{\mathrm{pad}}$. Because all $(k-1)!S$ random trials fail in an acyclic graph and yield distinct original path transversals, $(k-1)!S \le N_{\mathrm{orig}} \le Q$, while~\eqref{eq:D-J} yields $N_{\mathrm{pad}} \le (\prod_i m_i)\exp(2t - k J(s))$.
+\end{proof}
+
+For equal class sizes $m_i = m$ with $k/m \to c$, we have $s = (1-1/m)^k \to s_0$, so the second bound in~\eqref{eq:packing} beats the trivial product bound $Q = m^k$ by an exponential factor $\exp(-k J(s_0) + o(k))$.
+
+\section{Proof of the counting threshold}\label{sec:threshold}
+
+We now prove Theorem~\ref{thm:counting}. Put $r = k/a = k^2/S \ge c$. Integrating $\log x$ from $1$ to $k$ gives $\log(k!) \ge k\log k - k + 1$. By AM-GM, $Q \le a^k$, so
+\begin{equation}\label{eq:trivial-Q}
+  \log\frac{N}{k!} \le \log\frac{Q}{k!} \le \log\frac{a^k}{k!} \le k(1 - \log r) - 1.
+\end{equation}
+If $r \ge e$, then $k(1 - \log r) - 1 \le -1 < -1/10$. If $c \le r < e$ and $k \le 132$, then $1 - \log r \le 1 - \log c < 27/4000$ (certified in Lemma~\ref{lem:cert}), so
+\[
+  \log\frac{N}{k!} \le 132 \cdot \frac{27}{4000} - 1 = \frac{3564}{4000} - 1 = -\frac{436}{4000} < -\frac{1}{10}.
+\]
+Thus~\eqref{eq:counting} holds whenever $r \ge e$ or $k \le 132$.
+
+Assume now that $k \ge 132$, $c \le r < e$, and $N > 0$. Because $e < 11/4$ (Lemma~\ref{lem:cert}), we have $a = k/r > 4k/11 \ge 48$. Enlarge each class to $m_i = \max(n_i, \lceil a/4 \rceil)$ by adding dummy vertices with arbitrary reversed maps, which can only increase $N$. Then $m_i \ge a/4 > k/11 \ge 12$, so $m_i \ge 13$ for all $i$. Define
+\[
+  x_i = \frac{n_i}{a}, \qquad z_i = \frac{m_i}{a}, \qquad u = \frac{1}{k}\sum_{i=1}^k (x_i - 1 - \log z_i).
+\]
+
+\begin{lemma}\label{lem:padding}
+For every $i = 1,\ldots,k$,
+\begin{equation}\label{eq:termwise}
+  x_i - 1 - \log z_i \ge 0, \qquad \frac{1}{z_i} \le 2 - x_i + 8(x_i - 1 - \log z_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Case 1: $m_i = n_i$.} Then $z_i = x_i \ge 1/4$. For every $x > 0$, integrating $1 - 1/y$ from $1$ to $x$ yields
+\[
+  x - 1 - \log x = \int_1^x \frac{y - 1}{y}\,dy \ge \frac{(x - 1)^2}{2\max(1, x)}.
+\]
+Since $x_i \ge 1/4$, we have $1/x_i \le 4/\max(1, x_i)$, and therefore
+\[
+  \frac{1}{x_i} - (2 - x_i) = \frac{(x_i - 1)^2}{x_i} \le \frac{4(x_i - 1)^2}{\max(1, x_i)} \le 8(x_i - 1 - \log x_i).
+\]
+
+\emph{Case 2: $m_i > n_i$.} Then $n_i < \lceil a/4\rceil$, so integrality of $n_i$ gives $n_i < a/4$, i.e., $x_i < 1/4$. Meanwhile, since $a > 48 > 100/3$,
+\[
+  \frac{1}{4} \le z_i = \frac{\lceil a/4\rceil}{a} < \frac{1}{4} + \frac{1}{a} < \frac{1}{4} + \frac{3}{100} = \frac{7}{25} < e^{-5/4},
+\]
+using $e^{5/4} < 25/7$ from Lemma~\ref{lem:cert}. Thus $-\log z_i > 5/4$, whence $x_i - 1 - \log z_i > x_i + 1/4 > 0$, and the right-hand side of~\eqref{eq:termwise} satisfies
+\[
+  2 - x_i + 8(x_i - 1 - \log z_i) > 2 - x_i + 8\left(x_i + \frac{1}{4}\right) = 4 + 7x_i > 4 \ge \frac{1}{z_i}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:counting}]
+Since $\sum_{i=1}^k x_i = k$, Lemma~\ref{lem:padding} yields $u \ge 0$,
+\[
+  \prod_{i=1}^k m_i = a^k \prod_{i=1}^k z_i = a^k e^{-ku},
+\]
+and $\sum_{i=1}^k 1/z_i \le k(1 + 8u)$, so $\sum_{i=1}^k 1/m_i \le r(1 + 8u)$. Applying $-\log(1 - w) \le w/(1 - w)$ for $0 \le w < 1$ to $w = 1/m_i$, together with $1/(m_i - 1) = (1/m_i)(1 + 1/(m_i - 1))$ and $m_i - 1 > k/11 - 1 \ge k/12$ (valid for $k \ge 132$), gives
+\begin{equation}\label{eq:s-delta}
+  -\log s = \sum_{i=1}^k \log\frac{1}{1 - 1/m_i} \le \sum_{i=1}^k \frac{1}{m_i - 1}
+  \le \left(1 + \frac{12}{k}\right)r(1 + 8u) \le c + \Delta,
+\end{equation}
+where
+\[
+  \Delta := (r - c) + 24u + \frac{33}{k}.
+\]
+To verify the last inequality in~\eqref{eq:s-delta}, note that $r < 11/4$ and $k \ge 132$ imply $12r/k < 33/k$ and $8(1 + 12/k)r < 8(12/11)(11/4) = 24$.
+
+If $s < s_0 = e^{-c}$, then $-\log s > c$, so $s_0 - s = s_0(1 - e^{c + \log s}) \le s_0(-\log s - c) \le s_0 \Delta$; hence $(s_0 - s)_+ \le s_0 \Delta$ in all cases. By Lemma~\ref{lem:integral-bound} (monotonicity, $t$-Lipschitz property, and~\eqref{eq:J-s0}) and the bound $t s_0 < 7/500 =: \tau$ (Lemma~\ref{lem:cert}), the padded graph has relative entropy
+\[
+  D \ge k J(s) - 2t \ge k\bigl(J(s_0) - t(s_0 - s)_+\bigr) - 2t \ge k\left(\frac{68}{10000} - \tau\Delta\right) - 2t.
+\]
+Since $N \le N_{\mathrm{pad}} = (\prod_i m_i) e^{-D} = a^k e^{-ku - D}$ and $\log(a^k/k!) \le k(1 - \log r) - 1$, we obtain
+\[
+  \log\frac{N}{k!} \le k(1 - \log r - u) - 1 - D.
+\]
+By concavity of $\log$ on $[c, 11/4]$, $\log r - \log c \ge (4/11)(r - c)$. Combining this with $1 - \log c < 27/4000$ and $68/10000 - 27/4000 = 1/20000$ yields
+\begin{align*}
+  \log\frac{N}{k!}
+  &\le k\left(\frac{27}{4000} - \frac{4}{11}(r - c) - u\right) - 1 - k\left(\frac{68}{10000} - \tau(r - c) - 24\tau u - \frac{33\tau}{k}\right) + 2t \\
+  &= -\frac{k}{20000} - k(1 - 24\tau)u - k\left(\frac{4}{11} - \tau\right)(r - c) - 1 + 2t + 33\tau.
+\end{align*}
+Every term is strictly nonpositive: $1 - 24\tau = 83/125 > 0$, $4/11 - \tau = 961/2750 > 0$, and
+\[
+  -1 + 2t + 33\tau = -1 + \frac{2}{5} + \frac{231}{500} = -\frac{69}{500} < -\frac{1}{10}.
+\]
+Thus $\log(N/k!) < -1/10$, completing the proof of Theorem~\ref{thm:counting}.
+\end{proof}
+
+\section{Exact rational verification of the analytic constants}\label{sec:cert}
+
+To eliminate floating-point arithmetic completely, define for every rational $0 < x < 26$ the degree-$24$ exponential truncation and geometric upper bound
+\begin{equation}\label{eq:EU}
+  E(x) = \sum_{j=0}^{24} \frac{x^j}{j!}, \qquad
+  U(x) = E(x) + \frac{x^{25}}{25!}\,\frac{1}{1 - x/26}.
+\end{equation}
+Because $x^j/j! \le (x^{25}/25!)(x/26)^{j-25}$ for all $j \ge 25$, we have $E(x) < e^x < U(x)$ strictly.
+
+\begin{lemma}\label{lem:cert}
+With $c = 27/10$, $t = 1/5$, $b = 1/200$, $L = 22067/20000$, $A = 194/10000$, $B = 181/10000$, $s_0 = e^{-c}$, and $h = e^{-3c/4}$, the following exact rational inequalities hold:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $c < E(1) < e < U(1) < 11/4$, $U(1 - 27/4000) < c$ (so $1 - \log c < 27/4000$), and $U(5/4) < 25/7$ (so $e^{5/4} < 25/7$);
+\item $U(L - 1 - b) < L$ (so $L - 1 - \log L < b$), $L(E(t) - 1) \ge t E(t)$ (so $L(1 - e^{-t}) \ge t$), $t(U(t) - L) \le A U(t)$ (so $t(1 - Le^{-t}) \le A$), and $t^2 L \le 2B E(t)$ (so $L e^{-t} t^2 / 2 \le B$);
+\item $672/10000 < 1/U(c) < s_0 < 1/E(c) < 673/10000$ (so $t s_0 < 7/500$) and $1319/10000 < 1/U(3c/4) < h < 1/E(3c/4) < 1320/10000$;
+\item Substituting the conservative rational endpoints $s_- = 672/10000$, $s_+ = 673/10000$, $h_- = 1319/10000$, and $h_+ = 1320/10000$ into~\eqref{eq:J-exact} yields
+\begin{equation}\label{eq:J-rational}
+  J(s_0) \ge t s_- - b - s_+\left(\frac{3A}{4} + B\,\frac{1 - h_-}{c}\right) - \frac{b}{c}\left(2(h_+ - s_-) + \frac{h_+^2 - s_-^2}{2}\right)
+  = \frac{18406390447}{2700000000000} > \frac{68}{10000}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each item reduces to finite exact integer comparisons after evaluating the rational expressions $E(x)$ and $U(x)$ in~\eqref{eq:EU}. In~\eqref{eq:J-rational}, the first subtracted term is increasing in $s_0$ and decreasing in $h$, while the second subtracted term is increasing in $h$ and decreasing in $s_0$, so replacing $s_0$ and $h$ by $s_\pm$ and $h_\pm$ as shown is strictly conservative. All comparisons are verified directly using Python's exact \texttt{fractions.Fraction} arithmetic in the companion script \texttt{verify\_rainbow\_cycle.py}.
+\end{proof}
+
+\section{Lower bound, rainbow path degree, and group labels}\label{sec:lower}
+
+\subsection*{Cyclic-shift lower bound}
+For $d = 1$ a single class has no cycle, so $R(1) \ge 1$. For any $d \ge 2$, take $d$ classes $V_1,\ldots,V_d$ each identified with $\mathbb{Z}/d\mathbb{Z}$. For every $i \ne j$ and $x \in \mathbb{Z}/d\mathbb{Z}$, place an arc from $(i,x)$ to $(j,x)$ if $i < j$, and to $(j, x+1 \bmod d)$ if $i > j$. Every inter-class map is a bijection, so the in-neighbor condition holds. Along any rainbow cycle of length $m \in \{2,\ldots,d\}$, the cyclic sequence of distinct class indices has at least $1$ and at most $m - 1 \le d - 1$ strict descents $i > j$. Thus the total shift modulo $d$ lies in $\{1,\ldots,d-1\}$ and cannot be $0 \pmod d$, precluding a rainbow cycle (see also~\cite[Section~5]{Siv26}). Hence $R(d) \ge d$, completing the two-sided bound in Theorem~\ref{thm:main}(i).
+
+\subsection*{Proof of Theorem~\ref{thm:main}\textup{(iii)}}
+Fix an integer $\ell \ge 2$, a rainbow-cycle-free $\ell$-partite digraph $G$ satisfying the in-neighbor condition, and a vertex $v \in V_\ell$. Let $m = \ell - 1$. For each $i \in \{1,\ldots,m\}$, let $C_i \subseteq V_i$ be the set of vertices in $V_i$ having a rainbow directed path to $v$ in $G$. Every $C_i$ is nonempty because $v$ has an in-neighbor in $V_i$.
+
+Retain one incoming edge per vertex and other class and reverse all retained arcs, obtaining maps $f_{ij}$. Starting from $v$ and following every permutation of the $m$ classes $\{1,\ldots,m\}$ visits vertices belonging to $C_1,\ldots,C_m$ (because reversing each resulting walk gives a rainbow path to $v$ in $G$). Deleting the starting vertex $v$ yields $m!$ transversals in $\prod_{i=1}^m C_i$, each supporting a directed Hamiltonian path. Because $G$ has no rainbow cycle, none of these transversals has a backward arc relative to its generating permutation, so all $m!$ transversals are distinct (as in~\cite[Theorem~5]{Siv26}).
+
+Restrict the reversed digraph to $C_1,\ldots,C_m$: for each $i \ne j$ and $x \in C_i$, keep the map value $f_{ij}(x)$ whenever $f_{ij}(x) \in C_j$, and replace it with an arbitrary element of $C_j$ otherwise. All $m!$ Hamiltonian-path transversals generated from $v$ only use arcs landing inside $C_1,\ldots,C_m$, so all $m!$ persist in the restricted map system, giving $N \ge m! > e^{-1/10}m!$. By the contrapositive of Theorem~\ref{thm:counting} applied with $k = m$ and $S = \sum_{i=1}^m |C_i|$, we conclude that $m^2 < (27/10)\sum_{i=1}^m |C_i|$. Taking the minimum over $G$ and $v$ proves $H(\ell) > (10/27)(\ell - 1)^2$.
+
+\begin{remark}[Zero-sum cycles in group-labeled digraphs]
+For a finite group $\Gamma$ of order $d$, let $n(\Gamma)$ be the least integer $n$ such that every complete bidirected digraph on $n$ vertices with arcs $i \to j$ labeled by $a_{ij} \in \Gamma$ contains a simple directed cycle whose ordered arc-label product is the identity. Lifting each arc $i \to j$ to $(i,x) \to (j, x a_{ij})$ on $n$ classes $V_i = \{i\} \times \Gamma$ yields bijective inter-class maps, and any rainbow cycle projects to a simple directed cycle of product $1_\Gamma$. Thus $n(\Gamma) \le R(d) + 1 < (27/10)d + 1$. We emphasize that this corollary is weaker than the permutation rainbow cycle bound $n(\Gamma) \le 2d - 3$ for $d \ge 4$ (and $2d - 4$ for $d \ge 4$ via $H(4)=7$) established by Chashm Jahan et al.~\cite[Section~5]{CSSS23}; no improvement to $n(\Gamma)$ is claimed here.
+\end{remark}
+
+\section{Approximate EFX with all unallocated goods in one graph}\label{sec:efx}
+
+In this section we prove Theorem~\ref{thm:efx}, adapting the update rules and group champion graph of Chaudhury et al.~\cite[Sections~3 and~4]{CGMMM24} so that all unallocated goods reside in a single $k$-partite graph and invoking Theorem~\ref{thm:main}(i)--(ii).
+
+Let $n \ge 1$ agents have nonnegative additive valuations $v_1,\ldots,v_n$ over a finite set of goods, and fix $0 < \varepsilon \le 1/2$ (the argument holds unchanged for all $0 < \varepsilon < 1$). Put $\alpha = 1 - \varepsilon$. The algorithm maintains pairwise disjoint bundles $X_1,\ldots,X_n$ and the pool $P$ of remaining goods, initially $X_1 = \cdots = X_n = \emptyset$. Write $w_i = v_i(X_i)$. Call a set $Z$ of goods \emph{safe} at the current allocation if
+\[
+  w_i \ge \alpha v_i(Z \setminus \{g\}) \qquad \text{for every agent } i \text{ and every } g \in Z.
+\]
+The algorithm maintains the invariant that every assigned bundle $X_j$ is safe, which is precisely the $(1-\varepsilon)$-EFX condition. Every update assigns only existing bundles or newly certified safe bundles while keeping every $w_i$ nondecreasing, automatically preserving the invariant.
+
+Say agent $i$ has a \emph{claim} on a set $Z$ if $w_i < \alpha v_i(Z)$. Whenever some agent has a claim on $Z$, delete goods from $Z$ one by one as long as some agent still has a claim on the remaining set; by monotonicity of $v_i$, testing single-item deletions suffices and runs in polynomial time. The resulting inclusion-minimal subset $Z' \subseteq Z$ admitting a claim is safe and has at least one claimant $i$; we call $Z'$ a \emph{witness} in $Z$ and $i$ its \emph{champion}.
+
+At the start of each iteration, form the envy digraph on $\{1,\ldots,n\}$ with arc $i \to j$ whenever $w_i < v_i(X_j)$, and repeatedly rotate bundles along directed cycles (each agent on the cycle receiving the next agent's bundle) until the envy digraph is acyclic. Each rotation permutes existing bundles and strictly increases every participating agent's valuation, so each agent participates fewer than $n$ times within the decycling phase. Because $n \ge 1$ and the resulting envy digraph is acyclic, it has at least one source, and every source $s$ satisfies $v_i(X_s) \le w_i$ for all $i$. Select one incoming envy arc for every nonsource; these arcs form a directed spanning forest rooted at the sources. Denote the root source of agent $i$'s tree by $s(i)$.
+
+Now apply the first applicable rule below and restart the iteration:
+\begin{enumerate}[label=\textbf{Update \arabic*.},leftmargin=*,align=left]
+\item If $X_s \cup \{g\}$ is safe for some source $s$ and some $g \in P$, assign $g$ to $s$.
+\item If some agent has a claim on $P$, find a witness $Z \subseteq P$ and its champion $i$, give $Z$ to $i$, and return $i$'s old bundle $X_i$ to $P$.
+\end{enumerate}
+
+Suppose neither Update~1 nor Update~2 applies. Failure of Update~1 implies that for every source $s$ and every $g \in P$, the set $X_s \cup \{g\}$ is not safe, so some agent has a claim on a subset of $X_s \cup \{g\}$. Choose a witness $Z(s,g) \subseteq X_s \cup \{g\}$ and its champion $i = i(s,g)$. Because $s$ is a source, $v_i(X_s) \le w_i$, and additivity gives
+\[
+  w_i < \alpha v_i\bigl(Z(s,g)\bigr) \le \alpha\bigl(v_i(X_s) + v_i(g)\bigr) \le \alpha\bigl(w_i + v_i(g)\bigr),
+\]
+which rearranges to $\alpha v_i(g) > \varepsilon w_i$.
+
+For each $g \in P$, define $Q_g = \{i \in \{1,\ldots,n\} : \alpha v_i(g) > \varepsilon w_i\}$. Because there exists at least one source $s$ and $i(s,g) \in Q_g$, every $Q_g$ is nonempty. Failure of Update~2 means $\alpha v_i(P) \le w_i$ for every agent $i$. If $w_i = 0$, nonnegativity of $v_i$ and $\alpha > 0$ force $v_i(g) = 0$ for all $g \in P$, so $i$ belongs to no $Q_g$. If $w_i > 0$, summing the strict inequality $\alpha v_i(g) > \varepsilon w_i$ over all $g \in P$ with $i \in Q_g$ yields $|\{g \in P : i \in Q_g\}|\,\varepsilon w_i < \alpha v_i(P) \le w_i$, so agent $i$ belongs to strictly fewer than $1/\varepsilon$, hence at most $\lceil 1/\varepsilon\rceil - 1$, sets $Q_g$. Summing over all agents gives
+\begin{equation}\label{eq:M-bound}
+  \sum_{g \in P} |Q_g| \le n\bigl(\lceil 1/\varepsilon\rceil - 1\bigr) =: M.
+\end{equation}
+
+Construct the \emph{group champion digraph} with one class $V_g = \{(g, s(i)) : i \in Q_g\}$ for each good $g \in P$. Since $Q_g \ne \emptyset$, every class $V_g$ is nonempty and the total number of vertices satisfies $S = \sum_{g \in P} |V_g| \le \sum_{g \in P} |Q_g| \le M$. For every vertex $(h, s) \in V_h$ and every other good $g \in P \setminus \{h\}$, place an incoming arc from $(g, s(i(s,g))) \in V_g$ to $(h, s)$ and record its champion $i(s,g)$ and witness $Z(s,g)$. Every vertex has an in-neighbor in every other class.
+
+Let $k = |P|$. If $k^2 < (27/10)M$, stop and output the current partial $(1-\varepsilon)$-EFX allocation; its pool obeys~\eqref{eq:efx-pool}, including when $P = \emptyset$ (note $\lceil 1/\varepsilon\rceil - 1 \le 1/\varepsilon$). Otherwise $k^2 \ge (27/10)M \ge (27/10)S$ and $k > 0$, so by Theorem~\ref{thm:main}(ii) the random path trial finds a rainbow cycle in at most $11$ expected trials. The source coordinates along this rainbow cycle form a closed walk; extract a shortest nonempty contiguous closed segment $(s_1, s_2, \ldots, s_p, s_{p+1})$ with $s_{p+1} = s_1$ (allowing $p = 1$ if two consecutive vertices share a source). By minimality, the sources $s_1,\ldots,s_p$ are pairwise distinct, and because the cycle is rainbow, the departing goods $g_1,\ldots,g_p \in P$ on these $p$ arcs are pairwise distinct. Each step $(g_j, s_j) \to (g_{j+1}, s_{j+1})$ has recorded champion $i_j = i(s_{j+1}, g_j)$ in the forest tree rooted at $s_j$ and witness $Z_j = Z(s_{j+1}, g_j) \subseteq X_{s_{j+1}} \cup \{g_j\}$.
+
+\begin{enumerate}[label=\textbf{Update 3.},leftmargin=*,align=left]
+\item Simultaneously for each $j = 1,\ldots,p$, along the forest path from $s_j$ to $i_j$ (possibly of length $0$ if $i_j = s_j$), give every agent preceding $i_j$ its successor's old bundle, give $i_j$ the witness $Z_j$, and return any unused goods from $X_{s_j} \cup \{g_j\}$ to $P$.
+\end{enumerate}
+
+Because $s_1,\ldots,s_p$ are distinct roots, their forest paths are vertex-disjoint; the rotations vacate exactly the old root bundles $X_{s_1},\ldots,X_{s_p}$, which together with the distinct pool goods $g_1,\ldots,g_p$ supply the witnesses $Z_1,\ldots,Z_p$ without overlap. Every nonterminal agent on a rotated path strictly improves its valuation by envy, every champion $i_j$ receives a safe bundle of value $v_{i_j}(Z_j) > w_{i_j}/\alpha$, and all other agents keep their bundles. Thus Update~3 is feasible and preserves the $(1-\varepsilon)$-EFX invariant.
+
+\begin{proof}[Expected polynomial running time]
+Assume binary rational input valuations and rational $\varepsilon \in (0, 1/2]$. Multiply each agent's valuation by the product of its denominators to obtain integer valuations of polynomial bit length; let $W \ge 1$ be the maximum of $1$ and all scaled total values $\sum_g v_i(g)$. Every execution of Update~2 or Update~3 either moves at least one agent from valuation $0$ to a positive integer valuation (at most $n$ times in total) or multiplies at least one agent's positive valuation by strictly more than $1/\alpha = 1/(1-\varepsilon)$. Since $-\log(1-\varepsilon) \ge \varepsilon$, the latter occurs at most $(\log W)/\varepsilon$ times per agent. Between consecutive executions of Updates~2 and~3, each execution of Update~1 reduces $|P|$ by $1$, so at most $|M_{\mathrm{goods}}|$ executions of Update~1 occur per gap. Hence the total number of iterations is polynomial in the input bit length and $1/\varepsilon$. All deterministic work in an iteration (decycling, forest construction, safety checks, witness minimization, graph tabulation) is polynomial, and whenever Update~3 is invoked, Theorem~\ref{thm:main}(ii) guarantees at most $11$ expected random trials conditional on the entire preceding history.
+\end{proof}
+
+\section{Exhaustive finite certificates for small parameters}\label{sec:finite}
+
+We now prove Theorem~\ref{thm:finite} independently of the entropy proof, using an exact integer rooted-table search implemented in \texttt{verify\_rainbow\_cycle.py}.
+
+\subsection{Rooted tables and sound pruning rules}\label{sec:rooted}
+Fix the reversed-map orientation, a root vertex $r_0$, and $m$ other classes $1,\ldots,m$. Every word of distinct letters from $\{1,\ldots,m\}$ traces a unique walk from $r_0$ following the corresponding reversed maps. Call the vertices visited after $r_0$ \emph{reachable}. Since retaining one incoming edge per other class can only shrink the set of vertices having a rainbow path to $r_0$, any lower bound on the number of reachable vertices in a rainbow-cycle-free reversed-map system gives a lower bound on $H(m+1)$.
+
+A \emph{profile} is a nondecreasing tuple $(c_1,\ldots,c_m)$ of positive integer capacities bounding the numbers of reachable vertices in the $m$ classes; spare capacity represents fictitious unused labels. To rule out total reachable count at most $T$, it suffices to pad profiles to total $T$ before sorting. Restricting to any $j < m$ classes yields a rainbow-cycle-free $(j+1)$-class instance, so the sum of the $j$ smallest capacities must be at least $H(j+1)$.
+
+Assign consecutive integer labels starting from $0$ to the $m$ capacity blocks. The \emph{anchors} are the $m$ images of $r_0$, one per class; in a fresh table they are taken to be the first label of each block. A \emph{partial table} records selected values of $(x, j) \mapsto f_{c(x), j}(x)$. During backtracking, the search follows every word of distinct classes whose steps are already recorded; whenever a continuation step $(x,j)$ is missing, it branches on the image $y$ in block $j$, choosing a missing step with the fewest remaining candidates (tie-breaking affects only search order). A table with no missing step on any word is output. Four pruning rules are used, each strictly sound:
+\begin{enumerate}[label=\textup{(P\arabic*)}]
+\item \emph{Cycle exclusion.} Exclude candidate $y$ for step $(x,j)$ if the currently recorded arcs already contain a rainbow directed path from $y$ to $x$ (which would close a rainbow cycle).
+\item \emph{Continuation capacity.} If a word ends at $x$ with $r$ classes still unused, continuations from $x$ through those $r$ classes must reach at least $H(r+1)$ vertices within the corresponding blocks, and none of these vertices may have a recorded arc to any vertex already on the prefix (which would close a rainbow cycle). Thus the total capacity of the unused blocks minus the union of known recorded predecessors of prefix vertices must be at least a previously certified lower bound $L_r \le H(r+1)$. We apply this strictly inductively using $(L_0,L_1,L_2,L_3,L_4) = (0,1,3,7,12)$ only after each bound is proved for smaller $m$.
+\item \emph{Symmetry of unnamed labels.} Within each block, all labels strictly above the largest label already appearing in the partial table are interchangeable, so branching tries at most one new label (the smallest unnamed label).
+\item \emph{Anchor ordering (fresh tables only).} The anchors lie in distinct classes, so the subgraph induced on the anchors is acyclic. Permuting equal-sized blocks into a topological order of their anchors allows discarding any arc from an anchor in a larger-indexed equal-sized block to an anchor in a smaller-indexed one.
+\end{enumerate}
+Because each recursive call assigns a previously unrecorded entry, the search terminates in finite time. Every valid rainbow-cycle-free table lies on at least one explored branch; hence zero surviving outputs certify nonexistence.
+
+\subsection{Exact values for four classes beyond the root}\label{sec:m4}
+Starting from the trivial base $H(2) = 1$, Table~\ref{tab:enum} lists the complete set of sorted profiles passing the inductive subset bounds for $m = 2, 3, 4$. Running the exhaustive search in \texttt{verify\_rainbow\_cycle.py} yields zero surviving tables for $(m,T) = (2,2)$, $(3,6)$, and $(4,11)$, proving successively $H(3) \ge 3$, $H(4) \ge 7$, and $H(5) \ge 12$. At $(m,T) = (4,12)$, surviving tables occur exclusively for the profile $(2,3,3,4)$, yielding exactly $22$ ordered tables (every one of which uses all $12$ labels).
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive rooted-table enumeration counts certified by \texttt{verify\_rainbow\_cycle.py}.}
+\label{tab:enum}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}clcl@{}}
+\toprule
+$(m, T)$ & Admissible sorted profiles & Tables found & Implication \\
+\midrule
+$(2, 2)$ & $(1,1)$ & $0$ & $H(3) \ge 3$ \\
+$(3, 6)$ & $(1,2,3),\ (2,2,2)$ & $0$ & $H(4) \ge 7$ \\
+$(4, 11)$ & $(1,2,4,4),\ (1,3,3,4),\ (2,2,3,4),\ (2,3,3,3)$ & $0$ & $H(5) \ge 12$ \\
+$(4, 12)$ & $(1,2,4,5),\,(1,3,3,5),\,(1,3,4,4),\,(2,2,3,5),$ & $22$ & $H_p(5) \ge 13$ \\
+ & $(2,2,4,4),\,(2,3,3,4),\,(3,3,3,3)$ & (only $(2,3,3,4)$) & \\
+$(5, 17)$ & $28$ initialized extensions from the $22$ $(2,3,3,4)$ tables & $0$ & $H(6) \ge 18$ \\
+Overlap & $32$ forward placements on $\{0,1,2,3\} \to 62$ on $\{0,1,2,4\} \to 0$ on $\{0,1,3,4\}$ & $0$ & $R(6) \le 7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Matching upper bound $H(5) \le 12$]
+Following the universal-word construction in~\cite{Uma26}, consider the length-$12$ word
+\[
+  w = 1\,2\,3\,4\,1\,2\,3\,1\,4\,2\,3\,1
+\]
+over $\{1,2,3,4\}$, which contains all $24$ permutations of $\{1,2,3,4\}$ as subsequences (checked by greedy left-to-right scans in \texttt{verify\_rainbow\_cycle.py}). Create $12$ vertices corresponding to the positions of $w$, placed in the classes indicated by their letters, and place a root $r_0$ in class $5$ before the word. Define reversed maps by sending $r_0$ and each position to the first strictly later position of the requested class whenever one exists. To complete missing maps without creating a rainbow cycle, adjoin a disjoint $5$-class cyclic-shift digraph from Section~\ref{sec:lower} on auxiliary vertices merged into the five classes, and redirect every missing map from the $13$ original vertices to an auxiliary vertex of the requested class while keeping auxiliary vertices mapped strictly within the auxiliary digraph. Every original-to-original arc moves strictly rightward along $r_0, w_1, \ldots, w_{12}$, and no auxiliary vertex maps back to the original vertices, so there is no rainbow cycle. Because every word of distinct classes from $\{1,2,3,4\}$ extends to a permutation appearing as a subsequence of $w$, greedy matching never leaves the $12$ vertices of $w$. Reversing all arcs proves $H(5) \le 12$, and hence $H(5) = 12$.
+\end{proof}
+
+\begin{proof}[Exact permutation path degree $H_p(5) = 13$]
+In a permutation digraph, reversed inter-class maps are injective, so no two distinct vertices in the same class may map to the same vertex in another class. Inspecting all $22$ surviving tables at $(m,T) = (4,12)$ (checked in \texttt{verify\_rainbow\_cycle.py} by comparing the number of recorded entries against the number of distinct pairs of input class and output label) shows that every single table contains a collision between two distinct inputs in a common class mapping to the same output. Hence $H_p(5) \ge 13$.
+
+Conversely, take the $5$-class cyclic-shift digraph of Section~\ref{sec:lower} in the reversed orientation (classes $1,\ldots,5$, labels $\mathbb{Z}/5\mathbb{Z}$, shifting by $+1$ on descents) and start at label $0$ in class $1$. After leaving class $1$, any rainbow walk through distinct classes in $\{2,3,4,5\}$ has at most $3$ descents, and $3$ descents occur only when the four classes are visited in strictly decreasing order $5 \to 4 \to 3 \to 2$, ending in class $2$. Thus reachable labels lie in $\{0,1,2,3\}$ in class $2$ and in $\{0,1,2\}$ in classes $3,4,5$, giving at most $4 + 3 + 3 + 3 = 13$ reachable vertices. Therefore $H_p(5) = 13$.
+\end{proof}
+
+\begin{remark}[Discrepancy with Table~1 and Figure~12 of~\cite{CSSS23}]\label{rem:fig12}
+Table~1 of Chashm Jahan et al.~\cite[Section~6]{CSSS23} reported $H(5) = 11$ and $H(6) \le 17$, motivating Conjectures~6.1 and~6.2. Our exhaustive lower bounds $H(5) = 12$ and $H(6) \ge 18$ are self-contained and refute both claims. Directly inspecting Figure~12 of~\cite{CSSS23} (in its original orientation) reveals the source of the discrepancy at $\ell = 5$: the second blue vertex from the left has a rainbow path through the middle purple vertex and right green vertex to vertex~$1$, yet has no drawn incoming edge from the red class; supplying the required red in-neighbor from the disjoint auxiliary graph as specified in the caption adds a new red vertex with a rainbow path to vertex~$1$, raising the count from $11$ to $12$.
+\end{remark}
+
+\subsection{Five classes beyond the root: proof of \texorpdfstring{$H(6) \ge 18$}{H(6) >= 18}}\label{sec:m5}
+Suppose for contradiction that a rainbow-cycle-free rooted instance with $m = 5$ classes beyond the root fits into capacities $c_1,\ldots,c_5$ summing to $17$. Let $a_i$ be the anchor of class $i$. Starting from $a_i$ and traversing the remaining four classes must reach at least $H(5) = 12$ vertices outside class $i$, none of which may map directly to $a_i$. Since there are $17 - c_i$ labels outside class $i$, we must have $c_i \le 5$, and at most $5 - c_i$ reachable vertices outside class $i$ may map to $a_i$.
+
+\emph{Case 1: some $c_i = 5$.} Without loss of generality $c_5 = 5$. The remaining four blocks sum to $12$, so by Section~\ref{sec:m4} their capacities must be $(2,3,3,4)$ in some order; label the classes so $(c_1,c_2,c_3,c_4,c_5) = (2,3,3,4,5)$. Because $5 - c_5 = 0$, anchor $a_5$ has no predecessor outside class $5$ and is unreachable on walks starting in any other class. Starting at $a_4$ must reach at least $12$ vertices among the $17 - 4 - 1 = 12$ available labels outside class $4$ and distinct from $a_5$, so $a_4$ has no predecessor outside $\{a_5\} \cup V_4$. Consequently neither $a_4$ nor $a_5$ can be reached by walks starting in class $2$ or class $3$. Starting at $a_2$ must then reach all $17 - 3 - 2 = 12$ remaining labels outside class $2$ and $\{a_4,a_5\}$, including $a_3$. The step entering $a_3$ on that walk comes from some vertex $w \notin \{a_4,a_5\} \cup V_3$. Because $w$ is not $a_4$, $a_5$, or in $V_3$, starting at $a_3$ must also reach all $12$ labels outside $V_3 \cup \{a_4,a_5\}$, hence must reach $w$, contradicting the forbidden-predecessor rule (since $w \to a_3$ would close a rainbow cycle). If any of these forced labels were fictitious, that already contradicts reachability of $12$ actual vertices.
+
+\emph{Case 2: $\max_i c_i \le 4$.} Since $\sum_{i=1}^5 c_i = 17$, the largest capacity is $4$, appearing at least twice. We claim some size-$4$ anchor has a predecessor outside its own block. Otherwise, if at least three blocks have size $4$, starting at one size-$4$ anchor cannot reach any other size-$4$ anchor, leaving at most $17 - 4 - 2 = 11 < 12$ labels. If exactly two blocks have size $4$, the profile is $(3,3,3,4,4)$, and starting at one size-$4$ anchor leaves usable capacities at most $(3,3,3,3)$, which has no table by Section~\ref{sec:m4}.
+
+Hence some size-$4$ anchor $a$ has a unique predecessor $z$ outside its block. Continuations from $a$ through the other four classes must visit all $12$ labels outside $a$'s block distinct from $z$, so their rooted table is one of the $22$ tables of profile $(2,3,3,4)$ up to renaming. Every such configuration is covered by: (i) taking each of the $22$ tables and inserting $z$ at the end of one of the first three blocks (the only blocks that can grow without exceeding size $4$); (ii) adding the fifth block of size $4$ with anchor $a$, mapping $a$ to the four local anchors and mapping $z$ to $a$; and (iii) choosing the four remaining root anchors consistently with the incoming-degree bound $5 - c_i$ (setting $a$ as the fifth root anchor). This produces exactly $28$ valid initial partial tables, and running the unrestricted rooted-table search of Section~\ref{sec:rooted} (with \texttt{ordered=False}) yields zero surviving tables across all $28$ initializations. Thus $H(6) \ge 18$.
+
+\subsection{Overlap obstruction and the bounds \texorpdfstring{$R(5) \le 6$}{R(5) <= 6} and \texorpdfstring{$R(6) \le 7$}{R(6) <= 7}}\label{sec:overlap}
+Recall the bipartition inequality from~\cite{Uma26}: given a rainbow-cycle-free $(p+q)$-partite digraph padded to uniform class size $d$ (adding dummy vertices in the reversed orientation that map only to old vertices preserves acyclicity), split the classes into two groups of sizes $p$ and $q$. For each vertex in the first group, count the vertices in the second group reachable from it using only classes in the second group, and vice versa. No cross-group pair $(u,v)$ can be counted in both directions, because the two paths use disjoint internal class sets and would form a rainbow cycle. Hence
+\begin{equation}\label{eq:bipartition}
+  p d\,H(q + 1) + q d\,H(p + 1) \le p q d^2, \qquad \text{i.e.,} \qquad \frac{H(q+1)}{q} + \frac{H(p+1)}{p} \le d.
+\end{equation}
+
+For $d = 5$ and $7$ classes, splitting $7 = 3 + 4$ requires $H(4)/3 + H(5)/4 = 7/3 + 12/4 = 16/3 \le 5$, a contradiction. Therefore $R(5) \le 6$.
+
+For $d = 6$ and $8$ classes, splitting $8 = 4 + 4$ gives $H(5)/4 + H(5)/4 = 6 = d$, forcing equality for every choice of root vertex and every four other classes. In particular, for a fixed root and five other classes $\{0,1,2,3,4\}$ ordered topologically by their anchors, every $4$-class restriction must attain reachability count exactly $12$, hence must realize one of the $22$ tables of profile $(2,3,3,4)$. Trying all $24$ block-to-position assignments of each of the $22$ tables and keeping those whose recorded anchor-to-anchor arcs respect the topological order yields $32$ compatible placements (with multiplicities) on any $4$-subset.
+
+The routine \texttt{check\_overlaps} in \texttt{verify\_rainbow\_cycle.py} successively places these $32$ local tables on the three $4$-subsets $\{0,1,2,3\}$, $\{0,1,2,4\}$, and $\{0,1,3,4\}$, starting with disjoint label sets sharing the common root and iterating the mandatory functional congruence: whenever two recorded steps share the same vertex and target class, their output labels must be identified. Any placement forcing the identification of two distinct labels within the same local table is rejected. Across the three subsets, the counts of surviving placements are $32 \to 62 \to 0$. Hence no root and five other classes can simultaneously achieve reachability count $12$ on every $4$-subset, ruling out equality in~\eqref{eq:bipartition} for $d = 6$, $8$ classes. Therefore $R(6) \le 7$, completing the proof of Theorem~\ref{thm:finite}.
+
+\section{Computational reproducibility}\label{sec:repro}
+
+The standalone Python script \texttt{verify\_rainbow\_cycle.py} ($317$ lines, using only the standard library modules \texttt{fractions}, \texttt{itertools}, and \texttt{math}, with zero floating-point operations, zero true-divisions, and zero \texttt{assert} statements) independently verifies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item all exact rational Taylor bounds in Lemma~\ref{lem:cert}, the conservative integral lower bound~\eqref{eq:J-rational}, the padding margins, and the net linear saving $1/20000$;
+\item the cyclic-shift lower-bound constructions for $1 \le d \le 6$ and the failed-trial injection on all $4096$ reversed-map systems for $k = 3$ with sizes $(2,2,2)$;
+\item the complete rooted-table enumerations proving $H(3)\ge 3$, $H(4)\ge 7$, $H(5)=12$ (including all $24$ greedy permutation scans of $123412314231$), $H_p(5) = 13$, $H(6) \ge 18$ ($22$ tables and $28$ extensions), and the overlap obstruction ($32 \to 62 \to 0$) proving $R(5) \le 6$ and $R(6) \le 7$.
+\end{enumerate}
+
+The script executes identically under both normal and optimized Python modes with a strict $235$\,MB virtual-memory cap:
+\begin{center}
+\footnotesize\ttfamily
+prlimit -{-}as=235000000:235000000 python3 verify\_rainbow\_cycle.py\\
+prlimit -{-}as=235000000:235000000 python3 -O verify\_rainbow\_cycle.py
+\end{center}
+Under Python 3.14.4, both runs exited with status $0$ in under $3$ seconds with peak resident memory under $14$\,MiB ($13{,}128$\,KiB and $13{,}164$\,KiB) and produced byte-identical stdout, with SHA-256 digests:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+Script: & \texttt{4c97a2ce713f1cdb768f5b39fc3493f2176b41387e1f0b4d5fda56523ac5da9d} \\
+Stdout: & \texttt{ccd76b7b5102cc6105333a2189b17fd8919d84f79e1d779823d78a2264d50839}
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+
+\bibitem{AACGGMM25}
+H.~Akrami, N.~Alon, B.~R.~Chaudhury, J.~Garg, K.~Mehlhorn, and R.~Mehta,
+\emph{EFX: A simpler approach and an (almost) optimal guarantee via rainbow cycle number},
+Oper. Res. \textbf{73} (2025), 738--751; extended abstract in \emph{Proc. 24th ACM Conf. Economics and Computation (EC 2023)}, 61.
+
+\bibitem{BBK22}
+B.~A.~Berendsohn, S.~Boyadzhiyska, and L.~Kozma,
+\emph{Fixed-point cycles and EFX allocations},
+preprint, arXiv:2201.08753 (2022).
+
+\bibitem{CSSS23}
+S.~Chashm Jahan, M.~Seddighin, S.-M.~Seyed-Javadi, and M.~Sharifi,
+\emph{Rainbow cycle number and EFX allocations: (almost) closing the gap},
+in \emph{Proc. 32nd International Joint Conference on Artificial Intelligence (IJCAI 2023)}, 2572--2580 (arXiv:2212.09482v4).
+
+\bibitem{CGMMM24}
+B.~R.~Chaudhury, J.~Garg, K.~Mehlhorn, R.~Mehta, and P.~Misra,
+\emph{Improving envy freeness up to any good guarantees through rainbow cycle number},
+Math. Oper. Res. \textbf{49} (2024), 2323--2340; extended abstract in \emph{Proc. 22nd ACM Conf. Economics and Computation (EC 2021)}, 310--311 (arXiv:2103.01628).
+
+\bibitem{KS24}
+M.~Kirchweger and S.~Szeider,
+\emph{Computing small rainbow cycle numbers with SAT modulo symmetries (short paper)},
+in \emph{Proc. 30th International Conference on Principles and Practice of Constraint Programming (CP 2024)}, LIPIcs, vol.~307, 2024, 37:1--37:11.
+
+\bibitem{Siv26}
+V.~Sivashankar,
+\emph{A linear bound on the rainbow cycle number and approximate EFX},
+preprint, arXiv:2607.27455v1 (2026).
+
+\bibitem{Uma26}
+N.~Umaru,
+\emph{efx-goods-lean (v1.0.0)},
+Zenodo software archive (5 December 2026), \url{https://doi.org/10.5281/zenodo.24852984}.
+
+\end{thebibliography}
+
+\end{document}
