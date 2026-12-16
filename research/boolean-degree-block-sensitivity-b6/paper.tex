@@ -1,0 +1,466 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bs}{\operatorname{bs}}
+\newcommand{\adeg}{\widetilde{\deg}_{1/3}}
+
+\hypersetup{
+  pdftitle={Sharp Bounds for Block Sensitivity versus Exact and Approximate Degree of Boolean Functions},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Boolean functions, block sensitivity, sensitivity, real polynomial degree, approximate degree, flag algebras, Chebyshev interpolation, Fourier analysis}
+}
+
+\title[Block Sensitivity versus Exact and Approximate Degree]{Sharp Bounds for Block Sensitivity versus Exact and Approximate Degree of Boolean Functions}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 06E30; Secondary 05D05, 41A10, 68Q17}
+\keywords{Boolean functions, block sensitivity, real polynomial degree, approximate degree, flag algebras, Chebyshev interpolation, Walsh--Fourier analysis}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite identity, exact rational interpolation dual, 3-uniform hypergraph flag-algebra inequality, Chebyshev interval enclosure, and lattice basis calculation is certified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_proskurin\_deg\_bs.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove five exact, self-contained results on the relationship between block sensitivity, exact real multilinear degree, and $1/3$-approximate degree of total Boolean functions $f : \{0,1\}^n \to \{0,1\}$, certified without floating-point arithmetic. First, we exclude $n = 20$ at degree $6$, establishing that the maximum block sensitivity at real degree at most $6$ lies in $\{18, 19\}$ (improving Wellens's $21$ and Wei's $20$): an exact Fourier energy-loss identity forces vanishing odd Walsh coefficients and quadruple excess $X \le 30$, whereas an explicit $34$-row integer $3$-uniform hypergraph flag-algebra sum-of-squares certificate verified across all $2^{20} = 1{,}048{,}576$ labelled six-vertex $3$-graphs forces $X \ge 63049904113/1562500000 > 40$. Second, using exact rational interpolation duals for $d \le 127$ and a shifted Chebyshev comparison with one extremum aligned at an exact integer for all $d \ge 128$, we prove the uniform bounds $\operatorname{bs}(f) \le \frac{3}{5}(\deg(f)^2 + 1)$ for all $f$ (with $\operatorname{bs}(f) \le \frac{3}{5}\deg(f)^2$ for $\deg(f) \ge 4$) and $\operatorname{bs}(f) \le \frac{317}{100}\,\widetilde{\deg}_{1/3}(f)^2$. Third, a perturbed Chebyshev polynomial proves $\limsup_{n\to\infty} \widetilde{\deg}_{1/3}(\mathrm{OR}_n)^2/n \le 1083/2500 = 0.4332$, placing the optimal extremal ratio $\widetilde{\deg}_{1/3}^2/\operatorname{bs}$ inside $[100/317, 1083/2500]$. Fourth, we reduce the open $14$-bit degree-$5$ frontier (maximum block sensitivity in $\{13, 14\}$) from $29$ Parseval profiles to $10$ explicit layer profiles via a binary-field $3/2$-support gap and exact Fourier alignment. Fifth, we exhibit an explicit rank-$75$ basis of the entire homogeneous integer lattice (index $2^{48}$) for the $(10,4)$ system alongside Amano's obstruction proving exact maximum $9$ at degree $4$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a total Boolean function $f : \{0,1\}^n \to \{0,1\}$, let $\deg(f)$ denote the degree of its unique real multilinear polynomial representation, let $\adeg(f)$ denote the minimum degree of a real polynomial $p$ satisfying $|p(x) - f(x)| \le 1/3$ for all $x \in \{0,1\}^n$, and let $\bs(f)$ denote its block sensitivity. Let $B_d$ denote the largest value of $\bs(f)$ over all total Boolean functions with $\deg(f) \le d$. By the standard block-freezing normalization reviewed in Section~\ref{sec:prelim}, $B_d$ coincides with the largest integer $n$ admitting a normalized fully sensitive Boolean function $f : \{0,1\}^n \to \{0,1\}$ (meaning $f(0^n) = 0$ and $f(e_i) = 1$ for all $i \in [n]$) of degree at most $d$.
+
+The quadratic relationship $\bs(f) = O(\deg(f)^2)$ and $\bs(f) = O(\adeg(f)^2)$ was established by Nisan and Szegedy~\cite{NS1994} with constants $2$ and $6$, respectively. For exact degree, Tal~\cite{Tal2013} improved the constant to $1$, Proskurin~\cite{Proskurin2021} obtained $1/(\sqrt{10}-2) \approx 0.86038$, and Wellens~\cite{Wellens2022} proved $\bs(f)^2 - \bs(f) \le \frac{2}{3}(d^4 - d^2)$, yielding $\bs(f) \le \sqrt{2/3}\,d^2 + 1 \approx 0.81650\,d^2 + 1$ together with univariate bounds $B_4 \le 10$, $B_5 \le 15$, $B_6 \le 21$, and $B_7 \le 29$. For $1/3$-approximate degree, Wellens~\cite{Wellens2022} proved $\bs(f) \le 5\,\adeg(f)^2$, and Proskurin~\cite{Proskurin2021} obtained $\bs(f) \le \sqrt{101/6}\,\adeg(f)^2 \approx 4.10284\,\adeg(f)^2$. In the lower-bound direction, Kushilevitz's six-variable degree-$3$ function~\cite{NW1995,HKP2011} gives $B_3 = 6$ and $B_{3^k} \ge 6^k$ (exponent $\log_3 6 \approx 1.63093$). Amano~\cite{Amano2010} proved $B_4 = 9$ by an eight-variable restriction argument, and Wei~\cite{Wei2026} formalized $13 \le B_5 \le 14$ and $B_6 \le 20$ in Lean~4. Concurrently, unreviewed December 2026 working manuscripts by Eriksson~\cite{Eriksson2026a,Eriksson2026b,Eriksson2026c,Eriksson2026d} introduced granular Parseval pruning ($29$ remaining $14$-bit degree-$5$ profiles) and shifted Chebyshev comparisons reporting bounds of $0.586\,d^2 + 1$, $3.175\,\adeg(f)^2$, and an asymptotic $0.49\,d^2$ claim. All proofs in this paper are completely self-contained and independent of those unreviewed deposits.
+
+Our main results sharpen $B_6$, establish the sharpest certified $1/3$-approximate degree constant and a tight finite-degree exact bound, bracket the asymptotic $\mathrm{OR}_n$ constant, collapse the $(14,5)$ search space from $29$ profiles to $10$, and determine the full integral lattice of the $(10,4)$ linear system.
+
+\begin{theorem}[Degree-$6$ exclusion]\label{thm:b6}
+No normalized fully sensitive Boolean function on $20$ variables has real degree at most $6$. Consequently, $18 \le B_6 \le 19$.
+\end{theorem}
+
+\begin{theorem}[Uniform quadratic bounds]\label{thm:uniform}
+Every total Boolean function $f$ satisfies
+\begin{equation}\label{eq:uniform-bounds}
+\bs(f) \le \frac{3}{5}\bigl(\deg(f)^2 + 1\bigr),
+\qquad
+\bs(f) \le \frac{317}{100}\,\adeg(f)^2.
+\end{equation}
+Moreover, whenever $\deg(f) \ge 4$, the additive term may be dropped: $\bs(f) \le \frac{3}{5}\deg(f)^2$.
+\end{theorem}
+
+The additive $3/5$ in the all-degree exact bound is required for slope $3/5$ at degrees $2$ and $3$, since $B_2 = 3 = \frac{3}{5}(2^2 + 1)$ and $B_3 = 6 = \frac{3}{5}(3^2 + 1)$. While Eriksson~\cite{Eriksson2026b} reports a smaller leading exact coefficient $0.586$ with an additive $+1$, Theorem~\ref{thm:uniform} removes the additive constant for all $d \ge 4$ (giving strictly tighter finite bounds for $4 \le d \le 8$) and achieves $3.17\,\adeg(f)^2 < 3.175\,\adeg(f)^2$ for approximate degree.
+
+\begin{theorem}[Approximate degree of $\mathrm{OR}_n$]\label{thm:or}
+For the $n$-bit disjunction $\mathrm{OR}_n$,
+\[
+\limsup_{n \to \infty} \frac{\adeg(\mathrm{OR}_n)^2}{n} \le \frac{1083}{2500} = 0.4332.
+\]
+Combined with Theorem~\ref{thm:uniform}, the asymptotic ratio $\adeg(f)^2/\bs(f)$ over extremal Boolean functions lies in $[100/317,\, 1083/2500] = [0.315457\ldots,\, 0.4332]$.
+\end{theorem}
+
+\begin{theorem}[Degree-$5$ profile reduction and degree-$4$ lattice]\label{thm:lowdeg}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Every normalized fully sensitive Boolean function $f : \{0,1\}^{14} \to \{0,1\}$ of degree at most $5$ satisfies $C_{14} = 1$, $(91 - C_2) + C_{13} \le 2$, and must realize one of the $10$ layer profiles $(q, p, m, C_3, C_{12})$ listed in Table~\ref{tab:14profiles}. Together with Wei's $13$-bit witness, $13 \le B_5 \le 14$.
+\item For $n = 10$ and $d = 4$, Amano's restriction yields $B_4 = 9$. The rational system fixing layers $\{0,1,2,5,8,9,10\}$ ($364$ equations in $386$ degree-$\le 4$ monomials) has rank $311$, equivalently Walsh rank $585$ on $660$ free values; its $75$-dimensional homogeneous kernel is complement-invariant and admits an explicit unimodularly reduced rank-$75$ basis of the full homogeneous integer lattice whose triple projection has index $2^{48}$ in the integer pair-sum kernel, while the affine integer set is empty.
+\end{enumerate}
+\end{theorem}
+
+We do not improve the separation exponent $\log_3 6$ or decide whether $B_5 = 13$ vs.\ $14$ or $B_6 = 18$ vs.\ $19$. Every finite calculation in Theorems~\ref{thm:b6}--\ref{thm:lowdeg} is verified in pure integer and rational arithmetic by \texttt{verify\_proskurin\_deg\_bs.py} (Section~\ref{sec:verify}).
+
+\section{Preliminaries and spectral arithmetic}\label{sec:prelim}
+
+Identify $X \in \{0,1\}^n$ with its support $\{i \in [n] : x_i = 1\}$. Every function $f : \{0,1\}^n \to \R$ admits a unique multilinear expansion $f(X) = \sum_{S \subseteq X} a_S$ with M\"obius coefficients
+\begin{equation}\label{eq:mobius}
+a_S = \sum_{X \subseteq S} (-1)^{|S|-|X|} f(X),
+\end{equation}
+which are integers whenever $f$ is integer-valued. For $0 \le k \le n$, define the layer sum $C_k := \sum_{|X|=k} f(X)$, layer mean $p(k) := C_k/\binom{n}{k}$, and degree-level M\"obius sum $A_j := \sum_{|S|=j} a_S$. Counting supersets gives
+\begin{equation}\label{eq:layers}
+C_k = \sum_{j=0}^{\min(k,d)} \binom{n-j}{k-j} A_j,
+\qquad
+p(k) = \sum_{j=0}^{d} A_j \frac{\binom{k}{j}}{\binom{n}{j}},
+\end{equation}
+so $p(x)$ extends to a real polynomial of degree at most $d := \deg(f)$.
+
+If a total Boolean function $f$ has $n$ disjoint sensitive blocks at an input $x^*$, freezing all outside coordinates and controlling each block by a single variable (flipping the entire block from $x^*$, and complementing the output if $f(x^*) = 1$) produces a normalized fully sensitive function $g : \{0,1\}^n \to \{0,1\}$ with $g(\varnothing) = 0$, $g(\{i\}) = 1$ for all $i \in [n]$, $\deg(g) \le \deg(f)$, and $\adeg(g) \le \adeg(f)$. Dropping blocks retains any smaller $n' < n$. Composing two normalized fully sensitive functions on disjoint blocks multiplies both input counts and exact degrees; composing the $3$-bit degree-$2$ function $g(x,y,z) = x+y+z-xy-xz-yz$ with itself gives $(9,4)$ (hence $B_4 \ge 9$), and composing $g$ with Kushilevitz's $(6,3)$ witness gives $(18,6)$ (hence $B_6 \ge 18$).
+
+For a degree cap $d$, write $\chi_S(X) := (-1)^{|X \cap S|}$ for the Walsh characters and define the scaled Walsh coefficients, level sums, and level energies
+\begin{equation}\label{eq:walsh}
+z_S := 2^d \E[f \chi_S] = (-1)^{|S|} \sum_{T \supseteq S} 2^{d-|T|} a_T,
+\qquad
+Z_j := \sum_{|S|=j} z_S = (-1)^j \sum_{k=j}^d 2^{d-k} \binom{k}{j} A_k,
+\qquad
+E_j := \sum_{|S|=j} z_S^2.
+\end{equation}
+Here every $z_S$ is an integer because $a_T \in \Z$ and $|T| \le d$. By Parseval's identity and $f^2 = f$,
+\begin{equation}\label{eq:parseval}
+\sum_{j=0}^d E_j = 2^d Z_0.
+\end{equation}
+Since $z_S \in \Z$, we always have $E_j \ge |Z_j|$, and at level $1$ the integer inequality $(z+1)(z+2) \ge 0$ yields $z^2 \ge -3z - 2$ and hence $E_1 \ge -3Z_1 - 2n$.
+
+We also need the following elementary Reed--Muller $3/2$-weight gap over $\F_2$ (Kasami--Tokura).
+
+\begin{lemma}[Minimal and next-minimal support over $\F_2$]\label{lem:support}
+Let $h : \F_2^N \to \F_2$ be a nonzero polynomial of degree at most $r \le N$. Then $|\operatorname{supp}(h)| \ge 2^{N-r}$. Moreover, if $|\operatorname{supp}(h)| < \frac{3}{2} \cdot 2^{N-r}$, then $|\operatorname{supp}(h)| = 2^{N-r}$. The first bound $|\operatorname{supp}(h)| \ge 2^{N-r}$ also holds over $\R$.
+\end{lemma}
+
+\begin{proof}
+Fixing coordinates outside a maximal-degree monomial of $h$ leaves a nonzero top monomial on each resulting subcube, giving $|\operatorname{supp}(h)| \ge 2^{N-r}$ over any field. Over $\F_2$, the second claim is immediate when $r = 0$ (no proper nonzero support) or $r = N$ ($2^{N-r} = 1$). Suppose $1 \le r < N$ and $0 < |\operatorname{supp}(h)| < 2^N$. Choose an affine subspace $A \subset \F_2^N$ of maximum dimension avoiding $\operatorname{supp}(h)$, say of codimension $k \ge 1$. Every other parallel coset $A + v$ meets $\operatorname{supp}(h)$, for otherwise $A \cup (A+v)$ would be a larger affine subspace avoiding $\operatorname{supp}(h)$. On the $(N - k + 1)$-dimensional affine span $B = A \cup (A+v)$, an affine change of coordinates identifies $A$ with $\{y_1 = 0\}$ without raising degree, so $h|_B(y) = y_1 \tilde{h}(y_2,\ldots)$ with $\tilde{h} \not\equiv 0$ of degree at most $r - 1$. Hence each of the $2^k - 1$ non-empty cosets contains at least $2^{(N-k)-(r-1)} = 2^{N-k-r+1}$ support points. If $k \ge 2$, then $|\operatorname{supp}(h)| \ge (2^k - 1)2^{N-k-r+1} = (2 - 2^{1-k})2^{N-r} \ge \frac{3}{2} \cdot 2^{N-r}$. If $k = 1$, then $h$ vanishes on a hyperplane and reduces to a degree-$\le (r-1)$ polynomial on the complementary $(N-1)$-dimensional affine hyperplane, finishing by induction on $(N,r)$.
+\end{proof}
+
+\section{Degree six: proof of Theorem~\texorpdfstring{\ref{thm:b6} ($B_6 \le 19$)}{1 (B6 <= 19)}}\label{sec:deg6}
+
+Suppose for contradiction that $f : \{0,1\}^{20} \to \{0,1\}$ is a normalized fully sensitive Boolean function of degree at most $6$.
+
+\begin{lemma}[Symmetry and vanishing odd spectrum]\label{lem:20sym}
+For $n \in \{19, 20\}$ and $d = 6$, set $U := -Z_1 - Z_2 + Z_3 + Z_4 - Z_5 - Z_6$, $q := \binom{n}{2} - C_2$, $p := n - C_{n-1}$, $t := C_n$, and $J := \sum_{j=1}^6 E_j - U \ge 0$. Then
+\begin{equation}\label{eq:deg6-energy}
+J = K_n - 16\bigl(q + p + (n-7)t\bigr) - (Z_0 - 28)(Z_0 - 29),
+\qquad
+K_n = 28 \cdot 29 + 16\Bigl(\binom{n}{2} + n\Bigr) - 16(n-7)n,
+\end{equation}
+with $K_{19} = 204$ and $K_{20} = 12$. When $n = 20$, necessarily $q = p = t = 0$, $J \le 12$, $25 \le Z_0 \le 32$, $C_{18} = 190$, every odd Walsh coefficient $z_S$ ($|S|$ odd) vanishes, and $C_3 = 700 + Z_0$.
+\end{lemma}
+
+\begin{proof}
+Expanding the basis vectors $A_i = \delta_{ij}$ ($0 \le j \le 6$) via~\eqref{eq:layers} and~\eqref{eq:walsh} verifies the exact linear identity
+\[
+U - 7Z_0 + 16\bigl(C_2 + C_{n-1} - (n-7)C_n\bigr) = 16(n-7)n
+\]
+for normalized functions ($C_0 = 0$, $C_1 = n$). Substituting $\sum_{j=1}^6 E_j = 64 Z_0 - Z_0^2$ from~\eqref{eq:parseval} and writing $57Z_0 - Z_0^2 = 28 \cdot 29 - (Z_0 - 28)(Z_0 - 29)$ yields~\eqref{eq:deg6-energy}. Since $E_j \ge |Z_j|$, each paired term in $J = (E_1+Z_1) + (E_2+Z_2) + (E_3-Z_3) + (E_4-Z_4) + (E_5+Z_5) + (E_6+Z_6)$ is nonnegative, so $J \ge 0$.
+
+At $n = 20$, $K_{20} = 12 < 16$ and $(Z_0 - 28)(Z_0 - 29) \ge 0$ for all integers $Z_0$, forcing $q = p = t = 0$, $J \le 12$, and $25 \le Z_0 \le 32$. Because $C_{20} = 0$ and $C_{19} = 20$, the reversed function $\bar{f}(X) := f(\bar{X})$ is also normalized fully sensitive of degree at most $6$, so applying the same deduction to $\bar{f}$ yields $C_{18} = \binom{20}{2} = 190$. Now $p(k) - p(20-k)$ is an odd polynomial about $10$ of degree at most $5$ vanishing at the six points $0,1,2,18,19,20$, so $p(k) \equiv p(20-k)$. Consequently $Z_1 = Z_3 = Z_5 = 0$.
+
+Let $g(X) := f(X) - f(\bar{X}) \in \{-1,0,1\}$. Its even Walsh terms cancel, so $\deg(g) \le 5$ and $g(X) = \frac{1}{32}\sum_{|S|\text{ odd}} z_S \chi_S(X)$. Since $Z_1 = Z_3 = Z_5 = 0$, we have $E_1 + E_3 + E_5 \le J \le 12$, giving
+\[
+\E[g^2] = \frac{E_1 + E_3 + E_5}{1024} \le \frac{12}{1024} < \frac{1}{32} = 2^{-5}.
+\]
+Because $g$ is $\{-1,0,1\}$-valued, $\E[g^2] = 2^{-20}|\operatorname{supp}(g)|$, so Lemma~\ref{lem:support} over $\R$ forces $g \equiv 0$ and thus $z_S = 0$ for every odd $|S|$. Finally, checking the seven basis vectors $A_j$ confirms
+\[
+C_3 = 468 C_0 - 92 C_1 + 13 C_2 - C_{18} + 13 C_{19} - 92 C_{20} + Z_0 = 700 + Z_0.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Hypergraph excess upper bound]\label{lem:x30}
+Let $\mathcal{H}$ be the $3$-uniform hypergraph on $[20]$ whose edges are the triples $T$ with $f(T) = 0$. For each $4$-subset $Q \subset [20]$, let $b_Q$ denote the number of edges of $\mathcal{H}$ contained in $Q$, and define $X := \sum_{|Q|=4} (b_Q - 2)_+$, where $x_+ := \max(x, 0)$. Then $|E(\mathcal{H})| \ge 408$ and $X \le 30$.
+\end{lemma}
+
+\begin{proof}
+Since $C_3 = 700 + Z_0 \le 732$, we have $|E(\mathcal{H})| = \binom{20}{3} - C_3 \ge 1140 - 732 = 408$. Because $f(\varnothing) = 0$ and $f(Y) = 1$ for $|Y| \in \{1,2\}$, M\"obius inversion~\eqref{eq:mobius} gives $a_Q = f(Q) - (4 - b_Q) + 6 - 4 = f(Q) + b_Q - 2 \ge b_Q - 2$. For every $5$-set $V$, Lemma~\ref{lem:20sym} gives $0 = z_V = -2a_V - \sum_{S \supset V,\, |S|=6} a_S$, so $a_V = -\frac{1}{2}\sum_{S \supset V} a_S$. Substituting into~\eqref{eq:walsh} for any $4$-set $Q$ (each $6$-set $S \supset Q$ contains two $5$-sets above $Q$) gives
+\[
+z_Q = 4a_Q + 2\sum_{V \supset Q} a_V + \sum_{S \supset Q} a_S = 4a_Q - \sum_{S \supset Q,\, |S|=6} a_S,
+\qquad
+z_S = a_S \quad (|S| = 6).
+\]
+Whenever $b_Q \in \{3, 4\}$, we have $a_Q \ge b_Q - 2 \ge 1$ and $3(b_Q - 2) \le 4a_Q - 1 = (z_Q - 1) + \sum_{S \supset Q} z_S \le (z_Q - 1)_+ + \sum_{S \supset Q} (z_S)_+$. Using the integer inequalities $2(v-1)_+ \le v^2 - v$ and $2v_+ \le v^2 + v$, and noting that each $6$-set contains $\binom{6}{4} = 15$ four-sets, we sum over all $Q$:
+\[
+6X \le \sum_{|Q|=4} (z_Q^2 - z_Q) + 15 \sum_{|S|=6} (z_S^2 + z_S)
+= (E_4 - Z_4) + 15(E_6 + Z_6) \le 15 J \le 180.
+\]
+Hence $X \le 30$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:b6}]
+We construct a finite flag-algebra sum-of-squares certificate proving $X > 40$ for every $3$-uniform hypergraph $\mathcal{H}$ on $20$ vertices with $|E(\mathcal{H})| \ge 408$. Fix a $4$-vertex base $Q \subset [20]$ with $t := b_Q \in \{0,1,2,3,4\}$ edges. Index the four triples of $Q$ by their omitted vertex and label the four vertices of $Q$ as $0,1,2,3$ so that the omitted vertices of the $t$ present edges come first. For any outside vertex $x \in [20] \setminus Q$, let $a(x) \in \{0,\ldots,63\}$ be the $6$-bit mask recording which edges $\{i,j,x\}$ ($0 \le i < j \le 3$, lexicographic order) lie in $\mathcal{H}$.
+
+The verifier \texttt{verify\_proskurin\_deg\_bs.py} embeds $34$ explicit integer rows $(t, w, v_0, \ldots, v_{63})$ with $t \in \{0,1,2\}$ and positive weights $w \in \Z_{>0}$ (and $G_3 = G_4 = 0$). For each $t \in \{0,\ldots,4\}$, define the symmetric $64 \times 64$ integer matrix
+\[
+G_t(a, b) := \sum_{\text{rows of type } t} w \sum_{\pi \in S_t \times S_{4-t}} v_{\pi a} v_{\pi b},
+\]
+where $\pi$ acts on $6$-bit pair masks via its induced permutation of pairs of $\{0,1,2,3\}$. Summing over $S_t \times S_{4-t}$ makes $G_t(a(x), a(y))$ independent of the labelling within the two vertex groups of $Q$. For any fixed $Q$, row, and $\pi$, letting $v_x := v_{\pi a(x)}$ across the $16$ outside vertices $x \notin Q$,
+\[
+\sum_{\{x,y\} \subset [20] \setminus Q} \bigl(v_x^2 + v_y^2 + 30 v_x v_y\bigr)
+= 15 \Biggl(\sum_{x \notin Q} v_x\Biggr)^2 \ge 0.
+\]
+Now for any $6$-subset $H \subset [20]$, let $e(H)$ be its edge count, $u(H) := \sum_{Q \subset H,\, |Q|=4} (b_Q - 2)_+$, and
+\[
+S(H) := \sum_{\substack{Q \subset H,\, |Q|=4 \\ H \setminus Q = \{x,y\}}} \Bigl(G_{b_Q}(a(x), a(x)) + G_{b_Q}(a(y), a(y)) + 30\,G_{b_Q}(a(x), a(y))\Bigr).
+\]
+Summing $S(H)$ over all $\binom{20}{6}$ six-sets counts each pair $(Q, \{x,y\})$ once, so $\E_H[S(H)] \ge 0$. On the other hand, exhaustive integer evaluation across all $2{,}136$ isomorphism classes of $6$-vertex $3$-graphs (covering all $2^{20} = 1{,}048{,}576$ labelled hypergraphs; independently re-verified without orbit reduction across every one of the $2^{20}$ masks) certifies the exact local inequality
+\begin{equation}\label{eq:flag-local}
+10^{11} u(H) - 45124002536\, e(H) + 310500000000 \ge S(H),
+\end{equation}
+with strict minimum slack $874{,}912 > 0$. Taking expectations over uniform $H \in \binom{[20]}{6}$, where $\E_H[e(H)] = 20\,|E(\mathcal{H})|/\binom{20}{3} \ge 20 \cdot 408 / 1140$ and $\E_H[u(H)] = 15 X / \binom{20}{4}$, gives
+\[
+X \ge \frac{\binom{20}{4}}{15 \cdot 10^{11}}\left(45124002536 \cdot \frac{20 \cdot 408}{\binom{20}{3}} - 310500000000\right)
+= \frac{63049904113}{1562500000} > 40,
+\]
+contradicting Lemma~\ref{lem:x30}. Thus $B_6 \le 19$; since composing the $(3,2)$ and $(6,3)$ witnesses yields $(18,6)$, $18 \le B_6 \le 19$.
+\end{proof}
+
+\section{Uniform quadratic bounds: proof of Theorem~\texorpdfstring{\ref{thm:uniform}}{2}}\label{sec:uniform}
+
+After the block-freezing reduction of Section~\ref{sec:prelim} and symmetrization~\eqref{eq:layers}, suppose there exists a normalized function on $n$ variables of exact degree $\le d$ or $1/3$-approximate degree $\le d$. Setting $P(x) := 2p(x) - 1$ (exact case, $r = 1$) or $P(x) := (6p(x) - 3)/5$ ($1/3$-approximate case, $r = 1/5$, where $p(0) \le 1/3$, $p(1) \ge 2/3$, and $-1/3 \le p(k) \le 4/3$ for all $k$), we obtain a real polynomial $P$ of degree at most $d$ satisfying
+\begin{equation}\label{eq:poly-cond}
+|P(k)| \le 1 \quad (k \in \{0,1,\ldots,n\}), \qquad P(0) \le -r, \qquad P(1) \ge r.
+\end{equation}
+To prove Theorem~\ref{thm:uniform}, it suffices to rule out~\eqref{eq:poly-cond} at the parameters in Table~\ref{tab:params} (degree $0$ is trivial, exact degrees $4,5,6$ follow from $B_4 = 9$, $B_5 \le 14$, $B_6 \le 19$ since $9, 14, 19 \le \frac{3}{5}d^2$, and exact degrees $1,2,3$ use $n = \lfloor (3d^2 + 3)/5 \rfloor + 1 \in \{2, 4, 7\}$).
+
+\begin{table}[t]
+\centering
+\caption{Parameters for the uniform interpolation proofs in Theorem~\ref{thm:uniform}.}
+\label{tab:params}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Regime & $c$ & $r$ & $b$ & $a$ & $m$ & $n$ \\
+\midrule
+Exact ($d \ge 7$) & $3/5$ & $1$ & $2$ & $13/25$ & $5$ & $\lfloor c d^2 \rfloor + 1$ \\
+Approximate ($d \ge 1$) & $317/100$ & $1/5$ & $6$ & $-1821/1000$ & $28$ & $\lfloor c d^2 \rfloor + 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Finite degrees \texorpdfstring{$1 \le d \le 127$}{1 <= d <= 127}}\label{subsec:smalld}
+For any $d+1$ distinct integer nodes $x_0 = 0$ and $2 \le x_1 < \cdots < x_d \le n$, Lagrange interpolation at $x = 1$ gives $P(1) = \sum_{i=0}^d L_i P(x_i)$ with $L_i = \prod_{j \ne i} (1 - x_j)/(x_i - x_j)$. Since $L_0 > 0$,~\eqref{eq:poly-cond} forces
+\[
+r(1 + L_0) \le P(1) - L_0 P(0) = \sum_{i=1}^d L_i P(x_i) \le \sum_{i=1}^d |L_i|.
+\]
+For all $251$ small-degree instances ($d \in \{1,2,3,7,\ldots,127\}$ exact, $1 \le d \le 127$ approximate), the verifier \nolinkurl{verify_proskurin_deg_bs.py} constructs explicit distinct integer node sets (via integer Chebyshev-grid rounding anchored at $b$ and $n$) and certifies the strict reverse inequality $\sum_{i=1}^d |L_i| < r(1 + L_0)$ in exact rational arithmetic.
+
+\subsection{Controlling inter-integer overshoots for \texorpdfstring{$d \ge 128$}{d >= 128}}\label{subsec:gaps}
+We recall Bernstein's inequality self-containedly: any real trigonometric polynomial $F$ of degree $\le d$ satisfies $\|F'\|_\infty \le d\|F\|_\infty$. Indeed, if $|F'(\theta_0)| > d\|F\|_\infty$, choosing a shifted cosine $C(\theta) = A\cos(d\theta + \phi)$ with $A > \|F\|_\infty$ slightly above $\|F\|_\infty$ such that $C(\theta_0) = F(\theta_0)$ and $C'(\theta_0)$ has the same sign as $F'(\theta_0)$ with $|C'(\theta_0)| < |F'(\theta_0)|$ creates strictly alternating signs at the $2d$ extrema of $C$ per period plus two extra crossings around $\theta_0$, yielding $> 2d$ zeros in $[0, 2\pi)$, impossible for a nonzero degree-$2d$ Laurent polynomial in $e^{\mathrm{i}\theta}$. Iterating gives $\|F^{(j)}\|_\infty \le d^j \|F\|_\infty$.
+
+\begin{lemma}[Global and interior gap bounds]\label{lem:gaps}
+Suppose $P$ has degree $\le d$ with $d \ge 128$, $n = \lfloor c d^2 \rfloor + 1$, and $|P(k)| \le 1$ for $0 \le k \le n$. Put $M := \max_{x \in [0,n]} |P(x)|$, $B := (c - 128^{-2})^{-1}$, and $\rho := \max(B^2/6,\, B/8)$. If $\rho < 1$, then $M \le M_* := (1 - \rho)^{-1}$. Moreover, for any integer $m \ge 1$ with $2m < c \cdot 128^2$ and every $x \in [m, n - m]$,
+\begin{equation}\label{eq:local-gap}
+|P(x)| \le 1 + \delta, \qquad \delta := \frac{M_*}{8m(c - m \cdot 128^{-2})}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $F(\theta) := P(n(1 - \cos\theta)/2)$, an even trigonometric polynomial of degree $\le d$ with $\|F\|_\infty = M$. Since $d\theta/dx = (x(n-x))^{-1/2}$, any interior integer cell $[k, k+1]$ ($1 \le k \le n-2$) has angular length $\Delta\theta \le (n-1)^{-1/2}$. By Rolle's theorem (subtracting a quadratic multiple vanishing at the cell endpoints), a $C^2$ function differs from its linear interpolant on an interval of length $\Delta\theta$ by at most $\|F''\|_\infty (\Delta\theta)^2/8 \le M d^2/(8(n-1)) \le M B/8$, since $n - 1 = \lfloor c d^2 \rfloor > c d^2 - 1 \ge d^2(c - 128^{-2})$. Similarly, if $[k, k+1] \subseteq [m, n-m]$, then $x(n-x) \ge m(n-m) > m d^2(c - m \cdot 128^{-2})$, giving~\eqref{eq:local-gap}.
+
+On the first cell $[0, 1]$, the angular length is $l = 2\arcsin(n^{-1/2}) \le 2(n-1)^{-1/2}$ because $\arcsin u = \int_0^u (1 - t^2)^{-1/2}\,dt \le u(1 - u^2)^{-1/2}$. If $|F|$ attains its maximum $M$ at an interior point $s \in (0, l)$, then by evenness $F'$ vanishes at the three distinct points $-s, 0, s$. Subtracting a multiple of $y(y^2 - s^2)$ and applying Rolle's theorem three times gives $|F'(y)| \le \frac{1}{6}\|F^{(4)}\|_\infty\, y|y^2 - s^2| \le \frac{1}{6} M d^4 y|y^2 - s^2|$ for $y \in [0, l]$. Integrating from $s$ to the nearer endpoint ($0$ or $l$) yields
+\[
+M - 1 \le \frac{M d^4}{24}\min\bigl(s^4,\, (l^2 - s^2)^2\bigr)
+\le \frac{M d^4 l^4}{96} \le \frac{M d^4}{6(n-1)^2} \le \frac{M B^2}{6}.
+\]
+By symmetry the same holds on $[n-1, n]$. Hence $M - 1 \le M\rho$, proving $M \le M_*$.
+\end{proof}
+
+\subsection{Shifted Chebyshev comparison aligned at an integer extremum}\label{subsec:cheb}
+For $d \ge 128$, let $T_d(\cos\theta) = \cos(d\theta)$ be the degree-$d$ Chebyshev polynomial, and put
+\[
+u := d^{-2}, \qquad h := d^2 \sin^2\frac{\pi}{2d}, \qquad \ell := \frac{b - a}{h}, \qquad L := \ell d^2, \qquad y_j := a + L \sin^2\frac{j\pi}{2d} \quad (1 \le j \le d).
+\]
+Observe that $y_1 = a + \ell h = b$ is an exact integer, so $|P(y_1)| \le 1$ with zero overshoot. Define $R(x) := -T_d(1 - 2(x-a)/L)$, which satisfies $R(y_j) = (-1)^{j+1}$ for $1 \le j \le d$. Set $C(t) := T_d(1 - 2tu)$ and $D(t) := -(1 - tu)C'(t)/2 = u(1 - tu)T_d'(1 - 2tu)$, and write $C_i := C((i-a)/\ell)$ and $D_i := D((i-a)/\ell)$ for $i \in \{0, 1\}$.
+
+Let $l_0, l_1, \ldots, l_d$ be the Lagrange interpolation weights for evaluating at $x = 1$ on the $d+1$ nodes $0, y_1, \ldots, y_d$. Since $D((x-a)/\ell)$ is proportional to $\prod_{j=1}^d (x - y_j)$ and $(1-z^2)T_d''(z) - zT_d'(z) + d^2 T_d(z) = 0$ identically, differentiating $\prod_{j=1}^d (x - y_j)$ at $y_j$ gives
+\[
+l_0 = \frac{D_1}{D_0},
+\qquad
+|l_j| = \frac{2 D_1 (y_j - a)}{y_j(y_j - 1)} \quad (1 \le j \le d-1),
+\qquad
+|l_d| = \frac{D_1 (y_d - a)}{y_d(y_d - 1)},
+\]
+with signs $\operatorname{sgn}(l_j) = (-1)^{j+1} = R(y_j)$ whenever $D_0, D_1 > 0$. Evaluating the interpolation identity on $R$ at $x = 1$ yields the closed-form weight sum
+\[
+S := \sum_{j=1}^d |l_j| = l_0 C_0 - C_1,
+\qquad
+l_1 = \frac{2 D_1 (b - a)}{b(b - 1)}.
+\]
+
+Let $\eta := 1$ in the exact case and $\eta := 0$ in the approximate case. Whenever $\ell + \eta u \le c$, we have $a + L \le L + \eta \le c d^2 < n$, so all nodes lie in $[0, n]$. Whenever $4(b-a)(1 - hu) \ge m + 1 + \max(-a, a - \eta)$, the identity $y_2 - a = L\sin^2(\pi/d) = 4(b-a)(1 - hu)$ ensures $y_j \in [m+1, n-m-1]$ for all $2 \le j \le d-2$, so their enclosing integer cells lie inside $[m, n-m]$ and Lemma~\ref{lem:gaps} gives $|P(y_j)| \le 1 + \delta$. For the final two nodes, $y_d > y_{d-1} = a + L - (b-a) \ge Y := a + 128^2 \ell - (b-a) > \max(1, -a)$, giving $|l_{d-1}| + |l_d| \le 3 D_1 (1 + |a|/Y)/(Y-1) < W := 4 D_1 (1 + |a|/Y)/(Y-1)$. Applying interpolation to $P$ at $x = 1$ under~\eqref{eq:poly-cond} therefore forces
+\begin{equation}\label{eq:cheb-margin}
+r(1 + l_0) - S \le \delta(S - l_1) + (M_* - 1) W.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+By matching coefficients in the Chebyshev differential equation with $T_d(1) = 1$,
+\[
+C(t) = \sum_{k=0}^d \frac{(-4t)^k}{(2k)!} \prod_{j=0}^{k-1}(1 - j^2 u).
+\]
+For $|t| \le 1$ and $u \in [0, 128^{-2}]$, each product lies in $[0, 1]$, and the tails of $C(t)$ and $C'(t)$ beyond $k = 12$ are bounded by $\varepsilon_{\mathrm{tail}} = 2 \cdot 13 \cdot 4^{13}/26!$ (successive term ratio $< 1/2$). Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ certifies $3.1415926535 < \pi < 3.1415926536$, and the alternating cosine series encloses $h = d^2\sin^2(\pi/(2d))$ between $v - v^2 u/3 + 2v^3 u^2/45$ and that sum minus $v^4 u^3/315$ ($v = \pi^2/4$). Subdividing $u \in [0, 128^{-2}]$ into $16$ closed rational subintervals, \texttt{verify\_proskurin\_deg\_bs.py} verifies all range conditions, $D_0, D_1, l_0, S - l_1 > 0$, and the strict violation of~\eqref{eq:cheb-margin} on every subinterval for both parameter rows of Table~\ref{tab:params}. Combined with Section~\ref{subsec:smalld} and Theorem~\ref{thm:b6}, this proves~\eqref{eq:uniform-bounds}.
+\end{proof}
+
+\section{Asymptotic upper bound for \texorpdfstring{$\mathrm{OR}_n$}{OR\_n}: proof of Theorem~\texorpdfstring{\ref{thm:or}}{3}}\label{sec:or}
+
+Fix $c := 1083/2500$, $\epsilon := 3/1000$, and $K := 31/10$. For large $n$, let $d := \lceil \sqrt{c(n-1)} \rceil$ and $y := \cos(\pi/d)$, and define the degree-$d$ polynomial
+\begin{equation}\label{eq:or-poly}
+Q(x) := T_d(x) - \epsilon \frac{(1 - x^2) T_d'(x)}{d^2(x - y)}.
+\end{equation}
+The denominator divides $(1-x^2)T_d'(x)$ since $T_d'(y) = 0$. For Hamming weight $k \in \{0,1,\ldots,n\}$, put $j := k - 1$, $x_j := 1 - 2j/(n-1)$, and $H_n := \frac{n-1}{2}(1 - y) \to H := \pi^2/(4c) \in (5, 6)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:or}]
+For $0 \le j \le n - 1$ with $j \notin \{5, 6\}$, writing $x_j = \cos\theta$ gives $Q(\cos\theta) = \cos(d\theta) - \epsilon \frac{\sin\theta}{d(x_j - y)}\sin(d\theta)$, where $\sin\theta = 2\sqrt{j(n-1-j)}/(n-1) \le 2\sqrt{j/(n-1)}$, $d \ge \sqrt{c(n-1)}$, and $x_j - y = 2(H_n - j)/(n-1)$. Hence the sine multiplier has magnitude at most $\epsilon\sqrt{j/c}/|H_n - j|$. By differentiation, $\sqrt{j}/|H - j|$ increases for $0 \le j \le 4$ and decreases for $j \ge 7$. Exact interval arithmetic in \texttt{verify\_proskurin\_deg\_bs.py} verifies $j < c K^2 (H - j)^2$ at $j = 4$ and $j = 7$, so for all sufficiently large $n$ and all $j \in \{0,\ldots,n-1\} \setminus \{5, 6\}$,
+\[
+|Q(x_j)| \le \sqrt{1 + \epsilon^2 K^2} \le R_* := 1 + \frac{\epsilon^2 K^2}{2}.
+\]
+For fixed $j \in \{-1, 5, 6\}$, setting $C_\infty(t) := \sum_{k \ge 0} (-4t)^k/(2k)!$ and $D_\infty(t) := -C_\infty'(t)/2$, uniform convergence of the Chebyshev series on $|t| < 3$ (truncation error $\le 2 \cdot 17 \cdot 12^{17}/34!$) yields
+\[
+\lim_{n\to\infty} Q(x_j) = C_\infty(cj) - \epsilon \frac{2j\,D_\infty(cj)}{H - j}.
+\]
+The verifier certifies that these limits lie strictly in $(-1, 1)$ for $j \in \{5, 6\}$ and strictly above $2 R_*$ for $j = -1$. Consequently, for all sufficiently large $n$, the degree-$d$ symmetric polynomial $P_n(k) := 1 - \frac{2}{3} Q(x_{k-1})/Q(x_{-1})$ satisfies $P_n(0) = 1/3$ and $|P_n(k) - 1| \le 1/3$ for all $1 \le k \le n$. Substituting $k = \sum_{i=1}^n x_i$ and multilinearizing shows $\adeg(\mathrm{OR}_n) \le \lceil \sqrt{c(n-1)} \rceil$, proving Theorem~\ref{thm:or}.
+\end{proof}
+
+\section{Low-degree structure: proof of Theorem~\texorpdfstring{\ref{thm:lowdeg}}{4}}\label{sec:lowdeg}
+
+\subsection{Degree five on \texorpdfstring{$14$}{14} variables (\texorpdfstring{$13 \le B_5 \le 14$}{13 <= B5 <= 14})}\label{subsec:14}
+Let $f : \{0,1\}^{14} \to \{0,1\}$ be normalized fully sensitive of degree $\le 5$, and set $q := 91 - C_2$, $p := C_{13}$, $b := 91 - q$, and $m := Z_0 \in \{0,\ldots,32\}$. Checking the six basis vectors $A_0,\ldots,A_5$ establishes the exact linear identity
+\[
+-3Z_1 + Z_2 + Z_3 - Z_4 - Z_5 - 3Z_0 + 12 C_2 + 100 C_{14} - 12 C_{13} = 1400.
+\]
+Combining~\eqref{eq:parseval}, $E_1 \ge -3Z_1 - 28$, and $E_j \ge |Z_j|$ ($j \ge 2$) gives
+\[
+0 \le 30 - 12(q + p) - 100(1 - C_{14}) - (Z_0 - 14)(Z_0 - 15),
+\]
+forcing $C_{14} = 1$ and $q + p \le 2$. Inverting the six data $(C_0, C_1, C_2, C_{13}, C_{14}, m)$ uniquely determines
+\[
+(A_0,\ldots,A_5) = (0,\, 14,\, b - 182,\, 582 - 4b - p + m,\, -683 + 5b + 3p - 2m,\, 270 - 2b - 2p + m).
+\]
+Define $h(X) := f(X) + f(\bar{X}) - 1 \in \{-1, 0, 1\}$. Its odd Walsh terms cancel, so $\deg(h) \le 4$ (and hence $\deg_{\F_2}(h \bmod 2) \le 4$) and $16 h(X) = (m - 16) + \sum_{|S|\in\{2,4\}} z_S \chi_S(X)$. By~\eqref{eq:parseval} and $E_1 \ge -3Z_1 - 28$,
+\[
+E := 256 \E[h^2] = (m - 16)^2 + E_2 + E_4 = 256 - E_1 - E_3 - E_5 \le L := 256 + 3Z_1 + 28 - |Z_3| - |Z_5|.
+\]
+Requiring $0 \le C_k \le \binom{14}{k}$ and $L \ge (m - 16)^2 + |Z_2| + |Z_4|$ leaves exactly $29$ tuples (matching~\cite{Eriksson2026a}). Three additional necessary conditions eliminate $19$ of them:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Layer-agreement test:} Since $|h(X)| = h(X)^2$, triangle inequality per layer yields $64 L \ge 64 E \ge \sum_{k=0}^{14} |C_k + C_{14-k} - \binom{14}{k}|$.
+\item \emph{Binary $3/2$-support test:} Applying Lemma~\ref{lem:support} to $h \bmod 2$ ($N = 14$, $r = 4$) shows that $|\operatorname{supp}(h)| \in \{0, 2^{10}\} \cup [\frac{3}{2} \cdot 2^{10}, 2^{14}]$, so $E \in \{0, 16\} \cup [24, 256]$. Thus $L < 16$ forces $h \equiv 0$ (hence $p = 0$, $C_{12} = q$, $m = 16$). If $L < 24$ and $p > 0$, then some singleton $\{u\}$ has $h(\{u\}) = 1$, forcing $E = 16$ and $|\operatorname{supp}(h)| = 2^{10}$; if $m < 16$, then $\E[h] = (m-16)/16 \le -1/16$ would force $h = -1$ on all of $\operatorname{supp}(h)$, contradicting $h(\{u\}) = 1$.
+\item \emph{Exact Fourier alignment at $(q, p, m) = (0, 2, 16)$:} Here $L < 24$, $Z_2 = 8$, $Z_4 = -8$, and $E = E_2 + E_4 = 16$. At both singletons $\{u\}, \{v\}$ with $h = 1$, we have $\sum_{|S|\in\{2,4\}} z_S \chi_S(\{u\}) = \sum_{|S|\in\{2,4\}} z_S \chi_S(\{v\}) = 16 = \sum z_S^2$, forcing $16$ active terms with $z_S = \chi_S(\{u\}) = \chi_S(\{v\}) \in \{\pm 1\}$. Since $Z_2 = 8$ and $Z_4 = -8$, there are exactly $8$ active pairs disjoint from $\{u, v\}$ (with $z_S = +1$) and $8$ active $4$-sets containing $\{u, v\}$ (with $z_S = -1$). Flipping any outside bit $w \notin \{u,v\}$ at $\{u\}$ gives $h(\{u,w\}) \in \{0, 1\}$ (since $q = 0$), so $16(1 - h(\{u,w\})) = 2\,|\{S \text{ active} : w \in S\}| \in \{0, 16\}$. Each active outside bit therefore occurs in exactly $8$ active sets. Because the total number of outside-bit incidences is $8 \cdot 2 + 8 \cdot 2 = 32$, only $4$ outside bits occur, which cannot carry $8 > \binom{4}{2}$ distinct pairs.
+\end{enumerate}
+Exhaustive enumeration over $0 \le q + p \le 2$, $0 \le m \le 32$ in \texttt{verify\_proskurin\_deg\_bs.py} leaves precisely the $10$ profiles in Table~\ref{tab:14profiles}. Exhaustive evaluation and M\"obius inversion on all $8{,}192$ inputs also confirm Wei's $13$-bit degree-$5$ witness~\cite{Wei2026}, giving $13 \le B_5 \le 14$.
+
+\begin{table}[t]
+\centering
+\caption{The $10$ remaining necessary layer profiles $(q, p, m, C_3, C_{12})$ for a hypothetical $(14,5)$ normalized fully sensitive Boolean function.}
+\label{tab:14profiles}
+\small
+\begin{tabular}{@{}rrrrr@{\qquad\qquad}rrrrr@{}}
+\toprule
+$q$ & $p$ & $m$ & $C_3$ & $C_{12}$ & $q$ & $p$ & $m$ & $C_3$ & $C_{12}$ \\
+\midrule
+$0$ & $0$ & $16$ & $234$ & $0$ & $0$ & $1$ & $17$ & $234$ & $9$ \\
+$0$ & $0$ & $17$ & $235$ & $1$ & $0$ & $2$ & $15$ & $231$ & $15$ \\
+$0$ & $1$ & $14$ & $231$ & $6$ & $1$ & $0$ & $15$ & $225$ & $0$ \\
+$0$ & $1$ & $15$ & $232$ & $7$ & $1$ & $0$ & $16$ & $226$ & $1$ \\
+$0$ & $1$ & $16$ & $233$ & $8$ & $2$ & $0$ & $16$ & $218$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Degree four on \texorpdfstring{$10$}{10} variables (\texorpdfstring{$B_4 = 9$}{B4 = 9}) and the rank-\texorpdfstring{$75$}{75} saturated lattice}\label{subsec:10}
+Interpolating $p(1)$ at nodes $(0,2,5,8,10)$ uses weights $(63/200,\, 7/8,\, -7/25,\, 1/8,\, -7/200)$. Since $p(0) = 0$ and $0 \le p(k) \le 1$, attaining $p(1) = 1$ forces $p(2) = p(8) = 1$ and $p(5) = p(10) = 0$, uniquely fixing $p(x) = x(10-x)(x-5)^2/144$ with layer counts $(0,10,45,70,35,0,35,70,45,10,0)$ and constant layers $\{0,1,2,5,8,9,10\}$ ($364$ points). Restricting two variables to $0$ preserves the means $(0,1,1,0,1)$ at weights $(0,1,2,5,8)$ on the remaining $8$ variables, uniquely forcing the same quartic and triple count $\binom{8}{3}p(3) = 98/3 \notin \Z$, reproducing Amano's obstruction~\cite{Amano2010} ($B_4 = 9$, with no integer solution of degree $\le 4$ matching the fixed layers).
+
+Let $H$ be any difference of two degree-$\le 4$ solutions matching the $364$ fixed values. Vanishing on weights $\le 2$ leaves only triple coefficients $v_T$ and quadruple coefficients $w_U$. Because the $5$-set vs.\ $4$-set inclusion matrix has full column rank $210$, vanishing on weight $5$ uniquely forces $w_U = -\frac{1}{2}\sum_{T \subset U} v_T$, whence $H(X) = \frac{5 - |X|}{2}\sum_{T \subseteq X} v_T$. Vanishing on weights $\{8, 9, 10\}$ is equivalent to $\sum_{T \supset P} v_T = 0$ for all $\binom{10}{2} = 45$ pairs $P$ (inclusion-exclusion also yields $\sum_{T \subseteq \bar{X}} v_T = -\sum_{T \subseteq X} v_T$, forcing complement invariance $H(\bar{X}) = H(X)$). The pair-inclusion matrix has rank $45$, so the homogeneous kernel has dimension $120 - 45 = 75$ (evaluation rank $386 - 75 = 311$; equivalently Walsh rank $660 - 75 = 585$ on the $660$ free inputs).
+
+Indexing coordinates by $0,\ldots,9$, for each of the $75$ triples $b_0 < b_1 < b_2$ satisfying $b_j \ge 2j + 1$, let $a_0 < a_1 < a_2$ be the first three unused coordinates and form the triple-coefficient vector of $\prod_{j=0}^2 (x_{b_j} - x_{a_j})$. Each pair sum vanishes identically, and in increasing bitmask order the leading triple is $\{b_0,b_1,b_2\}$ with coefficient $1$ ($a_j < b_j$), giving a unit-triangular $75 \times 75$ minor spanning the entire integer pair-sum kernel. An element $H$ is integer-valued iff $v \in \Z^{120}$ and $\sum_{T \subset U} v_T \equiv 0 \pmod 2$ for every quadruple $U$. Performing unimodular integer column elimination modulo $2$ on the $75$ quadruple-parity columns reveals exact $\F_2$-rank $48$; doubling precisely those $48$ pivot columns yields a certified rank-$75$ basis of the entire homogeneous integer lattice (triple projection index $2^{48}$), proving Theorem~\ref{thm:lowdeg}(b).
+
+\section{Exact verification and reproducibility}\label{sec:verify}
+
+The bundled standalone Python~3 script \nolinkurl{verify_proskurin_deg_bs.py} (597 lines, SHA-256 digest \texttt{f2138c381a49a994017b3c0408ea97b8}\penalty0\texttt{49749e5a6489d09290db2e19d7a9d834}) uses only the standard library (\texttt{fractions}, \texttt{itertools}, \texttt{math}, \texttt{resource}, \texttt{sys}), zero floating-point literals or calls, zero \texttt{assert} statements (raising explicit \texttt{ArithmeticError} on any violation), and enforces \texttt{RLIMIT\_AS = 235\_000\_000} bytes internally. Running
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 -I -B verify_proskurin_deg_bs.py
+prlimit --as=235000000:235000000 python3 -I -B -O verify_proskurin_deg_bs.py
+\end{verbatim}
+executes in $3.90\,\mathrm{s}$ (peak RSS $72.1\,\mathrm{MiB}$) in normal mode and $4.13\,\mathrm{s}$ ($72.0\,\mathrm{MiB}$) under \texttt{-O} with byte-identical \texttt{PASS} output (passing \texttt{--basis} prints all $75$ integer lattice directions). It certifies: (1) the $(10,4)$ obstruction ($98/3$), ranks $311$ and $585$, parity rank $48$, and all $75$ lattice directions; (2) exhaustive M\"obius inversion and reconstruction for the $(6,3)$, $(9,4)$, and $(13,5)$ witnesses; (3) the $(14,5)$ energy identity and reduction from $29$ to $10$ profiles; (4) the $(20,6)$ spectral identities and $34$-row flag-algebra inequality across all $2{,}136$ orbits covering $2^{20}$ hypergraphs (minimum margin $874{,}912$, independently cross-checked without orbit reduction over all $1{,}048{,}576$ labelled hypergraphs); (5) all $251$ rational interpolation duals ($d \le 127$) and all $16$ interval subdivisions ($d \ge 128$) for both rows of Table~\ref{tab:params}; and (6) the exact $\mathrm{OR}_n$ limit enclosures at $c = 1083/2500$.
+
+\begin{thebibliography}{12}
+
+\bibitem{Amano2010}
+K.~Amano,
+\emph{On the relationship between degree and sensitivity of Boolean functions},
+Bull.\ Eur.\ Assoc.\ Theor.\ Comput.\ Sci.\ EATCS \textbf{101} (2010), 178--195.
+
+\bibitem{Eriksson2026a}
+L.~Eriksson,
+\emph{Granular Parseval pruning for degree-$5$ fully sensitive Boolean functions},
+unreviewed working paper, December 2026,
+\url{https://airr.science/papers/ARR-2026-783NR17VBE9XSVWM/}.
+
+\bibitem{Eriksson2026b}
+L.~Eriksson,
+\emph{Shifted Chebyshev comparison for Boolean degree and sensitivity},
+unreviewed working paper, December 2026,
+\url{https://airr.science/papers/ARR-2026-29QE0DRE749P89CT/}.
+
+\bibitem{Eriksson2026c}
+L.~Eriksson,
+\emph{Interpolation bounds for approximate degree and block sensitivity},
+unreviewed working paper, December 2026,
+\url{https://airr.science/papers/ARR-2026-568YCM78D888RS02/}.
+
+\bibitem{Eriksson2026d}
+L.~Eriksson,
+\emph{Asymptotic exact-degree constants for Boolean sensitivity},
+unreviewed working paper, December 2026,
+\url{https://airr.science/papers/ARR-2026-108H82307J8WMRKW/}.
+
+\bibitem{HKP2011}
+P.~Hatami, R.~Kulkarni, and D.~Pankratov,
+\emph{Variations on the sensitivity conjecture},
+Theory Comput.\ Grad.\ Surv.\ \textbf{4} (2011), 1--27.
+
+\bibitem{NS1994}
+N.~Nisan and M.~Szegedy,
+\emph{On the degree of Boolean functions as real polynomials},
+Comput.\ Complexity \textbf{4} (1994), 301--313.
+
+\bibitem{NW1995}
+N.~Nisan and A.~Wigderson,
+\emph{On rank vs.\ communication complexity},
+Combinatorica \textbf{15} (1995), 557--565.
+
+\bibitem{Proskurin2021}
+A.~Proskurin,
+\emph{Boolean functions of low degree with high block sensitivity},
+preprint, 2021,
+\href{https://arxiv.org/abs/2101.08600}{arXiv:2101.08600v2}.
+
+\bibitem{Tal2013}
+A.~Tal,
+\emph{Properties and applications of Boolean function composition},
+in \emph{Proc.\ 4th Innovations in Theoretical Computer Science (ITCS 2013)}, ACM, 2013, pp.~441--454.
+
+\bibitem{Wei2026}
+Z.~Wei,
+\emph{Formalization of degree--sensitivity bounds in Lean~4},
+repository, 2026,
+\url{https://github.com/exusiaiwei/degree-sensitivity-lean}.
+
+\bibitem{Wellens2022}
+J.~Wellens,
+\emph{Relationships between the number of inputs and other complexity measures of Boolean functions},
+Discrete Anal.\ (2022), Paper~19, 21~pp.,
+\href{https://arxiv.org/abs/2005.00566}{arXiv:2005.00566v2}.
+
+\end{thebibliography}
+
+\end{document}
