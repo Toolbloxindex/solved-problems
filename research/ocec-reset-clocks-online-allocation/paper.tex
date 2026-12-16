@@ -1,0 +1,566 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Bernoulli Reset Clocks and History-Dependent Machine Prices for Online Resource Allocation},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online resource allocation, online correlated exponential clocks, unrelated machines, AdWords, display ads, negative association}
+}
+
+\title[Reset Clocks and History-Dependent Machine Prices]{Bernoulli Reset Clocks and History-Dependent Machine Prices for Online Resource Allocation}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 68W25, 90C27, 60E15}
+\keywords{online resource allocation, online correlated exponential clocks, squared-load balancing, AdWords, edge-weighted online matching, negative association}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent cross-family adversarial auditing, exposition, and exact verification scripting. Every finite algebraic, polynomial, grid, and finite-model certificate is verified without floating-point arithmetic, true divisions on raw integers, or assertion statements by the bundled standalone Python script \texttt{verify\_ocec\_bounds.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish three improved competitive guarantees for adversarial online resource allocation against an oblivious input sequence, using Online Correlated Exponential Clocks (OCEC) together with new negatively associated clock generators, surviving-state invariants, and history-dependent dual prices. First, for online load balancing on unrelated machines under the sum-of-squares objective, we prove an upper bound of $457/100 = 4.57$ relative to the offline integral optimum (and to the convex relaxation), lowering the recent $4.69$ guarantee by $0.12$ via an exact two-interval covariance separation, three size-dependent correlation thresholds, discounted-history machine pricing, and an explicit boundary-discontinuity certificate. Second, for general-bid online budgeted allocation (AdWords) without small-bid restrictions, we introduce a request-level Bernoulli reset clock generator proved negatively associated from a self-contained disjoint-occurrence argument, establish a cumulative surviving-state bound with exponent $7/10$, and certify a degree-$8$ Bernstein potential yielding expected capped revenue at least $13291/25000 = 0.53164$ times the linear programming relaxation (improving $0.530$). Third, for edge-weighted online bipartite matching with free disposal (Display Ads), tuning the Bernoulli reset clock at rate $114/25$ certifies expected value at least $55630187/10^8 = 0.55630187$ times the matching relaxation (slightly refining $0.5562978\ldots$), while an $O(x^2)$ coupling shows that replacing first age by largest or total age at fixed Poisson rate leaves the first-order comparison kernel unchanged. All finite certificates are verified in exact integer and rational arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Online resource allocation models irrevocable sequential assignment of arriving requests $j \in J$ to offline resources $i \in I$ under an oblivious adversary. Building on multiway online correlated selection \cite{FHTZ22,BC21,GHH21,CHS24}, Huang, Patton, Yang, and Zhao \cite{HPYZ26} unified relax-and-round methods through \emph{Online Correlated Exponential Clocks} (OCEC): each resource $i$ independently runs a private generator returning negatively associated exponential clocks $Y_{ij} \sim \mathrm{Exp}(x_{ij})$ from the fractional masses $x_{ij} \in [0,1]$, and request $j$ goes to the minimum clock (against an independent discard clock of rate $1 - \sum_i x_{ij}$). Using a single stationary First-Age Poisson generator at rate $\lambda = 4.5$, \cite{HPYZ26} obtained three state-of-the-art guarantees: $4.69$ for unrelated-machine online squared-load balancing (improving $5$ \cite{Car08} and $4.9843$ \cite{BK27}), $0.530$ for general-bid AdWords relative to the linear programming relaxation (improving $0.504$ \cite{CHS24}), and $\Gamma_\star \approx 0.5562978695$ for edge-weighted online bipartite matching with free disposal, also called Display Ads (improving $0.5368$ \cite{BC21} and concurrent $0.556195$ \cite{FH26}).
+
+In this paper we advance all three guarantees within an explicit, self-contained, exact-arithmetic framework. Our main results are summarized in Theorem~\ref{thm:main} and Table~\ref{tab:summary}.
+
+\begin{theorem}\label{thm:main}
+For every finite input sequence fixed independently of the algorithm's internal random bits, the ideal real-valued online algorithms constructed in Sections~\ref{sec:display}--\ref{sec:loads} achieve the following guarantees in expectation:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Unrelated-machine squared-load balancing:} For arbitrary nonnegative job sizes $p_{ij} \in [0,\infty]$ such that every job has at least one finite-size machine, the expected sum of squared machine loads satisfies
+\[
+\mathbb{E}\Bigl[\sum_{i \in I} L_i^2\Bigr] \le \frac{457}{100}\,\mathrm{OPT} = 4.57\,\mathrm{OPT},
+\]
+and the same bound holds relative to the convex relaxation of Section~\ref{sec:loads}.
+\item \emph{General-bid AdWords:} For arbitrary nonnegative budgets $B_i$ and bids $b_{ij}$ capped at $B_i$, without small-bid assumptions, the expected capped revenue is at least
+\[
+\frac{13291}{25000}\,\mathrm{LP}_{\mathrm{AW}} = 0.53164\,\mathrm{LP}_{\mathrm{AW}}.
+\]
+\item \emph{Display Ads (edge-weighted matching with free disposal):} For arbitrary nonnegative edge weights $w_{ij}$, the expected retained weight (keeping the heaviest assigned edge per offline vertex) is at least
+\[
+\frac{55630187}{10^8}\,\mathrm{LP}_{\mathrm{M}} = 0.55630187\,\mathrm{LP}_{\mathrm{M}}.
+\]
+The same guarantee holds on unit-weight instances (discarding repeated wins at already matched vertices without altering future clocks).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Comparison with prior online guarantees and structural ceilings.}
+\label{tab:summary}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Problem & Prior best & This work & Structural context \\
+\midrule
+Unrelated $\sum L_i^2$ (vs.\ $\mathrm{OPT}$) & $4.69$ \cite{HPYZ26} ($4.9843$ \cite{BK27}) & $\mathbf{457/100 = 4.57}$ & $-0.12$ reduction \\
+General-bid AdWords (vs.\ $\mathrm{LP}$) & $0.530$ \cite{HPYZ26} ($0.504$ \cite{CHS24}) & $\mathbf{13291/25000 = 0.53164}$ & Universal UB $< 0.631896$ \cite{Cor26} \\
+Display Ads (vs.\ $\mathrm{LP}$) & $0.5562978\ldots$ \cite{HPYZ26} ($0.556195$ \cite{FH26}) & $\mathbf{55630187/10^8}$ & OCEC ceiling $< 0.578438$ \cite{Cor26} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope, limitations, and relation to ceilings]\label{rem:scope}
+The largest quantitative advance is the $0.12$ reduction for unrelated-machine squared-load balancing ($4.69 \to 4.57$), followed by $+0.00164$ for general-bid AdWords ($0.530 \to 0.53164$). For Display Ads, $0.55630187$ is a tight refinement ($+4.0 \times 10^{-6}$) of the unrounded value $\Gamma_\star \approx 0.55629787$ in \cite{HPYZ26}, obtained by a simpler request-level Bernoulli reset generator at rate $\lambda = 114/25$; no superiority over optimally tuned first-age clocks is claimed, and on unweighted bipartite matching the guarantee applies strictly to this algorithm (not improving classical Ranking $1-1/e$ \cite{KVV90}). In \cite{Cor26}, Correia proved that every independent per-vertex diffuse-score / OCEC algorithm has limiting ratio strictly below $578437631/10^9 < 0.578438$ on unit-weight upper-triangular graphs, and that general-bid AdWords is universally bounded strictly below $78987/125000 = 0.631896$; our algorithms operate cleanly below both ceilings. As in \cite{HPYZ26}, the online algorithms are analyzed in the ideal real-number model (exact sampling and exact optimization of explicit continuous objectives over compact simplices), with no finite-precision runtime guarantee claimed for the online execution itself. Every finite numerical inequality entering the proof is verified rigorously in exact integer and rational arithmetic by \texttt{verify\_ocec\_bounds.py}.
+\end{remark}
+
+\subsection*{Overview of new techniques}
+Three structural innovations drive Theorem~\ref{thm:main}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Request-level Bernoulli reset clocks (Section~\ref{sec:reset}):} Instead of tracking a continuous Poisson timeline for advertising, each resource maintains a single stationary state $Z \sim \mathrm{Unif}[0,1]$. On a request with deterministic parameter $v \in (0,1)$ and $p = 1 - v$, a fresh $\mathrm{Bern}(p)$ bit outputs rank $1 - pZ$ and resets $Z$ uniformly in $[v,1]$ on $1$, or outputs a fresh rank in $[0,v]$ and contracts $Z \gets vZ$ on $0$. A direct Reimer/BKR disjoint-certificate proof establishes negative association for \emph{arbitrary} deterministic schedules $(v_j)$, simplifying both the finite-request analytic kernels ($v = e^{-\lambda x}$ in Display Ads) and the non-exponential schedule ($v = (1-x)^5$ in AdWords).
+\item \emph{Cumulative surviving-state invariant and dual integration (Section~\ref{sec:adwords}):} For AdWords, we show that the uncovered zero-large-win measure $\nu_0$ preserves not only the star-shaped tail monotonicity ($P(z)/z$ nonincreasing) but also the global cumulative upper bound $P_{\nu_0}(z) \le z^{7/10}\nu_0(1)$, eliminating any unjustified pointwise density lower bound on reset intervals. Combined with an explicit discrete dual integration certificate, degree-$8$ Bernstein knot potentials, and exact cubic-Bernstein interpolation over mass panels, this certifies $13291/25000 = 0.53164$.
+\item \emph{Separated two-interval covariance, three-tier thresholds, and discounted-history pricing (Section~\ref{sec:loads}):} For unrelated-machine squared loads under First-Age Poisson OCEC ($\lambda = 9/2$), we derive an exact product-kernel representation $-\operatorname{Cov}(X_I, X_J) = \int_I \int_J A_x(u - \inf I) H_y(w - u)\,dw\,du$, decouple earlier and later interval-mass errors across three job-to-price ranges ($X \in \{0.06, 0.12, 0.18\}$), absorb an exponentially discounted history $\int K(s) f(s)\,ds$ directly into the dual price parameter $\alpha$, and certify the upward price discontinuity at each switching mass $x = X$ via the sharp logarithmic-decay estimate $-K' \ge (7/2)K \implies C \ge 5R$. We also prove (Proposition~\ref{prop:infinitesimal}) that switching first age to largest or total age at fixed Poisson rate changes single-request fresh-comparison kernels only by $O(x^2)$.
+\end{enumerate}
+
+\section{Negative association, disjoint certificates, and races}\label{sec:prelim}
+
+All inputs and fractional decisions are fixed independently of private clock randomness; any external randomization over schedules (as in Section~\ref{sec:adwords}) is conditioned on explicitly. A finite real random vector $X = (X_1,\dots,X_m)$ is \emph{negatively associated} (NA) if $\operatorname{Cov}(f(X_A), g(X_B)) \le 0$ for every pair of disjoint index sets $A, B$ and bounded nondecreasing Borel functions $f, g$ \cite{JDP83}. Shifting to nonnegative functions and integrating over level sets shows that checking nondecreasing events suffices; truncation then recovers integrable versions.
+
+\begin{lemma}[Finite product disjoint-occurrence inequality]\label{lem:bkr}
+Let $\mu = \bigotimes_{i=1}^d \mu_i$ be a finite product of finite probability laws, and let $E \square F$ denote the event that $E$ and $F$ admit disjoint coordinate certificates at the same outcome (where a certificate fixes coordinate values forcing the event regardless of unspecified coordinates). Then $\mu(E \square F) \le \mu(E)\mu(F)$.
+\end{lemma}
+
+\begin{proof}
+We first prove the unweighted counting inequality $|E \square F| \le |E \cap \overline{F}|$ on the binary cube $\{0,1\}^d$, where $\overline{F}$ flips every bit of every element of $F$. On $\mathbb{R}^{2^d}$ with tensor basis $e_w = \bigotimes_{i=1}^d e_{w_i}$, define $T_t = (1-t)I + tJ$ on each factor $\mathbb{R}^2$, where $J$ swaps $e_0$ and $e_1$. For $t \ne 1/2$, $T_t$ is invertible. Put $U_1 = \mathrm{span}\{e_u : u \in E\}$ and $U_2(t) = \mathrm{span}\{T_t^{\otimes d} e_u : u \in F\}$. For each $w \in E \square F$, fix disjoint certificates $C_1(w), C_2(w)$ and define
+\[
+v_w(t) = \Bigl(\bigotimes_{i \in C_2(w)} T_t e_{w_i}\Bigr) \otimes \Bigl(\bigotimes_{i \notin C_2(w)} e_{w_i}\Bigr).
+\]
+Every basis term in $v_w(t)$ agrees with $w$ on $C_1(w)$, so $v_w(t) \in U_1$. For $t \ne 1/2$, every basis term in $(T_t^{-1})^{\otimes d} v_w(t)$ agrees with $w$ on $C_2(w)$, so $(T_t^{-1})^{\otimes d} v_w(t) \in \mathrm{span}\{e_u : u \in F\}$ and hence $v_w(t) \in U_2(t)$. At $t = 0$, the vectors $v_w(0) = e_w$ ($w \in E \square F$) are linearly independent, so a corresponding $|E \square F| \times |E \square F|$ minor is a nonzero polynomial in $t$; thus $\dim(U_1 \cap U_2(t)) \ge |E \square F|$ for all but finitely many $t$. Meanwhile, the matrix concatenating the generators of $U_1$ and $U_2(t)$ has polynomial entries, so its rank for all but finitely many $t$ is at least its rank at $t = 1$, namely $\dim(U_1 + U_2(1)) = |E \cup \overline{F}|$. Since $\dim U_1 = |E|$ and $\dim U_2(t) = |F|$ for $t \ne 1/2$, Grassmann's identity gives for generic $t$:
+\[
+|E \square F| \le |E| + |F| - \dim(U_1 + U_2(t)) \le |E| + |F| - |E \cup \overline{F}| = |E \cap \overline{F}|.
+\]
+The case $d = 0$ is immediate. For a general finite product $\mu = \bigotimes_{i=1}^d \mu_i$, draw two independent copies $(X, X') \sim \mu \otimes \mu$ and condition on the unordered pair $\{X_i, X'_i\}$ at each coordinate. On the set $I$ of coordinates with $X_i \ne X'_i$, orient the pair by independent fair bits $w \in \{0,1\}^I$ so that $X'$ takes the flipped orientation $\overline{w}$. Deleting coordinates outside $I$ preserves disjoint certificates, so the cube inequality bounds $\Pr(X \in E \square F \mid \text{pairs})$ by $\Pr(X \in E,\, X' \in F \mid \text{pairs})$. Averaging yields $\mu(E \square F) \le \mu(E)\mu(F)$.
+\end{proof}
+
+\begin{lemma}[Closure properties of negative association]\label{lem:na-closure}
+Negative association is preserved under independent unions, concordant nondecreasing (or concordant nonincreasing) Borel maps of disjoint coordinate blocks, and almost-sure limits of finite-dimensional vectors (including monotone compactifications of extended-valued coordinates).
+\end{lemma}
+
+\begin{proof}
+Independent unions follow by conditioning on the second vector, applying NA to the first, and then applying NA to the two resulting conditional expectations on disjoint blocks of the second. Block maps follow by composition (and negating both test functions for nonincreasing maps). For almost-sure limits $X^{(m)} \to X$ in $\mathbb{R}^k$, bounded continuous nondecreasing tests pass to the limit by dominated convergence. For any Borel upper event $E$ and $\varepsilon > 0$, inner regularity yields a compact $K \subseteq E$ with $\Pr(E \setminus K) < \varepsilon$; its upward closure $C = K + [0,\infty)^k$ is closed and contained in $E$, and the continuous nondecreasing functions $h_r(x) = (1 - r\,\mathrm{dist}(x, C))_+$ decrease pointwise to $\mathbf{1}_C$ (as increasing a point cannot increase distance to an upper set). Approximating both events in this way and sending $\varepsilon \to 0$ completes the proof.
+\end{proof}
+
+\begin{lemma}[OCEC races and fresh-competitor comparison \cite{HPYZ26}]\label{lem:races}
+Suppose each resource $i \in I$ runs an independent private generator producing NA uniform ranks $U_{ij} \sim \mathrm{Unif}[0,1]$ on positive masses $x_{ij} \in (0,1]$ (with $\sum_{i \in I} x_{ij} \le 1$ per request $j$) and clocks $Y_{ij} = -\log(U_{ij})/x_{ij} \sim \mathrm{Exp}(x_{ij})$ (and $Y_{ij} = \infty$ if $x_{ij} = 0$). Each request $j$ is allocated to $\arg\min_i Y_{ij}$ if this minimum lies below an independent discard clock $\overline{Y}_j \sim \mathrm{Exp}(1 - \sum_i x_{ij})$. Let $S_i$ be the set of requests allocated to resource $i$, and let $S_i^{\mathrm{ind}} = \{j : Y_{ij} < Z_{ij}\}$ where $Z_{ij} \sim \mathrm{Exp}(1 - x_{ij})$ are fresh independent competing clocks. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Pr(j \in S_i) = x_{ij}$ for all $i, j$, and $\Pr(j \in S_i^{\mathrm{ind}} \mid U_{ij}) = U_{ij}^{(1 - x_{ij})/x_{ij}}$ for $x_{ij} > 0$.
+\item $\mathbb{E}[f(S_i)] \ge \mathbb{E}[f(S_i^{\mathrm{ind}})]$ for every submodular $f : 2^J \to \mathbb{R}$, and $\mathbb{E}[f(S_i)] \le \mathbb{E}[f(S_i^{\mathrm{ind}})]$ for every supermodular $f$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (i) holds because the competing clocks for resource $i$ on request $j$ are independent exponentials of total rate $1 - x_{ij}$, so $\int_0^\infty x e^{-xt} e^{-(1-x)t}\,dt = x$ and $\Pr(Z_{ij} > -\log(u)/x) = u^{(1-x)/x}$ (including $x = 1$, where $Z_{ij} = \infty$). For (ii), condition on resource $i$'s full clock vector $Y_i$. The indicators $\mathbf{1}\{j \in S_i\} = \mathbf{1}\{\min(\min_{i' \ne i} Y_{i'j}, \overline{Y}_j) > Y_{ij}\}$ are nondecreasing functions of disjoint blocks of the remaining clocks, hence NA by Lemma~\ref{lem:na-closure}, with the same conditional marginals as $\mathbf{1}\{j \in S_i^{\mathrm{ind}}\}$. Replacing one indicator at a time by an independent copy changes expected $f$ by minus the covariance of that indicator with its marginal increment on the remaining indicators; since submodularity makes this marginal increment nonincreasing, NA ensures the change is nonpositive. Iterating via independent unions and unconditioning proves (ii) (reversing signs for supermodular $f$).
+\end{proof}
+
+By inspection of increments, maximum-weight coverage (Display Ads) and capped sums of nonnegative payments (AdWords) are submodular, whereas squared sums of nonnegative job sizes are supermodular.
+
+\section{A Bernoulli reset clock for advertising}\label{sec:reset}
+
+We now construct our request-level reset clock generator. Fix a deterministic parameter sequence $(v_j)_{j \ge 1}$ in $(0,1)$ and set $p_j = 1 - v_j$. Maintain a hidden state $Z \in [0,1]$, initialized as $Z_0 \sim \mathrm{Unif}[0,1]$. At each positive request $j$, draw three mutually independent fresh variables independent of the past: $B_j \sim \mathrm{Bern}(p_j)$, $V_j \sim \mathrm{Unif}[0,1]$, and $M_j \sim \mathrm{Unif}[0,1]$. Set
+\begin{equation}\label{eq:reset-def}
+(U_j, Z_j) =
+\begin{cases}
+\bigl(1 - p_j Z_{j-1},\; v_j + p_j M_j\bigr), & B_j = 1,\\
+\bigl(v_j V_j,\; v_j Z_{j-1}\bigr), & B_j = 0,
+\end{cases}
+\end{equation}
+and return clock $Y_j = -\log(U_j)/x_j$. At $x_j = 0$, return $Y_j = \infty$ without modifying $Z$.
+
+\begin{proposition}[Stationarity and negative association of reset clocks]\label{prop:reset-na}
+Under \eqref{eq:reset-def} for any deterministic parameter sequence $(v_j)$ in $(0,1)$, each state $Z_j$ and each rank $U_j$ is $\mathrm{Unif}[0,1]$, and the output clocks $(Y_1,\dots,Y_n)$ are negatively associated (including when interleaved with a fixed deterministic subsequence of independent fresh clocks that freeze $Z$).
+\end{proposition}
+
+\begin{proof}
+Stationarity follows by induction on $j$: if $Z_{j-1} \sim \mathrm{Unif}[0,1]$, then $1 - p_j Z_{j-1}$ and $v_j + p_j M_j$ are uniform on $[v_j, 1]$ (selected with probability $p_j$), while $v_j V_j$ and $v_j Z_{j-1}$ are uniform on $[0, v_j]$ (selected with probability $v_j$), so both $U_j$ and $Z_j$ are $\mathrm{Unif}[0,1]$.
+
+To prove NA of $(U_1,\dots,U_n)$, first quantize $Z_0$ and all uniforms $V_j, M_j$ downward onto a dyadic mesh of step $2^{-m}$, leaving the bits $B_j$ unchanged. Since all mesh values lie in $[0,1]$, every state satisfies $Z_k \in [0,1]$; moreover, $Z_k \le v_k$ whenever $B_k = 0$ and $Z_k = v_k + p_k \widetilde{M}_k \ge v_k$ whenever $B_k = 1$. Consider any upper event on ranks, specified by lower thresholds on observed values $U_j$. We assign a certificate to each index $j$:
+\begin{itemize}
+\item If $B_j = 0$, certify only $\widetilde{V}_j$. Keeping $B_j = 0$ fixes $U_j = v_j \widetilde{V}_j$; flipping $B_j$ to $1$ yields $1 - p_j Z'_{j-1} \ge 1 - p_j = v_j \ge v_j \widetilde{V}_j$.
+\item If $B_j = 1$, let $k < j$ be the most recent index with $B_k = 1$ (or $k = 0$ if none exists). Certify the bit $B_j = 1$, all intervening zero bits $B_{k+1} = \dots = B_{j-1} = 0$, and the single mark $\widetilde{M}_k$ (or $\widetilde{Z}_0$ if $k = 0$), \emph{omitting} the bit $B_k$. If $k \ge 1$ and $B_k$ flips to $0$, then the new post-step state satisfies $Z'_k \le v_k \le v_k + p_k \widetilde{M}_k = Z_k$; subsequent certified zero updates multiply by $\prod_{r=k+1}^{j-1} v_r$ and preserve $Z'_{j-1} \le Z_{j-1}$, so the decreasing map $1 - p_j Z'_{j-1} \ge 1 - p_j Z_{j-1} = U_j$ stays above its threshold.
+\end{itemize}
+For any two distinct indices $j_1 < j_2$, the certified rank uniforms $\widetilde{V}_j$ are separate from all bits and marks; if $B_{j_1} = B_{j_2} = 1$, then $k_1 < j_1 \le k_2 < j_2$, so the bit intervals $\{k_1+1,\dots,j_1\}$ and $\{k_2+1,\dots,j_2\}$ are disjoint and the certified marks ($k_1$ vs.\ $k_2$) are distinct. Thus simultaneous upper events on disjoint index sets admit disjoint certificates, so Lemma~\ref{lem:bkr} gives NA on every dyadic mesh. For each fixed bit vector, the update is continuous in $(Z_0, M, V)$, so the mesh ranks converge pointwise everywhere as $m \to \infty$. Lemma~\ref{lem:na-closure} transfers NA to $(U_1,\dots,U_n)$, to the decreasingly mapped clocks $Y_j = -\log(U_j)/x_j$, and to any fixed interleaving with independent clocks.
+\end{proof}
+
+Write $G, W, M = G - W$ for the unconditional, winning, and losing Markov kernels on $[0,1]$ against fresh competitors. For bounded Borel $f : [0,1] \to \mathbb{R}$, define $A_f = \int_v^1 f(y)\,dy$, $D(z) = (1 - pz)^{1/x - 1}$, and $b_x = v^{1/x}$. By Lemma~\ref{lem:races}(i) and \eqref{eq:reset-def} (integrating $(vV)^{1/x - 1}$ over $V \in [0,1]$ to obtain $x v^{1/x - 1}$, times probability $v$ giving $x b_x$):
+\begin{equation}\label{eq:kernels}
+(Gf)(z) = v f(vz) + A_f,\qquad (Wf)(z) = x b_x f(vz) + D(z) A_f,
+\end{equation}
+with $G = M = I$, $W = 0$ at $x = 0$, and $G = I$, $W = xI$ for frozen fresh requests. At $x = 1$ with $v > 0$, $D \equiv 1$ and $b_1 = v$, so $M = 0$. We write $\nu f = \int_0^1 f\,d\nu$ and $(\nu K)f = \nu(Kf)$.
+
+\begin{definition}[Tail condition]\label{def:tail}
+A finite nonnegative atomless measure $\nu$ on $[0,1]$ with cumulative distribution function $P_\nu(z) = \nu([0,z])$ satisfies the \emph{tail condition} if $P_\nu(z)/z$ is nonincreasing on $(0,1]$.
+\end{definition}
+
+\begin{lemma}[Preservation of the tail condition]\label{lem:tail-pres}
+If $\nu$ is absolutely continuous and satisfies the tail condition, then so do $\nu G$ and $\nu M$. Moreover, $P_{\nu G}(z) \le P_\nu(z)$ for all $z \in [0,1]$, so $\nu G f \le \nu f$ for every nonincreasing continuous $f$.
+\end{lemma}
+
+\begin{proof}
+Using \eqref{eq:kernels} on $\mathbf{1}_{[0,z]}$, we have $P_{\nu G}(z) = v P_\nu(z/v)$ for $z \le v$ and $P_{\nu G}(z) = z P_\nu(1)$ for $z > v$. On $(0,v]$, $P_{\nu G}(z)/z = P_\nu(z/v)/(z/v)$ is nonincreasing and at most $P_\nu(z)/z$; on $[v,1]$, $P_{\nu G}(z)/z = P_\nu(1) \le P_\nu(z)/z$, continuous at $z = v$. Integration over level sets yields $\nu G f \le \nu f$ for nonincreasing $f$. For $\nu M$, we have $P_{\nu M}(z) = (v - x b_x) P_\nu(z/v)$ for $z \le v$, giving slope $(1 - x v^{1/x - 1}) P_\nu(1)$ at the join $z = v$, and constant derivative $\nu(1 - D)$ on $(v, 1]$. Since $D(y) \ge (1 - p)^{1/x - 1} = v^{1/x - 1}$, we obtain $\nu(1 - D) \le (1 - v^{1/x - 1}) P_\nu(1) \le (1 - x v^{1/x - 1}) P_\nu(1) = P_{\nu M}(v)/v$, so $P_{\nu M}(z)/z$ is nonincreasing on $(0,1]$. Absolute continuity is preserved by \eqref{eq:kernels}.
+\end{proof}
+
+In Sections~\ref{sec:display} and~\ref{sec:adwords}, fractional allocations maximize $\sum_i \int_0^{x_i} o_i(t)\,dt$ over nonnegative masses summing to $1$ (with a zero-offer discard coordinate where specified). Because the offers $o_i$ are continuous in the trial mass $t$, compactness yields a maximizer; transferring an infinitesimal mass from any positive coordinate to any strictly higher offer shows that every positive coordinate attains the maximal endpoint offer (with no monotonicity of $o_i$ required). Successive coordinate minimization in label order on the compact maximizer set breaks ties deterministically using only input prefixes (so fractional choices are constants on every fixed input).
+
+\section{Display Ads: \texorpdfstring{$55630187/10^8$}{55630187/100000000} via tuned reset clocks}\label{sec:display}
+
+Set $\lambda = 114/25 = 4.56$, $v = e^{-\lambda x}$, $p = 1 - v$, $b = e^{-\lambda}$, $q = 1 + \lambda + b$, and $d(z) = e^{-\lambda z}$. Use the reset generator \eqref{eq:reset-def} for every positive mass $x \in (0,1]$. Let $\pi$ be Lebesgue measure on $[0,1]$, and define
+\begin{equation}\label{eq:disp-f}
+J(z) = \int_0^\infty \lambda e^{-qt} d(z e^{-\lambda t})\,dt,\qquad
+g = 1 - \frac{1}{1 + b + q J(1)},\qquad
+f(z) = \frac{b + \lambda g}{q} + (1 - g) J(z).
+\end{equation}
+Then $f(1) = g$, $0 < g \le f(z) \le (b + \lambda)/q < 1$, $f$ is nonincreasing, and $|f^{(k)}(z)| \le \lambda^k$ for all $k \ge 1$ and $\operatorname{Re}(z) \ge 0$ by dominated differentiation. Shifting the integration variable in $J$ yields
+\[
+-\lambda z f'(z) = q f(z) - b - \lambda g - \lambda (1 - g) d(z).
+\]
+By \eqref{eq:kernels}, the gap kernels form a semigroup $G_x G_y = G_{x+y}$ with generator $(Lf)(z) = -\lambda z f'(z) + \lambda(g - f(z))$ (using $f(1) = g$), so $\partial_x G_x f = G_x Lf$. Combining the two identities gives
+\begin{equation}\label{eq:disp-rho}
+f - Lf = b(1 - f) + \lambda(1 - g) d \ge 0,\qquad
+\rho := \pi f = \frac{1 - (1 - b)g}{1 + b},
+\end{equation}
+where $\pi Lf = 0$ by stationarity and $\lambda \pi d = 1 - b$.
+
+At each weight threshold $w > 0$, track the measure $\nu_{i,w}$ of states of resource $i$ remaining uncovered against fresh competitors, starting from $\pi$ and applying $M_x$ on edges with weight $w_{ij} \ge w$ and $G_x$ otherwise. By Lemma~\ref{lem:tail-pres}, each $\nu_{i,w}$ satisfies the tail condition and $\nu_{i,w} \le \pi$. Hence $\nu G_x f$ is nonincreasing in $x$, and
+\[
+0 \le -\partial_x (\nu G_x f) = \nu G_x(f - Lf) - \nu G_x f \le \pi(f - Lf) - \nu G_x f = \rho - \nu G_x f,
+\]
+so integrating over $[0,x]$ yields the gap inequality $\nu f - \nu G_x f \le x(\rho - \nu G_x f)$.
+
+\begin{lemma}[Display Ads step inequality]\label{lem:disp-step}
+For every measure $\nu$ satisfying the tail condition and every $x \in [0,1]$,
+\begin{equation}\label{eq:disp-step}
+\nu W_x 1 \ge \nu f - \nu M_x f + x \nu M_x f.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The integrand of the slack in \eqref{eq:disp-step} is
+\[
+R(x,z) = x b + p D(z) - f(z) + (1 - x)\bigl[(v - x b) f(vz) + (1 - D(z)) A_f\bigr].
+\]
+At $x = 0$, $R(0,z) = 0$ and $R_x(0,z) = 0$ by \eqref{eq:disp-rho} (since $W_x f / x \to b f + \lambda d g$ and $W_x 1 / x \to b + \lambda d$). Define $T(x,z) = R(x,z)/x^2$ by removable extension.
+
+For every $z \in [0,1]$, $R(\cdot, z)$ extends holomorphically to the complex neighborhood $\mathcal{N} = \{x \in \mathbb{C} : \mathrm{dist}(x,[0,1]) \le 1/5\}$ via the representation
+\[
+D(z) = \exp\Bigl(-\lambda(1 - x)\int_0^1 \frac{z e^{-\lambda t x}}{1 - z + z e^{-\lambda t x}}\,dt\Bigr).
+\]
+On $\mathcal{N}$, $|\arg(e^{-\lambda t x})| \le \lambda/5 = 0.912 < \pi/2$, so the fraction inside the integral has nonnegative real part and modulus at most $1$. Comparing $x$ to its nearest real point $x_0 \in [0,1]$ yields $\operatorname{Re}(-\lambda(1-x)\int \cdots) \le \lambda|x - x_0| \le 0.912$, hence $|D| \le e^{0.912} < 2.5$. Also $|v| < 2.5$, $|p| \le 3.5$, $|x|, |1-x| \le 1.2$, $|f| \le 1$ on $\operatorname{Re}(w) \ge 0$, and $|A_f| \le 3.5$, whence
+\[
+|R(x,z)| \le 1.2 b + 3.5 \cdot 2.5 + 1 + 1.2(2.5 + 1.2 b + 3.5^2) < 50.
+\]
+Using $T(x,z) = \int_0^1 (1-t) R_{xx}(tx, z)\,dt$ and Cauchy's integral estimates on disks of radius $1/5$ around every real $x \in [0,1]$ (together with $\int_0^1 (1-t) t^j\,dt = 1/((j+1)(j+2))$), we obtain
+\[
+|T_x(x,z)| \le 50 \cdot 5^3 = 6250,\qquad \frac{1}{2}|T_{xx}(x,z)| \le 50 \cdot 5^4 = 31250.
+\]
+For $z$-derivatives, we verify $|T_{zz}(x,z)| \le 10^6$ on $[0,1]^2$. On $|x| = 1/5$, $D_{zz} = (1-x)(1-2x)(p/x)^2 D / (1-pz)^2$; here $|p| \le e^{0.912} - 1 < 1.5$ (hence also $|A_f| < 1.5$), and projecting $1 - pz = (1-z) + z e^{-\lambda x}$ onto the angle bisector gives $|1 - pz| \ge \cos(0.456) e^{-0.912} > 0.35$, so $|D_{zz}| < 2000$. Using $|f''| \le \lambda^2 < 25$ on $\operatorname{Re}(w) \ge 0$ gives $|R_{zz}| \le 25 + 1.2(2.5 + 1.2 b)\cdot 2.5^2 \cdot 25 + (1.5 + 1.2 \cdot 1.5)\cdot 2000 < 10000$, and the maximum modulus principle on $|x| \le 1/5$ yields $|T_{zz}| \le 25 \cdot 10000 < 10^6$. For real $x \in [1/5, 1]$ with $r = 1/x - 1$, if $r \ge 2$ then $|D_{zz}| \le 12$; if $0 \le r < 2$ ($x > 1/3$), $|D_{zz}| \le 2/v^2 < 20000$ and $p + (1-x) A_f \le 5/3$, again giving $|T_{zz}| \le 10^6$.
+
+In \texttt{verify\_ocec\_bounds.py} (function \texttt{display}), we evaluate $T(x_i, z_j)$ at $x$-nodes $x_0 = 10^{-6}$ and $x_i = i/400$ ($1 \le i \le 400$) and $1600$ equal $z$-cells. At each $x_i$, taking the lesser endpoint value per $z$-cell and then the running minimum from the left (capped at $10$) produces a nonincreasing step function whose uniform average exceeds $0.11$. Every normalized measure satisfying the tail condition integrates any nonincreasing function to at least its uniform mean. Subtracting the linear $z$-interpolation remainder $10^6/(8 \cdot 1600^2)$, the linear $x$-interpolation remainder $31250/(4 \cdot 400^2)$ (or the leftmost strip bound $6250 \cdot 10^{-6}$ on $[0, 10^{-6}]$), and the $10^{-4}$ arithmetic evaluation allowance leaves a strictly positive margin (checked directly in \texttt{display}). Hence $\nu T(x,\cdot) \ge 0$, proving \eqref{eq:disp-step}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(iii)}]
+Maintain $\alpha_i = \int_0^\infty (\rho - \nu_{i,w} f)\,dw$ (a finite sum over intervals between observed weights), initialized at $0$ and nondecreasing by Lemma~\ref{lem:tail-pres} and $0 \le M_x f \le G_x f$. On request $j$, offer $o_i(x) = \rho w_{ij} - \alpha_i(x)$ (evaluated at post-update trial states) with a zero-offer discard option, and let $\beta_j \ge 0$ be the maximal final offer. Integrating \eqref{eq:disp-step} over $w \le w_{ij}$ and the gap inequality over $w > w_{ij}$ shows that the expected fresh-competitor gain credited to resource $i$ is at least $\Delta\alpha_i + x_{ij}(\rho w_{ij} - \alpha_i^{\mathrm{new}})$. Summing over $i$ yields credited gain at least $\sum_i \Delta\alpha_i + \beta_j$. At termination, $\alpha_i + \beta_j \ge \rho w_{ij}$ for every edge $(i,j)$ by monotonicity of $\alpha_i$; weak duality against any fractional matching, Lemma~\ref{lem:races}(ii), and the verified bound $\rho > 55630187/10^8 + 10^{-18}$ complete the proof.
+\end{proof}
+
+\section{General-bid AdWords: \texorpdfstring{$13291/25000$}{13291/25000} via cumulative invariants}\label{sec:adwords}
+
+Drop zero-budget advertisers and cap every bid at $B_i$ without altering capped integral revenue. The fractional LP maximizes $\sum_{i,j} b_{ij} y_{ij}$ over $y \ge 0$ subject to $\sum_i y_{ij} \le 1$ and $\sum_j b_{ij} y_{ij} \le B_i$. Set $t = b_{ij}/B_i \in [0,1]$.
+
+For small bids ($t < 1/2$), use frozen fresh clocks (leaving $Z$ untouched). For large bids ($t \ge 1/2$), use the reset generator \eqref{eq:reset-def} with $v = (1 - x)^5$ when $0 < x \le 1/2$, frozen fresh clocks when $x \ge 507/1000$, and an independent coin selecting frozen fresh with probability $(1000x - 500)/7$ and reset otherwise when $1/2 < x < 507/1000$. Fractional decisions depend only on the averaged comparison law, not on realized schedule coins. Conditioning on the entire schedule coin sequence reduces each advertiser to the fixed-skip NA construction of Proposition~\ref{prop:reset-na}, so Lemma~\ref{lem:races} holds conditionally and hence in expectation; independence across requests makes the averaged fresh-comparison kernel on $(1/2, 507/1000)$ the exact convex combination.
+
+\subsection{State tracking and the cumulative invariant}
+In the fresh-competitor comparison, track the measure $\nu_0$ on paths with zero large wins and $\nu_1$ on paths with exactly one large win weighted by $1 - t_{\mathrm{won}}$, starting from $(\pi, 0)$. Large bids update
+\[
+\nu'_0 = \nu_0 M,\qquad \nu'_1 = \nu_1 M + (1 - t)\nu_0 W,
+\]
+while small bids leave $(\nu_0, \nu_1)$ unchanged and add $tx$ to the accumulated small load $s$ (initially $0$).
+
+\begin{lemma}[Unused budget and measure invariants]\label{lem:aw-inv}
+At every step, the expected normalized unused budget against fresh competitors is at most
+\[
+U = e^{-2s}\bigl[(1 + s)\nu_0 1 + \nu_1 1\bigr].
+\]
+Moreover, $\nu_0$ and $\sigma = \nu_0 + 2\nu_1$ satisfy the tail condition, and $\nu_0$ satisfies the cumulative bound
+\begin{equation}\label{eq:aw-cum}
+P_{\nu_0}(z) \le z^{7/10}\,\nu_0 1 \qquad (z \in [0,1]).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $(1 - L - S_{\mathrm{small}})_+$ is convex in each independent small win $t_j Y_j \in \{0, t_j\} \subseteq [0, 1/2]$, replacing $t_j Y_j$ first by $\frac{1}{2}\mathrm{Bern}(2 t_j x_j)$ (chord on $[0, 1/2]$) and then by $\frac{1}{2}\mathrm{Pois}(2 t_j x_j)$ (chord on $\{0, 1\}$ extended to $\mathbb{Z}_{\ge 0}$) only increases expected unused budget. Summing gives $N \sim \mathrm{Pois}(2s)$ independent of the large process; evaluating $\mathbb{E}[(1 - L - N/2)_+ \mid L]$ on zero large wins ($e^{-2s}(1 + s)$), one large win ($e^{-2s}(1 - t_{\mathrm{won}})$), and $\ge 2$ large wins ($0$) yields $U$.
+
+Preservation of the tail condition for $\nu_0$ follows from Lemma~\ref{lem:tail-pres}, and for $\sigma$ from $\sigma' = \sigma G - \eta W$ with $\eta = 2\nu_1 + (2t - 1)\nu_0 \in [0, \sigma]$: on $z \le v$, $P_{\sigma'}(z) = (v - x b_x) P_\sigma(z/v) + 2(1-t) x b_x P_{\nu_0}(z/v)$, while on $z > v$ the slope $\sigma 1 - \eta D \le P_{\sigma'}(v)/v$; frozen fresh updates preserve both linearly.
+
+For \eqref{eq:aw-cum} with $r = 7/10$, initialization and frozen fresh updates are immediate. On a reset step with $0 < x \le 0.51$ and normalized $\nu_0$, decreasingness of $D$ and \eqref{eq:aw-cum} imply $\nu_0 D \le \int_0^1 D(u^{10/7})\,du$. Differentiating in $x$ gives
+\[
+-\log D(z) = 5 \int_0^1 \frac{1 - x}{1 - ux}\cdot \frac{z(1 - ux)^5}{1 - z + z(1 - ux)^5}\,du,
+\]
+an integral of nonnegative nonincreasing functions of $x$, so $D(z)$ increases with $x$. Meanwhile $p/x = \sum_{j=0}^4 (1-x)^j$ and $(1 - (1-x)^{3/2})/x$ decrease with $x$. On $510$ mass cells of width $1/1000$, function \texttt{aw\_tail} certifies outward-rounded left Riemann sums ($512$ nodes, $u^{10/7}$ rounded down) proving
+\begin{equation}\label{eq:aw-tail-check}
+\frac{p}{x}\int_0^1 D(u^{10/7})\,du \le \frac{1 - (1-x)^{3/2}}{x} \qquad (0 < x \le 0.51).
+\end{equation}
+Thus the surviving mass satisfies $\nu_0 M 1 = 1 - x b_x - p \nu_0 D \ge (1 - x)^{3/2} - x b_x > v^{1 - r}(1 - x b_x/v)$, because $v^{1 - r} = (1-x)^{3/2}$ and $v^{-r} > 1$. For $z \le v$, $P_{\nu_0 M}(z) = (v - x b_x) P_{\nu_0}(z/v) \le v^{1-r}(1 - x b_x/v) z^r \le (\nu_0 M 1) z^r$; for $z \in [v, 1]$, normalized $P_{\nu_0 M}$ is linear to $(1,1)$ and stays below concave $z^r$. Mixtures follow by linearity.
+\end{proof}
+
+\subsection{Bernstein potential, dual integration certificate, and interpolation}
+Define piecewise-linear-in-$s$ degree-$8$ Bernstein polynomials $F_s(z), G_s(z), h(z)$ via the $23 \times 9$ exact integer table \texttt{TABLE} (scaled by $10^{-9}$) at the $11$ load knots $s \in \{0, 50, 100, 150, 200, 250, 320, 400, 500, 625, 750\}/1000$, extending for $s \ge S = 3/4$ by $G_s = G_S$ and $F_s = F_S + (s - S) h$. Set
+\[
+P = e^{-2s}(\nu_0 F_s + \nu_1 G_s),\qquad \rho = \pi F_0.
+\]
+Function \texttt{aw\_shape} certifies $\rho \ge 13291/25000$, nonnegative nonincreasing Bernstein coefficients for $G_s$, $F_s - G_s/2$, and $h$ at all knots, and coefficientwise $\partial_s F_s \le 2 F_s$, $\partial_s G_s \le 2 G_s$, and $h \le 2 F_S$. Hence $P \ge 0$, $P$ is nonincreasing on small bids, and on large bids Lemma~\ref{lem:tail-pres} applied to $\nu_0(F_s - G_s/2) + \sigma G_s/2$ together with $F_s \ge (1-t) G_s$ and $G_s \ge 0$ shows $P$ never increases.
+
+To establish the accounting inequality
+\begin{equation}\label{eq:aw-acct}
+U - U' \ge P - P' + tx P',
+\end{equation}
+it suffices on small bids to verify $\nu_0(1 + 2s - 3 F_s + \partial_s F_s) + \nu_1(2 - 3 G_s + \partial_s G_s) \ge 0$ at both ends of every load interval and on the tail slope $\nu_0(2 - 3h)$ (checked in \texttt{small}). On a positive large request, setting $w = W1/x$, $L = (M - I)/x$, and $H = W/x$, the slack of \eqref{eq:aw-acct} scaled by $e^{2s}/x$ is $\nu_0 C_0 + \nu_1 C_1$ with
+\[
+C_0 = (s+t) w + [(1 - tx) L - t I] F_s + (1 - tx)(1 - t) H G_s,\qquad
+C_1 = w + [(1 - tx) L - t I] G_s.
+\]
+As a quadratic in $t \in [1/2, 1]$, $(C_0, C_1)$ has degree-$2$ Bernstein controls equal to its values at $t = 1/2$, $t = 1$, and its value at $t = 3/4$ with $x H G_s / 16$ subtracted from $C_0$; above $s = S$, the load slope $\nu_0(w + [(1 - tx) L - t I] h)$ is minimized at $t = 1$ since $M h \ge 0$.
+
+\begin{lemma}[Discrete dual integration certificate]\label{lem:aw-dual}
+Let $f_i, g_i$ ($0 \le i < n$) be lower bounds on the bins $[i/n, (i+1)/n]$ for functions acting on $\nu_0$ and $2\nu_1$, respectively. Define recursively for $i = n-1, \dots, 1$, with $b = \sum_{k > i} B_k$, the smallest nonnegative grid multiplier $B_i$ satisfying $i B_i \ge b - g_i$, set $H_i = f_i - b + i B_i$ ($B_0 = 0$), $R_i = \sum_{j=1}^i j(H_{j-1} - H_j)$ ($R_0 = 0$), and $m_i = \min_{0 \le j \le i} R_j$. If $g_0 \ge \sum_{k=1}^{n-1} B_k$ and
+\[
+\sum_{i=0}^{n-1} H_i + \sum_{i=1}^{n-1} (m_i - m_{i-1})\bigl((n/i)^{3/10} - 1\bigr) \ge 0,
+\]
+then $\nu_0 f + 2\nu_1 g \ge 0$ for all measures $(\nu_0, \nu_1)$ satisfying Lemma~\ref{lem:aw-inv}.
+\end{lemma}
+
+\begin{proof}
+Write $y_i = \nu_0([i/n, (i+1)/n])$ and $d_i = 2\nu_1([i/n, (i+1)/n])$. Tail monotonicity of $\sigma = \nu_0 + 2\nu_1$ gives $i(y_i + d_i) \le \sum_{j < i}(y_j + d_j)$ for $1 \le i < n$. Adding $\sum_{i=1}^{n-1} B_i [i(y_i + d_i) - \sum_{j < i}(y_j + d_j)] \le 0$ makes every coefficient of $d_i$ nonnegative and leaves $\sum_{i=0}^{n-1} H_i y_i$. Assuming $\nu_0 1 = 1$, set $u_i = n P_{\nu_0}(i/n)/i$; then $u_n = 1$, $u_i - 1 \ge 0$ is nonincreasing, and $u_i - 1 \le (n/i)^{3/10} - 1$ by \eqref{eq:aw-cum}. Summation by parts gives
+\[
+n \sum_{i=0}^{n-1} H_i y_i = \sum_{i=0}^{n-1} H_i + \sum_{i=1}^{n-1} (R_i - R_{i-1})(u_i - 1)
+\ge \sum_{i=0}^{n-1} H_i + \sum_{i=1}^{n-1} (m_i - m_{i-1})(u_i - 1),
+\]
+using $R_i \ge m_i$ against nonnegative differences $(u_i - u_{i+1})$ and then $m_i - m_{i-1} \le 0$ against the upper bound $(n/i)^{3/10} - 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+Function \texttt{transform} certifies across all $23$ rows of \texttt{TABLE} that $\binom{8}{j}\max_k |\Delta^j c_k| \le a_j$ for $(a_0,\dots,a_5) = (2,4,10,24,50,70)$ (and $\le 200$ for $j = 6,7,8$), bounding $|f^{(j)}(z)|/j! \le a_j$ uniformly on $[0,1]$. This yields $|z\text{-second derivative}| < 1000$ in \eqref{eq:aw-acct} for small bids and frozen fresh large bids, and $< 5000$ on reset large bids $x \in [0, 0.51]$ (using $|D_{zz}| \le 25$ for $x \le 1/3$ and $(1 - pz)^{1/x - 3} \le 36^{26/25} < 50$ for $x \in (1/3, 0.51]$). For fourth $x$-derivatives on $[0, 0.51]$, writing $l(x) = \log(1 - z + zv)$ and $w_* = zv/(1 - z + zv)$ gives $l^{(j)} = (1-x)^{-j} T_j(w_*)$ with $T_1(w) = -5w$ and $T_{j+1} = j T_j - 5 w(1-w) T'_j$; bounding each $T_j$ via its Bernstein coefficients gives majorants $b_j$ for $|l^{(j)}|/j!$ and hence $b_{j+1} + b_j$ for $|(\log D)^{(j)}|/j!$ (from $\log D = l/x - l$ and $l(x)/x = \int_0^1 l'(ux)\,du$). Composing power-series majorants for $v = (1-x)^5$, $P_* = \sum_{k=0}^4 (1-x)^k$ (majorized at any $x_0 \in [0,0.51]$ by $\binom{5}{j+1}$ via the hockey-stick identity), $S_f$, and $H$, function \texttt{derivative\_bounds} verifies rationally that $\sup |(\partial_x)^4 \text{control}|/4! < 15 \cdot 10^6$.
+
+On each mass panel of four equally spaced nodes (spacing $h_x$), the interpolating cubic has Bernstein controls $p$, $(-5p + 18q - 9r + 2s)/6$, $(2p - 9q + 18r - 5s)/6$, $s$, and Rolle's theorem gives error at most $15 \cdot 10^6 h_x^4$ (since $|t(t-1)(t-2)(t-3)| = |(t^2 - 3t + 1)^2 - 1| \le 1$ on $[0,3]$). Function \texttt{large} verifies all four cubic controls via Lemma~\ref{lem:aw-dual} across $46$ panels covering $[0, 0.507]$ (and endpoints $x \in \{1/2, 1\}$ for frozen fresh requests), certifying \eqref{eq:aw-acct}. Setting $\alpha_i = \rho - P_i$ and offering $b_{ij} P_i(x)$ (with discard) makes $\beta_j = \max_i o_i(x_i)$ satisfy $b_{ij}\alpha_i + \beta_j \ge \rho b_{ij}$ at termination; multiplying \eqref{eq:aw-acct} by $B_i$, telescoping from $U = 1$, applying weak duality, and invoking Lemma~\ref{lem:races}(ii) yield $\mathbb{E}[\mathrm{rev}] \ge (13291/25000)\,\mathrm{LP}_{\mathrm{AW}}$.
+\end{proof}
+
+\section{Squared loads on unrelated machines: \texorpdfstring{$457/100 = 4.57$}{457/100 = 4.57}}\label{sec:loads}
+
+Assign every job $j$ to one feasible machine ($p_{ij} < \infty$); any job with a zero-size machine is assigned there immediately at zero cost, leaving $p_{ij} > 0$ on feasible edges with $\sum_i x_{ij} = 1$.
+
+\subsection{First-age Poisson OCEC and exact two-interval covariance}
+For designated positive entries, each machine runs the stationary First-Age Poisson generator \cite{HPYZ26} at rate $\lambda = 9/2$, allocating consecutive half-open intervals $I$ of length $x$ along $[0,\infty)$; non-designated entries use independent fresh clocks without advancing the timeline. Let $A(I)$ be $0$ if $I$ is empty and otherwise the gap from the first arrival in $I$ back to its predecessor. Its CDF is
+\[
+F_x(a) =
+\begin{cases}
+1 + e^{-\lambda x} - (1 + \lambda a) e^{-\lambda a}, & 0 \le a < x,\\
+1 - \lambda x e^{-\lambda a}, & a \ge x.
+\end{cases}
+\]
+Setting $U = F_x(A)$ for $A > 0$ and $U = e^{-\lambda x} V$ ($V \sim \mathrm{Unif}[0,1]$) for $A = 0$ yields uniform ranks; cell-priority discretization of width $2^{-n}$ and Lemma~\ref{lem:bkr}--\ref{lem:na-closure} prove NA of the clocks \cite{HPYZ26}.
+
+\begin{lemma}[Exact two-interval covariance separation]\label{lem:cov-sep}
+For $0 < x < 1$, let $D_x(0) = c_x = x e^{-\lambda(1-x)}$ and $D_x(a) = F_x(a)^{1/x - 1}$ ($a > 0$), with positive Stieltjes measure $dD_x$ including the jump $(1-x) e^{-\lambda(1-x)}$ at $0$. For any two disjoint intervals $I$ preceding $J$ of lengths $x, y \in (0,1)$, the fresh-competitor win indicators $X_I, X_J$ satisfy
+\begin{equation}\label{eq:cov-sep}
+-\operatorname{Cov}(X_I, X_J) = \int_I \int_J A_x(u - \inf I)\,H_y(w - u)\,dw\,du,
+\end{equation}
+where
+\[
+A_x(r) = \lambda \int_{[0,\infty)} e^{-\lambda \max(a,r)}\,dD_x(a),\qquad
+H_y(s) = \lambda \int_{(s,\infty)} e^{-\lambda a}\,dD_y(a).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $D_x(A_I) = c_x + \int_{[0,\infty)} \mathbf{1}\{A_I > a\}\,dD_x(a)$, and similarly for $D_y(A_J)$. For thresholds $a, b \ge 0$ and first-arrival positions $u \in I$, $w \in J$ ($u < w$), the event $\{A_I > a\}$ requires $(u - \max(a, u - \inf I), u)$ empty, and $\{A_J > b\}$ requires $V_w = (w - \max(b, w - \inf J), w)$ empty. Since $w - u > w - \inf J$, we have $u \in V_w$ iff $w - u < b$ (up to a null boundary), in which case $\max(b, w - \inf J) = b$ and the ordered pair density vanishes while the product of single densities is $\lambda e^{-\lambda \max(a, u - \inf I)} \cdot \lambda e^{-\lambda b}$. For $w - u > b$, the two voids are disjoint and the joint density equals the product density. Integrating the deficit via Campbell-Mecke point insertion gives \eqref{eq:cov-sep}.
+\end{proof}
+
+Set $J_0(u) = 1 - (1 + u) e^{-u}$, $c = 0.98888$, and $\delta(s) = c J_0(\lambda e^{-\lambda s})$. Consider the three triples $(X, b, L)$:
+\begin{equation}\label{eq:triples}
+(0.06,\, 0.24,\, 0.11),\qquad (0.12,\, 0.33,\, 0.16),\qquad (0.18,\, 0.46,\, 0.22).
+\end{equation}
+
+\begin{lemma}[Separated interval bounds]\label{lem:AH-bounds}
+For each triple $(X, b, L)$ in \eqref{eq:triples} and all $0 < x \le X$,
+\begin{equation}\label{eq:AH-ineq}
+A_x(r) \ge c(1 - b x) \quad (0 \le r \le x),\qquad
+\frac{1}{x} \int_0^x \int_0^\infty \bigl[\delta(s+w) - c H_x(s+w)\bigr]_+\,ds\,dw \le L x.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $s \ge x$, substituting $t = \lambda e^{-\lambda a}$ up to $u = \lambda e^{-\lambda s}$ gives the exact closed forms
+\[
+H_x(s) = (1 - x)\int_0^u t (1 - xt)^{1/x - 2}\,dt = 1 - [1 + (1-x)u](1 - xu)^{1/x - 1},
+\]
+and at $r = x$ (where $A_x(r)$ attains its minimum on $[0,x]$),
+\[
+A_x(x) = \lambda e^{-\lambda x}(D_x(x) - c_x) + H_x(x) = 1 - (1 - \lambda x e^{-\lambda x})^{1/x} - \lambda x e^{-\lambda}.
+\]
+For $0 \le t \le u \le 3/2$ and $x \le 0.18$, $\log(1 - xt) \ge -xt/(1 - xt)$ implies $(1 - xt)^{1/x - 2} \ge e^{-t}$ (since $t \le 2$), whence $H_x(s) \ge (1 - x) J_0(u)$. For $u \ge 3/2$ and $x \le 0.18$,
+\[
+\log\Bigl(1 - \frac{xu}{1+u}\Bigr) + \Bigl(\frac{1}{x} - 1\Bigr)\log(1 - xu) + u \le x u^2\Bigl(\frac{1}{1+u} - \frac{1-x}{2}\Bigr) \le 0,
+\]
+whence $H_x(s) \ge J_0(u)$ and $[\delta(s) - c H_x(s)]_+ = 0$. Integrating the region $s + w \ge x$ therefore contributes at most $x \int_0^{3/2} J_0(u)\,du / (\lambda u) < 0.068 x$. On the triangle $s + w < x$ (area $x^2/2$), monotonicity $H_x(s+w) \ge H_x(x)$ reduces \eqref{eq:AH-ineq} to $J_0(\lambda) - H_x(x) \le 2(L - 0.068)$. On cells $[l, r]$ of width $1/40000$ up to $X$, setting $u_- = \lambda e^{-\lambda r}$, $u_+ = \lambda e^{-\lambda l}$, and $T = u_- \sum_{j=0}^{15} (l u_-)^j/(j+1) \le -\log(1 - x \lambda e^{-\lambda x})/x$, function \texttt{loads} certifies outward-rounded bounds for $A_x(x) \ge c(1 - b l)$ and $J_0(\lambda) - H_x(x) \le 2(L - 0.068)$ across all $0 < x \le X$.
+\end{proof}
+
+\subsection{Discounted-history machine pricing and proof of \texorpdfstring{$4.57$}{4.57}}
+Fix exact rational constants
+\[
+G = \frac{457}{100} = 4.57,\qquad u = 2.126,\qquad h = 1.081,\qquad m = 1.164,\qquad k = \frac{h u}{G}.
+\]
+Define $D = \int_0^\infty \delta(s)\,ds$, $d = \int_0^\infty e^{-ks} \delta(s)\,ds$, and $K(s) = k \int_0^\infty e^{-ky} \delta(s+y)\,dy$. Expanding $J_0(y) = \sum_{j \ge 2} (-1)^j (j-1) y^j / j!$ and integrating termwise against $e^{-as}$ (alternating and decreasing in magnitude from $j = 33$), \texttt{loads} certifies
+\[
+D \le D_+ = 0.24052,\qquad d_- = 0.21990 \le d \le 0.21991 = d_+,\qquad \delta(0) < 0.93.
+\]
+Note $0 \le K \le \delta$, $K(0) = kd$, $K' = k(K - \delta)$, $\int_0^\infty (\delta - K) = d$, $\int_0^\infty K = D - d$, and $-K' \le 0.93 k$.
+
+Each machine maintains its expected load $\ell = \sum p_{ij} x_{ij}$ and a nonnegative history function $f(s)$ ($s \ge 0$, looking backward along its designated timeline), both initially $0$, and defines its dual price parameter $\alpha \ge 0$ by
+\begin{equation}\label{eq:load-alpha}
+\ell = u \alpha + \int_0^\infty K(s) f(s)\,ds.
+\end{equation}
+If $\alpha = 0$, every mass uses independent rounding. Otherwise put $t = p/\alpha$, assign the first, second, or third triple $(X, b, L)$ in \eqref{eq:triples} according as $t \in [0.536, 0.64)$, $[0.64, 0.84)$, or $[0.84, 1.62)$, and use independent rounding outside $[0.536, 1.62)$. Within a triple range, designate $0 < x < X$ for the first-age generator, shifting $f$ right by $x$ and filling $[0, x)$ with constant height $\alpha q$, where $q = (1 - bx)\min(t, m) \le (1 - bx) t$; use independent rounding for $x \ge X$.
+
+For a designated entry, write $F = f/\alpha$, $R = \int_0^\infty K F$, $\langle B \rangle = \frac{1}{x} \int_0^x \int_0^\infty B(s+w) F(s)\,ds\,dw$, $C = \langle \delta - K \rangle$, and $\bar{K} = \frac{1}{x}\int_0^x K(w)\,dw$. By \eqref{eq:load-alpha} and $K' = k(K - \delta)$, we obtain $\alpha^+ = \alpha(1 + x z)$ with
+\begin{equation}\label{eq:load-z}
+z = \frac{t - q\bar{K} + kC}{u}.
+\end{equation}
+Since $q \le t$, $\bar{K} \le kd_+$, and $kd_+ < 1$, $\alpha$ is nondecreasing, giving inductively $0 \le F \le m$, $0 \le R \le R_* := m(D_+ - d_-)$, $0 \le C \le m d_+$, $\bar{K} \ge k(d_- - 0.465 x)$, and $R - \langle K \rangle \le x k m d_+ / 2$.
+
+Set $\Phi(a; p) = 2 \int_0^p \max(a, r)\,dr = 2ap + (p - a)_+^2$, and define the trial machine price
+\[
+B_i(x) =
+\begin{cases}
+\Phi\bigl(\alpha(1 + x\min(z, t/u));\, p\bigr), & \text{designated } (0 < x < X),\\
+\Phi\bigl(\alpha + p x / u;\, p\bigr), & \text{otherwise.}
+\end{cases}
+\]
+Allocate job $j$ by minimizing $\sum_i \int_0^{x_i} B_i(w)\,dw$ over the feasible simplex $\sum_i x_i = 1$, then update and round. At $x = X$, $B_i$ can jump only upward (to the independent price), so at any minimizer $\beta_j := \min_{i\text{ feasible}} \Phi(\alpha_i^+; p_{ij})$ dominates every positive coordinate's left price $B_i(x_i^-)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+By monotonicity of $\alpha_i$, at termination $\beta_j \le \Phi(\alpha_i; p_{ij})$ on every feasible edge. Summing over an offline assignment with machine loads $L_i$, superadditivity of $p \mapsto \Phi(\alpha_i; p)$ gives $\sum_j \beta_j \le \sum_i \Phi(\alpha_i; L_i) \le \sum_i (L_i^2 + \alpha_i^2)$, so $\sum_j \beta_j - \sum_i \alpha_i^2 \le \mathrm{OPT}$ (and likewise for the convex relaxation $\sum_i \sup_{a \ge 0}(\sum_j x_{ij}\Phi(a; p_{ij}) - a^2)$ \cite{FHL26}).
+
+By Lemma~\ref{lem:races}(ii), it suffices to show that for every positive entry $(i, j)$ the fresh-competitor expected squared-load increment $\Delta \mathbb{E}[L_i^2]$ satisfies
+\begin{equation}\label{eq:load-local}
+\Delta \mathbb{E}[L_i^2] \le G\Bigl\{x B_i(x^-) - \bigl[(\alpha^+)^2 - \alpha^2\bigr]\Bigr\}.
+\end{equation}
+If $\alpha = 0$, then $\ell = 0$, $\Phi(px/u; p) \ge p^2$, and $G(1 - 1/u^2) > 1$. For $\alpha > 0$, normalize by $x \alpha^2$, set $a = G - u - G/u$, and use convexity $\Phi(1 + x w; t) \ge 2t + (t-1)_+^2 + 2x\min(t,1) w$.
+\begin{itemize}
+\item \emph{Regular independent entries ($x \ne X$ or outside triple ranges):} Since $\ell/\alpha = u + R \le u + R_*$, \eqref{eq:load-local} follows from
+\begin{equation}\label{eq:load-ind}
+I(t,x) := 2(a - R_*) t - t^2 + G(t-1)_+^2 + G x\Bigl(\frac{2\min(t,1) t}{u} - \frac{t^2}{u^2}\Bigr) \ge 0,
+\end{equation}
+verified for $t \le 0.536$ via $2(a - R_*) \ge 0.536$, for $t \ge 1.62$ at $x \in \{0,1\}$, and on each triple interval at $x \in \{X, 1\}$.
+\item \emph{Switching-mass discontinuity ($x = X$):} Here the entry is rounded independently, but $B_i(X^-)$ uses the hypothetical designated slope $\min(z, t/u)$. Because $J_0(y)/(y^2 e^{-y}) = \int_0^1 \tau e^{y(1-\tau)}\,d\tau$ increases in $y$, the decay rate $-\delta'(s)/\delta(s) = \lambda y^2 e^{-y}/J_0(y)$ ($y = \lambda e^{-\lambda s}$) increases in $s$, so $\delta(s+w)/\delta(s) \le \delta(w)/\delta(0)$, yielding $K(s)/\delta(s) \le kd/\delta(0)$. The verified bound $\delta(0) > (k + 7/2) d_+$ forces $-K' \ge (7/2)K$, whence Gronwall's inequality and $e^{-0.63} \le 1 - 5k \cdot 0.18$ give
+\[
+C = \frac{\int_0^\infty (K(s) - K(s+X)) F(s)\,ds}{kX} \ge R\,\frac{1 - e^{-7X/2}}{kX} \ge 5R.
+\]
+Thus $z \ge w_R := (t - k(1 - bX)\min(t,m) d_+ + 5kR)/u$. Checking \eqref{eq:load-ind} with $w_R$ replacing $t/u$ (and $R$ in place of $R_*$) at the affine endpoints $R \in \{0, R_*\}$ proves \eqref{eq:load-local} at $x = X$.
+\item \emph{Designated entries ($0 < x < X$):} By Lemmas~\ref{lem:cov-sep}--\ref{lem:AH-bounds} and the stored deposit bound $f(s) \le (1 - b_k x_k) p_k$, the normalized covariance saving is at least
+\[
+2t(\langle \delta \rangle - m L x) \ge 2t\bigl(C + R - m x(L + k d_+/2)\bigr),
+\]
+canceling the $2tR$ term from $2t\ell/\alpha$. Substituting \eqref{eq:load-z}, $G k/u = h$, $q\bar{K} \ge k\min(t,m)[d_- - (0.465 + b d_-) x]$, $2(t - h)C \ge -2(h - t)_+ m d_+$, and concavity in $z \in [t(1-kd_+)/u,\, (t + kmd_+)/u]$ reduces \eqref{eq:load-local} to quadratic tests in $t$ on the subintervals split at $\{1, h, m\}$ at the endpoints $x \in \{0, X\}$.
+\end{itemize}
+All quadratic checks pass in exact rational arithmetic in \texttt{loads}. Summing \eqref{eq:load-local} over $i$ (using $\sum_i x_{ij} = 1$ and $B_i(x_i^-) \le \beta_j$) and telescoping over $j$ completes the proof.
+\end{proof}
+
+We also record a structural limitation for alternative priority statistics in the same Poisson framework.
+
+\begin{proposition}[First-order invariance of largest and total age]\label{prop:infinitesimal}
+At any fixed Poisson rate $\lambda > 0$, replacing first age $A(I)$ by largest age or total age in an interval $I$ of length $x \in (0, 1/2]$ alters the single-request fresh-comparison winning and losing kernels on bounded Borel tests $\|f\|_\infty \le 1$ by at most $O_\lambda(x^2)$, uniformly in the incoming age.
+\end{proposition}
+
+\begin{proof}
+Couple all three statistics on the same stationary Poisson path. They coincide on the event of $0$ or $1$ arrivals in $I$, whose complement has probability at most $(\lambda x)^2/2$ independently of the incoming age, so their stationary CDFs differ uniformly by at most $(\lambda x)^2/2$ and share the same zero atom $e^{-\lambda x}$. Using the same fresh uniform on the zero atom, on the one-arrival event (probability $\le \lambda x$) the resulting ranks differ by at most $(\lambda x)^2/2$. Because $u \mapsto u^{1/x - 1}$ has Lipschitz constant at most $1/x$ on $[0,1]$ for $x \le 1/2$, the conditional win-probability difference is at most $\frac{1}{x}\cdot \frac{(\lambda x)^2}{2} \cdot \lambda x$ on one arrival plus at most $1 \cdot (\lambda x)^2/2$ on $\ge 2$ arrivals, giving $O_\lambda(x^2)$ overall.
+\end{proof}
+
+\section{Exact arithmetic budgets and verification receipt}\label{sec:verify}
+
+All finite certificates are verified by the standalone Python script \texttt{verify\_ocec\_bounds.py} (558 lines, standard library only, zero floating-point literals or conversions, zero raw-integer true divisions, zero \texttt{assert} statements; patched during independent audit so \texttt{transform} checks $\binom{8}{j}\max_k |\Delta^j c_k|$ over all $j$-th differences rather than only $k = 0$). Real values are represented as fixed-point integers at scale $Q = 10^{30}$ ($\varepsilon = 1/Q$), with exact \texttt{Fraction} arithmetic for rational comparisons.
+
+\begin{itemize}
+\item \emph{Elementary kernels:} \texttt{eneg} evaluates $e^{-y}$ ($y \in [0, 16]$) via the $18$-term alternating polynomial at $y/256$ followed by $8$ squarings, with total absolute error below $10^{-26}$. \texttt{neglog} reduces $a \in (0,1]$ into $[1/2, 1]$ by exact doublings (fewer than $10$ doublings, as all inputs exceed $1/100$ in Display and $1/36$ in AdWords) and applies $2\sum_{j=0}^{30} t^{2j+1}/(2j+1)$ ($t = (1-a)/(1+a)$), with error below $10^{-26}$ at encoded inputs and amplification at most $101$. \texttt{root} computes exact integer $k$-th roots by bisection.
+\item \emph{Loads (\texttt{loads}):} Series truncations at $j = 33, 34$ bracket $D, d$ and the tail integral $< 0.068$ rationally; grid checks on $A_x(x)$ and $H_x(x)$ apply outward margins of $10^{-20} \gg 10^{-26}$ to every exponential and truncation.
+\item \emph{Display Ads (\texttt{display}):} Power expansion of $J$ through degree $56$ has truncation error $< \lambda^{57}/57! < 10^{-35}$, bounding the error in $\rho$ below $10^{-21}$ (margin $10^{-18}$); residual errors stay below $10^{-17}$, so division by $x^2 \ge 10^{-12}$ stays well inside the $10^{-4}$ allowance.
+\item \emph{AdWords (\texttt{aw\_tail}, \texttt{aw\_shape}, \texttt{small}, \texttt{large}, \texttt{derivative\_bounds}):} Exact fifth powers at decimal nodes ($x \ge 10^{-3}$) keep $D$ errors below $2 \cdot 10^{-23}$ and control errors below $10^{-20}$ (covered by the $10^{-13}$ per-control allowance in \texttt{dual} and $10^{-17}$ per term in \texttt{aw\_tail}).
+\item \emph{Finite diagnostics (\texttt{sanity}):} Exhaustively checks $1636$ exact finite identities, including all $256$ outcomes of a $3$-step dyadic reset clock (orthant NA and submodular/supermodular comparisons), $7$-cell first-priority covariances, and $5!$-permutation clock races with discard.
+\end{itemize}
+
+\noindent\textbf{Reproduction commands and receipt.} From the directory containing \texttt{verify\_ocec\_bounds.py}:
+\begin{quote}\ttfamily\small
+prlimit -{-}as=235000000:235000000 python3 verify\_ocec\_bounds.py\\
+prlimit -{-}as=235000000:235000000 python3 -O verify\_ocec\_bounds.py
+\end{quote}
+Under Python 3.14.4, both normal ($49.78\,\mathrm{s}$, peak RSS $76{,}624\,\mathrm{KiB}$) and optimized \texttt{-O} ($50.46\,\mathrm{s}$, peak RSS $76{,}356\,\mathrm{KiB}$) runs exit with status $0$ and produce byte-identical output:
+\begin{quote}\ttfamily\small
+Exact finite sanity checks 1636\\
+Squared loads <= 457/100\\
+Display Ads and unit weights >= 55630187/100000000\\
+AdWords LP >= 13291/25000
+\end{quote}
+\noindent\textbf{SHA-256 receipts:} \texttt{verify\_ocec\_bounds.py}: {\scriptsize\texttt{ae146bb9ea71be46d391aba87bf3c4bdb18e3049928eb84bc7c7186a3b8e6a86}}; stdout: {\scriptsize\texttt{0f06022d40cf19286fb5cc84ca8be82ff46321a995c7a8f607074e2bdcc8c469}}.
+
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{BC21}
+G.~Blanc and M.~Charikar,
+\emph{Multiway online correlated selection},
+Proc.\ 62nd IEEE Symp.\ Found.\ Comput.\ Sci.\ (FOCS 2021), 1277--1284, \href{https://arxiv.org/abs/2106.05579}{arXiv:2106.05579}.
+
+\bibitem{BK27}
+S.~Borst and D.~Kashaev,
+\emph{Improved online load balancing in the two-norm},
+Proc.\ 38th ACM-SIAM Symp.\ Discrete Algorithms (SODA 2027), to appear, \href{https://arxiv.org/abs/2511.03345}{arXiv:2511.03345}.
+
+\bibitem{Car08}
+I.~Caragiannis,
+\emph{Better bounds for online load balancing on unrelated machines},
+Proc.\ 19th ACM-SIAM Symp.\ Discrete Algorithms (SODA 2008), 972--981.
+
+\bibitem{CHS24}
+Z.~Chen, Z.~Huang, and E.~Sun,
+\emph{Stochastic online correlated selection},
+Proc.\ 65th IEEE Symp.\ Found.\ Comput.\ Sci.\ (FOCS 2024), 2275--2294.
+
+\bibitem{Cor26}
+T.~Correia,
+\emph{Structural ceilings for correlated-score online matching and a $0.631896$ upper bound for general-bid AdWords},
+Zenodo (16 December 2026), \href{https://doi.org/10.5281/zenodo.25277037}{doi:10.5281/zenodo.25277037}.
+
+\bibitem{FHTZ22}
+M.~Fahrbach, Z.~Huang, R.~Tao, and M.~Zadimoghaddam,
+\emph{Edge-weighted online bipartite matching},
+J.\ ACM \textbf{69} (2022), no.~6, Art.~45, 1--35.
+
+\bibitem{FH26}
+A.~Farhadi and M.~Hajiaghayi,
+\emph{Online edge-weighted matching beyond $0.55$},
+preprint (4 November 2026), \href{https://arxiv.org/abs/2611.06896}{arXiv:2611.06896v1}.
+
+\bibitem{FHL26}
+Y.~Feng, W.~Hu, and S.~Li,
+\emph{New convex programming technique for Nash social welfare and scheduling},
+Proc.\ 53rd ICALP, LIPIcs \textbf{374} (2026), 90:1--90:22.
+
+\bibitem{GHH21}
+R.~Gao, Z.~He, Z.~Huang, Z.~Nie, B.~Yuan, and Y.~Zhong,
+\emph{Improved online correlated selection},
+Proc.\ 62nd IEEE Symp.\ Found.\ Comput.\ Sci.\ (FOCS 2021), 1265--1276.
+
+\bibitem{HPYZ26}
+Z.~Huang, K.~Patton, P.~Yang, and J.~Zhao,
+\emph{Online correlated exponential clocks},
+preprint (8 November 2026), \href{https://arxiv.org/abs/2611.11133}{arXiv:2611.11133v1}.
+
+\bibitem{JDP83}
+K.~Joag-Dev and F.~Proschan,
+\emph{Negative association of random variables with applications},
+Ann.\ Statist.\ \textbf{11} (1983), no.~1, 286--295.
+
+\bibitem{KVV90}
+R.~M.~Karp, U.~V.~Vazirani, and V.~V.~Vazirani,
+\emph{An optimal algorithm for on-line bipartite matching},
+Proc.\ 22nd ACM Symp.\ Theory Comput.\ (STOC 1990), 352--358.
+
+\end{thebibliography}
+
+\end{document}
