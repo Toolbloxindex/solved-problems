@@ -1,0 +1,393 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Improved Deterministic Approximation Algorithms for Unsplittable, Arc, and Multi-Depot Capacitated Vehicle Routing},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={capacitated vehicle routing, capacitated arc routing, multi-depot vehicle routing, matroid parity, approximation algorithms}
+}
+
+\title[Improved Deterministic Approximations for CVRP and CARP]{Improved Deterministic Approximation Algorithms for Unsplittable, Arc, and Multi-Depot Capacitated Vehicle Routing}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 90B06, 90C27}
+\keywords{capacitated vehicle routing, capacitated arc routing, multi-depot vehicle routing, weighted graphic matroid parity, approximation algorithms}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent cross-family adversarial auditing, exposition, and exact verification scripting. Every rational constant identity, local-search inequality, directed-prize check, quota interpolation, and finite instance test is verified without floating-point arithmetic, raw-integer true divisions, or \texttt{assert} statements by the bundled standalone Python script \texttt{verify\_cvrp\_bounds.py} (SHA-256 \texttt{0b889ebffc8f3749}\allowbreak\texttt{9c9e52c8758cb5d1}\allowbreak\texttt{39b857f1434afb8d}\allowbreak\texttt{e54644b8dc0992f4}; $0$ failures across $1{,}076$ finite CVRP/CARP instances and $32{,}869$ directed prize calls under \texttt{prlimit\ -{-}as=235000000:235000000} in both normal and \texttt{-O} modes). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish three unconditional deterministic polynomial-time approximation improvements for general-metric capacitated routing problems with nonnegative rational distances and demands. First, we prove a deterministic $(5/2 - 10^{-19})$-approximation for both single-depot Unsplittable Capacitated Vehicle Routing (UCVRP) and general-demand undirected Capacitated Arc Routing (CARP), breaking the deterministic $5/2$ benchmark of Wang (2026). Second, we prove a deterministic $11/3$-approximation for fixed-destination Multi-Depot Unsplittable CVRP (MD-CVRP), improving the $3.792$ bound of Zhao and Xiao (2026) by more than $0.125$. Third, we prove a deterministic $(10/3 - 10^{-46})$-approximation for fixed-destination Multi-Depot Splittable and Unit-Demand CVRP, strictly improving Zhao and Xiao's $10/3$ barrier. For single-depot UCVRP and CARP, we combine a self-contained approximate quota-tree oracle with a strict-slack local-search baseline, an auxiliary three-leg pair-and-small packing for high-radius two-item routes, and a ten-round deterministic continuous-greedy selection of reserved-capacity walks powered by an exact directed prize out-tree oracle for near-balanced two-item routes. For split multi-depot CVRP, we discount Toeplitz pairwise-independent clustered markers inside a copied matroid-parity construction and balance highest-mark omission on rich walks against maximum-weight bipartite matching of poor marker centers to good outside blocks. We also record explicit obstructions explaining why spanning-tree discounts, single-traversal mark omission, and the unstrengthened route-covering LP do not break factor $2$ for single-depot splittable or unit-demand CVRP. Because the quota-tree pin enumeration uses a large fixed constant exponent (and the split multi-depot saving $10^{-46}$ is tiny, though achieved in ordinary polynomial time), these bounds are theoretical.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the \emph{Capacitated Vehicle Routing Problem} (CVRP), we are given a finite symmetric rational metric space $(V \cup D, c)$ with depot set $D$, client set $V$ ($n = |V|$), and normalized client demands $d_i \in (0, 1]$ for unit vehicle capacity. Each vehicle route starts and ends at a single physical depot in $D$ (fixed-destination) and serves total demand at most $1$. In the \emph{unsplittable} variant (UCVRP), each client's full demand is served by one route; in the \emph{splittable} variant, demands may be split across multiple routes; in the \emph{unit-demand} variant, $d_i = 1/k$ for an integer $k \ge 1$. In the undirected \emph{Capacitated Arc Routing Problem} (CARP) with a single depot $r$, each required edge $i$ has a nonnegative length and demand $d_i \in (0, 1]$ served in one traversal. Write $O$ for the optimal solution cost.
+
+\begin{theorem}\label{thm:main}
+There exist deterministic polynomial-time approximation algorithms for arbitrary finite symmetric nonnegative rational instances achieving the absolute approximation ratios summarized in Table~\ref{tab:summary}:
+\begin{enumerate}[leftmargin=1.8em]
+  \item $5/2 - 10^{-19}$ for single-depot Unsplittable CVRP and general-demand undirected CARP;
+  \item $11/3$ for fixed-destination Multi-Depot Unsplittable CVRP;
+  \item $10/3 - 10^{-46}$ for fixed-destination Multi-Depot Splittable and Unit-Demand CVRP.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Summary of deterministic general-metric approximation guarantees established in Theorem~\ref{thm:main}.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Problem (arbitrary capacity, general metric) & Previous record & New bound & Section \\
+\midrule
+Single-depot Unsplittable CVRP & $5/2$~\cite{Wan26} & $5/2 - 10^{-19}$ & Sections~\ref{sec:quota}--\ref{sec:classE} \\
+General-demand undirected CARP & $5/2$~\cite{Wan26} & $5/2 - 10^{-19}$ & Sections~\ref{sec:quota}--\ref{sec:classE} \\
+Fixed-destination Multi-Depot Unsplittable CVRP & $3.792$~\cite{ZX26} & $11/3$ & Sections~\ref{sec:tree}, \ref{sec:base} \\
+Fixed-destination Multi-Depot Splittable / Unit CVRP & $10/3$~\cite{ZX26} & $10/3 - 10^{-46}$ & Sections~\ref{sec:tree}, \ref{sec:mdsplit} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Context and structural overview}
+
+Classical iterated tour partitioning~\cite{HR85,AG87} achieved ratios $\alpha + 1$ (splittable/unit) and $\alpha + 2$ (unsplittable) from an $\alpha$-approximate TSP tour, first improved by Blauth, Traub, and Vygen~\cite{BTV23} to $\alpha + 1 - 1/3000$ and $\alpha + 2(1 - 1/3000)$, and for unsplittable CVRP by Friggstad, Mousavi, Rahgoshay, and Salavatipour~\cite{FMRS22}. Recently, Zhao and Xiao~\cite{ZX26} constructed a TSP tour via weighted graphic matroid parity of cost at most $\sum_B (2 L_B - H_B)$, yielding ratios $2$ (single-depot splittable/unit CVRP and unit CARP), $2 + \ln 2 + \varepsilon$ (UCVRP), and $10/3$ and $3.792$ for splittable and unsplittable MD-CVRP. Wang~\cite{Wan26} introduced endpoint quota trees and squared-weight local search to achieve deterministic ratio $5/2$ for both UCVRP and general-demand CARP.
+
+In Wang's framework~\cite{Wan26}, the bottleneck preventing a bound below $5/2$ is the exact two-item breakpoint ($m = 2$ nonsmall items per route). We resolve this breakpoint completely via three algorithms:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Baseline with strict slack (Sections~\ref{sec:quota}--\ref{sec:base}).} A self-contained approximate quota-tree oracle (adapting the moat method of~\cite{CGRT03}) together with squared-weight local search on $2$-to-$4$-item sets and single-item special-route recovery leaves tight routes strictly confined to two subclasses of two-item routes: class~$M$ ($H > 0.51 L$) and class~$E$ ($H \le 0.51 L$), while giving $4.5 O - H_*$ in the multi-depot setting; pairing with the multi-depot tree partition $2O + 2H_*$ immediately gives Theorem~\ref{thm:main}(2) at $11/3$.
+  \item \textbf{Three-leg packing for class~$M$ (Section~\ref{sec:classM}).} Any class~$M$ route must carry at least $(0.01 - 6\alpha)L$ in small-item prices; greedy packing of nonsmall pairs together with one recovered leg of small items secures $\Omega(M_0)$ savings.
+  \item \textbf{Reserved-capacity walks for class~$E$ (Section~\ref{sec:classE}).} Both nonsmall items on a class~$E$ route have demand in $(0.47, 0.53)$. Giving each eligible item ($d_i \in [0.4, 0.6]$) a two-arm walk with reserved capacity and running ten deterministic continuous-greedy rounds against an exact Chu--Liu/Edmonds directed prize out-tree oracle achieves cost at most $2.4 E + 15(M_0 + N_0)$, breaking $5/2$ across all three classes.
+\end{itemize}
+For split multi-depot CVRP (Section~\ref{sec:mdsplit}), we pair Toeplitz pairwise-independent sampling over radius-bounded demand clusters with $2n+1$ colocated copies in the matroid-parity instance to extract open depot-to-depot walks with discounted marker sum $T - \beta Z \le 2O - D_0 - 0.07\beta O$, and then play highest-mark omission on rich walks against maximum-weight bipartite matching of poor marker centers to good outside blocks.
+
+Classical primitives used without proof are shortest paths, minimum spanning trees (MST), Euler trails, integral bipartite matching and integral transportation, and deterministic polynomial-time weighted linear matroid parity over $\mathbb{F}_2$~\cite{IK22} (given a full even-row-rank binary matrix partitioned into weighted column pairs, finding a minimum-weight parity basis). No orienteering, quota, route-selection, or approximation theorem is used as a black box. No improvement below $2$ for single-depot splittable or unit-demand CVRP is claimed (Section~\ref{sec:obs} proves explicit obstructions). Because the pin enumeration in Section~\ref{sec:quota} uses a large fixed exponent (and the ordinary polynomial-time saving in Section~\ref{sec:mdsplit} is $10^{-46}$), these guarantees are theoretical.
+
+\section{Models, matroid-parity walk, and partition rules}\label{sec:models}
+
+Normalize vehicle capacity to $1$ with nonnegative symmetric rational distances allowing coincidences; empty instances cost $0$. For CARP, take shortest travel distances and temporarily replace each designated service edge cost by the shortest distance between its endpoints; this subtracts the same nonnegative constant from every feasible solution and preserves any approximation ratio $\ge 1$. Unreachable tasks or demands exceeding $1$ are infeasible. Assign every task $i$ two private endpoints $a_i, b_i$ at its physical endpoints joined by a service edge of length $l_i$ (for point clients, $a_i$ and $b_i$ are colocated with $l_i = 0$); reversal of service is allowed, and shortcuts preserve designated service edges. Multiple depots are used only for point tasks.
+
+Set $\rho(x) = \min_{d \in D} c(d, x)$, $h_i = \rho(a_i) + l_i + \rho(b_i)$, and $D_0 = \sum_i d_i h_i$. For a reference route of cost $L$ and maximum singleton cost $H = \max_{i \in R} h_i$, we have $2\rho(x) \le h_i$ at either endpoint, $H \le L$, and $D_0 \le O$. Write $H_* = \sum_R H$ over optimal routes in unsplittable models. For splittable models, shortcutting each tour to its served clients and consolidating identical depot-and-subset tours gives a finite optimum; at a vertex of the transportation polytope with tour-capacity upper bounds, at most $n$ positive tours are slack (otherwise two slack tours share a client and admit a two-sided perturbation) and at most $n$ are full, so an optimum uses at most $2n$ tours. In unit-demand models ($d_i = 1/k$), scaling loads by $k$ and applying integral transportation on tour-client incidences assigns every client wholly to one visiting tour without increasing cost (capping capacities at $n$).
+
+\subsection{Common service walk via weighted graphic matroid parity}\label{sec:wgmp}
+
+Identify all depots $D$ to a single root $r$, preserving client distances and setting spoke lengths to $\rho(\cdot)$.
+
+\begin{lemma}[Matroid-parity walk]\label{lem:wgmp}
+In deterministic polynomial time one can compute an uncapacitated walk through $r$ serving all tasks such that for every partition of tasks into blocks $\{B\}$ with physical depot walks of lengths $L_B$ and maxima $H_B = \max_{i \in B} h_i$,
+\begin{equation}\label{eq:wgmp}
+W_{\mathrm{out}} \le \sum_B (2 L_B - H_B).
+\end{equation}
+In the splittable model, there exists a comparison partition with $\sum_B L_B \le O$ and $\sum_B H_B \ge D_0$.
+\end{lemma}
+
+\begin{proof}
+Construct two graphs $G_1, G_2$ on the $2n$ task endpoint labels plus separate roots $r_1, r_2$, giving graphic matroid rank $4n$ over $\mathbb{F}_2$. Form $4n^2 - n$ column pairs:
+\begin{enumerate}[leftmargin=1.8em]
+  \item For every unordered pair of distinct task labels $\{u, v\}$ (including each service edge $\{a_i, b_i\}$), pair its copies in $G_1$ and $G_2$ with weight $2 c(u, v)$.
+  \item In $G_1$, for every unordered pair of distinct labels $\{u, v\}$, form a spoke pair $\{(r_1, u), (r_1, v)\}$ of weight $2(\rho(u) + \rho(v))$ using separate parallel copies.
+  \item In $G_2$, for every task $i$, form the \emph{marker} pair $\{(r_2, a_i), (r_2, b_i)\}$ of weight $2 l_i - h_i$.
+\end{enumerate}
+Selecting both task $i$'s service edge pair and its marker forms the $3$-cycle $(r_2, a_i, b_i)$ in $G_2$, so at most one can lie in any parity basis. Subtracting $1 + 2\sum |w|$ from both distinguished pairs for each task $i$ (after any marker adjustments in Section~\ref{sec:mdsplit}) forces every minimum-weight parity basis to select exactly one of the two for every task (all $n$ markers with corresponding $G_1$-spoke pairs form a feasible basis).
+
+In a minimum-weight parity basis, the shared client forest $F$ has $2k$ connected components (where $k$ is the number of chosen markers), each containing exactly one $G_1$-spoke and one $G_2$-marker endpoint. The $k$ markers thus pair the $2k$ components disjointly. Adding each marker service edge $(a_i, b_i)$ to $F \cup E_1$ in $G_1$ produces $k$ cycles disjoint except at $r_1$, each of cost at least $h_i$. Doubling all edges of $F \cup E_1$ outside these cycles gives a connected Eulerian walk traversing every service edge at least once; if $A = c(F \cup E_1)$, its cost is at most
+\begin{equation}\label{eq:basis-cost}
+2 A + 2\sum_{\mathrm{markers}} l_i - \sum_{\mathrm{markers}} h_i,
+\end{equation}
+which equals the unshifted basis weight, with every doubled off-cycle excursion inserted into its own marker walk. Conversely, given any comparison partition $\{B\}$, delete a maximum task's service edge from each projected tour $T_B$ (leaving two rooted paths), and take their client edges, initial $G_1$-spoke pair, and deleted task's marker; this forms a parity basis of weight $\sum_B (2 L_B - H_B)$, proving~\eqref{eq:wgmp}. For the splittable comparison, tour deliveries $x_{ji}$ form a fractional bipartite matching of weight $D_0$ with edge weights $h_i$; an integral matching of weight $\ge D_0$ assigns matched clients to their matched tours and remaining clients arbitrarily.
+\end{proof}
+
+\subsection{Tour partition rules and multi-depot tree partition}\label{sec:tree}
+
+For a single-depot splittable walk, placing unit-spaced cuts with a uniform shift on the cumulative demand line cuts client $i$ with probability $d_i$ at added cost $h_i$, giving expected cost at most walk length plus $D_0$. For unsplittable tasks, define the client price
+\begin{equation}\label{eq:price}
+p_i = h_i \min\Bigl\{1,\, \frac{8}{7}\bigl[d_i + (d_i - 1/8)_+\bigr]\Bigr\}.
+\end{equation}
+Serve items with $d_i > 1/2$ individually at cost $h_i = p_i$. On the remaining walk ($d_i \le 1/2$), place a uniform-shift grid of spacing $7/8$: each grid hit inside item $i$ marks a cut immediately after $i$, and if the hit lies more than $1/8$ before $i$'s right end, also immediately before $i$ (isolating $i$). Consecutive non-isolated segments carry load at most $7/8 + 1/8 = 1$, each cut adds at most $h_i$ by $2\rho(a_i), 2\rho(b_i) \le h_i$ and the triangle inequality, and expected cuts at $i$ equal $(8/7)[d_i + (d_i - 1/8)_+]$, yielding cost at most walk length plus $\sum_i p_i$. All uniform shifts derandomize deterministically by testing midpoints of open breakpoint intervals.
+
+For fixed-destination multiple depots (point tasks), expanding the root into physical arrival and departure depots splits the walk at physical depots for free; doubling each intervening walk segment between consecutive marks or depot visits and attaching to the nearest depot of its initial marked location doubles each travel arc at most once and adds at most $h_i$ per mark, giving at most \emph{twice} the walk length plus the same demand charges.
+
+\begin{lemma}[Multi-depot tree partition]\label{lem:tree}
+For fixed-destination multi-depot CVRP (splittable, unit-demand, or unsplittable), a deterministic polynomial-time tree partition produces feasible routes of total cost at most $2O + 2D_0$.
+\end{lemma}
+
+\begin{proof}
+Compute an MST of cost $M \le O$ after identifying all depots $D$ to a root, and expand at the root to physical depots, viewing each client demand as a zero-length pendant twig. Working bottom up with threshold $t = 1/2$, serve any individual twig of load $\ge 1/2$ directly at cost $h_i \le 2 d_i h_i$. At each node, all remaining child branches and twigs have load $< 1/2$. While their sum is $\ge 1/2$, try the two largest (sum $< 1$; emit if $\ge 1/2$); otherwise greedily add items in decreasing order until first reaching $\ge 1/2$, keeping load strictly below $1/2 + 1/4 = 3/4 \le 1$ since every added item is $< 1/4$. Double each emitted edge-disjoint subtree and attach it to the nearest depot of the served client in the collection minimizing $\rho(\cdot)$, costing at most $2 \sum_{w \in C} d_w h_w$. At each physical depot, double the final residue with no attachment. Total cost is at most $2M + 2D_0 \le 2O + 2D_0$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:wgmp} and~\ref{lem:tree} reproduces the baseline $\min(2O + 2D_0, 4O - D_0) \le (10/3)O$ for splittable and unit-demand MD-CVRP.
+
+\section{Self-contained approximate quota-tree and leg-recovery tools}\label{sec:quota}
+
+\begin{lemma}[Approximate quota tree]\label{lem:quota}
+Given a finite complete rational pseudometric, mandatory vertices including a start, nonnegative optional vertex weights $w_v$, quota $k$, and fixed $e \in (0, 1/10]$, one can list in deterministic polynomial time connected trees containing all mandatory vertices such that for any walk of cost $P$ covering the mandatory vertices and weight at least $k$, at least one listed tree has cost at most $(1 + e)P$ and optional weight at least $(1 - e)k$.
+\end{lemma}
+
+\begin{proof}
+For $k = 0$ take an MST on mandatory vertices; zero-cost witnesses are tested directly in the start's zero-distance class. Otherwise shortcut the witness to distinct vertices and guess a dyadic scale $U$ with $P \le U < 2P$. Set $b = e^2 U / 1000$, subdivide edges of length $\le U$ at spacing $\le b/4$, and guess at most $\lceil 10000/e^2 \rceil$ extra mandatory points (called \emph{pins} together with the original mandatory vertices) connected by links of length $\le b$ so every witness vertex lies within $b$ of a pin. Discard optional vertices farther than $b$ from the pins, count optional weights on pins against $k$, and pass to the reduced $N$-vertex shortest-path metric with remaining quota $k > 0$.
+
+For a parameter $\lambda \ge 0$, grow disjoint components from singletons: pinned components are always live; unpinned vertices start with money $\lambda w_v$ (pooled on mergers), stay live while holding positive money (spending at rate $1$), and grow a dual $y_S$ at rate $1$. Exhausted unpinned components grow an auxiliary amount at rate $1/(10N)$ without spending so all intercomponent slacks strictly decrease. Merge all tight edges before advancing time, stopping at one component; by time $b$, all pins and vertices have merged into a tight tree. Writing $Y = \sum y_S$, every instant has at least $2 c_X - 2$ witness crossings among the $c_X$ live components meeting the witness vertex set $X$, and live growth disjoint from $X$ is at most $\lambda(w(V) - k)$, giving $2Y \le P + 2b + 2\lambda(w(V) - k)$. Repeatedly pruning exhausted positive-duration components with a single crossing tree edge yields a canonical connected tree $J$ containing all pins; its exhausted parts have degree $\ge 2$, and auxiliary load is at most $2Nb/(10N) \le b$, giving
+\begin{equation}\label{eq:quota1}
+c(J) \le 2Y - 2\lambda(w(V) - w(J)) + b \le P + 3b + 2\lambda(w(J) - k).
+\end{equation}
+
+At $\lambda = 0$, a pruned tree reaching $k$ suffices; at $\lambda > 2b / \min_{w_v > 0} w_v$, all positive weights stay live until reaching pins. Bisect $\lambda$ between low ($w(J) < k$) and high ($w(J) \ge k$) endpoints. Each affine trace uses at most $1000(N+1)^5$ operations, so if input bit length is $B$, affine coefficients have bit length at most $K_0 = 10^6(N+1)^8(B+1)$ and comparison roots have numerator and denominator below $2^{10 K_0}$. Once the interval shrinks below $2^{-25 K_0}$, testing the roots of affine comparisons that differ between the endpoints identifies a critical root $\lambda_*$ with limiting low and high traces sharing the exact same laminar family of positive-duration components and dual increments (all tight edges coalesce before positive time passes because auxiliary rates are positive).
+
+On a full tight tree at $\lambda_*$, let $J$ be a low pruned subtree and let $J^+$ be the result of pruning with the common family while protecting $J$ and at most two extra vertices. Contracting parts meeting $J$ into one super-vertex leaves at most two protected exhausted leaves, so live degrees outside $J$ plus the super-vertex degree sum to at most $2 L_{\mathrm{out}} + 2$, giving
+\begin{equation}\label{eq:quota2}
+c(J^+ \setminus J) \le 2\lambda_*(w(J^+) - w(J)) + 3b.
+\end{equation}
+Transforming the low full tree to the high full tree by at most $N - 1$ edge swaps within smallest enclosing common parts (protecting both endpoints of the incoming edge to form $J^+$ before each swap so the next canonical pruning lies inside $J^+$) finds a step with $w(J) < k \le w(J^+)$. Put $g = k - w(J) > 0$. Contract $J$ in $J^+ \setminus J$, isolate vertices of weight $> eg/2$ as zero-edge singletons, and partition the remaining tree bottom up into edge-disjoint pieces of weight in $[eg/2, eg]$ plus at most one residue $< eg/2$. Greedily selecting pieces by increasing cost per weight up to $g$ (omitting a crossing ordinary piece, taking a zero-cost crossing singleton) recovers weight $\ge (1 - e)g$ using at most $2/e + 2$ pieces at internal cost $\le \frac{g}{w(J^+)-w(J)} c(J^+ \setminus J) \le 2\lambda_* g + 3b$. Linking disconnected pieces to pins at cost $\le b$ each yields total cost $\le P + (8 + 2/e)b \le (1 + e)P$ by~\eqref{eq:quota1}--\eqref{eq:quota2}. Suppressing subdivision vertices completes the proof.
+\end{proof}
+
+\begin{lemma}[Recovering demand on one leg]\label{lem:leg}
+Set $\xi = 10^{-6}$. Given fixed endpoints $s, t$, available tasks of individual demand $\le 1/8$, and residual capacity $K_0 \le 1$, one can deterministically enumerate feasible connected graphs containing $s, t$ and chosen whole tasks within capacity $K_0$ such that for any reference $s$-$t$ leg of cost $P$ serving an available subset $X$ within $K_0$, some choice yields an Euler $s$-$t$ trail serving whole chosen tasks of total demand at least $d(X) - 10^{-4}$ at trail cost at most $2(1 + 10^{-4})P - c(s, t)$.
+\end{lemma}
+
+\begin{proof}
+Guess the mandatory subset of tasks in $X$ with demand $> \xi$ (at most $10^6$ tasks) and exclude all other tasks with demand $> \xi$. Subdivide each remaining optional task's private service edge into $m = 10^6$ internal labels of weight $d_i / m$ with no external links to internal vertices, run Lemma~\ref{lem:quota} with $e = \xi$ over quotas $j\xi \le 1$ requiring $s, t$ and all mandatory labels, and extract a spanning tree. Completing partial mandatory paths adds at most $\xi P$ (at most one missing subdivision link per path). For positive-length optional paths with $s_i$ present labels and included length fraction $f_i \ge s_i/(m+1)$, solve fractional knapsack by profit-to-length ratio to replace partial paths by whole ones within the same total included length, dropping the at most one fractional item (losing $\le \xi$ demand while preserving connectivity since only dead-end internal branches are removed). Greedily accepting whole optional paths present within $K_0$ loses at most $\xi$ if any item is rejected, keeping total demand loss at most $4\xi \le 10^{-4}$ and tree cost at most $(1 + 10^{-4})P$. Doubling the graph except for one copy of a simple $s$-$t$ path gives an Euler $s$-$t$ trail of cost at most $2(1 + 10^{-4})P - c(s, t)$.
+\end{proof}
+
+\section{Baseline with strict slack and \texorpdfstring{$11/3$}{11/3} for multi-depot UCVRP}\label{sec:base}
+
+In Sections~\ref{sec:base}--\ref{sec:classE}, reference tours are unsplittable and partition the tasks. Call a task \emph{small} if $d_i \le 1/8$ and \emph{nonsmall} otherwise, and let $m$ count the nonsmall tasks on a route $R$. For $m \ge 2$, let $S$ be the $j = \min(m, 4)$ largest nonsmall demands on $R$, $C \le L$ the cheapest physical depot route serving $S$, and $b_j = 9/(5(j+1))$. For any adjusted price vector $p$, define $F = p(R) - b_j(p(S) - C)_+$ for $m \ge 2$ and $F = p(R)$ for $m < 2$. Decreasing prices decreases $F$ by at least $2/5$ of the total decrease (and the full decrease when $m < 2$).
+
+\subsection{Squared-weight local search and price profile}\label{sec:pack}
+
+For adjusted nonnegative prices $p$, enumerate all feasible sets $S$ of $2$ through $4$ nonsmall tasks with positive saving $w(S) = p(S) - C(S)$ (trying all orders, directions, and physical depots). For $N > 0$ such sets, put $q(S) = 2 w(S)/(|S|+1)$, $a = \max q / (10N)$, and $z(S) = \lfloor q(S)/a \rfloor$, discarding zeros. Starting empty, insert up to $4$ mutually disjoint sets (removing conflicting selected sets) whenever this strictly increases $\sum z(T)^2$ (at most $100 N^3$ moves). For any disjoint comparison family, charging $z(S) - \frac{1}{2}\sum_{U \sim S} z(U)$ to its heaviest selected neighbor $T$ puts at most $4$ positive charges on $T$; for each, $z(S)^2 - \sum_{U \sim S, U \ne T} z(U)^2 \ge 2 z(T)(z(S) - \frac{1}{2}\sum_{U \sim S} z(U))$, so local optimality bounds positive charges at $T$ by $z(T)/2$. Summing gives $\sum_{\mathrm{comp}} z \le \sum_{\mathrm{sel}} (|T|+1) z(T)/2$; accounting for rounding loss $\le Na \le \frac{1}{10}\max\sum q$ yields selected savings at least $(9/10)\sum_{\mathrm{comp}} q$, so packing plus uncovered adjusted prices costs at most $\sum_R F$.
+
+For $m = 0$, $F \le (8/7)H$. For $m \ge 2$ with $L, H > 0$, truncating nonsmall demands to $1/2$ and raising prices to $h_i = H$ cannot decrease $F$. Letting $z$ be average raised nonsmall price divided by $L$ and $A_m = (16 - m)/(7m)$, we have $0 \le z \le A_m H / L$ and
+\[
+\frac{F - H}{L} \le \frac{m}{2} z + \Bigl(\frac{m A_m}{2} - 1\Bigr)\frac{H}{L} - b_j(j z - 1)_+ \le \Bigl(m - \frac{1}{A_m}\Bigr) z - b_j(j z - 1)_+.
+\]
+Evaluating at $0$, $A_m$, and $1/j$ gives maxima $1/2, 33/70, 16/35, 419/875, 3/7, 2/7$ for $m = 2, \dots, 7$ ($m \ge 8$ is impossible), all strictly below $1/2$ except at $m = 2$. At $m = 2$, put $P = p(S)$ and $u = H + P/2 - p(R) \ge \sum_{\mathrm{small}} (8/7) d_i (H - h_i) \ge 0$; splitting at $P = C, L$ yields
+\begin{equation}\label{eq:m2}
+H + \frac{L}{2} - F = u + \frac{L - P}{2} + \frac{3}{5}(P - C)_+ \ge u + \frac{1}{10}\max\{|P - L|,\, L - C\}.
+\end{equation}
+
+\subsection{Single-nonsmall recovery and multi-depot \texorpdfstring{$11/3$}{11/3}}\label{sec:m1}
+
+For $m = 1$ (sole nonsmall item $v$), put $\Delta = p(R) - H - L/2$ and call $R$ \emph{special} if $L > 0$ and $\Delta \ge -L/10000$. Since $p(R) - H \le (8/7)H \min(d_v, 1 - d_v)$, every special route satisfies $0.43 < d_v < 0.57$, $h_v > 0$, and $L < 1.15 H$.
+
+Maintain disjoint stored routes indexed by items with $d_v > 0.43$ and $h_v > 0$, initially empty, serving $v$ and a small subset $B_v$ with score $\Phi_v = p_v + (3/5)p(B_v) - c(R_v)$ and saving $s_v = \Phi_v + (2/5)p(B_v)$ (zero if empty). For each index, restrict to small tasks outside other stored routes with $h_i \ge t = 6 h_v / 7$, test Lemma~\ref{lem:leg} from each physical depot to each orientation of $v$ with capacity $1 - d_v$ (plus the singleton), and accept a best score exceeding the current one by $> h_v / 1000$ until exhaustion. Because every small task $i \in B_v$ satisfies $h_i \le c(R_v)$, we have $p(B_v) \le (8/7)(1 - 0.43) c(R_v) < c(R_v)$, so $s_v \le p_v$, and $\sum_v \Phi_v / h_v \in [0, n]$ rises by $> 1/1000$ per move.
+
+On a special route with small tasks $B$, cutoff subset $B^+$, and unavailable subset $U \subseteq B$, applying Lemma~\ref{lem:leg} to the two legs around $v$ (from its actual physical depot) and averaging cancels endpoint distances and returns, yielding
+\[
+\Phi_v \ge p_v - L + \frac{12}{35} t\, d(B^+) - \frac{3}{10} p(U) - \frac{2L}{10000} - \frac{h_v}{1000}.
+\]
+Checking both sides of the cutoff $t = 6 h_v/7$ gives $p(B) - (6/35) t\, d(B^+) \le (8H/7 - 36 h_v/245)(1 - d_v) = H - h_v d_v - (8 d_v - 1)(H - h_v)/7 - h_v(1 - d_v)/245$. Since $p_v \le 2 h_v d_v$ for all $d_v$, subtracting $2\Delta$ yields two nonnegative terms summing to at least $(0.86/245)H > (1.2\cdot 1.15 + 1)H/1000$, proving
+\begin{equation}\label{eq:special}
+\Phi_v \ge 2\Delta - \frac{3}{10} p(U) + \frac{L}{1000}.
+\end{equation}
+
+Run Subsection~\ref{sec:pack} at adjusted prices $p'_v = p_v - s_v$, retaining each stored route whose index $v$ was not packed and releasing small tasks on dropped routes. The drop in $\sum F$ credits at least $\frac{1}{2}\Phi_v$ at every special index and $(4/25)\sum p(B_v) \ge (3/20)\sum p(B_v)$, covering all special excesses plus $L/2000$ each by~\eqref{eq:special}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+In fixed-destination multi-depot UCVRP, completing the above selection with Lemmas~\ref{lem:wgmp} and Section~\ref{sec:tree} (which doubles the walk cost $2O - H_*$) gives total cost at most $2(2O - H_*) + H_* + O/2 = (9/2)O - H_*$. Taking the cheaper of this and Lemma~\ref{lem:tree} ($2O + 2D_0 \le 2O + 2H_*$) yields
+\[
+\min\Bigl(2O + 2H_*,\, \frac{9}{2}O - H_*\Bigr) \le \frac{1}{3}(2O + 2H_*) + \frac{2}{3}\Bigl(\frac{9}{2}O - H_*\Bigr) = \frac{11}{3}O. \qedhere
+\]
+\end{proof}
+
+For single-depot UCVRP and CARP, set $\alpha = 10^{-10}$ and partition optimal routes into three classes: class~$E$ ($m = 2$, $H + L/2 - F \le \alpha L$, $H \le 0.51 L$), class~$M$ ($m = 2$, $H + L/2 - F \le \alpha L$, $H > 0.51 L$), and class~$N$ (all other routes, including zero-cost routes). Writing $E, M_0, N_0$ for their total optimal costs, the single-depot baseline achieves
+\begin{equation}\label{eq:B1}
+B_1 \le \frac{5}{2} O - \alpha N_0.
+\end{equation}
+
+\section{Three-leg pair packing for class \texorpdfstring{$M$}{M}}\label{sec:classM}
+
+Independently of Section~\ref{sec:base}, greedily repeat taking a maximum positive score $p(\text{pair}) + \frac{1}{2} p(\text{small}) - \text{cost}$ over all feasible ordered oriented pairs of available nonsmall tasks, all cutoffs $H'/2$ (for input values $H' = h_i$), and each of the three legs of the pair tour, applying Lemma~\ref{lem:leg} on that leg (restricted to available small tasks with $h_i \ge H'/2$ and residual capacity) while keeping the other two legs direct. Delete all served tasks at each step, and complete remaining tasks using Lemma~\ref{lem:wgmp} and~\eqref{eq:price}.
+
+\begin{lemma}[Class $M$ bound]\label{lem:B2}
+The three-leg pair packing produces a feasible single-depot solution of cost
+\begin{equation}\label{eq:B2}
+B_2 \le \frac{5}{2} O + 2 N_0 + 5\alpha(E + M_0) - \frac{M_0}{200000}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On any class~$M$ route,~\eqref{eq:m2} implies $u \le \alpha L$, $|P - L| \le 10\alpha L$, and $L - C \le 10\alpha L$. Thus small prices total $H - P/2 - u \ge (0.01 - 6\alpha)L$, and small tasks with $h_i < H/2$ total at most $u \le \alpha L$ (since $h_i < H - h_i$). Whenever less than $0.001 L$ of the route's small price is unavailable, one of its three legs has at least $0.002 L$ of available small price at or above $H/2$, hence demand $\ge 0.002 / (8/7) = 0.00175$. Because replacing one leg of length $P_k$ (direct distance $c_k$) by Lemma~\ref{lem:leg} gives tour cost $\le L + (P_k - c_k) + 2\cdot 10^{-4} P_k \le L + (L - C) + 2\cdot 10^{-4} L$, the candidate score is at least
+\[
+\frac{1}{2}\cdot\frac{8}{7}\cdot\frac{0.51}{2}(0.00175 - 0.0001)L - (20\alpha + 2\cdot 10^{-4})L > \frac{L}{100000}.
+\]
+Charge each class~$M$ route at the earliest scan where either its unavailable small price reaches $0.001 L$ (contributing $\frac{1}{2}\cdot 0.001 L$ from deleted small prices) or an accepted pair claims one of its nonsmall tasks (each accepted pair claims at most $2$ class~$M$ routes, splitting score $> L/100000$ to yield $> L/200000$ per route). Before savings, every $E$ or $M$ route has $p(R) \le H + L/2 + 5\alpha L$ by~\eqref{eq:m2}, and every $N$ route has $p(R) \le \sum 2 h_i d_i \le 2L$; adding $W_{\mathrm{out}} \le 2O - H_*$ gives~\eqref{eq:B2}.
+\end{proof}
+
+\section{Reserved-capacity walks for class \texorpdfstring{$E$}{E} and proof of Theorem~\texorpdfstring{\ref{thm:main}(1)}{1(1)}}\label{sec:classE}
+
+\subsection{Exact directed prize out-tree oracle}\label{sec:dirprize}
+
+\begin{lemma}[Directed prize comparison]\label{lem:dirprize}
+Given a finite directed graph with nonnegative arc costs, root $r_0$, and vertex penalties $w_v \ge 0$, one can compute in deterministic polynomial time a rooted out-tree from $r_0$ whose cost plus missed penalties is at most that of every rooted directed walk. Consequently, for any fixed endpoints $s, t$ and nonnegative task weights $w_i$ on the symmetric metric, one can compute an $s$-$t$ Euler trail traversing a subset $R_{\mathrm{tr}}$ of whole optional service edges such that for every comparison $s$-$t$ leg serving tasks $S$,
+\begin{equation}\label{eq:prize}
+c(\text{trail}) - w(R_{\mathrm{tr}}) \le 2 c(\text{leg}) - c(s, t) - w(S).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fill missing arcs with cost exceeding total penalties plus arc costs, remove loops, and keep cheapest parallel arcs. At each nonroot vertex $v$, subtract $m_v = \min(w_v, \min_{e \in \delta^-(v)} c(e))$ from $w_v$ and every incoming arc; any rooted walk's objective decreases by at least $\sum_{v \ne r_0} m_v$ with equality on out-trees. If some nonroot now has $w'_v = 0$, delete $v$ while offering two-arc shortcuts $(u, x)$ of cost $c'(u,v) + c'(v,x)$ (walks project without increase, even if ending at $v$), recurse, and expand to an out-tree. Otherwise every nonroot has a zero-cost incoming arc; if all vertices are reachable at cost $0$ from $r_0$, finish, else contract a zero-cost directed cycle of unreachable vertices (summing penalties), recurse, and expand a reached cycle at zero cost. Vertex count drops at every call.
+
+For~\eqref{eq:prize}, force $t$ with penalty $1 + 2 c(s, t) + \sum_i w_i$, use doubled symmetric travel arcs, and represent each optional task $i = (a_i, b_i)$ by a prize node $z_i$ of penalty $w_i$ with entering arcs from $a_i, b_i$ of cost $2 l_i$ and zero-cost exit arcs to $a_i, b_i$. Any optimal out-tree reaches $t$ and pays one toll $2 l_i$ per reached prize node; replacing reached prize gadgets by whole undirected edges $(a_i, b_i)$ and halving travel costs produces an undirected connected graph of cost half the tree cost. Doubling all edges except one simple $s$-$t$ path (cost $\ge c(s, t)$) yields an Euler $s$-$t$ trail satisfying~\eqref{eq:prize}.
+\end{proof}
+
+\subsection{Ten-round deterministic continuous greedy and single-depot conclusion}\label{sec:greedyE}
+
+Take an MST on the depot and contracted task pairs (recording realizing endpoints), root it at $r$, and set credit $q_i$ equal to $l_i$ plus the link cost to $i$'s parent, so $\sum q_i \le O$. Call task $i$ \emph{eligible} if $0.4 \le d_i \le 0.6$. For each eligible task $v = (a, b)$, create one walk of base cost $h_v$ with two independently selectable arms (from $a$ or $b$ to any input endpoint $u$ or $r$, then directly to $r$, reversing $a$'s arm); also create $n$ free closed walks rooted at $r$ with base $0$. Each arm or free walk is a \emph{slot} with nonnegative extra cost $c_j$ above its direct base. The reward of a union of opportunities is $\sum w_i$ over reached \emph{ineligible} tasks, where $w_i = 2 q_i$ (total $W = \sum_{\mathrm{inel.}} 2 q_i \le 2 O$).
+
+On every class~$E$ route,~\eqref{eq:m2} forces each of its two nonsmall prices to be at least $(0.49 - 10\alpha)L$, whence $d_i > 0.47$ and $d_i < 0.53$ (both eligible!), and small prices total at most $(0.01 + 5\alpha)L$. Comparing one item's two arms to the first and inter-item legs (ending at the partner's entrance $u$) and the partner's exit arm to the final leg gives combined extra comparison cost in~\eqref{eq:prize} at most $2(L - C) + 2\rho(u) \le (20\alpha + 0.51)L$ (by $c(b_1, a_2) + \rho(a_2) - \rho(b_1) \le 2\rho(a_2) \le H \le 0.51 L$). Comparing each $M$ and $N$ route to a distinct free slot gives extra cost at most $2L$, covering every ineligible task once with total comparison extra cost
+\[
+K = (0.51 + 20\alpha) E + 2(M_0 + N_0).
+\]
+
+Run $10$ rounds ($t = 0, \dots, 9$) with $b_t = (10/11)^{10-t}$ and initial empty probability $1$ per slot (so $x_{ji} = 0$). In round $t$, process slots $j$ sequentially, invoking Lemma~\ref{lem:dirprize} with penalties $b_t w_i \prod_{k \ne j} (1 - x_{ki})$ over all endpoints $u$ (plus empty choice), and shift mass $1/10$ from the dummy choice to the maximizer. Writing $f_t = \sum_i w_i (1 - \prod_j (1 - x_{ji}))$ and $k_t$ for one-tenth of round $t$'s extra costs, monotonicity and~\eqref{eq:prize} yield $b_t(f_{t+1} - f_t) - k_t \ge (b_t/10)(W - f_{t+1}) - K/10$. Since $(11/10) b_t = b_{t+1}$ and $b_{10} = 1$, telescoping gives $f_{10} - \sum_{t=0}^9 k_t \ge (1 - (10/11)^{10}) W - K$. Fixing one of each slot's ten choices via conditional expectations preserves this inequality deterministically.
+
+Attach doubled MST parent chains for all unreached ineligible tasks to their first reached, eligible, or depot ancestor (adding at most the unreached reward), giving total walk cost at most $\sum_{\mathrm{eligible}} h_i + K + (10/11)^{10} W$. Serve ineligible nonsmall tasks separately at cost $h_i$. On each walk, load only its at most one reserved eligible item ($\le 0.6$) together with small items cut on a shifted grid of spacing $1/4$ (segment small load $\le 1/4 + 1/8$, total load $\le 39/40 \le 1$, extra cost $\le 4\sum_{\mathrm{small}} h_i d_i$). Using $\sum_{\mathrm{elig. on }E} h_i \le 1.02 E$, $\sum_{\mathrm{nonsmall on }M\cup N} h_i \le 7(M_0 + N_0) \le 8(M_0 + N_0)$, and $1.02 + 0.51 + 20\alpha + 4(0.01 + 5\alpha) + 2(10/11)^{10} < 2.4$ yields
+\begin{equation}\label{eq:B3}
+B_3 \le 2.4 E + 15(M_0 + N_0).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+Return the cheapest of~\eqref{eq:B1}, \eqref{eq:B2}, and~\eqref{eq:B3}. Weighting them by $w_1 = 1$, $w_2 = 10^{-11}$, and $w_3 = 2\cdot 10^{-18}$ yields margins below $(5/2)(w_1 + w_2 + w_3)$ on $N_0$, $M_0$, and $E$ of at least $\alpha - 2\cdot 10^{-11} - 25\cdot 10^{-18}$, $(1/200000 - 5\alpha)\cdot 10^{-11} - 25\cdot 10^{-18}$, and $0.2\cdot 10^{-18} - 5\alpha\cdot 10^{-11}$, respectively, each strictly exceeding $10^{-19}(w_1 + w_2 + w_3)$.
+\end{proof}
+
+\section{Breaking \texorpdfstring{$10/3$}{10/3} for multi-depot splittable and unit-demand CVRP}\label{sec:mdsplit}
+
+Fix absolute constants $q = 10^{-4}$, $\theta = 10^{-20}$, $\delta = 10^{-22}$, $\eta = 10^{-10}$, $\beta = \theta\delta/4$, and $\gamma = \beta/100$. Write $h(x) = 2\rho(x)$ for any location $x$ ($0$ at depots). Empty and zero-cost instances are trivial; assume $D_0 \ge 0.6 O$ (otherwise Lemma~\ref{lem:tree} already yields $\le 3.2 O$).
+
+\subsection{Clustered Toeplitz candidate discounting}\label{sec:toeplitz}
+
+Form disjoint client clusters as follows: every positive-height client with $d_i \ge q$ is a singleton cluster; among remaining positive-height clients, repeatedly select an $i$ whose ball $B(i, h_i/50)$ holds remaining mass $\ge q$ and remove a cluster containing $i$ and enough ball members to first reach mass $\ge q$ (mass $< 2q$). Every two members $y, v$ of a cluster satisfy $0.96 h_i \le h_y, h_v \le 1.04 h_i$, hence $c(y, v) \le 0.04 h_i \le h_v/20$. On an optimal tour $j$ of cost $L_j$, subdividing travel length into $200$ intervals of length $L_j/200$ shows unclustered residue with $h_i \ge L_j/4$ has served mass $\le 201 q$, so clustered radial sum is at least $D_0 - (1/4 + 201 q) O$.
+
+Let $B \in [100n, 200n)$ be a power of $2$ ($b = \log_2 B$), round each $d_i$ down to $\pi_i = \lfloor B d_i \rfloor / B$, and place disjoint intervals of lengths $\pi_i$ inside $[0, 1)$ per cluster. Label clusters by distinct vectors $z \in \mathbb{F}_2^b$ and enumerate all $2^{3b-1} < (200n)^3$ Toeplitz hash functions $z \mapsto A z + t$ over $\mathbb{F}_2$ ($A$ constant on diagonals $r - c$): for any $\Delta \ne 0$ with first nonzero coordinate $k$, row $r$ of $A\Delta$ introduces a fresh independent diagonal $r - k$, giving exact pairwise independence across clusters and at most one sampled candidate per cluster.
+
+For each hash outcome, create $2n + 1$ colocated copies of every client (one distinguished copy carrying marker weight reduction $-\beta h_i$ if sampled as a candidate) and execute Lemma~\ref{lem:wgmp}. Decomposing at the root into the $k$ marker cycles (with doubled off-cycle branches inserted) yields one physical depot-to-depot open walk per marker, of total length $T$ and contributing candidate-marker height sum $Z \le T$.
+
+\begin{lemma}[Discounted walk existence]\label{lem:disc}
+When $D_0 \ge 0.6 O$, at least one Toeplitz hash outcome produces open depot-to-depot walks satisfying
+\begin{equation}\label{eq:disc}
+T - \beta Z \le 2O - D_0 - 0.07 \beta O.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For analysis only, independently thin sampled candidates by $1/2$ and propose each surviving $i$ to optimal tour $j$ with probability $x_{ji}/d_i$, keeping only sole proposals at each tour (assigning the distinguished copy to that tour; $2n+1$ copies suffice since at most $2n$ tours exist). Conditional on $i$ proposing to $j$, pairwise independence and cluster exclusion bound competitor probability by $\sum_{u \ne i} x_{ju}/2 \le 1/2$, so $\Pr(i\text{ kept at } j) \ge \frac{1}{4}(\pi_i/d_i) x_{ji}$ and expected kept height is at least $\frac{1}{4}\sum_{\mathrm{clust.}} \pi_i h_i \ge \frac{1}{4}(D_0 - (1/4 + 201 q + 0.01)O) > 0.07 O$. Using $p_{ji} = \Pr(i\text{ kept at } j) \le x_{ji}$, replacing tour $j$'s maximum height $H_j$ by a sole proposer $i$ loses expected unbonused height at most $\sum_{j,i} x_{ji}(H_j - h_i) \le \sum_j H_j - D_0$, so expected total marker credit including bonuses is at least $D_0 + 0.07\beta O$. By~\eqref{eq:basis-cost}, $T - \beta Z$ is bounded in expectation by $2O - D_0 - 0.07\beta O$.
+\end{proof}
+
+\subsection{Rich/poor partitions and matching to good blocks}\label{sec:richpoor}
+
+For each hash outcome, designate one service occurrence per client. For each contributing candidate marker $v$, define its \emph{center} on its open walk as the contiguous portion strictly between the last location before the marker occurrence of height $< \theta h_v$ and the first such location after it (both exist because endpoints are depots). Call the walk \emph{poor} if its center has designated demand $< \delta$ and central radial sum $< \delta h_v$, and \emph{rich} otherwise; let $Z_r, Z_p$ be the respective marker height sums ($Z_r + Z_p = Z$).
+
+\textbf{First partition (rich walks).} Run a shifted unit-spacing split grid on each walk, omitting the depot connection of a highest mark (attaching earlier segments to left endpoints and later segments to right endpoints, using physical depot ends for free). On a rich walk, either central demand $\ge \delta$ (giving probability $\ge \delta$ of a central mark of height $\ge \theta h_v$) or central demand $< \delta$ (at most one central mark, of expected height equal to central radial sum $\ge \delta h_v$). Thus the best shift gives cost
+\begin{equation}\label{eq:rich}
+2T + D_0 - \theta\delta Z_r.
+\end{equation}
+
+\textbf{Second partition (poor walks).} Detach every poor center as a doubled connected piece (keeping boundary vertices of height $< \theta h_v$ with the outside pieces), and run a common shifted grid of spacing $s = 1 - 2\delta$ on all outside pieces and untouched walks, charging each segment's first location for nearest-depot attachment (without sharing, total cost $\le 2T + D_0/s + 2\theta Z_p$, since only poor centers and suffixes after poor centers incur new boundary attachments $\le \theta h_v$).
+
+Before choosing the shift, omit zero-height demand (served free) and partition each outside piece into consecutive \emph{runs}: starting at height $h_u$, include subsequent deliveries up to walk distance $h_u/100$ from the run start, then repeat; subdivide each run along its demand coordinate into blocks of mass $1$ plus at most one remainder, calling a block \emph{good} if its mass is $\ge \eta$ and \emph{bad} otherwise. On an outside piece of length $l$ ending at height $h_{\mathrm{end}}$, run start heights sum to at most $100 l + 2 h_{\mathrm{end}}$ (charging nonlast starts to inter-start distance and the last to $h_{\mathrm{end}} + 2 l_{\mathrm{tail}}$); summing over all outside pieces gives $\le 100 T + 2\theta Z_p$. Any cluster member $z$ of $v$ inside a run starting at $u$ satisfies $h_v \le (13/12) h_z \le (13/12)(1.02) h_u < 2 h_u$, so bad blocks absorb at most $2\eta(100 T + 2\theta Z_p)$ of poor markers' weighted mass. Meanwhile, all poor centers combined absorb at most $2\delta Z_p$ of poor clusters' weighted mass (since $h_v \le 2 h_y$ for $y \in C_v$ and poor clusters are disjoint).
+
+Because cluster masses and block masses are at most $1$, poor-cluster demands inside good blocks form a fractional bipartite matching of weight at least $(q - 2\delta)Z_p - 2\eta(100T + 2\theta Z_p)$; compute a maximum-weight integral matching of poor markers $v$ to good blocks $B$ (weight $h_v$). Each matched good block $B$ contains a grid mark $y \in B$ with probability $\ge \eta$; join the segment starting at $y$ (load $\le s$) to $v$'s doubled poor center (load $< \delta$, containing the marker location $v$) by a doubled link $(v, y)$, omitting $y$'s depot attachment (combined load $\le s + \delta \le 1$, distinct segments for distinct blocks). If $z \in C_v \cap B$ lies in $B$'s run (start $u$), then $0.98 h_u \le h_z \le (13/12) h_v$ gives $h_u \le 1.106 h_v$, so
+\[
+c(v, y) \le c(v, z) + c(z, u) + c(u, y) \le \frac{h_v}{20} + \frac{2 h_u}{100} < 0.08 h_v,
+\]
+and the saving is $h_y - 2 c(v, y) \ge h_v - 4 c(v, y) > 0.6 h_v$. Enumerating shift breakpoints deterministically achieves cost at most
+\begin{equation}\label{eq:poor}
+2T + \frac{D_0}{s} + 2\theta Z_p - 0.6\eta\bigl[(q - 2\delta)Z_p - 2\eta(100T + 2\theta Z_p)\bigr].
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(3)]
+Output the cheapest solution among Lemma~\ref{lem:tree} and~\eqref{eq:rich}--\eqref{eq:poor} across all Toeplitz hash outcomes. If $D_0 < 0.6 O$, Lemma~\ref{lem:tree} gives $\le 3.2 O$. Otherwise take a hash outcome satisfying~\eqref{eq:disc} (giving $T \le 3O$):
+\begin{itemize}[leftmargin=1.8em]
+  \item If $Z \le 0.05 O$, then~\eqref{eq:rich} gives $\le 2T + D_0 \le 4O - D_0 - 0.04\beta O$.
+  \item If $Z > 0.05 O$ and $Z_r \ge Z/2$, then $\theta\delta Z_r \ge 2\beta Z$, so~\eqref{eq:rich} gives $\le 4O - D_0 - 0.14\beta O$.
+  \item If $Z_p > 0.025 O$, then $T/Z_p \le 120$ and $D_0/Z_p \le 40$, so the matching weight is $\ge q Z_p/2$ and~\eqref{eq:poor} saves at least $Z_p[0.3\eta q - 2\theta - 40(1/s - 1)] \ge 4\beta Z_p \ge 2\beta Z$ against $2T + D_0$, again giving $\le 4O - D_0 - 0.14\beta O$.
+\end{itemize}
+In all cases we obtain $\le 4O - D_0 - \gamma O$; crossing with $2O + 2D_0$ yields $(10/3 - 2\gamma/3)O < (10/3 - 10^{-46})O$, and Section~\ref{sec:models} converts unit-demand solutions integrally.
+\end{proof}
+
+\section{Binary complexity, explicit obstructions, and exact verification}\label{sec:obs}
+
+\subsection{Polynomial binary complexity}
+
+Let $s_0 \ge 2$ be input bit length plus $|V| + |E| + |\mathcal{D}|$. Each parity call has rank at most $4 n(2n+1)$ and polynomially many pairs; Section~\ref{sec:mdsplit} runs fewer than $(200n)^3$ parity and bipartite-matching calls. Local search in Section~\ref{sec:base} uses $O(n^{32})$ arithmetic operations; Sections~\ref{sec:m1}--\ref{sec:classE} use polynomially many leg, pair, and directed-prize calls, with continuous-greedy denominators dividing $10^{3n+10} 11^{10}$. Each call to Lemma~\ref{lem:leg} enumerates at most $(n+1)^{10^6}$ mandatory sets, $10^6 + 1$ quotas, and at most $10^{16}$ pins from $O(s_0^2)$ subdivision points across polynomially many dyadic scales (fixed theoretical exponent $\le 2\cdot 10^{16} + 10^6$), with bisection depth polynomial in $s_0$ and no iterated weight rounding across oracles.
+
+\subsection{Obstructions to breaking factor \texorpdfstring{$2$}{2} for single-depot splittable CVRP}
+
+Three elementary examples clarify why the methods above do not break factor $2$ for single-depot splittable or unit-demand CVRP (and unit CARP):
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{No connected-tree radial discount:} On an even unit cycle of $m \ge 4$ edges with depot $r$ and nearly all load $1$ at the antipode ($O = m$, $D_0 \to m$), every connected spanning subgraph costs at least $m - 1$, whereas $O - D_0/2 \to m/2$.
+  \item \emph{Failure of single-traversal mark omission and $1+\varepsilon$ load:} At a single point of distance $1$ carrying load $1 + \varepsilon$, two round trips are forced ($O = 4$); omitting an internal mark in~\eqref{eq:rich} requires doubling the intervening pieces and fails on a single traversal.
+  \item \emph{Integrality gap $2$ for the unstrengthened route-covering LP:} On $k + 1$ colocated clients of demand $1/k$ at distance $1$ from $r$, every integral (even splittable) solution costs $4$, whereas assigning weight $1/k$ to each of the $k + 1$ unit-capacity tours omitting one client covers every client at fractional cost $2(1 + 1/k)$, giving ratio $2k/(k + 1) \to 2$ (and likewise for unit CARP via zero-length edges).
+\end{enumerate}
+
+\subsection{Exact standalone verification}
+
+The bundled standalone Python script \texttt{verify\_cvrp\_bounds.py} ($1{,}333$ lines, pure standard library, zero floats, zero \texttt{ast.Div} true divisions, zero \texttt{assert} statements, SHA-256 \texttt{0b889ebffc8f3749}\allowbreak\texttt{9c9e52c8758cb5d1}\allowbreak\texttt{39b857f1434afb8d}\allowbreak\texttt{e54644b8dc0992f4}) verifies all rational constant identities of Sections~\ref{sec:base}--\ref{sec:mdsplit}, tests Toeplitz pairwise independence, checks $110$ reduced quota transitions with $84$ interpolations and $32{,}869$ directed prize calls ($4{,}366$ contractions), and executes small-instance reference implementations across $1{,}076$ finite instances ($316$ single-depot whole including $200$ CARP arc inputs, $200$ each of multi-depot whole/split/unit, and $80$ each of single-depot split/unit), checking every internal invariant against exact brute-force DP optima. Replayed standalone under \texttt{prlimit\ -{-}as=235000000:235000000} in normal ($49.94\,\mathrm{s}$, $23{,}556\,\mathrm{KiB}$ RSS) and \texttt{-O} ($50.22\,\mathrm{s}$, $23{,}508\,\mathrm{KiB}$ RSS) modes, all checks pass with $0$ failures and byte-identical stdout (SHA-256 \texttt{f35dfefcc9dfa3ba}\allowbreak\texttt{c4086b05d61b9e74}\allowbreak\texttt{2fb7a80e6a00f8aa}\allowbreak\texttt{0867b180d89a45bc}). As documented in the audit, the small-instance verifier uses exhaustive subset DP on small legs rather than materializing $10^6$-label graphs or $10^{16}$-pin enumerations.
+
+\begin{thebibliography}{99}
+
+\bibitem{AG87}
+K.~Altinkemer and B.~Gavish, \emph{Heuristics for unequal weight delivery problems with a fixed error guarantee}, Oper. Res. Lett. \textbf{6} (1987), no.~4, 149--158.
+
+\bibitem{BTV23}
+J.~Blauth, V.~Traub, and J.~Vygen, \emph{Improving the approximation ratio for capacitated vehicle routing}, Math. Program. \textbf{197} (2023), 451--497, arXiv:2011.05235v1.
+
+\bibitem{CGRT03}
+K.~Chaudhuri, B.~Godfrey, S.~Rao, and K.~Talwar, \emph{Paths, trees, and minimum latency tours}, Proc. 44th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2003), 36--45.
+
+\bibitem{FMRS22}
+Z.~Friggstad, R.~Mousavi, M.~Rahgoshay, and M.~R.~Salavatipour, \emph{Improved approximations for CVRP with unsplittable demands}, Proc. IPCO 2022, arXiv:2111.08138v1.
+
+\bibitem{HR85}
+M.~Haimovich and A.~H.~G.~Rinnooy Kan, \emph{Bounds and heuristics for capacitated routing problems}, Math. Oper. Res. \textbf{10} (1985), no.~4, 527--542.
+
+\bibitem{IK22}
+S.~Iwata and Y.~Kobayashi, \emph{A weighted linear matroid parity algorithm}, SIAM J. Comput. \textbf{51} (2022), no.~2, 238--280.
+
+\bibitem{Wan26}
+Z.~Wang, \emph{Improved approximation for unsplittable capacitated vehicle routing using quota trees}, arXiv:2610.28501v2 (2 Nov 2026).
+
+\bibitem{ZX26}
+J.~Zhao and M.~Xiao, \emph{Tight approximations for fixed-order vehicle routing with stochastic demands}, arXiv:2610.16802v1 (12 Oct 2026).
+
+\end{thebibliography}
+
+\end{document}
