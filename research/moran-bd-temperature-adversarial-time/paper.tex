@@ -1,0 +1,433 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\unif}{\mathrm{unif}}
+\newcommand{\temp}{\mathrm{temp}}
+
+\hypersetup{
+  pdftitle={Temperature Amplification, Worst Starting Sites, and Conditional Fixation Time in the Moran Birth-Death Process},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={evolutionary graph theory, Moran Birth-death process, temperature initialization, adversarial amplification, conditional fixation time, coalescing-branching duality}
+}
+
+\title[Temperature Amplification, Worst Sites, and Fixation Time]{Temperature Amplification, Worst Starting Sites, and Conditional Fixation Time in the Moran Birth--Death Process}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 92D15, 60J27; Secondary 05C81, 60G42}
+\keywords{evolutionary graph theory, Moran Birth--death process, temperature initialization, adversarial amplifiers, conditional fixation time, coalescing--branching duality}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent two-family adversarial auditing, exposition, and exact verification scripting. Every finite linear solve, polynomial sign certificate, order-three multivariate expansion, small-graph exclusion, and symbolic identity is certified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_moran\_amplifiers.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We resolve three open problems of Tkadlec (2020) and the conditional fixation-time lower-bound question of Tkadlec, Pavlogiannis, Chatterjee, and Nowak (2019) for the Moran Birth--death process at beneficial fitness $r > 1$ on strongly connected weighted digraphs. First, via a reproductive-value product submartingale, every strongly connected weighted digraph (allowing self-loops) has a starting vertex whose fixation probability is at most that of the complete graph, with equality if and only if the graph is isothermal; adversarial every-node amplifiers therefore do not exist. Second, via coalescing--branching intersection duality and a relative-entropy flux identity, temperature initialization never beats uniform initialization for any $r > 1$, again with equality if and only if the graph is isothermal. Third, loop-free temperature amplifiers exist: two four-cliques joined by a bridge give an unweighted, undirected, loop-free temperature amplifier on a unique fitness interval containing $r = 3/2$; four is the minimum order even with arbitrary real directed weights, attained for every prescribed $r > 1$ by a symmetric weighted four-vertex path; and the limiting supremum over loop-free weighted (even symmetric) graphs equals $r/(r + 1)$ pointwise. Fourth, conditional fixation time under uniform placement obeys the universal lower bound $(2/r - o(1)) n \log n$ steps across all strongly connected weighted digraphs, including arbitrarily strong suppressors. We also separate loop-free and looped complete benchmarks via the four-vertex diamond and exclude small unweighted orders for all $r > 1$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In evolutionary graph theory~\cite{Lieberman2005}, a population of size $N \ge 2$ occupies the vertex set $V = \{1, \ldots, N\}$ of a strongly connected weighted directed graph described by a row-stochastic transition matrix $W = (w_{ij})_{i,j=1}^N$. Under the Moran Birth--death (Bd) process with mutant fitness $r > 1$, a current mutant subset $S \subseteq V$ of size $k = |S|$ has total fitness $F_k := N + (r - 1)k$. At each discrete step, an individual $i$ is selected to reproduce with probability $r/F_k$ if $i \in S$ and $1/F_k$ if $i \notin S$; its offspring replaces vertex $j$ with probability $w_{ij}$. Every reproduction attempt counts as one step, including same-type replacements and self-replacements. Unless explicitly stated otherwise, graphs are assumed loop-free ($w_{ii} = 0$). An undirected weighted graph has symmetric edge conductances normalized by row sums.
+
+The \emph{temperature} of vertex $i$ is its column sum $T_i := \sum_{j=1}^N w_{ji}$ ($\sum_{i=1}^N T_i = N$); a graph is \emph{isothermal} if $T_i = 1$ for every $i \in V$. Write $p(S)$ for the fixation probability starting from mutant set $S$, $D$ for the step count to absorption in $\{\varnothing, V\}$, $\mathcal{F}$ for the fixation event, and $u(S) := \E_S[D \1_{\mathcal{F}}]$. For an initial singleton distribution $\mu$ on $V$, the fixation probability and conditional fixation time are
+\[
+\rho^\mu := \sum_{i=1}^N \mu_i p(\{i\}),
+\qquad
+\tau^\mu := \frac{\sum_{i=1}^N \mu_i u(\{i\})}{\rho^\mu}.
+\]
+\emph{Uniform placement} sets $\mu_i = 1/N$ ($\rho^\unif, \tau^\unif$), while \emph{temperature placement} sets $\mu_i = T_i/N$ ($\rho^\temp, \tau^\temp$). Our primary well-mixed benchmark is the loop-free complete graph $K_N$ ($w_{ij} = 1/(N - 1)$ for $i \ne j$), alongside the uniformly self-looped complete graph $K_N^\circ$ ($w_{ij} = 1/N$ for all $i, j$). Since a step on $K_N^\circ$ holds independently with probability $1/N$ and otherwise executes a $K_N$ step, both have identical fixation probability and rescaled conditional time:
+\begin{equation}\label{eq:complete}
+q_N := \rho(K_N) = \rho(K_N^\circ) = \frac{1 - r^{-1}}{1 - r^{-N}},
+\qquad
+\tau(K_N^\circ) = \frac{N}{N - 1} \tau(K_N),
+\end{equation}
+where exact birth--death flux across each cut gives
+\begin{equation}\label{eq:complete-time}
+\tau(K_N) = \frac{N - 1}{r - 1} \sum_{k=1}^{N-1} \left(\frac{1}{k} + \frac{r}{N - k}\right) h_k \bigl(1 - r^{-(N - k)}\bigr),
+\qquad
+h_k := \frac{1 - r^{-k}}{1 - r^{-N}},
+\end{equation}
+with leading asymptotic $\frac{r + 1}{r - 1} N \log N$ for fixed $r > 1$.
+
+A foundational cluster of open problems in evolutionary graph theory~\cite{ACN2015,PTCN2018,TPCN2019,Tkadlec2020} asks how mutant initialization and worst-case placement constrain amplification, whether loop-free graphs can amplify temperature initialization, and whether any strongly connected graph (even an arbitrarily strong suppressor) can fix in $o(N \log N)$ conditional steps. Specifically, Section~1.5 of Tkadlec's thesis~\cite{Tkadlec2020} formulates Open Problem~1 (can $\rho^\temp > \rho^\unif$?), Open Problem~2 (do loop-free temperature amplifiers exist?), and Open Problem~3 (do adversarial every-node amplifiers satisfying $\min_i p(\{i\}) > q_N$ exist?), while the Discussion of~\cite{TPCN2019} asks whether fixed-size faster amplifiers exist and whether conditional fixation time can be $o(N \log N)$. Earlier works established boundedness of adversarial amplification~\cite{ACN2015}, the first-event ceiling $r/(r + 1)$ for loop-free temperature placement alongside strong loopy temperature amplifiers~\cite{PTCN2018}, probability-dependent absorption lower bounds~\cite{TPCN2019}, directed upper bounds~\cite{BNT2024}, colonization lower bounds ($r = \infty$)~\cite{KT2025}, fixation-location identities~\cite{BLTN2026}, and separate structural studies of triangle extremality, minimum uniform fixation, and death--Birth selection~\cite{Correia25261381,Correia25260294,Correia25261092}.
+
+We resolve Tkadlec's Open Problems~1, 2, and~3, determine the sharp loop-free asymptotic temperature supremum, and settle the conditional fixation-time lower bound unconditionally across all strongly connected weighted digraphs.
+
+\begin{theorem}[No adversarial every-node amplifiers and uniform dominance]\label{thm:adversarial}
+Let $W$ be the transition matrix of any strongly connected weighted digraph on $N \ge 2$ vertices (allowing self-loops), and let $r > 1$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\min_{i \in V} p(\{i\}) \le q_N$, with equality if and only if $W$ is isothermal.
+\item $\rho^\temp \le \rho^\unif$, with equality if and only if $W$ is isothermal.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:adversarial}(a) settles Open Problem~3 negatively (for all graphs, with or without self-loops), and Theorem~\ref{thm:adversarial}(b) settles Open Problem~1 negatively (for all graphs, with or without self-loops) and implies that every temperature amplifier is automatically a uniform amplifier.
+
+\begin{theorem}[Loop-free temperature amplifiers: unweighted witness, minimum order, and sharp supremum]\label{thm:temp-amp}
+For loop-free strongly connected graphs under Moran Bd dynamics:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Unweighted undirected witness ($N = 8$):} Two disjoint copies of $K_4$ joined by a single bridge strictly amplify temperature initialization precisely on a single open interval $(r_-, r_+) \subset (1, \infty)$ with $r_- \in (6/5, 5/4)$ and $r_+ \in (9/5, 19/10)$ (in particular at $r = 3/2$).
+\item \emph{Minimum order ($N = 4$):} For every prescribed $r > 1$, the four-vertex path with symmetric edge conductances $(1 - t, t, 1 - t)$ and $t = (r - 1)/(3 r^2)$ is a strict temperature amplifier. Conversely, at $N = 3$ no strongly connected loop-free weighted digraph is a temperature amplifier (nor a uniform amplifier faster than $K_3$) for any $r > 1$. Moreover, no single fixed loop-free graph amplifies temperature initialization for all $r > 1$ simultaneously.
+\item \emph{Sharp asymptotic supremum:} Letting $M_N(r)$ be the supremum of $\rho^\temp$ over all loop-free strongly connected weighted digraphs on $N$ vertices, for every fixed $r > 1$,
+\[
+\lim_{N \to \infty} M_N(r) = \frac{r}{r + 1},
+\]
+and the same limit is attained pointwise in $r$ by a single fitness-independent sequence of simple graphs with positive symmetric edge conductances.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal conditional fixation-time lower bound]\label{thm:time}
+For every fixed $r > 1$ and every sequence of strongly connected weighted digraphs on $N$ vertices (allowing self-loops and arbitrarily strong suppressors),
+\[
+\liminf_{N \to \infty} \frac{\tau_r^\unif}{N \log N} \ge \frac{2}{r}.
+\]
+\end{theorem}
+
+For the remaining fixed-size faster-amplifier question (comparing simultaneously $\rho^\unif > q_N$ and $\tau^\unif < \tau(K_N)$), Section~\ref{sec:speed} distinguishes the two complete-graph benchmarks via the four-vertex diamond (Theorem~\ref{thm:diamond}), proves the order-three all-weights impossibility of Theorem~\ref{thm:temp-amp}(b), and certifies all-fitness exclusions for all unweighted digraphs of order $4$ and unweighted undirected graphs of order $5$, while leaving the general loop-free question open.
+
+\section{Worst starting sites and uniform dominance (Proof of Theorem~\texorpdfstring{\ref{thm:adversarial}}{1})}\label{sec:adv}
+
+\begin{proof}[Proof of Theorem~\ref{thm:adversarial}\textup{(a)}]
+Construct a discrete Markov chain on $V$ moving from $j$ to $i \ne j$ with probability $w_{ij}/N$ and holding at $j$ with probability $1 - (T_j - w_{jj})/N \ge 0$ (since $T_j - w_{jj} \le N$). By Ces\`aro averaging and irreducibility, this chain admits a strictly positive stationary vector $v = (v_1, \ldots, v_N)$, normalized so that $\min_i v_i = 1$. Stationarity yields the neutral reproductive-value balance
+\begin{equation}\label{eq:rv}
+\sum_{j=1}^N w_{ij} v_j = T_i v_i \qquad (i \in V).
+\end{equation}
+Thus the nonnegative edge flows $w_{ij} v_j$ have equal outflow and inflow at every vertex, hence across every cut $S \subset V$:
+\begin{equation}\label{eq:cut}
+\sum_{i \in S,\, j \notin S} w_{ij} v_j = \sum_{i \notin S,\, j \in S} w_{ij} v_j.
+\end{equation}
+Define $x_i := (1 + (r - 1) v_i)^{-1} \in (0, 1/r]$ and $M(S) := \prod_{i \in S} x_i$ (with $M(\varnothing) = 1$). Note that $x_j^{-1} - 1 = (r - 1) v_j$ and $x_j - 1 = -(r - 1) v_j x_j$. Multiplying the one-step conditional drift of $M$ at state $S$ ($|S| = k$) by $F_k / M(S)$ and invoking~\eqref{eq:cut} gives
+\begin{align*}
+\frac{F_k}{M(S)}\,\E\bigl[M(S_{t+1}) - M(S_t) \mid S_t = S\bigr]
+&= \sum_{i \in S,\, j \notin S} r w_{ij}(x_j - 1) + \sum_{i \notin S,\, j \in S} w_{ij}(x_j^{-1} - 1) \\
+&= (r - 1) \sum_{i \in S,\, j \notin S} w_{ij} v_j (1 - r x_j)
+= \sum_{i \in S,\, j \notin S} w_{ij} \frac{(r - 1)^2 v_j (v_j - 1)}{1 + (r - 1) v_j} \ge 0.
+\end{align*}
+Hence $M(S_t)$ is a bounded submartingale. Strong connectivity ensures almost-sure absorption in $\{\varnothing, V\}$ with geometric tails, so optional stopping yields $M(S) \le 1 - p(S)(1 - M(V))$, or
+\begin{equation}\label{eq:submart}
+p(S) \le \frac{1 - M(S)}{1 - M(V)}.
+\end{equation}
+Choosing $i^*$ with $v_{i^*} = 1$ gives $M(\{i^*\}) = 1/r$ and $M(V) = \prod_{j=1}^N x_j \le r^{-N}$, with strict inequality if any $v_j > 1$; hence $p(\{i^*\}) \le (1 - 1/r)/(1 - r^{-N}) = q_N$. Equality forces $v_j = 1$ for all $j$, whence $T_i = \sum_j w_{ij} = 1$ by~\eqref{eq:rv}. Conversely, if $T_i = 1$ for all $i$, taking $v_i \equiv 1$ makes $M(S_t) = r^{-|S_t|}$ a martingale and $p(\{i\}) = q_N$ for every $i$.
+\end{proof}
+
+\begin{remark}[Universal uniform lower bound]\label{rem:unif-lb}
+By~\eqref{eq:cut}, the additive functional $V(S) := \sum_{i \in S} v_i$ satisfies $\E[V(S_{t+1}) - V(S_t) \mid S_t = S] = \frac{r - 1}{F_k} \sum_{i \in S, j \notin S} w_{ij} v_j \ge 0$, so $V(S_t)$ is a bounded submartingale (a martingale at $r = 1$). Optional stopping gives $v_i \le p(\{i\}) \sum_{j=1}^N v_j$ for each $i$; summing over $i \in V$ yields
+\begin{equation}\label{eq:unif-lb}
+\rho_1^\unif = \frac{1}{N}, \qquad \rho_r^\unif \ge \frac{1}{N} \qquad (r > 1).
+\end{equation}
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:adversarial}\textup{(b)}]
+Embed the jump chain of Moran Bd into continuous time by attaching to each directed edge $i \to j$ two independent Poisson clocks: a \emph{copy clock} of rate $w_{ij}$ replacing the type of $j$ by that of $i$, and a \emph{selective clock} of rate $(r - 1) w_{ij}$ setting $j$ to mutant whenever $i$ is mutant (leaving $j$ unchanged otherwise). The resulting jump rates between distinct mutant sets are $r w_{ij}$ for $i \in S, j \notin S$ and $w_{ij}$ for $i \notin S, j \in S$, identical to Moran Bd, so fixation probabilities agree.
+
+For subsets $S, A \subseteq V$, set $H(S, A) := \1_{\{S \cap A \ne \varnothing\}}$. On a copy event $i \to j$, testing $H$ after updating $S$ is identical to testing before the update with $A$ replaced by $\tilde{c}_{ij}(A) := (A \setminus \{j\}) \cup \{i\}$ if $j \in A$ and $A$ otherwise; on a selective event $i \to j$, it is identical to replacing $A$ by $\tilde{s}_{ij}(A) := A \cup \{i\}$ if $j \in A$ and $A$ otherwise. Reversing the Poisson clocks on $[0, t]$ preserves their joint law, yielding the intersection duality
+\[
+\E_S[H(S_t, A)] = \E_A[H(S, A_t)],
+\]
+where the dual chain $A_t$ evolves on nonempty subsets $\mathcal{A} := 2^V \setminus \{\varnothing\}$ under $\tilde{c}_{ij}$ at rate $w_{ij}$ and $\tilde{s}_{ij}$ at rate $(r - 1) w_{ij}$. The dual chain is irreducible on $\mathcal{A}$: selective transitions grow any nonempty set to $V$ along reversed edges by strong connectivity, while from $V$ to any nonempty target $B$, deleting vertices outside $B$ in decreasing order of directed distance from $B$ along shortest-path predecessors uses only copy transitions that never empty the set. Let $\pi$ be its unique strictly positive stationary distribution and $Q$ its generator. Starting $A_0 \sim \pi$ and letting $t \to \infty$ gives
+\begin{equation}\label{eq:dual-fix}
+p(S) = \Prob_\pi(A \cap S \ne \varnothing), \qquad p(\{i\}) = \sum_{A \ni i} \pi(A).
+\end{equation}
+
+Define the positive reference measure $\nu(A) := x^{|A|}$ on $\mathcal{A}$, where $x := r - 1 > 0$. Fix a single edge $i \to j$ with $i \ne j$ and hold all bits outside $\{i, j\}$ fixed on a subset $U \subseteq V \setminus \{i, j\}$. Writing local $(i, j)$ indicators in order, the non-trivial transitions of the unit-weight edge generator $Q_{ij}$ are $01 \to 10$ (rate $1$), $01 \to 11$ (rate $x$), and $11 \to 10$ (rate $1$), while the reference masses on $(10, 01, 11)$ are $x^{|U|}(x, x, x^2)$. Computing incoming minus outgoing $\nu$-flux on each local state gives
+\[
+(\nu Q_{ij})(10) = x^{|U|}(x + x^2) = r \nu(10),
+\qquad
+(\nu Q_{ij})(01) = -x^{|U|} x(1 + x) = -r \nu(01),
+\qquad
+(\nu Q_{ij})(11) = 0,
+\]
+and $(\nu Q_{ij})(00) = 0$ (when $U \ne \varnothing$). Self-loops induce zero transitions. Summing $w_{ij} Q_{ij}$ over all $i \ne j$ yields
+\begin{equation}\label{eq:nu-flux}
+(\nu Q)(A) = r \nu(A) \left(\sum_{i \in A,\, j \notin A} w_{ij} - \sum_{i \notin A,\, j \in A} w_{ij}\right) = r \nu(A) \sum_{i \in A} (1 - T_i),
+\end{equation}
+since adding and subtracting $\sum_{i, j \in A} w_{ij}$ cancels internal weights (including any self-loops $w_{ii}$).
+
+Set $f(A) := \pi(A)/\nu(A) > 0$. By $\pi Q = 0$, $\log y \le y - 1$, $Q(A, A) = -\sum_{B \ne A} Q(A, B)$, \eqref{eq:nu-flux}, and~\eqref{eq:dual-fix},
+\begin{align*}
+0 &= \sum_{A \in \mathcal{A}} \pi(A) (Q \log f)(A)
+= \sum_{A \ne B} \pi(A) Q(A, B) \log\frac{f(B)}{f(A)} \\
+&\le \sum_{A \ne B} \pi(A) Q(A, B)\left(\frac{f(B)}{f(A)} - 1\right)
+= \sum_{A \ne B} \nu(A) Q(A, B)\bigl(f(B) - f(A)\bigr) \\
+&= \sum_{B \in \mathcal{A}} (\nu Q)(B) f(B)
+= r \sum_{B \in \mathcal{A}} \pi(B) \sum_{i \in B} (1 - T_i)
+= r \sum_{i=1}^N (1 - T_i) p(\{i\})
+= r N (\rho^\unif - \rho^\temp).
+\end{align*}
+Equality requires $f(B) = f(A)$ along every transition $Q(A, B) > 0$, hence $f$ is constant by irreducibility, $\pi \propto \nu$, and evaluating $0 = (\nu Q)(\{i\}) = r x (1 - T_i)$ forces $T_i = 1$ for all $i$. The converse is immediate.
+\end{proof}
+
+\section{Finite loop-free temperature amplifiers (Proof of Theorem~\texorpdfstring{\ref{thm:temp-amp}}{2}(a)--(b))}\label{sec:finite}
+
+For any transient subset $S \notin \{\varnothing, V\}$, define the linear operator $L$ with zero boundary values by
+\begin{equation}\label{eq:L}
+(L f)(S) := \sum_{i \in S,\, j \notin S} r w_{ij}\bigl[f(S) - f(S \cup \{j\})\bigr] + \sum_{i \notin S,\, j \in S} w_{ij}\bigl[f(S) - f(S \setminus \{j\})\bigr].
+\end{equation}
+Let $b(S) := \sum_{i \in S, j \notin S, S \cup \{j\} = V} r w_{ij}$ be the direct fixation rate from $S$ and $D_F := \operatorname{diag}(F_{|S|})$. First-step analysis yields
+\begin{equation}\label{eq:lin}
+L p = b, \qquad L u = D_F p.
+\end{equation}
+Writing $L = D_F(I - P)$ for the transient step matrix $P$, geometric absorption implies $L^{-1} = (\sum_{m \ge 0} P^m) D_F^{-1} \ge 0$, and every principal submatrix of $L$ has positive determinant (by homotopy along $I - t P$, $t \in [0, 1]$). Whenever transient states of equal cardinality are partitioned into $d$ blocks such that the lumped up-rates and down-rates to every block and boundary agree identically on every state inside each block, the reduced $d \times d$ system lifts exactly to~\eqref{eq:lin}. With $\Delta := \det L > 0$ and $H_N(r) := \sum_{j=0}^{N-1} r^j$, the cleared temperature comparison polynomial
+\begin{equation}\label{eq:B-poly}
+B(r) := \Delta\left[H_N(r) \sum_{i=1}^N T_i p(\{i\}) - N r^{N-1}\right]
+\end{equation}
+has the exact sign of $\rho^\temp - q_N$ and degree at most $d + N - 1$ in $r$ by Cramer's rule (and at most $d + 1$ in a second affine edge parameter $t$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:temp-amp}\textup{(a)}]
+Let $G$ be the eight-vertex barbell formed by two disjoint $K_4$ cliques joined by a single bridge. Grouping states by the unordered pair of half-clique descriptors (bridge-endpoint mutant bit and count of mutants among the three non-bridge vertices) yields $d = \binom{8 + 1}{2} - 2 = 34$ exact transient blocks, with temperatures $5/4$ at the two bridge endpoints and $11/12$ at the six non-bridge vertices. At $r = 3/2$, exact fraction-free Gaussian elimination of~\eqref{eq:lin} in \nolinkurl{verify_moran_amplifiers.py} yields $p(\{\text{bridge}\}) = a/D_0$ and $p(\{\text{ordinary}\}) = b_0/D_0$ with
+\begin{align*}
+a &= 2759051762728212316062880522666769862898989, \\
+b_0 &= 3399124432761745409261542353190211454088050, \\
+D_0 &= 9193829275213557633556968430358561056638821,
+\end{align*}
+giving $\rho^\temp = (5 a + 11 b_0)/(16 D_0) \approx 0.3479618 > 2187/6305 \approx 0.3468676 = q_8$ (strict excess $> 1.094 \times 10^{-3}$).
+
+Since $\deg B \le 34 + 7 = 41$, Newton interpolation in $x = r - 1$ at $x = 0, 1, \ldots, 41$ recovers $B(1 + x)$ identically. Its nonzero coefficients exhibit exactly two sign changes, while $B(1 + x)$ has signs $(-, +, +, -)$ at $x \in \{1/5, 1/4, 4/5, 9/10\}$. By Descartes' rule of signs (multiplying any nonzero polynomial by $x - c$ with $c > 0$ strictly increases its coefficient sign variations by at least one), $B(1 + x)$ has at most two positive roots counting multiplicities and hence exactly two simple positive roots $x_- \in (1/5, 1/4)$ and $x_+ \in (4/5, 9/10)$, proving the interval characterization.
+\end{proof}
+
+\begin{remark}
+A second unweighted, undirected, loop-free eight-vertex temperature amplifier at $r = 3/2$ has adjacency bitmasks $(72, 112, 176, 65, 134, 134, 11, 52)$ ($0$-indexed) with $106$ automorphism orbits, certified in \nolinkurl{verify_moran_amplifiers.py} with $\rho^\temp \approx 0.3471719 > 2187/6305$. Exhaustive residual-certified screening over all $12{,}111$ connected undirected graphs of orders $3 \le N \le 8$ on the eight-point fitness grid $\{101/100, 11/10, 3/2, 2, 3, 5, 10, 100\}$ found precisely these two eight-vertex witnesses (and none for $N \le 7$).
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:temp-amp}\textup{(b)}]
+On the four-vertex path with symmetric edge conductances $(1 - t, t, 1 - t)$ ($t \in (0, 1)$), the inner rows place transition probability $t$ across the middle edge and $1 - t$ toward their pendant endpoint, while endpoints transition with probability $1$ to their neighbor. Setting $t = (r - 1)/(3 r^2)$ with $x = r - 1 > 0$ gives $t \in (0, 1)$ since $3(1 + x)^2 - x = 3 + 5x + 3x^2 > 0$. Reflection symmetry yields $d = 8$ transient blocks, so $B(1 + x, t)$ has degree at most $11$ in $x$ and at most $9$ in $t$. Exact bivariate Newton interpolation on $x \in \{0, \ldots, 11\}$ and $t \in \{1/11, \ldots, 10/11\}$ determines all coefficients $b_{ij}$ of $B(1 + x, t) = \sum b_{ij} x^i t^j$. Clearing denominators in $[3(1 + x)^2]^9 B(1 + x, x/(3(1 + x)^2))$ produces the exact polynomial
+\[
+\sum_{k=3}^{25} c_k x^k, \qquad c_k = \sum_{i, j} b_{ij} 3^{9 - j} \binom{2(9 - j)}{k - i - j},
+\]
+whose $23$ coefficients ($3 \le k \le 25$) are all strictly positive integers with minimum $46{,}656$ (\texttt{path\_certificate}). For instance, the simple conductances $(9, 1, 9)$ ($t = 1/10$) at $r = 2$ give singleton fixation vector $(5/9, 879/1696, 879/1696, 5/9)$ and $\rho^\temp = 18149/33920 > 8/15 = q_4$.
+
+The order-three impossibility is proved in Section~\ref{sec:speed} (Theorem~\ref{thm:n3}). Finally, no fixed loop-free graph amplifies temperature placement for all $r > 1$: starting at vertex $i$, the probability of surviving the first state-changing event is $r/(r + T_i)$, so $p(\{i\}) \le r/(r + T_i)$ and
+\[
+r(1 - \rho^\temp) \ge \frac{1}{N} \sum_{i=1}^N \frac{r T_i^2}{r + T_i} \xrightarrow[r \to \infty]{} \frac{1}{N} \sum_{i=1}^N T_i^2.
+\]
+For any non-isothermal graph, $\frac{1}{N}\sum_i T_i^2 > 1 = \lim_{r \to \infty} r(1 - q_N)$ by Cauchy--Schwarz, forcing $\rho^\temp < q_N$ for all sufficiently large $r$.
+\end{proof}
+
+\section{Sharp asymptotic temperature supremum (Proof of Theorem~\texorpdfstring{\ref{thm:temp-amp}}{2}(c))}\label{sec:supremum}
+
+\begin{proof}[Proof of Theorem~\ref{thm:temp-amp}\textup{(c)}]
+\emph{Upper bound.} For any loop-free graph, first-change survival gives $p(\{i\}) \le r/(r + T_i)$, whence $\rho^\temp \le \frac{1}{N} \sum_{i=1}^N f(T_i)$ with $f(t) := r t/(r + t)$. Comparing $f$ against its tangent at $t = 1$ gives the exact identity
+\[
+f(1) + f'(1)(t - 1) - f(t) = \frac{r^2 (t - 1)^2}{(r + 1)^2 (r + t)} \ge 0.
+\]
+Averaging over $i = 1, \ldots, N$ and using $\sum_{i=1}^N T_i = N$ yields $\rho^\temp \le f(1) = r/(r + 1)$ for every loop-free graph and every $r > 1$.
+
+\emph{Matching symmetric-conductance construction.} Fix $r > 1$. For large $N$, choose $L \in \{\lfloor\sqrt{N}\rfloor, \lfloor\sqrt{N}\rfloor + 1\}$ so that $N - L = 2m$ is even ($m \sim N/2$, $L \sim \sqrt{N}$). Partition $V$ into $m$ disjoint pairs (each with internal conductance $1$) and one clique $K_L$ (conductance $m^2/(L - 1)$ on every internal edge), and join every pair vertex to every clique vertex with conductance $\varepsilon := 2^{-N^3}$. The row conductance sums are
+\[
+A := 1 + L\varepsilon \quad (\text{pair vertices}),
+\qquad
+B := m^2 + 2m\varepsilon \quad (\text{clique vertices}).
+\]
+Each pair vertex has temperature $T_{\mathrm{pair}} = 1/A + L\varepsilon/B = 1 - O(L\varepsilon)$, so the total temperature mass placed on the $2m$ pair vertices is $\frac{2m}{N} T_{\mathrm{pair}} = 1 - O(N^{-1/2}) \to 1$.
+
+\emph{Auxiliary homogeneous-group reduction.} Define an auxiliary process coupled to the true Moran Bd process by using the same parent--target proposals, except that whenever any group (a pair or the $L$-clique) is mixed, all cross-group attempts are suppressed and counted as holding steps. Under this rule, at most one group is ever mixed at a time, and because all vertices in a group share the same row sum ($A$ or $B$) and equal internal conductances, the internal up-to-down odds equal $r$ at every mixed state. Hence, in a group of size $j$, takeover probabilities from one mutant and from one resident are exactly $q_j = (1 - r^{-1})/(1 - r^{-j})$ and $d_j := q_j r^{1 - j}$, respectively.
+
+In any mixed group, there is an internal mutant-to-resident edge chosen on the next step with probability at least $(1/N) \cdot (1/(2N)) > (2 r N^2)^{-1}$ (for $N$ large enough), so a block of at most $N$ steps reaches homogeneity with probability at least $(2 r N^2)^{-N}$. Thus the expected duration of any mixed episode is at most $C_N := N (2 r N^2)^N$. Since every state proposes a cross-group attempt with probability at most $\max(L\varepsilon/A, 2m\varepsilon/B) \le N\varepsilon$, optional summing over predictable step indicators bounds the probability of any coupling disagreement during one mixed episode by $N \varepsilon C_N$.
+
+At any nonabsorbing homogeneous configuration with $s$ groups of pairs opposed in type to the clique, call a cross-group replacement attempt between opposite types a \emph{trial}. Cancelling the common factor $2 s L \varepsilon / F_k$, the completed-switch rates per direction are proportional to:
+\[
+\begin{array}{@{}l@{\qquad}cc@{}}
+\toprule
+\text{State of } K_L & \text{Clique switches} & \text{An opposed pair switches} \\
+\midrule
+\text{Resident } K_L & r q_L / A & d_2 / B \\
+\text{Mutant } K_L & d_L / A & r q_2 / B \\
+\bottomrule
+\end{array}
+\]
+Starting from one mutant pair and resident $K_L$ (which occurs after the initial mutant takes over its pair with probability $q_2 = r/(r + 1)$), the probability of losing that pair before converting $K_L$ is at most $(A d_2)/(B r q_L) = O_r(m^{-2})$. Once $K_L$ is mutant, the probability of losing $K_L$ before converting one of the remaining resident pairs is at most $(B d_L)/(A r q_2) = O_r(m^2 r^{-L})$; a union bound over all $m$ required pair conversions bounds the failure probability by $O_r(m^3 r^{-L}) = o(1)$.
+
+Couple the true and auxiliary processes along this successful route, stopping at fixation or at the first wrong completed group switch. Each trial succeeds in the desired direction with conditional probability $\frac{r/A}{r/A + 1/B} q_L = \Omega_r(1)$ while $K_L$ is resident, and with conditional probability $\frac{r/B}{r/B + 1/A} q_2 = \Omega_r((1 + B/A)^{-1})$ while $K_L$ is mutant. Therefore the expected number of trials (and hence mixed episodes) up to the stopping rule is $O_r(1 + m(1 + B/A)) = O_r(m^3 + 1)$. Summing the episode disagreement bound over the initial episode and all subsequent trials bounds the total coupling error by $O_r((m^3 + 1) N \varepsilon C_N) = O_r(N^5 (2 r N^2)^N 2^{-N^3}) = o(1)$. Consequently, $\rho^\temp \ge (1 - O(N^{-1/2})) q_2 (1 - o(1)) \to r/(r + 1)$.
+\end{proof}
+
+\section{Universal conditional fixation-time lower bound (Proof of Theorem~\texorpdfstring{\ref{thm:time}}{3})}\label{sec:time}
+
+\begin{proof}[Proof of Theorem~\ref{thm:time}]
+Attach to each oriented edge $i \to j$ an independent Poisson proposal clock of rate $r w_{ij}$. Whenever the clock of $i \to j$ rings, accept the proposal deterministically if $i$ is mutant, and independently retain it with probability $1/r$ if $i$ is resident, counting every accepted proposal (including same-type replacements and self-loops). In any state $S$ of size $k$, the total accepted rate is $r k + (N - k) = F_k$, the next accepted edge follows the exact discrete Moran Bd law, and the exponential holding time is independent of the chosen edge. Writing $Z$ for the continuous-time absorption time, conditioning on the entire discrete trajectory $(S_0, \ldots, S_D)$ gives $\E[Z \mid S_0, \ldots, S_D] = \sum_{m=0}^{D-1} F_{|S_m|}^{-1} \le D/N$ because $F_k \ge N$ for all $r > 1$. Conditioning on fixation $\mathcal{F}$ under uniform singleton start therefore gives
+\begin{equation}\label{eq:time-embed}
+\tau_r^\unif = \E[D \mid \mathcal{F}] \ge N\,\E[Z \mid \mathcal{F}].
+\end{equation}
+
+Fix $\delta \in (0, 1)$, and set $h := \lfloor N/\log N \rfloor$ and $t := (1 - \delta)(\log N)/r$ (assuming $N \ge 5$, so $1 < h < N$). Let $\tau_h := \inf\{s \ge 0 : |S(s)| = h\}$.
+
+\emph{Phase 1 (Reaching $h$ mutants).} At mutant count $k$, the total upward rate is $\sum_{i \in S, j \notin S} r w_{ij} \le r k$. Coupling every upward jump of $|S(s)|$ when $|S(s)| = Y(s)$ to a pure-birth Yule chain $Y$ starting at $Y(0) = 1$ with birth rate $r j$ at state $j$ maintains $|S(s)| \le Y(s)$ for all $s \ge 0$. Since $\Prob(Y(t) = j) = e^{-rt}(1 - e^{-rt})^{j-1}$ ($j \ge 1$) solves the Kolmogorov forward equations $P_j' = r(j - 1) P_{j-1} - r j P_j$,
+\[
+\Prob(\tau_h \le t) \le \Prob(Y(t) \ge h) = (1 - e^{-rt})^{h - 1} \le \exp\bigl(-(h - 1) e^{-rt}\bigr) = \exp\bigl(-(h - 1) N^{-(1 - \delta)}\bigr),
+\]
+which decays faster than any inverse polynomial in $N$.
+
+\emph{Phase 2 (Sweeping the remaining $m = N - h$ residents).} On the event $\{\tau_h < \infty\}$, let $R := V \setminus S(\tau_h)$ ($|R| = m$) be the resident set at stopping time $\tau_h$. By the strong Markov property of independent Poisson processes, conditional on $\mathcal{F}_{\tau_h}$ the post-$\tau_h$ proposal clocks are fresh independent Poisson processes of rate $r w_{ij}$. Fixation within $[\tau_h, \tau_h + t]$ requires every $j \in R$ to receive at least one incoming proposal during $(\tau_h, \tau_h + t]$. Because the incoming edge sets $\{(i, j) : i \in V\}$ are pairwise disjoint across distinct targets $j \in R$ and have total rate $\sum_{i=1}^N r w_{ij} = r T_j$, Jensen's inequality on the convex map $x \mapsto e^{-r t x}$ and $\sum_{j \in R} T_j \le N$ yield
+\[
+\Prob(\tau_h < \infty,\ Z - \tau_h \le t \mid \mathcal{F}_{\tau_h})
+\le \prod_{j \in R} \bigl(1 - e^{-r T_j t}\bigr)
+\le \exp\left(-\sum_{j \in R} e^{-r T_j t}\right)
+\le \exp\bigl(-m e^{-r t N / m}\bigr).
+\]
+Since $N/m \to 1$, eventually $(1 - \delta) N/m \le 1 - \delta/2$, so $m e^{-r t N/m} \ge m N^{-(1 - \delta/2)} = \Omega(N^{\delta/2})$, and this unconditional probability also decays faster than every inverse polynomial in $N$.
+
+\emph{Conditioning on fixation.} Every fixing path with $Z < 2t$ must satisfy either $\tau_h < t$ or $Z - \tau_h < t$. Dividing by $\Prob(\mathcal{F}) = \rho_r^\unif \ge 1/N$ from~\eqref{eq:unif-lb} yields
+\[
+\Prob(Z < 2t \mid \mathcal{F}) \le N\bigl(\Prob(\tau_h < t) + \Prob(\tau_h < \infty,\ Z - \tau_h < t)\bigr) \xrightarrow[N \to \infty]{} 0.
+\]
+Hence $\E[Z \mid \mathcal{F}] \ge 2t (1 - o(1))$, and~\eqref{eq:time-embed} gives $\tau_r^\unif \ge \frac{2(1 - \delta)}{r} N \log N (1 - o(1))$. Letting $\delta \downarrow 0$ completes the proof.
+\end{proof}
+
+\section{Fixed-size faster amplifiers, order-three impossibility, and small-graph certificates}\label{sec:speed}
+
+Whether a loop-free graph can simultaneously satisfy $\rho^\unif(G) > q_N$ and $\tau^\unif(G) < \tau(K_N)$ remains open in general. However, the choice between the loop-free benchmark $K_N$ and the uniformly self-looped benchmark $K_N^\circ$ is decisive, and order three is completely obstructed even over all real directed weights.
+
+\begin{theorem}[Benchmark separation via the diamond]\label{thm:diamond}
+Let $G$ be the unweighted undirected diamond ($K_4$ minus one edge). For every real $r > 1$,
+\[
+\rho^\unif(G) > q_4 \qquad\text{and}\qquad \tau(K_4) < \tau^\unif(G) < \tau(K_4^\circ).
+\]
+At $r = 2$, $\rho^\unif(G) = 9137/17034 > 8/15 = q_4$ and $\tau(K_4) = 83/10 < 8208836713/830078176 = \tau^\unif(G) < 166/15 = \tau(K_4^\circ)$.
+\end{theorem}
+
+\begin{proof}
+In an integer-scaled system~\eqref{eq:lin} of reduced dimension $s$, set $d := \det L > 0$, $f := d \sum_i p(\{i\})$, and $g := d^2 \sum_i u(\{i\})$, so $\tau^\unif = g/(d f)$ and $\deg_r(d, f, g) \le (s, s, 2s)$. Let $(a, b, c)$ denote the corresponding polynomials for $K_4$ ($s = 3$). Grouping states of $G$ by mutant counts on its two degree classes yields $s = 7$ transient states. Since $\tau(K_4^\circ) = \frac{4}{3} \tau(K_4)$, the three inequalities in Theorem~\ref{thm:diamond} are equivalent to positivity for $x = r - 1 > 0$ of the degree-at-most-$20$ polynomials $a f - b d$, $g a b - c d f$, and $4 c d f - 3 g a b$. Exact Newton interpolation in \nolinkurl{verify_moran_amplifiers.py} at $x = 0, 1, \ldots, 20$ certifies that all three polynomials have nonnegative coefficients in $x$ and are strictly positive at $x = 1$.
+\end{proof}
+
+By contrast, short conditional time without amplification already occurs at order three: the weighted triangle with conductances $(1, 1, 9999)$ at $r = 4$ satisfies $\rho^\unif = 27996290740/83595135971 < 16/21 = q_3$ and $\tau^\unif = 5978981859115957668626/1755265298320461156405 < 25/7 = \tau(K_3)$.
+
+\begin{theorem}[Order-three impossibility for all real loop-free weights]\label{thm:n3}
+At $N = 3$, no loop-free strongly connected weighted digraph is a temperature amplifier, and none is a uniform amplifier with $\tau^\unif < \tau(K_3)$, for any real $r > 1$.
+\end{theorem}
+
+\begin{proof}
+Label vertices cyclically by $0, 1, 2 \pmod{3}$ and rotate so that $w_{0, 1} = \min_i w_{i, i+1}$. Rescaling by $s := a + b + c + d > 0$ with $a, b, c, d \ge 0$, every real tuple of forward probabilities $(w_{0,1}, w_{1,2}, w_{2,0}) \in [0, 1]^3$ takes the form $s^{-1}(a, a + b, a + b + c)$ or $s^{-1}(a, a + b + c, a + b)$ (with backward probabilities $w_{i, i+2} = 1 - w_{i, i+1}$). Let $W' := s W$, $t_i := \sum_j W'_{ji}$, $r := 1 + x$ ($x > 0$), and introduce an auxiliary variable $z$. Ordering the six transient states as singletons $\{0\}, \{1\}, \{2\}$ followed by complements $V \setminus \{0\}, V \setminus \{1\}, V \setminus \{2\}$, form $A(z) := s(L + z D_F)$ and $b' := (0, 0, 0, r t_0, r t_1, r t_2)^\top$. Setting $D(z) := \det A(z)$ and $F_\ell(z) := \det\bigl(\begin{smallmatrix} A(z) & b' \\ -\ell & 0 \end{smallmatrix}\bigr)$, differentiating $A(z) A(z)^{-1} b' = b'$ at $z = 0$ shows $-\frac{d}{dz} A(z)^{-1} b'|_{z=0} = u$. Writing $D, D_1$ and $F, F_1$ for the constant and linear $z$-coefficients of $D(z)$ and $F_{\mathbf{1}}(z)$, $J := F_t(0)$, and $H := 1 + r + r^2$ (so $\tau(K_3) = 3(H + r)/H$ by~\eqref{eq:complete-time}), define
+\[
+P_T := 3 s r^2 D - H J, \qquad
+P_U := 3 r^2 D - H F, \qquad
+P_C := H(F D_1 - F_1 D) - 3(H + r) D F,
+\]
+measuring cleared temperature deficit, uniform deficit, and conditional time excess over $K_3$. Exact base-$32$-encoded multivariate determinant expansion (\texttt{three\_sites} in \nolinkurl{verify_moran_amplifiers.py}, with all variable degrees $< 32$) certifies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For the cyclic ordering $(a, a + b, a + b + c)$, all $776$ nonzero coefficients of $P_T$ and all $390$ nonzero coefficients of $P_U$ in $(x, a, b, c, d)$ are strictly positive.
+\item For the reversed ordering $(a, a + b + c, a + b)$, all $782$ nonzero coefficients of $P_T$ and all $6{,}260$ nonzero coefficients of $P_C$ in $(x, a, b, c, d)$ are strictly positive.
+\end{enumerate}
+Furthermore, in both orderings $P_T$ contains $b^7$ and $c^7$ with strictly positive coefficients, so $P_T = 0$ forces $b = c = 0$ (isothermal). Thus temperature amplification is impossible in both orderings, while uniform amplification ($\rho^\unif > q_3$) and faster fixation ($\tau^\unif < \tau(K_3)$) can never hold simultaneously.
+\end{proof}
+
+\begin{proposition}[All-fitness unweighted exclusions at small orders]\label{prop:small}
+For every real $r > 1$, no unweighted loop-free strongly connected digraph on $N = 4$ vertices ($83$ isomorphism classes: $6$ isothermal, $55$ ruled out by uniform deficit, $22$ by conditional time excess) and no unweighted connected undirected graph on $N = 5$ vertices ($21$ isomorphism classes: $2$ isothermal, $19$ ruled out by conditional time excess) is either a temperature amplifier or a uniform amplifier faster than $K_N$.
+\end{proposition}
+
+\begin{proof}
+Using the automorphism-quotient Newton interpolation method of Theorem~\ref{thm:diamond}, \texttt{all\_fitness} in \nolinkurl{verify_moran_amplifiers.py} exhaustively enumerates all nonisomorphic strongly connected graphs in both classes, sets aside isothermal classes by Theorem~\ref{thm:adversarial}, and certifies nonnegativity in $x = r - 1$ of the cleared temperature-deficit polynomial and either the uniform-deficit or conditional-time-excess polynomial for every non-isothermal graph.
+\end{proof}
+
+\section{Computational verification and open problems}\label{sec:verify}
+
+The standalone Python~3 standard-library script \nolinkurl{verify_moran_amplifiers.py} ($517$ lines; SHA-256 \texttt{66cb7adb\allowbreak 2180f524\allowbreak bfa2125b\allowbreak 9e842e20\allowbreak 2c33881b\allowbreak ea758dda\allowbreak 0a0ccd4b\allowbreak 2d64c28d}) uses exclusively arbitrary-precision integers and \texttt{fractions.Fraction}, with zero floating-point literals or calls, zero true-division operators, and zero \texttt{assert} statements. Every linear solve substitutes back into the unscaled integer rows and verifies exact zero residual. Independent replay under \texttt{prlimit} \texttt{--as=235000000:235000000} completed in $4.12\,\mathrm{s}$ (peak RSS $19.5\,\mathrm{MiB}$) in normal mode and $4.59\,\mathrm{s}$ ($19.6\,\mathrm{MiB}$) under \texttt{-O}, producing byte-identical output (SHA-256 \texttt{4bda9bbe\allowbreak 085f28c0\allowbreak f6f18370\allowbreak c49d9ad7\allowbreak da6f38b5\allowbreak b01956fa\allowbreak 5915f940\allowbreak f4f56545}). Two open questions remain: whether any loop-free graph (weighted or unweighted, of any order $N \ge 4$) simultaneously satisfies $\rho^\unif(G) > q_N$ and $\tau^\unif(G) < \tau(K_N)$, and determining the asymptotic supremum of $\rho^\temp$ restricted to \emph{unweighted} loop-free graphs.
+
+\begin{thebibliography}{99}
+
+\bibitem{ACN2015}
+B.~Adlam, K.~Chatterjee, and M.~A. Nowak,
+\emph{Amplifiers of selection},
+Proc. R. Soc. A \textbf{471} (2015), 20150114,
+\href{https://doi.org/10.1098/rspa.2015.0114}{\nolinkurl{doi:10.1098/rspa.2015.0114}}.
+
+\bibitem{BLTN2026}
+D.~A. Brewster, G.~Lippner, J.~Tkadlec, and M.~A. Nowak,
+\emph{The fixation location of an advantageous mutant},
+preprint (v4, November 2026),
+\href{https://arxiv.org/abs/2605.26411}{arXiv:2605.26411v4}.
+
+\bibitem{BNT2024}
+D.~A. Brewster, M.~A. Nowak, and J.~Tkadlec,
+\emph{Fixation times on directed graphs},
+PLoS Comput. Biol. \textbf{20} (2024), e1012299,
+\href{https://doi.org/10.1371/journal.pcbi.1012299}{doi:10.1371/journal.pcbi.1012299}.
+
+\bibitem{Correia25260294}
+T.~Correia,
+\emph{Sharp fixation asymptotics and optimal amplification speed in evolutionary graph theory},
+Zenodo v2.0 (2026),
+\href{https://doi.org/10.5281/zenodo.25260294}{doi:10.5281/zenodo.25260294}.
+
+\bibitem{Correia25261092}
+T.~Correia,
+\emph{Unbounded weak-selection amplification, quadratic time trade-offs, and global reducer classification in death--Birth Moran dynamics},
+Zenodo v1.0 (2026),
+\href{https://doi.org/10.5281/zenodo.25261092}{doi:10.5281/zenodo.25261092}.
+
+\bibitem{Correia25261381}
+T.~Correia,
+\emph{Temperature initialization in Birth--death Moran dynamics: unweighted gap, high-fitness expansion, and triangle extremality},
+Zenodo v2.0 (2026),
+\href{https://doi.org/10.5281/zenodo.25261381}{doi:10.5281/zenodo.25261381}.
+
+\bibitem{KT2025}
+K.~Kopfov\'a and J.~Tkadlec,
+\emph{Fixation time of colonization on graphs},
+PLoS Comput. Biol. \textbf{21} (2025), e1012868,
+\href{https://doi.org/10.1371/journal.pcbi.1012868}{doi:10.1371/journal.pcbi.1012868}.
+
+\bibitem{Lieberman2005}
+E.~Lieberman, C.~Hauert, and M.~A. Nowak,
+\emph{Evolutionary dynamics on graphs},
+Nature \textbf{433} (2005), 312--316,
+\href{https://doi.org/10.1038/nature03204}{\nolinkurl{doi:10.1038/nature03204}}.
+
+\bibitem{PTCN2018}
+A.~Pavlogiannis, J.~Tkadlec, K.~Chatterjee, and M.~A. Nowak,
+\emph{Construction of arbitrarily strong amplifiers of natural selection using evolutionary graph theory},
+Commun. Biol. \textbf{1} (2018), 71,
+\href{https://arxiv.org/abs/1802.02509}{arXiv:1802.02509}.
+
+\bibitem{Tkadlec2020}
+J.~Tkadlec,
+\emph{Evolutionary dynamics on graphs},
+Ph.D. thesis, IST Austria (2020),
+\href{https://research-explorer.ista.ac.at/record/7196}{ISTA Record 7196}.
+
+\bibitem{TPCN2019}
+J.~Tkadlec, A.~Pavlogiannis, K.~Chatterjee, and M.~A. Nowak,
+\emph{Population structure determines the tradeoff between fixation probability and fixation time},
+Commun. Biol. \textbf{2} (2019), 138,
+\href{https://doi.org/10.1038/s42003-019-0373-y}{doi:10.1038/s42003-019-0373-y}.
+
+\end{thebibliography}
+
+\end{document}
