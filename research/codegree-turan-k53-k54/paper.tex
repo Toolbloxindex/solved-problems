@@ -1,0 +1,509 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Seven-Vertex Codegree Turan Bounds for Five-Cliques in 3-Graphs and 4-Graphs},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={codegree Turan density, hypergraph Turan problem, complete hypergraphs, flag algebras, finite-size extremal bounds, computer-assisted proof}
+}
+
+\title[Codegree Tur\'an bounds for \texorpdfstring{$K_5^{(3)}$}{K5(3)} and \texorpdfstring{$K_5^{(4)}$}{K5(4)}]{Seven-Vertex Codegree Tur\'an Bounds for Five-Cliques in \texorpdfstring{$3$}{3}-Graphs and \texorpdfstring{$4$}{4}-Graphs}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C65; Secondary 05C35, 05D99, 90C22}
+\keywords{codegree Tur\'an density, hypergraph Tur\'an problem, complete hypergraphs, flag algebras, finite-size extremal bounds, computer-assisted proof}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every Burnside census, host enumeration, integer Gram-factor product, finite-size constant, and exact PSD moment-matrix check is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_turan\_k5.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For $r \in \{3, 4\}$, let $K_5^{(r)}$ denote the complete $r$-uniform hypergraph on five vertices, and let $\gamma(K_5^{(r)})$ and $\pi(K_5^{(r)})$ denote its minimum-codegree and classical edge Tur\'an densities, respectively. Using positive six-vertex marked $(r-1)$-set weights combined with symmetrized integer Gram factorizations of rank at most eight on five labelled roots, we construct exact seven-vertex flag-algebra certificates evaluated exhaustively across all $6{,}870{,}284$ unlabelled seven-vertex $K_5^{(3)}$-free $3$-graphs ($33{,}706{,}686{,}149$ labelled graphs) and all $3{,}908{,}438$ unlabelled seven-vertex $K_5^{(4)}$-free $4$-graphs ($19{,}199{,}206{,}747$ labelled graphs). We prove $\gamma(K_5^{(3)}) \le 1467/2000 = 0.7335$ and $\gamma(K_5^{(4)}) \le 429/625 = 0.6864$, together with explicit finite-size bounds $\delta_{r-1}(G) \le \lfloor t_r(n - 6) + c_r \rfloor$ valid for every $K_5^{(r)}$-free $r$-graph on $n \ge 7$ vertices with $c_3 = 1617973134090253/294712504400932 \le 11/2$ and $c_4 = 34716968720301/8500669561448 \le 41/10$. These bounds improve the previously strongest known upper bounds ($0.74$ and $79844220976433/115448720916480 < 0.691600$) by $0.0065$ and more than $0.005199$, respectively, and establish the strict separation $\gamma(K_5^{(4)}) \le 0.6864 < 11/16 = 0.6875 \le \pi(K_5^{(4)})$. We further exhibit six exact rational primal moment distributions certifying sharp limitations of order-six and order-seven relaxations, including a seven-vertex stationary distribution for $\pi(K_5^{(4)})$ at $69159/100000 = 0.69159$. All $11{,}465{,}888$ exact checks pass with zero floating-point operations and zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+An $r$-uniform hypergraph ($r$-graph) $G = (V, E)$ consists of a finite vertex set $V$ and a family $E \subseteq \binom{V}{r}$ of distinct $r$-element subsets. For an $(r-1)$-set $T \in \binom{V}{r-1}$, its \emph{codegree} is $d_G(T) = |\{v \in V \setminus T : T \cup \{v\} \in E\}|$. Writing $n = |V|$, set
+\[
+  p(G) \;=\; \frac{|E|}{\binom{n}{r}}, \qquad
+  \delta_{r-1}(G) \;=\; \min_{T \in \binom{V}{r-1}} d_G(T), \qquad
+  g(G) \;=\; \frac{\delta_{r-1}(G)}{n - r + 1}.
+\]
+A hypergraph $G$ is \emph{$F$-free} if it contains no (not necessarily induced) subgraph isomorphic to $F$. Writing $\mathrm{ex}(n, F)$ and $\mathrm{ex}_{r-1}(n, F)$ for the maxima of $|E|$ and $\delta_{r-1}(G)$ over $F$-free $n$-vertex $r$-graphs $G$, the \emph{classical Tur\'an density} and \emph{minimum-codegree Tur\'an density} (introduced by Mubayi and Zhao~\cite{MubayiZhao2007}) are the limits
+\[
+  \pi(F) \;=\; \lim_{n \to \infty} \frac{\mathrm{ex}(n, F)}{\binom{n}{r}}, \qquad
+  \gamma(F) \;=\; \lim_{n \to \infty} \frac{\mathrm{ex}_{r-1}(n, F)}{n - r + 1},
+\]
+whose existence is recalled in Section~\ref{sec:prelim}. Averaging $d_G(T)/(n - r + 1)$ over all $T \in \binom{V}{r-1}$ yields $p(G)$, whence $\gamma(F) \le \pi(F)$ for every $r$-graph $F$.
+
+Throughout this paper we take $r \in \{3, 4\}$ and write $F_r = K_5^{(r)}$ for the complete $r$-graph on five vertices, and $K_5^{(4)-}$ for the four-edge $4$-graph on five vertices obtained by deleting one edge from $F_4$. Classical constructions (reviewed in Section~\ref{sec:prelim}) yield the lower bounds
+\[
+  \pi(F_3) \ge \frac{3}{4}, \qquad
+  \gamma(F_3) \ge \frac{2}{3}, \qquad
+  \pi(F_4) \ge \frac{11}{16}, \qquad
+  \gamma(F_4) \ge \frac{1}{2}, \qquad
+  \pi\bigl(K_5^{(4)-}\bigr) \ge \frac{3}{7}.
+\]
+Lo and Markstr\"om~\cite[Conjecture~1.4]{LoMarkstrom2014} conjectured $\gamma(K_{k+1}^{(k)}) = 1/2$ for all $k \ge 3$ (giving $\gamma(F_4) = 1/2$), while Falgas-Ravry~\cite[Question~1]{FalgasRavry2013} asked whether $\gamma(K_s^{(3)}) = 1 - 1/(s-2)$ (giving $\gamma(F_3) = 2/3$; note that the general formula fails for large $s$ by Sidorenko~\cite{Sidorenko2018} and Lo and Zhao~\cite{LoZhao2018}, though those improvements do not change the $s = 5$ lower bound).
+
+On the upper side, using six-vertex flag algebras~\cite{Razborov2007} with marked pair inequalities, Balogh, Clemen, and Lidick\'y~\cite[Section~3.2]{BaloghClemenLidicky2022Survey} established $\gamma(F_3) \le 0.74$, which was the strongest published upper bound on $\gamma(F_3)$ we located through 16 December 2026. For ordinary $3$-graph density, Lidick\'y and Volec~\cite[Table~2 and Section~4.4]{LidickyVolec2026} recently achieved $\pi(F_3) \le 0.757017$ via a seven-vertex large-scale SDP. For $4$-graphs, Corr\^ea~\cite[Theorem~3.5(a) and (d)]{Correa2026} established the exact rational seven-vertex flag-algebra bounds $\pi(F_4) \le 79844220976433/115448720916480 < 0.691600$ (improving Sidorenko~\cite{Sidorenko2021} and Markstr\"om~\cite{Markstrom2009}) and $\pi(K_5^{(4)-}) \le 39319173405593/87960930222080 < 0.447008$. By averaging, Corr\^ea's bound implies $\gamma(F_4) \le 79844220976433/115448720916480 < 0.691600$, which still exceeds Giraud's ordinary lower bound $\pi(F_4) \ge 11/16 = 0.6875$; we located no stronger dedicated containment bound for $\gamma(F_4)$ through 16 December 2026. (Note also that squared-codegree $\ell_2$ densities~\cite{BaloghClemenLidicky2022JLMS,Correa2026} give $5/8$ for $F_3$ and $31/64$ for $F_4$, which by Cauchy--Schwarz yield only the weaker codegree bounds $\sqrt{5/8} \approx 0.7906$ and $\sqrt{31}/8 \approx 0.6960$.)
+
+Our first theorem establishes exact rational seven-vertex upper bounds for both $\gamma(F_3)$ and $\gamma(F_4)$, together with explicit finite-size bounds valid for every $n \ge 7$.
+
+\begin{theorem}[Finite and asymptotic codegree bounds for $K_5^{(3)}$ and $K_5^{(4)}$]\label{thm:main}
+The minimum-codegree Tur\'an densities of $F_3 = K_5^{(3)}$ and $F_4 = K_5^{(4)}$ satisfy
+\begin{equation}\label{eq:asymp}
+  \gamma\bigl(K_5^{(3)}\bigr) \;\le\; \frac{1467}{2000} \;=\; 0.7335, \qquad
+  \gamma\bigl(K_5^{(4)}\bigr) \;\le\; \frac{429}{625} \;=\; 0.6864.
+\end{equation}
+More precisely, for $r \in \{3, 4\}$ and every $F_r$-free $r$-graph $G$ on $n \ge 7$ vertices,
+\begin{equation}\label{eq:finite}
+  \delta_{r-1}(G) \;\le\; \bigl\lfloor t_r (n - 6) + c_r \bigr\rfloor,
+\end{equation}
+where
+\begin{align*}
+  (t_3, c_3) &\;=\; \left(\frac{1467}{2000},\; \frac{1617973134090253}{294712504400932}\right), \\
+  (t_4, c_4) &\;=\; \left(\frac{429}{625},\; \frac{34716968720301}{8500669561448}\right).
+\end{align*}
+In particular, $c_3 \le 11/2$ and $c_4 \le 41/10$.
+\end{theorem}
+
+As summarized in Table~\ref{tab:comparison}, Theorem~\ref{thm:main} improves the prior upper bounds by $13/2000 = 0.0065$ for $F_3$ and by $75027367420141/14431090114560000 > 0.005199$ for $F_4$. Unlike the ordinary averaging bound for $F_4$, the new bound $429/625 = 0.6864$ falls strictly below Giraud's ordinary lower bound $11/16 = 0.6875$.
+
+\begin{corollary}[Strict separation between $\gamma$ and $\pi$]\label{cor:sep}
+Classical Tur\'an density strictly exceeds minimum-codegree Tur\'an density for both five-cliques:
+\[
+  \pi\bigl(K_5^{(3)}\bigr) - \gamma\bigl(K_5^{(3)}\bigr) \;\ge\; \frac{3}{4} - \frac{1467}{2000} \;=\; \frac{33}{2000} \;=\; 0.0165,
+\]
+\[
+  \pi\bigl(K_5^{(4)}\bigr) - \gamma\bigl(K_5^{(4)}\bigr) \;\ge\; \frac{11}{16} - \frac{429}{625} \;=\; \frac{11}{10000} \;=\; 0.0011.
+\]
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of minimum-codegree bounds for $K_5^{(3)}$ and $K_5^{(4)}$ through 16 December 2026.}\label{tab:comparison}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Forbidden hypergraph & Lower bound & Prior upper bound & Theorem~\ref{thm:main} & Improvement \\
+\midrule
+$F_3 = K_5^{(3)}$ & $2/3 \approx 0.6667$ & $0.74$~\cite{BaloghClemenLidicky2022Survey} & $1467/2000 = 0.7335$ & $0.0065$ \\
+$F_4 = K_5^{(4)}$ & $1/2 = 0.5000$ & $< 0.691600$~\cite{Correa2026} & $429/625 = 0.6864$ & $> 0.005199$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We make no claim of an improved ordinary Tur\'an density bound for $F_3$, $F_4$, or $K_5^{(4)-}$, and neither conjectured codegree value ($2/3$ or $1/2$) is settled. In fact, our second main result certifies exact rational primal limitations of the corresponding finite-order flag-algebra relaxations, clarifying why order seven is necessary for $\gamma(F_3)$ and why order-seven first-order stationarity alone cannot substantially beat Corr\^ea's ordinary $F_4$ bound.
+
+\begin{theorem}[Exact primal limitations of finite flag-algebra relaxations]\label{thm:obstructions}
+Each row of Table~\ref{tab:obstructions} specifies an explicit rational exchangeable probability distribution on $N$-vertex forbidden-free $r$-graphs that satisfies all ordinary flag-algebra positive semidefinite (PSD) moment conditions together with the additional constraints listed in Section~\ref{sec:obstructions} at the stated objective value. Consequently, no upper bound strictly smaller than the listed feasible value can be certified by those finite-order tests alone.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational feasible distributions for order-six and order-seven relaxations (Theorem~\ref{thm:obstructions}).}\label{tab:obstructions}
+\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Objective & Order $N$ & Support & Feasible value & Additional constraints \\
+\midrule
+$\pi(F_3)$ & $6$ & $2{,}102$ & $96/125 = 0.768$ & Vertex stationarity~\eqref{eq:stat} \\
+$\gamma(F_3)$ & $6$ & $2{,}102$ & $739/1000 = 0.739$ & Marked tests and weighted squares \\
+$\pi(F_4)$ & $6$ & $3$ & $3/4 = 0.75$ & Vertex stationarity~\eqref{eq:stat} (sharp) \\
+$\gamma(F_4)$ & $6$ & $3$ & $3/4 = 0.75$ & Marked tests and weighted squares (sharp) \\
+$\pi(K_5^{(4)-})$ & $6$ & $4$ & $1/2 = 0.50$ & Vertex stationarity~\eqref{eq:stat} (sharp) \\
+$\pi(F_4)$ & $7$ & $169$ & $69159/100000 = 0.69159$ & Vertex stationarity~\eqref{eq:stat} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In particular, the sixth row of Table~\ref{tab:obstructions} shows that at order seven, ordinary flag-algebra squares augmented with full first-order vertex stationarity leave less than $0.000010$ of room below Corr\^ea's bound $79844220976433/115448720916480 < 0.691600$ for $\pi(F_4)$, while the second row shows that order six cannot beat $0.739$ for $\gamma(F_3)$ even with codegree-weighted squares. We stress that the distributions in Theorem~\ref{thm:obstructions} witness limitations of specific finite-order relaxations; realizability as limits of large hypergraphs is neither assumed nor proved.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:prelim} gives self-contained proofs of limit existence and all lower-bound constructions. Section~\ref{sec:cert} defines the exact integer seven-vertex codegree certificate and proves Theorem~\ref{thm:main} and Corollary~\ref{cor:sep} from two finite coefficient assertions (Lemma~\ref{lem:coeff}). Section~\ref{sec:algo} describes the exact integer encoding, base-$2^{64}$ packed Gram symmetrization, and complete coverage of the seven-vertex exhaustive check (including independent Burnside orbit counts). Section~\ref{sec:obstructions} rigorously derives the finite relaxation systems, proves exact necessity of first-order vertex stationarity via finite blow-up Lagrangians, proves Theorem~\ref{thm:obstructions}, and establishes sharpness of the order-six $4$-graph relaxation values. Section~\ref{sec:repro} summarizes independent reproduction, runtime, and verification scope.
+
+\section{Existence of limits and lower-bound constructions}\label{sec:prelim}
+
+For completeness we record elementary self-contained proofs of the existence of $\pi(F)$ and $\gamma(F)$ and of the five classical lower bounds checked by \texttt{verify\_turan\_k5.py}.
+
+\begin{lemma}[Existence of $\pi(F)$ and $\gamma(F)$]\label{lem:limits}
+For every $r$-graph $F$, the limits $\pi(F)$ and $\gamma(F)$ exist, and $\gamma(F) \le \pi(F)$.
+\end{lemma}
+
+\begin{proof}
+For $r \le m \le n$, taking a uniform $m$-vertex subset of an $n$-vertex $F$-free $r$-graph preserves expected edge density, so $\mathrm{ex}(n, F)/\binom{n}{r}$ is nonincreasing and converges to $\pi(F)$.
+
+To prove existence of $\gamma(F)$, first observe a standard lower-tail inequality for sampling without replacement: if $k$ indicators in $\{0, 1\}$ are drawn uniformly without replacement from a finite population of mean $a$, then for every $\varepsilon > 0$ the probability that their sum is less than $k(a - \varepsilon)$ is at most $\exp(-k \varepsilon^2 / 2)$. Indeed, exposing one draw at a time, let $M_j$ be the conditional expectation of the final sum after $j$ draws. When the remaining population has size $s > 1$ and $t$ draws (including the current one) remain, the two outcomes of the draw differ in conditional expectation by $1 - (t - 1)/(s - 1) \in [0, 1]$ (and by $0$ if the remaining population is constant). Hence each martingale increment $X_j = M_j - M_{j-1}$ has conditional mean zero and $|X_j| \le 1$. By convexity of $x \mapsto e^{-u x}$ on $[-1, 1]$ and the series inequality $\cosh u \le e^{u^2/2}$, we have $\mathbb{E}[e^{-u X_j} \mid \mathcal{F}_{j-1}] \le \cosh u \le e^{u^2/2}$ for all $u > 0$. Iterating over $j = 1, \dots, k$ and applying Markov's inequality at $u = \varepsilon$ yields the claimed tail bound. The identical proof holds for $k$ independent Bernoulli($a$) trials.
+
+Now take an $F$-free $r$-graph $G$ on $n \ge m$ vertices attaining $g(G) = \mathrm{ex}_{r-1}(n, F)/(n - r + 1)$, and draw an ordered $m$-tuple of distinct vertices uniformly at random. Fix an $(r-1)$-subset of positions and condition on the vertices occupying them. The remaining $k = m - r + 1$ positions sample the $\{0, 1\}$ extension indicators without replacement from a population of mean at least $g(G)$. Applying the tail bound with $\varepsilon = k^{-1/4}$ and taking a union bound over all $\binom{m}{r-1}$ position choices yields failure probability at most $\binom{m}{r-1} \exp(-k^{1/2}/2)$, which is strictly less than $1$ for all sufficiently large $m$ uniformly in $n \ge m$. Since $F$-freeness is hereditary, some induced $m$-vertex subgraph $H$ satisfies $g(H) \ge g(G) - (m - r + 1)^{-1/4}$. Taking $\limsup_{n \to \infty}$ and then $\liminf_{m \to \infty}$ proves convergence of $\mathrm{ex}_{r-1}(n, F)/(n - r + 1)$ to $\gamma(F)$. Finally, averaging $d_G(T)/(n - r + 1)$ over all $T \in \binom{V}{r-1}$ equals $p(G)$, giving $\gamma(F) \le \pi(F)$.
+\end{proof}
+
+\begin{proposition}[Classical lower bounds]\label{prop:lower}
+We have $\pi(F_3) \ge 3/4$, $\gamma(F_3) \ge 2/3$, $\pi(F_4) \ge 11/16$, $\gamma(F_4) \ge 1/2$, and $\pi(K_5^{(4)-}) \ge 3/7$.
+\end{proposition}
+
+\begin{proof}
+Each bound arises from a classical construction whose finite combinatorics is independently verified by \texttt{constructions} in \texttt{verify\_turan\_k5.py}.
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Balanced bipartite $3$-graph ($\pi(F_3) \ge 3/4$):} Partition $n$ vertices as equally as possible into two parts and include all triples meeting both parts. By the pigeonhole principle, any five vertices have at least three in one part and thus miss a triple. The limiting edge density is $1 - 2(1/2)^3 = 3/4$.
+  \item \emph{Ordered colouring constructions ($\gamma(F_3) \ge 2/3$, $\gamma(F_4) \ge 1/2$, Lo and Markstr\"om~\cite[Example~1.3]{LoMarkstrom2014}):} For $r \in \{3, 4\}$, order the $n$ vertices and assign each $(r-1)$-set an independent uniform colour from $q = 6 - r$ colours. Include an increasing $r$-tuple $(v_1 < \dots < v_r)$ as an edge if and only if the $(r-1)$-sets $\{v_1, \dots, v_{r-2}, v_{r-1}\}$ and $\{v_1, \dots, v_{r-2}, v_r\}$ receive different colours. In any five-set, fixing its first $r - 2$ vertices leaves $7 - r = q + 1$ remaining vertices, two of which yield the same colour, excluding $F_r$. For any fixed $(r-1)$-set $T$, conditioning on the colour of $T$, each candidate extension $v \notin T$ tests either the colour of $T$ against a fresh $(r-1)$-set containing $v$, or two fresh $(r-1)$-sets both containing $v$. Because these fresh sets contain $v$, they are disjoint across distinct $v \notin T$; hence the extension indicators are independent Bernoulli($1 - 1/q$) variables. By the Bernoulli tail bound in Lemma~\ref{lem:limits} and a union bound over all $\binom{n}{r-1}$ choices of $T$, there exists a colouring with $g(G) \ge 1 - 1/q - o(1)$, yielding $2/3$ for $r = 3$ and $1/2$ for $r = 4$.
+  \item \emph{Giraud's $4$-graph ($\pi(F_4) \ge 11/16$ and $\gamma(F_4) \ge 1/2$; see~\cite{LoMarkstrom2014}):} For even $n = 2m$, partition $V$ into two equal halves indexing the rows and columns of an $m \times m$ binary matrix $A$. Include every $4$-set with a $3 + 1$ split, and include a $2 + 2$ set $\{a, b, c, d\}$ (with $a, b$ rows and $c, d$ columns) if and only if $A_{ac} + A_{ad} + A_{bc} + A_{bd} \equiv 1 \pmod 2$. Any $5$-set with a $5+0$ or $4+1$ split misses a $4+0$ edge; in a $3+2$ split, the three $2+2$ sub-rectangles share each of the six involved entries twice, so their sums add to $0 \pmod 2$ and at least one rectangle has even sum and is absent. Thus the $4$-graph is $F_4$-free. Taking $A$ uniformly random gives expected limiting density $8/16 + (6/16)(1/2) = 11/16$, attained by some $A$. Moreover, every monochromatic triple extends to all $m$ vertices of the opposite half, and every $2+1$ triple extends to at least all $m - 2$ remaining vertices of its majority half, giving $g(G) \ge 1/2 - o(1)$ deterministically.
+  \item \emph{Iterated $2+2$ blow-up ($\pi(K_5^{(4)-}) \ge 3/7$, Sidorenko~\cite{Sidorenko2023}):} On $n = 2^j$ vertices, bisect $V$ into two equal halves, include every $2+2$ quadruple, and recurse inside each half. In any $5$-set split as $a + (5 - a)$ with $1 \le a \le 4$ at the first split that separates it, the number of edges is at most $\binom{a}{2}\binom{5-a}{2} + \binom{a}{4} + \binom{5-a}{4} \le 3$, excluding $K_5^{(4)-}$. At each recursion level the limiting probabilities of producing a $2+2$ edge or staying unsplit are $6/16$ and $2/16$, respectively, so the limiting density is $(6/16)/(1 - 2/16) = 3/7$.\qedhere
+\end{enumerate}
+\end{proof}
+
+\section{The seven-vertex codegree certificate and proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1}}\label{sec:cert}
+
+Fix $r \in \{3, 4\}$. A \emph{labelled type} on $k$ vertices is an $r$-graph on ordered roots $(0, \dots, k-1)$. A \emph{flag} on five ordered roots with a single-vertex arm records the induced $r$-graph on the roots together with the vertex's link on those roots, encoded by a subset $u$ of the $\binom{5}{r-1} = 10$ subsets of size $r - 1$ among the roots (giving $2^{10} = 1024$ possible link masks). Call a hypergraph \emph{admissible} if it is $F_r$-free.
+
+\subsection{Certificate components}
+For each $r \in \{3, 4\}$, the embedded payload in \texttt{verify\_turan\_k5.py} supplies two finite tables of exact integers:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Marked six-vertex weights:} For every admissible six-vertex $r$-graph $B$ and every marked $(r-1)$-set $T \in \binom{V(B)}{r-1}$, a strictly positive integer $w(B, T) \ge 1$, invariant under simultaneous vertex relabelling of $(B, T)$. Write $W(B) = \sum_{T \in \binom{V(B)}{r-1}} w(B, T) > 0$.
+  \item \emph{Rank-at-most-eight Gram factors on five roots:} For each isomorphism class of five-vertex $r$-graphs, fix a canonical representative $\tau$ with automorphism group $A = \operatorname{Aut}(\tau) \subseteq S_5$, and supply integer vectors $L_\tau(u) \in \mathbb{Z}^8$ for each link mask $u \in \{0, \dots, 1023\}$ (with coordinates bounded in absolute value by $M = 20{,}000{,}000$). Whenever two links $u, v$ are expressed in the \emph{same} identification of five roots with $\tau$, define the symmetrized Gram kernel
+  \begin{equation}\label{eq:gram-def}
+    Q_\tau(u, v) \;=\; \frac{3}{|A|} \sum_{\alpha \in A} L_\tau(\alpha u) \cdot L_\tau(\alpha v).
+  \end{equation}
+\end{enumerate}
+Changing the common identification of the five roots with $\tau$ composes with an element of $A$ and merely permutes the sum~\eqref{eq:gram-def}, so $Q_\tau(u, v)$ is well defined on any unordered pair of arms over a five-vertex root set. For any real vector $(z_u)$,
+\[
+  \sum_{u, v} z_u z_v Q_\tau(u, v)
+  \;=\; \frac{3}{|A|} \sum_{\alpha \in A} \left\| \sum_u z_u L_\tau(\alpha u) \right\|_2^2 \;\ge\; 0,
+\]
+so each $Q_\tau$ is symmetric positive semidefinite (PSD). Equivalently, the scaled integer matrix $240\,Q_\tau$ is a nonnegative integer multiple $720/|A|$ of a sum of integer Gram matrices of rank at most eight.
+
+For a seven-vertex admissible host $J$, write $B_i = J - i$ for each $i \in V(J)$, and write $Q_{ij} = Q_\tau(u_i, u_j)$ for the Gram entry on the five roots $V(J) \setminus \{i, j\}$ with arms $i$ and $j$. For a six-vertex admissible graph $B$ and $j \in V(B)$, write $D(B, j) = Q_\tau(u_j, u_j)$ for the diagonal Gram entry with five roots $V(B) \setminus \{j\}$ and arm $j$, and set
+\[
+  D(B) \;=\; \frac{1}{2} \sum_{j \in V(B)} D(B, j).
+\]
+
+\subsection{Finite coefficient inequalities and transfer to arbitrary \texorpdfstring{$n \ge 7$}{n >= 7}}
+
+\begin{lemma}[Exhaustive finite coefficient inequalities]\label{lem:coeff}
+For $r \in \{3, 4\}$, let $(t_r, c_r)$ be the exact rational pair in Theorem~\ref{thm:main}. Then the integer tables encoded in \texttt{verify\_turan\_k5.py} satisfy:
+\begin{enumerate}[label=(\roman*)]
+  \item For every admissible seven-vertex $r$-graph $J$,
+  \begin{equation}\label{eq:host-ineq}
+    P_{t_r}(J) \;:=\; \sum_{i \in V(J)} \sum_{T \in \binom{V(B_i)}{r-1}} w(B_i, T)\bigl(\mathbf{1}_{T \cup \{i\} \in E(J)} - t_r\bigr) \;+\; \sum_{\{i, j\} \in \binom{V(J)}{2}} Q_{ij} \;\le\; 0.
+  \end{equation}
+  \item For every admissible six-vertex $r$-graph $B$,
+  \begin{equation}\label{eq:finite-corr}
+    \sum_{T \in \binom{V(B)}{r-1}} w(B, T)\, d_B(T) \;+\; D(B) \;\le\; c_r\, W(B).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Computational proof outline]
+Sections~\ref{sec:algo} and~\ref{sec:repro} detail the exact verification performed by \texttt{verify\_turan\_k5.py}. In \texttt{marks}, the exact integer $240\,D(B)$ and internal codegree sum $\sum_T w(B, T) d_B(T)$ are computed for every admissible six-vertex isomorphism class $B$, and the exact rational maximum of $(\sum_T w(B, T) d_B(T) + D(B))/W(B)$ is computed in \texttt{Fraction} arithmetic, yielding $c_3$ and $c_4$ verbatim and verifying $c_3 \le 11/2$ and $c_4 \le 41/10$.
+
+For~\eqref{eq:host-ineq}, multiplying by $240$ yields exact integers everywhere except possibly the subtracted term $-240 t_r W(B_i)$, which the checker replaces by $-\lfloor 240 t_r W(B_i) \rfloor \ge -240 t_r W(B_i)$; this rounding can only increase $240 P_{t_r}(J)$, making the required $\le 0$ test strictly harder or equal. Furthermore, applying positive semidefiniteness of $Q_\tau$ to the difference $e_{u_i} - e_{u_j}$ of two standard basis vectors gives the exact upper bound
+\begin{equation}\label{eq:diag-bound}
+  Q_{ij} \;\le\; \frac{1}{2}\bigl(D(B_i, j) + D(B_j, i)\bigr).
+\end{equation}
+Summing~\eqref{eq:diag-bound} over all $21$ unordered pairs $\{i, j\} \subseteq V(J)$ produces $\sum_{i \in V(J)} D(B_i)$. The checker first evaluates the rounded marked linear sum plus $240 \sum_i D(B_i)$; whenever that upper bound is already nonpositive,~\eqref{eq:host-ineq} holds immediately without evaluating the $21$ off-diagonal Gram entries. Otherwise, it subtracts $240 \sum_i D(B_i)$, adds the exact $21$ off-diagonal terms $240 Q_{ij}$, and checks \texttt{val <= 0}. Section~\ref{sec:algo} proves that the pruned enumeration visits at least one representative of every admissible seven-vertex isomorphism class.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:sep}]
+Let $G$ be any $F_r$-free $r$-graph on $n \ge 7$ vertices, and set $\delta = \delta_{r-1}(G)$. Draw an ordered $7$-tuple $(v_0, \dots, v_6)$ of distinct vertices uniformly at random from $V(G)$, and let $J$ be the induced $r$-graph on $\{v_0, \dots, v_6\}$ (which is admissible). Let $B$ denote the induced $r$-graph on a uniform $6$-vertex subset of $V(G)$.
+
+First fix an index $i \in \{0, \dots, 6\}$ and condition on the six vertices occupying positions other than $i$, forming $B_i$. The remaining position $v_i$ is distributed uniformly over the $n - 6$ vertices outside $V(B_i)$. For each $(r-1)$-set $T \in \binom{V(B_i)}{r-1}$, the number of vertices outside $V(B_i)$ extending $T$ to an edge of $G$ is $d_G(T) - d_{B_i}(T) \ge \delta - d_{B_i}(T)$. Hence
+\begin{equation}\label{eq:exp-mark}
+  \mathbb{E}\left[\sum_{T \in \binom{V(B_i)}{r-1}} w(B_i, T)\bigl(\mathbf{1}_{T \cup \{v_i\} \in E(G)} - t_r\bigr) \,\middle|\, B_i\right]
+  \;\ge\; \frac{(\delta - t_r(n - 6))\,W(B_i) - \sum_{T} w(B_i, T)\,d_{B_i}(T)}{n - 6}.
+\end{equation}
+Summing~\eqref{eq:exp-mark} over all $7$ choices of $i$ and taking expectations gives at least
+\[
+  \frac{7}{n - 6}\left((\delta - t_r(n - 6))\,\mathbb{E}[W(B)] - \mathbb{E}\!\left[\sum_{T} w(B, T)\,d_B(T)\right]\right).
+\]
+
+Next fix an unordered pair $\{i, j\} \subseteq \{0, \dots, 6\}$ and condition on the five vertices occupying the remaining five positions, inducing a root hypergraph $\tau$. Let $R = V(G) \setminus V(\tau)$, of cardinality $N = n - 5$. For each $x \in R$, let $u_x \in \{0, \dots, 1023\}$ be its link on the five roots. Because $Q_\tau$ is PSD, summing over all $N^2$ ordered pairs $(x, y) \in R^2$ (including the diagonal $x = y$) gives
+\[
+  0 \;\le\; \sum_{x \in R} \sum_{y \in R} Q_\tau(u_x, u_y)
+  \;=\; \sum_{\substack{x, y \in R \\ x \ne y}} Q_\tau(u_x, u_y) + \sum_{x \in R} Q_\tau(u_x, u_x).
+\]
+Since $(v_i, v_j)$ is uniform over the $N(N - 1)$ ordered distinct pairs in $R$, dividing by $N(N - 1) = (n - 5)(n - 6)$ yields
+\[
+  \mathbb{E}[Q_{ij} \mid \tau]
+  \;\ge\; -\frac{1}{n - 6}\cdot \frac{1}{N} \sum_{x \in R} Q_\tau(u_x, u_x)
+  \;=\; -\frac{1}{n - 6}\,\mathbb{E}[D(B_j, i) \mid \tau],
+\]
+where the last equality holds because choosing a uniform $x \in R$ produces the same marginal law for $(V(\tau) \cup \{x\}, x)$ as $(B_j, i)$ (or equivalently $(B_i, j)$). Averaging the two symmetric forms $D(B_j, i)$ and $D(B_i, j)$, taking expectations, and summing over all $21$ pairs $\{i, j\}$ gives
+\begin{equation}\label{eq:exp-gram}
+  \mathbb{E}\!\left[\sum_{\{i, j\}} Q_{ij}\right]
+  \;\ge\; -\frac{1}{n - 6}\,\mathbb{E}\!\left[\sum_{i=0}^6 \frac{1}{2}\sum_{j \ne i} D(B_i, j)\right]
+  \;=\; -\frac{7}{n - 6}\,\mathbb{E}[D(B)].
+\end{equation}
+
+Combining~\eqref{eq:host-ineq},~\eqref{eq:exp-mark},~\eqref{eq:exp-gram}, and~\eqref{eq:finite-corr} produces
+\begin{align*}
+  0 \;\ge\; \mathbb{E}[P_{t_r}(J)]
+  &\;\ge\; \frac{7}{n - 6}\,\mathbb{E}\!\left[\bigl(\delta - t_r(n - 6)\bigr)W(B) - \sum_T w(B, T)\,d_B(T) - D(B)\right] \\
+  &\;\ge\; \frac{7}{n - 6}\,\bigl(\delta - t_r(n - 6) - c_r\bigr)\,\mathbb{E}[W(B)].
+\end{align*}
+Since $w(B, T) \ge 1$ for every admissible $B$ and mark $T$, we have $\mathbb{E}[W(B)] > 0$, whence $\delta \le t_r(n - 6) + c_r$. Because $\delta$ is an integer,~\eqref{eq:finite} follows. Dividing~\eqref{eq:finite} by $n - r + 1$ and letting $n \to \infty$ gives~\eqref{eq:asymp}. Finally, subtracting~\eqref{eq:asymp} from the lower bounds $\pi(F_3) \ge 3/4$ and $\pi(F_4) \ge 11/16$ in Proposition~\ref{prop:lower} proves Corollary~\ref{cor:sep}.
+\end{proof}
+
+\begin{remark}[A link pitfall in $4$-graphs]\label{rem:link-pitfall}
+In an $F_4$-free $4$-graph, deleting one vertex from a five-vertex graph containing all four $4$-edges through that vertex yields a vertex whose $3$-graph link is a complete tetrahedron $K_4^{(3)}$. Thus a tetrahedron in a vertex link merely forbids the four underlying vertices from simultaneously forming a $4$-edge; it does not forbid the link tetrahedron itself. Our proof and verifier apply only the genuine $F_r$-freeness constraints and never assume stronger link exclusions.
+\end{remark}
+
+\section{Exact integer arithmetic, exhaustive coverage, and independent census}\label{sec:algo}
+
+All executable code, primal distributions, and compressed integer payloads reside in the single standalone Python file \texttt{verify\_turan\_k5.py} (standard library only, zero floating-point constants or operations, zero division operators, zero \texttt{assert} statements). We document the exact mechanics verifying Lemma~\ref{lem:coeff}.
+
+\subsection{Encoding, six-vertex catalogues, and payload sizes}
+Vertices are labelled $0, \dots, n - 1$, and $k$-subsets are ordered in colexicographic order (lexicographic order on their reversals), so that subsets containing the largest vertex always occupy a trailing contiguous block of bit positions. An edge at colex index $i$ occupies bit $2^i$.
+
+For $r \in \{3, 4\}$, \texttt{catalogue} enumerates all $2^{\binom{6}{r}}$ six-vertex masks in decreasing edge count (breaking ties by increasing mask). For each unseen mask it orbits through all $6! = 720$ permutations, recording its canonical representative, stabilizer, and an inverse permutation taking each image back to the representative. The orbit-stabilizer sum $\sum_B 720/|\operatorname{Aut}(B)| = 2^{\binom{6}{r}}$ is explicitly verified. There are $2{,}136$ unlabelled six-vertex $3$-graphs ($2{,}102$ admissible) and $156$ unlabelled six-vertex $4$-graphs ($122$ admissible).
+
+Table~\ref{tab:payload} records the exact decoded payload dimensions. Positive $64$-bit marked weights appear first (one per stabilizer orbit of $(r-1)$-sets in each admissible six-vertex representative, verified strictly positive and stabilizer-invariant), followed by signed $32$-bit coordinate vectors $L_\tau(u) \in \mathbb{Z}^8$ for each canonical five-root type $\tau$ and all $1024$ link masks $u$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact uncompressed integer certificate tables decoded from \texttt{verify\_turan\_k5.py}.}\label{tab:payload}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$r$ & Admissible $6$-graphs & Positive mark orbits & Five-root types & Active labelled flags & Payload bytes \\
+\midrule
+$3$ & $2{,}102$ & $24{,}906$ & $34$ & $431{,}910$ & $1{,}313{,}360$ \\
+$4$ & $122$ & $1{,}140$ & $6$ & $32{,}192$ & $205{,}728$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact \texorpdfstring{base-$2^{64}$}{base-2\^{}64} packed Gram symmetrization}
+For each canonical five-root type $\tau$ with stabilizer $A = \operatorname{Aut}(\tau)$ and each least link representative $u$ under $A$, \texttt{gram} computes the full $1024$-entry row
+\[
+  R_u(v) \;=\; \frac{720}{|A|} \sum_{\alpha \in A} L_\tau(\alpha u) \cdot L_\tau(\alpha v) \;=\; 240\,Q_\tau(u, v) \qquad (0 \le v < 1024).
+\]
+Every coordinate is checked to satisfy $|L_\tau(v)_j| \le M = 20{,}000{,}000$, and $720 \cdot 8 M^2 < 2^{63}$ is verified explicitly. Setting $B = 2^{64}$ and $U = \sum_{v=0}^{1023} B^v$, each column $j \in \{0, \dots, 7\}$ and $\alpha \in A$ is packed into a single Python exact integer $\sum_{v=0}^{1023}(L_\tau(\alpha v)_j + M)B^v - M U$. By exact distributivity of unbounded integer arithmetic, the scalar combination produces $Z = \sum_{v=0}^{1023} R_u(v) B^v$ with every signed coefficient strictly inside $(-2^{63}, 2^{63})$. Adding $2^{63} U$ shifts every lane into $[1, 2^{64} - 1]$ with zero carry between lanes; toggling each lane's sign bit recovers the exact signed $64$-bit little-endian array $R_u$. Every row further cross-checks its diagonal and two off-diagonal entries by direct scalar dot products, and verifies $R_u(u) \ge 0$ and $2 \mid R_u(u)$ (guaranteed since $6 \mid 720/|A|$), ensuring exact halving in $240\,D(B) = \sum_{j} \frac{1}{2} R_{u_j}(u_j)$. For every $p \in S_5$, the table stores $(R_u, p^{-1})$ at first flag $(p\tau, p u)$, so any second link $v'$ is evaluated at $p^{-1} v'$ using the common root identification.
+
+\subsection{Unified seven-vertex encoding and proof of complete pruning coverage}
+Encode every seven-vertex $r$-graph $J$ as a seven-vertex $3$-graph $X = (b, h)$, where $b \in \{0, \dots, 2^{20}-1\}$ stores the $20$ triples on $\{0, \dots, 5\}$ and $h \in \{0, \dots, 2^{15}-1\}$ stores the $15$ pairs joined to vertex $6$:
+\begin{itemize}
+  \item For $r = 3$, take $X = J$. Then $J$ is $F_3$-free if and only if $b$ is $F_3$-free and no four-subset $q \subseteq \{0, \dots, 5\}$ carrying all four triples in $b$ carries all six pairs in $h$.
+  \item For $r = 4$, replace each $4$-edge $e \in E(J)$ by its complementary triple $\{0, \dots, 6\} \setminus e \in E(X)$. This is an $S_7$-equivariant bijection preserving isomorphism classes. A five-clique $F_4$ in $J$ corresponds to a pair $\{x, y\}$ belonging to all five triples of $X$ containing $\{x, y\}$. Thus $J$ is $F_4$-free if and only if (a) every pair in $\{0, \dots, 5\}$ already in four triples of $b$ is absent from $h$, and (b) every vertex in $\{0, \dots, 5\}$ has degree at most $4$ in the graph $h$. (For the $K_5^{(4)-}$ census, the pair-degree threshold drops from $4$ to $3$.)
+\end{itemize}
+All link conditions are constructed as exact $32{,}768$-bit masks over $h \in \{0, \dots, 2^{15}-1\}$ via geometric-series masks and exact dynamic programming \texttt{at\_most}.
+
+\begin{proposition}[Complete isomorphism-class coverage under deletion pruning]\label{prop:coverage}
+Every admissible seven-vertex isomorphism class has at least one encoding $X = (b, h)$ tested by \texttt{verify} in \texttt{verify\_turan\_k5.py}.
+\end{proposition}
+
+\begin{proof}
+Order the six-vertex $3$-graph deletion classes by their index in \texttt{catalogue(3)} (decreasing edge count, then increasing canonical mask). Given any admissible seven-vertex class represented by a $3$-graph $X$, pick a vertex $v^*$ whose deletion $X - v^*$ achieves the minimum catalogue index among the seven deletions of $X$. Relabel $X$ so that $v^*$ becomes vertex $6$ and $X - v^*$ becomes its canonical representative $b$; among all relabellings achieving this, choose one minimizing the integer link mask $h$ under $\operatorname{Aut}(b)$. Then $(b, h)$ satisfies all three pruning filters simultaneously:
+\begin{enumerate}[label=(\arabic*)]
+  \item For every $p \in \operatorname{Aut}(b)$, $h \le p(h)$ (enforced by \texttt{guards[j]}).
+  \item For every $v \in \{0, \dots, 5\}$, the deletion $X - v$ has $e(b) - d_b(v) + e(h) - d_h(v)$ triples; since $X - v$ cannot have strictly more edges than $b$ (which would give a strictly smaller catalogue index), necessarily $e(h) - d_h(v) \le d_b(v)$ (enforced by \texttt{degree[j]}).
+  \item None of the six deletions $X - v$ ($v \in \{0, \dots, 5\}$) has a strictly smaller catalogue index than $b$ (enforced by \texttt{delcat[i\_v | d\_v[h]] < (idx << 10)}).
+\end{enumerate}
+Equal indices are retained, so tied classes may be checked more than once, but no admissible class can be omitted.
+\end{proof}
+
+\subsection{Independent Burnside orbit census}
+Before pruning, weighting the valid link count of each six-vertex representative $b$ by $720/|\operatorname{Aut}(b)|$ gives the exact number of admissible labelled seven-vertex graphs. Independently, \texttt{census} computes the fixed-graph count of one representative of every nonidentity cycle type in $S_7$ by enumerating its orbits of $r$-sets (at most $25$ orbits) and excluding forbidden clique clauses by exact bitset operations, then divides the Burnside sum by $7! = 5040$. Table~\ref{tab:census} summarizes the verified exact counts; note that $6{,}870{,}284$ matches Table~3 of Lidick\'y and Volec~\cite{LidickyVolec2026} and $3{,}908{,}438$ matches Corr\^ea~\cite{Correa2026}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact seven-vertex hypergraph counts certified by \texttt{verify\_turan\_k5.py}.}\label{tab:census}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Forbidden graph & Labelled $7$-graphs & Isomorphism classes & Tested extensions & Full Gram checks \\
+\midrule
+$K_5^{(3)}$ & $33{,}706{,}686{,}149$ & $6{,}870{,}284$ & $6{,}910{,}744$ & $1{,}451{,}564$ \\
+$K_5^{(4)}$ & $19{,}199{,}206{,}747$ & $3{,}908{,}438$ & $3{,}929{,}620$ & $1{,}240{,}503$ \\
+$K_5^{(4)-}$ & $1{,}741{,}143{,}596$ & $360{,}127$ & Census only & Not applicable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact primal limitations of finite relaxations}\label{sec:obstructions}
+
+We now define the exact finite-order relaxations referenced in Theorem~\ref{thm:obstructions}, prove that every limit law of extremal $F$-free hypergraphs satisfies them, and establish both Theorem~\ref{thm:obstructions} and exact sharpness of the order-six $4$-graph relaxation optima.
+
+\subsection{Finite relaxation constraints}
+Fix an order $N \ge r + 1$ and a forbidden $r$-graph $F$, and let $\nu$ be a probability distribution on $F$-free $N$-vertex $r$-graphs made exchangeable by applying a uniform random ordering of $\{1, \dots, N\}$.
+
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Ordinary flag squares:} For each $k \le m$ with $2m - k \le N$ and each $k$-vertex labelled type $\sigma$ on positions $1, \dots, k$, take positions $k+1, \dots, m$ and $m+1, \dots, 2m-k$ as two ordered arms of size $m - k$. Define the symmetric moment matrix $M^{(\sigma)}$ indexed by ordered flags $u, v$ over $\sigma$ by
+  \[
+    M^{(\sigma)}_{uv} \;=\; \mathbb{P}_\nu(\text{type is }\sigma,\ \text{arm }1\text{ is }u,\ \text{arm }2\text{ is }v),
+  \]
+  and require $M^{(\sigma)} \succeq 0$. For fixed $k$, checking the maximal arm size $m = \lfloor (N + k)/2 \rfloor$ implies all smaller arm sizes by marginalizing unused arm positions (and covers unordered flags by restricting to arm-symmetric test vectors). In any $n$-vertex host $G$, drawing two arms independently without internal repetition outside fixed roots yields a PSD matrix whose entries differ from the disjoint-arm law by at most the arm-collision probability $(m - k)^2/(n - k) = o(1)$, so $M^{(\sigma)} \succeq 0$ holds for every subsequential limit law $\nu$.
+  \item \emph{Minimum-codegree tests at threshold $t$:} Let $X$ indicate whether $\{1, \dots, r - 1, N\}$ is an edge. Require
+  \[
+    \mathbb{E}_\nu\bigl[\mathbf{1}_{\text{cfg}}(X - t)\bigr] \;\ge\; 0
+  \]
+  for every ordered configuration on positions $1, \dots, N - 1$ (marked linear inequalities), and require the weighted moment matrices
+  \[
+    M^{(\sigma, t)}_{uv} \;=\; \mathbb{E}_\nu\bigl[\mathbf{1}_{\text{type }\sigma,\ \text{arm }1 = u,\ \text{arm }2 = v}\,(X - t)\bigr] \;\succeq\; 0
+  \]
+  for every $k \ge r - 1$ (with $\{1, \dots, r-1\}$ inside the roots) and $2m - k + 1 \le N$. In large graphs with $\liminf g(G) \ge t$, conditioning on roots and drawing independent arms and an independent extension vertex yields a quadratic form that is a square times a nonnegative excess probability up to collision error $O(1/n)$, proving necessity for every codegree limit law.
+  \item \emph{First-order vertex stationarity for $\pi(F)$:} Let $p = \mathbb{E}_\nu[\mathbf{1}_{\{1,\dots,r\} \in E}]$ be the expected edge density. Require
+  \begin{equation}\label{eq:stat}
+    \mathbb{E}_\nu\bigl[f(B, v)(Y - p)\bigr] \;=\; 0,
+  \end{equation}
+  where $B$ is the induced ordered graph on $\{1, \dots, N - r + 1\}$, $v \in \{1, \dots, N - r + 1\}$ is a distinguished vertex, $f$ is any function of $B$, and $Y$ indicates the edge $\{v, N - r + 2, \dots, N\}$. By linearity and exchangeability, testing all ordered configurations on $B$ for $v = 1$ suffices.
+\end{enumerate}
+
+\begin{lemma}[Necessity of~\eqref{eq:stat} via finite blow-up Lagrangians]\label{lem:stat}
+Let $F$ be any $r$-graph in which every pair of vertices is covered by at least one edge (in particular $F_3$, $F_4$, or $K_5^{(4)-}$). Then there exists an exchangeable distribution $\nu$ on $F$-free $N$-vertex $r$-graphs of expected density $p = \pi(F)$ satisfying all ordinary flag-square constraints and~\eqref{eq:stat}.
+\end{lemma}
+
+\begin{proof}
+Because every pair of vertices of $F$ lies in an edge, any $F$-copy in a vertex blow-up of an $F$-free $r$-graph $H$ must project injectively into $V(H)$, a contradiction. For any finite $F$-free $H$ and probability vector $x$ on $V(H)$, the normalized Lagrangian $P_H(x) = r! \sum_{e \in E(H)} \prod_{i \in e} x_i$ equals the probability that $r$ i.i.d.\ draws from $x$ form an edge of $H$. Approximating $x$ by rational class sizes in large blow-ups shows $P_H(x) \le \pi(F)$, while evaluating $P_H$ at uniform weights on extremal $n$-vertex $F$-free graphs gives $p(H)(1 - O(1/n)) \to \pi(F)$. Hence $\sup_{H, x} P_H(x) = \pi(F)$.
+
+For any finite $F$-free $H$, choose $x$ maximizing $P_H$ on the compact simplex and delete zero-weight vertices. Transferring infinitesimal weight between any two remaining vertices shows that all partial derivatives $\partial_i P_H(x)$ coincide. By Euler's homogeneous function identity $\sum_i x_i \partial_i P_H(x) = r P_H(x)$, the common partial derivative equals $r P_H(x)$, so the probability that a fixed vertex $i$ together with $r - 1$ fresh i.i.d.\ draws from $x$ forms an edge is $\partial_i P_H(x)/r = P_H(x)$. Drawing $N$ vertices i.i.d.\ from $x$ (declaring an $r$-tuple of positions an edge when their images form an edge of $H$) produces an $F$-free exchangeable $N$-vertex law $\nu_H$ satisfying every ordinary square test (by exact independence of arms) and~\eqref{eq:stat} (by conditioning on the images of $B$) with density $P_H(x)$. Taking a sequence $(H_m, x_m)$ with $P_{H_m}(x_m) \to \pi(F)$ and passing to a convergent subsequence on the finite state space yields the claimed law $\nu$ at $p = \pi(F)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:obstructions}}{Theorem 2} and sharpness at order six}
+
+\begin{proof}[Proof of Theorem~\ref{thm:obstructions}]
+The five exact rational exchangeable distributions listed in Table~\ref{tab:obstructions} (note that the same three-graph distribution certifies both $\pi(F_4)$ and $\gamma(F_4)$ at $N = 6$) are explicitly encoded in \texttt{verify\_turan\_k5.py}:
+\begin{itemize}
+  \item For $r = 4, N = 6$ and $F_4$, encode missing $4$-edges by their complementary pairs in a six-vertex graph $D$, following Corr\^ea~\cite[Table~3]{Correa2026}. Place masses $45, 18, 1$ (out of $64$) on a perfect matching, a $6$-vertex star, and $K_6$. Every vertex of $D$ has degree at least $1$, so every $5$-set misses at least one $4$-edge. The expected edge density is $(45 \cdot 12 + 18 \cdot 10)/(64 \cdot 15) = 3/4$. Stationarity~\eqref{eq:stat} is automatic since $|B| = 3$ has no edges, and direct conditioning on the five-vertex deletion shows that every marked triple misses its sixth vertex with exact probability $1/4$, so all marked inequalities hold with equality at $t = 3/4$ and all weighted moment matrices vanish identically.
+  \item For $r = 4, N = 6$ and $K_5^{(4)-}$, place complementary-graph masses $15, 15, 5, 1$ (out of $36$) on $K_{1,1,4}$, $C_6$, $2 K_3$, and $K_6$~\cite[Table~3]{Correa2026}. Every vertex of $D$ has degree at least $2$, excluding $K_5^{(4)-}$, and the expected density is $(15 \cdot 6 + 15 \cdot 9 + 5 \cdot 9)/(36 \cdot 15) = 1/2$.
+  \item For $r = 3, N = 6$, the two explicit integer vectors \texttt{PI\_WEIGHTS} and \texttt{GAM\_WEIGHTS} (supported on the $2{,}102$ admissible six-vertex $3$-graphs) yield $\pi$-feasibility at $96/125 = 0.768$ and $\gamma$-feasibility at $739/1000 = 0.739$.
+  \item For $r = 4, N = 7$, the explicit list \texttt{STATIONARY} of $169$ pairs (mask, positive integer weight) of $F_4$-free seven-vertex $4$-graphs yields $\pi$-feasibility with full stationarity~\eqref{eq:stat} at $69159/100000 = 0.69159$.
+\end{itemize}
+The routine \texttt{moments} pushes each distribution through all $N!$ permutations using exact integer counts, verifies every linear equality~\eqref{eq:stat} or marked inequality without floating-point arithmetic, and certifies positive semidefiniteness of every moment matrix via \texttt{exact\_psd} using fraction-free symmetric Bareiss elimination: at each positive pivot $v$ with previous positive pivot $s$ (initially $1$), the remaining submatrix $C$ and pivot column $b$ update to $(v C - b b^\top)/s$ with exact zero-remainder division checked at every entry, while any zero diagonal pivot is checked to have an identically zero remaining row and column (forced by $2 \times 2$ principal minors of any PSD matrix) and skipped without altering $s$. Absence of negative pivots proves $M \succeq 0$ by induction. Across the five suites, all $5 + 4 + 10 + 13 + 8 = 40$ moment matrices and all conditional equations and inequalities pass identically.
+\end{proof}
+
+\begin{proposition}[Sharpness of the order-six $4$-graph relaxation values]\label{prop:sharp6}
+At order $N = 6$, any exchangeable distribution on $F_4$-free (respectively, $K_5^{(4)-}$-free) $4$-graphs satisfying the ordinary flag-square conditions has expected density $p \le 3/4$ (respectively, $p \le 1/2$). In particular, the values $3/4$, $3/4$, and $1/2$ in Table~\ref{tab:obstructions} are the exact optima of their order-six relaxations.
+\end{proposition}
+
+\begin{proof}
+Let $b = 4$ for $F_4$ and $b = 3$ for $K_5^{(4)-}$. In any forbidden-free $4$-graph, every five-set contains $m \le b$ edges. Under an exchangeable law $\nu$ of edge probability $p$, we have $\mathbb{E}[m] = 5p$ and $\mathbb{E}[m(m - 1)] = 20 a$, where $a$ is the probability that two prescribed $4$-sets sharing a triple are both edges. The ordinary flag square on a three-vertex root with one vertex per arm applied to the centered edge indicator gives $a \ge p^2$. Since $m(m - 1) \le (b - 1)m$, taking expectations yields $20 p^2 \le 20 a \le 5(b - 1)p$, whence $p \le (b - 1)/4$, i.e., $3/4$ and $1/2$. For $\gamma(F_4)$, averaging the marked inequalities forces $t \le p \le 3/4$.
+\end{proof}
+
+\section{Independent reproduction and scope of trust}\label{sec:repro}
+
+The standalone verification script \texttt{verify\_turan\_k5.py}, with SHA-256 digest
+\begin{center}
+\small\texttt{c21787ef32aa9812d501777e06b34adbaba2a12f69dfad3fe20cdb9269e452a3},
+\end{center}
+requires only Python~3.10+ and the Python standard library, enforces \texttt{RLIMIT\_AS = 235,000,000} bytes immediately upon startup, contains zero floating-point operations, zero division operators, and zero \texttt{assert} statements (every check calls \texttt{require}, raising \texttt{ArithmeticError} on failure). Independent replay on 64-bit Linux (CPython~3.14.4) with hard external \texttt{prlimit {-}{-}as=235000000:235000000} succeeds identically in both ordinary and optimized modes:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Invocation & Wall time & Peak RSS & Verified checks & Failures \\
+\midrule
+\texttt{python3 -I -B verify\_turan\_k5.py} & $86.64\text{ s}$ & $164{,}272\text{ KiB}$ & $11{,}465{,}888$ & $0$ \\
+\texttt{python3 -I -B -O verify\_turan\_k5.py} & $80.53\text{ s}$ & $164{,}568\text{ KiB}$ & $11{,}465{,}888$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In addition, as an independent sanity cross-check outside the proof script, we sampled five random maximal $F_r$-free seven-vertex graphs in each uniformity ($r = 3, 4$) and compared the packed base-$2^{64}$ Gram evaluation directly against an unoptimized brute-force sum over all $7! = 5040$ vertex permutations; all ten hosts agreed to the exact $17$-digit integer and satisfied $P_{t_r}(J) \le 0$.
+
+All numerical optimization used during certificate discovery (quasi-Newton optimization of rank-$8$ five-root factors and numerical SDP discovery of candidate moment weights) is completely decoupled from the proof. The trusted computing base consists solely of the mathematical reductions in Sections~\ref{sec:prelim}--\ref{sec:obstructions}, the standalone script \texttt{verify\_turan\_k5.py}, and exact integer arithmetic in Python.
+
+\begin{thebibliography}{99}
+
+\bibitem{BaloghClemenLidicky2022JLMS}
+J.~Balogh, F.~C.~Clemen, and B.~Lidick\'y,
+\emph{Solving Tur\'an's tetrahedron problem for the $\ell_2$-norm},
+J.~London Math.~Soc. \textbf{106} (2022), 60--84, \href{https://arxiv.org/abs/2108.10408}{arXiv:2108.10408}.
+
+\bibitem{BaloghClemenLidicky2022Survey}
+J.~Balogh, F.~C.~Clemen, and B.~Lidick\'y,
+\emph{Hypergraph Tur\'an problems in $\ell_2$-norm},
+in \emph{Surveys in Combinatorics 2022}, London Math.~Soc.~Lecture Note Ser. \textbf{481}, Cambridge Univ.~Press, 2022, pp.~21--63, \href{https://arxiv.org/abs/2108.10406}{arXiv:2108.10406}.
+
+\bibitem{Correa2026}
+B.~M\'erola Corr\^ea,
+\emph{Tur\'an densities of complete $4$-graphs: certificates, checkers and preprint},
+Zenodo, 23 October 2026, \href{https://doi.org/10.5281/zenodo.23605788}{doi:10.5281/zenodo.23605788}.
+
+\bibitem{FalgasRavry2013}
+V.~Falgas-Ravry,
+\emph{On the codegree density of complete $3$-graphs and related problems},
+Electron.~J.~Combin. \textbf{20} (2013), \#P28, \href{https://arxiv.org/abs/1307.3395}{arXiv:1307.3395}.
+
+\bibitem{LidickyVolec2026}
+B.~Lidick\'y and J.~Volec,
+\emph{Solving large SDPs from flag algebra problems},
+preprint, 24 October 2026, \href{https://arxiv.org/abs/2610.33850}{arXiv:2610.33850}.
+
+\bibitem{LoMarkstrom2014}
+A.~Lo and K.~Markstr\"om,
+\emph{$\ell$-degree Tur\'an density},
+SIAM J.~Discrete Math. \textbf{28} (2014), 1214--1225, \href{https://arxiv.org/abs/1210.5726}{arXiv:1210.5726}.
+
+\bibitem{LoZhao2018}
+A.~Lo and Y.~Zhao,
+\emph{Codegree Tur\'an density of complete $r$-uniform hypergraphs},
+SIAM J.~Discrete Math. \textbf{32} (2018), 1154--1158, \href{https://arxiv.org/abs/1801.01393}{arXiv:1801.01393}.
+
+\bibitem{Markstrom2009}
+K.~Markstr\"om,
+\emph{Extremal hypergraphs and bounds for the Tur\'an density of the $4$-uniform $K_5$},
+Discrete Math. \textbf{309} (2009), 5231--5234.
+
+\bibitem{MubayiZhao2007}
+D.~Mubayi and Y.~Zhao,
+\emph{Co-degree density of hypergraphs},
+J.~Combin.~Theory Ser.~A \textbf{114} (2007), 1118--1132.
+
+\bibitem{Razborov2007}
+A.~A.~Razborov,
+\emph{Flag algebras},
+J.~Symbolic Logic \textbf{72} (2007), 1239--1282.
+
+\bibitem{Sidorenko2018}
+A.~Sidorenko,
+\emph{Extremal problems on the hypercube and the codegree Tur\'an density of complete $r$-graphs},
+SIAM J.~Discrete Math. \textbf{32} (2018), 2667--2674, \href{https://arxiv.org/abs/1710.08228}{arXiv:1710.08228}.
+
+\bibitem{Sidorenko2021}
+A.~Sidorenko,
+\emph{On Tur\'an numbers of the complete $4$-graphs},
+J.~Combin.~Theory Ser.~A \textbf{181} (2021), 105434, \href{https://arxiv.org/abs/2009.12955}{arXiv:2009.12955}.
+
+\bibitem{Sidorenko2023}
+A.~Sidorenko,
+\emph{Tur\'an numbers of $r$-graphs on $r+1$ vertices},
+preprint, updated December 2023, \href{https://arxiv.org/abs/2205.02006}{arXiv:2205.02006}.
+
+\end{thebibliography}
+
+\end{document}
