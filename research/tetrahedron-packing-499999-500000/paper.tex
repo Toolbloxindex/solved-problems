@@ -1,0 +1,416 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vol}{\operatorname{vol}}
+
+\hypersetup{
+  pdftitle={An Edge-Integral Upper Bound of 499999/500000 for Congruent Packings of Regular Tetrahedra},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={regular tetrahedron packing, Hilbert 18th problem, packing density upper bound, constant-chord kernel, exact integer certificate}
+}
+
+\title[Upper Bound of 499999/500000 for Regular Tetrahedron Packings]{An Edge-Integral Upper Bound of 499999/500000 for Congruent Packings of Regular Tetrahedra}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 52C17; Secondary 52A40, 05B40}
+\keywords{regular tetrahedron packing, Hilbert's 18th problem, packing density upper bound, constant-chord kernel, integer certificate}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite algebraic, trigonometric, branch-and-bound, and placement inequality is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_tetra\_packing.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every congruent packing of regular tetrahedra in three-dimensional Euclidean space, including arbitrary nonperiodic packings, has upper packing density at most $499999/500000 = 1 - 2 \times 10^{-6}$. Together with the known double-dimer periodic packing of density $4000/4671$, this establishes the certified bounds $4000/4671 \le \phi_{\mathrm{cong}}(T) \le 499999/500000$. The certified empty-space fraction $2 \times 10^{-6}$ improves the published bound of Gravel, Elser, and Kallus ($2.6 \times 10^{-25}$) by more than eighteen orders of magnitude, the recent multi-radius local bound of Xiang ($8.42091720 \times 10^{-10}$) by a factor exceeding $2375$, and the constant-chord edge-projection bound of Zhang and Yang ($5 \times 10^{-8}$) by a factor of $40$. Building on the constant-chord radial kernel whose line integral is identical along every chord of a ball, our proof combines three new ingredients: a single common five-radius local deficit inequality certified by partitioning three- and four-piece neighborhoods into $99$ and $279$ signed branch leaves with shared positive weights; a continuously varying vertex-avoiding test radius along trimmed edges whose squared integral is bounded below using one common sphere per vertex; and a concavity argument bounding the variable-radius chord integral without discretization loss. Every finite numerical inequality and geometric regression check is certified in exact integer and rational arithmetic by a standalone zero-float Python script completing $194{,}601$ checks with $0$ failures in under six seconds.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Determining the supremum $\phi_{\mathrm{cong}}(T)$ of the upper packing densities of congruent copies of a regular tetrahedron $T \subset \R^3$ with pairwise disjoint interiors is a classical chapter of Hilbert's 18th problem. On the lower-bound side, Chen, Engel, and Glotzer~\cite{CEG2010} constructed a periodic double-dimer packing achieving exact density $4000/4671 \approx 0.85634768$. On the upper-bound side, Gravel, Elser, and Kallus~\cite{GEK2011} established the first rigorous bound strictly below $1$, namely $1 - \phi_{\mathrm{cong}}(T) \ge 2.6 \times 10^{-25}$, by recursive ball-and-wedge estimates along edges where small scale factors compound cubed volume losses.
+
+In December 2026, three major advances tightened the certified empty-space lower bound: a formalized estimate of $3 \times 10^{-12}$, the multi-radius edge-integration and spherical-cap bound $1 - \phi_{\mathrm{cong}}(T) \ge 8.42091720 \times 10^{-10}$ of Xiang~\cite{Xiang2026}, and the constant-chord radial kernel projection method of Zhang and Yang~\cite{ZY2026}, which reached $1 - \phi_{\mathrm{cong}}(T) \ge 5 \times 10^{-8}$. Table~\ref{tab:comparison} summarizes this progression.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Rigorous upper bounds on the congruent regular tetrahedron packing density $\phi_{\mathrm{cong}}(T)$ and certified empty-space lower bounds $1 - \phi_{\mathrm{cong}}(T)$.}
+\label{tab:comparison}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Upper bound on $\phi_{\mathrm{cong}}(T)$ & Empty fraction $1 - \phi_{\mathrm{cong}}(T)$ & Gain \\
+\midrule
+Gravel--Elser--Kallus (2011)~\cite{GEK2011} & $1 - 2.6 \times 10^{-25}$ & $2.6 \times 10^{-25}$ & $> 7.6 \times 10^{18}\times$ \\
+Xiang (12 Dec 2026)~\cite{Xiang2026} & $1 - 8.42091720 \times 10^{-10}$ & $8.42091720 \times 10^{-10}$ & $> 2375\times$ \\
+Zhang--Yang (15 Dec 2026)~\cite{ZY2026} & $0.99999995$ & $5 \times 10^{-8}$ & $40\times$ \\
+\textbf{Theorem~\ref{thm:main} (present work)} & $\mathbf{499999/500000}$ & $\mathbf{2 \times 10^{-6}}$ & \textbf{baseline} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our main result advances the certified empty-space lower bound to $1/500000 = 2 \times 10^{-6}$ for arbitrary packings.
+
+\begin{theorem}\label{thm:main}
+For every congruent packing of regular tetrahedra in $\R^3$, periodic or nonperiodic, the upper packing density $\phi_{\mathrm{cong}}(T)$ satisfies
+\begin{equation}\label{eq:main}
+\frac{4000}{4671} \le \phi_{\mathrm{cong}}(T) \le \frac{499999}{500000}.
+\end{equation}
+\end{theorem}
+
+\subsection*{Attribution and proof architecture}
+Our proof builds directly on the edge viewpoint of Gravel, Elser, and Kallus~\cite{GEK2011}, the edge-integration and spherical-cap comparison of Xiang~\cite{Xiang2026}, and especially the constant-chord radial kernel, exact dihedral disk-area formulas, and signed multi-radius tests introduced by Zhang and Yang~\cite{ZY2026}. Every geometric fact needed here is derived from scratch so that the paper is completely self-contained. Three structural improvements account for the $40$-fold gain over~\cite{ZY2026}:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Single common five-radius inequality.} Rather than paying separate global multiplicity weights for incompatible local test combinations, we certify one fixed positive linear combination of five normalized disk deficits (Lemma~\ref{lem:local}) uniformly across all local configurations, allowing negative auxiliary weights to vary across the $99$ three-piece and $279$ four-piece branch-and-bound leaves without increasing global multiplicity cost.
+\item \emph{Continuously varying vertex-avoiding radius with common-sphere vertex charging.} Along each trimmed edge segment $J$, we set $b(p) = k \min(R, \min_w |p - w|)$ where $w$ ranges over all indexed packing vertices, guaranteeing a pure two-plane reduction inside every open ball $B(p, b(p))$. We bound the total loss in $\sum_J \int_J b(p)^2\,dp$ from above using a single sphere of radius $S = 0.117$ centered at each vertex $w$ (Proposition~\ref{prop:b2}), avoiding overlapping local exclusion shells.
+\item \emph{Exact concavity bound for variable-chord integration.} Allowing $b(p)$ to vary continuously along $J$ would ordinarily complicate Fubini reversal at points where the nearest vertex switches. We prove in Lemma~\ref{lem:chord} that $t^2 b(p(s))^2 - |y - p(s)|^2 + (1 - k^2 t^2)s^2$ is globally concave along every edge line, yielding the sharp chord bound $(\pi\sqrt{1 - k^2 t^2})^{-1}$ with zero discretization loss.
+\end{enumerate}
+
+Throughout this paper, all terminating decimal numbers denote exact rational numbers. Numerical optimization guided the discovery of weights and partition trees, but no optimizer output enters the proof; every finite inequality is certified in pure integer and rational arithmetic by the standalone script \texttt{verify\_tetra\_packing.py}.
+
+\section{Geometric normalization and two-plane reduction}\label{sec:local}
+
+Normalize the regular tetrahedron $T$ to unit edge length and set
+\begin{equation}\label{eq:consts}
+H = \sqrt{\frac{2}{3}}, \qquad V = \frac{1}{6\sqrt{2}}, \qquad \theta = \arccos\!\left(\frac{1}{3}\right), \qquad \alpha = \frac{\theta}{2\pi}, \qquad k = \frac{\sqrt{2}}{3}.
+\end{equation}
+A concrete model of $T$ has vertices at the four sign triples in $\{\pm 1\}^3$ of product $+1$, divided by $2\sqrt{2}$. Every pair of distinct vertices has squared distance $1$, squared norm $3/8$, and dot product $-1/8$. The unit vectors along these position vectors are the inward unit normals to the opposite faces; they sum to $0$ and have pairwise dot product $-1/3$. Projecting along any inward normal gives altitude $H$, dihedral angle $\theta$ (normal angle $\pi - \theta$), face area $\sqrt{3}/4$, volume $H\sqrt{3}/12 = V$, and $\sin(\theta/2) = 1/\sqrt{3}$. Because all subsequent arguments use only these metric invariants, both rotations and reflections are permitted.
+
+Consider first a finite packing $\mathcal{P}$ of $n > 0$ congruent unit-edge regular tetrahedra in $\R^3$ with pairwise disjoint interiors. Index every vertex and edge by its owning tetrahedron, keeping coincidences distinct. Write $U = \bigcup_{T' \in \mathcal{P}} T'$ and $E = \R^3 \setminus U$. At any point $p$ on an edge of a tetrahedron $T' \in \mathcal{P}$, no tetrahedron in $\mathcal{P}$ contains $p$ in its interior, because every open ball around $p$ meets the interior of $T'$.
+
+Trim each edge by $A = 17/100 = 0.17$ from both endpoints, leaving a closed segment $J$ of length $1 - 2A = 0.66$. Put
+\begin{equation}\label{eq:bdef}
+R = \frac{68}{1000} = 0.068, \qquad b(p) = k \min\!\Bigl(R,\; \min_w |p - w|\Bigr),
+\end{equation}
+where $w$ ranges over all $4n$ indexed vertices of $\mathcal{P}$. Points with $b(p) = 0$ contribute $0$ to all integrals below. At any $p \in J$ with $b = b(p) > 0$, the two face planes of the edge owner not incident to the edge have signed inward distance at least $HA > kR \ge b$ by linearity along the edge (as $H \approx 0.8165$, $HA > 0.1388$, while $kR < 0.0321$). Thus the intersection of the edge owner with the open ball $B(p, b)$ is a centered dihedral wedge of angle $\theta$.
+
+\begin{lemma}[Two-plane reduction]\label{lem:twoplane}
+For every $p \in J$ with $b = b(p) > 0$, every tetrahedron $T' \in \mathcal{P}$ meeting the open ball $B(p, b)$ coincides inside $B(p, b)$ with either a half-space or the intersection of two half-spaces bounded by faces of $T'$.
+\end{lemma}
+
+\begin{proof}
+For any unit regular tetrahedron, the four signed inward face distances sum identically to $H$, since the four inward unit normals sum to $0$ and evaluating at any vertex gives $H$. Suppose three distinct face planes of $T'$ intersect $B(p, b)$, and write their signed inward distances at $p$ as $b x_1, b x_2, b x_3$ with $|x_i| < 1$. Because $3b \le 3kR < H$, the fourth signed distance is $H - b(x_1 + x_2 + x_3) > H - 3b > 0$, so the fourth face plane misses $B(p, b)$. Since $p$ is outside the interior of $T'$, at least one $x_i \le 0$. Set $\sigma = x_1 + x_2 + x_3$. The three chosen inward normals sum to the negative of the fourth unit normal, a unit vector; because $T'$ meets $B(p, b)$, there is a point $q \in B(p, b)$ where all three signed distances are nonnegative, hence their sum at $p$ exceeds $-b$, i.e., $\sigma > -1$. Moreover, since at least one $x_i \le 0$ and the others are less than $1$, we have $\sigma < 2$.
+
+We claim $\sum_{i=1}^3 x_i^2 + \sigma^2 < 6$. If $\sigma \le \sqrt{3}$, then $\sum x_i^2 < 3$ gives $\sum x_i^2 + \sigma^2 < 6$. If $\sqrt{3} < \sigma < 2$, then the nonpositive coordinate has magnitude at most $2 - \sigma$ and the two positive coordinates satisfy $x_j^2 < 1$, giving $\sum x_i^2 + \sigma^2 < 2 + (2 - \sigma)^2 + \sigma^2 = 2(\sigma - 1)^2 + 4 < 6$.
+
+Let $C \in \R^{3 \times 3}$ have the three inward unit normals as rows. Then $C C^\top = \frac{4}{3} I - \frac{1}{3} \mathbf{1}\mathbf{1}^\top$, whose exact inverse is $(C C^\top)^{-1} = \frac{3}{4}(I + \mathbf{1}\mathbf{1}^\top)$. If $w$ is the vertex of $T'$ common to the three faces, then $C(p - w) = b x$, and hence
+\[
+|p - w|^2 = b^2 x^\top (C C^\top)^{-1} x = \frac{3}{4} b^2 \Bigl(\sum_{i=1}^3 x_i^2 + \sigma^2\Bigr) < \frac{9}{2} b^2 = \frac{b^2}{k^2},
+\]
+contradicting $b \le k|p - w|$. Thus at most two face planes of $T'$ meet $B(p, b)$. Any face plane missing $B(p, b)$ has positive signed distance throughout $B(p, b)$ because $T'$ meets $B(p, b)$, and at least one face plane meets $B(p, b)$ because $p \notin \operatorname{int}(T')$.
+\end{proof}
+
+Rescale $B(p, b)$ to the unit ball $B(0, 1)$ centered at $0$. By Lemma~\ref{lem:twoplane}, every tetrahedron meeting $B(0, 1)$ is represented there by two inward half-space inequalities ordered by larger outward offset first:
+\begin{equation}\label{eq:piece}
+n_1 \cdot x \ge d, \qquad n_2 \cdot x \ge -s, \qquad n_1 \cdot n_2 = -\frac{1}{3}, \qquad 0 \le d \le 1, \qquad -d \le s \le 1,
+\end{equation}
+where $n_1, n_2$ are unit vectors. A single half-space is represented with $s = 1$ and an arbitrary second unit normal satisfying $n_1 \cdot n_2 = -1/3$, and the centered edge owner has $(d, s) = (0, 0)$. In the orthonormal plane $\operatorname{span}\{n_1, n_2\}$ with $n_1 = (1, 0)$ and $n_2 = (-1/3, \sqrt{8}/3)$, the piece inequalities read $X \ge d$ and $Y \ge (X - 3s)/\sqrt{8}$. For $X \ge d \ge 0$, the minimum squared norm $X^2 + \max(0, X - 3s)^2/8$ is nondecreasing in $X$, so the closed piece lies at Euclidean distance at most $r \in (0, 1]$ from $0$ if and only if
+\begin{equation}\label{eq:dist}
+d \le r \qquad\text{and}\qquad \bigl(3s \ge d \;\text{ or }\; 9d^2 + 9s^2 - 6ds \le 8r^2\bigr).
+\end{equation}
+Note that~\eqref{eq:dist} becomes easier to satisfy as $d$ decreases or $s$ increases.
+
+\begin{lemma}[Two-piece cap separation]\label{lem:cappair}
+In the unit ball $B(0, 1)$ containing the centered edge-owner wedge $(0, 0)$, any two other pieces with parameters $(d_1, s_1)$ and $(d_2, s_2)$ satisfy
+\begin{equation}\label{eq:cappair}
+\min(s_1, s_2) \le \sqrt{3}\,(d_1 + d_2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $u = \min(s_1, s_2)$. If $u \le 0$ or $u \le \max(d_1, d_2)$, then~\eqref{eq:cappair} holds immediately. Assume $0 \le d_1, d_2 < u$. Inside the open ball $B(0, u)$, the second inequality $n_{i,2} \cdot x > -s_i$ holds automatically because $|x| < u \le s_i$. Rescaling the sphere $\partial B(0, u)$ to the unit sphere $S^2$, the two open half-balls cut out open spherical caps $C_1, C_2 \subset S^2$ with poles $a_1, a_2$ and angular radii $\pi/2 - \epsilon_i$, where $\epsilon_i = \arcsin(d_i / u) \in [0, \pi/2)$. Because the open interiors of the two pieces and the centered wedge are pairwise disjoint inside $B(0, u)$, the open caps $C_1, C_2$ and the open centered spherical lune $L \subset S^2$ are pairwise disjoint.
+
+Let $d_{S^2}$ denote spherical distance on $S^2$ and set $\eta = \epsilon_1 + \epsilon_2$. Disjointness of $C_1$ and $C_2$ forces $d_{S^2}(a_1, a_2) \ge (\pi/2 - \epsilon_1) + (\pi/2 - \epsilon_2) = \pi - \eta$, hence $d_{S^2}(a_1, -a_2) \le \eta$. Assume toward a contradiction that $\eta < \theta/2$. Then there is a unique shortest geodesic arc from $a_1$ to $-a_2$ of length $\ell \le \eta$; choosing the unit vector $w$ along this arc at distance $\min(\ell, \epsilon_2)$ from $a_1$ yields $d_{S^2}(w, a_1) \le \epsilon_2$ and $d_{S^2}(w, -a_2) \le \epsilon_1$. Every point $x$ on either bounding semicircle of $\overline{L}$ lies outside $C_1 \cup C_2$, so $d_{S^2}(x, a_1) \ge \pi/2 - \epsilon_1$ and $d_{S^2}(x, -a_2) \le \pi/2 + \epsilon_2$. By the triangle inequality on $S^2$,
+\[
+\frac{\pi}{2} - \eta \le d_{S^2}(x, w) \le \frac{\pi}{2} + \eta, \qquad \text{hence } |w \cdot x| \le \sin \eta.
+\]
+For each bounding plane $P_j$ ($j \in \{1, 2\}$) of the lune $L$, with inward unit normal $m_j$, one of the two antipodal unit vectors in $P_j \cap S^2$ maximizing $|w \cdot x|$ lies on the bounding semicircle of $L$. Thus the orthogonal projection of $w$ onto $P_j$ has length at most $\sin \eta$, which means the angle between the lines $\R w$ and $\R m_j$ is at most $\eta$. By the triangle inequality on projective lines, the angle $\theta$ between $\R m_1$ and $\R m_2$ satisfies $\theta \le 2\eta < \theta$, a contradiction.
+
+Hence $\epsilon_1 + \epsilon_2 \ge \theta/2$. Choosing $0 \le \tilde{\epsilon}_i \le \epsilon_i$ with $\tilde{\epsilon}_1 + \tilde{\epsilon}_2 = \theta/2 \in (0, \pi/2)$ and using $\cos \tilde{\epsilon}_i \le 1$, we obtain
+\[
+\frac{d_1 + d_2}{u} = \sin \epsilon_1 + \sin \epsilon_2 \ge \sin \tilde{\epsilon}_1 + \sin \tilde{\epsilon}_2 \ge \sin(\tilde{\epsilon}_1 + \tilde{\epsilon}_2) = \sin\!\left(\frac{\theta}{2}\right) = \frac{1}{\sqrt{3}},
+\]
+proving~\eqref{eq:cappair}.
+\end{proof}
+
+\section{Constant-chord radial kernel and exact disk areas}\label{sec:disk}
+
+Following Zhang and Yang~\cite{ZY2026}, for $r > 0$ define the radial kernel $K_r : \R^3 \to [0, \infty)$ and the local empty-space functional $D_p(r)$ by
+\begin{equation}\label{eq:kernel}
+K_r(y) = \frac{1}{\pi^2 \sqrt{r^2 - |y|^2}} \quad (|y| < r), \qquad K_r(y) = 0 \quad (|y| \ge r), \qquad D_p(r) = \int_E K_r(x - p)\,dx,
+\end{equation}
+with $K_0 \equiv 0$. Along any line intersecting $B(0, r)$ in a chord of half-length $a > 0$, substituting $z = a \sin v$ yields $\int_{-a}^a (\pi^2 \sqrt{a^2 - z^2})^{-1}\,dz = 1/\pi$, independent of $a$. Consequently, integrating $K_r$ over lines parallel to any unit vector gives constant planar density $1/\pi$ on the disk of radius $r$ in the orthogonal plane, and total mass $\int_{\R^3} K_r(y)\,dy = r^2$.
+
+Each piece~\eqref{eq:piece} in $B(p, b)$ is a cylinder over its two-dimensional cross-section in its own normal plane $\operatorname{span}\{n_1, n_2\}$, so no angular error arises from skew edges. Let $F_t(d, s)$ denote the area of $\{(X, Y) : X^2 + Y^2 \le t^2,\; X \ge d,\; Y \ge (X - 3s)/\sqrt{8}\}$ divided by $\pi$, and write $B_t(d, s) = 2\pi F_t(d, s)$. Changing variables by $x = p + b y$ (Jacobian $b^3$, kernel scaling $b^{-1}$) and summing over all pieces other than the centered wedge (which occupies $\alpha t^2$) gives, for every $0 < t \le 1$,
+\begin{equation}\label{eq:Dt}
+D(t) := \frac{D_p(tb)}{b^2} = (1 - \alpha)t^2 - \sum_i F_t(d_i, s_i) \ge 0.
+\end{equation}
+
+Define the odd primitive $g_t(x) = 2 \int_0^x \sqrt{\max(0, t^2 - z^2)}\,dz$, which equals $t^2 \arcsin(x/t) + x\sqrt{t^2 - x^2}$ for $|x| \le t$ and saturates at $\pm \pi t^2 / 2$ for $\pm x \ge t$. Set $h^2 = (9d^2 + 9s^2 - 6ds)/8$, the squared Euclidean norm of the wedge vertex $(d, (d - 3s)/\sqrt{8})$.
+
+\begin{lemma}[Exact disk area and derivatives]\label{lem:Bt}
+For every $t > 0$, $d \ge 0$, and $s \in \R$ (including auxiliary box corners with $s < -d$), $B_t(d, s) = 0$ if $d \ge t$, and for $d < t$,
+\begin{equation}\label{eq:Bt}
+B_t(d, s) =
+\begin{cases}
+\theta t^2 + g_t(s) - g_t(d) + (d^2 + s^2 - 6ds)/\sqrt{8}, & h \le t, \\
+0, & h > t,\; 3s \le d, \\
+2\bigl(g_t(s) - g_t(d)\bigr), & h > t,\; s > 3d, \\
+\pi t^2 - 2 g_t(d), & \text{otherwise.}
+\end{cases}
+\end{equation}
+Moreover, $B_t$ is continuously differentiable in $d$ and $s$; setting $r_x = \sqrt{\max(0, t^2 - x^2)}$, its partial derivatives are
+\begin{equation}\label{eq:derivs}
+\partial_d B_t(d, s) = -2\min\!\Bigl\{2r_d,\; \max\!\Bigl(0,\, r_d + \frac{3s - d}{\sqrt{8}}\Bigr)\Bigr\}, \qquad
+\partial_s B_t(d, s) = 2\min\!\Bigl\{2r_s,\; \max\!\Bigl(0,\, r_s + \frac{s - 3d}{\sqrt{8}}\Bigr)\Bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $d \ge t$ the region is empty. Suppose $d < t$. If $h < t$, the vertex $(d, (d - 3s)/\sqrt{8})$ lies inside the open disk $D_t$ of radius $t$. The two forward boundary rays have unit directions $(0, 1)$ and $(\sqrt{8}/3, 1/3)$ and hit $\partial D_t$ at polar angles $\pi/2 - \arcsin(d/t)$ and $\pi/2 - \theta - \arcsin(s/t)$, subtending an arc of angle $\theta + \arcsin(s/t) - \arcsin(d/t)$. Projecting the vertex onto the two ray directions gives $(d - 3s)/\sqrt{8}$ and $(3d - s)/\sqrt{8}$, so the straight boundary segments have lengths $\sqrt{t^2 - d^2} - (d - 3s)/\sqrt{8}$ and $\sqrt{t^2 - s^2} - (3d - s)/\sqrt{8}$. Adding the signed areas of the sector and the two triangles from the origin to the counterclockwise boundary multiplies the area by $2$ to produce the first branch of~\eqref{eq:Bt}. Continuity at $h = t$ follows because shifting either offset by $\delta$ changes the area by at most $2t|\delta|$.
+
+If $h > t$ and $3s \le d$, then~\eqref{eq:dist} shows the region misses $D_t$, giving $0$. Otherwise the entire first cap $\{X \ge d\} \cap D_t$ (whose doubled area is $\pi t^2 - 2g_t(d)$) satisfies the second inequality along the chord $X = d$. For $s \ge t$ the second constraint is redundant and $2g_t(s) = \pi t^2$. For $s < t$, the cap excluded by $n_2 \cdot x \ge -s$ is disjoint from the chord $X = d$ and therefore lies completely inside or completely outside $\{X \ge d\}$ according to whether its chord midpoint $(s/3, \dots)$ has first coordinate $s/3 > d$; subtracting its doubled area $\pi t^2 - 2g_t(s)$ when $s > 3d$ yields the third and fourth branches of~\eqref{eq:Bt}.
+
+Finally, slicing the region by lines parallel to $n_1 \cdot x = d$ (respectively $n_2 \cdot x = -s$) expresses $B_t$ as twice the integral of the continuous chord length, which equals $\min\{2r_d, \max(0, r_d + (3s - d)/\sqrt{8})\}$ along $X = d$ and $\min\{2r_s, \max(0, r_s + (s - 3d)/\sqrt{8})\}$ along $n_2 \cdot x = -s$ (since $X$ starts at $s/3$ at the chord midpoint and advances at rate $\sqrt{8}/3$ along the positive tangent). Differentiating yields~\eqref{eq:derivs}.
+\end{proof}
+
+\section{The common five-radius local deficit inequality}\label{sec:five}
+
+\begin{lemma}[Common five-radius deficit]\label{lem:local}
+Under the hypotheses of~\eqref{eq:Dt},
+\begin{equation}\label{eq:five}
+985\,D(0.12) + 660\,D(0.18) + 1000\,D(0.30) + 970\,D(0.75) + 660\,D(0.90) \ge 1.
+\end{equation}
+\end{lemma}
+
+Write $W_t$ for the five coefficients $W_{0.12} = 985$, $W_{0.18} = 660$, $W_{0.30} = 1000$, $W_{0.75} = 970$, $W_{0.90} = 660$, and $W_t = 0$ for all other $t \in (0, 1]$. Count the number $c_r$ of other pieces meeting the \emph{open} concentric ball $B(0, r)$ (tangent pieces contribute $0$ to $F_r$). Since $c_{0.12} \le c_{0.30} \le c_{0.75}$, the following four cases are mutually exhaustive:
+\begin{enumerate}[label=\textbf{Case~\arabic*.},leftmargin=*,align=left]
+\item \emph{$c_{0.12} \le 2$.} Rescale radius $0.12$ to $1$, truncating each $s_i$ at $1$, pad to two pieces with $(d, s) = (1, 1)$ if necessary, and order so $s_1 \ge s_2$. By Lemma~\ref{lem:cappair} and monotonicity of $F_1$ in $s$,
+\[
+F_1(d_1, s_1) + F_1(d_2, s_2) \le F_1(d_1, 1) + F_1\bigl(d_2,\, \min(1, 1.733(d_1 + d_2))\bigr) \le 1 - \alpha - 0.072,
+\]
+where the final inequality is certified on $[0, 1]^2$ by exact bisection (\texttt{two} in \texttt{verify\_tetra\_packing.py}, using $1.733 > \sqrt{3}$). Scaling back by $0.12^2$ yields $985\,D(0.12) \ge 985(0.12)^2(0.072) > 1$.
+
+\item \emph{$c_{0.12} \ge 3$ and $c_{0.30} \le 3$.} Exactly $m = 3$ other pieces meet $B(0, 0.30)$, all $3$ satisfy~\eqref{eq:dist} at $r = 0.12$, and no other piece contributes to $D(t)$ for $t \in (0, 0.30]$. This case is certified by the $99$-leaf tree \texttt{TREE3} described below.
+
+\item \emph{$c_{0.30} \ge 4$ and $c_{0.75} \le 4$.} Exactly $m = 4$ other pieces meet $B(0, 0.75)$, all $4$ satisfy~\eqref{eq:dist} at $r = 0.30$, and no other piece contributes to $D(t)$ for $t \in (0, 0.75]$. This case is certified by the $279$-leaf tree \texttt{TREE4} described below.
+
+\item \emph{$c_{0.30} \ge 4$ and $c_{0.75} \ge 5$.} For every other piece $(d, s)$ define $L(d, s) = F_{0.90}(d, s) - 0.894250\,F_1(d, s)$. Routine \texttt{many} certifies in exact integer arithmetic that whenever~\eqref{eq:dist} holds at radius $r$,
+\[
+L(d, s) \le -0.015560 \quad (r = 0.30), \qquad L(d, s) \le -0.007100 \quad (r = 0.75), \qquad L(d, s) \le 0 \quad (r = 0.90),
+\]
+while for pieces missing $B(0, 0.90)$ we have $F_{0.90} = 0$ and hence $L \le 0$ automatically. Selecting four pieces at $r = 0.30$ and a distinct fifth piece at $r = 0.75$, and using $D(1) \ge 0$, we obtain
+\[
+D(0.90) \ge D(0.90) - 0.894250\,D(1) \ge 4(0.015560) + 0.007100 - (1 - \alpha)(0.894250 - 0.81) > \frac{1}{660},
+\]
+so $660\,D(0.90) > 1$.
+\end{enumerate}
+
+\subsection*{Partition trees, bilinear interpolation, and exact error budget}
+In Cases~2 and~3, let $(m, r, p_*) \in \{(3, 0.12, 0.30),\, (4, 0.30, 0.75)\}$. Replace each $s_i$ by $\min(s_i, p_*)$; this preserves $F_t$ for all $t \in (0, p_*]$, preserves~\eqref{eq:dist} at radius $r \le p_*$, preserves $s_i \ge -d_i$, and preserves~\eqref{eq:cappair}. Designate one piece of largest $s$ (group $0$, multiplicity $n_0 = 1$) and place the remaining $m - 1$ interchangeable pieces in group $1$, each initially in the box $[x, y] \times [u, v] = [0, r] \times [-r, p_*]$.
+
+Each internal node splits a chosen group $j$ of multiplicity $n_j$ along $d$ or $s$ at a thousandth-grid threshold $z$, branching into $n_j + 1$ children according to how many pieces ($0, \dots, n_j$) fall in the upper closed subinterval, dropping empty groups, and clamping every upper $s$-endpoint to that of group $0$ (which invariantly remains the single designated piece). A leaf with $u > v$ in some group is empty; an empty-data leaf is certified impossible whenever some group has $n_j \ge 2$ and $u > 2(1.733)y$, violating~\eqref{eq:cappair}.
+
+Each ordinary leaf supplies distinct radii $t \in (0, p_*]$ with integer weights $w_t \le 1000 W_t$ (so negative weights at auxiliary radii $t \notin \{0.12, 0.18, 0.30, 0.75, 0.90\}$ are permitted freely) and per-group upper bounds $C_j$ certified to satisfy $\sum_t w_t B_t(d, s) \le C_j$ throughout the constrained box of group $j$, with
+\begin{equation}\label{eq:leafbudget}
+\sum_j n_j C_j \le (2\pi - \theta)\sum_t w_t t^2 - 2000\pi.
+\end{equation}
+Because $B_t = 2\pi F_t$, \eqref{eq:leafbudget} implies $\sum_t w_t D(t) \ge 1000$; since $1000 W_t - w_t \ge 0$ and $D(t) \ge 0$ for every $t \in (0, p_*]$, this implies $\sum_t 1000 W_t D(t) \ge 1000$, which is~\eqref{eq:five}. Within group $j$'s box $[x, y] \times [u, v]$, Lemma~\ref{lem:cappair} enforces $s \le 1.733(y + y_0)$ for every nondesignated group ($j \ge 1$) and $s \le 1.733(y + y')$ whenever another piece (from another group $i \ne j$, or from group $j$ itself when $n_j \ge 2$) satisfies $u' > 1.733(y + y')$, together with $s \ge -y$ and~\eqref{eq:dist} at the most favorable corner $(x, v)$.
+
+To certify $\sum_t w_t B_t(d, s) \le C_j$ on a rectangle $[x, y] \times [u, v]$ without missing interior maxima, observe from~\eqref{eq:derivs} that along any interval of width $a$ in either coordinate on which $r_x = \sqrt{\max(0, t^2 - x^2)}$ has range $\Delta_t$, the partial derivative of $B_t$ varies by at most $2\max(2\Delta_t, \Delta_t + a/\sqrt{8}) \le 4\Delta_t + a$ (and $0$ if $|x| \ge t$ throughout). For any $C^1$ function $g$ on $[a_0, a_0 + a]$ whose derivative oscillates by at most $L$, the mean value theorem gives $g((1 - \lambda)a_0 + \lambda(a_0 + a)) - ((1 - \lambda)g(a_0) + \lambda g(a_0 + a)) \le \lambda(1 - \lambda)a L \le a L / 4$. Applying this along $d$ and then along $s$ shows that $\sum_t w_t B_t(d, s)$ on the closed rectangle is bounded above by the maximum of its four corner values plus
+\begin{equation}\label{eq:curv}
+\sum_{\text{coord } \in \{d, s\}} \frac{a}{4} \sum_t |w_t|\,(4\Delta_t + a).
+\end{equation}
+
+The verifier \texttt{verify\_tetra\_packing.py} operates in spatial units $1/N$ ($N = 10^6$) and precision scale $P = 10^{15}$, certifying lower integer endpoints $\mathrm{PI} < P\pi < \mathrm{PI} + 1$ (Machin's formula $16\arctan(1/5) - 4\arctan(1/239)$ through degree $33$), $\mathrm{TH} < P\theta < \mathrm{TH} + 1$ (alternating cosine Taylor sums through degrees $26$ and $28$ at $\cos \theta = 1/3$), and $\mathrm{INV} < P/\sqrt{8} < \mathrm{INV} + 1$ (by squaring). For integer arguments $0 < x < t \le N$, \texttt{primitive} evaluates $P g_t(x)$ via two floored half-angle tangents $u = \lfloor P^2 x / (Pt + \lfloor P\sqrt{t^2 - x^2}\rfloor)\rfloor$ and $v = \lfloor Pu / (P + \lfloor \sqrt{P^2 + u^2}\rfloor)\rfloor$ (checking $v/P \le 0.42$) followed by $24$ alternating arctangent terms; cumulative integer truncation and Taylor remainder errors are rigorously bounded by $1500 N^2$ in \texttt{primitive} and $8000 N^2$ in \texttt{area}, while the right-hand side of~\eqref{eq:leafbudget} is rounded conservatively downward as $(2\,\mathrm{PI} - \mathrm{TH})Q_* - 3|Q_*| - 2000(\mathrm{PI} + 1)N^2$ where $Q_* = \sum w_t (Nt)^2$. Whenever a box fails the corner-plus-curvature-plus-error test, it bisects along its longer edge (raising an error if width reaches $1/N$). Routine \texttt{certify\_tree} certifies all $99$ leaves of \texttt{TREE3} and $279$ leaves of \texttt{TREE4} with zero failures, completing the proof of Lemma~\ref{lem:local}.
+
+\section{Spherical wedge traces and the global squared-radius integral}\label{sec:b2}
+
+Measure the area of any spherical subset as a fraction of the total sphere area $4\pi$. Because tetrahedra in $\mathcal{P}$ have disjoint interiors and planes cut out sets of area zero, their traces on any sphere have disjoint spherical areas. On the unit sphere in cylindrical coordinates $(z, \psi) \in [-1, 1] \times [0, 2\pi)$, the area element is $dz\,d\psi$ and the normalized latitude measure is $dz/2$.
+
+\begin{lemma}[Spherical wedge trace]\label{lem:trace}
+Let $W$ be an infinite dihedral wedge of angle $\theta$ whose edge line lies at perpendicular distance $h$ from the center of a sphere of radius $S > h$, and set $t = h/S \in [0, 1)$. Then the spherical area fraction of $W$ on the sphere is at least
+\begin{equation}\label{eq:ft}
+f(t) = 0.19591 - 0.28868\,t + 0.075\,t^2.
+\end{equation}
+Moreover, there is an outward orientation of $W$ that minimizes its arc length simultaneously on every latitude circle perpendicular to the edge line, and for that minimizing orientation every latitude circle has occupied fraction at most $0.196 - 0.183\,t$.
+\end{lemma}
+
+\begin{proof}
+Rescale to the unit sphere with the axial $z$-direction parallel to the edge line. On a latitude circle of radius $c = \sqrt{1 - z^2} > t$ with projected wedge vertex at $(t, 0)$, a ray at direction angle $\beta$ from $(t, 0)$ meets the circle at polar angle $\psi(\beta) = \beta - \arcsin((t/c)\sin\beta)$. Its derivative
+\[
+\psi'(\beta) = 1 - \frac{t\cos\beta}{\sqrt{c^2 - t^2 \sin^2\beta}}
+\]
+is positive, even, $2\pi$-periodic, and nondecreasing on $[0, \pi]$ (its derivative has the sign of $t(c^2 - t^2)\sin\beta$). Therefore the integral of $\psi'$ over an interval of length $\theta$ is minimized when the interval is centered at $0$, i.e., when the wedge points directly outward along $(1, 0)$. For this minimizing orientation, the fraction of the latitude circle occupied is $0$ if $c \le t$, and otherwise
+\[
+\alpha - \frac{1}{\pi}\arcsin\!\left(\frac{t}{\sqrt{3}\,c}\right) \le \alpha - \frac{t}{\pi\sqrt{3}} \le 0.196 - 0.183\,t,
+\]
+using $\arcsin u \ge u$, $c \le 1$, and the integer-certified bounds $\alpha < 0.196$ and $1/(\pi\sqrt{3}) > 0.183$.
+
+Let $a_*(t)$ denote the total spherical area fraction of the outward-pointing wedge. Its two half-spaces satisfy $n_1 \cdot x \ge a$ and $n_2 \cdot x \ge a$ with $a = t/\sqrt{3}$. On the slice $n_1 \cdot x = a$, writing $x = a n_1 + \sqrt{1 - a^2}\,v$ ($v \perp n_1$, $|v| = 1$) gives $n_2 \cdot x = -a/3 + (\sqrt{8}/3)\sqrt{1 - a^2}\,(\hat{v}_2 \cdot v) \ge a$, which selects a fraction $\frac{1}{\pi}\arccos\bigl(\frac{\sqrt{2/3}\,t}{\sqrt{1 - t^2/3}}\bigr)$ of that circle. Shifting one offset $a_i$ by $\delta$ removes the integral of this continuous circle fraction over a zone of normalized measure $da_i / 2$. Differentiating in each offset and summing along $a_1 = a_2 = t/\sqrt{3}$ gives, for $t \in (0, 1)$,
+\[
+a_*'(t) = -\frac{1}{\pi\sqrt{3}}\arccos\!\left(\frac{\sqrt{2/3}\,t}{\sqrt{1 - t^2/3}}\right)
+= -\frac{1}{2\sqrt{3}} + \frac{1}{\pi\sqrt{3}}\arcsin\!\left(\frac{\sqrt{2/3}\,t}{\sqrt{1 - t^2/3}}\right)
+\ge -\frac{1}{2\sqrt{3}} + \frac{\sqrt{2}\,t}{3\pi},
+\]
+using $\arcsin u \ge u$ and $\sqrt{1 - t^2/3} \le 1$. Integrating from $a_*(0) = \alpha$ and applying the verified bounds $\alpha > 0.19591$, $1/(2\sqrt{3}) < 0.28868$, and $\sqrt{2}/(6\pi) > 0.075$ gives $a_*(t) \ge f(t)$.
+\end{proof}
+
+At any vertex $w$ of a tetrahedron $T'$, the three incident hemispheres determine a spherical triangle on any sphere centered at $w$ of radius less than $H$. Counting each of the three dihedral lunes (area $2\theta$) together with its antipodal lune covers the interior of the triangle and its antipode three times and the complement once, so $12\theta = 4\pi + 4\operatorname{area}(\text{triangle})$; hence $T'$ occupies exact spherical fraction $\omega = (3\theta - \pi)/(4\pi) > 0.0438$.
+
+\begin{proposition}[Global squared-radius lower bound]\label{prop:b2}
+For every finite congruent packing $\mathcal{P}$ of $n > 0$ unit regular tetrahedra,
+\begin{equation}\label{eq:b2}
+\sum_J \int_J b(p)^2\,dp > 0.001944\,n.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Within a single tetrahedron, points on two adjacent trimmed edges at distances $a, b' \in [A, 1 - A]$ from their common vertex have squared distance $a^2 + (b')^2 - ab' = (a - b')^2 + ab' \ge A^2$, while opposite edge lines are separated by $1/\sqrt{2} > A$. Because $2R = 0.136 < A = 0.17$, at most one trimmed segment per tetrahedron meets $B(w, R)$ for any point $w$. Moreover, every indexed vertex $w$ is at distance at least $A > R$ from its own three incident trimmed edges and at least $H > A > R$ from its three opposite edges.
+
+By~\eqref{eq:bdef}, $b(p)^2 \ge k^2 R^2 - k^2 \sum_w (R^2 - |p - w|^2)_+$, summed over all $4n$ indexed vertices $w$ (including coincidences with multiplicity, which only weakens the lower bound). Fix an indexed vertex $w$ of a tetrahedron $T_w$, and consider the \emph{single} sphere $\partial B(w, S)$ of radius $S = 0.117 < H$. Let $J$ be any trimmed edge (necessarily of some tetrahedron $T' \ne T_w$) meeting $B(w, R)$, let $h \in [0, R]$ be the perpendicular distance from $w$ to the line of $J$, put $x = h/R \in [0, 1]$, and let $F$ be the spherical fraction of $\partial B(w, S)$ occupied by $T'$. We prove that
+\begin{equation}\label{eq:vloss}
+\int_J (R^2 - |p - w|^2)_+\,dp \le \frac{4}{3} R^3 (5.92)\,F.
+\end{equation}
+
+Along the full edge line, $\int_{-\infty}^\infty (R^2 - h^2 - z^2)_+\,dz = \frac{4}{3} R^3 (1 - x^2)^{3/2}$, and if the perpendicular foot of $w$ lies outside $J$, the integral over $J$ is at most half this quantity. Since $R < A$, the foot lies strictly inside the untrimmed edge of length $1$; orient the axial coordinate $z$ (with $z = 0$ at the foot) so the nearer endpoint of the untrimmed edge is at $z = -a$ ($0 < a \le 1/2$) and the farther endpoint is at $z = 1 - a \ge 1/2$. The inward unit normal to the nonincident face of $T'$ through the left endpoint has axial component $H = \sqrt{2/3}$ and perpendicular component of length $1/\sqrt{3}$. Any point on $\partial B(w, S)$ at axial height $z$ relative to $w$ lies at perpendicular distance at most $h + \sqrt{S^2 - z^2}$ from the edge line, so its signed inward distance to the left nonincident face is at least
+\[
+H(a + z) - \frac{h + \sqrt{S^2 - z^2}}{\sqrt{3}}.
+\]
+At $w$ itself, the right nonincident face has signed inward distance at least $H/2 - h/\sqrt{3} > S$ (certified via $H/2 > R + S$), so the right face never intersects $\partial B(w, S)$. Thus $T'$ contains the full dihedral wedge of $J$ on every latitude $z$ except possibly where
+\begin{equation}\label{eq:clip}
+a + z < \frac{h + \sqrt{S^2 - z^2}}{\sqrt{2}}.
+\end{equation}
+
+If the foot of $w$ lies outside $J$, then $a \ge A - \sqrt{R^2 - h^2}$. For all $z \ge 0$, Cauchy--Schwarz gives $\sqrt{R^2 - h^2} + h/\sqrt{2} \le \sqrt{3/2}\,R < 1.225\,R$, and $A - 1.225 R > 0.708 S > S/\sqrt{2}$ rules out~\eqref{eq:clip} on the entire upper hemisphere $z \ge 0$. By axial symmetry of the minimizing wedge in Lemma~\ref{lem:trace}, $F \ge f(h/S)/2$, compensating the factor $1/2$ in the line integral.
+
+If the foot of $w$ lies in $J$, then $a \ge A$. Set $q = (A - 0.708 h)/S > 1$ (since $A - 0.708 R > S$) and $v = z/S \in [-1, 1]$. Then~\eqref{eq:clip} implies $0 < q + v < \sqrt{1 - v^2}/\sqrt{2}$, which squares to $3v^2 + 4qv + 2q^2 - 1 < 0$. The normalized height measure ($dv/2$) of this open interval is at most half the distance between its roots, namely $B(q) = \sqrt{\frac{2}{9}(3/2 - q^2)_+}$. Discarding the entire minimizing wedge arc of Lemma~\ref{lem:trace} on those latitudes gives
+\[
+F \ge G(x) := f\!\left(\frac{Rx}{S}\right) - B\!\left(\frac{A - 0.708 Rx}{S}\right)\!\left(0.196 - \frac{0.183 Rx}{S}\right).
+\]
+Since $f \ge G$, inequality~\eqref{eq:vloss} follows in both cases once $G(x) > 0$ and $(1 - x^2)^3 \le (5.92\,G(x))^2$ for all $x \in [0, 1]$, which \texttt{global\_bounds} certifies across $2000$ equal subintervals in exact rational arithmetic.
+
+Summing $F$ over all $J$ meeting $B(w, R)$ yields at most $1 - \omega < 0.9562$ by disjointness on $\partial B(w, S)$, the single-edge-per-tetrahedron property, and $\omega > 0.0438$. Summing over all $6n$ trimmed edges and $4n$ indexed vertices gives
+\[
+\sum_J \int_J b(p)^2\,dp \ge n k^2 R^2 \Bigl[6(1 - 2A) - 4(0.9562)(5.92)\frac{4}{3} R\Bigr] > 0.001944\,n. \qedhere
+\]
+\end{proof}
+
+\section{Variable-chord concavity, multiplicity, and passage to infinite packings}\label{sec:global}
+
+\begin{lemma}[Variable-chord integral bound]\label{lem:chord}
+For every point $y \in \R^3$, every unit-speed edge line $p(s) = p_0 + s u$ ($|u| = 1$) carrying a trimmed segment $J$, and every $t \in (0, 1]$,
+\begin{equation}\label{eq:chord}
+\int_J K_{t b(p)}(y - p)\,dp \le \frac{1}{\pi\sqrt{1 - k^2 t^2}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Extend $b(p)$ by~\eqref{eq:bdef} to the entire line $p(s)$, put $c = 1 - k^2 t^2 \ge 7/9 > 0$, and define
+\[
+g(s) = t^2 b(p(s))^2 - |y - p(s)|^2 = \min\!\Bigl(k^2 t^2 R^2 - |y - p(s)|^2,\; \min_w \bigl(k^2 t^2 |p(s) - w|^2 - |y - p(s)|^2\bigr)\Bigr).
+\]
+Expanding $|p(s) - w|^2$ and $|y - p(s)|^2$ in $s$ shows that adding $c s^2 = (1 - k^2 t^2)s^2$ cancels the $s^2$ term in every vertex branch (making each branch affine in $s$) and leaves coefficient $-k^2 t^2 < 0$ in the $R$-cap branch (strictly concave). Since the pointwise minimum of concave functions is concave, $h(s) := g(s) + c s^2$ is concave on $\R$, and $g(s) = h(s) - c s^2$ is strictly concave with $g(s) \to -\infty$ as $|s| \to \infty$.
+
+Hence $\{s \in \R : g(s) > 0\}$ is either empty (giving $0$ in~\eqref{eq:chord}) or a bounded open interval $(a, b')$ with $g(a) = g(b') = 0$. In the latter case, concavity of $h$ on $[a, b']$ gives, for $s = (1 - \lambda)a + \lambda b'$ ($\lambda \in (0, 1)$),
+\[
+g(s) = h(s) - c s^2 \ge (1 - \lambda)c a^2 + \lambda c (b')^2 - c\bigl((1 - \lambda)a + \lambda b'\bigr)^2 = c(s - a)(b' - s).
+\]
+Therefore
+\[
+\int_J K_{t b(p)}(y - p)\,dp \le \int_a^{b'} \frac{ds}{\pi^2 \sqrt{g(s)}} \le \frac{1}{\pi^2 \sqrt{c}} \int_a^{b'} \frac{ds}{\sqrt{(s - a)(b' - s)}} = \frac{1}{\pi\sqrt{1 - k^2 t^2}}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, upper bound]
+Fix a finite packing $\mathcal{P}$ of $n > 0$ unit regular tetrahedra, a point $y \in \R^3$, and one of the five active radii $t \in \{0.12, 0.18, 0.30, 0.75, 0.90\}$. Any trimmed segment $J$ with $\int_J K_{t b(p)}(y - p)\,dp > 0$ contains a point $p \in J$ with $|y - p| < t b(p) \le t k R < 0.47141\,R t =: \rho$. Because $p \in J$, both nonincident face planes of the owning tetrahedron have signed inward distance at least $HA - \rho > 0.81649\,A - \rho =: S_y$ at $y$, so the owning tetrahedron contains a complete dihedral wedge on the sphere $\partial B(y, S_y)$ whose edge line lies at distance at most $\rho < S_y$ from $y$. Since $2\rho < 2R < A$, at most one contributing segment comes from each tetrahedron, and by Lemma~\ref{lem:trace} each contributing tetrahedron occupies spherical fraction at least $f(\rho / S_y)$ on $\partial B(y, S_y)$. Setting $(M_{0.12}, M_{0.18}, M_{0.30}, M_{0.75}, M_{0.90}) = (5, 5, 5, 7, 7)$, routine \texttt{global\_bounds} verifies $(M_t + 1) f(\rho / S_y) > 1$ for all five radii, so at most $M_t$ trimmed segments contribute to $y$ at radius $t$. The same routine verifies $\sum_t W_t M_t / \sqrt{1 - k^2 t^2} < 25700$.
+
+Let $E_0 \subseteq E$ be the empty portion of the union of all test balls $B(p, t b(p))$ ($p \in J$). Multiply~\eqref{eq:five} by $b(p)^2$, integrate along every trimmed edge $J$, sum over all $6n$ edges, and apply Tonelli's theorem together with Proposition~\ref{prop:b2}, Lemma~\ref{lem:chord}, the multiplicity bounds $M_t$, and the cost bound $< 25700$:
+\[
+0.001944\,n < \sum_J \int_J b(p)^2\,dp \le \sum_t W_t \sum_J \int_J D_p(t b(p))\,dp \le \frac{25700}{\pi}\vol(E_0).
+\]
+Using $V = 1/(6\sqrt{2})$ and the integer-certified inequality $0.001944 \cdot 6\sqrt{2}\pi / 25700 > 1/499999$, we obtain $\vol(E_0) > nV / 499999$.
+
+Now let $\mathcal{P}_{\infty}$ be an arbitrary congruent packing of unit regular tetrahedra in $\R^3$, and let $W_L$ be either a Euclidean ball of radius $L > 0$ or an axis-parallel cube of side $2L$ centered at any point $x_0 \in \R^3$. Let $\mathcal{P}_L \subseteq \mathcal{P}_{\infty}$ be the subpacking of all tetrahedra meeting $W_L$. Since every tetrahedron has diameter $1$ and volume $V > 0$, $\mathcal{P}_L$ is finite (of cardinality $n \ge 0$), and every tetrahedron in $\mathcal{P}_L$ together with all of its test balls (of radius at most $kR < 1$) lies inside the concentric enlarged window $W_{L+2}$. Applying $\vol(E_0) > nV/499999$ to $\mathcal{P}_L$ yields a subset $E_0 \subseteq W_{L+2} \setminus U(\mathcal{P}_L)$ disjoint from $U(\mathcal{P}_L)$ with $\vol(E_0) > nV/499999$ when $n > 0$. Consequently, $\vol(W_{L+2}) \ge nV + \vol(E_0) \ge \frac{500000}{499999}\,nV$, which also holds trivially for $n = 0$. Since $U(\mathcal{P}_{\infty}) \cap W_L \subseteq U(\mathcal{P}_L)$, we conclude that
+\[
+\frac{\vol(U(\mathcal{P}_{\infty}) \cap W_L)}{\vol(W_L)} \le \frac{nV}{\vol(W_L)} \le \frac{499999}{500000}\left(\frac{L + 2}{L}\right)^3,
+\]
+uniformly in the center $x_0$. Letting $L \to \infty$ and taking the supremum over all congruent packings establishes $\phi_{\mathrm{cong}}(T) \le 499999/500000$.
+\end{proof}
+
+\section{Exact lower-bound crystal, placement checks, and verification}\label{sec:verify}
+
+For completeness, \texttt{verify\_tetra\_packing.py} also certifies the lower bound $4000/4671$ in Theorem~\ref{thm:main} from first principles via the exact integer-scaled Chen--Engel--Glotzer~\cite{CEG2010} double-dimer motif (scale $320$, common base vertices given by cyclic permutations of $320(2, -1, -1)$, apices $\pm 320(2, 2, 2)$, negated pair translated by $a + d$, and lattice basis $B_1 = a + b$, $B_2 = b + c$, $B_3 = c + a$ with $a = 3(290, 107, -7)$, $b = 3(-34, 277, 135)$, $c = 3(94, -83, 247)$, $d = (38, 5, -25)$). Two closed tetrahedra $S, T$ have disjoint interiors if and only if $0 \notin \operatorname{int}(S - T)$, which holds if and only if some facet normal of the convex polytope $S - T$ separates $S$ and $T$; every facet of $S - T$ is the difference of a face of one tetrahedron and a vertex of the other, or of two nonparallel edges, so testing all face normals and nonzero edge-edge cross products is both sufficient and complete. Routine \texttt{crystal} certifies all six squared edge lengths $L^2 = 18 \cdot 320^2$, the exact volume ratio $4000/4671$, the lattice-shell exclusion margin $16|\det(B_1, B_2, B_3)| - |n \cdot (4x - 4y)| > 8L|n|$ (excluding all translations outside $[-3, 3]^3$), and exact pairwise separation across all close translates.
+
+In addition, the verifier performs $558$ regression checks at the quarter points, midpoints, and three-quarter points of all indexed edges across four exact geometric configurations, certifying Lemma~\ref{lem:twoplane}, Lemma~\ref{lem:cappair}, Lemma~\ref{lem:local}, the multiplicity bounds $M_t$, and the vertex loss bound of Proposition~\ref{prop:b2} directly on physical coordinates:
+\begin{enumerate}[label=(\roman*),leftmargin=*,nosep]
+\item \emph{Five-around-an-edge fan ($90$ edge tests):} five exact integer tetrahedra obtained by successive rational reflections around a shared edge of length $81\sqrt{2}$;
+\item \emph{Exact icosahedral $20$-cell cluster ($360$ edge tests):} twenty regular tetrahedra sharing a common apex at the origin in exact arithmetic over $\mathbb{Q}(\sqrt{2}, \sqrt{5})$, with all edge lengths $12$ and exact cone separation;
+\item \emph{Slid face-sharing dimer ($36$ edge tests):} two tetrahedra shifted by $(37, -37, 0)$ in their shared face plane;
+\item \emph{Periodic Chen--Engel--Glotzer crystal ($72$ edge tests):} plus $375$ finite eight-body supercell compression trials along $1.998 B_i$ with rational layer slips $h_j / 1000$ ($h_j \in \{-2, -1, 0, 1, 2\}$), every one of which exhibits an interior overlap.
+\end{enumerate}
+
+\subsection*{Reproducibility}
+The standalone Python~3 verifier \texttt{verify\_tetra\_packing.py} (946 lines; SHA-256 \texttt{141e1c8f\allowbreak 2263cfb1\allowbreak c9bd4f09\allowbreak c64c57c2\allowbreak 06032fc5\allowbreak 9b8f0117\allowbreak 16e3e2ed\allowbreak 934d0891}) uses only the Python standard library (\texttt{fractions}, \texttt{functools}, \texttt{itertools}, \texttt{math.isqrt}, \texttt{math.gcd}, \texttt{resource}, \texttt{time}), contains zero floating-point literals or operations and zero \texttt{assert} statements, and enforces a $235{,}000{,}000$-byte address-space limit via \texttt{RLIMIT\_AS}. Running \texttt{python3 verify\_tetra\_packing.py} and \texttt{python3 -O verify\_tetra\_packing.py} each completed in under $6$ seconds (peak RSS $27.3\text{ MiB}$) with $194{,}601$ exact checks and $0$ failures.
+
+\begin{thebibliography}{9}
+\bibitem{CEG2010}
+E.~R.~Chen, M.~Engel, and S.~C.~Glotzer,
+\emph{Dense crystalline dimer packings of regular tetrahedra},
+Discrete Comput.\ Geom.\ \textbf{44} (2010), 253--280,
+\href{https://arxiv.org/abs/1001.0586}{arXiv:1001.0586}.
+
+\bibitem{GEK2011}
+S.~Gravel, V.~Elser, and Y.~Kallus,
+\emph{Upper bound on the packing density of regular tetrahedra and octahedra},
+Discrete Comput.\ Geom.\ \textbf{46} (2011), 799--818,
+\href{https://arxiv.org/abs/1008.2830}{arXiv:1008.2830}.
+
+\bibitem{Xiang2026}
+C.~Xiang,
+\emph{Certified upper bounds for congruent packings of regular octahedra and regular tetrahedra in $\R^3$},
+preprint, 12 December 2026,
+\href{https://hexagonmath.org/pdf/2612.01282v1}{hexagon:2612.01282v1}.
+
+\bibitem{ZY2026}
+Y.~Zhang and Y.~Yang,
+\emph{A rational series and an upper bound for regular tetrahedron packings},
+preprint, 15 December 2026,
+\href{https://hexagonmath.org/pdf/2612.02294v1}{hexagon:2612.02294v1}.
+\end{thebibliography}
+
+\end{document}
