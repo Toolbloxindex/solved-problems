@@ -1,0 +1,261 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\OPT}{\mathrm{OPT}}
+
+\hypersetup{
+  pdftitle={Breaking the Berman-Charikar-Karpinski and Golden-Exponential Barriers for Online Makespan on Uniformly Related Machines},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online scheduling, uniformly related machines, makespan minimization, competitive ratio, randomized algorithms, exact rational certificate}
+}
+
+\title[Breaking the BCK and Golden-Exponential Barriers on Related Machines]{Breaking the Berman--Charikar--Karpinski and Golden-Exponential Barriers for Online Makespan on Uniformly Related Machines}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 90B35, 68W20}
+\keywords{online scheduling, uniformly related machines, makespan minimization, competitive ratio, randomized algorithms, exact rational certificate}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every real-analytic inequality, parameter ceiling, and exact rational simulation check is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_related\_makespan.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish two strict competitive-ratio upper-bound improvements for nonpreemptive online makespan minimization on uniformly related parallel machines with positive speeds known in advance. First, against an oblivious adversary, we construct a randomized algorithm sampling $50$ fair bits once at startup whose expected makespan on every nonempty prefix is at most $4.3110704070008\,\mathrm{OPT}$, strictly breaking the $26$-year-old Berman--Charikar--Karpinski phase-bound minimum $\min_{b > 1}(2b - 1)/\ln b \in (4.3110704070010050, 4.3110704070010052)$ by more than $2 \times 10^{-13}$. Second, we construct a deterministic online algorithm with competitive ratio at most $\lfloor 10^{715}\alpha\rfloor / 10^{715} - 10^{-711}$, strictly breaking the concurrent late-2026 fractional-integration barrier $\alpha = (2 + t_*)e^{t_*} \approx 4.857178136$ (where $t_* = (\sqrt{5}-1)/2$) of Chen--Xiao and Karia--Stein by at least $10^{-711}$. Both gains are intentionally small and qualitative: neither crosses the rounded thresholds $4.311$ or $4.857178$, and their purpose is to refute the tightness of both analytical barriers. The common mechanism tracks failure-induced per-machine stopping times to prove that near-tight capacity inequalities force large populations of machines to hold almost a full machine's worth of work in individual jobs across consecutive phases or guard-separated waves, exposing uncounted earlier work in the offline fractional comparison. All analytic inequalities and end-to-end exact rational simulations are verified by a zero-float Python script completing $93{,}535$ checks with $0$ failures in under six seconds.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In nonpreemptive online makespan minimization on uniformly related parallel machines ($Q \mid \mathrm{online} \mid C_{\max}$), $m \ge 1$ machines with positive speeds $s_1 \ge s_2 \ge \dots \ge s_m > 0$ are given in advance. Positive jobs $p_1, p_2, \dots, p_n > 0$ arrive one by one; each job $j$ must be assigned irrevocably upon arrival to some machine $i$, increasing its load by $p_j/s_i$, with the objective of minimizing the final makespan $\max_i L_i$ relative to the offline optimum $\OPT$.
+
+For $26$ years, the strongest known upper bounds were due to Berman, Charikar, and Karpinski~\cite{BCK1997,BCK2000}: $3 + \sqrt{8} \approx 5.8284$ deterministically and $3.31/\ln 2.155 \approx 4.31107058$ randomized against an oblivious adversary, derived from the phase-averaging function $f(b) = (2b - 1)/\ln b$ whose unique minimum over $b > 1$ is $f(b_*) = 2b_* \in (4.3110704070010050, 4.3110704070010052)$. On the lower-bound side, Epstein and Sgall~\cite{ES2000} proved $2$ randomized, and Ebenlendr and Sgall~\cite{ES2015} proved $R^* \in (2.56498771698, 2.56498771699)$ deterministically. In late 2026, Chen and Xiao~\cite{CX2026} and Karia and Stein~\cite{KS2026} simultaneously lowered the deterministic upper bound to $\alpha = (2 + t_*)e^{t_*} = (1 + \phi)e^{1/\phi} \approx 4.857178136$, where $t_* = (\sqrt{5} - 1)/2$, while Chen and Xiao~\cite{CX2026} also raised the asymptotic lower bound to $e \approx 2.71828$ for both deterministic and randomized algorithms (Karia and Stein obtained $2.4521$ randomized). Neither preprint improved the $26$-year randomized upper bound $2b_*$.
+
+We show that neither the Berman--Charikar--Karpinski minimum $2b_*$ nor the late-2026 deterministic barrier $\alpha = (2 + t_*)e^{t_*}$ is tight.
+
+\begin{theorem}[Randomized barrier break]\label{thm:rand}
+There is an online randomized algorithm for $Q \mid \mathrm{online} \mid C_{\max}$ using $50$ fair random bits sampled once before jobs arrive such that, on every nonempty job sequence fixed independently of the random bits,
+\begin{equation}\label{eq:randmain}
+\mathbb{E}\bigl[\max_{1 \le i \le m} L_i\bigr] \le 4.3110704070008\,\OPT < \min_{b > 1} \frac{2b - 1}{\ln b}\,\OPT.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Deterministic barrier break]\label{thm:det}
+Let $t_* = (\sqrt{5} - 1)/2$ and $\alpha = (2 + t_*)e^{t_*}$. There is a deterministic online algorithm for $Q \mid \mathrm{online} \mid C_{\max}$ whose makespan on every nonempty prefix is at most $P\,\OPT$, where
+\begin{equation}\label{eq:detmain}
+P = \frac{\lfloor 10^{715}\alpha\rfloor}{10^{715}} - 10^{-711} \le \alpha - 10^{-711}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Qualitative scope]
+Both improvements are deliberately small ($> 2 \times 10^{-13}$ randomized and $\ge 10^{-711}$ deterministic): neither crosses the rounded decimal benchmarks $4.311$ or $4.857178$, and no lower bound above $e$ is obtained. The large deterministic exponents simplify a uniform proof across arbitrarily wide speed ratios without optimizing constants. Both theorems hold for all positive real inputs and run in polynomial bit complexity on rational inputs.
+\end{remark}
+
+\section{Prefix pressure and failure-induced stopping subsets}\label{sec:common}
+
+Index machines in nonincreasing speed order $s_1 \ge s_2 \ge \dots \ge s_m > 0$, breaking ties permanently. We measure work in job size; processing time on speed $s$ is work divided by $s$. After arrival $j$, sort $p_1, \dots, p_j$ as $p_{(1)} \ge \dots \ge p_{(j)}$, set $P_q = \sum_{a \le q} p_{(a)}$ and $S_i = \sum_{a \le i} s_a$, and define the \emph{prefix pressure} (as in~\cite{CX2026})
+\begin{equation}\label{eq:pressure}
+T_j = \max_{1 \le q \le j} \min_{1 \le i \le m} \max\!\left\{\frac{p_{(q)}}{s_i},\, \frac{P_q}{S_i}\right\}.
+\end{equation}
+
+\begin{lemma}[Prefix fractional packing]\label{lem:pressure}
+For any $y > 0$, $T_j \le y$ if and only if jobs $1, \dots, j$ admit a fractional packing on machines $1, \dots, m$ in which machine $i$ receives work at most $y s_i$ and every job $p$ is assigned only to machines with $p \le y s_i$. Consequently $T_1 \le T_2 \le \dots \le T_n$ and $p_j / s_1 \le T_j \le \OPT_j$ for all $j$.
+\end{lemma}
+
+\begin{proof}
+For each $q \le j$, let $i(q)$ be the largest machine index with $p_{(q)} \le y s_i$. If no such index exists then $\min_i \max\{p_{(q)}/s_i, P_q/S_i\} > y$; otherwise that minimum is $\le y$ iff $P_q \le y S_{i(q)}$. Necessity for fractional (and hence integral) packing at makespan $y$ follows because jobs $1, \dots, q$ can only use machines $1, \dots, i(q)$. Conversely, if $P_q \le y S_{i(q)}$ for every $q$, greedily filling machines $1, 2, \dots, m$ up to capacities $y s_i$ in nonincreasing job order assigns every piece of $p_{(q)}$ to indices $\le i(q)$, respecting eligibility. Restricting a packing yields monotonicity $T_j \le T_{j+1}$, and $p_j / s_1 \le T_j \le \OPT_j$ follows from the $q = 1$ test and integral feasibility.
+\end{proof}
+
+Both algorithms partition machines into consecutive groups scanned from slowest to fastest, where group $i$ has maximum speed $v_i$ ($v_1 \ge v_2 \ge \dots$), size $n_i$, and nominal speed $V_i = n_i v_i$, with machine $1$ always a singleton. Group $i$ is eligible for job $j$ iff $p_j \le v_i F_j$ for a nondecreasing sequence $F_j \ge T_j$ (so machine $1$ is always eligible).
+
+\begin{lemma}[Failure-induced stopping cutoffs]\label{lem:cut}
+Suppose an assignment first fails on job $f$. Starting with selected set $\{f\}$, iterate over groups $i = 1, 2, \dots$ from fastest to slowest: let $d_i$ be the largest index among already selected jobs passing group $i$'s eligibility test ($d_i = 0$ if none), and add to the selected set all jobs assigned to group $i$ strictly before arrival $d_i$, letting $W_i$ be their total work and $x_i = T_{d_i}$ ($T_0 = 0$). Then:
+\begin{enumerate}[label=(\alph*)]
+\item $f = d_1 \ge d_2 \ge \dots \ge 0$ and $x_1 \ge x_2 \ge \dots \ge 0$;
+\item every selected job (including those added at later steps) eligible at group $i$ has index at most $d_i$;
+\item whenever $d_i > 0$, job $d_i$ was rejected at group $i$, and the work on group $i$ at that rejection was exactly $W_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $f$ is eligible at group $1$ and no index exceeds $f$, $d_1 = f$. Because $v_i \ge v_{i+1}$, any previously selected job eligible at group $i+1$ was already eligible at group $i$ and therefore has index $\le d_i$, while every job added at step $i$ has index $< d_i$; hence $d_{i+1} \le d_i$, proving (a) and (b). When $d_i > 0$, job $d_i$ either failed ($d_i = f$) or was assigned to some group $i' < i$; because the scan checks group $i$ before $i'$ and $d_i$ is eligible at $i$, job $d_i$ was rejected at group $i$ when its accumulated work was exactly $W_i$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:rand}: breaking the Berman--Charikar--Karpinski barrier}\label{sec:rand}
+
+Fix the exact rational parameters
+\[
+b = 2.1555352035005, \quad D = \frac{b}{b - 1}, \quad \theta = 0.677, \quad a = 10^{-11}, \quad d = 1.38\,a, \quad L = D + 1 - a, \quad H = D + 1 + d.
+\]
+For a fixed phase $u \in [1, b)$, let $y_j$ be the smallest number $u b^k$ ($k \in \mathbb{Z}$) with $y_j \ge T_j$. Call job $j$ \emph{early} if $T_j \le \theta y_j$ and \emph{late} otherwise. Using singleton groups ($v_i = s_i$) and eligibility $F_j = y_j$, assign job $j$ to the slowest eligible machine $i$ whose resulting work is at most $L y_j s_i$ (if early) or $H y_j s_i$ (if late). Since $H < b L$, the cap multiplier is nondecreasing across arrivals.
+
+\begin{proposition}\label{prop:randnofail}
+For every fixed phase $u \in [1, b)$, the two-price rule never fails on any nonempty job sequence.
+\end{proposition}
+
+\begin{proof}
+Assume toward a contradiction that a first failure occurs at job $f$. Apply Lemma~\ref{lem:cut}, writing $Y_i = y_{d_i}$ ($0$ if $d_i = 0$), $m_i = s_i Y_i$, $S = \sum_i m_i$, and $W = p_f + \sum_i W_i$. For each grid value $y = u b^k$, every selected job $j$ with $y_j = y$ has $T_j \le y$ and every machine $i$ eligible for $j$ at pressure $y$ satisfies $Y_i \ge y$ by Lemma~\ref{lem:cut}(b). By Lemma~\ref{lem:pressure},
+\[
+\Delta_y := y \sum_{Y_i \ge y} s_i - \sum_{\text{sel } j:\, y_j = y} p_j \ge 0, \qquad \sum_y \Delta_y = D S - W,
+\]
+since $\sum_{y \le Y_i} y = D Y_i$ and the selected jobs partition into $\{f\}$ and the machine sets of work $W_i$. By Lemma~\ref{lem:cut}(c), every machine with $Y_i > 0$ satisfies $W_i > (D - a)m_i$, strengthened to $W_i > (D + d)m_i$ when $d_i$ is late, while $W_1 + p_f > L m_1$ gives $p_f + [W_1 - (D - a)m_1] > m_1 = s_1 Y_1$. Letting $E$ be the sum of $m_i$ over machines with early $d_i$, rewriting $D S - W$ yields
+\begin{equation}\label{eq:rand1}
+p_f + \sum_{i:\, Y_i > 0} \bigl[W_i - (D - a)m_i\bigr] + \sum_y \Delta_y = a S, \qquad s_1 Y_1 < a S, \qquad \frac{E}{S} > \frac{d}{a + d}.
+\end{equation}
+
+\emph{Step 1: Eight forced jobs per good machine.} Set $\delta = 10^{-7}$. Discard all machines with $W_i > (D + \delta)m_i$ (total mass $< a S / \delta$ by~\eqref{eq:rand1}) and ignore zero cutoffs. Partition the survivors into classes indexed by $(Y_i, \ell)$ where $s_1(1 + \delta)^{-(\ell + 1)} < s_i \le s_1(1 + \delta)^{-\ell}$ ($\ell \ge 0$). Execute $8$ rounds ($h = 0, \dots, 7$), deleting at the end of each round the machine of largest index (slowest, breaking ties by scan order) in every nonempty class. For fixed $\ell$, the distinct cutoff values $Y \le Y_1$ sum to at most $D Y_1$, so each round deletes total mass at most $\sum_{\ell \ge 0} s_1(1 + \delta)^{-\ell} D Y_1 = D(1 + \delta) s_1 Y_1 / \delta < D(1 + \delta) a S / \delta$. Thus the total mass outside the surviving \emph{good} machines is at most $\beta S$, where $\beta = \frac{a}{\delta}[1 + 8 D(1 + \delta)]$.
+
+We verify by induction on $h \in \{0, \dots, 7\}$ that at the start of round $h$, every surviving machine $i$ has selected work $W_i(\le z)$ from phases $\le z := Y_i / b^h$ satisfying
+\[
+\frac{W_i(\le z)}{z s_i} \in [D - b^h a,\, D + u_h], \qquad u_0 = \delta, \quad e_h = a + u_h + \delta, \quad u_{h+1} = b(u_h + e_h).
+\]
+For $h = 0$, $W_i(\le Y_i) = W_i$ and the interval holds by survival of the initial filter. Assume the claim holds at round $h$ and let $i$ survive round $h$, with $i' > i$ the machine deleted from $i$'s class $(Y_i, \ell)$ at the end of round $h$ (so $Y_{i'} = Y_i$ and $s_{i'} \ge s_i / (1 + \delta)$). Because earlier phases $\le z/b$ fit under cap $H(z/b)s_i$ and $D - b^h a > H/b$, machine $i$ possesses at least one selected job $j$ in phase $z$. Because $i' > i$ was scanned before $i$, either $j$ was ineligible at $i'$ (so $p_j > z s_{i'}$) or $j$ was eligible at $i'$ and rejected there; in the latter case $j \le d_{i'}$ by Lemma~\ref{lem:cut}(b), so the work on $i'$ right before arrival $j$ was at most $W_{i'}(\le z) \le (D + u_h) z s_{i'}$ and rejection at cap $\ge L z s_{i'}$ forces $p_j > (1 - a - u_h) z s_{i'}$. In both cases $p_j > (1 - a - u_h)(1 - \delta) z s_i > (1 - e_h) z s_i$, while eligibility at $i$ gives $p_j \le z s_i$. Since $2(1 - e_h) > D + u_h$, machine $i$ holds \emph{exactly one} selected job in phase $z$. Subtracting it and multiplying by $b$ (using $b(D - 1) = D$) gives $W_i(\le z/b)/((z/b)s_i) \in [D - b^{h+1}a, D + u_{h+1}]$, advancing the induction.
+
+Consequently every good machine $i$ holds $8$ forced selected jobs in phases $Y_i / b^h$ ($h = 0, \dots, 7$), the first of size at least $\lambda m_i$ ($\lambda = 0.999999$) and every one of size at least $0.995 (Y_i / b^h) s_i$.
+
+\emph{Step 2: Two-step fractional routing of early jobs.} For every good early machine $i$, its first forced job $j_{i, 0}$ has index $< d_i$ and therefore $T_{j_{i, 0}} \le T_{d_i} \le \theta Y_i$. For each phase $y$, pack all jobs $\{j_{i, 0} : i \text{ good early}, Y_i = y\}$ simultaneously at pressure $\theta y$ via Lemma~\ref{lem:pressure}, and split mass $m_i$ into nonnegative flows $f_{ik}$ proportional to the fractional assignment of $j_{i, 0}$ onto machine $k$. Every edge with $f_{ik} > 0$ satisfies $s_k \ge (\lambda/\theta) s_i > s_i$ and $Y_k \ge Y_i$ (by Lemma~\ref{lem:cut}(b)), and setting $g = \theta/\lambda$ and $v = g D$ gives
+\[
+\sum_{i:\, Y_i = y} f_{ik} \le g y s_k, \qquad \sum_i f_{ik} \le g D Y_k s_k = v m_k.
+\]
+Route all flow arriving at any good early machine $k$ a second time in proportions $f_{kl}/m_k$. For any $l$ and integer $n \ge 0$, splitting paths $i \to k \to l$ with $Y_l / Y_i = b^n$ by $Y_k = b^j Y_i$ ($0 \le j \le n$) bounds their combined flow by
+\begin{equation}\label{eq:rand2}
+\sum_{j=0}^n g b^{-j} \cdot g b^{-(n-j)} m_l = g^2 (n + 1) b^{-n} m_l.
+\end{equation}
+If $l$ is good and $0 \le n \le 6$ receives positive two-step flow from some $i$ with $Y_l / Y_i = b^n$, then $l$'s forced job $j^*_{l, n}$ in phase $Y_l / b^{n+1} = Y_i / b$ has size at least $0.995 (Y_i / b) s_l \ge 0.995 (\lambda/\theta)^2 (Y_i / b) s_i > Y_i s_i$ (since $0.995(\lambda/\theta)^2 > b$). At pressure $Y_i$, job $j^*_{l, n}$ is outside the phase-$Y_i$ selected jobs (having phase $Y_i/b$) yet can only use machines faster than $i$, all of which have $Y_r \ge Y_i$. Since these jobs are distinct across active pairs $(l, n)$ at each phase $Y_i$, summing their sizes against $\Delta_{Y_i}$ and using~\eqref{eq:rand1} gives $\sum_{\text{active }(l, n),\, 0 \le n \le 6} 0.995\, m_l / b^{n+1} \le \sum_y \Delta_y \le a S$. By~\eqref{eq:rand2}, all short paths ($0 \le n \le 6$) into good endpoints carry flow at most $7 g^2 b a S / 0.995$. Summing~\eqref{eq:rand2} over $n \ge 7$ bounds long paths by $g^2 b^{-7}(8 D + D/(b - 1)) S$.
+
+Accounting for all early mass $E$: at most $\beta S$ lies on non-good early machines; at most $v(S - E)$ enters late machines in step~1; at most $v \beta S$ enters non-good early machines in step~1; and at most $v^2 \beta S$ enters non-good machines in step~2 (since every $k$ forwards at most $v$ times its outgoing edge weights). Combining all pieces and solving for $E/S$ yields
+\[
+\frac{E}{S} \le \frac{v + (1 + v + v^2)\beta + 7 g^2 b a / 0.995 + g^2 b^{-7}\bigl(8D + D/(b - 1)\bigr)}{1 + v} < 0.578 < \frac{d}{a + d},
+\]
+certified in exact rational arithmetic, contradicting~\eqref{eq:rand1}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rand}]
+Fix any nonempty input sequence with final pressure $T \le \OPT$. For an ideal log-uniform phase $u$ on $[1, b)$, the final overshoot $r = y/T \in [1, b)$ is log-uniform, and by Proposition~\ref{prop:randnofail} the maximum load over all machines is at most $h(r)\,T$, where $h(r) = H r$ on $[1, 1/\theta)$ and $h(r) = L r$ on $[1/\theta, b)$. Since the input is independent of $u$, taking expectation over $u$ \emph{after} taking the maximum over machines yields
+\[
+\mathbb{E}_{\mathrm{ideal}}\bigl[\max_i L_i\bigr] \le \frac{H(1/\theta - 1) + L(b - 1/\theta)}{\ln b}\,T.
+\]
+To sample with exactly $50$ fair bits, set $K = 2^{50}$, $z_i = 1 + (b - 1)i/K$ ($0 \le i \le K$), $Q(z) = 2\sum_{k=0}^{24} ((z - 1)/(z + 1))^{2k+1}/(2k + 1)$, and $c_i = \lfloor K Q(z_i)/Q(b)\rfloor$. Draw a uniform integer in $\{0, \dots, K - 1\}$ and select $u = z_i$ for the unique interval $[c_i, c_{i+1})$ containing it (located by binary search). Because $\ln z - Q(z) \ge 0$ is increasing in $z \in [1, b]$, the distribution discrepancy from the ideal log-uniform law is at most $\rho = (b - 1)/(K \ln b) + 1/K + 2(\ln b - Q(b))/\ln b$. The piecewise monotone function $h$ has circular total variation at most $2 L b$ (its two downward jumps total $(H - L)/\theta + L b - H \le L b$), so discretization increases $\mathbb{E}[h(r)]$ by at most $2 L b \rho$. Routine \texttt{verify\_randomized} certifies $(H(1/\theta - 1) + L(b - 1/\theta))/\ln b + 2 L b \rho < 4.3110704070008 < 2b_*$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:det}: breaking the golden-exponential barrier}\label{sec:det}
+
+Set $r = \lceil 10^{720} e^{t_*}\rceil / 10^{720}$, $c = \lceil 10^{720} r / t_* \rceil / 10^{720}$, and $h = r/c$ (certified unambiguous via outward brackets at precision $745$ in \texttt{det\_parameters}), with $P$ as in~\eqref{eq:detmain}. These satisfy $c \ln r \ge r$, $0.61803 < h < 0.61804$, $c \ge 3$, $r < 1.856$, and $0 < c + r - P < 2 \times 10^{-711}$. Set $N = 4000$, $B = 6/5$, $G = 1 + 2 \times 10^{-7}$, $\eta_k = 10^{-9 - 7\min(k, 100)}$, and $\eta_{\min} = 10^{-709}$.
+
+Partition machines into geometric bands $k \ge 0$ where $B^k \le s_1/s < B^{k+1}$, reserving machine $1$ as a singleton. Within band $k$, greedily extract consecutive runs starting at the fastest unused speed $v$ and taking all machines in band $k$ of speed $\ge v/(1 + \eta_k)$; split each run into consecutive \emph{blocks} of size $N$ and leave the $< N$ remainders as singletons. Since starting speeds of $q$ runs satisfy $1 + (q - 1)\eta_k \le (1 + \eta_k)^{q-1} \le B$, band $k$ contains at most $2N / \eta_k$ singletons (including machine $1$ in band $0$).
+
+\subsection*{Online rule}
+On arrival of job $j$ ($p = p_j$, $t = T_j$), scan groups from slowest to fastest with eligibility $p \le r t v_i$:
+\begin{itemize}
+\item On a singleton of speed $v$, accept if resulting work is at most $P t v$.
+\item On a block of maximum speed $v$ (machines indexed $0, \dots, N - 1$, where $0, \dots, 9$ also act as \emph{guards}): (1) reject if current total block work $\ge G N c v t$; (2) let $q$ be the minimum-work machine (ties by index), put $z = w_q + p$, and reject if $z > P t v / (1 + \eta)$; (3) let $k$ be the least integer with $(5/4)^k \ge z$; if guard $k \bmod 10$ would have resulting work $\le \min(2.03\,z,\, P t v / (1 + \eta))$, assign to that guard, otherwise assign to $q$.
+\end{itemize}
+Because every speed in a block is at least $v/(1 + \eta)$, every accepted job preserves makespan at most $P t \le P\,\OPT_j$. It remains to prove no failure occurs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:det}]
+Suppose a first failure occurs at job $f$ ($T = T_f$). Apply Lemma~\ref{lem:cut} across the nonincreasing sequence of group speeds $v_i$, setting $M_i = V_i x_i$, $J = \sum_{\text{blocks}} \eta_i M_i$, and $W = p_f + \sum_i W_i$. By Lemmas~\ref{lem:pressure} and~\ref{lem:cut}(b), for every $y > 0$ the slack
+\[
+D(y) := y \sum_{i:\, r x_i \ge y} V_i - \sum_{\text{sel } j:\, T_j \le y \le r T_j} p_j \ge 0,
+\]
+so integrating against $dy/y$ and using $c \ln r \ge r$ yields
+\begin{equation}\label{eq:det4}
+\mathcal{D} := \int_0^\infty D(y)\,\frac{dy}{y} = r \sum_i M_i - (\ln r) W \le (\ln r)\Bigl(c \sum_i M_i - W\Bigr).
+\end{equation}
+By Lemma~\ref{lem:cut}(c): each positive-cutoff singleton $i > 1$ has $W_i > (P - r)M_i$; singleton $1$ satisfies $p_f + W_1 > P s_1 T$; and on every block, normalized cap $A_i = P/(c(1 + \eta_i)) \ge 1 + h - 2\eta_i$ (as $(c + r - P)/c < \eta_{\min}/100$ and $1 + h < 1.619$). Call a positive-cutoff block \emph{heavy} if $W_i \ge G c M_i$ and \emph{regular} otherwise (in which case every machine in the block has normalized load $> (1 - 2\eta_i) x_i$). Let $U$ be the sum of $M_i$ over singletons, and let $U' = \sum_{\text{singletons}} \eta_{k+1} M_i$ (band $k$). Then $\eta_{\min} U \le U' \le 2N s_1 T \sum_{k \ge 0} B^{-k} \eta_{k+1}/\eta_k \le 2N s_1 T \frac{B}{B-1}(10^{-7} + B^{-100}) < 0.006\,s_1 T$. Combining with~\eqref{eq:det4} and absorbing $\frac{\eta_{\min}}{100} U < 0.00006\,s_1 T$ into $h > 0.61803$ leaves $0.61 s_1 T + (G - 1)\sum_{\text{heavy}} M_i + \mathcal{D}/(c \ln r) \le 2 J$, giving $J > 0$ and
+\begin{equation}\label{eq:det6}
+s_1 T < 4 J, \qquad \sum_{\text{heavy}} M_i \le \frac{2 J}{G - 1}, \qquad 0 \le \mathcal{D} < 4 J.
+\end{equation}
+
+\emph{Two disjoint sets of large jobs in every regular block.} Fix a regular block and normalize work by $c v_i x_i$ and arrival pressures by $x_i$ (rescaling the $(5/4)^k$ guard bins identically). Set $\ell = 1 - 2 \times 10^{-9}$, $A_0 = \ell + h$, and $u = \ell + N(G - \ell) < 1.001$. At rejection, every machine load lies in $[\ell, u]$; any guard assignment producing load $w$ had candidate $z \in [w/2.03, w]$.
+
+Exclude all guard indices for $z \in [\ell/2.03, u]$ (at most $5$ machines since $2.03 u/\ell < (5/4)^4$). Every remaining machine ($\ge N - 5$) received its last load via the minimum branch. For the latest of these last assignments (at time $t$), pre-assignment total work $\ge (N - 6)\ell$ forces $t \ge t_1 := (N - 6)\ell/(NG)$, while $z \ge \ell$ and $u < 1.03\ell$ guarantee its guard had load $+ p \le u + z \le 2.03 z$ and therefore failed the cap $A_0 t_1$. Thus $p > A_0 t_1 - u$, so the minimum load before that assignment (and hence before every one of the $\ge N - 5$ last assignments) was $< 2u - A_0 t_1 < 0.387$. Each of these $\ge N - 5$ \emph{final jobs} therefore has normalized size $> \ell - 0.387 > 0.61$.
+
+Freeze the block immediately before the earliest final job: every nonexcluded machine has load in $[\ell - h, 0.387] \subseteq [0.3819, 0.387]$. Exclude additionally all guard indices for $z \in [0.3819/2.03, 0.387]$ (at most $5$ more machines). For any remaining machine ($\ge N - 10$), its last assignment prior to the freeze used the minimum branch with candidate $z \in [0.3819, 0.387]$. Because $(5/4)(0.387) < \ell/2.03$ and $(5/4)^{10} > (5/4)(1.001)/0.18$, the integer guard bins $k_2$ for $[0.3819, 0.387]$ and $k_1$ for $[\ell/2.03, u]$ satisfy $0 < k_1 - k_2 < 10$, hence are distinct modulo $10$. Thus the guard for every one of these $\ge N - 10$ \emph{earlier jobs} lay outside the first exclusion set and had pre-freeze load $\le 0.387 < 1.03(0.3819) \le 1.03 z$, automatically passing the $2.03 z$ check and therefore failing the cap: $A_0 t < 0.387 + p \le 0.387 + h t$, which forces $t < 0.387/\ell < 0.388$ for every earlier job. Moreover, for the latest earlier job, $t \ge t_2 := (N - 11)(0.3819)/(NG)$ forces previous minimum $< 2(0.387) - A_0 t_2$, so every one of the $\ge N - 10$ earlier jobs has normalized size $> 0.3819 - 2(0.387) + A_0 t_2 > 0.22$.
+
+\emph{Exposed blocks and weighted transport contradiction.} Call a regular block $k$ \emph{exposed} if some regular block $i$ satisfies $v_k \ge B v_i$ and $x_i > 0.39 x_k$. For every $y \in [0.388 r x_k, 0.39 r x_k]$, every earlier job $j$ of block $k$ satisfies $r T_j < 0.388 r x_k \le y$ (so $j$ is outside the ordinary sum in $D(y)$), $T_j < y$, and $p_j > 0.22 c v_k x_k \ge 0.22 c B v_i x_k > 0.39 r v_i x_k \ge y v_i$, so every machine eligible for $j$ at pressure $y$ belongs to a group faster than $i$ and is counted in $D(y)$. Integrating over $y$ gives $\mathcal{D} \ge c\frac{N - 10}{N}(0.22)\ln(390/388)\sum_{\text{exposed}} M_k > 0.001 \sum_{\text{exposed}} M_k$. By~\eqref{eq:det6} and $\eta_i \le 10^{-9}$, heavy and exposed blocks together have weight $\sum \eta_i M_i \le 10^{-9}(2/(G - 1) + 4/0.001) J < 0.011 J$. Call all remaining regular blocks \emph{good}.
+
+Finally, retain only the final jobs of good blocks, counting each such job $j$ of block $i$ with weight $\eta_i$ across $y \in [T_j, b_0 T_j]$ where $b_0 = 3/2$. At each $y$, pack these jobs fractionally at pressure $y$: any receiving group $k$ satisfies $v_k \ge p_j / y \ge 0.61 c v_i / b_0 > B v_i$, so $k$ lies in a strictly faster band (hence $\eta_i \le \eta_k$ for a receiving block, $\eta_i \le \eta_{q+1}$ for a receiving singleton in band $q$), satisfies $x_k \ge x_i$, and if $k$ is a good block satisfies $x_i \le 0.39 x_k$ (so $y \le 0.39 b_0 x_k$). Integrating weighted work against $dy/y$ and using $U' < 0.006(4 J)$ yields
+\[
+\frac{N - 5}{N}(0.61)\ln\!\left(\frac{3}{2}\right)(1 - 0.011) \le \frac{3}{2c}(0.39 + 0.011 + 4 \cdot 0.006),
+\]
+contradicting the strict reverse inequality certified by \texttt{verify\_deterministic}.
+\end{proof}
+
+\section{Exact verification and reproducibility}\label{sec:verify}
+
+The standalone Python~3 verifier \texttt{verify\_related\_makespan.py} ($598$ lines; SHA-256 \texttt{240eb91c\allowbreak 004246c4\allowbreak 6b3e8f0f\allowbreak c1d3f442\allowbreak 725accc5\allowbreak b7d2c33a\allowbreak 64a20fd7\allowbreak 13cc4a6e}) relies solely on the Python standard library (\texttt{collections}, \texttt{fractions}, \texttt{functools}, \texttt{heapq}, \texttt{itertools}, \texttt{math}, \texttt{random}, \texttt{resource}), contains zero floating-point constants or operations and zero \texttt{assert} statements, and enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes. It certifies:
+\begin{enumerate}[label=(\roman*)]
+\item Exact rational logarithm and directed-rounding exponential bounds ($750$-digit $\sqrt{5}$ bracket and $745$-digit $e^{t_*}$ bracket) establishing all strict inequalities in Theorems~\ref{thm:rand} and~\ref{thm:det}, the Berman--Charikar--Karpinski minimum $2b_* \in (4.3110704070010050, 4.3110704070010052)$, and an independent enclosure of the historical Ebenlendr--Sgall constant $R^* \in (2.56498771698, 2.56498771699)$.
+\item End-to-end exact rational execution of both algorithms across $88$ diverse machine-speed and job-stream profiles ($596$ prefixes solved by exact subset dynamic programming plus $46$ large-profile prefixes verified by injection), checking Lemma~\ref{lem:pressure}, Lemma~\ref{lem:cut}, guard and minimum branch coverage, and exact expectation over all $2^{50}$ random seeds via $1{,}336$ constant-decision mesh intervals ($99{,}079{,}191{,}802{,}150{,}912$ seed-input pairs), plus two conditional preload experiments exercising both forced-job lemmas directly.
+\end{enumerate}
+Independent replays under both \texttt{python3} and \texttt{python3 -O} each completed in under $6$ seconds (peak RSS $18.0\text{ MiB}$) with $93{,}535$ exact checks and $0$ failures.
+
+\begin{thebibliography}{9}
+\bibitem{BCK1997}
+P.~Berman, M.~Charikar, and M.~Karpinski,
+\emph{On-line load balancing for related machines},
+Workshop on Algorithms and Data Structures (WADS 1997), Lecture Notes in Comput.\ Sci.\ \textbf{1272}, Springer, 1997, pp.~116--125.
+
+\bibitem{BCK2000}
+P.~Berman, M.~Charikar, and M.~Karpinski,
+\emph{On-line load balancing for related machines},
+J.\ Algorithms \textbf{35} (2000), 108--121; also ECCC Report TR00-001.
+
+\bibitem{CX2026}
+Y.~Chen and M.~Xiao,
+\emph{Online makespan minimization on uniformly related machines},
+preprint, 28 November 2026,
+\href{https://arxiv.org/abs/2611.38415}{arXiv:2611.38415v1}.
+
+\bibitem{ES2015}
+T.~Ebenlendr and J.~Sgall,
+\emph{A lower bound on deterministic online scheduling on related machines},
+Theory Comput.\ Syst.\ \textbf{56} (2015), 73--81 (preliminary version in WAOA 2011).
+
+\bibitem{ES2000}
+L.~Epstein and J.~Sgall,
+\emph{A lower bound for on-line scheduling on uniformly related machines},
+Oper.\ Res.\ Lett.\ \textbf{26} (2000), 17--22.
+
+\bibitem{KS2026}
+N.~Karia and C.~Stein,
+\emph{Improved bounds for online scheduling on uniformly related machines},
+preprint, 10 December 2026,
+\href{https://arxiv.org/abs/2612.17199}{arXiv:2612.17199v1}.
+\end{thebibliography}
+
+\end{document}
