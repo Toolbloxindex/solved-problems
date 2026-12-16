@@ -1,0 +1,441 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\TV}{TV}
+
+\hypersetup{
+  pdftitle={A Log-Free Quarter-Power Lower Bound and Quantitative Logarithmic Upper Bound for Chowla's Cosine Problem},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Chowla's cosine problem, cosine sums, phase kernel, prime-square phases, discrepancy rounding}
+}
+
+\title[Quarter-Power Lower and Logarithmic Upper Bounds for Chowla's Cosine Problem]{A Log-Free Quarter-Power Lower Bound and Quantitative Logarithmic Upper Bound for Chowla's Cosine Problem}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 42A05; Secondary 11L03, 11B30, 05D99}
+\keywords{Chowla's cosine problem, cosine sums, phase kernel, prime-square phases, discrepancy rounding}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite symbolic identity, exact rational constant bound, character-sum fixture, and Bernstein certificate is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_chowla\_cosine.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For every positive integer $n$, let $\lambda(n)$ denote the infimum of $-\min_{t \in \mathbb{R}} \sum_{a} \cos(at)$ over all $n$-element subsets of positive integers in Chowla's cosine problem. We establish two unconditional quantitative results. First, we prove the completely self-contained, log-free, explicit quarter-power lower bound $\lambda(n) \ge (2n)^{1/4}/2048$ for every positive integer $n$. Building on Shankar's reversible phase kernel, we draw two conditionally independent splittings of the same point and apply a symmetrized threshold test to both the original and reflected draws, controlling both tails of the height ratio with a constant number of thresholds independent of $n$ and obtaining a contradiction from reflection symmetry and connectedness of the circle. Second, quantifying the qualitative prime-square counterexample to Chowla's $\sqrt{n}$ conjecture, we prove $\lambda(n) \le \sqrt{n}/(\log_2 n)^{2^{-35}}$ for every sufficiently large integer $n$ by compressing the auxiliary lift onto $O(\log T)$ circles with polynomially many Fourier modes via a weighted binary truncation, grid-average primitive-mode projection, explicit prime exclusions for character phase approximation, and discrepancy rounding. All finite algebraic, arithmetic, and Bernstein certificates are verified by a standalone standard-library Python script.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a nonempty finite set $S \subset \mathbb{N} = \{1, 2, \dots\}$ of cardinality $|S| = n$, write
+\[
+D(S) \coloneqq -\min_{t \in \mathbb{R}} \sum_{s \in S} \cos(st), \qquad \lambda(n) \coloneqq \inf_{|S|=n} D(S).
+\]
+Chowla's cosine problem (posed by Ankeny and Chowla and popularized by Chowla in 1965) asks for the asymptotic order of $\lambda(n)$ as $n \to \infty$, and specifically whether $\lambda(n) \gg \sqrt{n}$. Following earlier lower bounds of Bourgain and Ruzsa~\cite{Ruz04} ($\exp(c\sqrt{\log n})$), polynomial bounds of Bedert~\cite{Bed25} ($n^{1/7}$ and $n^{1/5 - o(1)}$), and a log-free $n^{1/5}$ bound, Shankar~\cite{Sha26} recently established $\lambda(n) \gg (n / \log(2n))^{1/4}$ via a reversible phase kernel on the circle. On the upper-bound side, Bu et~al.~\cite{Bu26} improved the classical Sidon-difference ceiling $(1+o(1))\sqrt{n/2}$ to $\frac{1}{2}\sqrt{n} + O(n^{1/4}\sqrt{\log n})$, while a November 2026 prime-square manuscript in Zhang's repository~\cite{Zha26} refuted Chowla's $\sqrt{n}$ conjecture qualitatively by producing arbitrarily large sets with arbitrarily small ratio $D(S)/\sqrt{|S|}$ (and, implicitly via blocks at every sufficiently large prime, $\lambda(n) = o(\sqrt{n})$).
+
+We prove two unconditional quantitative theorems advancing both sides of the problem.
+
+\begin{theorem}[Explicit log-free quarter-power lower bound]\label{thm:lower}
+For every integer $n \ge 1$,
+\[
+\lambda(n) \ge \frac{(2n)^{1/4}}{2048}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:lower} removes the $(\log(2n))^{1/4}$ loss from Shankar~\cite{Sha26} for all finite sets $S \subset \mathbb{N}$ with an explicit constant. Its proof (Sections~\ref{sec:phase}--\ref{sec:connected}) is completely self-contained and uses no graph-theoretic decomposition, spectral lemma, density estimate, doubling hypothesis, or Fourier rounding: drawing two conditionally independent splittings of the same point in the reversible phase kernel and testing both original and reflected draws controls both tails of the height ratio with a constant number of thresholds, forcing a single row to be almost translation-invariant by reflection symmetry and connectedness of the circle.
+
+\begin{theorem}[Quantitative logarithmic saving in the upper bound]\label{thm:upper}
+For every sufficiently large integer $n$ (explicitly, every $n \ge 2^{2^{6144 \cdot 2^{30}}}$),
+\[
+\lambda(n) \le \frac{\sqrt{n}}{(\log_2 n)^{1/2^{35}}}.
+\]
+In particular, $\lim_{n\to\infty} \lambda(n)/\sqrt{n} = 0$ with an explicit power-of-logarithm rate.
+\end{theorem}
+
+\begin{remark}[Provenance and scope of Theorem~\ref{thm:upper}]
+The annulus profile, Bessel multiplier, lift to primitive modes, prime-square character phase assignment, and discrepancy rounding originate in the November 2026 prime-square counterexample~\cite{Zha26} (which gives the qualitative limit $\lambda(n) = o(\sqrt{n})$, so no priority is claimed for the qualitative statement). To obtain a quantitative rate across all sufficiently large $n$, Sections~\ref{sec:profile}--\ref{sec:every-n} replace the auxiliary lift with a compressed polynomial-mode construction on $d = O(\log T)$ circles using weighted binary cutoffs and grid-averaged primitive projection, and count excluded primes explicitly instead of waiting for all exceptions to vanish. The resulting saving exponent $2^{-35}$ is small and the threshold is enormous; obtaining a power saving $n^{1/2 - \delta}$ or pushing the lower exponent strictly past $1/4$ remains open.
+\end{remark}
+
+\section{The reversible phase kernel and threshold symmetrization}\label{sec:phase}
+
+Fix a nonempty finite set $S \subset \mathbb{N}$ with $|S| = n$, write $\mathbb{T} = \mathbb{R}/\mathbb{Z}$ with probability Lebesgue measure, and set $e(x) = \exp(2\pi i x)$, $A = S \cup (-S)$, $N = |A| = 2n$, and
+\[
+F(x) = \sum_{a \in A} e(ax), \qquad K = -\min_{x \in \mathbb{T}} F(x) = 2D(S), \qquad q(x) = K + F(x).
+\]
+Then $q$ is continuous, even, and nonnegative, with $\int q = K$ and $\int q^2 = K^2 + N$. For any $a \in A$, $1 = \int q(x)\cos(2\pi a x)\,dx < \int q(x)\,dx = K$ because $q(0) = K + N > 0$ and $\cos(2\pi a x) < 1$ on a punctured neighborhood of $0$; hence $h \coloneqq K^2 - K > 0$. Since the Fourier coefficients of $q$ are $K$ at $0$, $1$ on $A$, and $0$ elsewhere, convolving $q$ with itself squares each Fourier coefficient and yields
+\[
+C(x) \coloneqq \int_{\mathbb{T}} q(y)q(x - y)\,dy = q(x) + h > 0, \qquad
+Z \coloneqq \int_{\mathbb{T}} q(x)C(x)\,dx = N + K^3.
+\]
+
+To prove Theorem~\ref{thm:lower}, assume for contradiction that
+\begin{equation}\label{eq:alpha}
+\alpha \coloneqq \frac{K^4}{Z} \le 2^{-40}.
+\end{equation}
+Following Shankar~\cite[\S\S 2, 4.2]{Sha26}, define the probability measure $\pi(dx) = \frac{q(x)C(x)}{Z}\,dx$ and Markov kernel $T_x(dy) = \frac{q(y)q(x - y)}{C(x)}\,dy$. The joint law $J(dx, dy) = \pi(dx)T_x(dy)$ has Lebesgue density $q(x)q(y)q(x - y)/Z$, which is symmetric under swapping $(x, y)$ and under $(x, y) \mapsto (x, x - y)$. Since these two reflections generate all permutations of $(q(x), q(y), q(x - y))$, the three heights are exchangeable under $J$.
+
+Draw $y \sim \pi$ and then draw $x, u$ conditionally independently from $T_y$. Denote this joint path law by $\mathbb{P}$ and the marginal law of $(x, u)$ by $J_2$. Let $d \coloneqq \|J_2 - J\|_{\TV}$ be their total variation distance (the integral of the positive part of the density difference). The Lebesgue density of $J_2$ at $(x, u)$ is
+\[
+\frac{q(x)q(u)}{Z}\int_{\mathbb{T}} \frac{q(y)}{C(y)} q(x - y)q(u - y)\,dy \le \frac{q(x)q(u)}{Z}\,C(x - u).
+\]
+Subtracting the density of $J$ and integrating the positive part bounds $d$ by $\frac{h}{Z}(\int q)^2 = hK^2/Z$. Similarly, integrating $\pi$ over $\{q \le Lh\}$ gives
+\begin{equation}\label{eq:tv-low}
+d \le \frac{hK^2}{Z} \le \alpha, \qquad
+\pi\{q \le Lh\} \le \frac{(L + 1)hK}{Z} \le (L + 1)\alpha \qquad (L \ge 0).
+\end{equation}
+
+Define the symmetric kernel density $r(x, y) = \frac{Zq(x - y)}{C(x)C(y)}$ (so $T_x(dy) = r(x, y)\pi(dy)$) and the ratio variables
+\[
+W \coloneqq \frac{q(y - x)}{C(y)}, \qquad V \coloneqq \frac{q(u - x)}{C(u)}.
+\]
+Introduce the reference probability measure $M(dx, dy, du) = \pi(dx)J(dy, du)$ and put $f = r(x, y)$, $g = r(x, u)$. Then $d\mathbb{P} = f\,dM$, swapping $(y, u)$ preserves $M$ and exchanges $f$ and $g$, $W > 0$ holds $\mathbb{P}$-almost surely, and $V/W = g/f$ on $\{f > 0\}$.
+
+\begin{lemma}[Symmetrized threshold test]\label{lem:thresh}
+For every constant $s > 0$,
+\begin{equation}\label{eq:thresh}
+\mathbb{E}_{\mathbb{P}}\Bigl[(\mathbf{1}_{W > s} - \mathbf{1}_{V > s})\bigl(1 - s/W\bigr)\Bigr] \le d,
+\end{equation}
+where the integrand is pointwise nonnegative. In particular,
+\begin{equation}\label{eq:tails}
+\mathbb{P}\{W \ge 2s,\; V \le s\} \le 2d, \qquad \mathbb{P}\{W \le s/2,\; V > s\} \le d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $b(x) = Zs/C(x)$, so that $\{f > b\} = \{W > s\}$ and $\{g > b\} = \{V > s\}$. By $(y, u)$-symmetry of $M$ (which fixes $b(x)$ and swaps $f$ with $g$),
+\[
+\int (\mathbf{1}_{f > b} - \mathbf{1}_{g > b})(f - b)\,dM = \int \mathbf{1}_{g > b}(g - f)\,dM = J(\{g > b\}) - J_2(\{g > b\}) \le d,
+\]
+using that $\{g > b\}$ depends only on $(x, u)$, while the $(x, u)$-marginals of $gM$ and $fM$ are $J$ and $J_2$ respectively. The integrand $(\mathbf{1}_{f > b} - \mathbf{1}_{g > b})(f - b)$ is nonnegative everywhere (vanishing when the indicators agree, equaling $f - b > 0$ when $f > b \ge g$, and equaling $b - f \ge 0$ when $g > b \ge f$). Restricting to $\{f > 0\}$ and changing measure via $f\,dM = d\mathbb{P}$ proves~\eqref{eq:thresh}. On the two events in~\eqref{eq:tails}, the integrand in~\eqref{eq:thresh} is at least $1/2$ and at least $1$ respectively.
+\end{proof}
+
+\section{Two splittings and height-ratio control}\label{sec:splits}
+
+Write the six heights along the path $(x, y, u)$ as
+\[
+A_1 = q(x),\quad B_1 = q(y - x),\quad A_2 = q(u),\quad B_2 = q(y - u),\quad H = q(y),\quad R = q(x - u),
+\]
+so that $(W, V) = \bigl(\frac{B_1}{H + h},\, \frac{R}{A_2 + h}\bigr)$. Conditional on $y$, the simultaneous reflection $(x, u) \mapsto (y - x, y - u)$ preserves $\mathbb{P}$ and leaves $R = q(x - u)$ unchanged by evenness of $q$. Thus Lemma~\ref{lem:thresh} applies equally to the reflected pair
+\begin{equation}\label{eq:reflected}
+(W', V') \coloneqq \Bigl(\frac{A_1}{H + h},\; \frac{R}{B_2 + h}\Bigr).
+\end{equation}
+
+\begin{lemma}[Upper and lower height-ratio tails]\label{lem:ratios}
+Under~\eqref{eq:alpha}, the probabilities $p \coloneqq \mathbb{P}\{A_1 \le H,\; B_1 > 8H\}$ and $t \coloneqq \mathbb{P}\{A_1 \ge H,\; H > 32 B_1\}$ satisfy $p \le 2^{-19}$ and $t \le 1/384$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:tv-low}, imposing $H \ge h$ lowers the probability of $\{A_1 \le H,\; B_1 > 8H\}$ to at least $(p - 2\alpha)_+$, where $u_+ = \max(u, 0)$. Given $y$ with $H \ge h$, impose $\{A_1 \le H,\; B_1 > 8H\}$ on the first draw $x$ and, independently, $\{B_2 \le H,\; A_2 > 8H\}$ on the second draw $u$; by reflection invariance of $T_y$, both conditional probabilities are equal. Averaging their square over $y \sim \pi$ by Cauchy--Schwarz gives probability at least $(p - 2\alpha)_+^2$ for this joint event. On it, $H \ge h$ implies $W = B_1/(H + h) > 8H/(2H) = 4$. If $V \le 2$,~\eqref{eq:tails} at $s = 2$ costs at most $2d$. If $V > 2$, then $R > 2(A_2 + h)$ and $A_2 > 8H \ge B_2$, so $V' = R/(B_2 + h) > 2$ while $W' = A_1/(H + h) \le 1$; applying~\eqref{eq:tails} to~\eqref{eq:reflected} at $s = 2$ costs at most $d$. Hence
+\begin{equation}\label{eq:p-sq}
+(p - 2\alpha)_+^2 \le 3d.
+\end{equation}
+In particular, under $J$, the probability that a specified height of the triple exceeds $8$ times both others is at most $2p$ (splitting according to which of the other two heights is larger and applying exchangeability).
+
+Next restrict the event defining $t$ to $H \ge 32h$ (losing at most $33\alpha$ by~\eqref{eq:tv-low}) and impose $\{B_2 \ge H,\; H > 32 A_2\}$ on the second draw. Again the joint probability is at least $(t - 33\alpha)_+^2$. Here $W = B_1/(H + h) < 1/32 < 1/2$. The subcase $V > 1$ costs at most $d$ by~\eqref{eq:tails} at $s = 1$. When $V \le 1$, we have $R \le A_2 + h < H/32 + H/32 = H/16$, $A_2 < H/32$, and $A_1 \ge H$, so $A_1 > 8\max(A_2, R)$. Because $\{q(x) > 8\max(q(u), q(x - u))\}$ depends solely on the endpoints $(x, u)$, its probability under $J$ is at most $2p$, hence under $J_2$ it is at most $2p + d$. Thus
+\begin{equation}\label{eq:t-sq}
+(t - 33\alpha)_+^2 \le 2p + 2d.
+\end{equation}
+Since $d \le \alpha \le 2^{-40}$, the exact rational checks $(2^{-19} - 2 \cdot 2^{-40})^2 \ge 3 \cdot 2^{-40}$ and $(1/384 - 33 \cdot 2^{-40})^2 \ge 2 \cdot 2^{-19} + 2 \cdot 2^{-40}$ (in \texttt{lower\_algebra} of \texttt{verify\_chowla\_cosine.py}) yield $p \le 2^{-19}$ and $t \le 1/384$.
+\end{proof}
+
+Order the heights $(A_1, H, B_1)$ as $l \le m \le b$. If $b > 8m$ or $m > 32l$, one of the six permutations triggers the event for $p$ or $t$ respectively; otherwise $b \le 256l$, which together with $H \ge h$ implies $W = B_1/(H + h) \in [1/512, 256]$. By exchangeability and~\eqref{eq:tv-low},
+\begin{equation}\label{eq:W-range}
+\mathbb{P}\bigl\{W \notin [1/512, 256]\bigr\} \le 6(p + t) + 2\alpha < \frac{1}{48}.
+\end{equation}
+
+\section{Single-row invariance and circle connectedness}\label{sec:connected}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Assume~\eqref{eq:alpha}. The average total variation distance between two rows is
+\[
+\rho \coloneqq \int \|T_y - T_u\|_{\TV}\,J(dy, du) = \int (f - g)_+\,dM = \mathbb{E}_{\mathbb{P}}\bigl[(1 - V/W)_+\bigr],
+\]
+using $T_y(dx) = f\,\pi(dx)$, $T_u(dx) = g\,\pi(dx)$, and $f\,dM = d\mathbb{P}$ on $\{f > 0\}$. Consider the fixed grid of thresholds $s_j = j 2^{-16}$ ($1 \le j \le 2^{24}$). Whenever $W \in [1/512, 256]$ and $V < W$, choose the smallest $s_j \ge V$, so $0 \le s_j - V \le 2^{-16}$. If $s_j < W$, the $s_j$-term of~\eqref{eq:thresh} equals $1 - s_j/W$, within $(s_j - V)/W \le 512 \cdot 2^{-16} = 1/128$ of $1 - V/W$; if $s_j \ge W$, then $1 - V/W \le (s_j - V)/W \le 1/128$. Because every term in~\eqref{eq:thresh} is nonnegative, summing~\eqref{eq:thresh} over $1 \le j \le 2^{24}$ and adding~\eqref{eq:W-range} gives
+\begin{equation}\label{eq:rho}
+\rho \le \frac{1}{48} + \frac{1}{128} + 2^{24} d < \frac{1}{32}.
+\end{equation}
+
+Put $E = \{q > 4K\}$. By Markov's inequality on Lebesgue measure, $|E| \le K/(4K) = 1/4$, while $\pi(E^c) \le (4K + h)K/Z = (K^3 + 3K^2)/Z \le 4\alpha$ (since $K > 1$). By Markov's inequality on $J$, stationarity of $\pi$, and~\eqref{eq:rho},
+\[
+\int_{\mathbb{T}} \Bigl(T_x\{y : \|T_y - T_x\|_{\TV} > 1/8\} + T_x(E^c)\Bigr)\,\pi(dx) \le 8\rho + 4\alpha < \frac{1}{4}.
+\]
+Fix a point $x \in \mathbb{T}$ where the integrand is strictly less than $1/4$, and set $\mu = T_x$; in particular $\mu(E) > 3/4$. Let $R_y(z) = y - z$, $\tau_v(z) = z + v$, and $L(v) \coloneqq \|(\tau_v)_\#\mu - \mu\|_{\TV}$. Because each $T_y$ is $R_y$-invariant and $\tau_{y - x} = R_y \circ R_x$,
+\[
+L(y - x) = \|(R_y)_\#\mu - \mu\|_{\TV} \le \|(R_y)_\#\mu - (R_y)_\# T_y\|_{\TV} + \|T_y - \mu\|_{\TV} = 2\|T_y - \mu\|_{\TV}.
+\]
+By translation invariance $L(-v) = L(v)$, and for $y \sim \mu$ we also have $x - y \sim \mu$. Thus the set $G = \{v \in \mathbb{T} : L(v) \le 1/4\}$ has complement measure $\beta \coloneqq \mu(G^c) < 1/4$.
+
+If $L(v) < 1 - 2\beta$, then $\mu(v + G) = (\tau_{-v})_\#\mu(G) \ge 1 - \beta - L(v) > \beta = \mu(G^c)$, so $G$ and $v + G$ intersect; writing $v = g_2 - g_1$ with $g_1, g_2 \in G$ gives $L(v) \le L(g_2) + L(g_1) \le 1/2$. Since $\mu$ has a continuous density on compact $\mathbb{T}$, $L$ is continuous with $L(0) = 0$ and avoids the nonempty open interval $(1/2, 1 - 2\beta)$. By connectedness of $\mathbb{T}$, $L(v) \le 1/2$ for all $v \in \mathbb{T}$. Integrating $(\tau_v)_\#\mu(E) \ge \mu(E) - L(v) > 3/4 - 1/2 = 1/4$ over $v \in \mathbb{T}$ yields $|E| > 1/4$, contradicting $|E| \le 1/4$.
+
+Thus~\eqref{eq:alpha} fails: $K^4 > 2^{-40} Z \ge 2^{-40} N = 2^{-40}(2n)$, so $D(S) = K/2 > (2n)^{1/4}/2048$.
+\end{proof}
+
+\section{Quantitative upper bound: physical profile and Bessel multiplier}\label{sec:profile}
+
+From this section onward, $\pi$ denotes the circle constant, logarithms without a subscript are natural, and we fix an integer $b \ge 1024$ with parameters
+\[
+T = 2^b, \qquad B = 2^{30}, \qquad M = T^B = 2^{Bb}.
+\]
+Note that $T \ge 128 b$, $2^{36}(3 + 6b) \le T$, $2(2^{20} b)^4 \le T$, $M \ge T^{100}$, and $32(Bb + 1) \le M$ hold for all $b \ge 1024$ (checked at $b = 1024$ and inductively in \texttt{verify\_chowla\_cosine.py}). We first establish the block theorem: for every integer $Y \ge 2^{M^4}$, there exist a prime $Y < p \le 16Y$ and a set $S_p \subset [1, p^2 T^3] \cap \mathbb{N}$ such that
+\begin{equation}\label{eq:block}
+\frac{p^2}{2T} \le |S_p| \le \frac{3p^2}{T}, \qquad D(S_p) \le \frac{128 b p}{T}.
+\end{equation}
+
+For compactly supported $a \in L^1(\mathbb{R})$, write $\widehat{a}(\xi) = \int_{\mathbb{R}} a(x) e(-x\xi)\,dx$. The triangle $\psi_r(x) = (1 - |x|/r)_+$ has nonnegative transform $\widehat{\psi}_r(\xi) = r(\sin(\pi r\xi)/(\pi r\xi))^2$ of integral $1$, and the periodic Fej\'er kernel $\mathcal{F}_J(t) = J^{-1}|\sum_{j=0}^{J-1} e(jt)|^2$ has coefficients $(1 - |l|/J)_+$ and obeys $\mathcal{F}_J(t) \le \min(J, (4Jt^2)^{-1})$ for $|t| \le 1/2$.
+
+Define the annulus indicator and Bessel difference profile~\cite{Zha26} by
+\[
+B_s(x) = \mathbf{1}_{\{|x| \le e^s \le \sqrt{1 + x^2}\}}, \qquad
+J_0(t) = \mathbb{E}_\theta\bigl[e^{it\cos\theta}\bigr], \qquad
+G_s(x) = J_0(e^{-s}|x|) - J_0\bigl(e^{-s}\sqrt{1 + x^2}\bigr),
+\]
+where $\theta$ is uniform on $[0, 2\pi]$. Putting $a = e^{-s}$, rotational symmetry and reflection $\theta \mapsto -\theta$ give
+\begin{equation}\label{eq:Gs-pos}
+G_s(x) = \mathbb{E}_\theta\Bigl[\exp(iax\cos\theta)\bigl(1 - \cos(a\sin\theta)\bigr)\Bigr],
+\end{equation}
+so $x \mapsto G_s(x)$ is a nonnegative mixture of characters.
+
+\begin{lemma}[Bessel Mellin multiplier]\label{lem:mellin}
+For $x \neq 0$, the Fourier transforms in $s$ against $e^{-i\tau s}$ satisfy
+\begin{equation}\label{eq:mellin}
+\widetilde{G}(\tau, x) = m(\tau)\widetilde{B}(\tau, x), \qquad
+m(\tau) \coloneqq 2^{i\tau}\,\frac{\Gamma(1 + i\tau/2)}{\Gamma(1 - i\tau/2)},
+\end{equation}
+with $|m(\tau)| = 1$, $m(0) = 1$, and $m(-\tau) = \overline{m(\tau)}$.
+\end{lemma}
+
+\begin{proof}
+Splitting the integral for $J_0(t)$ around the stationary points $0, \pi$ (arcs of radius $t^{-1/2}$) and integrating by parts gives $|J_0(t)| \le C t^{-1/2}$ for $t \ge 1$. For $0 < \Re z < 1/2$, multiplying $I(z) = \int_0^\infty t^{z-1} J_0(t)\,dt$ by $\Gamma(1 - z/2) = t^{2-z}\int_0^\infty v^{-z/2} e^{-vt^2}\,dv$ and using the polar Gaussian integral $\int_0^\infty t e^{-vt^2} J_0(t)\,dt = e^{-1/(4v)}/(2v)$ yields $\Gamma(1 - z/2)I(z) = 2^{z-1}\Gamma(z/2) = \frac{2^z}{z}\Gamma(1 + z/2)$. (Gamma never vanishes on $\Re w > 0$ by the limit formula $\Gamma(w) = \lim_{j\to\infty} j^w j!/\prod_{r=0}^j (w+r)$.) Setting $u = |x|$ and $v = \sqrt{1 + x^2}$, substituting $a = e^{-s}$ yields $\int_0^\infty (J_0(au) - J_0(av)) a^{z-1}\,da = (u^{-z} - v^{-z})I(z)$. Because $|J_0(au) - J_0(av)| \le a^2/2$ as $a \downarrow 0$ by~\eqref{eq:Gs-pos} and decays like $a^{-1/2}$ at infinity, sending $z \to i\tau$ from the right yields~\eqref{eq:mellin}, as $(u^{-i\tau} - v^{-i\tau})/(i\tau) = \widetilde{B}(\tau, x)$.
+\end{proof}
+
+Set $h = T^{-3}$, $X = T^3$, $J = T^{12}$, and $\phi = \psi_h/h$. Periodize $B_s$ with period $T$ in $s$, convolve in $x$ with $\phi$, multiply by $\psi_X$, divide by $1 + T^{-6}$, rescale the label to $z = s/T$, and convolve in $z$ with $\mathcal{F}_J$, obtaining
+\[
+W(z, x) = \sum_{|l| < J} b_l(x) e(lz), \qquad
+Q(z, x) = \sum_{|l| < J} m_l b_l(x) e(lz), \qquad m_l \coloneqq m(2\pi l/T).
+\]
+Applying the identical smoothing operations to $G_s$ produces $Q$ by Lemma~\ref{lem:mellin} (justified by the compact-$x$ bound $\min(a^2, a^{-1/2})$ for $G_s$). Putting $\|f\|_* \coloneqq \sup_\xi (1 + \xi^2)|\widehat{f}(\xi)|$, we obtain the profile bounds
+\begin{equation}\label{eq:profile}
+\begin{gathered}
+0 \le W \le \psi_X, \qquad \widehat{Q}(z, \xi) \ge 0, \qquad \widehat{b}_0(\xi) \ge 0, \\
+\Bigl|\int_{\mathbb{R}} b_0(x)\,dx - \frac{\pi}{T}\Bigr| \le T^{-3}, \qquad
+\iint W(1 - W) \le T^{-3}, \qquad
+\sum_{j \in \mathbb{Z}} b_0(j) \le \frac{64 b}{T}, \qquad
+\|b_l\|_* \le T^8.
+\end{gathered}
+\end{equation}
+Indeed, the label length $L(x) = \frac{1}{2}\log(1 + x^{-2})$ satisfies $\int L = \pi$, while the periodization $P_s = \sum_j B_{s+jT}$ satisfies $(P_s - 1)_+ \le \sum_{k \ge 1}\mathbf{1}_{L(x) \ge kT}$, whose $L^1(dx)$ norm is at most $\sum_{k \ge 1} 2(e^{2kT} - 1)^{-1/2} \le 8e^{-T}$, giving $\phi * P_s \le 1 + 8e^{-T}/h \le 1 + T^{-6}$ and $0 \le W \le \psi_X$. Comparing $W$ with $P_s$ and $\mathbf{1}_{P_s \ge 1}$ accumulates integrated errors $8h(1 + \log(1/h))$ (spatial smoothing), $(\pi + 1 + \log X)/X$ (tapering), $\pi T^{-6}$ (normalization), $24\sqrt{T/J}$ (Fej\'er label smoothing via $\int \min(2T|t|, 2L)\,dx \le 6\sqrt{T|t|}$), and $8Te^{-T}$ (overlap), totaling at most $128 b T^{-3}$ before dividing by $T$, yielding the mass and variance bounds. At integers, $b_0(0) \le 2(2 + 3b)/T$ (from $L(x) \le 1 - \log|x|$) and $b_0(j) \le 2/(Tj^2)$ ($j \neq 0$) give $\sum_j b_0(j) \le 64b/T$. Splitting the convolution with $\widehat{\psi}_X$ at $|\xi|/2$ gives $|\widehat{b}_l(\xi)| \le \frac{4}{T\xi^2}(4h^{-2} + 16/(Xh))$ for $|\xi| \ge 1$ and $4/T$ for $|\xi| < 1$, proving $\|b_l\|_* \le T^8$. Finally, $\widehat{\phi}, \widehat{\psi}_X, \mathcal{F}_J \ge 0$ preserve $\widehat{Q} \ge 0$ (and $\widehat{b}_0 \ge 0$ by averaging $Q$ in $z$).
+
+\section{A compressed polynomial-mode lift on \texorpdfstring{$O(\log T)$}{O(log T)} circles}\label{sec:lift}
+
+Set $d = 2^{17} b$ and $L = 512 d$, and write $u = (u_1, \dots, u_d) \in \mathbb{T}^d$. We construct trigonometric polynomials $D_l(u)$ ($0 < |l| < J$, $D_{-l} = \overline{D_l}$) and a cutoff $0 \le A(u) \le 1$ with a measurable phase $\sigma(u)$ such that
+\begin{equation}\label{eq:lift}
+\int_{\mathbb{T}^d} (1 - A(u))\,du \le T^{-100}, \qquad
+\bigl|D_l(u) - A(u)e(l\sigma(u))\bigr| \le T^{-100},
+\end{equation}
+every nonzero Fourier frequency $k \in \mathbb{Z}^d$ of $D_l$ is primitive jointly with $l$ ($\gcd(l, k_1, \dots, k_d) = 1$), the total number of pairs $(l, k)$ is at most $M$, and every coordinate modulus $|k_i|$ is at most $M$.
+
+For a single circle coordinate $v \in \mathbb{T}$, write $s = \sin(2\pi v)$, $w = s^2$, $r = 1 - w$, and $I(v) = \mathbf{1}_{s > 0}$. Define nonnegative trigonometric polynomials
+\[
+a_0(v) = w, \qquad a_j(v) = r^{2^{j-1}} - r^{2^j} \quad (j \ge 1),
+\]
+which telescope to $1$ when $w > 0$ and vanish when $w = 0$. Put
+\[
+A(u) \coloneqq \sum_{j_1 + \dots + j_d \le L} \prod_{i=1}^d a_{j_i}(u_i), \qquad \sigma(u) \coloneqq \sum_{i=1}^d c_i I(u_i),
+\]
+for shifts $c_i \in \mathbb{T}$ chosen below. For fixed $l \neq 0$ and coordinate $i$, set $\alpha_i = (e(lc_i) + 1)/2$, $\gamma_i = (e(lc_i) - 1)/2$, and expand $e(lc_i I(v)) = \sum_{j \ge 0} h_{i,j}(v)$ ($w > 0$) via the binomial series $(1 - r)^{-1/2} = \sum_{n \ge 0} \beta_n r^n$, $\beta_n = 4^{-n}\binom{2n}{n}$:
+\[
+h_{i,0}(v) = \alpha_i + \gamma_i s, \qquad
+h_{i,j}(v) = \gamma_i s \sum_{n=2^{j-1}}^{2^j - 1} \beta_n r^n \quad (j \ge 1).
+\]
+Both $a_j$ and $h_{i,j}$ have degree at most $2^{j+1}$.
+
+\begin{lemma}[Weighted geometric decay]\label{lem:decay}
+For $w > 0$ and $k = \lfloor -\log_2 w \rfloor \ge 0$, we have
+\begin{equation}\label{eq:decay}
+\sum_{j \ge 0} 2^{|j-k|/4} a_j \le 2^{10}, \qquad
+\sum_{j \ge 0} 2^{(j-k)/4} |h_{i,j}| \le 2^{10}, \qquad
+\sum_{j \ge 0} |h_{i,j}| \le 2^{10}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Induction on $\beta_{n+1}/\beta_n = (2n+1)/(2n+2)$ gives $\beta_n \le (n+1)^{-1/2}$. For $a_j$ ($j \ge 0$) and for $h_{i,j}$ ($j \ge 1$), write $g_j$ for either term: if $j \le k$, then $1 - r^m \le mw$ and $|s| \le 2^{-k/2}$ yield $|g_j| \le 2 \cdot 2^{(j-k)/2}$; if $j > k$, putting $t = 2^{j-k}$ and using $r^{2^{j-1}} \le e^{-2^{j-1}w} \le e^{-t/4}$ yields $|g_j| \le 2\sqrt{t}\,e^{-t/4} \le 8/\sqrt{t}$. Summing the two geometric tails using $2^{-1/4} < 7/8$ gives $\sum_{j \ge 0} 2^{|j-k|/4} a_j \le 80$ and $\sum_{j \ge 1} 2^{|j-k|/4} |h_{i,j}| \le 80$. Finally, $|h_{i,0}| = |\alpha_i + \gamma_i s| \le 2$ gives $\sum_{j \ge 0} 2^{(j-k)/4}|h_{i,j}| \le 2 \cdot 2^{-k/4} + 80 \le 82 < 2^{10}$ and $\sum_{j \ge 0} |h_{i,j}| \le 2 + 80 = 82 < 2^{10}$.
+\end{proof}
+
+Since $\Pr(k \ge j) \le 2^{-j/2}$ for uniform $v \in \mathbb{T}$ (by the sine chord bound on each quadrant), $\mathbb{E}[2^{k/4}] \le 8$. By~\eqref{eq:decay} and product measure, $\int(1 - A) \le 2^{-L/4}(8 \cdot 2^{10})^d = 2^{13d - L/4} \le T^{-100}$. Define
+\[
+H_l(u) \coloneqq A(u)\sum_{j_1 + \dots + j_d \le 2L} \prod_{i=1}^d h_{i, j_i}(u_i).
+\]
+If any $\sin(2\pi u_i) = 0$, both $H_l$ and $A$ vanish. Otherwise put $K_0 = \sum_{i=1}^d k_i$:
+\begin{itemize}
+\item If $K_0 \le 3L/2$, multiplying each omitted term ($\sum j_i > 2L$) by $2^{(\sum j_i - 2L)/4} \ge 1$ and using the second bound in~\eqref{eq:decay} gives $|H_l - Ae(l\sigma)| \le 2^{(K_0 - 2L)/4}(2^{10})^d \le 2^{10d - L/8}$.
+\item If $K_0 > 3L/2$, multiplying $A(u)$ by $2^{(K_0 - L)/4} \cdot 2^{-(K_0 - L)/4}$ using the first bound in~\eqref{eq:decay} gives $A(u) \le 2^{10d - L/8}$, while the third bound in~\eqref{eq:decay} bounds the truncated phase sum by $2^{10d}$, so $|H_l - Ae(l\sigma)| \le 2^{10d - L/8}(1 + 2^{10d}) \le 2^{21d - L/8}$.
+\end{itemize}
+In all cases, since $L = 512 d$,
+\begin{equation}\label{eq:Hl-err}
+\|H_l - A e(l\sigma)\|_\infty \le 2^{21 d - L/8} \le T^{-200}.
+\end{equation}
+The index tuple counts satisfy $\binom{L+d}{d}\binom{2L+d}{d} \le 2^{3L + 2d}$, and each pair $(j_i, r_i)$ produces at most $2(2^{j_i+1} + 2^{r_i+1}) + 1 \le 2^{j_i + r_i + 4}$ frequencies in coordinate $i$, giving at most $2^{3L + 4d}$ modes per tuple pair. Across all $0 < |l| < J$, the mode count is at most $2J \cdot 2^{6L + 6d} < M$ (as $1 + 12b + (6 \cdot 512 + 6)d < 2^{30}b$), and every coordinate degree is at most $2^{L+1} + 2^{2L+1} < M$ (as $2L + 2 < 2^{30} b$).
+
+To suppress nonprimitive modes, let $P_m$ ($m \ge 2$) average over translations by $(1/m)\mathbb{Z}^d$, projecting onto modes in $m\mathbb{Z}^d$. Expanding $A$ and dropping $\sum j_i \le L$ bounds $\|P_m(A e(l\sigma))\|_\infty$ uniformly in $u$ by the product over $i = 1, \dots, d$ of $\sum_{j \ge 0} \bigl|m^{-1}\sum_{r=0}^{m-1} a_j(u_i + r/m) e(lc_i I(u_i + r/m))\bigr|$.
+\begin{itemize}
+\item For even $m$, pairing $r$ with $r + m/2$ flips the sign of $\sin$ while preserving $a_j$, bounding the coordinate sum by $|1 + e(lc_i)|/2 \le 1 - (1 - \cos(2\pi lc_i))/4$.
+\item For odd $m \ge 3$, each arc $\{\sin(2\pi v) \ge 1/2\}$ and $\{\sin(2\pi v) \le -1/2\}$ has length $1/3$ and contains at least $\lfloor m/3 \rfloor \ge m/6$ grid points where $a_0 \ge 1/4$, giving weight at least $1/24$ to each sign in $j = 0$. Since $(\alpha + \gamma) - |\alpha + \gamma e(\theta)| \ge \alpha\gamma(1 - \cos(2\pi\theta))$ for $\alpha, \gamma \ge 0$ with $\alpha + \gamma \le 1$, the coordinate sum is at most $1 - (1 - \cos(2\pi lc_i))/576$.
+\end{itemize}
+Drawing $c_1, \dots, c_d$ independently and uniformly from $\{0, 1/J, \dots, (J-1)/J\}$, orthogonality gives expectation $(575/576)^d \le 2^{-200b}$ for each $(l, m)$ with $1 \le l < J$ and $2 \le m \le J$. Summing over $J^2$ pairs yields less than $T^{-150}$, so there exists a deterministic choice of $(c_i)$ satisfying
+\begin{equation}\label{eq:Pm}
+\|P_m(A e(l\sigma))\|_\infty \le T^{-150} \qquad (1 \le l < J,\; 2 \le m \le J).
+\end{equation}
+Deleting from $H_l$ all modes $k$ sharing a prime factor with $l$ subtracts, by inclusion-exclusion over the distinct prime divisors of $l$, a signed sum of fewer than $J$ terms $P_m H_l$ ($2 \le m \le |l| < J$). Combining~\eqref{eq:Hl-err} and~\eqref{eq:Pm} yields~\eqref{eq:lift} for the resulting primitive polynomials $D_l$ (setting $D_{-l} = \overline{D_l}$).
+
+\section{Projection to one label, prime-square phases, and all-angle depth}\label{sec:phases}
+
+Put $\epsilon = T^{-50}$ and form
+\[
+U_*(z, u, x) = b_0(x) + \sum_{0 < |l| < J} b_l(x) e(lz) D_l(u), \qquad U = \frac{U_* + \epsilon\psi_X}{1 + 2\epsilon},
+\]
+and define $V_*, V$ identically with $m_l$ inserted into each nonzero $l$-term. Since $|b_l| \le \psi_X$ and $2JT^{-100} \le \epsilon$,~\eqref{eq:profile} and~\eqref{eq:lift} yield $0 \le U \le \psi_X$,
+\begin{equation}\label{eq:UV-bounds}
+\Bigl|\int \overline{U} - \frac{\pi}{T}\Bigr| \le 2T^{-3}, \quad
+\int \overline{U(1 - U)} \le 2T^{-3}, \quad
+\sum_{j \in \mathbb{Z}} \overline{U}(j) \le \frac{65 b}{T}, \quad
+\widehat{V}(z, u, \xi) \ge -\frac{T^{-70}}{1 + \xi^2},
+\end{equation}
+where bars denote averaging over $(z, u) \in \mathbb{T}^{d+1}$.
+
+Let $\mathcal{V}$ be the set of primitive frequency vectors $v = (l, k)$ appearing in $U_*$ with $l > 0$; then $|\mathcal{V}| \le M$ and all $v \in \mathcal{V}$ are pairwise nonproportional over $\mathbb{Q}$. An elementary Chebyshev bound on $\binom{16y}{8y}$ (proved via $\prod_{p \le n} p \le 2^{3n}$ and verified in \texttt{prime\_constants}) shows that every interval $(y, 16y]$ with $y \ge 2^{16}$ contains at least $y/\log_2 y$ primes. Assign each $v \in \mathcal{V}$ a distinct prime $r_v \in (M^3, 16M^3]$. Since every nonzero $2 \times 2$ minor of two vectors in $\mathcal{V}$ has modulus at most $2M^2 < r_v$, distinct vectors remain nonproportional modulo $r_v$; thus over $\mathbb{F}_{r_v}$ there exists a vector orthogonal to $v$ and nonorthogonal to every other $v' \in \mathcal{V}$ (each excluded hyperplane cuts out a $1/r_v$ fraction, and $|\mathcal{V}| < r_v$). Combining these modulo $R = \prod_{v \in \mathcal{V}} r_v$ in $[0, R)^{d+1}$ via the Chinese remainder theorem and adding $((d+1)M + 1)R$ to the initial coordinate gives an integer vector $L_0$ such that the frequencies $n_v = L_0 \cdot v$ satisfy
+\begin{equation}\label{eq:nv}
+n_v > 0, \qquad n_v \le M^6 R \le 2^{M^2},
+\end{equation}
+and each $n_v$ has a private prime divisor $r_v$, making $\{n_v : v \in \mathcal{V}\}$ multiplicatively independent (hence all signed frequencies $\pm n_v$ are distinct). Restricting $(z, u) = L_0 z$ onto a single circle gives $U(z, x) = \sum_n a_n(x) e(nz)$ and $V(z, x)$ preserving~\eqref{eq:UV-bounds} pointwise (as only opposite vectors sum to $0$), with $\|a_n\|_* \le T^{10}$ and $\widehat{a}_0 \ge 0$.
+
+Now fix $H = M^{20}$. For every nonzero integer vector $(j_v)_{v \in \mathcal{V}}$ with $|j_v| \le H$, write $\prod_v n_v^{j_v n_v} = a/c$ in lowest positive terms (with $a \neq c$ by multiplicative independence) and exclude all primes dividing $(a - c)(a + c)$. There are at most $(2H + 1)^M \le 2^{M^2}$ vectors, each contributing at most $\log_2|(a - c)(a + c)| \le 2^{2M^2}$ prime factors, excluding at most $2^{3M^2}$ primes in total. For any $Y \ge 2^{M^4}$, the prime supply in $(Y, 16Y]$ exceeds $Y/\log_2 Y > 2^{3M^2}$, so there exists an unexcluded prime $Y < p \le 16Y$. Put $P = p^2$.
+
+Define the even multiplicative character $\chi_0(a) = e\bigl(-(a^{p-1} - 1)/p^2\bigr)$ on $(\mathbb{Z}/P\mathbb{Z})^\times$, satisfying $\chi_0(1 + pj) = e(j/p)$, and let $\chi = \chi_0 \xi$ for an even Dirichlet character $\xi$ modulo $p$. Writing $r = a(1 + pj)$ evaluates the prime-square Gauss sum directly for $p \nmid n$:
+\begin{equation}\label{eq:gauss}
+t_n \coloneqq \frac{1}{p}\sum_{r \bmod P}^* \chi(r)^n e(r/P) = e(-n/P)\chi(n)^n,
+\end{equation}
+with $t_{-n} = \overline{t_n}$. Averaging $\prod_{v=(l,k) \in \mathcal{V}} \bigl(\frac{1 + \Re(t_{n_v}\overline{m_l})}{2}\bigr)^H$ over all even characters $\xi \bmod p$, every nonconstant monomial involves $\xi(a/c)$ with $a/c \not\equiv \pm 1 \pmod{p}$ by the prime exclusion and hence averages to $0$. Only the constant survives, contributing at least $(4^{-H}\binom{2H}{H})^M \ge (2H + 1)^{-M}$, whereas any character with $|t_{n_v} - m_l| \ge M^{-4}$ for some $v$ contributes at most $\exp(-M^{12}/4) < 2^{-M^2} < (2H+1)^{-M}$. Thus some even $\xi$ achieves
+\begin{equation}\label{eq:phase-approx}
+|t_{n_v} - m_l| < M^{-4} \qquad \text{for all } v = (l, k) \in \mathcal{V}.
+\end{equation}
+
+Define weights $w_a = U(z_a, a/P)$ for $p \nmid a$ (where $e(z_a) = \chi(a)$) and $w_a = 0$ for $p \mid a$; then $w_a \in [0, 1]$ is even and supported on $|a| \le PX$. Applying Poisson summation to $a_n(y) e(Pty)$ for $f_w(t) = \sum_{a > 0} w_a \cos(2\pi a t)$ gives
+\begin{equation}\label{eq:poisson}
+2 f_w(t) = \sum_{k \in \mathbb{Z}} \sum_n \widehat{a}_n(k - Pt) \sum_{r \bmod P}^* \chi(r)^n e(kr/P).
+\end{equation}
+On unit rows ($p \nmid k$), the zero mode vanishes and each nonzero mode gives $p\,\overline{\chi(k)}^n t_n = p\,e(-n z_k) t_n$. Replacing $t_n$ by $m_l$ and adding and subtracting $p\widehat{a}_0(k - Pt)$ produces $p\widehat{V}(-z_k, k - Pt) - p\widehat{a}_0(k - Pt)$ up to total replacement error at most $20 p M T^{10} M^{-4} \le p/T$ (using $\sum_k (1 + (k - u)^2)^{-1} \le 10$ and~\eqref{eq:phase-approx}), while the negative part of $\widehat{V}$ costs at most $10 p T^{-70} \le p/T$ by~\eqref{eq:UV-bounds}. On nonunit rows ($p \mid k$), nonzero modes vanish (since $p \nmid n$), while the zero mode contributes $-p\widehat{a}_0(k - Pt)$ if $P \nmid k$ and $(P - p)\widehat{a}_0(k - Pt) \ge -p\widehat{a}_0(k - Pt)$ if $P \mid k$ (since $\widehat{a}_0 \ge 0$). Summing over all $k$ via Poisson summation gives
+\[
+2 f_w(t) \ge -\frac{2p}{T} - p\sum_{k \in \mathbb{Z}} \widehat{a}_0(k - Pt) = -\frac{2p}{T} - p\sum_{j \in \mathbb{Z}} a_0(j)e(Ptj) \ge -\frac{(2 + 65b)p}{T},
+\]
+so $f_w(t) \ge -34 b p/T$ for every $t \in \mathbb{R}$. Applying~\eqref{eq:poisson} at $t = 0$ to $U$ and to $U(1 - U)$ (whose coefficient norms sum to at most $M^4$ via $\|ac\|_* \le 32\|a\|_*\|c\|_*$) and using $p > M^{10}$ and $3 < \pi < 4$ yields
+\begin{equation}\label{eq:mass-var}
+\frac{P}{T} \le \sum_{a > 0} w_a \le \frac{5P}{2T}, \qquad S \coloneqq \sum_{a > 0} w_a(1 - w_a) \le \frac{2P}{T^3}.
+\end{equation}
+
+\section{Discrepancy rounding and proof of \texorpdfstring{Theorem~\ref{thm:upper}}{Theorem 2}}\label{sec:every-n}
+
+\begin{lemma}[Rectangular discrepancy with entropy]\label{lem:disc}
+Every real $m \times v$ matrix ($m \ge v \ge 1$) with entries in $[-1, 1]$ admits signs $\varepsilon \in \{\pm 1\}^v$ whose signed row sums all have modulus at most $2^{12}\sqrt{v\log_2(4m/v)}$.
+\end{lemma}
+
+\begin{proof}
+Set $Q = 4m/v \ge 4$ and $D = 16\sqrt{v\log_2 Q}$. For uniform $\varepsilon \in \{\pm 1\}^v$, Hoeffding's bound $\Pr(|R| \ge t) \le 2e^{-t^2/(2v)}$ implies that the nearest integer $Z = \operatorname{round}(R/D)$ satisfies $\Pr(|Z| \ge j) \le 2Q^{-32j}$ ($j \ge 1$) and $\mathbb{E}|Z| \le 4Q^{-32}$. Comparing $Z$ against the geometric law proportional to $Q^{-4|j|}$ bounds its entropy in bits by $\log_2\frac{1 + Q^{-4}}{1 - Q^{-4}} + 4\log_2 Q\,\mathbb{E}|Z| \le 8Q^{-4} + 16Q^{-31} \le 1/(4Q)$. Summing over $m$ rows gives joint entropy at most $v/16$, so some outcome holds at least $2^{15v/16}$ sign vectors. Since a Hamming ball of radius $v/4$ has size at most $3^{v/4}(4/3)^v < 2^{15v/16}$, two vectors in that outcome differ in more than $v/4$ coordinates; half their difference colors those coordinates at row cost at most $D$. Iterating on the remaining at most $(3/4)^j v$ coordinates yields total cost at most $D\sum_{j \ge 0} (7/8)^j (1 + j) = 64 D \le 2^{12}\sqrt{v\log_2 Q}$.
+\end{proof}
+
+To round the weights $w_a$ ($1 \le a \le N \coloneqq PX$) to $0$-$1$ indicators of a set $S_p$, note that any cosine polynomial of degree at most $N$ has supremum at most $3$ times its maximum on the $m = 8N$ uniform grid (by exact reproduction via grid convolution against $2\mathcal{F}_{2N} - \mathcal{F}_N$ without aliasing, since $3N < m$). Write $w_a = c_a + \sigma_a u_a$ with $c_a \in \{0, 1\}$ nearest and $u_a = \min(w_a, 1 - w_a)$, so $U_0 = \sum u_a \le 2S$. Truncating $u_a$ to fine dyadics and rounding odd numerators by $\pm \Delta$ via Lemma~\ref{lem:disc} as $\Delta = 2^{-j}$ doubles up to $1$ (flipping all signs if needed so $\sum u_a$ never increases, keeping active count $v \le \min(N, U_0/\Delta)$ and $w_a \in [0, 1]$), summing the small-$\Delta$ and large-$\Delta$ scales and passing to the zero-truncation limit produces $S_p \subset [1, PX]$ satisfying
+\[
+\Bigl\|\sum_{a \in S_p} \cos(2\pi a t) - f_w(t)\Bigr\|_\infty \le 2^{17}\sqrt{U_0\log_2(32N/U_0)} \le 2^{17}\sqrt{(4P/T^3)(3 + 6b)} \le \frac{p}{T},
+\]
+using~\eqref{eq:mass-var} and $2^{36}(3 + 6b) \le T$. Combining this with $f_w(t) \ge -34bp/T$ and evaluating at $t = 0$ proves~\eqref{eq:block}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Given $n \ge 2^{(2^{1024B})^6}$, choose the largest integer $b \ge 1024$ with $n \ge 2^{M^6}$. Initialize remainder $m = n$. While $m \ge \sqrt{n}$, put $Y = \lfloor \sqrt{mT}/64 \rfloor \ge 2^{M^4}$ (as $n^{1/4}/128 \ge 2^{M^4}$). By~\eqref{eq:block}, pick a prime $\sqrt{mT}/64 < p \le \sqrt{mT}/4$ and a block $S_p$ with $m/8192 \le |S_p| \le 3m/16$ and $D(S_p) \le 32b\sqrt{m/T}$. Dilate each new block by an integer larger than all previously used frequencies (keeping all frequencies distinct and preserving each depth) and update $m \gets m - |S_p|$. Because $\sqrt{m}$ decays by at most $\sqrt{1 - 1/8192} \le 1 - 1/16384$ per step, the sum of block depths is at most $2^{19} b\sqrt{n/T}$.
+
+For the final remainder $0 < m < \sqrt{n}$, pick the largest $k$ with $\binom{k}{2} \le m$ and take the Sidon difference set $\{2^j - 2^i : 0 \le i < j < k\}$ (depth at most $k/2$ by $|\sum_{j=0}^{k-1} e^{i 2^j t}|^2 - k = 2\sum \cos((2^j - 2^i)t)$), padded with fewer than $k$ fresh frequencies and dilated disjointly, adding depth at most $4\sqrt{m} < 4n^{1/4}$. The resulting $n$-element set $S$ satisfies $D(S) \le 2^{19} b\sqrt{n/T} + 4n^{1/4} \le 2^{20} b\sqrt{n/T}$. By maximality of $b$, $\log_2 n < (2T)^{6B}$; since $6B/2^{35} \le 1/4$ and $2^{20} b(2T)^{1/4} \le \sqrt{T}$ for $b \ge 1024$, we conclude $D(S) \le \sqrt{n}/(\log_2 n)^{1/2^{35}}$.
+\end{proof}
+
+\section{Finite specifications, simple template limits, and verification receipts}\label{sec:verify}
+
+Both theorems are accompanied by exact finite checks in \texttt{verify\_chowla\_cosine.py}. First, replacing the existence of each block $S_p$ at step $m \ge \sqrt{n}$ by the lexicographically first subset $S \subset \{1, \dots, D\}$ ($D = m T^4$) satisfying $m/8192 \le |S| \le 3m/16$ and $\sum_{a \in S} T_a(j/D^4) \ge -32b\sqrt{m/T}$ on the integer Chebyshev grid $-D^4 \le j \le D^4$ (whose derivative bound $D^3$ adds at most $1/D \le b\sqrt{m/T}$) yields a purely finite integer specification of an $n_*$-element set ($n_* = 2^{2^{6144B}}$) with ratio $< 2^{-482} < 2^{-480}$. As a small concrete exercise in exact certification, for $S = \{1, 2, 4, 6, 7, 8\}$ the script evaluates all $4{,}608$ degree-$8$ Bernstein coefficients of $\sum_{a \in S} T_a(x)$ across $512$ subintervals of $[-1, 1]$ (with exact inverse conversion back to the power basis), finding minimum coefficient $-50187598112146203/31525197391593472$ at $(j, r) = (226, 3)$ and certifying $D(S) < 199/125 < (13/20)\sqrt{6}$.
+
+In addition, the script checks three illustrative obstructions for elementary templates that fail to beat $\sqrt{n}/2$ without the positive-transform mechanism above: (i) any weighted vector sum of squares $\|P(x)\|^2$ realizing $2n$ signed frequencies with coefficient $1/2$ and at most two ordered difference representations each still satisfies $L = \sum_\beta \|v_\beta\|^2 > \sqrt{n}/2$ by Cauchy--Schwarz; (ii) direct products $(C + F_A)(D + F_B)$ of nonempty $0$-$1$ symmetric exponential sums have on-axis coefficients $C, D > 1$, preventing $0$-$1$ frequency realization without overlap; and (iii) the $8\binom{k}{4}$ signed four-term sums of lacunary powers $1, B, \dots, B^{k-1}$ ($B = 2k^5$) equal $8 e_4(\cos(B^j t))$, achieving $(-2 + o(1))k^2$ at the optimal sign choice $d \approx \sqrt{3k}$.
+
+The standalone script \texttt{verify\_chowla\_cosine.py} (583 lines; imports restricted to \texttt{ast}, \texttt{collections}, \texttt{fractions}, \texttt{itertools}, \texttt{math}, and \texttt{pathlib}) enforces via AST self-inspection zero floating-point literals, zero true-division operators, zero slash characters, and zero \texttt{assert} statements. Both normal and optimized (\texttt{-O}) replays under a $235\,\mathrm{MB}$ address-space limit produced byte-identical output:
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 verify_chowla_cosine.py
+prlimit --as=235000000:235000000 python3 -O verify_chowla_cosine.py
+\end{verbatim}
+Table~\ref{tab:receipts} records the resulting cryptographic digests and runtime measurements.
+
+\begin{table}[!ht]
+\centering
+\caption{Independent replay receipts for \texttt{verify\_chowla\_cosine.py} (CPython 3.14.4, Linux).}\label{tab:receipts}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Artifact / run & Verified measurement / SHA-256 digest \\
+\midrule
+\texttt{verify\_chowla\_cosine.py} & {\scriptsize\texttt{2f2b50e52d48b06449afe700b2d205e00968f051d381f54a3be7288547c4bbab}} \\
+Normal replay (\texttt{prlimit -{-}as=235000000:235000000}) & Exit $0$, $5.76\,\mathrm{s}$, peak RSS $20{,}844\,\mathrm{KiB}$ \\
+Optimized replay (\texttt{python3 -O}, same cap) & Exit $0$, $5.73\,\mathrm{s}$, peak RSS $20{,}948\,\mathrm{KiB}$ \\
+Shared stdout SHA-256 (byte-identical) & {\scriptsize\texttt{e52b0531d1317a28215f676cc70a552d500d60b18ccab127bf4372faf8b1eedb}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bed25}
+B.~Bedert, \emph{Polynomial bounds for the Chowla cosine problem}, preprint \href{https://arxiv.org/abs/2509.05260v3}{arXiv:2509.05260v3} (2025).
+
+\bibitem{Bu26}
+B.~Bu, F.~Khan, H.~Yi, J.~Barreto, A.~Jha, I.~Chandupatla, and M.~Nagpal, \emph{A half-constant upper bound for Chowla's cosine problem}, preprint \href{https://arxiv.org/abs/2610.17160v4}{arXiv:2610.17160v4} (2 December 2026).
+
+\bibitem{Ruz04}
+I.~Z.~Ruzsa, \emph{Negative values of cosine sums}, Acta Arith.\ \textbf{111} (2004), no.~2, 179--186.
+
+\bibitem{Sha26}
+A.~Shankar, \emph{A quarter-power bound for Chowla's cosine problem}, preprint \href{https://arxiv.org/abs/2611.11144v1}{arXiv:2611.11144v1} (8 November 2026).
+
+\bibitem{Zha26}
+S.~Zhang (repository; prime-square counterexample manuscript), \emph{A prime-square counterexample to Chowla's cosine conjecture}, GitHub commit \texttt{23b05e1a} (26 November 2026), \href{https://github.com/shengtongz/chowla-cosine-counterexample/blob/23b05e1a1668ee82b595de99a9e870db95adb927/manuscript/chowla_prime_square.pdf}{chowla\_prime\_square.pdf}; listing \href{https://aixiv.online/abs/2611.03101}{aiXiv:2611.03101}.
+
+\end{thebibliography}
+
+\end{document}
