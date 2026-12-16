@@ -1,0 +1,350 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\isqrt}{isqrt}
+\DeclareMathOperator{\pos}{pos}
+
+\hypersetup{
+  pdftitle={Six Exact-Integer Certified Lower Bounds for Oriented Percolation in Dimensions Two, Three, and Four},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={oriented percolation, critical probability, competing-parent operator, matrix product states, positive semidefinite certificates, topological DAG factorization}
+}
+
+\title[Exact-Integer Lower Bounds for Oriented Percolation ($d = 2, 3, 4$)]{Six Exact-Integer Certified Lower Bounds for Oriented Percolation in Dimensions Two, Three, and Four}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 60K35; Secondary 82B43, 65G20}
+\keywords{oriented percolation, critical probability, competing-parent operator, matrix product states, positive semidefinite certificates, topological DAG factorization}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with witness discovery, independent two-family adversarial auditing, exposition, and exact verification scripting. Every matrix positive-definiteness check, adaptive prefix-tree leaf bound, multidimensional ceiling-DAG sweep, and final rational bound is independently verified with zero floating-point arithmetic in the certification inequalities by the bundled standalone Python script \texttt{verify\_oriented\_percolation\_d234.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish six rigorous lower bounds with exact integer certificates for the critical probabilities of oriented bond and site percolation on the positive hypercubic lattices in dimensions $d = 2, 3, 4$:
+$p_c^{\to,\mathrm{bond}}(\mathbb{L}^2) \ge 16800000/26199083 > 0.64124381$,
+$p_c^{\to,\mathrm{site}}(\mathbb{L}^2) \ge 68000000/96997769 > 0.70104705$,
+$p_c^{\to,\mathrm{bond}}(\mathbb{L}^3) \ge 806410375/2169397123 > 0.37172095$,
+$p_c^{\to,\mathrm{site}}(\mathbb{L}^3) \ge 1055702179/2512727509 > 0.42014192$,
+$p_c^{\to,\mathrm{bond}}(\mathbb{L}^4) \ge 615747836/2344545589 > 0.26262992$, and
+$p_c^{\to,\mathrm{site}}(\mathbb{L}^4) \ge 15810755/54068513 > 0.29242074$.
+The proof unifies a general $d$-dimensional finite-window competing-parent operator and thinning bound with two exact-integer certification engines: (i) joint adaptive prefix-tree matrix-product-state and positive-semidefinite chains with an exact shifted-seminorm bound, certifying $2^{60}$ bond states and $2^{56}$ site states in two dimensions; and (ii) a universally acyclic in-place topological DAG factorization with monotone integer-ceiling sweeps, certifying every state across $2^{21}$ configurations in three dimensions and $2^{18}$ configurations in four dimensions. All six certificates are bundled in a standalone standard-library Python verifier that ran below $240{,}000{,}000$ bytes of virtual memory with zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $d \ge 2$ and let $\mathbb{L}^d = \mathbb{Z}_+^d$ be the $d$-dimensional positive hypercubic lattice with directed nearest-neighbor steps $e_1, \dots, e_d$. In oriented bond percolation at parameter $p \in (0, 1)$, each directed edge $(u, u + e_r)$ ($u \in \mathbb{Z}_+^d$, $1 \le r \le d$) is independently open with probability $p$; in oriented site percolation, each vertex $u \in \mathbb{Z}_+^d \setminus \{0\}$ is independently open with probability $p$, while the origin $0$ is fixed open (for $p > 0$, conditioning on $0$ open divides survival probabilities by $p$ and leaves the critical threshold unchanged). Let $p_c^{\to,\mathrm{bond}}(\mathbb{L}^d)$ and $p_c^{\to,\mathrm{site}}(\mathbb{L}^d)$ denote the infimum of parameters $p$ for which an infinite directed open path from $0$ exists with positive probability.
+
+Building on the preferred-incoming-path and finite-type framework of Couronn\'e \cite{Couronne25} (see also high-dimensional asymptotic bounds of Cox and Durrett \cite{CD83} and our earlier two-dimensional $k = 36$ certificate \cite{Correia26}), we establish six exact-integer certified lower bounds across dimensions $d = 2, 3, 4$.
+
+\begin{theorem}[Six certified lower bounds]\label{thm:six}
+The critical probabilities of oriented bond and site percolation on $\mathbb{L}^d$ ($d = 2, 3, 4$) satisfy
+\begin{align*}
+  p_c^{\to,\mathrm{bond}}(\mathbb{L}^2) &\ge \frac{16800000}{26199083} > 0.64124381, &
+  p_c^{\to,\mathrm{site}}(\mathbb{L}^2) &\ge \frac{68000000}{96997769} > 0.70104705, \\
+  p_c^{\to,\mathrm{bond}}(\mathbb{L}^3) &\ge \frac{806410375}{2169397123} > 0.37172095, &
+  p_c^{\to,\mathrm{site}}(\mathbb{L}^3) &\ge \frac{1055702179}{2512727509} > 0.42014192, \\
+  p_c^{\to,\mathrm{bond}}(\mathbb{L}^4) &\ge \frac{615747836}{2344545589} > 0.26262992, &
+  p_c^{\to,\mathrm{site}}(\mathbb{L}^4) &\ge \frac{15810755}{54068513} > 0.29242074.
+\end{align*}
+Moreover, for every parameter $q$ strictly below the respective rational lower bound, the probability of reaching level $n$ decays exponentially in $n$.
+\end{theorem}
+
+Table~\ref{tab:summary} compares our six exact rational bounds against Couronn\'e's published two- and three-dimensional bounds \cite{Couronne25}, our earlier $k = 36$ two-dimensional fractions \cite{Correia26}, and the elementary four-dimensional path-counting baseline $1/4$ (note that a two-step inclusion-exclusion union bound already gives $p_c^{\to,\mathrm{bond}}(\mathbb{L}^4) > 0.252$ and $p_c^{\to,\mathrm{site}}(\mathbb{L}^4) > 0.262$, both well below our certified values). We make no claim of exhaustive priority beyond the cited comparisons.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of the six exact-integer certified lower bounds versus published comparison values and earlier two-dimensional fractions.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Comparison value & Earlier $k=36$ & Certified rational bound & Strict decimal & State space \\
+\midrule
+2D Bond ($\mathbb{L}^2$) & $0.636893$ \cite{Couronne25} & $5440000/8499343$ & $16800000/26199083$ & $> 0.64124381$ & $2^{60}$ \\
+2D Site ($\mathbb{L}^2$) & $0.6967$ \cite{Couronne25}   & $40228125/57468037$ & $68000000/96997769$ & $> 0.70104705$ & $2^{56}$ \\
+3D Bond ($\mathbb{L}^3$) & $0.360684$ \cite{Couronne25} & none & $806410375/2169397123$ & $> 0.37172095$ & $2^{21}$ \\
+3D Site ($\mathbb{L}^3$) & $0.41507$ \cite{Couronne25}  & none & $1055702179/2512727509$ & $> 0.42014192$ & $2^{21}$ \\
+4D Bond ($\mathbb{L}^4$) & $1/4$ (path-counting)        & none & $615747836/2344545589$ & $> 0.26262992$ & $2^{18}$ \\
+4D Site ($\mathbb{L}^4$) & $1/4$ (path-counting)        & none & $15810755/54068513$ & $> 0.29242074$ & $2^{18}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Against published high-precision numerical estimates, namely $0.644700185(5)$ (2D bond) and $0.70548522(4)$ (2D site) of Turban \cite{Turban03}, and $0.38222462(6)$ (3D bond), $0.43531411(10)$ (3D site), $0.26835628(5)$ (4D bond), and $0.30339538(5)$ (4D site) of Wang et al.\ \cite[Table~IV]{Wang13}:
+\begin{itemize}
+  \item 2D bond ($0.6412438175\dots$) reaches $\approx 99.46\%$ of the quoted estimate (approximate gain $+0.00435082$ over \cite{Couronne25} and $+0.00119435$ over \cite{Correia26});
+  \item 2D site ($0.7010470519\dots$) reaches $\approx 99.37\%$ of the quoted estimate (approximate gain $+0.00434705$ over \cite{Couronne25} and $+0.00103837$ over \cite{Correia26});
+  \item 3D bond ($0.3717209571\dots$) reaches $\approx 97.25\%$ of the quoted estimate, closing $\approx 51.2\%$ of the gap $0.38222 - 0.360684 = 0.021536$ over \cite{Couronne25};
+  \item 3D site ($0.4201419275\dots$) breaks $0.42$, reaches $\approx 96.52\%$ of the quoted estimate, and closes $\approx 25.1\%$ of the gap $0.43531 - 0.41507 = 0.02024$ over \cite{Couronne25};
+  \item 4D bond ($0.2626299266\dots$) and 4D site ($0.2924207477\dots$) reach $\approx 97.87\%$ and $\approx 96.38\%$ of the quoted estimates, exceeding $1/4$ by $\approx +0.01262993$ and $\approx +0.04242075$.
+\end{itemize}
+
+\section{Generalized \texorpdfstring{$d$}{d}-dimensional competing-parent operator and thinning}\label{sec:operator}
+
+A vertex $v \in \mathbb{Z}_+^d$ at level $|v| := v_1 + \cdots + v_d = n$ is \emph{reached} if there exists a directed open path of length $n$ from $0$ to $v$. Fix the strict priority order on incoming step directions $e_d \succ e_{d-1} \succ \cdots \succ e_1$. For every reached vertex $v \ne 0$, define its \emph{unique ancestral parent} as $v - e_r$ where $r \in \{1, \dots, d\}$ is the largest index such that $v - e_r$ is reached and the step $(v - e_r) \to v$ is open. Following unique ancestral parents back to $0$ yields a unique \emph{ancestral path} $\gamma(v) = (a_0, \dots, a_n)$ encoded by a step word $\omega = (s_1, \dots, s_n) \in \{0, \dots, d-1\}^n$, where step $s$ advances by $e_{d - s}$.
+
+We parameterize the ambient level hyperplane $\{u \in \mathbb{Z}^d : |u| = |a_t|\}$ relative to an anchor $a_t \in \mathbb{Z}_+^d$ by vectors $z = (z_1, \dots, z_{d-1}) \in \mathbb{Z}^{d-1}$ via
+\[
+  \psi(a_t, z) := a_t + \sum_{r=1}^{d-1} z_r(e_r - e_d).
+\]
+Points of the ambient hyperplane outside the nonnegative orthant $\mathbb{Z}_+^d$ are declared unreached; because every positive basis step out of a reached vertex remains in $\mathbb{Z}_+^d$, no marked parent can send a forward step outside $\mathbb{Z}_+^d$, and no random variables outside $\mathbb{Z}_+^d$ are needed.
+
+Let $W = \{z^{(0)}, \dots, z^{(k-1)}\} \subset \mathbb{Z}^{d-1} \setminus \{0\}$ be a finite window of $k = |W|$ distinct nonzero offsets. Let $\tilde{e}_1, \dots, \tilde{e}_{d-1}$ be the standard basis of $\mathbb{Z}^{d-1}$. For each step $s \in \{0, \dots, d-1\}$, define the shift vector $\sigma_0 = 0$ and $\sigma_s = \tilde{e}_{d-s}$ ($1 \le s \le d-1$), so $a_{t+1} = a_t + e_{d-s} = \psi(a_t + e_d, \sigma_s)$ and offset $z \in W$ relative to $a_{t+1}$ corresponds to target offset $\tau = z + \sigma_s$ relative to $a_t + e_d$. The $d$ incoming lattice parents of $\psi(a_t + e_d, \tau)$ have level-$t$ offsets relative to $a_t$ given by
+\[
+  \mathcal{P}(\tau) := \{\tau\} \cup \{\tau - \tilde{e}_r : 1 \le r \le d-1\},
+\]
+and the \emph{preferred competitors} to $a_t \to a_{t+1}$ (higher-priority incoming directions $e_{d-r}$ with $0 \le r < s$) have level-$t$ offsets
+\[
+  C_s := \{\sigma_s - \sigma_r : 0 \le r < s\},
+\]
+with $C_0 = \emptyset$ and $|C_s| = s$, $0 \notin C_s$ for $s \ge 1$.
+
+Fix a deterministic step word $\omega = (s_1, \dots, s_n)$ before exposing randomness. Maintain the anchor $a_t$ (always marked) and a binary state $X^{(t)} \in \{0, 1\}^W$ starting from $X^{(0)} = \mathbf{0}$. At step $t \to t+1$ with $s = s_{t+1}$ and $X^{(t)} = x$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Pass event $E_t$:} letting $m_s(x) := \sum_{u \in C_s \cap W} x_u$, in the bond model edge $(a_t, a_{t+1})$ is open and every marked competitor $u \in C_s \cap W$ has closed edge $(\psi(a_t, u), a_{t+1})$; in the site model vertex $a_{t+1}$ is open and $m_s(x) = 0$. The conditional pass probability is
+  \[
+    c_s(x) := \begin{cases}
+      p(1 - p)^{m_s(x)} & \text{(bond)}, \\
+      p\,\mathbf{1}_{\{m_s(x) = 0\}} & \text{(site)}.
+    \end{cases}
+  \]
+  \item \emph{Next window marks $Y^{(s)} \in \{0, 1\}^W$:} for each $z \in W$, let
+  \[
+    N_{s, z}(x) := \mathbf{1}_{\{0 \in \mathcal{P}(z + \sigma_s)\}} + \sum_{u \in \mathcal{P}(z + \sigma_s) \cap W} x_u,
+  \]
+  and set $Y^{(s)}_z = 1$ if and only if at least one marked parent in $\mathcal{P}(z + \sigma_s) \cap (W \cup \{0\})$ has an open connection to $\psi(a_t + e_d, z + \sigma_s)$, with conditional probability
+  \[
+    h_{s, z}(x) := \begin{cases}
+      1 - (1 - p)^{N_{s, z}(x)} & \text{(bond)}, \\
+      p\,\mathbf{1}_{\{N_{s, z}(x) \ge 1\}} & \text{(site)}.
+    \end{cases}
+  \]
+\end{enumerate}
+Because $0 \notin W$ and distinct $z \in W$ map to distinct target vertices at level $t + 1$ with disjoint fresh incoming edge sets (bond) or vertex indicators (site), conditional on the level-$t$ filtration along a live prefix with $X^{(t)} = x$, the pass indicator $\mathbf{1}_{E_t}$ and all $k$ Bernoulli variables $\{Y^{(s)}_z : z \in W\}$ are mutually independent. This defines the nonnegative linear operator $T_W(p)$ on $\mathbb{R}^{\{0, 1\}^W}$ (at all states $x$, including those of probability zero) by
+\begin{equation}\label{eq:TW}
+  \bigl(T_W(p) f\bigr)(x) := \sum_{s=0}^{d-1} c_s(x)\,\mathbb{E}\bigl[f(Y^{(s)}) \mid X = x\bigr].
+\end{equation}
+
+\begin{theorem}[Competing-parent thinning bound]\label{thm:op}
+Let $d \ge 2$, let $W \subset \mathbb{Z}^{d-1} \setminus \{0\}$ be finite, and let $p \in (0, 1)$. If there exist a strictly positive vector $v : \{0, 1\}^W \to (0, \infty)$ and $\rho \in (0, 1)$ such that $(T_W(p) v)(x) \le \rho\,v(x)$ for all $x \in \{0, 1\}^W$, then for every $q < p/\rho$ the level-$n$ reachability probability $\Pr_q(R_n)$ decays exponentially in $n$, and hence $p_c(\mathbb{L}^d) \ge p/\rho$.
+\end{theorem}
+
+\begin{proof}
+Work on a single percolation configuration. For any fixed word $\omega = (s_1, \dots, s_n)$, discard $\omega$ at the first step where $E_t$ fails. On the same configuration, removing parents can remove next marks but cannot create a spurious mark or turn a passing step into failure. By induction on $t$, along any passing prefix $(s_1, \dots, s_t)$, the anchor $a_t$ and every vertex with $X^{(t)}_z = 1$ are genuinely reached at level $t$. Now if $R_n$ occurs, select any reached level-$n$ vertex $v^*$ and its unique ancestral word $\omega^*$: at every step $t$, $a_t \to a_{t+1}$ is open, and no marked competitor $u \in C_{s_{t+1}} \cap W$ can have an open connection to $a_{t+1}$ (otherwise $u$, being genuinely reached, would be a higher-priority reached parent of $a_{t+1}$). Thus $\omega^*$ passes every step, giving the event inclusion $R_n \subseteq \bigcup_{\omega \in \{0, \dots, d-1\}^n} \{\omega \text{ passes}\}$ without conditioning fresh variables on $\omega^*$. By a union bound and induction over the step kernels,
+\[
+  \Pr_p(R_n) \le \sum_{\omega \in \{0, \dots, d-1\}^n} \Pr_p(\omega \text{ passes}) = \bigl(T_W(p)^n \mathbf{1}\bigr)(\mathbf{0}).
+\]
+With $v_{\min} = \min_x v(x) > 0$, nonnegativity of $T_W(p)$ yields $\mathbf{1} \le v/v_{\min}$ and $(T_W(p)^n \mathbf{1})(\mathbf{0}) \le \rho^n v(\mathbf{0})/v_{\min}$. At a minimizer of $v$, the $s = 0$ term alone gives $\rho \ge p$, so $p/\rho \le 1$.
+
+For $q \in [p, p/\rho)$, independently retain each open $q$-bond (or noninitial open $q$-site) with probability $p/q$, obtaining law $\Pr_p$. On $R_n$, measurably select the lexicographically first open directed path of length $n$ before thinning; since it uses $n$ distinct bonds (or $n$ distinct noninitial sites), it survives thinning with probability $(p/q)^n$. Hence $\Pr_p(R_n) \ge (p/q)^n \Pr_q(R_n)$, giving $\Pr_q(R_n) \le (q\rho/p)^n v(\mathbf{0})/v_{\min} \to 0$ exponentially fast. For $q < p$, monotonicity gives $\Pr_q(R_n) \le \Pr_p(R_n)$. Thus $p_c(\mathbb{L}^d) \ge p/\rho$.
+\end{proof}
+
+\section{Joint adaptive prefix-tree MPS+PSD certification in 2D}\label{sec:2d}
+
+For $d = 2$ with one-sided window $W = \{1, \dots, k\} \subset \mathbb{Z} \setminus \{0\}$, represent $v : \{0, 1\}^k \to \mathbb{R}$ as a matrix product state (MPS) of bond dimensions $r_0 = 1, r_1, \dots, r_{k-1}, r_k = 1$:
+\[
+  v(x_1, \dots, x_k) = V_1(x_1) V_2(x_2) \cdots V_k(x_k), \qquad V_i(b) \in \mathbb{Q}^{r_{i-1} \times r_i}.
+\]
+Setting $x_0 = 1$, $x_{k+1} = 0$, $c(0) = p$, $c(1) = p(1-p)$ (bond) or $0$ (site), and $B_i(a, b) := (1 - h(a, b)) V_i(0) + h(a, b) V_i(1)$ where $h(a, b) = 1 - (1 - p)^{a+b}$ (bond) or $p\,\mathbf{1}_{\{a+b>0\}}$ (site), conditional independence yields
+\[
+  (T_k v)(x) = p \prod_{i=1}^k B_i(x_{i-1}, x_i) + c(x_1) \prod_{i=1}^k B_i(x_i, x_{i+1}).
+\]
+Consequently the residual $r(x) := (1 - \delta)v(x) - (T_k v)(x)$ contracts as
+\[
+  r(x_1, \dots, x_k) = A_1(x_1) A_2(x_1, x_2) \cdots A_{k-1}(x_{k-2}, x_{k-1}) A_k(x_{k-1}, x_k),
+\]
+where $n_i = 2r_i + r_{i-1}$ ($1 \le i < k$), $A_1(b) = [(1-\delta)V_1(b) \mid -p B_1(1, b) \mid -c(b)]$ ($1 \times n_1$),
+\[
+  A_i(a, b) = \diag\bigl(V_i(b),\, B_i(a, b),\, B_{i-1}(a, b)\bigr) \quad (2 \le i \le k - 1,\; n_{i-1} \times n_i),
+\]
+and $A_k(a, b) = [V_k(b)^{\mathsf{T}},\; B_k(a, b)^{\mathsf{T}},\; (B_{k-1}(a, b) B_k(b, 0))^{\mathsf{T}}]^{\mathsf{T}}$ ($n_{k-1} \times 1$).
+
+A global residual maximum and a global positive lower bound for $v$ may come from different states. To certify $k = 60$ (bond) and $k = 56$ (site), we certify a local residual bound and a local positive lower bound for $v$ on each prefix cylinder, subdividing adaptively when necessary. Fix start depth $d_0 = 14$ and construct two backward-inductive symmetric matrix chains for $i = k-1, \dots, d_0$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Lower-bound chain $H_i \in \mathbb{Q}^{(r_i+1)\times(r_i+1)}$:} set $H_k = \mathbf{1}\mathbf{1}^{\mathsf{T}}$ ($2 \times 2$). Certify for each $b \in \{0, 1\}$,
+  \[
+    H_i \succ \diag(V_{i+1}(b), 1)\,H_{i+1}\,\diag(V_{i+1}(b), 1)^{\mathsf{T}}.
+  \]
+  By backward induction, $H_\ell \succ 0$ (with leading block $H_{\ell,00} \succ 0$) and for every suffix $y \in \{0, 1\}^{k-\ell}$, setting $w_\ell(y) = V_{\ell+1}(y_1)\cdots V_k(y_{k-\ell})$ and $\widehat{w}_\ell(y) = [w_\ell(y)^{\mathsf{T}}, 1]^{\mathsf{T}}$, we have $H_\ell \succeq \widehat{w}_\ell(y)\widehat{w}_\ell(y)^{\mathsf{T}}$.
+  \item \emph{Residual-bound chain $Q_i(a) \in \mathbb{Q}^{n_i \times n_i}$ ($a \in \{0, 1\}$):} certify $Q_{k-1}(a) \succ A_k(a, b) A_k(a, b)^{\mathsf{T}}$ and, for $i = k-2, \dots, d_0$ and $a, b \in \{0, 1\}$,
+  \[
+    Q_i(a) \succ A_{i+1}(a, b)\,Q_{i+1}(b)\,A_{i+1}(a, b)^{\mathsf{T}}.
+  \]
+  By backward induction, $Q_\ell(a) \succ 0$ and for every suffix $y = (y_1, \dots, y_{k-\ell})$ (with $y_0 := a$), setting $r_\ell(a, y) := \prod_{j=1}^{k-\ell} A_{\ell+j}(y_{j-1}, y_j)$, we have $Q_\ell(a) \succeq r_\ell(a, y) r_\ell(a, y)^{\mathsf{T}}$.
+\end{enumerate}
+
+All strict positive-definiteness conditions $M \succ 0$ are cleared of denominators and certified by exact integer lower-bound Schur complement elimination (\texttt{positive\_definite}): for symmetric integer $M = \bigl(\begin{smallmatrix} C & z \\ z^{\mathsf{T}} & a \end{smallmatrix}\bigr)$ with $C \in \mathbb{Z}^{j \times j}$, checking $a > 0$ and recursing on $C - \lfloor z z^{\mathsf{T}}/a \rfloor - j I$ is sound because $R = z z^{\mathsf{T}}/a - \lfloor z z^{\mathsf{T}}/a \rfloor$ has entries in $[0, 1)$ (even for negative products under Python floor division), so $u^{\mathsf{T}} R u \le \|u\|_1^2 \le j \|u\|_2^2$ and $C - z z^{\mathsf{T}}/a \succeq C - \lfloor z z^{\mathsf{T}}/a \rfloor - j I$.
+
+\begin{lemma}[Exact shifted-seminorm upper bound]\label{lem:shift}
+Let $M \in \mathbb{Z}^{n \times n}$ be symmetric positive semidefinite, let $R_{\ell_1} := \isqrt(\sum_{i,j=1}^n |M_{ij}|) + 1$, let $u \in \mathbb{Z}^n$, and let $s \ge 0$ be an integer. Set $\tilde{u}_j := \lfloor u_j / 2^s \rfloor$ (\texttt{u\_j >> s} in Python) and $q_{\mathrm{sh}} := \tilde{u} M \tilde{u}^{\mathsf{T}} \ge 0$. Then
+\begin{equation}\label{eq:shift}
+  u M u^{\mathsf{T}} \le \Bigl(2^s\bigl(\isqrt(q_{\mathrm{sh}}) + 1 + R_{\ell_1}\bigr)\Bigr)^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $r_j = u_j - 2^s \tilde{u}_j$. By definition of floor division, $0 \le r_j < 2^s$ for every $j$ (regardless of the sign of $u_j$). Hence
+\[
+  r M r^{\mathsf{T}} = \sum_{i,j} r_i r_j M_{ij} \le 2^{2s} \sum_{i,j} |M_{ij}| < (2^s R_{\ell_1})^2.
+\]
+Since $M \succeq 0$, $\|x\|_M := \sqrt{x M x^{\mathsf{T}}}$ satisfies the triangle inequality, so $\|u\|_M \le 2^s \sqrt{q_{\mathrm{sh}}} + \|r\|_M < 2^s(\isqrt(q_{\mathrm{sh}}) + 1 + R_{\ell_1})$. Squaring yields \eqref{eq:shift}.
+\end{proof}
+
+In \texttt{sym\_quad\_upper}, choosing $s = \max(0, \max_j \operatorname{bit\_length}(|u_j|) - 96)$ keeps each shifted magnitude bounded by $2^{96}$; the lemma supplies an exact absolute upper bound with no uniform relative accuracy assumed.
+
+\begin{theorem}[Joint adaptive prefix-tree certificate]\label{thm:2d}
+Fix integers $0 < e < d_{\mathrm{ppm}} < 10^6$, $p = M/N$, $\delta = d_{\mathrm{ppm}}/10^6$, $\varepsilon = e/10^6$, and $\rho = 1 - \delta + \varepsilon \in (0, 1)$, with exact scales $S = 2^{42}$, $E = F = 2^{60}$, $D = N^2 S$, $K_0 = 10^6 N^2 D$, and $K_q(\ell) = K_0 D^{\ell - 1}$. Suppose the backward chains $H_i$ and $Q_i(a)$ ($d_0 \le i \le k-1$) pass the strict PD checks above, and a finite binary prefix tree $\mathcal{T}$ with roots $(1, 0), (1, 1)$ partitions $\{0, 1\}^k$ such that every leaf prefix $\pi = (x_1, \dots, x_\ell) \in \mathcal{L}(\mathcal{T})$ passes:
+\begin{itemize}
+  \item \emph{Terminal leaf ($\ell = k$):} $v(\pi) > 0$ and $|r(\pi)| < \varepsilon\,v(\pi)$.
+  \item \emph{PSD leaf ($d_0 \le \ell \le k-1$, last bit $a = x_\ell$):} with integer prefix vectors $\widehat{u}_v = S^\ell u_v$, $\widehat{u}_q = K_q(\ell) u_q$, scaled matrices $\widehat{H}_\ell = E H_\ell$, $\widehat{Q}_\ell(a) = F Q_\ell(a)$, $\widehat{b} = \widehat{u}_v \widehat{h}_{\ell, 01}$, $\widehat{c} = \widehat{H}_{\ell, 11}$, and Lemma~\ref{lem:shift} upper bounds $\widehat{a}_{\mathrm{up}} \ge \widehat{u}_v \widehat{H}_{\ell, 00} \widehat{u}_v^{\mathsf{T}}$ and $\widehat{q}_{\mathrm{up}} \ge \widehat{u}_q \widehat{Q}_\ell(a) \widehat{u}_q^{\mathsf{T}}$, there exists $M_{\mathrm{int}} \in \mathbb{Z}_{\ge 1}$ satisfying
+  \[
+    M_{\mathrm{int}}^2 e^2 F K_q(\ell)^2 > 10^{12} S^{2\ell} \widehat{q}_{\mathrm{up}}, \qquad
+    \widehat{c} > E, \qquad \widehat{b} - \widehat{c} M_{\mathrm{int}} > 0, \qquad
+    E(\widehat{b} - \widehat{c} M_{\mathrm{int}})^2 > (\widehat{c} - E)(\widehat{a}_{\mathrm{up}} \widehat{c} - \widehat{b}^2).
+  \]
+\end{itemize}
+Then $v(x) > 0$ and $(T_k(p) v)(x) < \rho\,v(x)$ for all $x \in \{0, 1\}^k$, and hence $p_c(\mathbb{L}^2) \ge p/\rho$.
+\end{theorem}
+
+\begin{proof}
+Every $x \in \{0, 1\}^k$ belongs to a unique leaf cylinder $\pi \in \mathcal{L}(\mathcal{T})$ with suffix $y \in \{0, 1\}^{k-\ell}$. At a terminal leaf ($\ell = k$), the claim is immediate. At a PSD leaf ($d_0 \le \ell \le k-1$), set $m_\pi = M_{\mathrm{int}}/S^\ell > 0$, $a_\pi = u_v H_{\ell, 00} u_v^{\mathsf{T}} \le \widehat{a}_{\mathrm{up}}/(E S^{2\ell})$, $b_\pi = \widehat{b}/(E S^\ell)$, $c_\pi = \widehat{c}/E > 1$, and $\eta_\pi = \sqrt{u_q Q_\ell(a) u_q^{\mathsf{T}}} \le \sqrt{\widehat{q}_{\mathrm{up}}/(F K_q(\ell)^2)}$. The first inequality gives $\eta_\pi < \varepsilon m_\pi$. Since $\diag(u_v, 1) H_\ell \diag(u_v, 1)^{\mathsf{T}} = \bigl(\begin{smallmatrix} a_\pi & b_\pi \\ b_\pi & c_\pi \end{smallmatrix}\bigr) \succeq \bigl(\begin{smallmatrix} v(\pi y)^2 & v(\pi y) \\ v(\pi y) & 1 \end{smallmatrix}\bigr)$, nonnegativity of the determinant of the difference gives $(c_\pi v(\pi y) - b_\pi)^2 \le (c_\pi - 1)(a_\pi c_\pi - b_\pi^2)$. Dividing the fourth inequality by $E^3 S^{2\ell}$ and using $c_\pi > 1$ yields $(b_\pi - c_\pi m_\pi)^2 > (c_\pi - 1)(a_\pi c_\pi - b_\pi^2) \ge (c_\pi v(\pi y) - b_\pi)^2$, so $c_\pi v(\pi y) > c_\pi m_\pi$ and $v(\pi y) > m_\pi > 0$. Finally, $|r(\pi y)| \le \eta_\pi < \varepsilon m_\pi < \varepsilon v(\pi y)$, whence $(T_k v)(\pi y) < (1 - \delta + \varepsilon)v(\pi y) = \rho v(\pi y)$. Applying Theorem~\ref{thm:op} finishes the proof.
+\end{proof}
+
+\section{Universal in-place topological DAG factorization for \texorpdfstring{$d = 3, 4$}{d = 3, 4}}\label{sec:nd}
+
+For $d \in \{3, 4\}$ and finite window $W = \{z^{(0)}, \dots, z^{(k-1)}\} \subset \mathbb{Z}^{d-1} \setminus \{0\}$, let $P_{s, j} := \{q \in \{0, \dots, k-1\} : z^{(q)} \in \mathcal{P}(z^{(j)} + \sigma_s)\}$ be the window parent indices of target $z^{(j)} + \sigma_s$. For each $j$, define the coordinate-averaging operator on $g : \{0, 1\}^k \to \mathbb{R}$ by
+\[
+  (\mathcal{E}_{s, j} g)(x) := (1 - h_{s, j}(x))\,g(x^{(j \leftarrow 0)}) + h_{s, j}(x)\,g(x^{(j \leftarrow 1)}),
+\]
+where $x^{(j \leftarrow b)}$ replaces bit $j$ of $x$ by $b$.
+
+\begin{proposition}[Universal acyclicity]\label{prop:dag}
+For every $d \ge 2$, every finite $W \subset \mathbb{Z}^{d-1} \setminus \{0\}$, and every $s \in \{0, \dots, d-1\}$, the dependency digraph $G_s$ with edges $q \to j$ for $q \in P_{s, j} \setminus \{j\}$ is acyclic. Specifically, the linear potential
+\[
+  \phi_0(z) := \sum_{r=1}^{d-1} z_r \quad (s = 0), \qquad
+  \phi_s(z) := \sum_{\substack{r=1 \\ r \ne d-s}}^{d-1} 2z_r - z_{d-s} \quad (1 \le s \le d-1)
+\]
+satisfies $\phi_s(z^{(q)}) < \phi_s(z^{(j)})$ for every $q \in P_{s, j} \setminus \{j\}$.
+\end{proposition}
+
+\begin{proof}
+Let $q \in P_{s, j} \setminus \{j\}$, so $z^{(q)} \in \mathcal{P}(z^{(j)} + \sigma_s) \setminus \{z^{(j)}\}$. For $s = 0$ ($\sigma_0 = 0$), necessarily $z^{(q)} = z^{(j)} - \tilde{e}_r$ for some $r$, giving $\phi_0(z^{(q)}) - \phi_0(z^{(j)}) = -1$. For $1 \le s \le d-1$ ($\sigma_s = \tilde{e}_c$ with $c = d - s$), either $z^{(q)} = z^{(j)} + \tilde{e}_c$ (potential change $-1$) or $z^{(q)} = z^{(j)} + \tilde{e}_c - \tilde{e}_r$ with $r \ne c$ (potential change $-1 - 2 = -3$); the $r = c$ parent is the excluded self-edge $q = j$.
+\end{proof}
+
+\begin{theorem}[In-place DAG exactness and monotone integer-ceiling recursion]\label{thm:dag}
+Let $(j_1, \dots, j_k)$ order $\{0, \dots, k-1\}$ in nondecreasing $\phi_s(z^{(j)})$ so that $q \in P_{s, j} \setminus \{j\} \implies \pos(q) < \pos(j)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $v : \{0, 1\}^k \to \mathbb{R}$ and $x \in \{0, 1\}^k$, $(\mathcal{E}_{s, j_k} \circ \cdots \circ \mathcal{E}_{s, j_1} v)(x) = \mathbb{E}[v(Y^{(s)}) \mid X = x]$.
+  \item Write $p = M/N$ ($0 < M < N$) and $D = N^d$ (bond) or $D = N$ (site), so $h_{s, j}(x) = H_{s, j}(x)/D$ and $c_s(x) = C_s(x)/D$ with integers $0 \le H_{s, j}(x) \le D$ and $C_s(x) \ge 0$. For any $v \in \mathbb{Z}_{\ge 1}^{2^k}$, define $\widehat{g}_s^{(0)} = v$ and recursively for $t = 1, \dots, k$ ($j = j_t$),
+  \[
+    \widehat{g}_s^{(t)}(x) := \left\lceil \frac{(D - H_{s, j}(x))\,\widehat{g}_s^{(t-1)}(x^{(j \leftarrow 0)}) + H_{s, j}(x)\,\widehat{g}_s^{(t-1)}(x^{(j \leftarrow 1)})}{D} \right\rceil,
+  \]
+  and put $\mathrm{out}(x) := \sum_{s=0}^{d-1} C_s(x)\,\widehat{g}_s^{(k)}(x)$. Then $\mathrm{out}(x) \ge D\,(T_W(p) v)(x)$ for every $x \in \{0, 1\}^k$. In particular, if $\rho := \max_x \frac{\mathrm{out}(x)}{D\,v(x)} < 1$, then $p_c(\mathbb{L}^d) \ge p/\rho$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Set $g^{(t)} = \mathcal{E}_{s, j_t} \cdots \mathcal{E}_{s, j_1} v$. We show by induction on $t$ that $g^{(t)}(x) = \mathbb{E}[v(Y^{(s)}_{j_1}, \dots, Y^{(s)}_{j_t}, x_{j_{t+1}}, \dots, x_{j_k}) \mid X = x]$ (entries placed in their respective slots). At step $t$ with $j = j_t$, topological ordering ensures $j_t \notin P_{s, j_r}$ for every $r < t$, so varying bit $j_t$ leaves the conditional law of $(Y^{(s)}_{j_1}, \dots, Y^{(s)}_{j_{t-1}})$ unchanged. By conditional independence of $Y^{(s)}_{j_t}$ from $(Y^{(s)}_{j_1}, \dots, Y^{(s)}_{j_{t-1}})$ given $X = x$, averaging $g^{(t-1)}(x^{(j \leftarrow b)})$ against $\Pr(Y^{(s)}_j = b \mid X = x)$ advances the induction to $t = k$.
+
+(ii) Each $\mathcal{E}_{s, j}$ has nonnegative weights and is therefore entrywise order-preserving. Since $\lceil a/D \rceil \ge a/D$, induction on $t$ gives $\widehat{g}_s^{(t)} \ge g^{(t)}$, hence $\mathrm{out}(x) \ge D\,(T_W(p) v)(x)$ for all $x$. Theorem~\ref{thm:op} then yields $p_c(\mathbb{L}^d) \ge p/\rho$.
+\end{proof}
+
+Each coordinate sweep $j$ updates disjoint pairs $(x^{(j \leftarrow 0)}, x^{(j \leftarrow 1)})$ simultaneously from unmodified snapshots in $O(d k 2^k)$ integer operations and $O(2^k)$ storage using unsigned $64$-bit arrays (\texttt{array.array('Q')}, which raises \texttt{OverflowError} on any out-of-range write; the largest partial value across all passes is below $6.8 \times 10^{15} < 2^{64}$).
+
+\section{Witness specifications, independent audit, and reproducibility}\label{sec:verify}
+
+The witnesses were obtained by numerical search; only the quantized integer matrices, seed vectors, and exact integer inequalities enter the proof. In 2D, the binary witnesses store $6$-byte core entries, $11$-byte $H$ entries, and $10$-byte $Q$ entries (bond $k = 60$, max rank $44$, $92$ $H$-PD checks, $184$ $Q$-PD checks, $29{,}529$ tree leaves, max depth $31$; site $k = 56$, max rank $46$, $84$ $H$-PD checks, $168$ $Q$-PD checks, $19{,}101$ tree leaves, max depth $32$). In 3D and 4D, compact rank-$16$ seeds occupy $29{,}367$ bytes ($d = 3$) and $23{,}220$ bytes ($d = 4$) and expand via floating-point contraction to strictly positive integer candidate vectors stored in $16$\,MiB and $2$\,MiB arrays; for site models, one exact integer smoothing step $v^{(1)}(x) = \lfloor \mathrm{out}^{(0)}(x)/D \rfloor$ (verified strictly positive) produces the final vector passed to Theorem~\ref{thm:dag}. No accuracy assumption on seed expansion or smoothing is required.
+
+\subsection*{Windows for \texorpdfstring{$d = 3, 4$}{d = 3, 4}}
+Tuples below are listed in bit order (least significant bit first); verification requires no optimality claim:
+\begin{itemize}
+  \item \emph{3D Bond ($|W| = 21$, $p = 42/113$, $\mathrm{smooth} = 0$):} $(0,-2)$, $(1,-2)$, $(2,-2)$, $(3,-2)$, $(-1,-1)$, $(0,-1)$, $(1,-1)$, $(2,-1)$, $(3,-1)$, $(-1,0)$, $(1,0)$, $(2,0)$, $(-2,1)$, $(-1,1)$, $(0,1)$, $(1,1)$, $(2,1)$, $(-2,2)$, $(-1,2)$, $(0,2)$, $(1,2)$.
+  \item \emph{3D Site ($|W| = 21$, $p = 71/169$, $\mathrm{smooth} = 1$):} $(2,-3)$, $(0,-2)$, $(1,-2)$, $(2,-2)$, $(3,-2)$, $(0,-1)$, $(1,-1)$, $(2,-1)$, $(3,-1)$, $(1,0)$, $(2,0)$, $(3,0)$, $(-1,1)$, $(0,1)$, $(1,1)$, $(2,1)$, $(-1,2)$, $(0,2)$, $(1,2)$, $(-1,3)$, $(0,3)$.
+  \item \emph{4D Bond ($|W| = 18$, $p = 26/99$, $\mathrm{smooth} = 0$):} $(-1,0,0)$, $(0,-1,0)$, $(0,0,-1)$, $(1,-1,-1)$, $(-1,0,1)$, $(-1,1,0)$, $(0,-1,1)$, $(0,1,-1)$, $(1,-1,0)$, $(1,0,-1)$, $(-1,1,1)$, $(0,0,1)$, $(0,1,0)$, $(1,-1,1)$, $(1,0,0)$, $(1,1,-1)$, $(1,0,1)$, $(1,1,0)$.
+  \item \emph{4D Site ($|W| = 18$, $p = 50/171$, $\mathrm{smooth} = 1$):} $(0,-1,0)$, $(0,0,-1)$, $(1,-1,-1)$, $(0,-1,1)$, $(0,1,-1)$, $(1,-1,0)$, $(1,0,-1)$, $(2,-1,-1)$, $(0,0,1)$, $(0,1,0)$, $(1,-1,1)$, $(1,0,0)$, $(1,1,-1)$, $(2,-1,0)$, $(2,0,-1)$, $(0,1,1)$, $(1,0,1)$, $(1,1,0)$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Embedded binary witnesses in \texttt{verify\_oriented\_percolation\_d234.py}, exact certified $\rho$, and SHA-256 digests verified after Base64 decoding and before binary parsing.}
+\label{tab:digests}
+\scriptsize
+\begin{tabular}{@{}lcrcl@{}}
+\toprule
+Block & Parameters & Bytes & Exact $\rho$ & SHA-256 prefix (full digest in script) \\
+\midrule
+\texttt{BOND2D} & $k=60, d_0=14, p=84/131, d=120, e=85$ & $9{,}012{,}003$ & $199993/200000$ & \texttt{d73cfbdd413677a8...5e7b0} \\
+\texttt{SITE2D} & $k=56, d_0=14, p=68/97, d=168, e=145$ & $8{,}739{,}004$ & $999977/1000000$ & \texttt{41e139142840f483...81c32c} \\
+\texttt{BOND3D} & $|W|=21, p=42/113, \mathrm{smooth}=0$ & $29{,}367$ & $91114679166/91124372375$ & \texttt{b7e5493b00e32a29...34804} \\
+\texttt{SITE3D} & $|W|=21, p=71/169, \mathrm{smooth}=1$ & $29{,}367$ & $178403653139/178413668251$ & \texttt{2056bd1d8a7689f6...76cb1} \\
+\texttt{BOND4D} & $|W|=18, p=26/99, \mathrm{smooth}=0$ & $23{,}220$ & $30479092657/30479517882$ & \texttt{097fc30e8e31b5f9...e59ee} \\
+\texttt{SITE4D} & $|W|=18, p=50/171, \mathrm{smooth}=1$ & $23{,}220$ & $540685130/540727821$ & \texttt{a504045d3e3c103e...a29d9} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Standalone verification and independent audit}
+Execute the bundled standalone standard-library script \texttt{verify\_oriented\_percolation\_d234.py} (SHA-256 digest \texttt{20945569eb567967\allowbreak 4a42e9d2efb96c25\allowbreak d2713e861f03c111\allowbreak 89f9cae14c434b6a}) on Linux with Python~3.10+ via
+\[
+  \texttt{python3 -I -B verify\_oriented\_percolation\_d234.py}
+\]
+On Linux with sufficient hard limits, the script sets both \texttt{RLIMIT\_AS} and \texttt{RLIMIT\_DATA} to $240{,}000{,}000$ bytes after source parsing, verifies every decoded witness SHA-256 digest (Table~\ref{tab:digests}), executes all six exact integer proofs and strict comparisons against the listed reference fractions and the elementary $4$D baseline, and exits with status $0$ and $0$ failures (peak virtual memory $\approx 113$\,MB, peak RSS $\approx 103$\,MiB). Independent cross-family auditing additionally verified $7{,}680$ dense transfer-matrix entries across $d = 2, 3, 4$, an independent C++ reimplementation of all $3$D/$4$D ceiling-DAG sweeps, $25{,}600$ short-horizon pathwise inclusion checks, and interval-adjacency tree coverage over all $2^{60}$ and $2^{56}$ states, while adding two defensive general-input fixes (terminal-depth split accounting at $\ell = k-1$ and a general fallback for arbitrary competitor-mask counts in \texttt{apply\_exact\_int\_T}).
+
+\begin{thebibliography}{99}
+
+\bibitem{Correia26}
+T.~Correia, \emph{A universal $1/16$ bound for the vector Tomaszewski problem in Hilbert space and lower bounds for oriented percolation}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25246295}{doi:10.5281/zenodo.25246295} (v2.0: \href{https://doi.org/10.5281/zenodo.25260415}{doi:10.5281/zenodo.25260415}).
+
+\bibitem{Couronne25}
+O.~Couronn\'e, \emph{Lower bounds for oriented percolation critical points}, J.\ Stat.\ Phys.\ \textbf{192} (2025), Article 84, \href{https://arxiv.org/abs/2308.11259}{arXiv:2308.11259}.
+
+\bibitem{CD83}
+J.~T.~Cox and R.~Durrett, \emph{Oriented percolation in dimensions $d \ge 4$: bounds and asymptotic formulas}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{93} (1983), 151--162.
+
+\bibitem{Turban03}
+L.~Turban, \emph{Anisotropic directed percolation on the square lattice}, arXiv preprint (2003), \href{https://arxiv.org/abs/cond-mat/0302181}{cond-mat/0302181}.
+
+\bibitem{Wang13}
+J.~Wang, Z.~Zhou, Q.~Liu, T.~M.~Garoni, and Y.~Deng, \emph{High-precision Monte Carlo study of directed percolation in $(d + 1)$ dimensions}, Phys.\ Rev.\ E \textbf{88} (2013), 042102, \href{https://arxiv.org/abs/1201.3006}{arXiv:1201.3006}.
+
+\end{thebibliography}
+
+\end{document}

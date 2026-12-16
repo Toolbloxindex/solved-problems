@@ -1,0 +1,332 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A Strict 311/1000 Balance Bound for Neighbors in Expected Rank Order},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={finite posets, linear extensions, 1/3-2/3 conjecture, balance constant, expected rank, log-concavity}
+}
+
+\title[A Strict $311/1000$ Balance Bound for Expected-Rank Neighbors]{A Strict $311/1000$ Balance Bound for Neighbors in Expected Rank Order}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 06A07; Secondary 05A20, 60C05}
+\keywords{finite posets, linear extensions, $1/3$--$2/3$ conjecture, balance constant, expected rank, log-concavity}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent two-family adversarial auditing, exposition, and exact verification scripting. All finite rational calculations, displacement recurrences, $63$ multivariate binomial-orthant prefix certificates, and the complete census through nine elements are verified independently with zero floating-point arithmetic by the bundled standalone Python script \texttt{verify\_poset\_neighbors\_030.py} ($7{,}878{,}433$ checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Sort the elements of a finite poset in nondecreasing order of their expected positions in a uniform random linear extension. We prove that for every finite nonchain and every resolution of expected-rank ties, some two consecutive entries in this list occur in each relative order with probability strictly greater than $311/1000 = 0.311$, crossing the $3/10$ barrier and improving our earlier $29/100$ expected-rank neighbor bound. The proof introduces a two-sided waiting-time spacing inequality via a half-integer piecewise-linear loss, a shifted ideal-weight displacement recurrence capping maximum rank displacement at $0.967967$, and $63$ exact multivariate binomial-orthant prefix certificates handling arbitrarily long exterior extensions. In addition, we establish the sharp threshold $1/3$ for expected-rank neighbors in all nonchains of width two, all nonchains of height at most two, and all nonchains on at most nine elements, pinning the universal neighbor infimum inside $[311/1000, 1/3]$. All finite rational grids, prefix positivity splits, and poset enumerations are independently verified in exact integer and rational arithmetic ($7{,}878{,}433$ checks, $0$ failures, under $15$\,MiB peak RSS).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $P$ be a finite poset on $n$ elements, let $f : P \to \{1, \dots, n\}$ be a uniform random linear extension, and let $h_x = \mathbb{E}[f(x)]$ be the expected rank of $x \in P$. Write $x \prec y$ for strict poset order and $x \triangleleft y$ for the event $f(x) < f(y)$. Define the balance of a pair $x, y \in P$ by
+\[
+  b_P(x, y) = \min\bigl\{\Pr(x \triangleleft y),\, \Pr(y \triangleleft x)\bigr\}.
+\]
+For any ordering $\sigma = (x_1, \dots, x_n)$ of $P$ with nondecreasing expected ranks $h_{x_1} \le h_{x_2} \le \dots \le h_{x_n}$, define the \emph{neighbor balance} $N(P, \sigma) = \max_{1 \le i < n} b_P(x_i, x_{i+1})$ (and $0$ for $n \le 1$). Thus $N(P, \sigma)$ restricts attention to a prescribed list of only $n - 1$ pairs.
+
+\begin{theorem}[Universal neighbor balance above $311/1000$]\label{thm:main}
+For every finite nonchain $P$ and every nondecreasing expected-rank ordering $\sigma$,
+\[
+  N(P, \sigma) > \frac{311}{1000} = 0.311.
+\]
+\end{theorem}
+
+\begin{theorem}[Exact $1/3$ neighbor classes]\label{thm:exact}
+For every finite nonchain $P$ of width two, height at most two, or size $n \le 9$, and every nondecreasing expected-rank ordering $\sigma$, we have $N(P, \sigma) \ge 1/3$, and equality is attained in all three classes (and at every size $n \ge 3$). Consequently, the infimum of $N(P, \sigma)$ over all finite nonchains lies in $[311/1000, 1/3]$.
+\end{theorem}
+
+For the unrestricted $1/3$--$2/3$ balance constant $\delta(P) = \max_{x, y} b_P(x, y)$, Kahn and Saks \cite{KS84} proved $3/11$, Brightwell, Felsner, and Trotter \cite{BFT95} proved $(5 - \sqrt{5})/10 \approx 0.27639$, Aires, Chan, Pak, and Panova \cite{ACPP26} gave a positive improvement, Peng and Wu \cite{PW26} reported $28581/100000$, and Heilman \cite{Heilman26} proposed a computer-assisted proof at $1/3$. For the stronger consecutive-neighbor question $N(P, \sigma)$, our earlier preprint \cite{Correia26} proved $N(P, \sigma) > 29/100$ building on Haqi \cite{Haqi26} and Bai and Chan \cite{BC26}. Theorem~\ref{thm:main} advances the expected-rank neighbor bound across $3/10$ to $311/1000$ using three new components: (i) a two-sided waiting-time gap inequality $h_y - h_x \ge 0.430 + 0.150\max(w_x, w_y)$ alongside $h_y - h_x \ge 0.789$; (ii) a shifted ideal-weight displacement recurrence ($\tau = 1/4$) capping $\max_i |i - h_i| \le 0.967967 < 0.975$; and (iii) $63$ exact multivariate binomial-orthant prefix certificates (adapting deadline sorting and Pascal splitting from \cite{Heilman26}) that control up to six initial labels and arbitrarily long exterior extensions. No computer-assisted result from external preprints is assumed.
+
+\section{Insertion, exponential spacings, and marked insertion}\label{sec:tools}
+
+Let $D_x = \{u \in P : u \prec x\}$, $T_x = \max_{u \in D_x} f(u)$ (or $0$ if $D_x = \emptyset$), and $S_x = \min_{x \prec u} f(u)$ (or $n + 1$ if $x$ is maximal). Define $w_x = h_x - \mathbb{E} T_x$ and $a_x = \Pr(f(x) = T_x + 1)$. Erasing $x$ and conditioning on the induced list on $P \setminus \{x\}$ leaves $J$ consecutive equiprobable legal slots for $x$, giving
+\begin{equation}\label{eq:wait}
+  w_x = \mathbb{E}(S_x - f(x)) = \frac{\mathbb{E}(J + 1)}{2}, \qquad
+  a_x = \mathbb{E}(1/J) = \frac{e(P \setminus \{x\})}{e(P)}, \qquad
+  h_y - h_x \ge \max(w_x, w_y) \quad (x \prec y),
+\end{equation}
+and every atom $\Pr(f(x) = k)$ is at most $a_x$.
+
+Given a uniform linear extension $f$, insert $n + 1$ independent $\mathrm{Exp}(1)$ gaps between consecutive entries (including floor $0$ and ceiling $R$), letting $Z_x$ denote the time of $x$. The joint density on the order cone $\{0 \le Z_x \le R,\; Z_u \le Z_v \text{ for } u \prec v\}$ is $e^{-R}/e(P)$; pinning one element at $0$ by translation replaces floor $0$ by $l \le 0$ with density proportional to $e^{l - R}$. Conditional on $f$, a span of $j$ gaps has Erlang distribution $G_j(t)$ with $G_1(t) = t - t^2/2 + O(t^3)$, $G_2(t) = t^2/2 + O(t^3)$, and $G_j(t) = O(t^3)$ ($j \ge 3$) as $t \downarrow 0$, and disjoint spans are conditionally independent.
+
+\begin{lemma}[Log-concavity, association, deletion, and marked insertion]\label{lem:tools}
+In the exponential spacing model (unpinned or pinned, possibly restricted to coordinate intervals of positive probability):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Integration.} Integrating an exponential of an affine function on a convex domain over any subset of coordinates preserves log-concavity wherever the marginal is finite.
+  \item \emph{Association.} Any two increasing functions (bounded piecewise continuous, or one nonnegative integrable and one bounded) have nonnegative covariance.
+  \item \emph{Deletion.} Deleting a minimal element weakly increases $\Pr(f(v) = 1)$ for every remaining $v$; dually, deleting a maximal element weakly increases $\Pr(f(v) = n)$ for every remaining $v$.
+  \item \emph{Marked insertion.} For incomparable $x, y$ with $T = T_y$, $B = \Pr(f(x) < T)$, and $b = \Pr(f(y) = f(x) + 1)$,
+  \begin{equation}\label{eq:mark}
+    \mathbb{E}\bigl(\min(f(x), f(y)) - T\bigr)_+ \le \frac{(1 - B)\Pr(y \triangleleft x)}{b}, \qquad a_y w_y \le 1.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Follows by Pr\'ekopa--Leindler quantile transport: for one-dimensional slices $g_0, g_1$ with positive masses $I_0, I_1$ and inverse CDFs $u_0, u_1$ satisfying $u_i'(v) = I_i/g_i(u_i(v))$, setting $u = (1-\theta)u_0 + \theta u_1$ gives $g_\theta(u) u' \ge I_0^{1-\theta} I_1^\theta$ by AM--GM, and integrating over $(0, 1)$ yields $I_\theta \ge I_0^{1-\theta} I_1^\theta$; iterate and pass from bounded boxes to the full space by monotone convergence.
+
+(ii) On a fine mesh of mesh size $1/N$ inside a large box, the feasible region is a finite distributive lattice under coordinatewise $\min$ and $\max$, and single-coordinate conditional densities $\propto \exp(c t)$ on intervals with nondecreasing endpoints have monotone conditional quantiles. Sweeping coordinates in topological order from the minimum element using fresh independent uniforms couples monotonically to the stationary law, yielding FKG association on the grid; Riemann convergence and truncation extend to the continuous density.
+
+(iii) Reinserting a deleted minimal element $u$ multiplies the density on $P \setminus \{u\}$ by the increasing integrable function $S_u$. Association against the decreasing event $\{Z_v \le t\}$, dividing by $t \downarrow 0$, proves $\Pr_P(f(v) = 1) \le \Pr_{P \setminus \{u\}}(f(v) = 1)$.
+
+(iv) Adjoin a marked element $m$ with $D_y \prec m \prec \{x, y\}$, yielding $N = (\min(f(x), f(y)) - T)_+$ insertions per list. Under the uniform marked law, let $A = \{f(m) = T + 1\}$ and $C = \{f(y) = f(m) + 1\}$. Then $\Pr_*(C) = \Pr(y \triangleleft x)/\mathbb{E} N$ and $\Pr_*(C \mid A) = \Pr(f(y) = T + 1,\, f(x) > T)/(1 - B) \ge b/(1 - B)$ (moving $y$ from $f(x) + 1$ to $T + 1$ injects into the numerator). Pinning $m$ at $0$, association between the increasing event $\{T_m \ge -t\}$ and decreasing event $\{Z_y \le t\}$, dividing by $t^2 \downarrow 0$, yields $\Pr_*(A \cap C) \le \Pr_*(A)\Pr_*(C)$ and hence the first inequality in \eqref{eq:mark}. Omitting $x$ gives $N = f(y) - T$ and $a_y w_y \le 1$.
+\end{proof}
+
+\section{Two simultaneous bounds on a neighboring gap}\label{sec:gap}
+
+Fix $q = 311/1000$ and $s = 1 - q = 689/1000$. Let $x, y \in P$ be incomparable with $p = \Pr(y \triangleleft x) \le q$. Put $D = f(y) - f(x)$, $d = \mathbb{E} D = h_y - h_x$, $b_j = \Pr(D = j)$, $b = b_1 = b_{-1} > 0$, $\ell = p/b \ge 1$, and $r = 1 + 1/\ell$.
+
+The CDF $F(t) = \Pr(Z_y - Z_x \le t)$ is log-concave by Lemma~\ref{lem:tools}(i), with $F(0) = p$, $F'(0) = b$, and $F''(0^+) = b_2 - b$. Log-concavity gives $F(t) \le p e^{t/\ell}$ and $b_2 \le b r$, whence
+\begin{equation}\label{eq:exp_tail}
+  \mathbb{E}(-D)_+ = \int_0^\infty F(-t)\,dt \le p\ell, \qquad
+  d \ge \ell(\log(1/p) - 1) > 0.16\,\ell.
+\end{equation}
+(Notice that $\log(1/p) - 1 > 0$ already holds whenever $p \le 1/3 < e^{-1}$.) By the Kahn--Saks positive-distance log-concavity of $(b_j)_{j \ge 1}$ \cite{KS84} (see also \cite[App.~A]{Correia26}), we have $b_j \le b r^{j-1}$, $\Pr(D \le i) \le p r^i$, and
+\begin{equation}\label{eq:Lj}
+  \mathbb{E}(j - D)_+ \le p\ell r^j, \qquad
+  d \ge L_j(\ell) := j - q\ell r^j \qquad (j \ge 1).
+\end{equation}
+Moreover, adjacent swaps from $\{D = 1\}$ yield $b_2 \le b + b_3 \le 1 - p - b_2$ (so $b_2 \le (1-p)/2$), and $\mathbb{E} D_+ \ge 3(1 - p) - 2b - b_2$ gives
+\begin{equation}\label{eq:L0}
+  d \ge L_0(\ell) := \frac{5}{2} - q\Bigl(\ell + \frac{5}{2} + \frac{2}{\ell}\Bigr).
+\end{equation}
+
+\begin{lemma}[Two-sided waiting-time gap inequality]\label{lem:wait_ineq}
+For every $t \in (0, 1/2]$, integer $j \ge 1$, and $w \in \{w_x, w_y\}$,
+\begin{equation}\label{eq:Ijt}
+  d \ge t w + I_{j, t}(\ell), \qquad
+  I_{j, t}(u) := j + \frac{1 - t}{2} - \frac{q}{1 - t}\Bigl(\bigl(u + \tfrac{1}{2}\bigr)\bigl(1 + \tfrac{1}{u}\bigr)^j - t\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $\theta = 1 - t$, $h = j + 1/2$, and $\Phi(z) = \theta z_+ + t(-z)_+ = \theta z + (-z)_+$. Because $D$ is an integer, $(h - D)_+ = (j - D)_+ + \frac{1}{2}\mathbf{1}_{\{D \le j\}}$, so \eqref{eq:Lj} gives
+\[
+  \mathbb{E}\Phi(D - h) = \theta(d - h) + \mathbb{E}(h - D)_+ \le \theta(d - h) + p(\ell + 1/2)r^j.
+\]
+For the lower bound, erase the endpoint corresponding to $w \in \{w_x, w_y\}$ and condition on the induced list on $P \setminus \{x\}$ or $P \setminus \{y\}$, leaving $J$ consecutive legal slots. Then $V := D - \mathbf{1}_{D > 0}$ is uniform on $J$ consecutive integers, and since $h \ge 3/2$ and $D \ne 0$, one checks on both signs of $D$ that
+\[
+  \Phi(D - h) = \Phi\bigl(V - (h - 1)\bigr) + t\,\mathbf{1}_{D < 0}.
+\]
+Because $h - 1 = j - 1/2$ is a half-integer, adding an independent $U \sim \mathrm{Unif}[-1/2, 1/2]$ to $V$ leaves $\mathbb{E}[\Phi(V - (h - 1))]$ unchanged, while $V + U$ is uniform on an interval of length $J$. For an offset $a \in [0, J]$ from the left endpoint, the continuous expected loss $(t a^2 + \theta(J - a)^2)/(2J)$ is minimized at $a = \theta J$ with value $\theta t J/2$ (and cannot be smaller outside $[0, J]$). Taking outer expectations using $\mathbb{E} J = 2w - 1$ gives
+\[
+  \theta t(w - 1/2) + t p \le \mathbb{E}\Phi(D - h) \le \theta(d - h) + p(\ell + 1/2)r^j.
+\]
+Moving $t p$ to the right, replacing $p \le q$, and dividing by $\theta = 1 - t$ yields \eqref{eq:Ijt}.
+\end{proof}
+
+Now assume for contradiction that $N(P, \sigma) \le q = 311/1000$. By \eqref{eq:exp_tail}, no consecutive pair can have equal expected rank, so all expected ranks are strictly distinct, the mean ordering is a linear extension, and relabelling elements $1, \dots, n$ by expected rank gives $\Pr(i + 1 \triangleleft i) \le q$ for every $1 \le i < n$.
+
+\begin{proposition}[Certified spacing and waiting-time bounds]\label{prop:gap}
+Under $N(P, \sigma) \le 311/1000$, every consecutive pair $(x, y) = (i, i + 1)$ satisfies
+\begin{equation}\label{eq:gap_cert}
+  d = h_y - h_x \ge g := 0.789, \qquad d \ge 0.430 + 0.150\max(w_x, w_y).
+\end{equation}
+The same inequalities (with the single real endpoint wait) hold for the end gaps $h_1$ and $n + 1 - h_n$.
+\end{proposition}
+
+\begin{proof}
+Comparable pairs satisfy \eqref{eq:gap_cert} immediately by \eqref{eq:wait} (since $w \ge 1 \implies 0.430 + 0.150 w \le w$); end gaps equal $w_1$ and $w_n$. For incomparable pairs, every $L_k(u)$ ($k \in \{0, 2, \dots, 14\}$) and $I_{j, t}(u)$ is concave in $u > 0$ because expanding $(1 + 1/u)^k$ yields only nonpositive inverse-power terms. On $\ell \in [1, 10]$, \texttt{table} checks $9{,}000$ cells $[i, i+1]/1000$, certifying $\lfloor 1000 d \rfloor \ge 789$ everywhere and building the monotone upper-bound lookup table $H[u] \ge 1000\ell$ whenever $\lfloor 1000 d \rfloor \le u < 1600$ (with sample entries $H[789] = 1002$, $H[1089] = 3071$, $H[1589] = 5965$). For $\ell \ge 10$, \eqref{eq:exp_tail} gives $d > 1.6$.
+
+For the second inequality, on $\ell \in [1, 10]$, \texttt{wait} covers all $900$ cells $[i, i+1]/100$ by exhibiting in each cell a single concave combination $150 I_{j, a/1000} + (a - 150) L_k \ge 0.430 a$ at both endpoints. For $\ell \ge 10$, put $t = 0.15$ and $j = \lceil \ell \rceil$. Using $\log(1 + 1/\ell) \le 2z(1 + z^2/(3(1 - z^2)))$ with $z = 1/(2\ell + 1)$ gives $1/\log(1 + 1/\ell) \ge \ell + 1/2 - 1/(12\ell) > \ell + 0.49$. With $u = j - \ell - 0.49 \in [-0.49, 0.51]$, $q e < 0.85$, and $e^v \le 1 + v + v^2$ for $|v| \le 1$, we obtain
+\[
+  \frac{q}{0.85}(\ell + 0.5) r^j \le (\ell + 0.5)\left(1 + \frac{u}{\ell + 0.49} + \frac{u^2}{(\ell + 0.49)^2}\right)
+  \le j + 0.01 + 0.00051 + 0.51^2(0.1001),
+\]
+whence $I_{j, 0.15}(\ell) \ge 0.415 + 3q/17 - 0.00051 - 0.51^2(0.1001) > 0.430$, certified in \texttt{scalar\_checks}.
+\end{proof}
+
+\section{Shifted ideal weights and the displacement recurrence}\label{sec:disp}
+
+Let $M = \max_{1 \le i \le n} |i - h_i|$. Reversing $P$ negates displacements at reflected indices while preserving $N(P, \sigma) \le q$; choose orientation and $m \in \{1, \dots, n\}$ so that $m - h_m = M$. If $m = 1$, then $M = 0$. Otherwise $I = [m]$ is an ideal; let $A$ be its set of maximal elements and $U = P \setminus I$. Writing $\rho_J(B)$ for the probability that a uniform extension of ideal $J$ ends in $B$, $\lambda_a = \rho_I(\{a\})$ for $a \in A$, and $\Gamma_a = \sum_{k=1}^n \mathbb{E}\min(\lambda_a, \rho_{J_k}(\{a\}))$ over the random $k$-prefix ideal $J_k$, deletion monotonicity yields $\sum_{a \in B \cap J} \lambda_a \le \rho_J(B \cup U)$ for every $B \subseteq A$, hence $\sum_{a \in A}(\lambda_a \mathbf{1}_{a \in J} - \rho_J(\{a\}))_+ \le \rho_J(U)$, and summing expectations over $k = 1, \dots, n$ gives
+\begin{equation}\label{eq:ideal}
+  m + 1 - \sum_{a \in A} \lambda_a h_a \le \sum_{a \in A} \Gamma_a, \qquad
+  \Gamma_a \le \min(1, \lambda_a w_a).
+\end{equation}
+
+Set $t_j = h_m - h_{m - j}$ ($0 \le j \le m$, $h_0 = 0$) and $d_j = t_j - t_{j-1}$ ($j \ge 1$). Then $g j \le t_j \le j$ by Proposition~\ref{prop:gap} and extremality of $m$. Index $\lambda_j, \Gamma_j$ by distance $j$ back from $m$ ($0$ off $A$). Introducing the shift $\tau = 1/4$ and setting $F_j = \Gamma_j - \lambda_j(t_j + \tau)$, since $\sum \lambda_j = 1$, \eqref{eq:ideal} yields
+\begin{equation}\label{eq:shiftM}
+  M \le \tau - 1 + F_0 + \sum_{j=1}^{m-1} F_j, \qquad
+  \tau - 1 + F_0 \le \tau - \frac{\tau}{w_m},
+\end{equation}
+maximizing $\min(1, \lambda w_m) - \lambda\tau$ at $\lambda = 1/w_m$. For $j \ge 1$ with $\lambda_j > 0$, $x = m - j$ and $y = x + 1$ are incomparable; bounding $\Gamma_j \le \Pr(D \le i) + \lambda_j \mathbb{E}(D - i)_+$ for $i \in \{0, 1\}$ and setting $R = t_{j-1} + \tau$ yields
+\begin{equation}\label{eq:Fj}
+  F_j \le \min\bigl\{\lambda(w_x - d_j - R),\; 1 - \lambda(d_j + R),\; q + \lambda(q\ell - R),\; q + q/\ell + \lambda(q\ell - R - s)\bigr\}.
+\end{equation}
+Crucially, Proposition~\ref{prop:gap} applies on \emph{both} sides of $x$:
+\[
+  0.30\,w_x + 0.86 \le d_j + d_{j+1} = t_{j+1} - t_{j-1} \le j + 1 - t_{j-1} \le (1 - g)j + 1 + g.
+\]
+Since $1 - g < 0.30 g$ and $(1 - g)\cdot 34 + 1 + g - 0.86 < 0.30(34 g + 1/4)$ (\texttt{scalar\_checks}), every $j \ge 34$ forces $w_x < g j + \tau \le t_j + \tau$ and hence $F_j \le 0$.
+
+\begin{proposition}[Certified displacement bound]\label{prop:disp}
+Under $N(P, \sigma) \le 311/1000$, every element satisfies $|i - h_i| \le 0.967967 < 0.975$.
+\end{proposition}
+
+\begin{proof}
+The routine \texttt{dp} propagates pairs $(T, V)$ through steps $j = 1, \dots, 33$, where $T/1000 \le t_{j-1}$ and $V/10^6$ upper-bounds \eqref{eq:shiftM} through step $j - 1$ (charging the central term $\tau - \tau/w_m \le 0.25 - \lfloor 37500000/(u + 3 - 430)\rfloor/10^6$ at $j = 1$). Stepping by $u = 3\lfloor 1000 d_j / 3 \rfloor \in \{789, 792, \dots, 1000 j - T\}$ puts $R_0 = (T + 250)/1000$, $X = R_0 + u/1000$, $W = (\min(u + 3, 1000(j+1) - T - u) - 430)/150$, $L = H[u+2]/1000$ (or $\lceil 100(u+3)/16 \rceil/1000$ for $u \ge 1598$), $A_0 = W - X$, and $B_0 = R_0 - qL$. When $A_0 > 0$, optimizing the four lines of \eqref{eq:Fj} bounds $F_j$ by $\min(A_0/W,\, \psi)$ where $\psi = q A_0/(A_0 + B_0)$ if $B_0 \ge 0$, $\psi = (q/s)(1 - R_0/L)$ if $-s \le B_0 < 0$, and $\psi = q - s B_0/(X - B_0)$ if $B_0 < -s$, rounded upward in millionths. Retaining only strict record values of $V$ in increasing order of $T$ preserves valid lower bounds on $t_j$ for all actual paths. Across $7{,}000{,}633$ exact transitions, the maximum score plateaus at $967{,}967$ millionths from step $4$ through step $33$, proving $M \le 0.967967 < 0.975$.
+\end{proof}
+
+\section{Delayed gaps before a point with few predecessors}\label{sec:delayed}
+
+Let $(x, y)$ be consecutive incomparable elements with $x$ earlier in mean order, $T = T_y$, $M_y = \mathbb{E} T$, $H_0 = h_x - M_y \ge 2$, and $B = \Pr(f(x) < T) \le 0.15$. Because $f(x) - T = \min(f(x), f(y)) - T + (-D)_+$ and discarding negative values of the first term gains at least $B$, \eqref{eq:mark} and \eqref{eq:exp_tail} give
+\begin{equation}\label{eq:H0B}
+  H_0 + B \le \frac{p(1 - B + p)}{b}.
+\end{equation}
+
+\begin{lemma}[Delayed gap inequalities]\label{lem:delayed}
+Under the hypotheses above, setting $C(B) = (s(s - B)/2 - q^2)/(q + q^2 - q B)$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For $B \le t \in \{0,\, 0.097,\, 0.150\}$ with respective constants $c \in \{0.344,\, 0.283,\, 0.246\}$,
+  \begin{equation}\label{eq:delayed_B}
+    h_y - h_x \ge 0.344 + C(B)(H_0 + B) \ge 0.344 + c(H_0 + t).
+  \end{equation}
+  \item If $y$ is minimal and $x$ is nonminimal, then $h_y - h_x > 0.544 + 0.344\,h_x$.
+  \item In all cases, the next element (or ceiling $h_{n+1} = n + 1$) satisfies $h_{y+1} \ge 1.15\,h_y + 0.430 - 0.15\,M_y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) On $\{T < f(x) < f(y)\}$ (mass $v = 1 - p - B$), every positive distance has atom at most $b$, so packing bounds its positive moment below by $v/2 + v^2/(2b)$. On $\{f(x) < T\}$ (mass $B$), work in $Q = P \setminus \{y\}$ pinned at $x$ with predecessor/successor times $U < L$ of $y$ and $\mu = \mathbb{E}_Q(L - U) = e(P)/e(Q)$. We have $\Pr_Q(U < 0 < L) = b\mu$ and $\mathbb{E}_Q[L \mid U < 0 < L] = (1 - p - B)/b =: c_0$. Association on $\{L > 0, U \le d\}$ yields $\mathbb{E}_Q[L \mid a < U \le d] \ge c_0$ for all $0 \le a < d$, so $m(U) := \mathbb{E}_Q[L \mid U] \ge c_0$ a.s.\ on $\{U > 0\}$. Conditional variance gives $\mathbb{E}_Q[L^2 - U^2 \mid U] \ge (m(U) - U)(c_0 + U)$, and integrating over $\{U > 0\}$ divided by $2\mu$ bounds the $\{f(x) < T\}$ positive moment below by $\frac{B}{2}(1 + (1 - p - B)/b)$. Adding both parts, subtracting $\mathbb{E}(-D)_+ \le p^2/b$, and applying \eqref{eq:H0B} yields $d \ge s/2 + C(B)(H_0 + B)$. Since $C'(B) < 0$ and $C''(B) < 0$, $C(B)(H_0 + B)$ is concave in $B$, so checking endpoints $B = 0, t$ (\texttt{scalar\_checks}) proves \eqref{eq:delayed_B}.
+
+(ii) When $y$ is minimal and $x$ is nonminimal, moving $y$ one step earlier from $\{D = -1\}$ crosses an incomparable element, injecting into $\{D = -2\}$; thus $b_{-2} \ge b$ and $2b \le p$. By log-concavity of $(b_{-i})_{i \ge 1}$, tail ratios $s_{i+1}/s_i$ are nonincreasing, giving $\mathbb{E}(-D)_+ \le p + (p - b)^2/b \le p^2/b - p/2$, improving \eqref{eq:H0B} to $h_x \le (q + q^2)/b - q/2$ and adding $p/2$ to the constant term, yielding $d \ge 1/2 + C(0)(h_x + q/2) > 0.544 + 0.344\,h_x$.
+
+(iii) Follows immediately from Proposition~\ref{prop:gap} and $w_y = h_y - M_y$: $h_{y+1} \ge h_y + 0.430 + 0.150(h_y - M_y)$.
+\end{proof}
+
+\section{Multivariate binomial-orthant prefix certificates and opening exhaustion}\label{sec:prefix}
+
+Encode the strict predecessor sets of the first $a$ labels by a word $p = (p_1, \dots, p_a)$ of bitmasks (bit $2^{i-1}$ for label $i$). All other elements are \emph{exterior}. Each of the $63$ certificate rows in \texttt{WEIGHTS} specifies a nonnegative integer combination of the nonpositive-expectation scores
+\begin{equation}\label{eq:scores}
+  f(i) - i - 0.975 \;\; (1 \le i \le a), \qquad
+  \mathbf{1}_{\{i+1 \triangleleft i\}} - 0.311 \;\; (1 \le i < a), \qquad
+  f(i) - f(i+1) + 0.789 \;\; (1 \le i < a),
+\end{equation}
+plus an optional final test score depending on the row type: none for \texttt{x} (impossibility); $f(4) - 3.900$ for \texttt{m}; $f(4) - 4.515$ ($a = 4$) or $f(6) - 6.300$ ($a = 6$) for \texttt{h}; $\mathbf{1}_E - 0.85$ for \texttt{b}, where $E$ is the disjoint union of the four initial extension prefixes $2, 12, 132, 142$; and for \texttt{d}, with $V = f(1) + f(2) - 1$,
+\[
+  1.15\bigl(f(6) + 0.344 + 0.246(f(6) - V + 0.15)\bigr) + 0.430 - 0.15 V - 8.980.
+\]
+
+Fix any nonempty exterior linear extension and number its insertion slots $1, 2, \dots$ starting before the first exterior entry. Because the named elements form an ideal, the exterior order imposes solely a deadline on each named element (the slot before its first exterior successor, or the final slot). Sort the $a$ deadlines weakly increasingly, breaking ties consistently with the named poset order to obtain a permutation $\sigma$ with prefix masks $A_0 = 0, A_1, \dots, A_a$. A restriction parameter $r \in \{-1, 0, 1, 3\}$ enforces that the named predecessor mask $M_{\mathrm{ext}}$ of the first exterior entry satisfies $M_{\mathrm{ext}} > r$; hence as long as $A_i \le r < M_{\mathrm{ext}}$, some element of $M_{\mathrm{ext}}$ remains unplaced with deadline $1$, forcing the deadline increment $z_i = 0$. All other increments $z_i$ vary freely over $\mathbb{Z}_{\ge 0}$.
+
+Tracking count and score-sum pairs $(c, b)$ across the ideals $J$ of the named poset, passing one extra exterior slot adds $c\sum_{i \notin J} v_i$ to $b$ and allows any named block, defining a fixed linear operator $K$ whose nilpotent difference $N = K - \mathrm{Id}$ satisfies $N^{a+2} = 0$ (an ideal enlarges at most $a$ times, and a diagonal shift moves once from $c$ to $b$). Thus $K^z = \sum_{i=0}^{a+1} \binom{z}{i} N^i$, expressing the exact conditional score sum over all legal completions as an integer polynomial in the multivariate binomial basis $\prod_i \binom{z_i}{k_i}$. For every deadline order $\sigma$, \texttt{positive} certifies strict positivity throughout $\mathbb{Z}_{\ge 0}^{\mathrm{depth}}$ by checking positive constant term and recursively Pascal-splitting any negative multi-index via $z_i = 0$ and $z_i = 1 + z_i'$ ($\binom{1+z_i'}{k} = \binom{z_i'}{k} + \binom{z_i'}{k-1}$). Across all $63$ rows, \texttt{prefix\_tests} checks $1{,}549$ deadline orders using $2{,}016$ splits and $3{,}565$ positive leaves.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume $N(P, \sigma) \le 311/1000$. Strip any unique minimum repeatedly (leaving a nonchain with at least two minima) and append a $10$-element chain at the top (preserving all original ranks and ensuring nonempty exteriors). Label $1$ is minimal, and $h_2 \ge 2$ (if $2$ is minimal, $a_2 \le q \implies h_2 \ge 4 - 6q > 2$ and $2h_2 > 3.975$, forbidding $2 \prec 3$; if $1 \prec 2$, $h_2 \ge 2h_1 \ge 2$).
+
+\emph{Step 1: Exactly two minima.} Suppose a minimal label $k \ge 3$ exists, chosen least. At $k = 3$, $2h_3 \ge 2(1 + 2g) > 4.975$ forbids $3 \prec 4$, and rows $1$--$7$ (\texttt{x}, $r = -1$) exclude all seven words. At $k \ge 4$, $(p_1, p_2, p_3) \in \{(0,0,1), (0,1,1), (0,1,3)\}$; rows $8$--$10$ exclude $k = 4$. At $k \ge 5$, rows $11$--$17$ (\texttt{m}, $r = -1$) give $h_4 > 3.900$ whenever $3 \notin p_4$, while $3 \in p_4$ gives $h_4 \ge 4$ (if $p_3 = 3$) or $h_4 \ge 2h_3 - h_1 \ge h_2 + 3g > 3.900$ (if $p_3 = 1$). Applying Lemma~\ref{lem:delayed}(ii)--(iii) to $(k-1, k)$ with $h_{k-1} \ge 3.900 + (k - 5)g$ yields $h_{k+1} > 7.083 + (k - 5) > k + 1.975$ (using slope $1.15(1 + 0.344)g > 1$), contradicting Proposition~\ref{prop:disp}. Hence $1, 2$ are the sole minima and $p_3 = 1$. In particular $a_1 \ge s \implies h_1 \le 1/s < 1.452$, and for any $x \succ 2$, deleting $2$ shows $\Pr(x \triangleleft 1) \le q^2 < 0.097$.
+
+\emph{Step 2: Fourth, fifth, and sixth labels.} With $r = 0$, rows $18, 20$ exclude $p_4 \in \{2, 5\}$, and rows $19, 21$ (\texttt{h}) give $h_4 > 4.515$ for $p_4 \in \{3, 7\}$. In those two cases, if no later label had code $1$, then $\Pr(\text{prefix } 12) = \Pr(\text{prefix } 21) \le q$ forces $\Pr(\text{prefix } 13) \ge 1 - 2q > q$, contradicting $\Pr(3 \triangleleft 2) \le q$; hence some $k \ge 5$ has $p_k = 1$, where Lemma~\ref{lem:delayed}(i),(iii) yields $h_{k+1} > 7.011 > 6.975$ ($k = 5$, $B = 0$) or $h_{k+1} > 7.992 + (k - 6) > k + 1.975$ ($k \ge 6$, $B < 0.097$). Thus $p_4 = 1$. For label $5$, $4 \in p_5$ forces $h_5 \ge 2h_4 - h_1 > 2(3.900) - 1.452 > 5.975$ (using row $11$); rows $22$--$23$ exclude $p_5 \in \{1, 2\}$, and rows $24$--$59$ exclude every $(p_5, p_6)$ with $p_5 \in \{3, 5, 7\}$ except $p_5 = p_6 = 7$.
+
+\emph{Step 3: Eliminating $(0, 0, 1, 1, 7, 7)$.} Row $60$ (\texttt{h}, $r = 0$) gives $h_6 > 6.300$, and Lemma~\ref{lem:delayed} excludes any later code $1$ ($h_{k+1} > 9.462 + (k - 7) > k + 1.975$), permitting $r = 1$. Row $61$ (\texttt{b}, $r = 1$) proves $\Pr(E) > 0.85$ and hence $\Pr(f(2) > 3) < 0.15$. Row $62$ (\texttt{d}, $r = 1$) proves
+\[
+  1.15\bigl(h_6 + 0.344 + 0.246(h_6 - T_0 + 0.15)\bigr) + 0.430 - 0.15 T_0 > 8.980,
+\]
+where $T_0 = h_1 + h_2 - 1$. Row $63$ (\texttt{x}, $r = 3$) rules out having no later code $2$ or $3$. Thus a first later label $k \ge 7$ has $p_k \in \{2, 3\}$. Since $1, 2$ are the sole minima, $\min(f(1), f(2)) \equiv 1$, so $M_k \le \mathbb{E}\max(f(1), f(2)) = T_0$, and $h_{k-1} - M_k \ge 6.300 - 1.452 - 2.975 + 1 > 2$. Every label in $\{3, \dots, k - 1\}$ lies above $1$; if $k - 1 \succ 2$ then $B = 0$, and otherwise $k - 1 \ge 6$ has a predecessor besides $1$ (distinct from $2$ and above $1$), forcing $f(k - 1) \ge 3$ and hence $B = \Pr(f(k - 1) < T_k) \le \Pr(f(2) > 3) < 0.15$. Applying Lemma~\ref{lem:delayed}(i),(iii) with $t = 0.15$ and slope $1.15(1 + 0.246)g > 1$ yields $h_{k+1} > 8.980 + (k - 7) > k + 1.975$, contradicting Proposition~\ref{prop:disp}.
+\end{proof}
+
+\section{Exact \texorpdfstring{$1/3$}{1/3} classes and finite verification}\label{sec:exact}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+\emph{Equality examples.} The three-element poset $a \prec c$ with isolated $b$ has three extensions $abc, acb, bac$, expected ranks $(4/3, 2, 8/3)$, and both neighbor balances equal to $1/3$. Taking ordinal sums with chains produces equality witnesses of width $2$ and height $2$ (for $n = 3$) and at every size $n \ge 3$ (preserving neighbor balance $1/3$).
+
+\emph{Width two.} Suppose $N(P, \sigma) < 1/3$. By \eqref{eq:exp_tail} at $1/3$, expected ranks are strictly distinct and consecutive inversion probabilities are $< 1/3$. Strip forced minima; exactly two minima remain. Let $b$ be the second minimum (label $k$) and $a$ be label $k - 1$. All elements incomparable with $b$ form a chain, containing $1, \dots, k - 1$ in order. Partitioning the sample space: $\Pr(b \triangleleft a) < 1/3$; on $\{a \triangleleft b\}$, the extension begins with $1, \dots, k - 1$, and $\{f(b) = k\}$ injects into $\{b \triangleleft a\}$ by swapping $a, b$ (probability $< 1/3$); the only remaining event places the next incomparable chain element $z$ before $b$, forcing an inversion against label $z - 1$ (which is $b$ or above $b$, probability $< 1/3$). Three events of probability $< 1/3$ cannot cover the space, a contradiction.
+
+\emph{Size $n \le 9$.} Repeatedly strip unique minima and maxima; any poset with equal expected ranks (in particular any transposition automorphism) has a consecutive tied pair with balance $> 1/3$ by \eqref{eq:exp_tail}. The generator \texttt{orders} enumerates all reduced layer-minimal encodings free of adjacent transposition symmetries through $n = 9$ (Table~\ref{tab:census}), and \texttt{count\_near} verifies $3\max_i \min(v_i, e - v_i) \ge e$ via exact forward/backward ideal-path DP on all $162{,}245$ retained encodings ($15{,}241$ ties, $6$ equalities at $1/3$, $0$ counterexamples).
+
+\emph{Height at most two.} Suppose $N(P, \sigma) < 1/3$. By \eqref{eq:wait}, minimal elements satisfy $2h_x = \mathbb{E} S_x \le n + 1$ ($\le n$ if non-isolated), whereas nonminimal (hence maximal) elements satisfy $2h_x = n + 1 + \mathbb{E} T_x \ge n + 2$. Thus the $k$ minima form an initial segment; dualizing so $k \ge n - k$ gives $2k \ge n$ and $h_k \le k$. For consecutive minima $x, y$ with $p = \Pr(y \triangleleft x) < 1/3$, \eqref{eq:H0B} and packing give $h_y - h_x \ge (1 - p)/2 + ((1 - p)^2/2 - p^2)/b \ge 1/3 + h_x/4$. If $k \ge 5$, then $h_2 \ge 2$ (atoms $\le 1/3$), and iterating $H \mapsto \frac{5}{4}H + \frac{1}{3}$ gives $h_3 \ge 17/6$, $h_4 \ge 31/8$, and $h_5 \ge 497/96 > 5$, contradicting $h_k \le k$. Thus $k \le 4$ and $n \le 8$, already settled by the census.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Complete census of reduced nonchains through $n = 9$ (smallest balance strictly above $1/3$ among retained distinct-mean encodings).}
+\label{tab:census}
+\footnotesize
+\begin{tabular}{@{}rrrrcl@{}}
+\toprule
+$n$ & Retained & Ties & Exact $1/3$ & Min $> 1/3$ & Witness predecessor masks \\
+\midrule
+$3$ & $1$ & $0$ & $1$ & none & none \\
+$4$ & $3$ & $2$ & $0$ & $2/5$ & $(0, 0, 1, 3)$ \\
+$5$ & $16$ & $3$ & $0$ & $4/11$ & $(0, 0, 1, 1, 7)$ \\
+$6$ & $108$ & $24$ & $1$ & $5/14$ & $(0, 0, 1, 3, 5, 15)$ \\
+$7$ & $940$ & $148$ & $1$ & $14/39$ & $(0, 0, 1, 1, 7, 7, 31)$ \\
+$8$ & $10{,}504$ & $1{,}429$ & $1$ & $16/45$ & $(0, 0, 1, 3, 5, 11, 23, 63)$ \\
+$9$ & $150{,}673$ & $13{,}637$ & $2$ & $30/85$ & $(0, 0, 1, 3, 5, 11, 21, 43, 127)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Reproducibility}
+The bundled standalone standard-library script \texttt{verify\_poset\_neighbors\_030.py} (SHA-256 digest \texttt{808be14b2fde501b\allowbreak 518ffc697f614c12\allowbreak 1f663be4e59c83c2\allowbreak 12a67026aea7d6a4}) enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, uses exact integer and \texttt{Fraction} arithmetic throughout, and checks every inequality via explicit \texttt{require} calls (unaffected by \texttt{-O}). Executing \texttt{python3 -I -B verify\_poset\_neighbors\_030.py} on Linux exits with status $0$ in $\approx 20$\,s after $7{,}878{,}433$ exact checks, $0$ failures, and peak RSS $14{,}796$\,KiB.
+
+\begin{thebibliography}{99}
+
+\bibitem{ACPP26}
+M.~Aires, S.~H.~Chan, I.~Pak, and G.~Panova, \emph{Breaking the infinite barrier in the $1/3$--$2/3$ conjecture}, arXiv preprint (2026), \href{https://arxiv.org/abs/2609.30888}{arXiv:2609.30888}.
+
+\bibitem{BC26}
+M.~Bai and S.~H.~Chan, \emph{A finite roadmap to the $1/3$--$2/3$ conjecture}, Hexagon preprint (2026), \href{https://hexagonmath.org/pdf/2612.01981v2}{2612.01981v2}.
+
+\bibitem{BFT95}
+G.~Brightwell, S.~Felsner, and W.~T.~Trotter, \emph{Balancing pairs and the cross product conjecture}, Order \textbf{12} (1995), 327--349.
+
+\bibitem{Correia26}
+T.~Correia, \emph{A $29/100$ balance bound for neighbors in expected rank order}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25240402}{doi:10.5281/zenodo.25240402} (v2.0: \href{https://doi.org/10.5281/zenodo.25260430}{doi:10.5281/zenodo.25260430}).
+
+\bibitem{Haqi26}
+A.~Haqi, \emph{On the gap of finite posets}, arXiv preprint (2026), \href{https://arxiv.org/abs/2608.12678}{arXiv:2608.12678}.
+
+\bibitem{Heilman26}
+S.~Heilman (contributor), \emph{The $1/3$--$2/3$ conjecture by early prefixes and conditional insertion}, Hexagon preprint (2026), \href{https://hexagonmath.org/pdf/2612.02085v2}{2612.02085v2}.
+
+\bibitem{KS84}
+J.~Kahn and M.~Saks, \emph{Balancing poset extensions}, Order \textbf{1} (1984), 113--126.
+
+\bibitem{PW26}
+Q.~Peng and P.~Wu, \emph{A balance bound above $2/7$ for finite posets}, aiXiv preprint (2026), \href{https://aixiv.online/abs/2612.03544}{2612.03544}.
+
+\end{thebibliography}
+
+\end{document}
