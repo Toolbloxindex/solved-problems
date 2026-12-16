@@ -1,0 +1,522 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\sgn}{sign}
+\DeclareMathOperator{\Var}{Var}
+
+\hypersetup{
+  pdftitle={Mixed MAX NAE-SAT: Basic SDP Integrality Gaps, Higher Gaussian Moment Non-Convexity, and Unconditional Rounding},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={MAX NAE-SAT, semidefinite programming, Unique Games Conjecture, Gaussian isoperimetry, Gaussian moments}
+}
+
+\title[Mixed MAX NAE-SAT: SDP Gaps, Gaussian Moments, and Rounding]{Mixed MAX NAE-SAT: Basic SDP Integrality Gaps, Higher Gaussian Moment Non-Convexity, and Unconditional Rounding}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 68Q17, 60E15, 90C22}
+\keywords{MAX NAE-SAT, semidefinite programming, Unique Games Conjecture, Gaussian isoperimetry, Gaussian moments}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite algebraic and numerical certificate is checked without unverified approximations by the bundled standalone Python script \texttt{verify\_max\_nae\_sat.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We resolve several problems on mixed-arity not-all-equal satisfiability (\textup{MAX NAE-SAT}) and the associated Gaussian moment functionals. First, by matching the absolute pair correlation of two clause arities to cancel the quadratic term in their Gaussian rounding objective and controlling the residual polynomial via a self-contained Gaussian isoperimetric concentration lemma, we construct unconditional Basic SDP integrality gaps strictly below $83929/100000$ for general weighted signed \textup{MAX NAE-$\{2,14\}$-SAT} and strictly below $87177/100000$ for almost-satisfiable signed \textup{MAX NAE-$\{3,6\}$-SAT}. Via Raghavendra's theorem, both bounds yield corresponding inapproximability thresholds under the Unique Games Conjecture; in particular, general weighted \textup{MAX NAE-SAT} admits no $0.84$-approximation under the Unique Games Conjecture. Second, we disprove the conjectured convexity of the equicorrelated higher Gaussian moment functional $t \mapsto \mathbb{E}[(T_{\sqrt{t}} f(Z))^p]$ on $[0,1]$ for every even integer $p \ge 4$, even for one-dimensional odd nondecreasing (and strictly increasing) bounded functions, and certify an explicit interior witness with negative second derivative at $t = 1 - 2^{-8192}$ for $p = 4$. Third, using conditional four-Gaussian correlation interpolation, derivative pruning, and an exact integer branch-and-bound certificate over $307{,}419$ boxes, we establish an unconditional randomized polynomial-time expected $0.86303$-approximation for almost-satisfiable \textup{MAX NAE-$\{3,5\}$-SAT}, together with a partial unconditional $0.774$-approximation for unrestricted \textup{MAX NAE-SAT} via singleton-cut deletion.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In weighted signed \textup{MAX NAE-$K$-SAT} (where $K$ is a set of allowed clause arities), an instance consists of nonnegative rational weights on clauses whose literals are distinct variables with optional negations. A clause is satisfied by a Boolean assignment in $\{\pm 1\}$ if its literals are not all equal. Write $V$ for the maximum satisfied weight divided by the total weight, and write $B$ for the value of the Basic semidefinite programming (SDP) relaxation with the same normalization. In the Basic SDP there is a unit vector for each variable and, for each clause, a local probability distribution on $\{\pm 1\}$-valued literal signs whose pairwise expectations match the corresponding signed vector inner products; by complement symmetry, all first moments may be taken to vanish (with an auxiliary unit vector orthogonal to all variable vectors if desired), and the objective averages the local not-all-equal satisfaction probabilities.
+
+In a foundational study of \textup{MAX NAE-SAT}, Brakensiek, Huang, Potechin, and Zwick~\cite{BHPZ24} broke the $7/8$ barrier for \textup{MAX NAE-SAT} by constructing almost-satisfiable monotone instances of \textup{MAX NAE-$\{3,5\}$-SAT} with Basic SDP integrality ratio
+\[
+\frac{3(\sqrt{21}-4)}{2} \approx 0.8738635,
+\]
+implying the same hardness threshold under the Unique Games Conjecture (UGC). More recently, Brakensiek, Huang, Potechin, and Zwick~\cite{BHPZ26} proved a conditional $0.8734$-inapproximability result for ordinary \textup{MAX $9$-SAT}; appending one shared fresh literal to every disjunctive clause transfers that $0.8734$ bound indirectly to general weighted signed \textup{MAX NAE-SAT} with maximum arity $10$ (without yielding an almost-satisfiable improvement). On the algorithmic side, Zwick~\cite{Zwi99} conjectured a $0.863$-approximation for satisfiable \textup{MAX NAE-SAT}, and Avidor, Berkovitch, and Zwick~\cite{ABZ05} conjectured a $0.8279$-approximation for general \textup{MAX NAE-SAT} (improving a prior conjectural $0.7977$ threshold), while Brakensiek et~al.~\cite{BHPZ24} conjectured an optimal $0.869809$-approximation for almost-satisfiable instances (and $0.870806$ for \textup{MAX NAE-$\{3,6\}$-SAT}) under a worst-configuration conjecture. Finally, Section~6 of~\cite{BHPZ24} asked whether the equicorrelated higher Gaussian moment functional
+\begin{equation}\label{eq:Fp-def}
+F_{2\ell}(t) \coloneqq \mathbb{E}\bigl[(T_{\sqrt{t}} f(Z))^{2\ell}\bigr], \qquad t \in [0,1],
+\end{equation}
+where $T_s f(x) = \mathbb{E}[f(sx + \sqrt{1-s^2}\,Z)]$ is the Ornstein--Uhlenbeck semigroup and $Z \sim \mathcal{N}(0,1)$, is convex on $[0,1]$ for integers $\ell \ge 2$, analogously to the known convexity of $F_2$.
+
+We establish three main theorems addressing these questions. Every finite algebraic and interval inequality below is independently checked in exact integer and rational arithmetic by the bundled standard-library Python script \texttt{verify\_max\_nae\_sat.py}.
+
+\begin{theorem}[Matched-correlation Basic SDP integrality gaps]\label{thm:gaps}
+Over finite weighted signed instances with distinct variables per clause:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For \textup{MAX NAE-$\{2,14\}$-SAT}, the infimum of $V/B$ is strictly less than $83929/100000$.
+\item For \textup{MAX NAE-$\{3,6\}$-SAT}, there exist finite instances with $B$ arbitrarily close to $1$ satisfying $V/B < 87177/100000$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Unique Games hardness]\label{cor:ug}
+Assuming the Unique Games Conjecture and $\mathsf{P} \neq \mathsf{NP}$, for every $\epsilon > 0$ no deterministic polynomial-time algorithm achieves approximation ratio $83929/100000$ for general weighted signed \textup{MAX NAE-$\{2,14\}$-SAT} (hence none achieves ratio $0.84$ for general weighted signed \textup{MAX NAE-SAT}), nor distinguishes $(1-\epsilon)$-satisfiable instances of signed \textup{MAX NAE-$\{3,6\}$-SAT} from instances of value at most $87177/100000$. Under the corresponding randomized complexity hypothesis, the same limits apply to randomized polynomial-time algorithms.
+\end{corollary}
+
+Theorem~\ref{thm:gaps}(a) improves the general weighted \textup{MAX NAE-SAT} Basic SDP integrality gap and UG-hardness upper bound by more than $0.034$ relative to both~\cite{BHPZ24} ($0.87386$) and the indirect \textup{MAX $9$-SAT} transfer from~\cite{BHPZ26} ($0.8734$), closing most of the distance toward Avidor, Berkovitch, and Zwick's conjectured algorithmic bound $0.8279$~\cite{ABZ05}. Theorem~\ref{thm:gaps}(b) improves the almost-satisfiable \textup{MAX NAE-SAT} bound of~\cite{BHPZ24} by more than $0.00209$ and comes within $0.00096$ of the numerically conjectured optimal ratio $0.87081$ for \textup{MAX NAE-$\{3,6\}$-SAT}. Because our construction uses signed literals, these gaps do not automatically transfer to the monotone (unsigned) language.
+
+\begin{theorem}[Non-convexity of higher even Gaussian moments]\label{thm:moments}
+For every even integer $p \ge 4$, there exists a bounded, odd, nondecreasing function $f \in C^1(\mathbb{R})$ with bounded Lipschitz derivative (and also a strictly increasing smooth perturbation) such that $F_p(t) = \mathbb{E}[(T_{\sqrt{t}} f(Z))^p]$ fails to be convex on $[0,1]$. For $p = 4$, an explicit odd nondecreasing witness satisfies $F_4''(1 - 2^{-8192}) < 0$.
+\end{theorem}
+
+Theorem~\ref{thm:moments} settles the higher-moment convexity question in Section~6 of~\cite{BHPZ24} in the negative for every even exponent $p = 2\ell \ge 4$, even under oddness and monotonicity constraints.
+
+\begin{theorem}[Unconditional rounding for almost-satisfiable \textup{MAX NAE-$\{3,5\}$-SAT}]\label{thm:alg35}
+There is a randomized polynomial-time algorithm based on the Basic SDP and outward Gaussian rotation ($\beta = 704/1000$) that, on every weighted signed instance of \textup{MAX NAE-$\{3,5\}$-SAT} with $V \ge 1 - 10^{-6}$, produces an assignment of expected satisfied weight fraction at least $0.86303$ (hence expected approximation ratio at least $0.86303$), unconditionally and without assuming the Unique Games Conjecture or any worst-configuration conjecture. The underlying ideal rounding guarantee for perfectly satisfiable local distributions is at least $86305/100000$.
+\end{theorem}
+
+We also record a partial unconditional rounding guarantee for unrestricted arbitrary-arity instances.
+
+\begin{proposition}[Partial arity-independent deletion guarantee]\label{prop:general}
+There is a randomized polynomial-time algorithm using the Basic SDP on clauses of arity at most $15$ and independent bit-flipping of hyperplane signs ($\gamma = 82/100$) that achieves expected approximation ratio at least $0.774$ (ideal ratio $7741/10000$) on all weighted signed instances of \textup{MAX NAE-SAT}, unconditionally and without any worst-configuration conjecture.
+\end{proposition}
+
+\begin{remark}[Scope of the general approximation problem]
+Proposition~\ref{prop:general} does not attain the conjectural general thresholds $0.7977$ or $0.8279$ of~\cite{ABZ05}, leaving an unconditional general algorithm above those numbers open; meanwhile Theorem~\ref{thm:gaps}(a) rules out $0.84$ under UGC, leaving the interval $[0.8279, 0.83929)$ open for general weighted signed \textup{MAX NAE-SAT}. Table~\ref{tab:summary} summarizes the quantitative landscape.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of Basic SDP integrality gaps (and UG-hardness upper bounds) and unconditional rounding guarantees for mixed \textup{MAX NAE-SAT}.}\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Problem variant & Prior proved bound & This work & Mechanism / scope \\
+\midrule
+General signed \textup{MAX NAE-SAT} (upper) & $0.87386$~\cite{BHPZ24}; $0.8734$~\cite{BHPZ26} & $< 0.83929$ & NAE-$\{2,14\}$ matched $r = 5/7$ \\
+Almost-sat.\ signed \textup{MAX NAE-SAT} (upper) & $0.87386$~\cite{BHPZ24} & $< 0.87177$ & NAE-$\{3,6\}$ matched $r = 1/3$ \\
+Higher moments $F_{2\ell}$ ($\ell \ge 2$) & Open (Sec.~6 of~\cite{BHPZ24}) & Non-convex & All even $p \ge 4$; $F_4''(1-2^{-8192})<0$ \\
+Almost-sat.\ \textup{MAX NAE-$\{3,5\}$-SAT} (lower) & Conjectural $0.863$~\cite{Zwi99} & $\ge 0.86303$ & Outward $\beta = 0.704$, $307{,}419$ boxes \\
+General \textup{MAX NAE-SAT} (lower) & Conjectural $0.7977 / 0.8279$~\cite{ABZ05} & $\ge 0.774$ & Partial unconditional deletion \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Gaussian concentration and matched-correlation SDP gaps}\label{sec:gaps}
+
+For $s \in [0,1]$ and measurable bounded $f : \mathbb{R}^d \to \mathbb{R}$, define the Ornstein--Uhlenbeck operator $T_s f(x) = \mathbb{E}[f(sx + \sqrt{1-s^2}\,Z)]$, where $Z \sim \mathcal{N}(0, I_d)$. Write $\Phi$ and $\phi$ for the one-dimensional standard Gaussian distribution function and density, and set $I(p) = \phi(\Phi^{-1}(p))$ for $p \in (0,1)$, with endpoint values $I(0) = I(1) = 0$.
+
+\subsection{A Gaussian concentration lemma}
+
+\begin{lemma}[Stochastic dominance of smoothed odd rules]\label{lem:conc}
+Let $f : \mathbb{R}^d \to [-1,1]$ be measurable and odd, let $0 < r < 1$, and let $G \sim \mathcal{N}(0, I_d)$. Then $|T_{\sqrt{r}} f(G)|$ is stochastically dominated by
+\begin{equation}\label{eq:Ur}
+U_r(|Z|) \coloneqq 2\Phi\Bigl(\sqrt{\tfrac{r}{1-r}}\,|Z|\Bigr) - 1, \qquad Z \sim \mathcal{N}(0,1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $g = (1+f)/2 \in [0,1]$ and $u(x) = (1 + T_{\sqrt{r}} f(x))/2 = T_{\sqrt{r}} g(x)$. Because $f$ is odd, $\mathbb{E}[g(G)] = 1/2$, so $g$ is neither $0$ almost everywhere nor $1$ almost everywhere. Since $1-r > 0$, convolution with the nondegenerate Gaussian kernel implies $u \in C^\infty(\mathbb{R}^d)$ with $0 < u(x) < 1$ everywhere. Hence $h(x) \coloneqq \Phi^{-1}(u(x))$ is smooth, finite, and odd (as $u(-x) = 1 - u(x)$).
+
+We first show that $h$ is $K$-Lipschitz with $K = \sqrt{r/(1-r)}$. Fix $x \in \mathbb{R}^d$ and a unit vector $e \in \mathbb{R}^d$. Differentiating the Gaussian density $(2\pi(1-r))^{-d/2} \exp(-\|y - \sqrt{r}\,x\|^2/(2(1-r)))$ in direction $e$ yields
+\[
+e \cdot \nabla u(x) = \sqrt{\frac{r}{1-r}}\,\mathbb{E}\bigl[(e \cdot W)\,g(\sqrt{r}\,x + \sqrt{1-r}\,W)\bigr], \qquad W \sim \mathcal{N}(0, I_d).
+\]
+Put $\tilde{g}(w) = g(\sqrt{r}\,x + \sqrt{1-r}\,w) \in [0,1]$ and $p = \mathbb{E}[\tilde{g}(W)] = u(x) \in (0,1)$, and let $\tau = -\Phi^{-1}(p)$ so that $\Pr(e \cdot W \ge \tau) = p$. The pointwise inequality $(\tilde{g}(W) - \mathbf{1}_{e \cdot W \ge \tau})(e \cdot W - \tau) \le 0$ and equality of expectations $\mathbb{E}[\tilde{g}(W)] = \Pr(e \cdot W \ge \tau)$ give
+\[
+\mathbb{E}[(e \cdot W)\tilde{g}(W)] \le \int_\tau^\infty z\phi(z)\,dz = \phi(\tau) = \phi(\Phi^{-1}(p)) = I(u(x)).
+\]
+Applying the same bound to $-e$ yields $|\nabla u(x)| \le K\,I(u(x))$. Since $\Phi'(h(x)) = I(u(x))$, the chain rule gives $|\nabla h(x)| = |\nabla u(x)|/I(u(x)) \le K$.
+
+Next we prove Bobkov's functional Gaussian isoperimetric inequality~\cite{Bob97} via the Bakry--Ledoux semigroup interpolation~\cite{BL96}: for every smooth $w : \mathbb{R}^d \to [a_0, 1-a_0]$ ($a_0 > 0$) with bounded derivatives,
+\begin{equation}\label{eq:bobkov}
+I(\mathbb{E} w) \le \mathbb{E}\sqrt{I(w)^2 + |\nabla w|^2}.
+\end{equation}
+Let $w_t = T_{e^{-t}} w$, which satisfies $\partial_t w_t = L w_t$ for the Ornstein--Uhlenbeck generator $L = \Delta - x \cdot \nabla$. Put $v = (I(w_t), \nabla w_t) \in \mathbb{R}^{d+1}$. Since $I'(p) = -\Phi^{-1}(p)$ and $I(p)I''(p) = -1$, we have
+\[
+(\partial_t - L) I(w_t) = -I''(w_t)|\nabla w_t|^2 = \frac{|\nabla w_t|^2}{I(w_t)}.
+\]
+From the commutator identity $\partial_j(L w_t) = L(\partial_j w_t) - \partial_j w_t$, we also have $(\partial_t - L)\nabla w_t = -\nabla w_t$. Thus $v \cdot (\partial_t - L)v = 0$. Because $I(w_t) \ge I(a_0) > 0$, the Euclidean norm $|v|$ is smooth and convex in $v$, so
+\[
+(\partial_t - L)|v| = \frac{v}{|v|} \cdot (\partial_t - L)v - \sum_{k=1}^d (\partial_k v)^\top (\nabla^2 |\cdot|)(v)\,(\partial_k v) \le 0.
+\]
+Gaussian integration by parts gives $\mathbb{E}[L|v|] = 0$, whence $\frac{d}{dt}\mathbb{E}|v| = \mathbb{E}[\partial_t |v|] \le 0$. Sending $t \to \infty$ (where $w_t \to \mathbb{E} w$ and $\nabla w_t = e^{-t} T_{e^{-t}}\nabla w \to 0$ uniformly) proves~\eqref{eq:bobkov}. By mollification and range shrinkage $w \mapsto (1-2\eta)w + \eta$, using almost-everywhere convergence of gradients and dominated convergence, \eqref{eq:bobkov} extends to all bounded Lipschitz functions $w : \mathbb{R}^d \to [0,1]$.
+
+Now perturb $h$ by an independent scalar normal $Z'$ with coefficient $\delta > 0$, setting $h_\delta(x, y) = h(x) + \delta y$. Then $h_\delta$ is odd, has Lipschitz constant at most $K_\delta = \sqrt{K^2 + \delta^2}$, and its distribution function $A(t) = \Pr(h_\delta(G, Z') \le t)$ is smooth with $A(0) = 1/2$. For fixed $t \ge 0$ and $\eta > 0$, apply~\eqref{eq:bobkov} to the piecewise-linear ramp $w_\eta(x,y) = \min(1, \max(0, (t + \eta - h_\delta(x,y))/\eta))$. Outside $\{t < h_\delta < t+\eta\}$, $w_\eta \in \{0,1\}$ so $I(w_\eta) = 0$ and $\nabla w_\eta = 0$ almost everywhere; inside, $|\nabla w_\eta| \le K_\delta/\eta$ and $I(w_\eta) \le I(1/2)$. Hence
+\[
+I(\mathbb{E} w_\eta) \le I(1/2)\Pr(t < h_\delta < t+\eta) + K_\delta \frac{A(t+\eta) - A(t)}{\eta}.
+\]
+Letting $\eta \downarrow 0$ yields $I(A(t)) \le K_\delta A'(t)$, so $\frac{d}{dt}\Phi^{-1}(A(t)) = A'(t)/I(A(t)) \ge 1/K_\delta$. Integrating from $A(0) = 1/2$ gives $A(t) \ge \Phi(t/K_\delta)$ for all $t \ge 0$. Sending $\delta \downarrow 0$ yields $\Pr(h(G) \le t) \ge \Phi(t/K)$ for all $t \ge 0$, and oddness of $h$ gives $\Pr(|h(G)| > t) \le 2(1 - \Phi(t/K)) = \Pr(K|Z| > t)$. Since $t \mapsto 2\Phi(t) - 1$ is strictly increasing on $[0,\infty)$ and $|T_{\sqrt{r}} f(G)| = 2\Phi(|h(G)|) - 1$, stochastic dominance by $U_r(|Z|)$ follows.
+\end{proof}
+
+\subsection{Dual quadratic cancellation at a matched correlation}
+
+Consider a mixture of two Gaussian clause tests parameterized by an even large arity $k \in \{6, 14\}$ with matched equicorrelation $r = 1 - 4/k$, and a small-clause weight $1-w$ paired with a large-clause weight $w \in (0,1)$:
+\begin{itemize}
+\item For $k = 6$ ($r = 1/3$), the large clause has size $6$ at pairwise correlation $+1/3$, and the small clause is a triple at pairwise correlation $-1/3 = -r$. Both are realized with local NAE value $1$ by a uniformly positioned exceptional sign followed by a fair global sign flip; set $c = 3/4$ and $b = 1$.
+\item For $k = 14$ ($r = 5/7$), the large clause has size $14$ at pairwise correlation $+5/7$ (realized with local NAE value $1$ by a single exceptional sign), and the small clause is a pair at correlation $-5/7 = -r$ (realized with disagreement probability $b = (1+r)/2 = 6/7$ and zero means); set $c = 1/2$.
+\end{itemize}
+In each case, both correlation matrices are strictly positive definite: the $3 \times 3$ matrix with off-diagonal $-1/3$ has eigenvalues $1/3$ and $4/3$, the $2 \times 2$ matrix with off-diagonal $-r$ has eigenvalues $1 \pm r > 0$, and the $k \times k$ matrix with off-diagonal $r \in (0,1)$ has eigenvalues $1 - r$ and $1 + (k-1)r$.
+
+Let $(X_1, \dots, X_\ell)$ be standard Gaussian vectors in $\mathbb{R}^d$ with cross-covariance $\Sigma_{ij} I_d$ matching the chosen test. Given any measurable odd rule $f : \mathbb{R}^d \to [-1,1]$, output independent signs conditional on $(X_1, \dots, X_\ell)$ with means $f(X_i)$. Put $Y = T_{\sqrt{r}} f(G)$ and $S = \mathbb{E}[Y^2]$. For a pair $(X_1, X_2)$ at correlation $-r$, oddness gives $f(X_2) = -f(-X_2)$ while $(X_1, -X_2)$ has correlation $+r$, so writing $X_1 = \sqrt{r}\,G + \sqrt{1-r}\,W_1$ and $-X_2 = \sqrt{r}\,G + \sqrt{1-r}\,W_2$ yields $\mathbb{E}[f(X_1)f(X_2)] = -\mathbb{E}[Y^2] = -S$. Consequently:
+\begin{itemize}
+\item A pair at correlation $-r$ has NAE satisfaction probability $\frac{1 - (-S)}{2} = \frac{1}{2}(1+S) = c(1+S)$.
+\item A triple at equicorrelation $-r$ satisfies $\mathbf{1}_{\mathrm{NAE}(s_1,s_2,s_3)} = \frac{3 - (s_1s_2 + s_2s_3 + s_3s_1)}{4}$, so its expected satisfaction probability is $\frac{3 - 3(-S)}{4} = \frac{3}{4}(1+S) = c(1+S)$.
+\item Conditional on $G$, the $k$-clause outputs independent signs of mean $Y$, so its failure probability is
+\[
+\mathbb{E}\biggl[\Bigl(\frac{1+Y}{2}\Bigr)^k + \Bigl(\frac{1-Y}{2}\Bigr)^k\biggr] = \mathbb{E}[P(Y^2)], \qquad P(t) \coloneqq 2^{1-k}\sum_{j=0}^{k/2} \binom{k}{2j} t^j.
+\]
+\end{itemize}
+
+Fix a threshold $a \in (0,1)$, set $D = P'(a^2)$, $w = c/(c+D)$, $Q(t) = P(t) - Dt$, and $m = Q(a^2)$. Since $c(1-w) = wD$, the quadratic second-moment terms $S = \mathbb{E}[Y^2]$ cancel identically:
+\begin{equation}\label{eq:dual-cancel}
+(1-w)\,c(1+S) + w\bigl(1 - \mathbb{E}[P(Y^2)]\bigr) = c(1-w) + w\bigl(1 - \mathbb{E}[Q(Y^2)]\bigr).
+\end{equation}
+All coefficients of $P$ are strictly positive, so $P'$ is strictly increasing on $[0,\infty)$. Hence $Q'(t) = P'(t) - P'(a^2)$ is negative on $[0,a^2)$ and positive on $(a^2,\infty)$, making $Q$ decreasing on $[0,a^2]$ with unique global minimum $m = Q(a^2)$. Therefore $Q(t) \ge Q(\min(t, a^2))$ for all $t \ge 0$, and $t \mapsto Q(\min(t, a^2))$ is nonincreasing. By Lemma~\ref{lem:conc}, $Y^2$ is stochastically dominated by $U_r(|Z|)^2$, so for every $A > 0$ with $U_r(A) \le a$,
+\begin{equation}\label{eq:dual-integral}
+\mathbb{E}[Q(Y^2)] \ge \mathbb{E}\bigl[Q(\min(U_r(|Z|)^2, a^2))\bigr] \ge m + \int_0^A \bigl(Q(U_r(x)^2) - m\bigr)\sqrt{\frac{2}{\pi}}\,e^{-x^2/2}\,dx.
+\end{equation}
+The same upper bound holds against arbitrary (not necessarily odd) multidimensional rules and randomized mixtures thereof: injecting independent uniform signs $s_i \in \{\pm 1\}$ into both the input $s_i X_i$ and output $s_i\,\mathrm{out}(s_i X_i)$ symmetrizes any rule $f$ to the odd rule $(f(x) - f(-x))/2$ while preserving local SDP values under literal negation.
+
+To certify~\eqref{eq:dual-integral} in exact rational arithmetic, set $h = (k-4)/8$, so that $r/(1-r) = 2h$ and $U_r(x) = \sqrt{4h/\pi}\int_0^x e^{-ht^2}\,dt$. Define the Taylor polynomial envelopes
+\[
+V(x) = \overline{\sqrt{4h/\pi}}\sum_{j=0}^{10}\frac{(-h)^j x^{2j+1}}{j!(2j+1)}, \qquad
+W(x) = \underline{\sqrt{2/\pi}}\sum_{j=0}^{9}\frac{(-1/2)^j x^{2j}}{j!},
+\]
+where $\underline{\sqrt{\cdot}}$ and $\overline{\sqrt{\cdot}}$ denote outward rational square-root bounds at denominator $10^{13}$ built from Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ using $15$- and $16$-term alternating partial sums. By Taylor's remainder for $e^{-u}$ ($u \ge 0$), $\sum_{j=0}^{10}(-u)^j/j! \ge e^{-u} > 0$, so $V$ is strictly increasing and $U_r(x) \le V(x)$ on $[0,\infty)$. Similarly $\sum_{j=0}^9 (-u)^j/j! \le e^{-u}$, and for $A^2 < 2$ pairing adjacent terms shows $W(x) > 0$ on $[0,A]$. Whenever $V(A) < a$, monotonicity of $Q$ on $[0,a^2]$ gives $Q(U_r(x)^2) \ge Q(V(x)^2) \ge m$ on $[0,A]$, whence $\mathbb{E}[Q(Y^2)] \ge J \coloneqq m + \int_0^A (Q(V(x)^2) - m)W(x)\,dx$. Putting $C = b(1-w) + w$ and $s_* = c(1-w) + w(1-J)$, the function \texttt{gaps} in \texttt{verify\_max\_nae\_sat.py} integrates the exact polynomial $(Q(V(x)^2) - m)W(x)$ term-by-term and certifies $s_* < R C$ for both parameter sets in Table~\ref{tab:gap-params}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational parameters certified by \texttt{gaps} in \texttt{verify\_max\_nae\_sat.py}.}\label{tab:gap-params}
+\footnotesize
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Language & $k$ & $r = 1-4/k$ & $a$ & $A$ & Ideal completeness $C$ & Certified gap bound $R$ \\
+\midrule
+\textup{MAX NAE-$\{3,6\}$-SAT} & $6$ & $1/3$ & $58/100$ & $114/100$ & $1$ & $87177/100000$ \\
+\textup{MAX NAE-$\{2,14\}$-SAT} & $14$ & $5/7$ & $849/1000$ & $908/1000$ & $(1-w)(6/7)+w$ & $83929/100000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Finite spherical-net transfer and Unique Games hardness}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gaps} and Corollary~\ref{cor:ug}]
+Fix one of the two parameter sets in Table~\ref{tab:gap-params}, and let $\delta, \tau > 0$ satisfy $\binom{14}{2}\delta \le \tau$ and $\delta < 1/7$. Take a finite antipodally symmetric $\eta$-net $N_\eta \subset S^{n-1}$ with $\eta < \delta/8$, choose one representative from each antipodal pair $\{v, -v\}$ to serve as a Boolean variable (interpreting $-v$ as its negated literal), and fix an antipodally equivariant measurable rounding map $\pi_\eta : S^{n-1} \to N_\eta$ with $\|\pi_\eta(u) - u\| \le \eta$.
+
+Sample a Gaussian clause tuple $(X_1, \dots, X_\ell)$ in $\mathbb{R}^n$ from the mixture distribution, and map each $X_i$ (almost surely nonzero) to the signed literal $\pi_\eta(X_i/\|X_i\|)$. Any Boolean assignment $x$ on the variable set induces an odd measurable function $f : \mathbb{R}^n \to \{\pm 1\}$ via $f(X) = x(\pi_\eta(X/\|X\|))$ (with $f(0)=0$), so the expected clause satisfaction fraction prior to conditioning is at most $s_*$ simultaneously for all integral assignments, regardless of $n$.
+
+Retain only tuples whose rounded unit vectors satisfy $|\langle u_i, u_j \rangle - \Sigma_{ij}| \le \delta$ for all $1 \le i < j \le \ell$. Because $|\Sigma_{ij}| \le 5/7$, every retained tuple satisfies $|\langle u_i, u_j \rangle| \le 5/7 + \delta < 1$, so all variables in every retained clause are distinct. Moreover, $|\langle u_i, u_j \rangle - \langle X_i/\|X_i\|, X_j/\|X_j\| \rangle| \le 2\eta < \delta/4$, so by the law of large numbers as $n \to \infty$, the discarded probability mass tends to $0$. Renormalizing the retained clause weights therefore yields a finite weighted instance whose integral optimum satisfies $V \le s_* + o(1)$.
+
+For the Basic SDP value, assign each variable $v_i \in N_\eta$ the unit vector $\tilde{v}_i = \sqrt{1-\tau}\,v_i \oplus \sqrt{\tau}\,e_i$, where the vectors $e_i$ are mutually orthogonal fresh basis vectors (one per variable). In any retained clause with signed net vectors $\sigma_a v_{i_a}$ ($1 \le a \le \ell$) and pairwise errors $e_{ab} \coloneqq \sigma_a \sigma_b \langle v_{i_a}, v_{i_b} \rangle - \Sigma_{ab}$ satisfying $|e_{ab}| \le \delta$, the signed SDP inner products are $(1-\tau)(\Sigma_{ab} + e_{ab})$ for $a \neq b$. Assign the clause the local probability distribution $\mu = (1-\tau)\mu_{\mathrm{ideal}} + \tau\mu_{\mathrm{corr}}$ on $\{\pm 1\}^\ell$, where $\mu_{\mathrm{ideal}}$ is the ideal zero-mean local law realizing $\Sigma$ and
+\[
+\mu_{\mathrm{corr}}(x) \coloneqq 2^{-\ell}\biggl(1 + \sum_{1 \le a < b \le \ell} \frac{1-\tau}{\tau}\,e_{ab}\,x_a x_b\biggr).
+\]
+Since $\sum_{a<b}\frac{1-\tau}{\tau}|e_{ab}| \le \binom{14}{2}\frac{\delta}{\tau} \le 1$, $\mu_{\mathrm{corr}}$ is nonnegative, sums to $1$, has zero first moments, and has second moments $\frac{1-\tau}{\tau}e_{ab}$ by Walsh orthogonality. Thus $\mu$ is a valid Basic SDP local distribution with local satisfaction probability at least $(1-\tau)\Pr_{\mu_{\mathrm{ideal}}}(\mathrm{NAE})$. Renormalizing after discarding $o(1)$ mass gives $B \ge (1-\tau)(C - o(1))$. Approximating the finite clause weights in total variation by nonnegative rationals changes $V$ and $B$ by arbitrarily little. Choosing $\tau$ small enough and then $n$ large enough yields $V/B < R$, proving both parts of Theorem~\ref{thm:gaps} (with $B \to 1$ in part~(b) since $C = 1$).
+
+(We note in passing that for $k = 14$, the Basic SDP optimum actually satisfies $B \to C$: extending any SDP unit-vector assignment oddly to a vector-valued function $U : \mathbb{R}^n \to S^{N-1}$ and expanding each coordinate $U_m$ in the orthonormal Gaussian Hermite basis gives $-\mathbb{E}\langle U(X_1), U(X_2) \rangle = \sum_m \|T_{\sqrt{r}} U_m\|_2^2 \le r \sum_m \|U_m\|_2^2 = r$ because oddness kills degree $0$, so the pair clauses contribute at most $(1-w)(1+r)/2 + o(1) = (1-w)b + o(1)$ and the $14$-clauses at most $w$.)
+
+Finally, since \textup{MAX NAE-$\{2,14\}$-SAT} and \textup{MAX NAE-$\{3,6\}$-SAT} are fixed-language Boolean CSPs, Raghavendra's theorem~\cite{Rag08} converts any finite Basic SDP gap $(c_0, s_0)$ into UG-hardness of distinguishing value at least $c_0 - \epsilon$ from value at most $s_0 + \epsilon$ for every $\epsilon > 0$. Applying this along a diagonal sequence with $\tau \downarrow 0$ and discarding error tending to $0$, and using $s_* < R C$, proves Corollary~\ref{cor:ug}.
+\end{proof}
+
+\section{Negative curvature of higher even Gaussian moments}\label{sec:moments}
+
+For $p \ge 4$ even and a bounded function $f \in C^1(\mathbb{R})$ with bounded Lipschitz derivative, set $g(t,y) = \mathbb{E}[f(y + \sqrt{1-t}\,Z)]$ for $t \in (0,1)$, so that $F_p(t) = \mathbb{E}[g(t, \sqrt{t}\,Z)^p]$.
+
+\begin{lemma}[Second-derivative heat formula]\label{lem:heat}
+For $t \in (0,1)$,
+\begin{equation}\label{eq:Fp-dd}
+F_p''(t) = \binom{p}{2}\,\mathbb{E}\bigl[H_p\bigl(g(t,\sqrt{t}\,Z),\,g_y(t,\sqrt{t}\,Z),\,g_{yy}(t,\sqrt{t}\,Z)\bigr)\bigr],
+\end{equation}
+where
+\begin{equation}\label{eq:Hp}
+H_p(u,v,w) \coloneqq u^{p-2} w^2 + 2(p-2)u^{p-3} v^2 w + \frac{(p-2)(p-3)}{2}\,u^{p-4} v^4.
+\end{equation}
+Moreover, if $f \in C^1(\mathbb{R})$ is piecewise smooth with finitely many break points and bounded first two derivatives off the breaks, then $g_y(t,y) = \mathbb{E}[f'(y+\sqrt{1-t}\,Z)]$, $g_{yy}(t,y) = \mathbb{E}[f''(y+\sqrt{1-t}\,Z)]$, and $\lim_{t \uparrow 1} F_p''(t) = \binom{p}{2}\mathbb{E}[H_p(f(Z), f'(Z), f''(Z))]$.
+\end{lemma}
+
+\begin{proof}
+Because $y + \sqrt{1-t}\,Z$ has variance $1-t$, the function $g$ and all its spatial derivatives satisfy the backward heat equation $(\partial_t + \frac{1}{2}\partial_{yy})g = 0$ on $(0,1)\times\mathbb{R}$, with all derivatives bounded on compact subsets of $(0,1)$. For any smooth $\Psi(t,y)$ with bounded derivatives, Stein's identity $\mathbb{E}[Z\psi(Z)] = \mathbb{E}[\psi'(Z)]$ gives
+\[
+\frac{d}{dt}\mathbb{E}\bigl[\Psi(t,\sqrt{t}\,Z)\bigr] = \mathbb{E}\Bigl[\Psi_t(t,\sqrt{t}\,Z) + \frac{Z}{2\sqrt{t}}\Psi_y(t,\sqrt{t}\,Z)\Bigr] = \mathbb{E}\Bigl[\bigl(\partial_t + \tfrac{1}{2}\partial_{yy}\bigr)\Psi(t,\sqrt{t}\,Z)\Bigr].
+\]
+Applying $\partial_t + \frac{1}{2}\partial_{yy}$ to $g^p$ and substituting $g_t = -\frac{1}{2}g_{yy}$ yields $F_p'(t) = \binom{p}{2}\mathbb{E}[g^{p-2} g_y^2]$. Applying $\partial_t + \frac{1}{2}\partial_{yy}$ a second time and substituting $g_t = -\frac{1}{2}g_{yy}$ and $g_{ty} = -\frac{1}{2}g_{yyy}$ cancels all third-derivative terms and yields~\eqref{eq:Fp-dd}--\eqref{eq:Hp}.
+
+When $f \in C^1(\mathbb{R})$ has bounded globally Lipschitz derivative $f'$ with bounded almost-everywhere derivative $f''$, $f'$ is absolutely continuous with no atoms in its weak derivative, so differentiation under the expectation and Gaussian integration by parts give $g_y(t,y) = \mathbb{E}[f'(y+\sqrt{1-t}\,Z)]$ and $g_{yy}(t,y) = \mathbb{E}[f''(y+\sqrt{1-t}\,Z)]$. Hence $g, g_y, g_{yy}$ are uniformly bounded on $(0,1)\times\mathbb{R}$ and converge almost surely to $f(Z), f'(Z), f''(Z)$ as $t \uparrow 1$, giving the limit by dominated convergence.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:moments}]
+Fix an even integer $p \ge 4$, put $a = 3/p \in (0, 3/4]$, and let $0 < \varepsilon < 1/2$. Define $h(0) = 0$ and specify $h'$ on $[0,\infty)$ by
+\[
+h'(x) =
+\begin{cases}
+a(\varepsilon + x)^{a-1}, & 0 \le x \le 1 - \varepsilon, \\
+a(2 - \varepsilon - x), & 1 - \varepsilon \le x \le 2 - \varepsilon, \\
+0, & x \ge 2 - \varepsilon.
+\end{cases}
+\]
+Extend $h$ oddly to $\mathbb{R}$ (so $h'$ is even) and set $f = h/2$. Note that $h'$ is continuous at $0$ (by evenness), at $1-\varepsilon$ (both limits equal $a$), and at $2-\varepsilon$ (both limits equal $0$), and $h' \ge 0$ everywhere; thus $f \in C^1(\mathbb{R})$ is odd, nondecreasing, bounded in absolute value by $(1 + a/2)/2 < 1$, and has bounded Lipschitz derivative $f'$.
+
+On $(0, 1-\varepsilon)$, write $y = \varepsilon + x \in (\varepsilon, 1)$, $v = 1 - (\varepsilon/y)^a \in (0,1)$, and $b = (1-a)/a = (p-3)/3$. Then $h(x) = y^a v$, $h'(x) = a y^{a-1}$, and $h''(x) = -a^2 b y^{a-2}$. Since $a(p-2) + 2(a-2) = a(p-3) + 2(a-1) + (a-2) = a(p-4) + 4(a-1) = ap - 4 = -1$, direct substitution into~\eqref{eq:Hp} gives
+\begin{equation}\label{eq:Hp-sub}
+a^{-4} H_p(h, h', h'') = y^{-1} v^{p-4}\Bigl(b^2 v^2 - 2(p-2)bv + \frac{(p-2)(p-3)}{2}\Bigr).
+\end{equation}
+At $v = 1$, the parenthesized quadratic equals
+\[
+\frac{(p-3)^2}{9} - \frac{2(p-2)(p-3)}{3} + \frac{(p-2)(p-3)}{2} = -\frac{p(p-3)}{18} < 0,
+\]
+as checked symbolically in \texttt{moments} of \texttt{verify\_max\_nae\_sat.py} for all $p \ge 4$. Because $v \mapsto v^{p-4}(b^2 v^2 - 2(p-2)bv + (p-2)(p-3)/2)$ has bounded derivative on $[0,1]$, it differs from $-p(p-3)/18$ by at most $C_p(1-v) = C_p(\varepsilon/y)^a$ for a constant $C_p$ depending only on $p$. Integrating against $\phi(x)$ over $[0, 1-\varepsilon]$:
+\begin{itemize}
+\item the leading negative term integrates to at most $-\frac{p(p-3)}{18}\phi(1)\int_\varepsilon^1 y^{-1}\,dy = -\frac{p(p-3)}{18}\phi(1)\log(1/\varepsilon)$, which diverges to $-\infty$ as $\varepsilon \downarrow 0$;
+\item the error term is bounded uniformly in $\varepsilon$ by $C_p \phi(0)\int_\varepsilon^1 \varepsilon^a y^{-a-1}\,dy \le C_p \phi(0)/a$;
+\item on $[1-\varepsilon, 2-\varepsilon]$, $h, h', h''$ are uniformly bounded independently of $\varepsilon$, and on $[2-\varepsilon,\infty)$ we have $H_p = 0$.
+\end{itemize}
+By evenness of $H_p(f, f', f'')$ and scaling $H_p(f,f',f'') = 2^{-p} H_p(h,h',h'')$, choosing $\varepsilon$ sufficiently small yields $\mathbb{E}[H_p(f, f', f'')] < 0$. By Lemma~\ref{lem:heat}, $F_p''(t) < 0$ for all $t$ sufficiently close to $1$, proving non-convexity of $F_p$. If strict monotonicity is desired, fix an interior point $t_0 \in (0,1)$ with $F_p''(t_0) < 0$ and replace $f(x)$ by $f(x) + \eta \tanh x$ for sufficiently small $\eta > 0$; since $|f| \le (1+a/2)/2 < 1$ has strict slack and the Gaussian-smoothed derivatives at $t_0$ depend continuously on $\eta$, negative curvature persists.
+
+\medskip
+\noindent\emph{Explicit interior witness for $p = 4$.} Take $p = 4$ ($a = 3/4$, $b = 1/3$), $\varepsilon = 2^{-256}$, and $t = 1 - \varepsilon^{32} = 1 - 2^{-8192}$. On $(0, 1-\varepsilon)$, writing $\delta = (\varepsilon/y)^a \in [0,1]$ so $v = 1 - \delta$, the quadratic in~\eqref{eq:Hp-sub} is
+\[
+\frac{v^2}{9} - \frac{4v}{3} + 1 = -\frac{2}{9} + \frac{10}{9}\delta + \frac{1}{9}\delta^2 \le -\frac{2}{9} + \frac{4}{3}\Bigl(\frac{\varepsilon}{y}\Bigr)^a.
+\]
+On $[0,1]$, $\phi(x)/\phi(0) = e^{-x^2/2} \in [e^{-1/2}, 1] \subset [1/2, 1]$, and $\log(1/\varepsilon) = 256\log 2 > 128$. On $[1-\varepsilon, 2-\varepsilon]$, we have $0 \le h \le 1 + a/2$, $0 \le h' \le a$, and $h'' = -a < 0$, so the cross term $4h(h')^2 h''$ is nonpositive and $a^{-4} H_4(h,h',h'') \le 1 + ((1+a/2)/a)^2$ across an interval of length $1$. Combining both intervals, the integral on $[0,\infty)$ in units of $a^4\phi(0)$ is at most
+\[
+-\frac{128}{9} + \frac{4}{3a} + 1 + \Bigl(\frac{1 + a/2}{a}\Bigr)^2 = -\frac{291}{36} < -8.
+\]
+By symmetry, $\phi(0) = 1/\sqrt{2\pi} > 1/3$ (since $\pi < 9/2$), and $f = h/2$, we obtain
+\[
+\mathbb{E}[H_4(f, f', f'')] < -2 \cdot \frac{1}{3} \cdot 8 \cdot \Bigl(\frac{a}{2}\Bigr)^4 < -\frac{1}{10}.
+\]
+
+To transfer this bound to $t = 1 - \varepsilon^{32}$, set $M = \varepsilon^{-2}$ and assign $f''$ at each break point a value between its one-sided limits. From the explicit piecewise formulas on $\mathbb{R}$, $|f| < 1 \le M$, $|f'| \le \frac{3}{8}\varepsilon^{-1/4} \le M$, and $|f''| \le \frac{3}{32}\varepsilon^{-5/4} \le M$. Their exact total variations are $\Var_{\mathrm{tot}}(f) = 1 + a/2 = 11/8$, $\Var_{\mathrm{tot}}(f') = \frac{3}{4}\varepsilon^{-1/4}$, and (summing interior variation and the five jumps at $0, \pm(1-\varepsilon), \pm(2-\varepsilon)$)
+\[
+\Var_{\mathrm{tot}}(f'') = \frac{3}{8}\varepsilon^{-5/4} + \frac{9}{8} < 2M < 12M.
+\]
+Let $Z' = \sqrt{t}\,Z + \sqrt{1-t}\,Z_1$ with $Z_1 \sim \mathcal{N}(0,1)$ independent of $Z$. For any function $q : \mathbb{R} \to \mathbb{R}$ of bounded variation, consider the angular interpolation $Z_\theta = Z\cos\theta + Z_1\sin\theta$ for $\theta \in [0, \theta_0]$ where $\theta_0 = \arcsin\sqrt{1-t}$. At every $\theta$, $Z_\theta$ and its velocity $V_\theta = \frac{d}{d\theta}Z_\theta$ are independent standard normals. For smooth $q$,
+\[
+\mathbb{E}|q(Z') - q(Z)| \le \int_0^{\theta_0} \mathbb{E}|q'(Z_\theta)|\,\mathbb{E}|V_\theta|\,d\theta \le \theta_0\,\phi(0)\Var_{\mathrm{tot}}(q)\sqrt{\frac{2}{\pi}} = \frac{\arcsin\sqrt{1-t}}{\pi}\,\Var_{\mathrm{tot}}(q) \le \Var_{\mathrm{tot}}(q)\sqrt{1-t},
+\]
+since $\arcsin u \le \frac{\pi}{2}u$ on $[0,1]$. Mollification extends $\mathbb{E}|q(Z') - q(Z)| \le \Var_{\mathrm{tot}}(q)\sqrt{1-t}$ to all functions of bounded variation. Because $g(t,\sqrt{t}\,Z) = \mathbb{E}[f(Z') \mid Z]$ and likewise for $g_y, g_{yy}$, conditional Jensen's inequality gives
+\[
+\max\bigl(\mathbb{E}|g - f|,\,\mathbb{E}|g_y - f'|,\,\mathbb{E}|g_{yy} - f''|\bigr) \le 12M\sqrt{1-t} = 12M\varepsilon^{16}.
+\]
+The three monomials in $H_4(u,v,w) = u^2 w^2 + 4u v^2 w + v^4$ have coefficient sum $1 + 4 + 1 = 6$, each is a product of four factors bounded in magnitude by $M$, and telescoping gives
+\[
+\bigl|\mathbb{E}[H_4(g,g_y,g_{yy})] - \mathbb{E}[H_4(f,f',f'')]\bigr| \le 6 \cdot 4 \cdot M^3 \cdot (12M\varepsilon^{16}) = 288\,\varepsilon^8 < \frac{1}{10}.
+\]
+All rational inequalities above are verified in \texttt{moments} of \texttt{verify\_max\_nae\_sat.py}, certifying $F_4''(1 - 2^{-8192}) < 0$.
+\end{proof}
+
+\section{Gaussian correlation identities and scalar arcsine extremals}\label{sec:gauss-tools}
+
+Given unit SDP vectors, let $X_i$ denote their projections onto a single common standard Gaussian vector, absorbing literal negations into the signs of the vectors. Put $A(r) \coloneqq \frac{2}{\pi}\arcsin r$ for $r \in [-1,1]$; then $\mathbb{E}[\sgn X_i \sgn X_j] = A(R_{ij})$ where $R_{ij} = \mathbb{E}[X_i X_j]$. We use two rounding rules (sampling private randomness once per variable so that literal negation flips the rounded sign):
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Outward rotation} (for almost-satisfiable \textup{MAX NAE-$\{3,5\}$-SAT}): replace $X_i$ by $\sqrt{\beta}\,X_i + \sqrt{1-\beta}\,Z_i$ with independent standard normals $Z_i$ and $\beta = 704/1000$, then output its sign. This scales every off-diagonal correlation by $\beta$.
+\item \emph{Independent bit-flipping} (for unrestricted \textup{MAX NAE-SAT}): take $\sgn X_i$ without rotation, then flip each bit independently with probability $9/100$, giving conditional sign mean $\gamma\sgn X_i$ with $\gamma = 82/100$.
+\end{enumerate}
+
+For a positive definite correlation matrix $R$, differentiating the multivariate normal density with respect to an off-diagonal entry $R_{ij} = R_{ji}$ acts as $\partial_i\partial_j$ (since both multiply the Fourier transform by $-t_i t_j$). Integrating by parts, Price's formula gives for any index set $J$ containing $i \neq j$:
+\begin{equation}\label{eq:price-prod}
+\frac{\partial}{\partial R_{ij}}\,\mathbb{E}\Bigl[\prod_{l \in J}\sgn X_l\Bigr] = \frac{2}{\pi\sqrt{1-R_{ij}^2}}\,\mathbb{E}\Bigl[\prod_{l \in J \setminus \{i,j\}}\sgn X_l \;\Big|\; X_i = X_j = 0\Bigr],
+\end{equation}
+because $\sgn$ has jump $2$ at $0$ and the bivariate density of $(X_i, X_j)$ at $(0,0)$ is $(2\pi\sqrt{1-R_{ij}^2})^{-1}$. Integrating over the two unanimous orthants yields, for the unanimous failure probability $F(R) = \Pr(\text{all }\sgn X_l\text{ equal})$,
+\begin{equation}\label{eq:price-fail}
+\frac{\partial F}{\partial R_{ij}} = \frac{\Pr[X_l > 0\text{ for all }l \neq i,j \mid X_i = X_j = 0]}{\pi\sqrt{1-R_{ij}^2}}.
+\end{equation}
+More generally, by~\eqref{eq:price-fail} (and continuity under vanishing independent noise at positive semidefinite endpoints), the expectation of any product of nonnegative nondecreasing coordinatewise step functions increases weakly along any coordinatewise increasing segment of correlation matrices; in particular, unanimous failure probabilities under both rounding rules are weakly increasing in every off-diagonal entry $R_{ij}$.
+
+Expanding the indicator $\frac{1}{2^n}\bigl(\prod_{i=1}^n (1 + s_i) + \prod_{i=1}^n (1 - s_i)\bigr)$ for odd arity $n \in \{3,5\}$ gives the exact ordinary sign failure probability
+\begin{equation}\label{eq:odd-fail}
+F(R) = 2^{1-n}\biggl(1 + \sum_{i<j} A(R_{ij}) + \sum_{|J|=4} M_J\biggr), \qquad M_J \coloneqq \mathbb{E}\Bigl[\prod_{i \in J}\sgn X_i\Bigr],
+\end{equation}
+and independent bit-flipping scales every degree-$j$ term by $\gamma^j$.
+
+\begin{lemma}[Scalar maximum rule for three arcsines]\label{lem:scalar-rule}
+Let $r \in [-1,1]$ and $t \in [-3, 3r]$. For all $x_1, x_2, x_3 \in [-1, r]$ with $x_1 + x_2 + x_3 \le t$,
+\begin{equation}\label{eq:scalar-rule}
+\sum_{m=1}^3 A(x_m) \le \max_{i \in \{0,1,2\}}\biggl\{ i A(r) + (3-i) A\Bigl(\frac{t - ir}{3-i}\Bigr) \;\Big|\; \frac{t - ir}{3-i} \in [-1, r] \biggr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $A$ is increasing, the maximum is attained at $x_1 + x_2 + x_3 = t$. Because $A'(-1^+) = +\infty$, no maximizer can pair a coordinate at $-1$ with an interior coordinate in $(-1, r)$ (increasing the former and decreasing the latter strictly increases the sum). If no coordinates lie in $(-1, r)$, then all coordinates lie in $\{-1, r\}$ and the $i = 2$ (or $i=0,1$) endpoint is covered. Otherwise all interior coordinates must share the same derivative $A'(x) = 2/(\pi\sqrt{1-x^2})$, hence the same absolute value $|x|$. If two interior coordinates are opposite ($\pm y$), replacing both by $0$ preserves the sum and objective; if a third nonzero interior coordinate remained, the derivatives at $0$ and at the third coordinate would no longer match, contradicting maximality. Thus all interior coordinates may be taken equal, yielding~\eqref{eq:scalar-rule}.
+\end{proof}
+
+\section{Unconditional 0.86303-approximation for almost-satisfiable MAX NAE-\{3,5\}-SAT}\label{sec:alg35}
+
+\subsection{Triples and reduction of satisfying quintuples to seven cuts}
+
+Consider first a perfectly satisfying local distribution on a clause of size $n \in \{3,5\}$, viewed modulo global sign reversal as a probability distribution on nontrivial cuts $C$ with separation probabilities $d_{ij} = \sum_{C\text{ sep.\ }i,j} p_C$ and rotated correlations $R_{ij} = \beta(1 - 2d_{ij}) \in [-\beta, \beta]$, where $\beta = 704/1000$.
+
+For $n = 3$, every nontrivial cut separates two pairs, so $\sum_{i<j} d_{ij} = 2$ and $\sum_{i<j} R_{ij} = -\beta$. Applying Lemma~\ref{lem:scalar-rule} with $r = \beta$ and $t = -\beta$: $i = 2$ is inadmissible since $-3\beta < -1$, while $i = 1$ gives $A(\beta) + 2A(-\beta) = -A(\beta) \le -3A(\beta/3)$ by convexity of $A$ on $[0,1]$ (with $A(0)=0$). Thus $\sum_{i<j} A(R_{ij}) \le -3A(\beta/3)$, so~\eqref{eq:odd-fail} gives satisfaction probability at least
+\[
+\frac{3}{4}\bigl(1 + A(\beta/3)\bigr) > \frac{86305}{100000},
+\]
+certified in \texttt{three} of \texttt{verify\_max\_nae\_sat.py} via the first three positive terms of the arcsine Taylor series.
+
+For $n = 5$, every nontrivial cut is represented by a singleton $\{i\}$ or a pair $\{i,j\}$. Compactness guarantees that $F(R)$ attains a global maximum over all distributions on the $15$ nontrivial cuts.
+
+\begin{lemma}[Crossing-pair elimination]\label{lem:crossing}
+At any global maximum of $F(R)$ over all satisfying local distributions on $5$ literals, no two pair cuts with positive mass share exactly one element.
+\end{lemma}
+
+\begin{proof}
+Suppose pair cuts $B, C$ satisfy $|B \cap C| = 1$ and $p_B, p_C > 0$. Transfer equal mass $\eta \in (0, \min(p_B, p_C))$ from $B$ and $C$ to the singleton cut $B \cap C$ and the complement of $B \cup C$ (a pair cut disjoint from $B \cap C$). Let $\{u\} = B \setminus C$ and $\{v\} = C \setminus B$. Every edge other than $uv$ is separated by the same number of cuts before and after the transfer, whereas $uv$ is separated by both $B$ and $C$ and by neither new cut, so $d_{uv}$ decreases by $2\eta$ and $R_{uv}$ strictly increases by $4\beta\eta$. Because outward rotation injects independent noise ($\beta < 1$), the correlation matrix is strictly positive definite and every conditional orthant in~\eqref{eq:price-fail} has strictly positive probability, so $F(R)$ strictly increases, contradicting maximality.
+\end{proof}
+
+By Lemma~\ref{lem:crossing}, at any global maximum there are at most two disjoint pair cuts. Relabeling literals $\{0,1,2,3,4\}$ places them at $\{0,1\}$ and $\{2,3\}$, giving seven nonnegative weights $p_0, \dots, p_4$ (singletons) and $p_5, p_6$ ($\{0,1\}, \{2,3\}$) summing to $1$. Further relabeling within $\{0,1\}$, within $\{2,3\}$, and swapping $\{0,1\} \leftrightarrow \{2,3\}$ imposes
+\begin{equation}\label{eq:sym-order}
+p_0 \le p_1, \qquad p_2 \le p_3, \qquad p_0 \le p_2,
+\end{equation}
+which remains valid even when $p_5 = 0$ or $p_6 = 0$.
+
+\subsection{Conditional four-Gaussian interpolation and derivative pruning}
+
+For distinct indices, define the partial correlation conditional on $X_u$:
+\[
+r_{xy.u} \coloneqq \frac{R_{xy} - R_{xu} R_{yu}}{\sqrt{(1 - R_{xu}^2)(1 - R_{yu}^2)}}.
+\]
+Iterating gives the partial correlation $r_{xy.ij}$ conditional on $(X_i, X_j)$. To bound $M_{abcd}$ on an interval box, fix a pivot $a \in \{a,b,c,d\}$ and interpolate $X_a(s) = s X_a + \sqrt{1-s^2}\,W$ ($W$ independent standard normal) from $s = 0$ to $s = 1$. At $s = 0$, $M(0) = 0$. Differentiating with respect to $s$ via~\eqref{eq:price-prod} gives
+\[
+M_{abcd} = \sum_{u \in \{b,c,d\}} \int_0^1 A\bigl(r_{xy.au}(s)\bigr)\,dA(s R_{au}),
+\]
+where $\{x,y\} = \{b,c,d\} \setminus \{u\}$. Conditioning first on $X_u$ leaves $r_{xy.u}$ independent of $s$ while multiplying $r_{ax.u}$ and $r_{ay.u}$ by $\sqrt{z}$, where
+\[
+z(s) = \frac{s^2(1 - R_{au}^2)}{1 - s^2 R_{au}^2} \in [0,1].
+\]
+Conditioning further on $X_a(s)$ therefore yields
+\begin{equation}\label{eq:Dz}
+r_{xy.au}(s) = D(z(s)), \qquad D(z) \coloneqq \frac{r_{xy.u} - z\,r_{ax.u}r_{ay.u}}{\sqrt{(1 - z\,r_{ax.u}^2)(1 - z\,r_{ay.u}^2)}}.
+\end{equation}
+Because $s \mapsto A(s R_{au})$ is monotone with total signed variation $A(R_{au})$, each integral lies in the interval product of $A(R_{au})$ and the range enclosure of $A(D([0,1]))$. Taking the minimum over all four pivots $a$, together with the elementary pairing bound $M_{abcd} \le 1 - |A(R_{ab}) - A(R_{cd})|$ (from $1 - UV = |U - V|$ for $U,V \in \{\pm 1\}$), gives a tight upper enclosure for every $M_J$.
+
+For derivative pruning, note from~\eqref{eq:price-fail} and the three-Gaussian orthant probability $\Pr(Y_1, Y_2, Y_3 > 0) = \frac{1}{8}(1 + \sum_{x<y} A(r_{xy}))$ that $\frac{\partial F}{\partial R_{ij}} = \frac{1}{8\pi} W_{ij}$, where
+\begin{equation}\label{eq:Wij}
+W_{ij} \coloneqq \frac{1 + \sum_{x<y,\; x,y \notin \{i,j\}} A(r_{xy.ij})}{\sqrt{1 - R_{ij}^2}}.
+\end{equation}
+Since $\frac{\partial R_{ij}}{\partial p_C} = -2\beta\,\mathbf{1}_{C\text{ sep.\ }i,j}$, transferring mass $\eta > 0$ from cut $B$ to cut $C$ (which is always feasible in the full $15$-cut simplex before imposing~\eqref{eq:sym-order}, even along ties in~\eqref{eq:sym-order}) changes $F$ at rate $\frac{\beta}{4\pi}(W(B) - W(C))$, where $W(B) = \sum_{i<j\text{ sep.\ by }B} W_{ij}$. Consequently, if a lower bound on $W(B) - W(C)$ (after canceling common separated edges) is strictly positive over a box, then every global maximizer in that box must have $p_B = 0$.
+
+\subsection{Exact integer branch-and-bound certificate and promise loss}
+
+We certify $F(R) \le 13695/100000$ across all satisfying quintuples via the function \texttt{five} in \texttt{verify\_max\_nae\_sat.py} using exact integer interval arithmetic at scale $S = 8192$:
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item An arcsine table \texttt{A} encloses $S A(i/S)$ within width at most $1$ for every $i \in [-S, S]$, certified by sine Taylor polynomials of degrees $15$ and $17$ with Machin bounds on $\pi$.
+\item Starting from $[0, S]^7$, each box is tightened twice by~\eqref{eq:sym-order} and $\sum_{m=0}^6 p_m = 1$; infeasible boxes are discarded. Each pair correlation $R_{ij}$ is enclosed using both the separating cut sum and its complement, scaled outwardly by $\beta = 704/1000$.
+\item The pair sum $\sum_{i<j} A(R_{ij})$ is bounded by the smaller of direct monotonicity and linear-term subtraction: setting $z = 5215$ (certified to satisfy $z/S < 2/\pi$), $r \mapsto A(r) - (z/S)r$ is strictly increasing and vanishes at $0$, while counting separated edges gives the exact identity $\sum_{i<j} R_{ij} = \beta(2 - 4(p_5 + p_6))$. In integer arithmetic, adding $1$ unit per edge ($+10$ total) strictly dominates the $< 1$ floor slack of the linear term.
+\item Using~\eqref{eq:odd-fail}, if $1 + \sum A(R_{ij}) + \sum M_J \le 16 \cdot 13695/100000$ (first checking the trivial bound $M_J \le 1$, then calling \texttt{quad}), the box is certified and pruned.
+\item Otherwise, interval bounds $L_{ij} \le S W_{ij} \le H_{ij}$ are computed for all $10$ edges via iterated conditioning, and each cut $a \in \{0,\dots,6\}$ is compared against singleton cuts $b \in \{0,\dots,4\} \setminus \{a\}$. If $W(a) > W(b)$ throughout the box, then either $l_a > 0$ (box discarded) or $l_a = 0$ (restrict $h_a \gets 0$). Any surviving box is bisected along a widest coordinate; encountering an indivisible unit box raises an error.
+\end{enumerate}
+The exhaustive search processes $307{,}419$ boxes with zero unresolved boxes, proving $1 - F(R) \ge 86305/100000$ for every perfectly satisfying local distribution of arity $3$ or $5$.
+
+Finally, for a clause of arity $n \in \{3,5\}$ with local failure mass $u = 1 - q$, shifting mass $u$ from the unanimous cut to any satisfying assignment decreases each $R_{ij}$ by at most $2\beta u$. Along the segment between the two correlation matrices,~\eqref{eq:price-fail} bounds $|\partial F / \partial R_{ij}| \le (\pi\sqrt{1-\beta^2})^{-1}$. Since $2\beta^2 < 1$ (checked in \texttt{three}) and $\pi > 2$ (checked in \texttt{moments}), $\frac{2\beta}{\pi\sqrt{1-\beta^2}} < 1$, so summing over at most $10$ pairs increases failure by strictly less than $10u$. Hence on any instance with $V \ge 1 - \epsilon$ ($\epsilon = 10^{-6}$), an SDP solution of value $B \ge V - \delta$ ($\delta = 10^{-9}$) and Gaussian sampling error at most $\delta$ (Section~\ref{sec:general}) achieves expected satisfied weight fraction at least
+\[
+\frac{86305}{100000} - 10(\epsilon + \delta) - \delta > \frac{86303}{100000},
+\]
+checked in \texttt{precision} of \texttt{verify\_max\_nae\_sat.py}. This completes the proof of Theorem~\ref{thm:alg35}.
+
+\section{Partial arity-independent deletion rounding and bit complexity}\label{sec:general}
+
+\subsection{Deletion analysis for unrestricted instances}
+
+To prove Proposition~\ref{prop:general}, solve the Basic SDP on all clauses of arity $k \le 15$, giving clauses of arity $k \ge 16$ relaxation value $1$ without local distributions, and apply independent bit-flipping with flip probability $9/100$ ($a = 91/100$, $\gamma = 82/100$).
+
+\begin{itemize}
+\item For $k \ge 16$, conditional on the hyperplane signs, unanimous output probability is $a^s(1-a)^{k-s} + (1-a)^s a^{k-s}$, which is convex in the count $s \in [0,k]$ of positive signs and thus at most $a^k + (1-a)^k \le a^{16} + (1-a)^{16} < 1 - 7741/10000$ (checked in \texttt{general}).
+\item For $k = 2$ with correlation $-x$, the SDP value is $(1+x)/2$ and the rounded success is $(1+\gamma^2 A(x))/2$; \texttt{general} certifies $1 + \gamma^2 A(x) \ge 0.7741(1+x)$ on all $2S$ subintervals of $[-1,1]$ of width $1/S$.
+\item For $3 \le k \le 15$ with local satisfaction probability $q$ and rounded failure $F$, argue by contradiction from $F > 1 - 0.7741 q$. Treat the local law as a distribution on cuts (including the empty cut). Recursively for $j = k, k-1, \dots, 4$, let $p_j \le 1/j \le 1/4$ be the minimum singleton-cut mass among the $j$ remaining literals and delete a minimizer. Three properties hold at each step:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Deleting a literal merges its singleton cut into the empty cut, lowering local satisfaction probability by exactly $p_j$, while every surviving singleton cut only gains mass; hence $p_k \le \dots \le p_4$.
+\item Conditional on the projections and the $j-1$ surviving output bits, the deleted bit matches a unanimous outcome with probability at most $a$, so $F_{\text{before}} \le a F_{\text{after}}$.
+\item Every pair at arity $j$ has separation probability at least $2p_j$ (from the two disjoint singleton cuts), so every correlation is at most $1 - 4p_j$. By Gaussian comparison (Section~\ref{sec:gauss-tools}), $F_j \le E_j(p_j)$, where $E_j(p)$ is the rounded failure at equicorrelation $1 - 4p$: conditioning on the common Gaussian gives, for $p > 0$ and $H(x) = 2\Phi(x) - 1$,
+\[
+E_j(p) = \mathbb{E}\Bigl[\bigl(\tfrac{1}{2} + \tfrac{41}{100}H(|Z|\sqrt{(1-4p)/(4p)})\bigr)^j + \bigl(\tfrac{1}{2} - \tfrac{41}{100}H(|Z|\sqrt{(1-4p)/(4p)})\bigr)^j\Bigr],
+\]
+and $E_j(0) = a^j + (1-a)^j$, with $E_j$ nonincreasing in $p$.
+\end{enumerate}
+\end{itemize}
+
+For any interval $[l, h]$ containing $q$, start with lower failure bound $f = 1 - 0.7741 h$. For $j = k, \dots, 4$, if $E_j(0) \le f$ we have an immediate contradiction; otherwise binary search on the grid of denominator $4096$ finds a certified upper cap $u_j$ with $E_j(u_j) \le f$ (hence $p_j < u_j$), using outward Taylor enclosures of $H$ up to degree $96$ in \texttt{gauss} and a right-shifted discrete stochastic majorant of $|Z|$. Update $f \gets f/a$ (rounded down at denominator $10^{10}$). Finally, partition $[0, u_4]$ into grid steps $[v, v + 1/4096]$ for $p_4$ (taking $v = 0$ if $k = 3$). In the surviving triple, every pair correlation is at most $1 - 4v$ (since each surviving singleton mass is at least $p_4 \ge v$) and their sum is at most $3 - 4\bigl(l - \sum_{j=4}^k \min(u_j, v + 1/4096)\bigr)$. Lemma~\ref{lem:scalar-rule} upper-bounds the sum of the three arcsines by $T$, and certifying $(1 + \gamma^2 T)/4 \le f$ for every $v$ rules out $[l,h]$. Bisecting $[0,1]$ finishes in at most $17$ boxes for each $3 \le k \le 15$ ($777$ equicorrelation evaluations total), proving ideal ratio $7741/10000$.
+
+\subsection{Polynomial-time bit complexity and Gaussian discretization}
+
+We verify that both Theorem~\ref{thm:alg35} and Proposition~\ref{prop:general} run in randomized polynomial time on rational weights with total implementation loss below $2\delta$ ($\delta = 10^{-9}$). Zero total weight is trivial; if duplicate literals occur in unrestricted instances, simplify them and isolate tautological and unsatisfiable clauses with exact values, noting that the nonconstant part has optimum $V \ge 1/2$ by a random assignment.
+
+For SDP optimization, formulate the feasible set in the rational affine subspace defined by unit diagonal entries of the Gram matrix, normalization of local complement-pair probabilities (at most $2^{14}$ pairs per clause since arity is capped at $15$ or $5$), and equality of local pair expectations with Gram entries. The identity Gram matrix paired with uniform local laws (each complement-pair weight at least $2^{-14}$) lies in this subspace and admits an inscribed Euclidean/Frobenius ball of radius $2^{-17}$ within the feasible cone, while all coordinates lie in $[-1,1]$. Separation checks local nonnegativity and positive semidefiniteness via rational symmetric elimination. The ellipsoid method for weak linear optimization (or optimization over a small homothetic contraction toward the center) therefore yields a feasible rational SDP solution of value at least $B - \delta$ in polynomial time.
+
+To implement Gaussian rounding up to additive loss $\delta$, compute a rational factor $A$ of the Gram matrix (including private rotation coordinates if needed) via rational symmetric elimination and rational bisection for diagonal square roots, omitting zero-pivot rows. Let $N$ bound both the number of variables and the projection dimension, and set $h = \delta/(10N)$ and $B_0 = \lceil 10N/\delta \rceil$. By Markov's inequality on second moments, $\Pr(\exists j : |g_j| > B_0) \le N/B_0^2 \le \delta/100$. Discretize $[-B_0, B_0]$ into equal bins of mesh at most $h/(4N(B_0+2))$, clip tails to the end bins, approximate bin CDFs to error $\delta/(10NM)$ using integrated Taylor polynomials of $\exp(-y^2/2)$ (degree $m \ge 4B_0^2$ suffices), enforce monotonicity by running maxima, and sample using polynomially many fair bits. Rounding factor entries to the same tolerance perturbs each row projection $(Ag)_i$ by less than $h$ on $\{|g_j| \le B_0\}$. Since exact rows are unit vectors, $\Pr(|(Ag)_i| \le h) \le 2h$, so by a union bound the probability of any sign change is at most $N/B_0^2 + 2Nh + \delta/10 < \delta$. Independent rational flips are sampled by binary rejection in fewer than $2$ expected trials. For Proposition~\ref{prop:general}, combining SDP and sampling errors with $V \ge 1/2$ yields expected ratio at least $0.7741 - 4\delta > 0.774$ (checked in \texttt{precision}).
+
+\section{Reproducible verification receipts}\label{sec:verify}
+
+The standalone standard-library script \texttt{verify\_max\_nae\_sat.py} (imports restricted to \texttt{fractions}, \texttt{itertools}, and \texttt{math}) executes every exact rational and integer certificate in Theorems~\ref{thm:gaps}--\ref{thm:alg35} and Proposition~\ref{prop:general}. Abstract syntax tree inspection confirms zero floating-point constants, zero true-division (\texttt{/}) operators, and zero \texttt{assert} statements. Both normal and bytecode-optimized (\texttt{-O}) replays were executed independently under a strict $235\,\mathrm{MB}$ address-space cap:
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 verify_max_nae_sat.py
+prlimit --as=235000000:235000000 python3 -O verify_max_nae_sat.py
+\end{verbatim}
+Table~\ref{tab:receipts} records the resulting cryptographic digests and runtime footprints.
+
+\begin{table}[ht]
+\centering
+\caption{Independent replay receipts for \texttt{verify\_max\_nae\_sat.py} (CPython 3.14.4, Linux).}\label{tab:receipts}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Artifact / run & Verified measurement / SHA-256 digest \\
+\midrule
+\texttt{verify\_max\_nae\_sat.py} & {\scriptsize\texttt{1bf425039450fb74a21d740d93fdce4296e126020b337e024e4dded3a2d30391}} \\
+Normal replay (\texttt{prlimit -{-}as=235000000:235000000}) & Exit $0$, $127.95\,\mathrm{s}$, peak RSS $16{,}304\,\mathrm{KiB}$ \\
+Optimized replay (\texttt{python3 -O}, same cap) & Exit $0$, $127.84\,\mathrm{s}$, peak RSS $16{,}176\,\mathrm{KiB}$ \\
+Shared stdout SHA-256 (byte-identical) & {\scriptsize\texttt{6bfa6fd28fdc33a20eaf8951600bf1e5ea3d6b43ce78f628c3c47abd2ac59f34}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{ABZ05}
+A.~Avidor, I.~Berkovitch, and U.~Zwick, \emph{Improved approximation algorithms for MAX NAE-SAT and MAX SAT}, in \emph{Approximation and Online Algorithms (WAOA 2005)}, Lecture Notes in Comput.\ Sci., vol.~3879, Springer, Berlin, 2006, pp.~27--40.
+
+\bibitem{BL96}
+D.~Bakry and M.~Ledoux, \emph{L\'evy--Gromov's isoperimetric inequality for an infinite-dimensional diffusion generator}, Invent.\ Math.\ \textbf{123} (1996), no.~2, 259--281.
+
+\bibitem{Bob97}
+S.~G.~Bobkov, \emph{An isoperimetric inequality on the discrete cube, and an elementary proof of the isoperimetric inequality in Gauss space}, Ann.\ Probab.\ \textbf{25} (1997), no.~1, 206--214.
+
+\bibitem{BHPZ24}
+J.~Brakensiek, N.~Huang, A.~Potechin, and U.~Zwick, \emph{On the mysteries of MAX NAE-SAT}, SIAM J.\ Comput.\ \textbf{53} (2024), no.~6, 1785--1835; preprint \href{https://arxiv.org/abs/2009.10677v2}{arXiv:2009.10677v2}.
+
+\bibitem{BHPZ26}
+J.~Brakensiek, N.~Huang, A.~Potechin, and U.~Zwick, \emph{No polynomial-time $\frac{7}{8}$-approximation algorithm for MAX SAT, assuming UGC and $\mathsf{P} \neq \mathsf{NP}$}, ECCC TR26-356 (2026); preprint \href{https://arxiv.org/abs/2611.38240}{arXiv:2611.38240}.
+
+\bibitem{Rag08}
+P.~Raghavendra, \emph{Optimal algorithms and inapproximability results for every CSP?}, in \emph{Proceedings of the 40th Annual ACM Symposium on Theory of Computing (STOC 2008)}, ACM, New York, 2008, pp.~245--254.
+
+\bibitem{Zwi99}
+U.~Zwick, \emph{Outward rotations: a tool for rounding solutions of semidefinite programming relaxations, with applications to MAX CUT and other problems}, in \emph{Proceedings of the 31st Annual ACM Symposium on Theory of Computing (STOC 1999)}, ACM, New York, 1999, pp.~679--687.
+
+\end{thebibliography}
+
+\end{document}
