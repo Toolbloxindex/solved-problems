@@ -1,0 +1,433 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Edge-Arrival Contention Resolution for Matchings: Random-Order Bounds 0.486 and 0.492, Stationary 0.379, and an Adversarial Ceiling Below 0.386},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online contention resolution schemes, random-order contention resolution, stochastic matching, Gibbs distribution, Bernstein polynomials, impossibility bounds}
+}
+
+\title[Edge-Arrival Contention Resolution for Matchings]{Edge-Arrival Contention Resolution for Matchings: Random-Order Bounds 0.486 and 0.492, Stationary 0.379, and an Adversarial Ceiling Below 0.386}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 68W20, 05C70, 90C27, 60C05}
+\keywords{online contention resolution schemes, random-order contention resolution, stochastic matching, Gibbs distribution, Bernstein polynomials, impossibility bounds}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite Bernstein polynomial nonnegativity certificate, de Casteljau box subdivision, Taylor enclosure, Gibbs coordinate-update check, and exact small-graph state-space dynamic program is independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_matching\_ocrs.py} ($150{,}717$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish four new universal bounds for edge-arrival online and random-order contention resolution schemes (OCRS and RCRS) on matching polytopes of finite simple graphs. In the random-order model, independent polynomial edge-attenuation coins combined with exact finite $1$-regularization, a deletion identity avoiding independence assumptions on the residual graph, and exact multivariate Bernstein certificates prove selectability $243/500 = 0.486$ on all finite simple graphs and $123/250 = 0.492$ on all triangle-free (hence also bipartite) finite simple graphs, requiring only fractional degree constraints and no vanishing-coordinate assumption. These improve prior guarantees of $0.474035$ (general) and $0.478982$ (bipartite), closing $46\%$ and $62\%$ of the respective remaining gaps to $1/2$. In the adversarial-order model, a two-stage bootstrap of common-partner correlations in all induced subgraphs of the maximum-entropy Gibbs matching law yields a stationary $379/1000 = 0.379$-selectable OCRS on triangle-free graphs against oblivious and nonanticipating online adversaries, strictly exceeding the general-graph stationary ceiling $0.374515$ and improving prior triangle-free guarantees ($0.349$--$0.3665$). Finally, we construct an explicit finite simple bipartite instance in the full matching polytope with a deterministic, fully disclosed arrival order based on affine hyperplanes over $\mathbb{F}_{1000003}$ and certify via a $31$-box exact Bernstein polynomial potential that every adversarial-order OCRS (without stationarity or concentration assumptions) has selectability strictly below $193/500 = 0.386$, improving prior unrestricted ceilings ($0.389538$ general, $0.392935$ bipartite) and narrowing the unrestricted bipartite adversarial gap to $[(3-\sqrt{5})/2, 0.386)$. All finite arithmetic certificates and exact small-graph dynamic programs are verified without floating-point operations by \texttt{verify\_matching\_ocrs.py} ($150{,}717$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G = (V, E)$ be a finite simple graph with known fractional matching coordinates $x = (x_e)_{e \in E} \in [0, 1]^E$. Under the \emph{degree relaxation}, $x$ satisfies $\sum_{e \ni v} x_e \le 1$ for every vertex $v \in V$; under the \emph{full matching polytope}, $x$ lies in the convex hull of matching incidence vectors of $G$. Each edge $e \in E$ is independently \emph{active} with probability $x_e$. Edges arrive one by one; upon observing whether edge $e$ is active (and whether both endpoints remain unmatched), an algorithm irrevocably decides whether to accept $e$ into a valid matching $M \subseteq E$. A scheme is \emph{$c$-selectable} if $\Pr(e \in M) \ge c x_e$ for every edge $e \in E$ (equivalently $\Pr(e \in M \mid e \text{ active}) \ge c$ for every $x_e > 0$). Zero coordinates may be discarded without loss of generality.
+
+We distinguish the standard arrival models:
+\begin{itemize}
+  \item \emph{Random order (RCRS):} edges receive i.i.d.\ uniform arrival times $Y_e \sim \mathrm{Unif}[0, 1]$ independent of activations and algorithmic randomness (equivalently a uniformly random permutation of $E$).
+  \item \emph{Oblivious adversarial order (OCRS):} the adversary fixes the arrival order of $E$ independently of activations and algorithmic randomness; in our impossibility theorem, the entire deterministic order may even be disclosed to the algorithm in advance.
+  \item \emph{Nonanticipating online adversary:} at each step the adversary selects an unrevealed edge based on past edge identities, observed activations, past algorithm decisions, and its own independent coins, without seeing unrevealed activations or future algorithmic coins. The selectability guarantee holds marginally for each named edge averaged over histories. (An \emph{almighty} adversary sees all realizations; our impossibility bound applies immediately to almighty adversaries as well, while positive adversarial bounds are stated for oblivious and nonanticipating online adversaries.)
+\end{itemize}
+An OCRS is \emph{stationary} if the distribution of its final output matching $M$ is invariant under the arrival order~\cite{ANN26}. Any stationary lower bound applies to unrestricted schemes, whereas a stationary upper bound does not constrain nonstationary schemes.
+
+Writing $\alpha := (3 - \sqrt{5})/2 \approx 0.381966011$, our four main results establish the following universal selectability intervals across general, triangle-free, and bipartite graphs.
+
+\begin{theorem}[Random-order RCRS on all finite graphs]\label{thm:rcrs}
+Under the degree relaxation alone (and with no vanishing-coordinate restriction), there exist explicit randomized online algorithms using independent polynomial edge-attenuation coins and greedy matching after exact finite $1$-regularization that achieve random-order selectability:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $c = 243/500 = 0.486$ on every finite simple graph;
+  \item $c = 123/250 = 0.492$ on every finite simple triangle-free graph (and hence on every bipartite graph).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Stationary triangle-free adversarial OCRS]\label{thm:tri_ocrs}
+Under the degree relaxation alone, there exists a stationary OCRS on every finite simple triangle-free graph achieving selectability $c = 379/1000 = 0.379$ against both oblivious and nonanticipating online adversaries.
+\end{theorem}
+
+\begin{theorem}[Finite bipartite adversarial impossibility below $0.386$]\label{thm:upper}
+There exists an explicit finite simple bipartite graph $G$, a fractional matching $x$ in the full matching polytope of $G$, and a deterministic arrival order on $E(G)$ (disclosed to the algorithm in advance) such that \emph{every} online contention resolution scheme (without stationarity, symmetry, or concentration assumptions) has selectability strictly below $193/500 = 0.386$. Taking larger primes in the same construction yields obstructions with arbitrarily small $\max_e x_e$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Universal selectability intervals $[c_{\mathrm{low}}, c_{\mathrm{high}}]$ across graph classes (valid under either the degree relaxation or the full matching polytope). Inherited lower endpoints $0.3665$ and $\alpha = (3-\sqrt{5})/2$ are from~\cite{Cor26} and~\cite{ANN26}; the random-order ceiling $1/2$ is from~\cite{MMG25} (reproved in Section~\ref{sec:half}).}
+\label{tab:summary}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Arrival model & General graphs & Triangle-free graphs & Bipartite graphs \\
+\midrule
+Adversarial (oblivious / online) & $[0.3665,\ 0.386)$ & $[0.379,\ 0.386)$ & $[\alpha,\ 0.386)$ \\
+Random order (RCRS) & $[0.486,\ 1/2]$ & $[0.492,\ 1/2]$ & $[0.492,\ 1/2]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Literature comparison}
+
+Following Feldman, Svensson, and Zenklusen~\cite{FSZ16}, edge-arrival matching contention resolution has seen steady progress through 16 December 2026:
+\begin{itemize}
+  \item \emph{Random-order RCRS:} Brubach, Grammel, Ma, and Srinivasan~\cite{BGMS21} proved $(1 - e^{-2})/2 \approx 0.4323$; Pollner, Roghani, Saberi, and Wajc~\cite{PRSW22} achieved $0.450$ and $0.456$; MacRury, Ma, and Grammel~\cite{MMG25} established the strongest prior universal bounds $C_G = (e^2 - 4e^3 + e^4 + 20e - 22)/(4e^2) \in (0.474035344, 0.474035345)$ for general graphs and $C_B = (e^6 + e^4 - 42 - 4e^2)/(2e^6) \in (0.478982568, 0.478982569)$ for bipartite (and $\{C_3, C_5\}$-free) graphs, together with the $1/2$ upper bound on $K_{n,n}$. Theorem~\ref{thm:rcrs} advances these by $+0.011964$ (general, closing $46.0\%$ of the gap to $1/2$) and $+0.013017$ (triangle-free and bipartite, closing $61.9\%$ of the gap to $1/2$ while dropping the $C_5$-free requirement).
+  \item \emph{Adversarial-order lower bounds:} Ezra, Feldman, Gravin, and Tang~\cite{EFGT22} proved $0.337$; MacRury, Ma, and Grammel~\cite{MMG25} proved $0.3445$ (general) and $0.349$ (triangle-free); Aminian, Niazadeh, and Nuti~\cite{ANN26} (EC 2026) proved the optimal stationary bipartite guarantee $\alpha = (3-\sqrt{5})/2 \approx 0.381966$ against oblivious and nonanticipating online adversaries; Correia~\cite{Cor26} proved stationary general-graph selectability $733/2000 = 0.3665$ alongside a stationary general-graph upper bound $(9069 - 2605\sqrt{5})/8662 < 0.374515$. Theorem~\ref{thm:tri_ocrs} improves the triangle-free bound by $+0.0125$ over~\cite{Cor26} and $+0.0300$ over~\cite{MMG25}, and strictly separates triangle-free stationary selectability ($0.379$) from general-graph stationary selectability ($< 0.374515$). (Ma, MacRury, and Nuti~\cite{MMN26} achieve $\alpha$ and $1/2$ asymptotically under a vanishing-coordinate assumption $\max_e x_e \to 0$, which does not yield universal finite-graph guarantees.)
+  \item \emph{Unrestricted adversarial-order upper bounds:} Beyond the $0.4$ general-graph bound of~\cite{MMG25} and historical bipartite $4/9, 3/7$ bounds, the sharpest prior unrestricted ceilings are due to Ma, MacRury, and Nuti~\cite{MMN26}: the root $\beta \in (0.389538053, 0.389538054)$ of $1 - 2\beta - \beta \exp(2 - 1/\beta) = 0$ on general graphs, and the tree/bipartite root $\gamma \in (0.392935318, 0.392935319)$ of $1 - 2\gamma - \gamma \exp(\gamma - 1) = 0$ (they also prove $\alpha$ under an unproved concentration hypothesis on trees). Theorem~\ref{thm:upper} lowers both ceilings unconditionally without concentration hypotheses by $> 0.00353$ (general) and $> 0.00693$ (bipartite and triangle-free), shrinking the entire unrestricted bipartite gap $[\alpha, 0.386)$ to width $< 0.00404$.
+\end{itemize}
+
+\section{Random-order contention resolution on all finite graphs}\label{sec:rcrs}
+
+\subsection{Exact finite \texorpdfstring{$1$-regularization}{1-regularization} and attenuation rules}
+
+Given a finite simple graph $G = (V, E)$ with $x \in [0, 1]^E$ satisfying $\sum_{e \ni v} x_e \le 1$, form a disjoint copy $G'$ of $G$ and connect each vertex $v \in V$ to its copy $v' \in V'$ by a bridging edge of weight $1 - \sum_{e \ni v} x_e$ whenever this deficit is positive. The completed graph $\widetilde{G}$ is simple and $1$-regular ($\sum_{e \ni v} x_e = 1$ at every vertex). Because the bridging edges form a matching and any cycle crossing between $G$ and $G'$ must use at least two bridging edges, $\widetilde{G}$ is triangle-free whenever $G$ is triangle-free; if $G$ is bipartite, reversing the bipartition classes in $G'$ keeps $\widetilde{G}$ bipartite. In permutation-only online access, the algorithm samples a uniformly random subset of $|E(G)|$ arrival slots for the original edges, uniformly orders the artificial edges in the remaining slots, simulates the scheme on $\widetilde{G}$ (allowing artificial edges to block original ones), and outputs only accepted original edges.
+
+Define the attenuation polynomials $a(x)$, analytic parameters $k$, and target selectabilities $c$ by
+\begin{equation}\label{eq:rcrs_params}
+\begin{aligned}
+  \text{General }(G)\colon &\quad a_G(x) := 1 - \frac{3}{5}x + \frac{13}{200}x^2 + \frac{33}{200}x^3, && k_G := \frac{23}{100}, && c_G := \frac{243}{500}, \\
+  \text{Triangle-free }(T)\colon &\quad a_T(x) := \sum_{i=0}^{5} \frac{(-x)^i}{(i+1)!}, && k_T := \frac{3}{10}, && c_T := \frac{123}{250}.
+\end{aligned}
+\end{equation}
+Each active edge $e$ independently \emph{proposes} with probability $a(x_e)$ (using $a_T$ on triangle-free inputs and $a_G$ on general inputs); the algorithm greedily accepts every proposing edge whose endpoints are both currently free. Thus edge $e$ proposes before time $t \in [0, 1]$ with probability $t x_e a(x_e)$.
+
+\begin{lemma}[Finite Bernoulli inequality]\label{lem:bernoulli}
+For both rows $a \in \{a_G, a_T\}$ and all $x, t \in [0, 1]$,
+\begin{equation}\label{eq:single_var}
+  0 \le a(x) \le a_T(x) \le 1, \qquad
+  x a(x) \le \frac{16}{25}, \qquad
+  a(x) e^{31x/50} \ge 1, \qquad
+  1 - t x a(x) \ge e^{-xt}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The first three inequalities are certified over $[0, 1]$ by exact univariate Bernstein expansions in Section~\ref{sec:bernstein} (replacing $e^{31x/50}$ by its degree-$8$ lower Taylor polynomial $P_8(31x/50)$). Because $1 - e^{-x} - x a_T(x) = \sum_{j \ge 7} (-1)^{j+1} x^j / j! \ge 0$ for $x \in [0, 1]$, we have $x a(x) \le x a_T(x) \le 1 - e^{-x}$. By convexity of $t \mapsto e^{-xt}$ on $[0, 1]$, $e^{-xt} \le (1 - t) + t e^{-x} = 1 - t(1 - e^{-x}) \le 1 - t x a(x)$.
+\end{proof}
+
+\subsection{Exact deletion identity and local free-probability bound}
+
+Fix an edge $e = uv$ of weight $z = x_e > 0$ in the $1$-regular completed graph $\widetilde{G}$, and condition on $e$ proposing at time $t \in (0, 1)$. Couple the full process on $\widetilde{G}$ with the \emph{deleted run} obtained by executing the exact same proposal clocks and coins on the induced subgraph $H := \widetilde{G} - \{u, v\}$ (retaining all internal edge weights unchanged). For each $w \in H$, let $T_w \in [0, 1]$ denote the time at which $w$ is matched in the deleted run on $H$ ($T_w := 1$ if $w$ remains free throughout). Write $x_1 := x_{uw}$, $x_2 := x_{vw}$ (zero for absent edges), and $b_w := x_1 + x_2 \in [0, 1]$.
+
+\begin{lemma}[Exact deletion identity]\label{lem:deletion}
+Let $Q(t) := \Pr(u, v \text{ are both free just before time } t)$ (conditioned on $e = uv$ proposing at time $t$). Then, with no independence assumption among matching times in $H$,
+\begin{equation}\label{eq:deletion}
+  Q(t) = \mathbb{E}_H \prod_{w \in H} \prod_{i=1}^{2} \bigl(1 - x_i a(x_i) \min(t, T_w)\bigr).
+\end{equation}
+Consequently, setting $f_x(s) := \frac{a(x)}{1 - s x a(x)}$ and $q_w(s) := \Pr_H(w \text{ is free just before } s)$,
+\begin{equation}\label{eq:jensen_R}
+  Q(t) \ge e^{-R(t)}, \qquad
+  R(t) := \sum_{w \in H} \int_0^t \bigl(x_1 f_{x_1}(s) + x_2 f_{x_2}(s)\bigr) q_w(s)\,ds.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Up to the first accepted boundary edge between $\{u, v\}$ and $H$, the matching history inside $H$ in the full run is identical to the deleted run on $H$. If no boundary edge incident to any $w \in H$ proposes before $\min(t, T_w)$, then no boundary edge can be accepted before time $t$ (any boundary proposal after $T_w$ finds $w$ already matched inside $H$), so $u$ and $v$ remain free just before $t$. Conversely, if some boundary edge proposes before $\min(t, T_w)$, let $f^* = uw^*$ (or $vw^*$) be the earliest such boundary proposal, arriving at $s^* < \min(t, T_{w^*})$; by minimality no earlier boundary proposal could have been accepted, so at time $s^*$ the full run agrees with $H$, all of $u, v, w^*$ are free, and $f^*$ is accepted before time $t$. Conditioning on the deleted run on $H$ fixes every $T_w$, while all boundary clocks and coins are mutually independent and independent of $H$ and of $e = uv$. Since edge $uw$ avoids proposing in $[0, \min(t, T_w))$ with probability $1 - x_1 a(x_1)\min(t, T_w)$, taking expectation over $H$ proves~\eqref{eq:deletion}.
+
+Using $\log(1 - x a(x)\min(t, T_w)) = -\int_0^t x f_x(s)\mathbf{1}_{T_w > s}\,ds$, noting $\Pr_H(T_w > s) = q_w(s)$ for all $s \in [0, 1)$, and applying Jensen's inequality to $\exp(\cdot)$ yields~\eqref{eq:jensen_R}.
+\end{proof}
+
+\begin{lemma}[Local upper bound on $q_w(s)$]\label{lem:qw}
+Fix $w \in H$ with boundary load $b = b_w \in [0, 1]$ and internal load $d := 1 - b$. Writing $L(\kappa, s) := \int_0^s e^{-\kappa v}\,dv$,
+\begin{equation}\label{eq:qw_bound}
+  q_w(s) \le 1 - \sum_{e' \ni w \text{ in } H} x_{e'} a(x_{e'})\, L(2 - b - 2x_{e'}, s).
+\end{equation}
+When $d > 0$, the right-hand side is a convex combination (with weights $x_{e'}/d$) of $1 - d a(y) L(2 - b - 2y, s)$ over $y \in [0, d]$; when $d = 0$, $q_w(s) \le 1$.
+\end{lemma}
+
+\begin{proof}
+For each internal edge $e' = w w'$ of weight $y = x_{e'}$ in $H$, the sum of weights of all other internal edges of $H$ incident to $w$ or $w'$ is at most $(d - y) + (1 - y) = 2 - b - 2y \ge 0$. If $e'$ proposes at time $v \in [0, s)$ and no other internal edge touching $\{w, w'\}$ proposes before $v$, then $e'$ is accepted in $H$ before time $s$. By independence and Lemma~\ref{lem:bernoulli}, the probability of no earlier competing proposal is at least $\prod_{f} e^{-v x_f} \ge e^{-(2 - b - 2y)v}$. Integrating $v$ over $[0, s]$ and summing over the disjoint acceptance events of distinct edges $e' \ni w$ in $H$ gives $1 - q_w(s) \ge \sum_{e' \ni w} y a(y) L(2 - b - 2y, s)$.
+\end{proof}
+
+\subsection{Time averaging and exact multivariate Bernstein certificates}\label{sec:bernstein}
+
+Define $P_j(v) := \sum_{i=0}^{j} v^i / i!$, $F(t) := 2t - 2kt^2$, the polynomial density weight $w(t) := P_{13}(-F(t))$, and the exact rational moments
+\begin{equation}\label{eq:moments}
+  W := \int_0^1 w(t)\,dt, \qquad
+  D := \int_0^1 F(t) w(t)\,dt, \qquad
+  B := W + D - c, \qquad
+  M(s) := 2 \int_s^1 w(t)\,dt.
+\end{equation}
+Since $F(t) \ge 0$ on $[0, 1]$ and $13$ is odd, Taylor's theorem yields $w(t) \le e^{-F(t)}$; together with $w(t) \ge 1/10$ (certified below), this gives $-\log w(t) \ge F(t)$.
+
+For $b, \sigma, r \in [0, 1]$, put $d := 1 - b$, $y := dr$, $\kappa := 2 - b - 2y = 1 + (1 - b)(1 - 2r) \ge 0$, $x_1 := b\sigma$, and $x_2 := b(1 - \sigma)$ (taking $\sigma = 1$ in the triangle-free case $T$, since $u, v$ share no common neighbor $w$). We certify the master local inequality
+\begin{equation}\label{eq:master_rcrs}
+  \int_0^1 M(s)\bigl(\sigma f_{x_1}(s) + (1 - \sigma) f_{x_2}(s)\bigr)\bigl(1 - d a(y) L(\kappa, s)\bigr)\,ds \le B.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rcrs}]
+Assume~\eqref{eq:master_rcrs} and $B \ge (31/50) W$ hold. Multiplying~\eqref{eq:master_rcrs} by $b_w$, taking the convex combination over internal edges at $w$ from Lemma~\ref{lem:qw}, summing over $w \in H$, and applying Fubini's theorem ($\int_0^1 w(t) \int_0^t (\cdots)\,ds\,dt = \frac{1}{2}\int_0^1 M(s)(\cdots)\,ds$) together with $\sum_{w \in H} b_w = (1 - z) + (1 - z) = 2(1 - z)$ gives
+\[
+  \int_0^1 w(t) R(t)\,dt \le (1 - z) B
+\]
+(which holds trivially when $z = 1$ since $R \equiv 0$). Applying Jensen's inequality under the probability density $w/W$ to $\exp(-R(t) - \log w(t))$, using $-\log w(t) \ge F(t)$, Lemma~\ref{lem:bernoulli} ($a(z) e^{z B / W} \ge a(z) e^{31z/50} \ge 1$), and $e^u \ge 1 + u$, we obtain
+\begin{align*}
+  a(z) \int_0^1 Q(t)\,dt
+  &\ge a(z) W \exp\!\left(\frac{D - (1 - z)B}{W}\right) \\
+  &= \bigl(a(z) e^{z B / W}\bigr)\, W \exp\!\left(\frac{D - B}{W}\right)
+  \ge W\left(1 + \frac{D - B}{W}\right) = W + D - B = c.
+\end{align*}
+
+It remains to verify~\eqref{eq:single_var}, $w \ge 1/10$, $B \ge (31/50)W$, and~\eqref{eq:master_rcrs} with zero floating-point arithmetic. For any univariate polynomial $p(X) = \sum_{j=0}^{n} p_j X^j$, its scaled Bernstein coefficients $b_i := \sum_{j=0}^{i} p_j \binom{n - j}{i - j}$ satisfy $p(X) = \sum_{i=0}^{n} b_i X^i (1 - X)^{n - i}$, so $b_i \ge 0$ for all $i$ certifies $p \ge 0$ on $[0, 1]$ (and tensoring across variables certifies nonnegativity on $[0, 1]^k$). In \texttt{verify\_matching\_ocrs.py}, \texttt{single\_variable} certifies $w - 1/10$ (degree $26$), $a$ and $1 - a$ (degree $10$), $a_T - a$ (degree $30$), $16/25 - x a(x)$ (degree $20$), $a(x) P_8(31x/50) - 1$ (degree $1200$), and $B \ge (31/50)W$.
+
+For~\eqref{eq:master_rcrs}, bound $L(\kappa, s)$ below by its odd-order Taylor truncation $\underline{L}(\kappa, s) := \sum_{j=0}^{9} (-\kappa)^j s^{j+1}/(j+1)!$ (since $\kappa \ge 0$ and $0 \le \underline{L} \le L \le s \le 1$, $1 - d a(y)\underline{L} \ge 0$), and bound $f_x(s)$ above by $\sum_{n=0}^{14} \rho_n x^n a(x)^{n+1} s^n$ with $\rho_0 = \cdots = \rho_{13} = 1$ and $\rho_{14} = 25/9$ (valid by Lemma~\ref{lem:bernoulli} since $s x a(x) \le 16/25$ gives $(1 - s x a(x))^{-1} \le 25/9$). Writing $m_j := \int_0^1 M(s) s^j\,ds = \frac{2}{j+1}\int_0^1 t^{j+1} w(t)\,dt$, $p_n(X) := \rho_n X^n a(X)^{n+1}$, $S := (2\sigma - 1)^2 \in [0, 1]$, and $U_\ell(S) := 2^{-\ell}\sum_{h=0}^{\lfloor (\ell+1)/2 \rfloor} \binom{\ell+1}{2h} S^h = \sigma^{\ell+1} + (1 - \sigma)^{\ell+1}$ ($U_\ell \equiv 1$ for row $T$), the upper polynomial integral factors as $\sum_{n=0}^{14} A_n(b, S) J_n(b, r)$ with
+\[
+  A_n(b, S) := \sum_\ell \bigl([X^\ell] p_n(X)\bigr) b^\ell U_\ell(S), \qquad
+  J_n(b, r) := m_n - (1 - b) a((1 - b)r) \sum_{j=0}^{9} \frac{(-1)^j m_{n+j+1}}{(j+1)!} \bigl(1 + (1 - b)(1 - 2r)\bigr)^j.
+\]
+The verifier routines \texttt{hazard\_rows}, \texttt{blocker\_rows}, and \texttt{check\_box} convert $A_n$ in $S$ and $J_n$ in $r$, multiply in the power basis of $b$, subtract from $B$, and certify that every single integer tensor Bernstein coefficient of $B - \sum_{n=0}^{14} A_n(b, S) J_n(b, r)$ is nonnegative at degrees $(30, 40, 85)$ for general graphs $G$ and $(0, 120, 110)$ for triangle-free graphs $T$ in $(S, r, b)$. This proves~\eqref{eq:master_rcrs} without grid approximations and completes Theorem~\ref{thm:rcrs}.
+\end{proof}
+
+\section{Stationary \texorpdfstring{$0.379$-selectable}{0.379-selectable} OCRS on triangle-free graphs}\label{sec:tri}
+
+We prove Theorem~\ref{thm:tri_ocrs} using the maximum-entropy Gibbs matching distribution and first-crossing framework of~\cite{ANN26,Cor26}, enhanced by a two-stage bootstrap controlling common-partner correlations across all induced subgraphs.
+
+\subsection{Gibbs existence and adaptive online implementation}
+
+Discard zero-weight edges (the empty graph is trivial). For every $\lambda \in (0, 1/2)$, consider the strictly convex potential $\varphi(\theta) := \log Z(e^\theta) - \lambda \sum_{e \in E} x_e \theta_e$ over $\theta \in \mathbb{R}^E$, where $Z(w) := \sum_{M} \prod_{e \in M} w_e$ sums over all matchings of $G$. Its Hessian is the covariance matrix of edge indicators (positive definite because $\emptyset$ and every singleton matching have positive weight). Greedily selecting edges with $\theta_e > 0$ in nonincreasing order of $\theta_e$ charges each skipped positive edge to the first selected conflicting edge; by the degree constraints, each selected edge absorbs total $x$-weight (including itself) at most $2$, so $\log Z(e^\theta) \ge \max(0, \sum_{e \in M_{\mathrm{greedy}}} \theta_e) \ge \frac{1}{2}\sum_{\theta_e > 0} x_e \theta_e$. Hence $\varphi(\theta) \ge \min(\lambda, 1/2 - \lambda)(\min_e x_e)\|\theta\|_1$. Coercivity and strict convexity yield unique positive weights $w_e(\lambda) = e^{\theta_e}$ whose Gibbs law $\mu_\lambda(M) = Z^{-1}\prod_{e \in M} w_e$ has exact marginals $p_e = \lambda x_e$, varying continuously with $\lambda \in (0, 1/2)$ and converging to point mass on $\emptyset$ as $\lambda \to 0^+$.
+
+Write $r_i := \Pr_{\mu_\lambda}(i \text{ free})$ and $q_{ij} := \Pr_{\mu_\lambda}(i, j \text{ both free})$. Since adding edge $e = ij$ scales partition weight by $w_e$, we have $p_{ij} = w_{ij} q_{ij}$ (with $w_{ij} = 0$ on nonedges). If $q_{ij} \ge s := 379/1000$ on every positive edge at $\lambda = s$, then $w_e = s x_e / q_e \le x_e$. Given this bound, the Gibbs resampling rule of~\cite{ANN26} implements $\mu_s$ online against any oblivious or nonanticipating online adversary: upon arrival of edge $e$, sample a fresh matching $M'$ from $\mu_s$ conditioned on all past decisions, erase $e$ from $M'$ if present, and if both endpoints of $e$ are free in $M' \setminus \{e\}$ and $e$ is active, accept $e$ with independent coin probability $\frac{w_e}{(1 + w_e)x_e} \in [0, 1]$. Averaging over the independent activation and coin accepts $e$ with exact Gibbs conditional probability $w_e/(1 + w_e)$ whenever feasible, preserving $\mu_s$ conditional on every reachable history by backward induction on unprocessed edges.
+
+\subsection{Two-stage bootstrap of common-partner correlations}
+
+In any induced subgraph $G[S]$ with retained weights $w_e$ (equivalently conditioning $V \setminus S$ to be free), define $K_{ij} := q_{ij} / (r_i r_j)$ for distinct $i, j \in S$ (and $K_{ii} := 0$). Fixing distinct $i, j \in S$ and letting primes denote quantities in $S' := S \setminus \{i, j\}$, set
+\[
+  a_k := w_{ik} r'_k, \quad
+  b_k := w_{jk} r'_k, \quad
+  A := \sum_{k \in S'} a_k, \quad
+  B := \sum_{k \in S'} b_k, \quad
+  D_0 := \sum_{k \in S'} a_k b_k, \quad
+  C := \sum_{k, l \in S'} a_k b_l K'_{kl}.
+\]
+Partitioning matchings of $G[S]$ according to whether neither of $i, j$ is matched, only $i$, only $j$, $ij$ is matched, or $i, j$ match distinct partners $k \ne l$ yields $Z(S)/Z(S') = 1 + A + B + w_{ij} + C$, $r_i = (1 + B)Z(S')/Z(S)$, $r_j = (1 + A)Z(S')/Z(S)$, and $q_{ij} = Z(S')/Z(S)$, whence
+\begin{equation}\label{eq:K_id}
+  K_{ij} = \frac{1 + A + B + w_{ij} + C}{(1 + A)(1 + B)}.
+\end{equation}
+If $K'_{kl} \ge 1 - \delta$ for all distinct $k, l \in S'$, then $C \ge (1 - \delta)(AB - D_0)$, and~\eqref{eq:K_id} preserves $K_{ij} \ge 1 - \delta$ whenever
+\begin{equation}\label{eq:K_ind}
+  \frac{D_0}{1 + A + B + D_0} \le \delta.
+\end{equation}
+
+\begin{lemma}[Induced-subgraph correlation bootstrap]\label{lem:bootstrap}
+Assume $w_e \le x_e$ for every edge $e \in E$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item In every induced subgraph $G[S]$ and for all distinct $i, j \in S$, $K_{ij} \ge 6/7$ ($\delta = 1/7$).
+  \item If additionally $w_e \le C_0 x_e(1 - s x_e)$ for every $e \in E$ with $C_0(1 - s/2) \le L_0 := 41/50$ and $s = 379/1000$, then $K_{ij} \ge 887/1000$ ($\delta = 113/1000$) in every induced subgraph $G[S]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We induct on $|S|$ via~\eqref{eq:K_ind} (vacuous for $|S| \le 1$).
+
+(i) Because $w_e \le x_e$ and $r'_k \le 1$, we have $a_k + b_k \le x_{ik} + x_{jk} \le 1$ and $A, B \le 1$. Thus $a_k b_k \le (a_k + b_k)^2/4 \le (a_k + b_k)/4$, giving $D_0 \le (A + B)/4$. Since $A + B \le 2$, $D_0 / (1 + A + B + D_0) \le (1/2)/(1 + 5/2) = 1/7$.
+
+(ii) Put $v_k := x_{ik} + x_{jk} \le 1$. By concavity of $t \mapsto t(1 - st)$, $a_k + b_k \le C_0\bigl(x_{ik}(1 - s x_{ik}) + x_{jk}(1 - s x_{jk})\bigr) \le C_0 v_k(1 - s v_k / 2) \le C_0(1 - s/2) \le L_0$ (as $v(1 - sv/2)$ increases on $[0, 1]$). Furthermore, the derivative of $v(1 - sv/2)^2$ is $(1 - sv/2)(1 - 3sv/2) > 0$ on $[0, 1]$ (since $1 - 3s/2 > 0$), so $(a_k + b_k)^2 \le C_0^2 v_k^2(1 - s v_k/2)^2 \le C_0^2 (1 - s/2)^2 v_k \le L_0^2 v_k$. Summing $a_k b_k \le (a_k + b_k)^2/4$ using $\sum_k v_k \le 2$ gives $D_0 \le \min\{L_0(A + B)/4,\ L_0^2/2\}$. As a function of $t := A + B \ge 0$, $\frac{\min(L_0 t/4, L_0^2/2)}{1 + t + \min(L_0 t/4, L_0^2/2)}$ is maximized at $t = 2L_0$, with value $\frac{L_0^2/2}{1 + 2L_0 + L_0^2/2} \le \frac{113}{1000}$, establishing~\eqref{eq:K_ind}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tri_ocrs}]
+Suppose for contradiction that some positive edge has $q_{ij} < s = 379/1000$ at $\lambda = s$. By continuity from $q_{ij}(0^+) = 1$, there exists a smallest $\lambda \in (0, s)$ at which some positive edge achieves $q_{ij} = s$ while every positive edge satisfies $q_e \ge s$. At this $\lambda$, every edge satisfies $w_e = \lambda x_e / q_e \le x_e$, and every vertex satisfies $r_i = 1 - \lambda \sum_{e \ni i} x_e \ge 1 - \lambda > 1 - s$.
+
+Fix any positive edge $ij \in E$ in the triangle-free graph $G$. Since $i$ and $j$ share no common neighbor, $D_0 = 0$, so $C \ge (1 - \delta)AB$ whenever $K'_{kl} \ge 1 - \delta$ on $G - \{i, j\}$. Rewriting $q = q^2(1 + A + B + w_{ij} + C) = r_i r_j + q p_{ij} + q^2(C - AB)$ and using $q^2 AB = (r_j - q)(r_i - q)$ yields
+\begin{equation}\label{eq:tri_q}
+  q(1 - p_{ij}) \ge r_i r_j - \delta(r_i - q)(r_j - q)
+  \ge r_i r_j - \delta(r_i - s)(r_j - s)
+  \ge (1 - s)^2 - \delta(1 - 2s)^2,
+\end{equation}
+because $q \ge s$ and the partial derivative of $r_i r_j - \delta(r_i - s)(r_j - s)$ in $r_i$ is $(1 - \delta)r_j + \delta s > 0$.
+
+Applying Lemma~\ref{lem:bootstrap}(i) ($\delta = 1/7$) gives $q_e(1 - p_e) \ge D_* := (1 - s)^2 - (1 - 2s)^2 / 7 > 0$ on every positive edge $e$. Since $p_e = \lambda x_e < s x_e < 1/2$ and $p \mapsto p(1 - p)$ increases on $[0, 1/2]$, we deduce
+\[
+  w_e = \frac{p_e}{q_e} \le \frac{p_e(1 - p_e)}{D_*} \le \frac{s}{D_*} x_e(1 - s x_e).
+\]
+The exact rational check $s(1 - s/2) \le (41/50) D_*$ (verified in \texttt{triangle\_certificate}) triggers Lemma~\ref{lem:bootstrap}(ii) with $\delta = 113/1000$. Plugging $\delta = 113/1000$ into~\eqref{eq:tri_q} on the critical edge with $q = s$ yields $s > s(1 - p_{ij}) \ge (1 - s)^2 - \frac{113}{1000}(1 - 2s)^2 \ge s$ (verified exactly in \texttt{triangle\_certificate}), a contradiction. Thus $q_e \ge 379/1000$ at $\lambda = 379/1000$, proving Theorem~\ref{thm:tri_ocrs}.
+\end{proof}
+
+\begin{remark}[Bipartite recovery]
+On a bipartite graph, simultaneous induction via~\eqref{eq:K_id} gives $K_{ij} \ge 1$ for vertices in opposite classes ($D_0 = 0$, $C \ge AB$) and $K_{ij} \le 1$ within the same class ($w_{ij} = 0$, $C \le AB$). Thus $q_{ij} \ge r_i r_j \ge (1 - \alpha)^2 = \alpha$ on every edge at $\lambda = \alpha$, directly recovering the bipartite stationary guarantee of~\cite{ANN26}.
+\end{remark}
+
+\section{A finite bipartite adversarial obstruction below \texorpdfstring{$0.386$}{0.386}}\label{sec:upper}
+
+\subsection{The \texorpdfstring{$\mathbb{F}_K$-layered}{F\_K-layered} bipartite instance and thinning}
+
+Let $K := 1000003$ (prime by exact trial division through $1000 < \sqrt{K} < 1001$), put $u := 1/K$, and set $\beta_0 := 1 - u$. Construct $K + 2$ disjoint vertex layers $V_0, V_1, \dots, V_{K+1}$ of sizes $|V_i| := K^{K + 7 - i}$ (so $|V_{K+1}| = K^6$ and $|V_{i-1}| = K |V_i|$). Between each consecutive pair $(V_{i-1}, V_i)$ ($1 \le i \le K+1$, called \emph{block $i$}), include the complete bipartite graph with uniform edge weight $x_e := \beta_0 / |V_{i-1}|$. Even and odd layers bipartition $G$; every internal vertex has degree load $\beta_0 + \beta_0/K = 1 - u^2 < 1$ (end layers have loads $\beta_0/K$ and $\beta_0$). Because every bipartite fractional matching with vertex loads at most $1$ decomposes into a convex combination of matchings (via Birkhoff--von Neumann / Hall's theorem), $x$ belongs to the full matching polytope of $G$.
+
+Process blocks in order $i = 1, \dots, K+1$. In block $i$, let $m := |V_i| = K^a$ ($a = K + 7 - i \ge 6$), identify $V_{i-1}$ with $\mathbb{F}_K \times \mathbb{F}_K^a$ and $V_i$ with $\mathbb{F}_K^a$, and partition the edges of block $i$ into $K$ deterministic rounds $t = 0, 1, \dots, K-1$ by assigning edge $((z_0, z), v)$ to round
+\begin{equation}\label{eq:round}
+  t = z_0 + v \cdot z \in \mathbb{F}_K,
+\end{equation}
+ordered lexicographically within each round. Each $v \in V_i$ receives exactly $m$ edges in each round, and the entire deterministic order may be disclosed to the algorithm before play.
+
+Given any $c$-selectable OCRS on this fixed instance and order, define a \emph{thinned} output matching $M_{\mathrm{thin}}$ by simulating the scheme internally and including each accepted edge $e$ in $M_{\mathrm{thin}}$ independently with probability $c x_e / \Pr(e \text{ accepted}) \in [0, 1]$ (rejecting zero-marginal edges). Then $M_{\mathrm{thin}}$ is a valid matching of active edges with exact marginals $\Pr(e \in M_{\mathrm{thin}}) = c x_e$, and its decisions through round $j - 1$ depend solely on edge activations revealed prior to round $j$. All matched fractions below refer to $M_{\mathrm{thin}}$.
+
+\subsection{Pairwise-independent mixing and finite-error prefix inequalities}
+
+For each $i \in \{1, \dots, K+1\}$, let $X_i$ denote the fraction of $V_i$ matched in $M_{\mathrm{thin}}$ by the end of block $i$; summing edge marginals gives $\mathbb{E}[X_i] = c\beta_0$. Fix any block $i \in \{2, \dots, K+1\}$, write $X := X_{i-1}$, $r := 1 - X$, $Y_j$ for the fraction of $V_i$ matched in $M_{\mathrm{thin}}$ after $j$ rounds of block $i$ ($Y_0 = 0$, $Y := Y_K = X_i$, $\mathbb{E}[Y_j] = c\beta_0 j / K$), and let $A \subseteq V_{i-1}$ be the set of vertices of $V_{i-1}$ left free in $M_{\mathrm{thin}}$ at the end of block $i - 1$ ($|A| = r K m$).
+
+\begin{lemma}[Simultaneous affine-round mixing]\label{lem:mixing}
+For every subset $A \subseteq V_{i-1}$ of density $r = |A|/(Km)$ and every round $t \in \mathbb{F}_K$, letting $p_v$ be the fraction of the $m$ round-$t$ predecessors of $v \in V_i$ that belong to $A$,
+\begin{equation}\label{eq:mixing}
+  \frac{1}{m}\sum_{v \in V_i} |p_v - r| \le \sqrt{\frac{K}{m}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Under a uniform random $(z_0, z) \in \mathbb{F}_K \times \mathbb{F}_K^a$, the random variables $Z_v := z_0 + v \cdot z$ ($v \in \mathbb{F}_K^a$) are uniformly distributed on $\mathbb{F}_K$ and pairwise independent (for $v \ne v'$, $(1, v)$ and $(1, v')$ are linearly independent over $\mathbb{F}_K$). Set $f := \mathbf{1}_A - r$ and $g_v := \mathbb{E}[f \mid Z_v]$. By pairwise independence, the centered functions $\{g_v\}$ are mutually orthogonal and satisfy $\mathbb{E}[f g_v] = \mathbb{E}[g_v^2]$, so $0 \le \mathbb{E}\bigl[(f - \sum_v g_v)^2\bigr] = \mathbb{E}[f^2] - \sum_v \mathbb{E}[g_v^2]$ gives $\sum_v \mathbb{E}[g_v^2] \le \mathbb{E}[f^2] \le 1$. Retaining only the event $\{Z_v = t\}$ (probability $1/K$) yields $\frac{1}{K}\sum_{v} (p_v - r)^2 \le \sum_v \mathbb{E}[g_v^2] \le 1$, and Cauchy--Schwarz gives~\eqref{eq:mixing}.
+\end{proof}
+
+\begin{lemma}[Round increments, correlation floor, and prefix lower bound]\label{lem:prefix}
+For every block $i \in \{2, \dots, K+1\}$, there exist nonnegative random errors $\eta_1, \dots, \eta_K$ and $\Delta := u + \sum_{j=1}^{K} \eta_j$ with $\mathbb{E}[\Delta] \le u + 2u^2$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $Y_j - Y_{j-1} \le r u(1 - Y_{j-1}) + \eta_j$ for every $1 \le j \le K$;
+  \item $\mathbb{E}[XY] \ge 3 c \beta_0 - 1 - u - u^2$;
+  \item Writing $Y_* := \min(Y, 1 - e^{-r})$ and choosing $d \in [0, 1]$ with $Y_* = 1 - e^{-rd}$ ($d = 0$ if $r = 0$), we have $0 \le Y - Y_* \le \Delta$, and $P(t) := Y_{\lceil K t \rceil}$ ($t \in [0, 1]$) satisfies
+  \begin{equation}\label{eq:prefix}
+    P(t) \ge \bigl[1 - e^{-r(d - 1 + t)}\bigr]_+ - 3\Delta, \qquad
+    \mathbb{E}[P(t)] \le c t + u.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Condition on the history $\mathcal{F}_{j-1}$ prior to round $j$ of block $i$, which fixes $A$ and the set $F_{j-1} \subseteq V_i$ of vertices still free in $M_{\mathrm{thin}}$ ($|F_{j-1}| = m(1 - Y_{j-1})$). Every edge added to $M_{\mathrm{thin}}$ in round $j$ must be active and connect $A$ to $F_{j-1}$; letting $N_j$ be the count of active round-$j$ edges between $A$ and $F_{j-1}$, we have $Y_j - Y_{j-1} \le N_j / m$. By independence of round-$j$ activations from $\mathcal{F}_{j-1}$, $\xi_j := \mathbb{E}[N_j/m \mid \mathcal{F}_{j-1}] = \frac{\beta_0}{Km}\sum_{v \in F_{j-1}} p_v$. Applying Lemma~\ref{lem:mixing} and $\beta_0 < 1$ gives
+\[
+  \xi_j \le \frac{r}{K}(1 - Y_{j-1}) + \frac{1}{K}\sqrt{\frac{K}{m}} \le r u (1 - Y_{j-1}) + \frac{1}{\sqrt{m}}.
+\]
+Since $N_j$ is a sum of independent Bernoullis with conditional mean $m\xi_j \le m$, its conditional variance satisfies $\mathrm{Var}(N_j/m \mid \mathcal{F}_{j-1}) \le 1/m$, so $\eta_j := 1/\sqrt{m} + |N_j/m - \xi_j|$ satisfies (i) and $\mathbb{E}[\sum_{j=1}^K \eta_j] \le 2K/\sqrt{m} \le 2u^2$ (as $m \ge K^6$).
+
+For (ii), taking expectations in round $K$ gives $c\beta_0/K = \mathbb{E}[Y - Y_{K-1}] \le \mathbb{E}[\xi_K] \le \frac{1}{K}\mathbb{E}[(1-X)(1 - Y_{K-1})] + 1/\sqrt{m}$. Multiplying by $K$, noting $K/\sqrt{m} \le u^2$ and $\mathbb{E}[(1-X)(Y - Y_{K-1})] \le \mathbb{E}[Y - Y_{K-1}] = c\beta_0 u \le u$, yields $c\beta_0 \le \mathbb{E}[(1-X)(1-Y)] + u + u^2 = 1 - 2c\beta_0 + \mathbb{E}[XY] + u + u^2$, which rearranges to (ii).
+
+For (iii), iterating $1 - Y_k \ge (1 - ru)(1 - Y_{k-1}) - \eta_k$ from $k = j+1$ to $K$ gives $1 - Y \ge (1 - ru)^{K-j}(1 - Y_j) - \sum_{k=1}^{K} \eta_k$. Since $0 \le e^{-ru} - (1 - ru) \le u^2/2$, telescoping powers yields $(e^{-ru})^{K-j} - (1 - ru)^{K-j} \le K u^2 / 2 < u$, so
+\[
+  Y \le 1 - (1 - Y_j) e^{-r(1 - j/K)} + \Delta \qquad (0 \le j \le K).
+\]
+At $j = 0$ this gives $Y \le 1 - e^{-r} + \Delta$, so $0 \le Y - Y_* \le \Delta$. For $t \in [0, 1]$ and $j = \lceil K t \rceil$, we have $1 - j/K \le 1 - t$, hence $e^{-rd} = 1 - Y_* \ge 1 - Y \ge (1 - P(t))e^{-r(1-t)} - \Delta$. Multiplying by $e^{r(1-t)} \le e < 3$ gives $P(t) \ge 1 - e^{-r(d - 1 + t)} - 3\Delta$; since $P(t) \ge 0$, taking the positive part proves the first half of~\eqref{eq:prefix}. Finally, $\mathbb{E}[P(t)] = c\beta_0 \lceil K t \rceil / K \le c(t + u) \le c t + u$.
+\end{proof}
+
+\subsection{Polynomial potential lemma and proof of \texorpdfstring{Theorem~\ref{thm:upper}}{Theorem 3}}
+
+Define polynomials $h(s)$ and $\Phi(s)$ in ascending powers of $s$ (all coefficients divided by $10^6$):
+\begin{align*}
+  10^6 h(s) &:= 1958763 - 8510327 s + 21853202 s^2 - 32976689 s^3 + 26371698 s^4 - 8541760 s^5, \\
+  10^6 \Phi(s) &:= 11732 s + 397606 s^2 + 100994 s^3 - 721953 s^4 + 622281 s^5,
+\end{align*}
+and set $\tau := 1/10000$, $H := \int_0^1 h(s)\,ds = \frac{11890817}{20000000}$, and $L := \int_0^1 (1 - s) h(s)\,ds = \frac{171755113}{420000000}$.
+
+\begin{lemma}[Certified polynomial potential]\label{lem:potential}
+On $[0, 1]$, $h(s) \ge 0$, $|\Phi(s)| < 2$, and $|\Phi'(s)| < 8$. Moreover, for all $(r, d) \in [0, 1]^2$, setting $x := 1 - r$ and $y := 1 - e^{-rd}$,
+\begin{equation}\label{eq:potential}
+  xy \le \Phi(x) - \Phi(y) + \tau + \int_0^d h(s)\bigl(1 - e^{-r(d - s)}\bigr)\,ds.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In \texttt{verify\_matching\_ocrs.py} (\texttt{adversarial\_upper}), degree-$5$ Bernstein coefficients certify $h \ge 0$, while coefficient $\ell_1$ sums certify $|\Phi| < 2$ and $|\Phi'| < 8$. Writing $\Phi(1 - v) = \sum_{i=0}^{5} g_i v^i$ and $h(s) = \sum_{i=0}^{5} h_i s^i$, set $R := 26$, $T := 10$, and
+\[
+  \varepsilon := \sum_{i=0}^{5} |g_i| \frac{i^{R+1}}{(R+1)!} + \frac{1 + H}{(T+1)!} < 10^{-6}.
+\]
+Because $|e^{-v} - P_n(-v)| \le v^{n+1}/(n+1)!$ for $v \ge 0$, $h \ge 0$, and $\int_0^d s^i(d - s)^j\,ds = \frac{i! j!}{(i+j+1)!} d^{i+j+1}$, the right-hand side minus the left-hand side of~\eqref{eq:potential} is bounded below on $[0, 1]^2$ by the exact bivariate polynomial
+\begin{equation}\label{eq:pot_poly}
+  \tau - \varepsilon + \sum_{i=0}^{5} g_i\bigl(r^i - P_R(-ird)\bigr)
+  - (1 - r)\sum_{j=1}^{T} \frac{(-1)^{j+1}(rd)^j}{j!}
+  + \sum_{i=0}^{5}\sum_{j=1}^{T} h_i \frac{(-1)^{j+1} i!}{(i+j+1)!} r^j d^{i+j+1}.
+\end{equation}
+Converting~\eqref{eq:pot_poly} to exact integer tensor Bernstein coefficients of bidegree $(26, 26)$ and applying exact midpoint de Casteljau subdivision (alternating axes, multiplying each child row by $2^{\mathrm{deg}}$ to stay in pure integers), \texttt{patch\_certificate} certifies nonnegativity on all $31$ terminal boxes (maximum depth $8$). Thus~\eqref{eq:potential} holds throughout $[0, 1]^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+For each transition $i \in \{2, \dots, K+1\}$, apply Lemma~\ref{lem:potential} to $x = X$ and $y = Y_*$. Substituting $s = 1 - t$ rewrites the integral in~\eqref{eq:potential} as $\int_0^1 h(1 - t)\bigl[1 - e^{-r(d - 1 + t)}\bigr]_+\,dt$. By Lemma~\ref{lem:prefix}(iii), replacing $Y_*$ by $Y$ costs at most $\Delta$ in $XY$ and at most $8\Delta$ in $\Phi(Y)$, while substituting~\eqref{eq:prefix} into the integral costs at most $3H\Delta$. Taking expectations and using $\mathbb{E}[P(t)] \le ct + u$ yields
+\[
+  \mathbb{E}[X_{i-1} X_i] \le \mathbb{E}[\Phi(X_{i-1}) - \Phi(X_i)] + \tau + cL + Hu + (1 + 8 + 3H)(u + 2u^2).
+\]
+Combine this with Lemma~\ref{lem:prefix}(ii) and average over all $K$ transitions $2 \le i \le K + 1$. The potential telescopes to $\frac{1}{K}\mathbb{E}[\Phi(X_1) - \Phi(X_{K+1})] \le 4u$ (as $|\Phi| < 2$). Using $c \le 1$ (so $3cu \le 3u$), we obtain
+\[
+  (3 - L)c \le 1 + \tau + 3u + u^2 + u + Hu + (1 + 8 + 3H)(u + 2u^2) + 4u < (3 - L)\,\frac{193}{500},
+\]
+where the final strict rational inequality is verified in \texttt{adversarial\_upper}. Since $3 - L > 2 > 0$, this proves $c < 193/500 = 0.386$. Taking arbitrarily large primes $K$ shrinks $\max_e x_e = \beta_0 / K^7 \to 0$ while keeping the strict bound below $0.386$.
+\end{proof}
+
+\section{Self-contained proof of the \texorpdfstring{$1/2$}{1/2} random-order ceiling}\label{sec:half}
+
+For completeness, we include a short elementary proof of the $1/2$ random-order upper bound of~\cite{MMG25} (Theorem~5) on $K_{n, n}$ with uniform weights $x_e = 1/n$ (marginals of a uniform perfect matching). Divide $[0, 1]$ into $m \ge 2$ equal bins of width $h := 1/m$, and let $Z_j$ be the number of edges matched after bin $j$ divided by $n$.
+
+For a fixed bin, let $A \in \mathbb{R}^{n \times n}$ be the bin's edge arrival indicator matrix minus $h \mathbf{1}\mathbf{1}^\top$; its entries are independent, centered, and bounded in $[-1, 1]$. For any indicator vectors $a, b \in \{0, 1\}^n$, two applications of Cauchy--Schwarz give $|a^\top A b|^4 \le \|a\|^4 (b^\top A^\top A b)^2 \le n^4 \sum_{i, j} ((A^\top A)_{ij})^2$. Expanding the expectation of the right-hand side, each term $A_{ki} A_{kj} A_{li} A_{lj}$ has mean $0$ unless $i = j$ or $k = l$, leaving at most $2n^3$ nonzero terms of magnitude at most $1$. Thus the maximum rectangular discrepancy $D_A := \max_{a, b \in \{0, 1\}^n} |a^\top A b|$ satisfies $\mathbb{E}[D_A] \le 2^{1/4} n^{7/4}$.
+
+Conditioning on all arrival times and the past before bin $j$, the number of active bin-$j$ edges between the currently free left and right sets (each of size $n(1 - Z_{j-1})$) bounds $n(Z_j - Z_{j-1})$. Its conditional mean divided by $n$ is at most $h(1 - Z_{j-1})^2 + D_A/n^2$ and its conditional variance divided by $n^2$ is at most $1/n$. Hence $Z_j \le Z_{j-1} + h(1 - Z_{j-1})^2 + \epsilon_j$ with $\epsilon_j \ge 0$ and $\mathbb{E}[\epsilon_j] \le 2^{1/4} n^{-1/4} + n^{-1/2}$. Because $v \mapsto v + h(1 - v)^2$ is increasing and $1$-Lipschitz on $[0, 1]$, while $z(t) := t/(1 + t)$ satisfies $z(0) = 0$, $z' = (1 - z)^2$, and $|z''| \le 2$, the positive part $[Z_j - z(jh)]_+$ grows by at most $h^2 + \epsilon_j$ per bin. Selectability requires $c \le \mathbb{E}[Z_m] \le z(1) + m h^2 + \sum_{j=1}^m \mathbb{E}[\epsilon_j] \le \frac{1}{2} + \frac{1}{m} + m(2^{1/4} n^{-1/4} + n^{-1/2})$. Letting $n \to \infty$ for fixed $m$ and then $m \to \infty$ gives $c \le 1/2$.
+
+\section{Reproducibility and exact small-graph verification}\label{sec:verify}
+
+All finite certificates and exact consistency checks are implemented without floating-point arithmetic in the bundled standard-library Python script \texttt{verify\_matching\_ocrs.py} (SHA-256 digest \texttt{92b82856bc74484d\allowbreak debd3a509b014252\allowbreak 402f03a8a8268bab\allowbreak 832fc8b1912b92cc}). On Linux with Python 3.10 or later, run
+\begin{center}
+  \texttt{python3 -I -B verify\_matching\_ocrs.py} \qquad and \qquad \texttt{python3 -I -B -O verify\_matching\_ocrs.py}
+\end{center}
+The script caps virtual address space at $235{,}000{,}000$ bytes immediately after importing \texttt{resource}, uses pure integers and \texttt{fractions.Fraction}, raises \texttt{ArithmeticError} on any failed \texttt{require} check (unaffected by \texttt{-O}), and reads no external data. Independent replay on Linux (Python 3.14.4) passed all $150{,}717$ exact checks with $0$ failures in $4.94$\,s (normal, peak RSS $17{,}468$\,KiB) and $4.87$\,s (\texttt{-O}, peak RSS $17{,}440$\,KiB).
+
+In addition to certifying all univariate and multivariate Bernstein proofs for Theorems~\ref{thm:rcrs}--\ref{thm:upper} and rational Taylor enclosures for the literature benchmarks $C_G, C_B, \beta, \gamma$, \texttt{examples} runs exact small-graph state-space dynamic programs on $P_3, P_4, K_3, C_4, K_4, K_{2,2}, K_{2,3}$, and $K_2$ (including non-uniform $P_4$ loads $(9/10, 1/10, 4/5)$ and the non-matching-polytope degree-feasible triangle $K_3$ at $(1/2, 1/2, 1/2)$). On every raw graph, two independent exact recurrences (discrete uniform next-edge permutation DP and continuous first-proposal polynomial integration DP) agree edge by edge, every edge on the $1$-regularized graph meets the guaranteed selectability of Theorem~\ref{thm:rcrs}, and exact Gibbs enumeration verifies legality of all replacement coins and exact coordinate-update invariance of the full matching distribution.
+
+\begin{thebibliography}{99}
+
+\bibitem{ANN26}
+M.~R.~Aminian, R.~Niazadeh, and P.~Nuti, \emph{Stationary online contention resolution schemes: theory and applications to Bayesian online resource allocation}, EC 2026, \href{https://arxiv.org/abs/2603.21532}{arXiv:2603.21532v3} (2026).
+
+\bibitem{BGMS21}
+B.~Brubach, N.~Grammel, W.~Ma, and A.~Srinivasan, \emph{Improved guarantees for offline stochastic matching via new ordered contention resolution schemes}, in \emph{Advances in Neural Information Processing Systems (NeurIPS 2021)}, 2021.
+
+\bibitem{Cor26}
+T.~Correia, \emph{Stationary online matching beyond the maximum-entropy bound}, Zenodo preprint v2.0 (16 December 2026), \href{https://doi.org/10.5281/zenodo.25260771}{doi:10.5281/zenodo.25260771}.
+
+\bibitem{EFGT22}
+T.~Ezra, M.~Feldman, N.~Gravin, and Z.~G.~Tang, \emph{Prophet matching with general arrivals}, Math. Oper. Res. \textbf{47} (2022), 878--898, \href{https://doi.org/10.1287/moor.2021.1152}{doi:10.1287/moor.2021.1152}.
+
+\bibitem{FSZ16}
+M.~Feldman, O.~Svensson, and R.~Zenklusen, \emph{Online contention resolution schemes}, in \emph{Proceedings of SODA 2016}, 1014--1033, \href{https://arxiv.org/abs/1508.00142}{arXiv:1508.00142}.
+
+\bibitem{MMN26}
+W.~Ma, C.~MacRury, and P.~Nuti, \emph{Online matching and contention resolution for edge arrivals with vanishing probabilities}, EC 2024, \href{https://arxiv.org/abs/2406.14506}{arXiv:2406.14506v3} (2026).
+
+\bibitem{MMG25}
+C.~MacRury, W.~Ma, and N.~Grammel, \emph{On (random-order) online contention resolution schemes for the matching polytope of (bipartite) graphs}, Oper. Res. \textbf{73} (2025), no.~2, 689--703, \href{https://arxiv.org/abs/2209.07520}{arXiv:2209.07520v2}.
+
+\bibitem{PRSW22}
+T.~Pollner, M.~Roghani, A.~Saberi, and D.~Wajc, \emph{Improved online contention resolution for matchings and applications to the gig economy}, in \emph{Proceedings of EC 2022}, \href{https://arxiv.org/abs/2205.08667}{arXiv:2205.08667}.
+
+\end{thebibliography}
+
+\end{document}
