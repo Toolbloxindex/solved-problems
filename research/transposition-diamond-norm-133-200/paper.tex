@@ -1,0 +1,472 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A Uniform 133/200 Transposition Bound for Trace-Annihilating Quantum Perturbations},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={quantum information, diamond norm, transposition map, partial transpose, trace-annihilating maps, Holevo-Werner converse, negativity}
+}
+
+\title[A Uniform 133/200 Transposition Bound for Quantum Perturbations]{A Uniform \texorpdfstring{$133/200$}{133/200} Transposition Bound for Trace-Annihilating Quantum Perturbations}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 81P45; Secondary 15A60, 47B90, 94A40}
+\keywords{quantum information, diamond norm, transposition map, partial transpose, trace-annihilating maps, Holevo-Werner converse, negativity}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite rational arctangent bound, phase-eigenvector identity, and Bernstein quartic certificate is independently verified in exact rational arithmetic without floating-point operations by the bundled standalone Python script \texttt{verify\_transposition\_diamond.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For maps acting on $M_d(\mathbb{C})$ ($d \ge 2$), let $\Theta$ denote the matrix transpose ($\|\Theta\|_\diamond = d$), and let $\alpha_d^{\mathrm{ch}}$ and $\alpha_d^{\mathrm{HPTA}}$ be the suprema of $\|\Theta \circ \Psi\|_\diamond / (d \|\Psi\|_\diamond)$ over nonzero channel differences $\Psi = \mathrm{id} - \mathcal{N}$ (with $\mathcal{N}$ completely positive and trace-preserving) and over all nonzero Hermiticity-preserving trace-annihilating maps $\Psi$, respectively. Writing $\alpha_*^{\mathrm{ch}} = \sup_{d \ge 2} \alpha_d^{\mathrm{ch}}$ and $\alpha_*^{\mathrm{HPTA}} = \sup_{d \ge 2} \alpha_d^{\mathrm{HPTA}}$, we prove the uniform upper bound $2/\pi \le \alpha_*^{\mathrm{ch}} \le \alpha_*^{\mathrm{HPTA}} \le 133/200 = 0.665 < 2/3$, closing over $59.7\%$ of the remaining gap between the prior strict bounds $1/\sqrt{2}$ and $\sqrt{899/1800}$ and the asymptotic phase-family lower bound $2/\pi$. We also prove that the exact constant restricted to unitary channels in dimension $d$ is $c_d = d^{-1}\cot(\pi/(2d))$, establish the exact qubit value $\alpha_2^{\mathrm{ch}} = \alpha_2^{\mathrm{HPTA}} = 1/2$, prove the qutrit upper bound $\alpha_3^{\mathrm{HPTA}} \le 7/11 < 2/\pi$, and sharpen dimensions $d = 4, 5, 6$ to $1299/2000$, $131/200$, and $329/500$. The proof reduces to traceless-marginal Hermitian matrices, approximates them by the Hermitian part of a contraction commutator bounded sharply via the discrete Hilbert matrix, constructs an optimal matching contraction solving a Sylvester equation, and closes the resulting quartic residual bounds via exact rational Bernstein certificates checked by \texttt{verify\_transposition\_diamond.py}. Consequences include an enlarged triangle-inequality transposition converse threshold $\varepsilon < 100/133$ and sharpened negativity continuity for bipartite states sharing a marginal.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $M_d(\mathbb{C})$ denote the space of $d \times d$ complex matrices ($d \ge 2$), and let $\Theta \colon M_d(\mathbb{C}) \to M_d(\mathbb{C})$, $\Theta(Y) = Y^{\mathsf{T}}$, be the matrix transpose map. Equipped with the completely bounded trace norm (diamond norm) $\|\Phi\|_\diamond = \sup_{k \ge 1} \sup_{\|Z\|_1 = 1} \|(\Phi \otimes \mathrm{id}_k)(Z)\|_1$, the transpose map satisfies $\|\Theta\|_\diamond = d$ and plays a central role in entanglement detection and in the Holevo-Werner transposition converse for quantum capacity \cite{HW01}. Because a physical channel perturbation $\Psi = \mathrm{id} - T$ (for a quantum channel, i.e.\ completely positive trace-preserving map, $T$) is automatically Hermiticity-preserving and trace-annihilating (HPTA), it is natural to ask for the optimal dimension-independent submultiplicativity constants
+\begin{align*}
+  \alpha_d^{\mathrm{ch}} &= \sup_{\substack{T \text{ CPTP} \\ T \ne \mathrm{id}}} \frac{\|\Theta \circ (\mathrm{id} - T)\|_\diamond}{d \|\mathrm{id} - T\|_\diamond}, &
+  \alpha_*^{\mathrm{ch}} &= \sup_{d \ge 2} \alpha_d^{\mathrm{ch}}, \\
+  \alpha_d^{\mathrm{HPTA}} &= \sup_{\substack{\Psi \text{ HPTA} \\ \Psi \ne 0}} \frac{\|\Theta \circ \Psi\|_\diamond}{d \|\Psi\|_\diamond}, &
+  \alpha_*^{\mathrm{HPTA}} &= \sup_{d \ge 2} \alpha_d^{\mathrm{HPTA}}.
+\end{align*}
+
+Generic submultiplicativity gives $\alpha_*^{\mathrm{HPTA}} \le 1$. Answering the strict-submultiplicativity question (IQOQI Open Quantum Problem~37), Cha and Lee \cite{CL26} proved $\alpha_*^{\mathrm{ch}} \le \alpha_*^{\mathrm{HPTA}} \le 1/\sqrt{2} \approx 0.707107$ using global tracelessness and Hilbert-Schmidt isometry, together with the unitary lower bound $\alpha_d^{\mathrm{ch}} \ge c_d := d^{-1} \cot(\pi / (2d)) \to 2/\pi \approx 0.636620$, and posed the determination of the optimal constant (and whether $\alpha_* < 1/\sqrt{2}$) as Problem~1. Subsequently, Zixuan He \cite{He26} proved the first dimension-uniform strict improvement below $1/\sqrt{2}$, namely $\alpha_*^{\mathrm{HPTA}} \le \sqrt{899/1800} \approx 0.706714$, leaving the optimal constant undetermined.
+
+In this paper we substantially narrow the interval $[2/\pi, \sqrt{899/1800}]$ to $[2/\pi, 133/200]$, removing more than $59.7\%$ of the remaining gap above $2/\pi$, while determining exact unitary and qubit constants and sharpening dimensions $d = 3, 4, 5, 6$.
+
+\begin{theorem}\label{thm:main}
+Write $c_d = d^{-1} \cot(\pi / (2 d))$ for $d \ge 2$.
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \emph{Uniform and unitary bounds.} For every $d \ge 2$,
+  \begin{equation}\label{eq:main-bounds}
+    c_d \le \alpha_d^{\mathrm{ch}} \le \alpha_d^{\mathrm{HPTA}} \le \frac{133}{200},
+    \qquad
+    \frac{2}{\pi} \le \alpha_*^{\mathrm{ch}} \le \alpha_*^{\mathrm{HPTA}} \le \frac{133}{200} = 0.665 < \frac{2}{3}.
+  \end{equation}
+  Moreover, restricted to unitary channels $T = \mathrm{Ad}_U$, the supremum of $\|\Theta \circ (\mathrm{id} - \mathrm{Ad}_U)\|_\diamond / (d \|\mathrm{id} - \mathrm{Ad}_U\|_\diamond)$ over all nonscalar $U \in U(d)$ equals $c_d$ exactly.
+
+  \item \emph{Low-dimensional bounds.} For $d \in \{2, 3, 4, 5, 6\}$, both $\alpha_d^{\mathrm{ch}}$ and $\alpha_d^{\mathrm{HPTA}}$ lie in the intervals listed in Table~\ref{tab:dim-bounds}. In particular, $\alpha_2^{\mathrm{ch}} = \alpha_2^{\mathrm{HPTA}} = 1/2$, and $\alpha_3^{\mathrm{HPTA}} \le 7/11 < 2/\pi$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Certified lower and upper bounds holding for both $\alpha_d^{\mathrm{ch}}$ and $\alpha_d^{\mathrm{HPTA}}$ in dimensions $d = 2, \dots, 6$.}
+\label{tab:dim-bounds}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Dimension $d$ & Lower bound $c_d$ & Upper bound \\
+\midrule
+2 & $1/2$ & $1/2$ \\
+3 & $1/\sqrt{3}$ & $7/11$ \\
+4 & $(1 + \sqrt{2})/4$ & $1299/2000$ \\
+5 & $\sqrt{5 + 2\sqrt{5}}/5$ & $131/200$ \\
+6 & $(2 + \sqrt{3})/6$ & $329/500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exact universal constants $\alpha_*^{\mathrm{ch}}$ and $\alpha_*^{\mathrm{HPTA}}$, as well as whether they coincide, remain open inside $[2/\pi, 133/200]$ (exploratory numerical optimizations in dimensions $2 \le d \le 6$ found no instance exceeding $c_d$). The main technical engine is a two-part operator-theoretic decomposition: we first prove a sharp commutator partial-transpose bound $\|[V, |q\rangle\langle p|]^\Gamma\|_1 \le 2 d c_d \|p\| \|q\|$ for every contraction $V$ via the discrete Hilbert matrix, and then construct a Sylvester-Lyapunov optimal matching contraction $V = U_P \mathcal{L}(I) U_Q^*$ (anchored by a common marginal upper bound $W$ as in Cheng and Liu \cite{CLiu26}) that simultaneously maximizes the leading-vector overlap and bounds cross-inner-products by $s/2$, letting us control the Hilbert-Schmidt norm of the residual $X - \lambda Z$ cleanly in every dimension.
+
+\section{Exact common-marginal matrix reduction and qubits}\label{sec:reduction}
+
+For an operator $Y$ on a finite-dimensional Hilbert space, write $\|Y\|_1 = \operatorname{Tr}\sqrt{Y^* Y}$, $\|Y\|_2 = (\operatorname{Tr} Y^* Y)^{1/2}$, and $\|Y\|_\infty$ for the trace, Hilbert-Schmidt, and operator norms. Let $\Gamma = \Theta \otimes \mathrm{id}$ act on $\mathbb{C}^d \otimes \mathbb{C}^d$ by transposing the first factor. Because $\Gamma$ permutes matrix entries, $\|Y^\Gamma\|_2 = \|Y\|_2$; combined with Cauchy-Schwarz on the $d^2$ singular values of $Y^\Gamma$, every operator $Y$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ satisfies
+\begin{equation}\label{eq:basic-hs}
+  \|Y^\Gamma\|_1 \le d \|Y^\Gamma\|_2 = d \|Y\|_2 \le d \|Y\|_1.
+\end{equation}
+
+\begin{proposition}[Matrix reduction and exact qubit constant]\label{prop:reduction}
+For every $d \ge 2$,
+\begin{equation}\label{eq:mat-red}
+  \alpha_d^{\mathrm{HPTA}} = \sup \left\{ \frac{\|X^\Gamma\|_1}{2 d} : X = X^* \in M_{d^2}(\mathbb{C}),\; \operatorname{Tr}_1 X = 0,\; \|X\|_1 = 2 \right\},
+\end{equation}
+and $\alpha_d^{\mathrm{ch}}$ equals the same supremum subject to the additional constraint $\operatorname{rank} X_+ = 1$ (where $X = X_+ - X_-$ is the Jordan decomposition into positive semidefinite parts with orthogonal supports). At $d = 2$, every matrix $X$ admissible in \eqref{eq:mat-red} satisfies $\|X^\Gamma\|_1 = 2$, so $\alpha_2^{\mathrm{ch}} = \alpha_2^{\mathrm{HPTA}} = 1/2$.
+\end{proposition}
+
+\begin{proof}
+For any Hermiticity-preserving map $\Phi$ on $M_d(\mathbb{C})$, the diamond norm is attained on pure states with reference dimension $d$. Indeed, given any $Z$ on $\mathbb{C}^d \otimes \mathbb{C}^k$ with $\|Z\|_1 = 1$, embedding $Z$ as the off-diagonal blocks $Z/2, Z^*/2$ of a Hermitian matrix $H$ on $\mathbb{C}^d \otimes \mathbb{C}^{2k}$ with zero diagonal blocks preserves both input and output trace norms (duplicating singular values). By spectral decomposition and the triangle inequality, $\|(\Phi \otimes \mathrm{id}_{2k})(H)\|_1$ is bounded by the maximum over rank-one projectors $|\psi\rangle\langle\psi|$, and Schmidt decomposition reduces the reference dimension to at most $d$ via reference isometries. In particular, every CPTP channel $T$ satisfies $\|T\|_\diamond = 1$, and evaluating $\Gamma$ on the maximally entangled projector $\Phi_d = |\Omega_d\rangle\langle\Omega_d|$ ($\Omega_d = d^{-1/2} \sum_{j = 0}^{d - 1} |j j\rangle$) gives $\Phi_d^\Gamma = F / d$ ($F$ the unitary swap), so \eqref{eq:basic-hs} yields $\|\Theta\|_\diamond = d$.
+
+Now let $\Psi$ be any nonzero HPTA map on $M_d(\mathbb{C})$. Since $\Theta \circ \Psi$ is Hermiticity-preserving, $\|\Theta \circ \Psi\|_\diamond = \|X_0^\Gamma\|_1$ for $X_0 = (\Psi \otimes \mathrm{id})(|\psi\rangle\langle\psi|)$ at some unit vector $\psi \in \mathbb{C}^d \otimes \mathbb{C}^d$. If $X_0 = 0$ the ratio vanishes; otherwise $X_0 = X_0^*$, $\operatorname{Tr}_1 X_0 = 0$ (by trace annihilation on each reference block), and normalizing $X = 2 X_0 / \|X_0\|_1$ gives $\|X\|_1 = 2$ and
+\[
+  \frac{\|\Theta \circ \Psi\|_\diamond}{d \|\Psi\|_\diamond}
+  = \frac{\|X_0^\Gamma\|_1}{d \|\Psi\|_\diamond}
+  \le \frac{\|X_0^\Gamma\|_1}{d \|X_0\|_1}
+  = \frac{\|X^\Gamma\|_1}{2 d}.
+\]
+When $\Psi = \mathrm{id} - T$ ($T$ CPTP), $X_0 = |\psi\rangle\langle\psi| - (T \otimes \mathrm{id})(|\psi\rangle\langle\psi|)$ is negative semidefinite on $\psi^\perp$, so it has at most one positive eigenvalue ($\operatorname{rank} X_+ = 1$). This proves $\le$ in \eqref{eq:mat-red} for both classes.
+
+Conversely, let $X = X_+ - X_-$ be admissible in \eqref{eq:mat-red}. Since $\operatorname{Tr} X = 0$ and $\|X\|_1 = 2$, $X_+$ and $X_-$ are density matrices with orthogonal supports sharing the same reference marginal $\rho = \operatorname{Tr}_1 X_+ = \operatorname{Tr}_1 X_-$. Let $\psi \in \mathbb{C}^d \otimes \mathbb{C}^d$ purify $\rho$. For each $\sigma \in \{X_+, X_-\}$, purify $\sigma$ to a unit vector $\phi_\sigma \in \mathbb{C}^d \otimes \mathbb{C}^d \otimes \mathcal{E}$ with finite environment $\mathcal{E}$. Since $\psi$ and $\phi_\sigma$ share the same reference marginal $\rho$, Schmidt decomposition provides an isometry from the first-factor support of $\psi$ to $\mathbb{C}^d \otimes \mathcal{E}$ taking $\psi$ to $\phi_\sigma$; extending this isometry to all of $\mathbb{C}^d$ (possible since $\dim(\mathbb{C}^d \otimes \mathcal{E}) \ge d$) and tracing out $\mathcal{E}$ yields CPTP channels $T_+, T_-$ with $(T_\pm \otimes \mathrm{id})(|\psi\rangle\langle\psi|) = X_\pm$. When $\operatorname{rank} X_+ = 1$, choose $|\psi\rangle\langle\psi| = X_+$ and $T_+ = \mathrm{id}$. Then $\Psi = T_+ - T_-$ is HPTA (and equals $\mathrm{id} - T_-$ when $\operatorname{rank} X_+ = 1$), satisfies $\|\Psi\|_\diamond \le \|T_+\|_\diamond + \|T_-\|_\diamond = 2$ with attainment $\|(\Psi \otimes \mathrm{id})(|\psi\rangle\langle\psi|)\|_1 = \|X\|_1 = 2$, and gives $\|\Theta \circ \Psi\|_\diamond \ge \|X^\Gamma\|_1$, proving equality in \eqref{eq:mat-red} for both classes.
+
+Finally, for $d = 2$ let $J = \begin{psmallmatrix} 0 & 1 \\ -1 & 0 \end{psmallmatrix}$. Direct multiplication verifies $B^{\mathsf{T}} = -J B J^*$ for every traceless $2 \times 2$ matrix $B$. Because $\operatorname{Tr}_1 X = 0$, every $2 \times 2$ first-factor block of $X$ is traceless, so $X^\Gamma = -(J \otimes I) X (J^* \otimes I)$, preserving trace norm identically: $\|X^\Gamma\|_1 = \|X\|_1 = 2$ and $\|X^\Gamma\|_1 / 4 = 1/2$.
+\end{proof}
+
+\section{A sharp contraction-commutator estimate and unitary channels}\label{sec:commutator}
+
+All first-factor operators in commutators act with the identity on the reference factor: $[V, Y] = (V \otimes I) Y - Y (V \otimes I)$.
+
+\begin{proposition}[Sharp commutator partial-transpose bound]\label{prop:comm}
+For every contraction $V \in M_d(\mathbb{C})$ ($\|V\|_\infty \le 1$) and arbitrary vectors $p, q \in \mathbb{C}^d \otimes \mathbb{C}^d$,
+\begin{equation}\label{eq:comm-bound}
+  \|[V, |q\rangle\langle p|]^\Gamma\|_1 \le 2 d c_d \|p\| \|q\|,
+\end{equation}
+and the same bound holds for the Hermitian part $Z = \frac{1}{2}\bigl([V, |q\rangle\langle p|] + [V, |q\rangle\langle p|]^*\bigr)$. In particular, the exact supremum of $\|\Theta \circ (\mathrm{id} - \mathrm{Ad}_U)\|_\diamond / (d \|\mathrm{id} - \mathrm{Ad}_U\|_\diamond)$ over all nonscalar unitaries $U \in U(d)$ is $c_d = d^{-1} \cot(\pi / (2d))$.
+\end{proposition}
+
+\begin{proof}
+Suppose first that $V = U$ is unitary. Diagonalize $U = W \Lambda W^*$ with $\Lambda = \operatorname{diag}(e^{2 i t_0}, \dots, e^{2 i t_{d - 1}})$ ordered so that $0 \le t_0 \le t_1 \le \dots \le t_{d - 1} < \pi$. Since $((W \otimes I) M (W^* \otimes I))^\Gamma = (\overline{W} \otimes I) M^\Gamma (W^{\mathsf{T}} \otimes I)$ and $\overline{W}, W^{\mathsf{T}}$ are unitary, changing basis on the first factor preserves $\| \cdot \|_1$ after partial transpose. Assume therefore $U = \Lambda$, and expand $p = \sum_{j = 0}^{d - 1} |j\rangle \otimes |p_j\rangle$ and $q = \sum_{j = 0}^{d - 1} |j\rangle \otimes |q_j\rangle$. Then
+\[
+  [U, |q\rangle\langle p|]^\Gamma
+  = \sum_{j, k = 0}^{d - 1} (e^{2 i t_j} - e^{2 i t_k}) |k\rangle\langle j| \otimes |q_j\rangle\langle p_k|.
+\]
+Since $|e^{2 i t_j} - e^{2 i t_k}| = 2 \sin|t_k - t_j|$ ($|t_k - t_j| \in [0, \pi)$) and each rank-one block $|k\rangle\langle j| \otimes |q_j\rangle\langle p_k|$ has trace norm $\|q_j\| \|p_k\|$, the triangle inequality gives
+\[
+  \|[U, |q\rangle\langle p|]^\Gamma\|_1
+  \le 2 \sum_{j, k = 0}^{d - 1} \|q_j\| \|p_k\| \sin|t_k - t_j|.
+\]
+
+Define the real symmetric matrix $D_{jk} = \sin|t_k - t_j|$ and the Hermitian discrete Hilbert matrix $H_{jk} = -i \operatorname{sign}(k - j)$ ($0 \le j, k < d$). With $L = \operatorname{diag}(e^{i t_0}, \dots, e^{i t_{d - 1}})$, the entry $(L^* H L)_{jk} = -i \operatorname{sign}(k - j) e^{i(t_k - t_j)}$ has real part $\operatorname{sign}(k - j) \sin(t_k - t_j) = \sin|t_k - t_j| = D_{jk}$ because $t_k - t_j$ shares the sign of $k - j$ (and both vanish when $t_k = t_j$). Thus $D = \frac{1}{2}(L^* H L + \overline{L^* H L})$, so $\|D\|_\infty \le \|H\|_\infty$.
+
+For each root $w = e^{(2 l + 1) \pi i / d}$ ($0 \le l < d$) of $w^d = -1$, the geometric vector $v_w = (1, w, \dots, w^{d - 1})^{\mathsf{T}}$ is an eigenvector of $H$: for every row $0 \le j < d$,
+\[
+  (1 - w) \sum_{k = 0}^{d - 1} \operatorname{sign}(k - j) w^k
+  = (w^{j + 1} - w^d) - (1 - w^j) = (1 + w) w^j,
+\]
+so $H v_w = -i \frac{1 + w}{1 - w} v_w = \cot\!\left(\frac{(2 l + 1)\pi}{2 d}\right) v_w$. These $d$ distinct roots give an eigenbasis by Vandermonde invertibility, hence $\|D\|_\infty \le \|H\|_\infty = \cot(\pi / (2 d)) = d c_d$. By Cauchy-Schwarz on the nonnegative vectors $(\|q_j\|)$ and $(\|p_k\|)$,
+\[
+  \|[U, |q\rangle\langle p|]^\Gamma\|_1 \le 2 \|D\|_\infty \|p\| \|q\| \le 2 d c_d \|p\| \|q\|.
+\]
+
+For a general contraction $V \in M_d(\mathbb{C})$ with singular value decomposition $V = W_1 \Sigma W_2^*$ ($\sigma_j \in [0, 1]$), replacing each $\sigma_j$ by $\sigma_j \pm i \sqrt{1 - \sigma_j^2}$ writes $V = \frac{1}{2}(U_+ + U_-)$ as the average of two unitaries. Linearity and the triangle inequality yield \eqref{eq:comm-bound}, and taking the Hermitian part $Z = \frac{1}{2}(N + N^*)$ cannot increase the bound because $(N^*)^\Gamma = (N^\Gamma)^*$.
+
+For unitary channels, if $X$ in \eqref{eq:mat-red} arises from a normalized pure-probe difference of two unitary channels (equivalently $\operatorname{rank} X = 2$), its parts are orthogonal unit vectors $p, q$ with identical reference marginals, so $p = (U \otimes I) q$ for a unitary $U$ by Schmidt decomposition, and $X = |p\rangle\langle p| - |q\rangle\langle q| = [U, |q\rangle\langle p|]$ (since $\langle p, q \rangle = 0$); \eqref{eq:comm-bound} immediately gives $\|X^\Gamma\|_1 / (2 d) \le c_d$. Sharpness is attained by $U_d = \operatorname{diag}(1, \omega, \dots, \omega^{d - 1})$ ($\omega = e^{2 \pi i / d}$) on probe $\Phi_d$ (cf.\ \cite[Appendix~A]{CL26}): $\operatorname{Tr} U_d = 0$ makes the two pure outputs orthogonal ($\|\mathrm{id} - \mathrm{Ad}_{U_d}\|_\diamond = 2$), and $((\mathrm{id} - \mathrm{Ad}_{U_d}) \otimes \mathrm{id})(\Phi_d)^\Gamma = d^{-1} F (I - U_d^{\mathsf{T}} \otimes U_d^*)$ has singular values $2 |\sin(\pi(j - k)/d)| / d$, summing to $2 \sum_{j = 0}^{d - 1} \sin(\pi j / d) = 2 \cot(\pi / (2 d)) = 2 d c_d$. Finally, $c_d < 2/\pi$ (since $\tan \theta > \theta$ on $(0, \pi/2)$) and $c_d \to 2/\pi$ as $d \to \infty$.
+\end{proof}
+
+\section{Sylvester-Lyapunov optimal matching contraction}\label{sec:sylvester}
+
+Fix any admissible matrix $X = X_+ - X_-$ in \eqref{eq:mat-red} with common reference marginal $\rho = \operatorname{Tr}_1 X_+ = \operatorname{Tr}_1 X_-$. Decompose
+\begin{equation}\label{eq:X-decomp}
+  X = |p\rangle\langle p| + R_+ - |q\rangle\langle q| - R_-,
+\end{equation}
+where $p, q$ are leading eigenvectors of $X_+, X_-$ scaled so that $x = \|p\|^2 = 1 - u$ and $y = \|q\|^2 = 1 - v$ are the largest eigenvalues of $X_+, X_-$, while $R_+, R_- \ge 0$ have traces $u, v \in [0, 1)$ and all four summands have mutually orthogonal supports. Put $s = u + v$. Bounding $\operatorname{Tr}(X_+^2) \le x \operatorname{Tr}(X_+) = 1 - u$ (and similarly for $X_-$) and separately $\operatorname{Tr}(R_+^2) \le u^2$, $\operatorname{Tr}(R_-^2) \le v^2$ yields
+\begin{equation}\label{eq:hs-X}
+  \|X\|_2^2 \le \min\bigl\{2 - s,\; 2 - 2 s + 2 s^2 - 4 u v\bigr\}.
+\end{equation}
+
+Identify vectors $p = \sum_{i, j} P_{ij} |i j\rangle$ and $q = \sum_{i, j} Q_{ij} |i j\rangle$ with $d \times d$ matrices $P, Q$, so that $(C \otimes I)|q\rangle$ corresponds to $C Q$, $\langle p, q \rangle = \operatorname{Tr}(P^* Q) = 0$, and the reference marginals of $|p\rangle\langle p|$ and $|q\rangle\langle q|$ are $A^{\mathsf{T}}$ and $B^{\mathsf{T}}$ where $A = P^* P \le \rho^{\mathsf{T}}$ and $B = Q^* Q \le \rho^{\mathsf{T}}$.
+
+\begin{proposition}[Optimal matching contraction]\label{prop:sylvester}
+There exist two contractions $V_0, V \in M_d(\mathbb{C})$ ($\|V_0\|_\infty, \|V\|_\infty \le 1$) such that:
+\begin{enumerate}[label=(\roman*), leftmargin=*]
+  \item $m := \langle p, V_0 q \rangle \ge 1 - s$, $\|V_0 q\|^2 \le m$, and $\|V_0^* p\|^2 \le m$;
+  \item $P P^* V + V Q Q^* = 2 P Q^*$, and $V$ minimizes $J(C) := \|p - C q\|^2 + \|q - C^* p\|^2$ over all $C \in M_d(\mathbb{C})$, satisfying $J(C) = J(V) + \|(C - V) q\|^2 + \|(C - V)^* p\|^2$;
+  \item writing $a = V q$ and $b = V^* p$, we have
+  \begin{equation}\label{eq:V-props}
+    h := \langle p, a \rangle = \langle b, q \rangle = \frac{1}{2}(\|a\|^2 + \|b\|^2) \ge m \ge 1 - s,
+    \qquad
+    |\langle q, a \rangle| = |\langle p, b \rangle| \le \frac{s}{2}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), set $E = (B - A)_+$, $G = (A - B)_+$, and $W = A + E = B + G$ (following the common-upper-matrix construction in Cheng and Liu \cite[Theorem~4.2 and Lemma~4.6]{CLiu26}). Then $E, G \ge 0$, $E G = G E = 0$, and compressing $B - A \le \rho^{\mathsf{T}} - A$ to the positive spectral subspace of $B - A$ gives $\operatorname{Tr} E \le \operatorname{Tr}(\rho^{\mathsf{T}} - A) = 1 - x = u$; similarly $\operatorname{Tr} G \le v$, and $\operatorname{Tr} W = x + \operatorname{Tr} E \le 1$. Let $W^{-1}$ be the Moore-Penrose pseudoinverse on $\operatorname{supp}(W)$. Since $A, B \le W$, both $P W^{-1/2}$ and $Q W^{-1/2}$ are contractions, so $V_0 := P W^{-1} Q^*$ is a contraction. Because $A = W - E$, $B = W - G$, and $\operatorname{Tr}(E W^{-1} G) = \operatorname{Tr}(G E W^{-1}) = 0$ by cyclicity,
+\[
+  m = \langle p, V_0 q \rangle = \operatorname{Tr}(A W^{-1} B)
+  = \operatorname{Tr} W - \operatorname{Tr} E - \operatorname{Tr} G
+  = x + y - \operatorname{Tr} W \ge 1 - s.
+\]
+In matrix coordinates, $V_0 Q = P W^{-1} B = P - P W^{-1} G$ (since $\ker W \subseteq \ker A = \ker P$), whence
+\[
+  \|V_0 q\|^2
+  = \operatorname{Tr}(A - 2 A W^{-1} G + G W^{-1} A W^{-1} G)
+  \le x - 2 \operatorname{Tr} G + \operatorname{Tr}(G W^{-1} G)
+  \le x - \operatorname{Tr} G = m,
+\]
+using $\operatorname{Tr}(A W^{-1} G) = \operatorname{Tr}((W - E) W^{-1} G) = \operatorname{Tr} G$, $A \le W$, and $G W^{-1} G \le G$ (conjugating $(W^{-1/2} G W^{-1/2})^2 \le W^{-1/2} G W^{-1/2}$ by $W^{1/2}$). Interchanging $P$ and $Q$ yields $\|V_0^* p\|^2 \le m$, proving (i).
+
+For (ii)--(iii), write polar decompositions $P = U_P \sqrt{A}$ and $Q = U_Q \sqrt{B}$ with unitaries $U_P, U_Q \in U(d)$, and define the linear operator $\mathcal{L}$ on $M_d(\mathbb{C})$ and matrix $V$ by
+\[
+  \mathcal{L}(D) = 2 \int_0^\infty \sqrt{A} e^{-t A} D e^{-t B} \sqrt{B}\, dt,
+  \qquad V = U_P \mathcal{L}(I) U_Q^*.
+\]
+In eigenbases $\{e_i^A\}, \{e_j^B\}$ of $A, B$ with eigenvalues $a_i, b_j \ge 0$, $\mathcal{L}$ multiplies entry $\langle e_i^A, D e_j^B \rangle$ by $2 \sqrt{a_i b_j} / (a_i + b_j)$ ($0$ when $a_i = b_j = 0$), proving convergence. For any unit vectors $f, g$, Cauchy-Schwarz in the integral bounds $|\langle f, \mathcal{L}(D) g \rangle| \le \|D\|_\infty$ because $2 \int_0^\infty A e^{-2 t A} dt$ and $2 \int_0^\infty B e^{-2 t B} dt$ are support projections; thus $\|\mathcal{L}(D)\|_\infty \le \|D\|_\infty$ and in particular $\|V\|_\infty \le 1$. Since $\mathcal{L}$ is self-adjoint for the Hilbert-Schmidt inner product, trace duality gives $\|\mathcal{L}(D)\|_1 \le \|D\|_1$ as well.
+
+In the eigenbases of $A, B$, $A \mathcal{L}(I) + \mathcal{L}(I) B$ has $(i, j)$ multiplier $(a_i + b_j) \cdot \frac{2\sqrt{a_i b_j}}{a_i + b_j} = 2 \sqrt{a_i b_j}$, so $A \mathcal{L}(I) + \mathcal{L}(I) B = 2 \sqrt{A}\sqrt{B}$; conjugating by $U_P$ on the left and $U_Q^*$ on the right yields the Sylvester equation
+\begin{equation}\label{eq:sylvester}
+  P P^* V + V Q Q^* = 2 P Q^*.
+\end{equation}
+For any $D \in M_d(\mathbb{C})$, expanding $J(V + D) = \|P - (V + D) Q\|_2^2 + \|Q - (V + D)^* P\|_2^2$ cancels the linear terms via \eqref{eq:sylvester}, leaving $J(V + D) = J(V) + \|D q\|^2 + \|D^* p\|^2$. Multiplying \eqref{eq:sylvester} on the left by $V^*$ and taking traces gives $\|V^* P\|_2^2 + \|V Q\|_2^2 = 2 \operatorname{Tr}(V^* P Q^*) = 2 \overline{\langle p, a \rangle}$, proving that $h = \langle p, a \rangle = \langle b, q \rangle = \frac{1}{2}(\|a\|^2 + \|b\|^2)$ is real and nonnegative. Evaluating $J(V) = x + y - 2 h \le J(V_0) = x + y + \|V_0 q\|^2 + \|V_0^* p\|^2 - 4 m \le x + y - 2 m$ proves $h \ge m \ge 1 - s$.
+
+Finally, in the eigenbases of $A, B$, $\sqrt{A}\sqrt{B} - \mathcal{L}(I) B$ has $(i, j)$ multiplier $\sqrt{a_i b_j} \frac{a_i - b_j}{a_i + b_j} = \frac{1}{2} \frac{2\sqrt{a_i b_j}}{a_i + b_j} (a_i - b_j)$, so $(P - V Q) Q^* = \frac{1}{2} U_P \mathcal{L}(A - B) U_Q^*$. Taking traces and using $\operatorname{Tr}(P Q^*) = \langle q, p \rangle = 0$ yields
+\[
+  |\langle q, a \rangle|
+  = |\operatorname{Tr}((P - V Q) Q^*)|
+  = \frac{1}{2} |\operatorname{Tr}(U_Q^* U_P \mathcal{L}(A - B))|
+  \le \frac{1}{2} \|\mathcal{L}(A - B)\|_1
+  \le \frac{1}{2} \|A - B\|_1.
+\]
+Writing $A - B = (\rho^{\mathsf{T}} - B) - (\rho^{\mathsf{T}} - A)$ gives $\|A - B\|_1 \le \operatorname{Tr}(\rho^{\mathsf{T}} - B) + \operatorname{Tr}(\rho^{\mathsf{T}} - A) = v + u = s$. Taking the trace of \eqref{eq:sylvester} directly yields $\langle p, V p \rangle + \langle q, V q \rangle = 2 \langle q, p \rangle = 0$, i.e.\ $\overline{\langle p, b \rangle} + \langle q, a \rangle = 0$, so $|\langle p, b \rangle| = |\langle q, a \rangle| \le s/2$.
+\end{proof}
+
+\section{Commutator residual bounds and refinements}\label{sec:residual}
+
+Using the optimal contraction $V$ of Proposition~\ref{prop:sylvester}, define
+\begin{equation}\label{eq:N-Z-def}
+  N = [V, |q\rangle\langle p|] = |a\rangle\langle p| - |q\rangle\langle b|,
+  \qquad Z = \frac{N + N^*}{2}.
+\end{equation}
+
+\begin{lemma}[Base residual bound]\label{lem:base-res}
+For every $0 \le s \le 1/2$ and $0 \le \lambda \le 1$, set
+\begin{equation}\label{eq:Q-def}
+  Q(s, \lambda) = 2 - 2 s + 2 s^2 - 2 \lambda (2 - s)(1 - s) + \lambda^2 \left(2 - \frac{7}{2} s + \frac{7}{4} s^2\right).
+\end{equation}
+Then $0 \le Q(s, \lambda) \le 2$,
+\begin{equation}\label{eq:res-hs}
+  \|X - \lambda Z\|_2^2 \le Q(s, \lambda) - \left(4 - \frac{\lambda^2}{2}\right) u v,
+\end{equation}
+and for any constants $c \ge c_d$ and $t > c$,
+\begin{equation}\label{eq:main-split}
+  \frac{\|X^\Gamma\|_1}{d}
+  \le \lambda c \left(t + \frac{1 - s}{t}\right) + \sqrt{Q(s, \lambda)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $X p = x p$, $X q = -y q$, and $X = X^*$, we have $\operatorname{Tr}(X Z) = \operatorname{Re}\operatorname{Tr}(X N) = (x + y) h = (2 - s) h$. Because $\langle p, q \rangle = 0$, $\operatorname{Tr}(N^2) = \langle p, a \rangle^2 + \langle b, q \rangle^2 = 2 h^2$, and using $\langle q, a \rangle = -\overline{\langle p, b \rangle}$ from Proposition~\ref{prop:sylvester},
+\[
+  \|N\|_2^2 = x \|a\|^2 + y \|b\|^2 - 2 \operatorname{Re}(\langle a, q \rangle \langle b, p \rangle)
+  = x \|a\|^2 + y \|b\|^2 + 2 |\langle p, b \rangle|^2.
+\]
+Write $L := |\langle p, b \rangle|^2 \le s^2 / 4$. Then
+\begin{equation}\label{eq:Z-hs-exact}
+  \|Z\|_2^2 = \frac{1}{2}(\|N\|_2^2 + \operatorname{Re}\operatorname{Tr} N^2)
+  = \frac{1}{2}(x \|a\|^2 + y \|b\|^2) + h^2 + L.
+\end{equation}
+Since $\|a\|^2 + \|b\|^2 = 2 h$, we have $x \|a\|^2 + y \|b\|^2 = (x + y) h + (v - u)(\|a\|^2 - h)$. If $x \ge y$ ($v \ge u$), then $\|a\|^2 \le y = 1 - v$ and $h \ge 1 - u - v$ give $\|a\|^2 - h \le u$, so $(v - u)(\|a\|^2 - h) \le u v$; if $y \ge x$, $(v - u)(\|a\|^2 - h) = (u - v)(\|b\|^2 - h) \le u v$. Hence
+\begin{equation}\label{eq:Z-hs-bound}
+  \|Z\|_2^2 \le \frac{2 - s}{2} h + h^2 + L + \frac{u v}{2}.
+\end{equation}
+Expanding $\|X - \lambda Z\|_2^2 = \|X\|_2^2 - 2 \lambda \operatorname{Tr}(X Z) + \lambda^2 \|Z\|_2^2$ via \eqref{eq:hs-X} and \eqref{eq:Z-hs-bound} (with $L \le s^2/4$), the terms involving $h$ are $g(h) := -2 \lambda (2 - s) h + \lambda^2 \bigl(\frac{2 - s}{2} h + h^2\bigr)$. Since $h = \langle p, V q \rangle \le \sqrt{x y} \le (2 - s)/2$, we have
+\begin{equation}\label{eq:g-deriv}
+  g'(h) = -2 \lambda (2 - s) + \lambda^2 \left(\frac{2 - s}{2} + 2 h\right)
+  \le -\lambda (2 - s)\left(2 - \frac{3}{2} \lambda\right) \le 0
+\end{equation}
+for all $\lambda \in [0, 1]$. Evaluating $g(h) \le g(1 - s)$ yields \eqref{eq:res-hs}. Clearly $Q \ge 0$ by \eqref{eq:res-hs}, and $Q \le 2$ because $2 - 2 s + 2 s^2 \le 2$ and $\bigl(2 - \frac{7}{2} s + \frac{7}{4} s^2\bigr) - 2(2 - s)(1 - s) = -2 + \frac{5}{2} s - \frac{1}{4} s^2 \le 0$ on $[0, 1/2]$.
+
+Finally, by the triangle inequality, \eqref{eq:basic-hs}, Proposition~\ref{prop:comm}, and \eqref{eq:res-hs},
+\[
+  \frac{\|X^\Gamma\|_1}{d}
+  \le \frac{\lambda \|Z^\Gamma\|_1}{d} + \frac{\|(X - \lambda Z)^\Gamma\|_1}{d}
+  \le 2 \lambda c \sqrt{1 - s + u v} + \sqrt{Q - \left(4 - \frac{\lambda^2}{2}\right) u v}.
+\]
+Applying $2 \sqrt{x y} \le t + x y / t$ increases the first term to $\lambda c (t + (1 - s)/t) + \lambda c u v / t$. If $Q = 0$, \eqref{eq:res-hs} forces $u v = 0$; if $Q > 0$, rationalization and $Q \le 2$ show that the radical decreases from $\sqrt{Q}$ by at least $\frac{(4 - \lambda^2/2) u v}{2 \sqrt{Q}} \ge \frac{7 u v}{4 \sqrt{2}} > u v > \frac{\lambda c u v}{t}$, proving \eqref{eq:main-split}.
+\end{proof}
+
+\begin{lemma}[Odd-dimension correction for $d = 3$]\label{lem:qutrit}
+When $d = 3$, inequality \eqref{eq:main-split} holds with $\sqrt{Q(s, \lambda)}$ replaced by $\sqrt{\frac{80}{81} Q(s, \lambda)}$.
+\end{lemma}
+
+\begin{proof}
+Since $Z$ is the Hermitian part of a commutator, $\operatorname{Tr}(X - \lambda Z) = 0$, so $Y = (X - \lambda Z)^\Gamma$ is Hermitian and traceless of dimension $d^2 = 9$. If $Y \ne 0$, let $j \in \{1, \dots, 8\}$ be the number of positive eigenvalues of $Y$ and $b = \|Y\|_1 / 2$ their sum (equal to minus the sum of the negative eigenvalues). By Cauchy-Schwarz, $\|Y\|_2^2 \ge \frac{b^2}{j} + \frac{b^2}{9 - j} = \frac{9 b^2}{j(9 - j)} \ge \frac{9}{20} b^2 = \frac{9}{80} \|Y\|_1^2$, so $\|Y\|_1 \le \sqrt{80} \|Y\|_2 = 3 \sqrt{80/81}\,\|X - \lambda Z\|_2$. Because $\sqrt{80/81} \cdot \frac{7}{4 \sqrt{2}} > 1 > \lambda c / t$, the radical decrease still absorbs $\lambda c u v / t$.
+\end{proof}
+
+\begin{lemma}[Refinement on the intermediate defect interval]\label{lem:refined}
+For $s \in [2/25, 1/5]$, $\lambda \in [0, 3/5]$, and $c / t \le 7/10$, inequality \eqref{eq:main-split} holds with $Q(s, \lambda)$ replaced by
+\begin{equation}\label{eq:Qp-def}
+  Q'(s, \lambda) = Q(s, \lambda) - \frac{\lambda^2 s^2}{16}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Replacing $X$ by $-X$ if necessary, assume $u \le v$ (so $u \in [0, s/2]$). Put $e = h - (1 - s) \ge 0$ and $b_0 = V_0^* p$. By Proposition~\ref{prop:sylvester}(i)--(ii),
+\[
+  \|b_0 - q\|^2 = \|V_0^* p\|^2 + y - 2 m \le y - m \le (1 - v) - (1 - u - v) = u,
+\]
+and taking $C = V_0$ in $J(C) - J(V) = \|(C - V) q\|^2 + \|(C - V)^* p\|^2$ gives
+\[
+  \|b - b_0\|^2 \le J(V_0) - J(V) \le (x + y - 2 m) - (x + y - 2 h) = 2(h - m) \le 2 e.
+\]
+Since $p \perp q$ and $\|p\| \le 1$, $|\langle p, b \rangle| = |\langle p, b - q \rangle| \le \|b_0 - q\| + \|b - b_0\| \le \sqrt{u} + \sqrt{2 e}$, whence $L = |\langle p, b \rangle|^2 \le \min\{s^2/4,\; 2 u + 4 e\} \le 2 \min\{u, s^2/8\} + 4 e$. On $s \in [2/25, 1/5]$, $s^2/8 \le s/40 < s/2$, and $z \mapsto z(s - z)$ increases on $[0, s/2]$, so
+\[
+  u v \ge (s - s^2/8) \min\{u, s^2/8\},
+  \qquad
+  13(s - s^2/8) \ge 13 \cdot \frac{2}{25}\left(1 - \frac{1}{40}\right) = \frac{1014}{1000} > 1.
+\]
+Thus $L \le 26 u v + 4 e$. Taking the convex combination $\frac{1}{4}(26 u v + 4 e) + \frac{3}{4}(s^2/4)$ yields
+\[
+  L \le \frac{3}{16} s^2 + \frac{13}{2} u v + e.
+\]
+Substituting this bound into \eqref{eq:Z-hs-bound} replaces $\lambda^2 s^2/4$ by $\frac{3}{16}\lambda^2 s^2$, changes the $u v$ coefficient from $-(4 - \lambda^2/2)$ to $-(4 - 7 \lambda^2)$, and adds $+\lambda^2 e$. Meanwhile, on $s \le 1/5$ and $\lambda \le 3/5$, \eqref{eq:g-deriv} gives $g'(h) \le -\lambda(2 - s)(2 - \frac{3}{2}\lambda) \le -\lambda \cdot \frac{9}{5} \cdot \frac{11}{10} \le -\lambda^2$, so $g(h) \le g(1 - s) - \lambda^2 e$, cancelling $+\lambda^2 e$ completely and yielding
+\[
+  \|X - \lambda Z\|_2^2 \le Q'(s, \lambda) - (4 - 7 \lambda^2) u v.
+\]
+Here $0 \le Q' \le Q \le 2$ and $4 - 7 \lambda^2 \ge 37/25$, so the radical decrease is at least $\frac{37 u v}{50 \sqrt{2}} > \frac{21 u v}{50} \ge \frac{\lambda c u v}{t}$, proving the refinement.
+\end{proof}
+
+\section{Exact scalar Bernstein certificates and completion of Theorem~\ref{thm:main}}\label{sec:cert}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The unitary-channel assertion and $d = 2$ are already proved in Propositions~\ref{prop:reduction} and \ref{prop:comm}. For each row $(d, c, k, t, C)$ of Table~\ref{tab:params}, we verify $c > c_d$: for $d = 3, 4, 5, 6$ this reduces to clearing denominators and squaring the exact radicals of Table~\ref{tab:dim-bounds} (using $\cos(\pi/5) = (1 + \sqrt{5})/4$), while for the uniform row ($c = 31831/50000$) the alternating arctangent series for $\pi/4 = \arctan(1/2) + \arctan(1/3)$ gives
+\[
+  \pi > 4 \sum_{n \in \{2, 3\}} \sum_{j = 0}^9 \frac{(-1)^j}{(2 j + 1) n^{2 j + 1}} > \frac{100000}{31831},
+\]
+so $c > 2/\pi > c_d$ for every $d \ge 2$ (and extending to $j = 10$ gives $\pi < 22/7$, proving $7/11 < 2/\pi$).
+
+Fix any admissible $X$ in \eqref{eq:mat-red} and let $s = u + v$.
+\begin{itemize}
+  \item If $s \ge 1/2$, \eqref{eq:basic-hs} and \eqref{eq:hs-X} give $(\|X^\Gamma\|_1 / (2 d))^2 \le \|X\|_2^2 / 4 \le 3/8 < C^2$.
+  \item If $1/k \le s \le 1/2$, \eqref{eq:hs-X} gives $\|X\|_2^2 \le 2 - 2 s + 2 s^2 \le 2 - 2/k + 2/k^2 < 4 C^2$ (since $2 - 2 s + 2 s^2$ is decreasing on $[0, 1/2]$).
+  \item If $0 \le s \le 1/k$, set $\lambda = 1 - k s \in [0, 1]$. Put $Q_0 = \frac{80}{81} Q$ for $d = 3$, $Q_0 = Q$ for $d = 4, 5, 6$, and for the uniform row put $Q_0 = Q$ on $[0, 2/25]$ and $Q_0 = Q'$ on $[2/25, 1/5]$ (where $\lambda \le 3/5$ and $c/t \le 7/10$). Define the degree-$4$ polynomial
+  \begin{equation}\label{eq:quartic-p}
+    p(s) = \left[2 C - \lambda c \left(t + \frac{1 - s}{t}\right)\right]^2 - Q_0(s, \lambda) = \sum_{j = 0}^4 p_j s^j.
+  \end{equation}
+  Because $2 C > c(t + 1/t)$ in every row, the bracket in \eqref{eq:quartic-p} is strictly positive throughout $[0, 1/k]$. On each interval $[l, r_*]$, subdivide into $8$ equal subintervals of width $w = (r_* - l)/8$ with left endpoints $z_n = l + n w$ ($0 \le n < 8$), and expand $p(z_n + w z) = \sum_{i = 0}^4 b_{n i} \binom{4}{i} z^i (1 - z)^{4 - i}$ in the Bernstein basis via
+  \[
+    b_{n i} = \sum_{r = 0}^i \frac{\binom{i}{r}}{\binom{4}{r}} \sum_{j = r}^4 p_j \binom{j}{r} z_n^{j - r} w^r \qquad (0 \le i \le 4).
+  \]
+  All $40$ exact rational Bernstein coefficients $b_{n i}$ on every interval are strictly positive, with scaled minima $M = \lfloor 10^6 \min_{n, i} b_{n i} \rfloor$ listed in Table~\ref{tab:params} and checked by \texttt{verify\_transposition\_diamond.py}. Hence $p(s) > 0$ on $[0, 1/k]$; Lemmas~\ref{lem:base-res}, \ref{lem:qutrit}, and \ref{lem:refined} therefore yield $\|X^\Gamma\|_1 / (2 d) < C$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact rational certificate parameters and minimum scaled Bernstein coefficients $M = \lfloor 10^6 \min_{n, i} b_{n i} \rfloor$ verified by \texttt{verify\_transposition\_diamond.py}.}
+\label{tab:params}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}ccccccr@{}}
+\toprule
+Dimension $d$ & $c$ & $k$ & $t$ & Upper bound $C$ & Intervals on $[0, 1/k]$ & $M$ \\
+\midrule
+3 & $57736/100000$ & $3$ & $9/10$ & $7/11$ & $[0, 1/3]$ ($Q_0 = \frac{80}{81} Q$) & $303$ \\
+4 & $60356/100000$ & $7/2$ & $23/25$ & $1299/2000$ & $[0, 2/7]$ ($Q_0 = Q$) & $460$ \\
+5 & $61554/100000$ & $39/10$ & $47/50$ & $131/200$ & $[0, 10/39]$ ($Q_0 = Q$) & $837$ \\
+6 & $62201/100000$ & $41/10$ & $47/50$ & $329/500$ & $[0, 10/41]$ ($Q_0 = Q$) & $483$ \\
+all $d \ge 2$ & $31831/50000$ & $5$ & $20/21$ & $133/200$ & $[0, 2/25]$ ($Q$), $[2/25, 1/5]$ ($Q'$) & $334,\; 9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Consequences and reproducible verification}\label{sec:consequences}
+
+\begin{corollary}[Triangle-inequality transposition converse]\label{cor:converse}
+Let $S = \mathcal{D} \circ T^{\otimes n} \circ \mathcal{E}$ be a coding scheme on $M_d(\mathbb{C})$ using $n$ uses of a channel $T$, with diamond error $\varepsilon = \frac{1}{2} \|\mathrm{id} - S\|_\diamond$ and $K = \|\Theta_{\mathrm{out}} \circ T\|_\diamond$. For any applicable constant $C$ from Theorem~\ref{thm:main} (in particular $C = 133/200$),
+\[
+  \frac{\log_2 d}{n} \le \log_2 K + \frac{1}{n} \log_2 \frac{1}{1 - 2 C \varepsilon}
+  \qquad \text{whenever } \varepsilon < \frac{1}{2 C}.
+\]
+In particular, the uniform triangle-inequality converse range extends to $\varepsilon < 100/133 \approx 0.75188$, pinning the ceiling $1/(2 \alpha_*^{\mathrm{ch}})$ of this argument inside $[100/133, \pi/4]$.
+\end{corollary}
+
+\begin{proof}
+By the reverse triangle inequality and Theorem~\ref{thm:main}, $d(1 - 2 C \varepsilon) \le \|\Theta_d \circ S\|_\diamond$. Factoring $\Theta_d \circ S = (\Theta_d \circ \mathcal{D} \circ \Theta_{\mathrm{out}}^{\otimes n}) \circ (\Theta_{\mathrm{out}} \circ T)^{\otimes n} \circ \mathcal{E}$, the first factor acts as $Y \mapsto \overline{\mathcal{D}(\overline{Y})}$, which is CPTP (diamond norm $1$), and submultiplicativity gives $\|\Theta_d \circ S\|_\diamond \le K^n$, yielding the stated rate bound.
+\end{proof}
+
+\begin{remark}[Stronger $\varepsilon < 1$ asymptotic Holevo-Werner converse]\label{rem:hw}
+The asymptotic transposition converse $Q_\varepsilon(T) \le \log_2 K$ itself already holds for every fixed $\varepsilon < 1$ (see M\"uller-Hermes, Reeb, and Wolf \cite[Section~IV.C]{MRW16} for the stronger assisted setting). Directly, setting $\sigma = (S \otimes \mathrm{id})(\Phi_d)$ gives $\operatorname{Tr}(\Phi_d \sigma) \ge 1 - \varepsilon$, and since $F^\Gamma = d \Phi_d$, trace duality gives $K^n \ge \|\sigma^\Gamma\|_1 \ge \operatorname{Tr}(F \sigma^\Gamma) = d \operatorname{Tr}(\Phi_d \sigma) \ge d(1 - \varepsilon)$. Thus Corollary~\ref{cor:converse} sharpens the triangle-inequality mechanism of \cite{CL26} rather than establishing a new $\varepsilon$-threshold beyond \cite{MRW16}.
+\end{remark}
+
+\begin{corollary}[Shared-marginal negativity continuity]\label{cor:neg}
+Let $\rho, \sigma$ be states on $\mathbb{C}^d \otimes \mathbb{C}^d$ sharing the same marginal on either subsystem, put $Y = \rho - \sigma$, and let $r = \operatorname{rank}(Y^\Gamma)$. For any applicable constant $C$ of Theorem~\ref{thm:main} (in particular $C = 133/200$),
+\[
+  \bigl|\|\rho^\Gamma\|_1 - \|\sigma^\Gamma\|_1\bigr|
+  \le \|Y^\Gamma\|_1
+  \le \min\bigl\{C d,\; \sqrt{r / 2}\bigr\}\,\|Y\|_1.
+\]
+Consequently, negativity $\mathcal{N}(\rho) = (\|\rho^\Gamma\|_1 - 1)/2$ and logarithmic negativity $E_{\mathcal{N}}(\rho) = \log_2 \|\rho^\Gamma\|_1$ obey the corresponding Lipschitz bounds multiplied by $1/2$ and $1/\ln 2$ respectively.
+\end{corollary}
+
+\begin{proof}
+If $\operatorname{Tr}_1 Y = 0$, Proposition~\ref{prop:reduction} and Theorem~\ref{thm:main} give $\|Y^\Gamma\|_1 \le C d \|Y\|_1$ (and if $\operatorname{Tr}_2 Y = 0$, swap factors and use invariance of $\|\cdot\|_1$ under full transpose); meanwhile Cauchy-Schwarz on $Y^\Gamma$ and $\|Y\|_2^2 \le \|Y\|_1^2 / 2$ (from $\operatorname{Tr} Y = 0$) give $\|Y^\Gamma\|_1 \le \sqrt{r/2}\,\|Y\|_1$.
+\end{proof}
+
+\begin{remark}[Necessity of a shared marginal]\label{rem:nomarginal}
+Without a shared marginal, the intermediate trace-norm bound $\|Y^\Gamma\|_1 / \|Y\|_1$ saturates $d/\sqrt{2}$ in every even dimension $d = 2 m$. Choose $a, b > 0$ with $a^2 = (1 + 1/\sqrt{2})/2$ and $b^2 = 1 - a^2$, and take the difference of the orthogonal pure states $a |00\rangle + b |11\rangle$ and $b |00\rangle - a |11\rangle$ on $\mathbb{C}^2 \otimes \mathbb{C}^2$. Here $\|Y\|_1 = 2$, while $Y^\Gamma$ has diagonal entries $\pm(a^2 - b^2) = \pm 1/\sqrt{2}$ on $|00\rangle, |11\rangle$ and an off-diagonal $2 \times 2$ block with entries $2 a b = 1/\sqrt{2}$, so all four singular values equal $1/\sqrt{2}$ and $\|Y^\Gamma\|_1 = 2 \sqrt{2} = \frac{2}{\sqrt{2}} \|Y\|_1$. Tensoring both states with $\Phi_m$ preserves $\|Y^\Gamma\|_1 / \|Y\|_1 = d / \sqrt{2}$ in dimension $d = 2 m$.
+\end{remark}
+
+\subsection*{Reproducible verification record}
+
+The script \texttt{verify\_transposition\_diamond.py} (160 lines, Python~3 standard library \texttt{fractions} and \texttt{math} only, with zero floating-point literals or conversions, zero true-division operators, and zero \texttt{assert} statements) checks all arctangent bounds for $\pi$, the prior-art comparison against $\sqrt{899/1800}$, all $31$ discrete Hilbert eigenvector identities for $2 \le d \le 32$, and all $40$-coefficient Bernstein quartic certificates in Table~\ref{tab:params}. Running under a $235\,\mathrm{MB}$ address-space limit in both normal and optimized (\texttt{-O}) modes:
+\begin{quote}\footnotesize\ttfamily
+prlimit -{-}as=235000000:235000000 python3 verify\_transposition\_diamond.py\\
+prlimit -{-}as=235000000:235000000 python3 -O verify\_transposition\_diamond.py
+\end{quote}
+exits with status $0$ ($0.03\,\mathrm{s}$, $11.9\,\mathrm{MiB}$ RSS normal; $0.04\,\mathrm{s}$, $11.9\,\mathrm{MiB}$ RSS with \texttt{-O}) and byte-identical output:
+\begin{quote}\footnotesize\ttfamily
+\begin{tabular}{@{}ll@{}}
+verify\_transposition\_diamond.py & 5fead0869630f60ef1634546e9f34d17935b6a2845621ede2ff848bfe80c2718 \\
+standard output & a463620057ca42140eaf476b13a8731849872e95fb9fdeda1806f66296b09abd
+\end{tabular}
+\end{quote}
+Independently of the scalar certificates, an external matrix test suite verified every operator-theoretic inequality in Sections~\ref{sec:reduction}--\ref{sec:residual} across $600$ random and near-extremal common-marginal Hermitian matrices in dimensions $3 \le d \le 6$ (including $280$ in the refined $Q'$ regime), $50$ qubit matrices, and the witness of Remark~\ref{rem:nomarginal}, with zero failures.
+
+\begin{thebibliography}{99}
+
+\bibitem{CL26}
+H.~Cha and J.~Lee,
+\emph{Refining transposition bounds from traceless quantum perturbations},
+preprint (v3, 19 September 2026), \url{https://arxiv.org/abs/2602.17748}.
+
+\bibitem{CLiu26}
+H.-C.~Cheng and P.-C.~Liu,
+\emph{Multiple quantum hypothesis testing: one-shot pairwise bounds and sharp asymptotics},
+preprint (2026), \url{https://arxiv.org/abs/2606.06246}.
+
+\bibitem{He26}
+Z.~He,
+\emph{A dimension-uniform gap for transposed channel perturbations},
+Zenodo preprint (30 November 2026), \url{https://doi.org/10.5281/zenodo.24666457}.
+
+\bibitem{HW01}
+A.~S.~Holevo and R.~F.~Werner,
+\emph{Evaluating capacities of bosonic Gaussian channels},
+Phys.\ Rev.\ A \textbf{63} (2001), 032312, \url{https://arxiv.org/abs/quant-ph/9912067}.
+
+\bibitem{MRW16}
+A.~M\"uller-Hermes, D.~Reeb, and M.~M.~Wolf,
+\emph{Positivity of linear maps under tensor powers},
+J.\ Math.\ Phys.\ \textbf{57} (2016), 015202, \url{https://arxiv.org/abs/1502.05630}.
+
+\end{thebibliography}
+
+\end{document}
