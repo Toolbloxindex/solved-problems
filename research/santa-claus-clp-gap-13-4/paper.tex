@@ -1,0 +1,402 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A Configuration LP Integrality Gap of 13/4 for the Santa Claus Problem},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Santa Claus problem, max-min allocation, Configuration LP, integrality gap, independence complex}
+}
+
+\title[A Configuration LP Gap of $13/4$ for Santa Claus]{A Configuration LP Integrality Gap of $13/4$\\for the Santa Claus Problem}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 90C27; Secondary 68W25, 05C69, 55U10}
+\keywords{Santa Claus problem, max-min allocation, Configuration LP, integrality gap, independence complex}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite rational inequality, linear-program duality check, and small-graph structural sanity check is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_santa\_claus\_gap.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that the Configuration Linear Program for restricted max-min fair allocation (the Santa Claus problem) has integrality gap at most $13/4 = 3.25$: whenever a target threshold is fractionally feasible for the Configuration LP, there exists a disjoint assignment of desired items giving every player value at least $4/13$ of the threshold. This improves the recent $17/5 = 3.4$ upper bound of Boehmer and Huang by $3/20 = 0.15$. Building on the conflict-graph explosion framework of Haxell and Szab\'o and the early-stopping and incidence-vector approach of Boehmer and Huang, we combine three new ingredients: two initial discounted pricing phases in which short explosion sequences pay for interfering large items; a Cartesian product characterization of minimal bundles inside any player's remaining item set of value in $[1,2]$, allowing a fractional incidence cover to pay for all but a free subset of value strictly below the allocation target without exploding down to pairs; and a single unified configuration price calculation whose critical six-row factor-revealing LP has an exact Farkas dual showing $13/4$ is optimal within this pricing template. All homological ingredients are proved from scratch, and all rational inequalities and finite structural checks are verified by a standalone standard-library Python script.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the restricted max-min fair allocation problem (commonly known as the \emph{Santa Claus problem}), introduced by Bansal and Sviridenko~\cite{BS06}, we are given a finite nonempty set of players $P$ and a finite set of indivisible items $R$. Each item $i \in R$ has an intrinsic nonnegative value $v_i \ge 0$, and each player $p \in P$ desires a subset $R_p \subseteq R$ (valuing items $i \in R_p$ at $v_i$ and items $i \notin R_p$ at $0$). Writing $v(S) = \sum_{i \in S} v_i$ for $S \subseteq R$, the objective is to find pairwise disjoint subsets $A_p \subseteq R_p$ ($p \in P$) maximizing $\min_{p \in P} v(A_p)$.
+
+To estimate the optimum, Bansal and Sviridenko~\cite{BS06} introduced the Configuration Linear Program (CLP): for a threshold $T > 0$, let $\mathcal{C}_p \coloneqq \{C \subseteq R_p : v(C) \ge T\}$ be the family of valid configurations for player $p$. The threshold $T$ is CLP-feasible if there exist nonnegative variables $x_{pC} \ge 0$ ($p \in P$, $C \in \mathcal{C}_p$) such that
+\begin{equation}\label{eq:clp}
+\sum_{C \in \mathcal{C}_p} x_{pC} \ge 1 \quad (p \in P), \qquad
+\sum_{p \in P}\sum_{C \in \mathcal{C}_p:\, i \in C} x_{pC} \le 1 \quad (i \in R).
+\end{equation}
+The integrality gap of the CLP is the supremum, over all instances, of the ratio between the largest CLP-feasible threshold and the optimal integral max-min value. A simple four-player instance shows that the gap is at least $2$, while a remarkable sequence of upper bounds has steadily narrowed the ceiling: $O(1)$ by Feige~\cite{Fei08}, $4$ by Asadpour, Feige, and Saberi~\cite{AFS12}, $23/6 \approx 3.833$ by Jansen and Rohwedder~\cite{JR17}, $3.808$ by Cheng and Mao~\cite{CM19}, $3.534$ by Haxell and Szab\'o~\cite{HS23} via topological combinatorics on the bundle conflict graph, and $17/5 = 3.4$ by Boehmer and Huang~\cite{BH26} via early stopping and incidence vectors.
+
+Our main result improves this upper bound by $3/20 = 0.15$ to $13/4 = 3.25$.
+
+\begin{theorem}[Configuration LP integrality gap at most $13/4$]\label{thm:main}
+Let $P \neq \varnothing$ and $R$ be finite, let $v_i \ge 0$ ($i \in R$) and $R_p \subseteq R$ ($p \in P$), and let $T > 0$ be CLP-feasible via~\eqref{eq:clp}. Then there exist pairwise disjoint subsets $A_p \subseteq R_p$ ($p \in P$) such that $v(A_p) \ge \frac{4}{13}T$ for every $p \in P$. In particular, the Configuration LP integrality gap for restricted max-min fair allocation is at most
+\[
+\frac{13}{4} = \frac{17}{5} - \frac{3}{20}.
+\]
+\end{theorem}
+
+\begin{remark}[Scope and limitations]
+Theorem~\ref{thm:main} is purely existential: like~\cite{HS23,BH26}, it relies on real augmented homology of the bundle independence complex and a topological transversal criterion, so it yields no new polynomial-time approximation ratio (the best known polynomial-time ratio remains $4 + \delta$ for fixed $\delta > 0$~\cite{CM19}) and no lower bound above $2$. Zero thresholds are trivial, and a largest CLP-feasible threshold always exists because only finitely many subset values arise.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{Progress on the Configuration LP integrality gap for the Santa Claus problem.}\label{tab:history}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Reference & CLP gap upper bound & Primary method \\
+\midrule
+Feige (2008)~\cite{Fei08} & $O(1)$ & Lov\'asz Local Lemma \\
+Asadpour, Feige, and Saberi (2012)~\cite{AFS12} & $4$ & Hypergraph matching (Haxell) \\
+Jansen and Rohwedder (2017)~\cite{JR17} & $23/6 \approx 3.833$ & Local search / alternating trees \\
+Cheng and Mao (2019)~\cite{CM19} & $3.808$ (polytime $4+\delta$) & Local search with refined sizes \\
+Haxell and Szab\'o (2023)~\cite{HS23} & $3.534$ & Topological conflict graph and explosions \\
+Boehmer and Huang (Nov 2026)~\cite{BH26} & $17/5 = 3.4$ & Early stopping and incidence vectors \\
+\textbf{This work (Dec 2026)} & $\mathbf{13/4 = 3.25}$ & \textbf{Discounted phases, Product Lemma, unified pricing} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three technical advances produce the improvement from $17/5$ to $13/4$:
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Two early pricing phases assign higher prices to items capable of pairing with large items, with a slight discount on Phase~A caps at values $x \le 7/8$; short two-explosion sequences pay these prices even when two intended explosions interfere.
+\item At the final stopping point, minimal bundles inside any player's remaining item set of value in $[1,2]$ form a Cartesian product of disjoint groups (Lemma~\ref{lem:product}), allowing a fractional incidence cover to pay for all but a free subset of value strictly below $1$ without exploding bundles down to cardinality $2$.
+\item A single unified price calculation replaces the convex combination of snapshots in~\cite{BH26}; its critical six-row factor-revealing LP has an exact Farkas dual (Proposition~\ref{prop:lp}) proving that $13/4$ is exactly tight for this pricing template.
+\end{enumerate}
+
+\section{Self-contained topological and homological tools}\label{sec:topo}
+
+For a finite simple graph $G = (V, E)$, let $K(G)$ be its independence complex, consisting of all independent sets of $G$ including the empty set $\varnothing$. Work over $\mathbb{R}$ with augmented simplicial chains: a face of size $j+1$ defines a basis element in degree $j$ (in a fixed vertex order, with permutations acting by sign), and the boundary map $\partial$ deletes each vertex with alternating signs starting with $+$, so $\partial([v]) = \varnothing$ and $\partial(\varnothing) = 0$. Reduced homology in degree $j$ is $\widetilde{H}_j(K(G)) = \ker \partial_j / \operatorname{im} \partial_{j+1}$, and we define the homological connectivity parameter
+\[
+\eta(G) \coloneqq \min\bigl\{k \ge 0 : \widetilde{H}_{k-1}(K(G)) \neq 0\bigr\}, \qquad \min\varnothing \coloneqq \infty.
+\]
+Chain groups in degrees below $-1$ vanish. The empty graph ($V = \varnothing$) has $\widetilde{H}_{-1} = \mathbb{R}$ and hence $\eta(\varnothing) = 0$. If $G$ has an isolated vertex $v$, the cone operator $s$ prepending $v$ to chains (with $s(\sigma) = 0$ if $v \in \sigma$) satisfies $\partial s + s \partial = \mathrm{id}$, so all reduced homology vanishes and $\eta(G) = \infty$.
+
+\begin{lemma}[Topological transversal criterion]\label{lem:hall}
+Let the vertices of $G$ be partitioned into classes indexed by a finite set $P$. If $\eta(G[Q]) \ge |Q|$ for every $Q \subseteq P$ (where $G[Q]$ is the subgraph induced by the classes in $Q$), then $G$ contains an independent set meeting every class in $P$.
+\end{lemma}
+
+\begin{proof}
+Construct a chain map $\phi : \widetilde{C}_*(\Delta(P)) \to \widetilde{C}_*(K(G))$ from the augmented chain complex of the full simplex on $P$ such that $\operatorname{supp}(\phi(Q)) \subseteq K(G[Q])$ for every face $Q \subseteq P$, by induction on $|Q|$. Set $\phi(\varnothing) = \varnothing$. For $|Q| = m \ge 1$, the chain $\phi(\partial Q)$ is a cycle in degree $m - 2$ supported in $K(G[Q])$. Because $\eta(G[Q]) \ge m$, we have $\widetilde{H}_{m-2}(K(G[Q])) = 0$, so $\phi(\partial Q) = \partial c_Q$ for some chain $c_Q \in \widetilde{C}_{m-1}(K(G[Q]))$; set $\phi(Q) = c_Q$.
+
+Let $\pi : \widetilde{C}_*(K(G)) \to \widetilde{C}_*(\Delta(P))$ map every vertex to its class label, sending faces with repeated classes to $0$. Direct inspection of the boundary formula shows $\pi$ is a chain map (terms deleting either of two vertices from the same class cancel with opposite signs). By induction on $|Q|$, $\pi(\phi(Q)) = Q$: clearly $\pi(\phi(\varnothing)) = \varnothing$, and for $|Q| = m \ge 1$, support and degree force $\pi(\phi(Q)) = \lambda Q$ for some $\lambda \in \mathbb{R}$, while $\lambda\partial Q = \partial\pi(\phi(Q)) = \pi(\phi(\partial Q)) = \partial Q \neq 0$ forces $\lambda = 1$. In particular $\pi(\phi(P)) = P \neq 0$, so $\phi(P)$ contains a face of size $|P|$ in $K(G)$ meeting every class.
+\end{proof}
+
+\begin{lemma}[Meshulam's edge inequality~\cite{Mes01}]\label{lem:edge}
+For every edge $e = uv \in E(G)$, writing $G - e$ for edge deletion and $G * e$ for the explosion graph obtained by deleting $u$, $v$, and all their neighbors,
+\[
+\eta(G) \ge \min\bigl\{\eta(G - e),\, 1 + \eta(G * e)\bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $k = \eta(G) < \infty$; since $G$ has an edge, $k \ge 1$. Let $z \in \widetilde{C}_{k-1}(K(G))$ be a nonbounding cycle. If $z$ does not bound in $K(G - e)$, then $\eta(G - e) \le k$. Otherwise $z = \partial(b + [u,v] * c)$, where $b \in \widetilde{C}_k(K(G))$ and $c \in \widetilde{C}_{k-2}(K(G * e))$ (using that every face in $K(G - e) \setminus K(G)$ has the form $\{u,v\} \cup \tau$ with $\tau \in K(G * e)$). Since $\partial([u,v] * c) = ([v] - [u]) * c + [u,v] * \partial c$ and $z - \partial b$ is supported in $K(G)$, the component containing both $u$ and $v$ must vanish, so $\partial c = 0$. If $c = \partial d$ in $K(G * e)$, then $b + [u,v]*c - \partial([u,v]*d) = b - ([v]-[u])*d \in \widetilde{C}_k(K(G))$ would fill $z$ in $K(G)$, a contradiction. Hence $\widetilde{H}_{k-2}(K(G * e)) \neq 0$, giving $\eta(G * e) \le k - 1$.
+\end{proof}
+
+\begin{lemma}[Weighted incidence bound~\cite{ABM05}]\label{lem:incidence}
+Assign each vertex $u \in V(G)$ a nonempty finite label set $S_u$ from a common finite ground set such that $S_u \cap S_v \neq \varnothing$ for every edge $uv \in E(G)$ (identical label sets at distinct vertices are permitted). If $k = \eta(G) < \infty$, then there exist numbers $\beta_u \ge 0$ ($u \in V(G)$) such that
+\begin{equation}\label{eq:incidence}
+\sum_{u \in V(G)} \beta_u \le k, \qquad
+\sum_{u \in V(G)} |S_u \cap S_v|\,\beta_u \ge 1 \quad \text{for every } v \in V(G).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $V(G) = \varnothing$,~\eqref{eq:incidence} is vacuous. Otherwise $k \ge 1$. Put $D_{uv} = |S_u \cap S_v|$, a positive semidefinite Gram matrix. We first prove that for arbitrary positive vertex weights $w_u > 0$, writing $W_0 = \sum_u w_u$ and $L = \max_u (Dw)_u$, one has $W_0 \le kL$.
+
+On alternating real cochains of $K(G)$ with coboundary $(df)(v_0, \dots, v_{j+1}) = \sum_{r=0}^{j+1} (-1)^r f(v_0, \dots, \hat{v}_r, \dots, v_{j+1})$, equip degree-$j$ cochains with the weighted inner product $\langle f, h \rangle = \sum_{|\sigma| = j+1} w(\sigma) f(\sigma) h(\sigma)$ over unordered faces, where $w(\sigma) = \prod_{u \in \sigma} w_u$. The adjoint coboundary satisfies
+\[
+(d^* f)(\tau) = \sum_{u \notin \tau:\, u+\tau \in K(G)} w_u f(u, \tau),
+\]
+where $u + \tau = \{u\} \cup \tau$. Since $\widetilde{H}^{k-1}(K(G)) \cong \widetilde{H}_{k-1}(K(G)) \neq 0$, choosing a nonzero $(k-1)$-cocycle orthogonal to $\operatorname{im}(d : C^{k-2} \to C^{k-1})$ yields a nonzero cochain $f$ on $k$-faces with $df = 0$ and $d^* f = 0$.
+
+Extend $f$ by zero to all $k$-subsets of $V(G)$, i.e., to the full simplex $\Delta(V)$. Then $d_\Delta^* f = 0$ still holds identically, and direct expansion on $\Delta(V)$ gives the weighted Hodge identity $d_\Delta d_\Delta^* + d_\Delta^* d_\Delta = W_0 I$ (cross terms replacing one vertex by another cancel, and each vertex $u$ contributes $w_u$ to the diagonal). Thus $W_0 \|f\|^2 = \|d_\Delta f\|^2$. For each independent $(k-1)$-set $\tau \in K(G)$, put $g_\tau(u) = f(u, \tau)$ if $u \notin \tau$ and $u + \tau \in K(G)$, and $g_\tau(u) = 0$ otherwise. We claim that
+\begin{equation}\label{eq:hodge-edge}
+\|d_\Delta f\|^2 \le \sum_{\tau \in K(G),\,|\tau|=k-1} w(\tau) \sum_{uv \in E(G)} w_u w_v \bigl(g_\tau(u) - g_\tau(v)\bigr)^2.
+\end{equation}
+Consider any $(k+1)$-subset $\rho \subseteq V(G)$:
+\begin{itemize}
+\item If $\rho \in K(G)$, then $(d_\Delta f)(\rho) = (d f)(\rho) = 0$.
+\item If $G[\rho]$ has exactly one edge $uv$, putting $\tau = \rho \setminus \{u,v\} \in K(G)$ yields $((d_\Delta f)(\rho))^2 = (g_\tau(v) - g_\tau(u))^2$, contributing $w(\rho)((d_\Delta f)(\rho))^2 = w(\tau)w_u w_v(g_\tau(u) - g_\tau(v))^2$ once to~\eqref{eq:hodge-edge}.
+\item If $G[\rho]$ has at least two edges, at most one vertex $u \in \rho$ can cover all edges of $G[\rho]$. If none does, $(d_\Delta f)(\rho) = 0$. If a unique $u \in \rho$ covers all edges of $G[\rho]$, pick any neighbor $v$ of $u$ in $\rho$ and set $\tau = \rho \setminus \{u,v\} \in K(G)$; then $v + \tau = \rho \setminus \{u\} \in K(G)$ gives $g_\tau(v) = \pm f(\rho \setminus \{u\})$, whereas $u$ still has another neighbor in $\tau$ so $u + \tau \notin K(G)$ and $g_\tau(u) = 0$. Thus $w(\tau)w_u w_v (g_\tau(u) - g_\tau(v))^2 = w(\rho)((d_\Delta f)(\rho))^2$, and $(\tau, uv)$ uniquely determines $\rho = \tau \cup \{u,v\}$.
+\end{itemize}
+This proves~\eqref{eq:hodge-edge}. Since $D_{uv} \ge 1$ on $E(G)$ and $D$ is positive semidefinite, for every $g : V \to \mathbb{R}$,
+\begin{align*}
+\sum_{uv \in E(G)} w_u w_v (g(u) - g(v))^2 &\le \frac{1}{2}\sum_{u,v} D_{uv} w_u w_v (g(u) - g(v))^2 \\
+&= \sum_u w_u g(u)^2 (Dw)_u - (wg)^\top D (wg) \le L \sum_u w_u g(u)^2,
+\end{align*}
+where $(wg)_u = w_u g(u)$. Summing over all independent $(k-1)$-sets $\tau$ counts every $k$-face of $K(G)$ exactly $k$ times, so $W_0 \|f\|^2 \le k L \|f\|^2$, giving $W_0 \le k L$ (and by continuity for all $w \ge 0$).
+
+To deduce~\eqref{eq:incidence}, put $K = \{D\beta : \beta \ge 0,\ \sum_u \beta_u \le k\}$, a compact convex set. If $K$ misses $\{z : z \ge \mathbf{1}\}$, let $x \in K$ minimize $\sum_u (1 - x_u)_+^2 > 0$ and set $w_u = (1 - x_u)_+ \ge 0$. First-order optimality yields $w^\top y \le w^\top x < \sum_u w_u = W_0$ for every $y \in K$ (since $w^\top(\mathbf{1} - x) = \sum_u w_u^2 > 0$). Taking $y = k D e_v \in K$ for a vertex $v$ maximizing $(Dw)_v = L$ gives $kL < W_0$, a contradiction.
+\end{proof}
+
+\section{Conflict graph, allowed operations, and three pricing phases}\label{sec:prices}
+
+Rescale all item values by dividing by $4T/13$, continuing to denote the rescaled values by $v_i$. The allocation target per player is now $1$, and every configuration $C \in \mathcal{C}_p$ satisfies $v(C) \ge 13/4 = 3 + t$, where
+\[
+t = \frac{1}{4}, \qquad M = \frac{5}{2}, \qquad q = \frac{5}{4}.
+\]
+A \emph{bundle} of player $p$ is an inclusion-minimal subset $e \subseteq R_p$ with $v(e) \ge 1$; every proper subset of a bundle has value strictly less than $1$. Form the conflict graph $G$ whose vertices are pairs $(p, e)$ with $p \in P$ and $e$ a bundle of $p$, with an edge between $(p, e)$ and $(p', e')$ whenever $p \neq p'$ and $e \cap e' \neq \varnothing$. An independent set meeting every player class gives disjoint bundles of value at least $1$, so by Lemma~\ref{lem:hall} it suffices to fix $Q \subseteq P$ and prove $\eta(G[Q]) \ge |Q|$.
+
+Assume $\eta(G[Q]) < \infty$ (otherwise the bound is trivial). Starting from $G[Q]$, call an edge deletion $H \mapsto H - e$ \emph{allowed} if $\eta(H - e) \le \eta(H)$, and an edge explosion $H \mapsto H * e$ \emph{allowed} if $\eta(H * e) \le \eta(H) - 1$. By Lemma~\ref{lem:edge}, every edge is either deletable or explodable. Every graph reached by allowed operations retains finite $\eta$ and therefore has no isolated vertices. Deleting edges until no deletion is allowed produces a \emph{reduced} graph in which every remaining edge is explodable; in particular, in a reduced graph one can always force an explosion at any specified surviving vertex. Allowed operations never add edges.
+
+Call an item \emph{fat} if $v_i \ge 1$, and \emph{thin} if $v_i \in [0, 1)$. Every fat item desired in $Q$ forms a separate clique of singleton bundles disconnected from all other vertices of $G[Q]$ (if only one player in $Q$ desires a fat item, that vertex is isolated and $\eta(G[Q]) = \infty$). Processing edges inside these fat cliques by allowed operations until none remain cannot delete all edges of a clique without creating an isolated vertex, so it consumes at least $|F_Q|$ explosions, where $F_Q$ is the set of fat items desired in $Q$, leaving all thin bundles intact. Every thin bundle has size at least $2$ and value strictly less than $2$.
+
+Write $e - i = e \setminus \{i\}$ and $e + i = e \cup \{i\}$. In the thin graph, maintain a cover $W$ of thin items meeting every removed thin bundle, initially empty. After a sequence of allowed operations involving $m$ explosions, we may add a set $U$ of newly covered thin items to $W$ whenever every bundle removed by the sequence meets $W \cup U$. An explosion of adjacent bundles $e, h$ is covered by $e \cup h$, and for every $i \in e \cup h$,
+\begin{equation}\label{eq:cover-two}
+v\bigl((e \cup h) \setminus \{i\}\bigr) < 2,
+\end{equation}
+because assuming $i \in e$ without loss of generality, both $e - i$ and $h \setminus e$ are proper subsets of bundles. Every bundle disjoint from $W$ survives in the current graph.
+
+Execute Phases~A, B, and C sequentially. In each phase, repeatedly execute any nonempty sequence of allowed operations with $m \ge 1$ explosions (and arbitrary allowed deletions) together with a set $U$ of newly covered thin items whose current phase-price sum is at most $Mm$, adding $U$ to $W$ and permanently recording those item prices. Stop each phase when no such sequence exists. Termination is guaranteed since every operation removes at least one edge; because an allowed deletion costs $0$, every phase terminates at a reduced graph. Define the constants and phase pricing functions on thin item values $x \in [0,1)$ by
+\[
+A = \frac{9}{8}, \quad B = \frac{17}{16}, \quad C_0 = 1, \quad U_0 = \frac{1}{2}, \quad D = \frac{3}{8}, \quad L_A = 2, \quad L_B = \frac{3}{2},
+\]
+\begin{equation}\label{eq:prices}
+A(x) =
+\begin{cases}
+\max\{1, qx - 1/16\}, & 0 \le x \le 7/8, \\
+A, & 7/8 < x < 1,
+\end{cases}
+\qquad
+\begin{aligned}
+P_A(x) &= \min\bigl\{A(x),\, L_A x,\, \max(U_0, qx)\bigr\}, \\
+P_B(x) &= \min\bigl\{B,\, L_B x,\, \max(D, qx)\bigr\}, \\
+P_C(x) &= \min\bigl\{C_0,\, qx\bigr\}.
+\end{aligned}
+\end{equation}
+Let $W_A, W_B, W_C$ denote the disjoint sets of items charged in Phases~A, B, and C, and put $W = W_A \cup W_B \cup W_C$. Call a charged item \emph{capped} if its recorded price equals the first entry in its defining minimum (including ties). Every cap is at least $1$, and since $L_A, L_B > q$, every uncapped item pays at least $qx$. Proposing a cover that includes already-covered items only decreases the charge for new items. All piecewise affine bounds on~\eqref{eq:prices} used below are certified across all $21$ exact breakpoint subintervals (including both limits at $x = 7/8$) by \texttt{prices} in \texttt{verify\_santa\_claus\_gap.py}.
+
+\section{Exclusion lemmas for the first two stopping points}\label{sec:stopping}
+
+Two elementary observations apply throughout. First, if a bundle $h$ contains an item of value $a$ and $|h| \ge 3$, then deleting a smallest item of $h - a$ leaves at least half the value of $h - a$ alongside $a$, so $v(h - a) < 2(1 - a)$. Second, if a surviving bundle $e$ has no current neighbor meeting $e$ at $i \in e$, then exploding $e$ with any neighbor $h$ is covered by $(e - i) \cup h$, since $e - i \neq \varnothing$ covers $e$ and all its current neighbors. Below we use item names for their values in numerical inequalities and call items outside the current cover \emph{uncovered}.
+
+\begin{lemma}[First stopping lemma]\label{lem:stopA}
+At the end of Phase~A, no player $p \in Q$ has two uncovered thin items $a \ge b$ with $a + b > 37/20$ together with other uncovered thin items of total value in $[1 - b, 2/5]$.
+\end{lemma}
+
+\begin{proof}
+Suppose otherwise. Since $a < 1$, we have $a > 37/40$ and $b > 17/20$; set $\delta = 1 - b \in (0, 3/20)$. Among the other uncovered items, choose a subset $S$ with $v(S) \ge \delta$ by picking a single item of value at least $\delta$ if one exists, and otherwise taking the shortest prefix reaching $\delta$ and trimming to minimality (so $v(S) < 2\delta$). Then $e_b = \{b\} \cup S$ is a minimal bundle (as $v(S) \le 2/5 < 1$). Its accompanying set has Phase~A price $p_S = P_A(S)$ bounded by $U_0 = 1/2$ if $|S| = 1$ (since $q(2/5) = 1/2$), and by $L_A \cdot 2\delta = 4\delta$ otherwise; hence $p_S \le \max(1/2, 4\delta) \le 3/5$.
+
+Inside $S$, choose $S_a \subseteq S$ by the same rule for threshold $1 - a \le \delta$, forming a minimal bundle $e_a = \{a\} \cup S_a$ with $P_A(S_a) \le 1/2$ (as $4(1-a) < 3/10 < 1/2$). The pair $ab = \{a, b\}$ is also a bundle of player $p$, and all three bundles $e_a, e_b, ab$ survive in the reduced graph after Phase~A. Two copies of $ab$ owned by different players cannot be adjacent, since exploding them has cover $\{a,b\}$ of price at most $2A = 9/4 < M$. Furthermore, for any neighbor $h$ containing $a$ or $b$, the remainder price $P_A(h - a)$ or $P_A(h - b)$ is at most $A$ (by the cap $A$ if $|h| = 2$, and by $4\delta < 3/5 < A$ if $|h| \ge 3$). Starting at $e_a$, examine all cases:
+\begin{itemize}
+\item \emph{No neighbor of $e_a$ contains $a$.} Explode $e_a$ with any neighbor $h$, omitting $a$. Since $h \setminus e_a$ is a proper subset of $h$ (value $< 1$), the cover $S_a \cup (h \setminus e_a)$ has price at most $1/2 + L_A = M$.
+\item \emph{A neighbor $h$ of $e_a$ contains $a$ and meets $S$.} Explode $(e_a, h)$. Beyond $\{a\} \cup S$, a pair adds nothing and a larger neighbor adds at most $L_A \cdot 2(1-a) < 3/10$, so the cover costs at most $A + 3/5 + 3/10 = 81/40 < M$.
+\item \emph{A neighbor $h$ of $e_a$ contains $a$, avoids $S$, and contains $b$.} Then $h = ab$. Explode $(e_a, h)$. Player $p$'s own copy of $ab$ survives (same owner as $e_a$, and nonadjacent to $h$). Reduce and force an explosion of $ab$ with a neighbor $h'$. The two-explosion cover $\{a, b\} \cup S_a \cup (h' \setminus ab)$ costs at most $2A + 3/5 + L_A = 97/20 < 2M$.
+\item \emph{A neighbor $h$ of $e_a$ contains $a$ and avoids $\{b\} \cup S$.} Explode $(e_a, h)$; then $e_b$ survives. Reduce the graph. If $e_b$ now has no neighbor containing $b$, explode $e_b$ with a neighbor $h'$ omitting $b$, covering both explosions by $\{a\} \cup (h - a) \cup S \cup (h' \setminus e_b)$ at cost at most $2A + 3/5 + L_A < 2M$. Otherwise explode $e_b$ with a neighbor $h'$ containing $b$; the cover $\{a\} \cup (h - a) \cup \{b\} \cup (h' - b) \cup S$ (counting $S$ once) costs at most $3A + A(b) + p_S$. If $\delta \le 1/8$, this is at most $4A + 1/2 = 2M$. If $1/8 < \delta < 3/20$, then $b = 1 - \delta < 7/8$ so $A(b) = 19/16 - q\delta$, and $p_S \le 4\delta$, yielding cost at most
+\[
+3A + \frac{19}{16} + (4 - q)\frac{3}{20} = \frac{199}{40} < 2M.
+\]
+\end{itemize}
+Every branch contradicts Phase~A stopping.
+\end{proof}
+
+\begin{lemma}[Second stopping lemma]\label{lem:stopB}
+At the end of Phase~B, no player $p \in Q$ has an uncovered thin item $b > 19/20$ together with other uncovered thin items of total value in $[1 - b, 3/10]$.
+\end{lemma}
+
+\begin{proof}
+Suppose otherwise, and choose a minimal subset $S$ of the other uncovered items with $v(S) \ge 1 - b$ (taking a singleton if possible, else trimming the shortest prefix reaching $1 - b$). Then $e = \{b\} \cup S$ is a surviving bundle. Its accompanying price satisfies $P_B(S) \le D = 3/8$: if $|S| = 1$, $q(3/10) = D$, while otherwise $v(S) < 2(1-b) < 1/10$ so $P_B(S) < L_B/10 = 3/20 < D$. Any neighbor $h$ of $e$ containing $b$ has $P_B(h - b) \le B$ (either a single item capped at $B$, or $|h| \ge 3$ with $P_B(h - b) < 2L_B(1-b) < B$). If $e$ has such a neighbor $h$, exploding $(e, h)$ costs at most $2B + D = M$; otherwise exploding $e$ omitting $b$ costs at most $D + L_B = 15/8 < M$. Both contradict Phase~B stopping.
+\end{proof}
+
+\section{Structure of the final graph and the Product Lemma}\label{sec:final}
+
+Let $G_*$ be the reduced graph at the end of Phase~C, and let $Y_p$ be the set of thin items of player $p \in Q$ outside $W$. No surviving bundle $e$ in $G_*$ meets $W$: otherwise exploding $e$ with any neighbor $h$ adds only items in $(e \cup h) \setminus \{i\}$ ($i \in e \cap W$), which by~\eqref{eq:cover-two} has value less than $2$ and Phase~C price less than $2q = M$, contradicting stopping. Thus the surviving vertices of $G_*$ are precisely the thin bundles disjoint from $W$.
+
+Because every cover of total value at most $2m$ has Phase~C price at most $2qm = Mm$, no sequence of $m \ge 1$ explosions (with intervening allowed deletions) starting from $G_*$ can be covered by a set of value at most $2m$. Following Haxell and Szab\'o~\cite[Lemma~6.1]{HS23} together with a small-union property, three local properties hold in $G_*$:
+\begin{enumerate}[label=\textup{(P\arabic*)}]
+\item \emph{Single-item intersections:} Adjacent bundles $e, h$ meet in exactly one item (if $x, y \in e \cap h$ are distinct, then $e \cup h = (e - x) \cup (h - y)$ has value $< 2$). Moreover, if $h$ is adjacent to a bundle $e$ of player $p$, then $|h \cap f| \le 1$ for every surviving bundle $f$ of player $p$: otherwise $f$ is nonadjacent to both $e$ and $h$, so exploding $(e, h)$ leaves $f$ alive; reducing and exploding $f$ with a neighbor $d$ has cover $(h \cup f) \cup (e \setminus h) \cup (d \setminus f)$ of value $< 2 + 1 + 1 = 4$.
+\item \emph{Neighbors at every item:} For every $x \in e$, $e$ has a neighbor $h$ in $G_*$ with $e \cap h = \{x\}$ (otherwise explode $e$ omitting $x$ and apply~\eqref{eq:cover-two} for cost $< 2q = M$).
+\item \emph{Small-union hitting:} If $e \neq f$ are surviving bundles of the same player $p$ with $v(e \cup f) \le 2$, then every neighbor $h$ of $e$ meets $f$ (otherwise $f$ survives exploding $(e, h)$, and forcing an explosion $(f, d)$ has cover $(e \cup f) \cup (h \setminus e) \cup (d \setminus f)$ of value $< 2 + 1 + 1 = 4$).
+\end{enumerate}
+
+\begin{lemma}[Product Lemma]\label{lem:product}
+Let $p \in Q$ and let $Y \subseteq Y_p$ satisfy $1 \le v(Y) \le 2$. Then there exist pairwise disjoint nonempty subsets $H_1, \dots, H_k \subseteq Y$ such that the bundles of player $p$ contained in $Y$ are precisely the sets choosing one item from each $H_i$. In particular,
+\begin{equation}\label{eq:free-rem}
+v(Y \setminus H_i) < 1 \qquad (1 \le i \le k).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose a minimum-cardinality bundle $e = \{x_1, \dots, x_k\}$ of player $p$ inside $Y$. By~(P2), select for each $i \in \{1,\dots,k\}$ a neighbor $h_i$ of $e$ in $G_*$ with $e \cap h_i = \{x_i\}$, and define $H_i \coloneqq h_i \cap Y$. For every bundle $f \subseteq Y$ of player $p$, $v(e \cup f) \le v(Y) \le 2$, so (P1) and (P3) force $|f \cap H_i| = 1$ (holding trivially when $f = e$).
+
+For every $y \in H_i \setminus \{x_i\}$, we claim $v(e - x_i + y) \ge 1$. Otherwise $e \cup h_i = (e - x_i + y) \cup (h_i - y)$ (since $x_i \in h_i - y$) expresses the cover of exploding $(e, h_i)$ as a union of two sets of value strictly below $1$, contradicting Phase~C stopping. Hence $e - x_i + y$ contains a bundle inside $Y$; by minimum cardinality of $e$, $e - x_i + y$ is itself a bundle of $p$ in $Y$. This immediately proves that $H_1, \dots, H_k$ are pairwise disjoint: if $y \in H_i \cap H_j$ for $i \neq j$, then $y \neq x_i$ (since $x_i \notin H_j$), so the bundle $e - x_i + y$ meets $H_j$ in both $x_j$ and $y$, contradicting $|(e - x_i + y) \cap H_j| = 1$.
+
+Now let $f = \{z_1, \dots, z_k\}$ ($z_m \in H_m$) be any choice already known to be a bundle in $Y$, fix $i$, and pick by~(P2) a neighbor $h$ of $f$ in $G_*$ with $f \cap h = \{z_i\}$. By~(P1) and~(P3) applied to $f$ and $e$, $h$ meets $e$ in a single item $x_j$. For every $y \in H_j \setminus \{x_j\}$, the bundle $e' = e - x_j + y$ also satisfies $v(f \cup e') \le 2$, so $h$ must meet $e'$; since $h \cap (e - x_j) = \varnothing$, we obtain $y \in h$. Thus $H_j \subseteq h$. Intersecting with $f$ yields $z_j \in f \cap h = \{z_i\}$, forcing $j = i$ by disjointness of the groups. Hence $H_i \subseteq h$. Repeating the replacement cover $f \cup h = (f - z_i + y) \cup (h - y)$ and minimum cardinality shows that $f - z_i + y$ is a bundle for every $y \in H_i$. Starting at $e$ and modifying one coordinate at a time proves that every element of $H_1 \times \dots \times H_k$ is a bundle. Conversely, any bundle $g \subseteq Y$ meets every $H_i$, hence contains an element of $H_1 \times \dots \times H_k$ and equals it by minimality. Finally, $Y \setminus H_i$ contains no bundle, proving~\eqref{eq:free-rem}.
+\end{proof}
+
+\begin{lemma}[Residual value bound]\label{lem:residual}
+For every player $p \in Q$, $v(Y_p) \le 2$.
+\end{lemma}
+
+\begin{proof}
+Suppose $v(Y_p) > 2$, and let $a \ge b \ge c$ be the three largest items of $Y_p$ (so $|Y_p| \ge 3$ as thin items have value $< 1$). We first show $b + c \ge 1$. Suppose to the contrary that $b + c < 1$. Then $v(Y_p - a) > 1$; let $e$ be the shortest prefix of $Y_p - a$ in nonincreasing value order reaching at least $1$. Then $e$ contains $b$ and $c$, has $|e| \ge 3$, is an inclusion-minimal bundle (its last item is smallest, so omitting any item drops the sum below $1$), and satisfies $v(e) < 1 + c$.
+\begin{itemize}
+\item If $a + c \ge 1$, then $ab$ and $ac$ are bundles in $Y_p$ with $v(ab \cup ac) = a + b + c < 2$. By~(P2), let $h$ be a neighbor of $ab$ with $h \cap ab = \{b\}$. By~(P3), $h$ meets $ac$, so $c \in h$; thus $b, c \in h \cap e$, contradicting~(P1).
+\item If $a + c < 1$, put $Y = e \cup \{a\}$, which satisfies $1 \le v(Y) < 1 + c + a < 2$, and apply Lemma~\ref{lem:product} to $Y$. Because $e$ is a bundle in $Y$, there are $k = |e| \ge 3$ disjoint groups $H_1, \dots, H_k$. For every $x \in e$, replacing $x$ by $a \ge x$ gives $v(e - x + a) \ge v(e) \ge 1$, so $e - x + a$ contains a bundle and must meet the group $H_i$ containing $x$. Since $(e - x) \cap H_i = \varnothing$, this forces $a \in H_i$ for every $i = 1, \dots, k$, contradicting disjointness.
+\end{itemize}
+Hence $b + c \ge 1$, so $ca, cb, ab$ are all surviving bundles of player $p$ in $G_*$.
+
+Choose by~(P2) a neighbor $h$ of $ca$ in $G_*$ with $h \cap ca = \{a\}$. Then $h$ must be a pair: if $|h| \ge 3$ and $r \in h - a$, then $\{a, r\}$ and $(h \setminus \{a, r\}) \cup \{c\}$ cover $ca \cup h$, while $v(\{a, r\}) < 1$ and $v((h \setminus \{a, r\}) \cup \{c\}) = v(h - r) - a + c \le v(h - r) < 1$, contradicting Phase~C stopping. Also $b \notin h$ by~(P1) applied to $ab$. Now explode $(ca, h)$; the bundle $cb$ survives. Reduce the graph. If $cb$ now has no neighbor containing $b$, explode $cb$ with a neighbor $h'$ omitting $b$: the cover $ca \cup h \cup (cb - b) \cup h'$ consists of three thin items ($c, a$, and $h - a$) plus the proper remainder $h' \setminus cb$, having value strictly below $4$, contradicting stopping. Otherwise $cb$ has a surviving neighbor $h'$ containing $b$; since that edge was already present in $G_*$, the same argument (using $c \le b$) forces $h'$ to be a pair. The two explosions $(ca, h)$ and $(cb, h')$ are then covered by at most $5$ items (as $c$ is shared), costing at most $5 C_0 = 5 = 2M$ in Phase~C, again contradicting stopping.
+\end{proof}
+
+\section{Configuration pricing and proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:incidence} to the final reduced graph $G_*$, taking each vertex's label set $S_u$ to be its bundle. This yields $\beta_u \ge 0$ with $\sum_u \beta_u \le \eta(G_*)$ and $\sum_u |S_u \cap S_v|\,\beta_u \ge 1$ for every surviving vertex $v$. For each uncovered thin item $i \notin W$, set $r_i \coloneqq \sum_{u : i \in S_u} \beta_u$. Then
+\begin{equation}\label{eq:res-charge}
+r(e) \ge 1 \text{ for every surviving bundle } e \text{ of } G_*, \qquad
+\sum_{i \notin W} v_i r_i = \sum_u \beta_u v(S_u) \le 2\eta(G_*),
+\end{equation}
+since every thin bundle has value strictly less than $2$. Define global item prices $z_i$ by setting $z_i = M$ for $i \in F_Q$, $z_i$ equal to the recorded phase price for $i \in W$, $z_i = q v_i r_i$ for uncovered thin items $i \notin W$, and $z_i = 0$ for all remaining items. If $n$ thin explosions occurred across Phases~A, B, and C, then since $2q = M$,
+\begin{equation}\label{eq:total-price}
+z(R) \le M|F_Q| + Mn + q \cdot 2\eta(G_*) = M\bigl(|F_Q| + n + \eta(G_*)\bigr) \le M\eta(G[Q]).
+\end{equation}
+
+We next prove that $z(K) \ge M$ for every player $p \in Q$ and every configuration $K \in \mathcal{C}_p$. If $K$ contains a fat item $i$, then $i \in F_Q$ and $z(K) \ge z_i = M$ immediately. Assume now that $K$ contains only thin items, with $v(K) \ge 3 + t = 13/4$, and put $Y = K \setminus W \subseteq Y_p$. By Lemma~\ref{lem:residual}, $v(Y) \le 2$. We extract a \emph{free} subset $Y_0 \subseteq Y$ with $v(Y_0) < 1$ and count $Y_1 \coloneqq Y \setminus Y_0$ at uncapped linear price $q v_j$:
+\begin{itemize}
+\item If $v(Y) < 1$, set $Y_0 = Y$ and $Y_1 = \varnothing$; trivially $z(Y) \ge 0 = q v(Y_1)$.
+\item If $1 \le v(Y) \le 2$, apply Lemma~\ref{lem:product} to $Y$ to obtain disjoint groups $H_1, \dots, H_k \subseteq Y$. Put $m_i = \min_{j \in H_i} r_j$. Selecting one minimizer from each group forms a surviving bundle of $p$ in $G_*$, so $\sum_{i=1}^k m_i \ge 1$ by~\eqref{eq:res-charge}. Hence
+\[
+z(Y) = q\sum_{j \in Y} v_j r_j \ge q\sum_{i=1}^k v(H_i) m_i \ge q\min_{1 \le i \le k} v(H_i).
+\]
+Choosing $i^*$ attaining this minimum and setting $Y_1 = H_{i^*}$ and $Y_0 = Y \setminus H_{i^*}$ gives $v(Y_0) < 1$ by~\eqref{eq:free-rem} and $z(Y) \ge q v(Y_1)$.
+\end{itemize}
+
+Let $K' \coloneqq (K \cap W) \cup Y_1$ be the set of \emph{counted} items, with surrogate price $\hat{z}(K') \coloneqq \sum_{i \in K \cap W} z_i + \sum_{i \in Y_1} q v_i \le z(K)$, treating items in $Y_1$ as uncapped. Notice $v(K') = v(K) - v(Y_0) > 2 + t = 9/4$. Suppose for contradiction that $\hat{z}(K') < M = 5/2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item With $0$ capped items in $K'$, $\hat{z}(K') \ge q v(K') > q(2+t) = 45/16 > M$. With $1$ capped item, $\hat{z}(K') > 1 + q(1+t) = 41/16 > M$. With $3$ or more capped items, $\hat{z}(K') \ge 3 > M$. Thus $K'$ contains \emph{exactly two} capped items $a \ge b$.
+\item Let $R' = K' \setminus \{a, b\}$ be the remaining (uncapped) counted items. Since $a, b$ each pay at least $1$, $\hat{z}(R') < M - 2 = 1/2 = U_0$, hence $v(R') < U_0/q = 2/5$ and $a + b = v(K') - v(R') > 2 + t - 2/5 = 37/20$.
+\item If neither $a$ nor $b$ belongs to $W_A$, then every item in $K' \cap W_A$ lies in $R'$ and pays strictly less than $U_0 = 1/2$. In~\eqref{eq:prices}, the first and third arguments of $P_A$ are at least $U_0$, so every item in $K' \cap W_A$ pays $L_A v_i$; hence $v(K' \cap W_A) < U_0/L_A = 1/4 = t$. The counted items $K' \setminus W_A$ uncovered at the end of Phase~A thus include both $a$ and $b$ and have total value strictly greater than $(2+t) - t = 2$, so $T = R' \setminus W_A$ has $v(T) > 2 - a - b > 1 - b$ and $v(T) \le v(R') < 2/5$, contradicting Lemma~\ref{lem:stopA}.
+\item If one capped item belongs to $W_A$ with value $x \le 7/8$, it pays $A(x) \ge qx - 1/16$, the other capped item pays at least $1$ (with value $< 1$), and $R'$ has value strictly exceeding $1 + t - x$; hence $\hat{z}(K') > (qx - 1/16) + 1 + q(1 + t - x) = M$, a contradiction.
+\item We therefore have a full Phase~A cap (value $> 7/8$, price $A = 9/8$). If the second capped item is from Phase~A or Phase~B, it pays at least $B = 17/16$, and $v(R') > (2+t) - 2 = t$, giving $\hat{z}(K') > A + B + qt = M$, a contradiction.
+\item The sole remaining case is a full Phase~A cap $a_1$ and a Phase~C cap $b$ (price $C_0 = 1$). Then $\hat{z}(R') < M - A - C_0 = 3/8 = D$, so $v(R') < D/q = 3/10$ and $b > (2+t) - 1 - 3/10 = 19/20$. Every item in $R' \cap (W_A \cup W_B)$ pays strictly less than $D < U_0$, hence pays $L_A v_i$ (if in $W_A$) or $L_B v_i$ (if in $W_B$), in either case at least $L_B v_i$. Thus $v(R' \cap (W_A \cup W_B)) < D/L_B = 1/4 = t$. The subset $T = R' \setminus (W_A \cup W_B)$ and item $b \in W_C$ were uncovered at the end of Phase~B, with $v(T) > (2+t) - 1 - b - t = 1 - b$ and $v(T) \le v(R') < 3/10$, contradicting Lemma~\ref{lem:stopB}.
+\end{enumerate}
+
+Therefore $z(K) \ge M$ for every $p \in Q$ and $K \in \mathcal{C}_p$. Combining~\eqref{eq:clp} and~\eqref{eq:total-price} yields
+\[
+M|Q| \le \sum_{p \in Q}\sum_{K \in \mathcal{C}_p} x_{pK} z(K) \le \sum_{i \in R} z_i \sum_{p \in Q}\sum_{K \in \mathcal{C}_p:\, i \in K} x_{pK} \le z(R) \le M\eta(G[Q]).
+\]
+Dividing by $M > 0$ gives $\eta(G[Q]) \ge |Q|$ for every $Q \subseteq P$, and Lemma~\ref{lem:hall} completes the proof.
+\end{proof}
+
+\section{Exact optimality within the pricing template and verification receipts}\label{sec:lp}
+
+To clarify the exact boundary of our pricing template, keep $M = 5/2$ and $q = 5/4$ fixed, and consider the six-row factor-revealing LP minimizing $x \ge 0$ over nonnegative full caps $a, b, c$, allowances $u, d$, and excess $x$:
+\begin{equation}\label{eq:lp}
+\begin{aligned}
+4a + u &\le 2M, & 2c + u &\ge M, & 5c &\le 2M, \\
+2b + d &\le M, & a + c + d &\ge M, & a + b + qx &\ge M.
+\end{aligned}
+\end{equation}
+The six inequalities encode the Phase~A two-explosion budget with shared allowance, the two-Phase-C-cap deficit, the five-item Phase~C two-explosion budget, the Phase~B explosion budget, the mixed Phase~A/C deficit, and the mixed Phase~A/B deficit.
+
+\begin{proposition}[Farkas optimality for the six-row template]\label{prop:lp}
+The minimum value of $x$ in~\eqref{eq:lp} is exactly $t = 1/4$ (corresponding to gap $3 + t = 13/4$), achieved with all six rows tight at $(a, b, c, u, d, x) = (A, B, C_0, U_0, D, t)$.
+\end{proposition}
+
+\begin{proof}
+Rewriting the lower-bound rows with negated signs and summing the six constraints with nonnegative Farkas multipliers $(3/8,\, 3/8,\, 1/4,\, 1/2,\, 1/2,\, 1)$ cancels $a, b, c, u, d$ identically and yields $-qx \le -5/16$, i.e., $x \ge 1/4$. Direct substitution confirms equality in all six rows at $(A, B, C_0, U_0, D, t)$.
+\end{proof}
+
+Proposition~\ref{prop:lp} certifies optimality only for the template~\eqref{eq:lp}; it gives no lower bound on the true CLP integrality gap (the standard $2 \times 2$ row/column array with four unit cells and two value-$2$ extra items still witnesses gap $2$, verified exhaustively across all $64$ eligible assignments by \texttt{allocation\_checks}).
+
+Every rational inequality, LP duality certificate, and finite structural test is verified without floating-point arithmetic, true-division operators (\texttt{/}), or \texttt{assert} statements by the bundled standard-library Python script \texttt{verify\_santa\_claus\_gap.py} (imports restricted to \texttt{fractions}, \texttt{itertools}, and \texttt{functools}). In addition to certifying~\eqref{eq:prices}, all $17$ explosion/residual budgets, all $6$ cap pairs, and Proposition~\ref{prop:lp}, the script independently tests Lemmas~\ref{lem:edge},~\ref{lem:incidence}, and~\ref{lem:product} on $1{,}100$ labeled graphs (through $5$ vertices), $256$ repeated-label incidence graphs, $838$ thin value profiles ($191$ eligible), the gap-$2$ instance, and $17{,}952$ three-player instances ($3{,}144$ half-integral witnesses). Both normal and optimized (\texttt{-O}) replays under a $235\,\mathrm{MB}$ address-space limit produced byte-identical output:
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 verify_santa_claus_gap.py
+prlimit --as=235000000:235000000 python3 -O verify_santa_claus_gap.py
+\end{verbatim}
+\newpage
+Table~\ref{tab:receipts} records the cryptographic digests and runtime measurements.
+
+\begin{table}[!ht]
+\centering
+\caption{Independent replay receipts for \texttt{verify\_santa\_claus\_gap.py} (CPython 3.14.4, Linux).}\label{tab:receipts}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Artifact / run & Verified measurement / SHA-256 digest \\
+\midrule
+\texttt{verify\_santa\_claus\_gap.py} & {\scriptsize\texttt{f52a2b2672af2277086ec90d10bc6fabc9e557f4a81c5c9d9bbe05bfec21bcc5}} \\
+Normal replay (\texttt{prlimit -{-}as=235000000:235000000}) & Exit $0$, $0.19\,\mathrm{s}$, peak RSS $13{,}440\,\mathrm{KiB}$ \\
+Optimized replay (\texttt{python3 -O}, same cap) & Exit $0$, $0.15\,\mathrm{s}$, peak RSS $13{,}468\,\mathrm{KiB}$ \\
+Shared stdout SHA-256 (byte-identical) & {\scriptsize\texttt{dc83f4bd2fa1c97811925257fab92b80f10e01f4c7590a80e3fe6dcfeeaafeeb}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{ABM05}
+R.~Aharoni, E.~Berger, and R.~Meshulam, \emph{Eigenvalues and homology of flag complexes and vector representations of graphs}, Geom.\ Funct.\ Anal.\ \textbf{15} (2005), no.~3, 555--566.
+
+\bibitem{AFS12}
+A.~Asadpour, U.~Feige, and A.~Saberi, \emph{Santa Claus meets hypergraph matchings}, ACM Trans.\ Algorithms \textbf{8} (2012), no.~3, Art.~24, 9~pp.
+
+\bibitem{BS06}
+N.~Bansal and M.~Sviridenko, \emph{The Santa Claus problem}, in \emph{Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006)}, ACM, New York, 2006, pp.~31--40.
+
+\bibitem{BH26}
+K.~Boehmer and C.-C.~Huang, \emph{Integrality gap of $3.4$ for Santa Claus: a topology-based analysis}, preprint \href{https://arxiv.org/abs/2611.15392v1}{arXiv:2611.15392v1} (11 November 2026).
+
+\bibitem{CM19}
+S.-W.~Cheng and Y.~Mao, \emph{Restricted max-min allocation: approximation and integrality gap}, in \emph{46th International Colloquium on Automata, Languages, and Programming (ICALP 2019)}, LIPIcs, vol.~132, Schloss Dagstuhl, 2019, Art.~38, 13~pp.; preprint \href{https://arxiv.org/abs/1905.06084}{arXiv:1905.06084}.
+
+\bibitem{Fei08}
+U.~Feige, \emph{On allocations that maximize fairness}, in \emph{Proceedings of the 19th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2008)}, SIAM, Philadelphia, 2008, pp.~287--293.
+
+\bibitem{HS23}
+P.~Haxell and T.~Szab\'o, \emph{Improved integrality gap in max-min allocation: or topology at the North Pole}, in \emph{64th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2023)}, IEEE, 2023, pp.~2252--2270; preprint \href{https://arxiv.org/abs/2202.01143v3}{arXiv:2202.01143v3}.
+
+\bibitem{JR17}
+K.~Jansen and L.~Rohwedder, \emph{On the configuration-LP of the restricted assignment problem}, in \emph{8th Innovations in Theoretical Computer Science Conference (ITCS 2017)}, LIPIcs, vol.~67, Schloss Dagstuhl, 2017, Art.~56, 17~pp.
+
+\bibitem{Mes01}
+R.~Meshulam, \emph{The clique complex and hypergraph matching}, Combinatorica \textbf{21} (2001), no.~1, 89--94.
+
+\end{thebibliography}
+
+\end{document}
