@@ -1,0 +1,411 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\OPT}{OPT}
+\DeclareMathOperator{\CL}{CL}
+\DeclareMathOperator{\supp}{supp}
+
+\hypersetup{
+  pdftitle={A 1.3485 Cluster LP Rounding and Approximation Algorithm for Correlation Clustering},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={correlation clustering, Cluster LP, approximation algorithm, integrality gap, shared-threshold pivot rounding, exact polynomial verification}
+}
+
+\title[A 1.3485 Cluster LP Rounding for Correlation Clustering]{A 1.3485 Cluster LP Rounding and Approximation Algorithm for Correlation Clustering}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 90C05, 68R10, 68W40}
+\keywords{correlation clustering, Cluster LP, approximation algorithm, integrality gap, shared-threshold pivot rounding, exact polynomial verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite probability validity check, exact polytope decomposition and volume identity, all $14{,}636$ terminal degree-eight homogeneous integer polynomial nonnegativity certificates ($2{,}414{,}940$ nonnegative coefficients), and finite-graph rounding and exact-optimum replays are independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_correlation\_clustering.py} ($111{,}298$ grouped checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove a deterministic Cluster LP rounding guarantee of $\alpha := 2697/2000 = 1.3485$ for complete unweighted minimum-disagreement correlation clustering, yielding a deterministic polynomial-time $(1.3485 + \varepsilon)$-approximation algorithm for every fixed $\varepsilon > 0$ and narrowing the Cluster LP integrality gap to $[4/3, 2697/2000]$ (remaining width $91/6000 \approx 0.01517$). This improves the strongest previous rounding and approximation factor ($2773/2000 = 1.3865$, Garc\'ia-Soriano and Schohn, November 2026) by $19/500 = 0.038$, closing over $71\%$ of the remaining gap to the $4/3$ integrality-gap lower bound. The rounding takes the cheaper of deterministic first-hit cluster sampling and a new shared-threshold pivot procedure that applies a single uniform random threshold $U \in [0, 1)$ simultaneously across all positive spokes of a pivot (suppressing low-mass members and rescuing high-mass nonmembers jointly) while drawing conditionally independent coins on negative spokes, analyzed via a three-dimensional variance certificate. Across all eight triangle sign configurations, exact rational hyperplane splitting, triangulation, and adaptive bisection certify $2{,}414{,}940$ nonnegative coefficients on $14{,}636$ degree-eight homogeneous integer polynomial leaves. We also provide a self-contained deterministic polynomial-size auxiliary LP solver and prove exact finite optima for complete line graphs $L(K_n)$ ($n \ge 4$). All certificates and finite replays are checked without floats by \texttt{verify\_correlation\_clustering.py} ($111{,}298$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the classical complete unweighted minimum-disagreement correlation clustering problem~\cite{BBC04}, the edges of the complete graph on a finite vertex set $V$ ($n = |V|$) are partitioned into positive edges $E^+$ and negative edges $E^-$, and the goal is to partition $V$ into clusters $\mathcal{C}$ minimizing the number of disagreements
+\[
+  \mathrm{cost}(\mathcal{C}) \;:=\;
+  \bigl|\{uv \in E^+ : u, v \text{ in different clusters}\}\bigr|
+  + \bigl|\{uv \in E^- : u, v \text{ in the same cluster}\}\bigr|.
+\]
+For every nonempty subset $S \subseteq V$, define its column cost $c(S) := |E^-(S)| + \frac{1}{2}|E^+(S, V \setminus S)|$. The \emph{Cluster LP}~\cite{CCLLNV25} is the linear program
+\begin{equation}\label{eq:cluster_lp}
+  \CL \;:=\; \min \sum_{\emptyset \ne S \subseteq V} z_S c(S)
+  \qquad \text{subject to} \qquad
+  \sum_{S \ni u} z_S = 1 \;\; (\forall u \in V), \qquad z_S \ge 0.
+\end{equation}
+Every partition $\mathcal{C}$ defines a feasible integral solution $z_S = \mathbf{1}[S \in \mathcal{C}]$ of cost $\mathrm{cost}(\mathcal{C})$, so $\CL \le \OPT$.
+
+Set
+\begin{equation}\label{eq:alpha_lambda}
+  \alpha \;:=\; \frac{2697}{2000} \;=\; 1.3485, \qquad
+  \omega \;:=\; \frac{\alpha}{2} \;=\; \frac{2697}{4000}, \qquad
+  \lambda \;:=\; \frac{\alpha}{2 - \alpha} \;=\; \frac{2697}{1303}.
+\end{equation}
+Our main results strengthen both the Cluster LP rounding factor and the deterministic polynomial-time approximation ratio for correlation clustering.
+
+\begin{theorem}[Deterministic $1.3485$ Cluster LP rounding]\label{thm:rounding}
+Given any feasible solution $z$ to the Cluster LP~\eqref{eq:cluster_lp} of cost $L$, there exists a partition of $V$ of cost at most $\alpha L = \frac{2697}{2000} L$. For any explicit rational solution $z$ specified by its support list, such a partition can be constructed deterministically in time polynomial in $n$ and the bit length of the input support list.
+\end{theorem}
+
+\begin{theorem}[Deterministic $(1.3485 + \varepsilon)$-approximation]\label{thm:approx}
+For every fixed rational $\varepsilon > 0$, there exists a deterministic polynomial-time algorithm for complete unweighted correlation clustering returning a partition of cost at most $(\alpha + \varepsilon)\CL \le (1.3485 + \varepsilon)\OPT$.
+\end{theorem}
+
+\begin{corollary}[Narrowed Cluster LP integrality gap]\label{cor:gap}
+Over all complete unweighted correlation clustering instances $G$ with $\CL(G) > 0$,
+\begin{equation}\label{eq:gap}
+  \frac{4}{3} \;\le\; \sup_{G} \frac{\OPT(G)}{\CL(G)} \;\le\; \frac{2697}{2000} \;=\; 1.3485.
+\end{equation}
+\end{corollary}
+
+The remaining integrality-gap width in~\eqref{eq:gap} is $91/6000 \approx 0.015167$. Theorem~\ref{thm:approx} follows either by combining Theorem~\ref{thm:rounding} with the polynomial-time $(1 + \varepsilon)$-Cluster LP solver of Garc\'ia-Soriano and Schohn~\cite[Theorem~1.1]{GS26}, or via the self-contained deterministic polynomial-size auxiliary LP construction in Section~\ref{sec:solver}.
+
+\subsection{Literature context through 16 December 2026}\label{subsec:lit}
+
+Following Ailon, Charikar, and Newman~\cite{ACN08} ($2.5$ LP-based), Chawla, Makarychev, Schramm, and Yaroslavtsev~\cite{CMSY15} ($2.06$), Cohen-Addad, Lee, and Newman~\cite{CLN22} ($1.994 + \varepsilon$), and Cohen-Addad, Lee, Li, and Newman~\cite{CLLN23} ($1.73 + \varepsilon$), Cao, Cohen-Addad, Lee, Li, Newman, and Vogl~\cite{CCLLNV25} introduced the Cluster LP and proved the $4/3$ integrality-gap lower limit via complete line graphs $L(K_n)$. While the conference version of~\cite{CCLLNV25} announced $1.437 + \varepsilon$, the authors' October 2025 revision~\cite{CCLLNV25} (as well as the revised sublinear-time paper~\cite{CCLLLNTVYZ25}) explicitly reported a gap in the $1.437$ analysis and corrected their rounding factor to $1.485$. On 3 November 2026, Garc\'ia-Soriano and Schohn~\cite{GS26} achieved a breakthrough deterministic Cluster LP rounding factor of $2773/2000 = 1.3865$ (polynomial-time $(1.3865 + \varepsilon)$-approximation) via conditional membership and a scalar variance-charging argument. Theorems~\ref{thm:rounding} and~\ref{thm:approx} improve~\cite{GS26} by $2773/2000 - 2697/2000 = 19/500 = 0.038$, closing over $71\%$ of the remaining gap to $4/3$. On the hardness side, \cite{CCLLNV25} gave randomized hardness below $24/23$, and Adriaens and Tatti~\cite{AT26} gave deterministic hardness below $2137/2136$.
+
+\section{First-hit sampling, shared-threshold pivot, and budgets}\label{sec:algos}
+
+Write $p_e := 1$ if $e \in E^+$ and $p_e := 0$ if $e \in E^-$. Given a feasible Cluster LP solution $z$ (dropping the empty set), define for each pair $e = \{u, v\}$ its co-membership mass $y_e = y_{uv} := \sum_{S \supseteq \{u, v\}} z_S \in [0, 1]$. For $e \in E^+$, the mass of columns separating $u$ and $v$ is $(1 - y_e) + (1 - y_e) = 2(1 - y_e)$, contributing $\ell_+(y_e) := 1 - y_e$ to $L$; for $e \in E^-$, the mass covering both endpoints contributes $\ell_-(y_e) := y_e$. Hence $L = \sum_S z_S c(S) = \sum_e \ell_e$. For any three distinct vertices with pair masses $y_0, y_1, y_2$ and triple mass $t := \sum_{S \supseteq \{u,v,w\}} z_S$, containment and the vertex unit-cover equations yield
+\begin{equation}\label{eq:triple_feas}
+  \max\bigl(0,\; \max_{j < k} (y_j + y_k - 1)\bigr) \;\le\; t \;\le\; \min_i y_i.
+\end{equation}
+
+\subsection{First-hit cluster sampling and budget decomposition}\label{subsec:first_hit}
+
+Both rounding procedures iteratively extract a nonempty block $C \subseteq W$ from the current alive set $W$ (initially $V$) and delete $C$ from $W$, reusing the original column weights $z_S$.
+
+In the \emph{first-hit cluster procedure}, each round draws a column $S$ hitting $W$ with probability proportional to $z_S$ and outputs $C := S \cap W$. For any live pair $e = \{u, v\} \subseteq W$, the total weight of columns intersecting $\{u, v\}$ is $2 - y_e$, of which $y_e$ contains both vertices and $2(1 - y_e)$ separates them. Conditional on $e$ being decided in a given round, its expected payment is therefore
+\[
+  \kappa_+(y) \;:=\; \frac{2(1 - y)}{2 - y}, \qquad
+  \kappa_-(y) \;:=\; \frac{y}{2 - y}.
+\]
+Releasing credit $\kappa_e(y_e)$ for every live pair meeting $C$ gives exact zero expected surplus per round, so the expected cost of first-hit sampling equals $\sum_e \kappa_e(y_e)$.
+
+For the second procedure, assign each pair the residual budget
+\begin{equation}\label{eq:budgets}
+  B_+(y) \;:=\; \frac{2\lambda(1 - y)^2}{2 - y}, \qquad
+  B_-(y) \;:=\; \frac{\lambda y(3 - 2y)}{2 - y}.
+\end{equation}
+Direct substitution of~\eqref{eq:alpha_lambda} verifies the exact convex-combination identity
+\begin{equation}\label{eq:mixture}
+  \omega \kappa_e(y) + (1 - \omega) B_e(y) \;=\; \alpha \ell_e(y)
+  \qquad (e \in \tbinom{V}{2}).
+\end{equation}
+Taking the cheaper of one deterministic partition of cost at most $\sum_e \kappa_e$ and one deterministic partition of cost at most $\sum_e B_e$ therefore guarantees total cost at most $\alpha L$.
+
+\subsection{The shared-threshold pivot procedure}\label{subsec:pivot}
+
+In each round on a nonempty alive set $W$, draw a pivot $u \in W$ uniformly at random, sample a column $S \ni u$ with probability $z_S$, and draw \emph{one} independent uniform random threshold $U \in [0, 1)$ shared by all vertices in the round. Include $u$ ($X_u := 1$). For every other alive vertex $v \in W \setminus \{u\}$, put $A_v := \mathbf{1}[v \in S]$ and $y := y_{uv}$, and decide $X_v \in \{0, 1\}$ as follows:
+\begin{itemize}
+  \item \emph{Positive spoke ($uv \in E^+$):} set $f(y) := \mathbf{1}[y > 1/2]$, and set
+  \[
+    X_v \;:=\; \begin{cases} f(y) & \text{if } U < g(y), \\ A_v & \text{if } U \ge g(y). \end{cases}
+  \]
+  \item \emph{Negative spoke ($uv \in E^-$):} conditional on $(u, S, U)$, draw an independent Bernoulli coin $X_v$ with inclusion probability
+  \begin{equation}\label{eq:neg_rule}
+    q_-(y, A_v) \;:=\; m_-(y) + \gamma_-(y)(A_v - y),
+  \end{equation}
+  where $m_-(y) := \min(3y/2,\, 2y - y^2)$ and $\gamma_-(y) := \min(10y,\, 2/5,\, 1 - y)$.
+\end{itemize}
+Output $C := \{v \in W : X_v = 1\}$, delete $C$ from $W$, and repeat until $W = \emptyset$.
+
+The threshold function $g : [0, 1] \to [0, 1]$ and the three-dimensional variance weight vector $h_+ : [0, 1] \to \mathbb{R}^3$ are defined by piecewise-linear interpolation between the $17$ exact rational rows in Table~\ref{tab:params} (setting $h_-(y) := (0, 0, 0)$ identically on negative edges).
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer table defining $g(y)$ and $h_+(y) = (h_1(y), h_2(y), h_3(y))$ by piecewise-linear interpolation on $[0, 1]$. Divide columns $2$--$5$ by $10{,}000$.}
+\label{tab:params}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$20y$ & $10^4 g$ & $10^4 h_1$ & $10^4 h_2$ & $10^4 h_3$ \\
+\midrule
+$0$ & $2500$ & $0$ & $0$ & $0$ \\
+$5$ & $1628$ & $7584$ & $-274$ & $-1296$ \\
+$6$ & $1557$ & $8426$ & $809$ & $535$ \\
+$7$ & $1324$ & $8261$ & $1243$ & $967$ \\
+$8$ & $1325$ & $8105$ & $802$ & $-989$ \\
+$9$ & $362$ & $8249$ & $-1248$ & $-1083$ \\
+$10$ & $0$ & $7398$ & $-3578$ & $-22$ \\
+$11$ & $903$ & $7740$ & $-514$ & $-2088$ \\
+$12$ & $2325$ & $7626$ & $1557$ & $1481$ \\
+$13$ & $4102$ & $6171$ & $1270$ & $2243$ \\
+$14$ & $6078$ & $4183$ & $1222$ & $452$ \\
+$15$ & $8252$ & $1937$ & $895$ & $-318$ \\
+$16$ & $10000$ & $-41$ & $-4$ & $1340$ \\
+$17$ & $10000$ & $1800$ & $3060$ & $3630$ \\
+$18$ & $10000$ & $1932$ & $3802$ & $1648$ \\
+$19$ & $10000$ & $1096$ & $2372$ & $1883$ \\
+$20$ & $10000$ & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Clearly $0 \le g(y) \le 1$ everywhere and $g(1/2) = 0$, so the jump of $f$ at $y = 1/2$ has probability zero. For negative spokes, $q_-(y, A_v) \in [0, 1]$ holds for all $y \in [0, 1]$ and $A_v \in \{0, 1\}$: at $A_v = 0$, $m_-(y) \ge y$ and $\gamma_-(y) \le 1$ give $m_-(y) - y\gamma_-(y) \ge 0$; at $A_v = 1$, $y \le 1/2$ gives $3y/2 + (2/5)(1 - y) \le 19/20 < 1$, while $y \ge 1/2$ gives $(2y - y^2) + (1 - y)^2 = 1$.
+
+\begin{remark}[Effect of sharing $U$]
+Consider two positive spokes with $a \le 1/2 < b$ and $t = 0$. Independent suppression and rescue coins would co-include both vertices with probability $a(1 - g(a))g(b)$, whereas the shared threshold $U$ reduces this to $a \max(g(b) - g(a), 0)$ (for instance, at $a = 2/5, b = 3/5$, dropping from $32271/400000$ to $1/25$). When both spokes lie above $1/2$, sharing $U$ simultaneously prevents separating high-mass positive neighbors.
+\end{remark}
+
+\section{One-round accounting, variance aggregation, and proof of Theorem~\ref{thm:rounding}}\label{sec:accounting}
+
+Condition on any nonempty alive set $W$ and pivot $u \in W$. On a positive spoke with mass $y$, independence of $U$ and $S$ gives $\mathbb{E}[X_v \mid u, S] = m_+(y) + \gamma_+(y)(A_v - y)$, where
+\[
+  m_+(y) \;:=\; (1 - g(y))y + g(y)f(y), \qquad \gamma_+(y) \;:=\; 1 - g(y).
+\]
+Thus $\mathbb{E}[X_v \mid u] = m_e(y_e)$ for both signs. Now take two distinct non-pivot vertices $v_j, v_k \in W \setminus \{u\}$ with spoke masses $y_j, y_k$ and triple mass $t = \mathbb{E}[A_j A_k \mid u]$, so $\mathrm{Cov}(A_j, A_k \mid u) = t - y_j y_k$:
+\begin{itemize}
+  \item If at least one of the two spokes is negative, then $X_j$ and $X_k$ are conditionally independent given $(u, S)$ (at most one uses $U$), so
+  \begin{equation}\label{eq:J_indep}
+    J_{jk} \;:=\; \mathbb{E}[X_j X_k \mid u] \;=\; m_j m_k + \gamma_j \gamma_k (t - y_j y_k).
+  \end{equation}
+  \item If both spokes are positive, ordering them so that $0 \le g_j \le g_k \le 1$ and conditioning on the three intervals $[0, g_j)$, $[g_j, g_k)$, and $[g_k, 1)$ of $U$ gives
+  \begin{equation}\label{eq:J_shared}
+    J_{jk} \;=\; g_j f_j f_k + (g_k - g_j) y_j f_k + (1 - g_k) t.
+  \end{equation}
+\end{itemize}
+
+For each triangle $T = \{v_0, v_1, v_2\} \subseteq W$, index its edges by $i = 0, 1, 2$ with opposite vertex $v_i$ and spokes $j, k$. When $v_i$ is the pivot, opposite edge $i$ is decided with probability $m_j + m_k - J_{jk}$, and incurs expected payment $m_j + m_k - 2J_{jk}$ if $p_i = 1$ and $J_{jk}$ if $p_i = 0$. Summing credit less payment over all three pivots of $T$, and similarly defining the endpoint contribution of a single pair $e$, put
+\begin{align}
+  D(T) &\;:=\; \sum_{i=0}^{2} \bigl[(B_i - p_i)(m_j + m_k) + (3p_i - 1 - B_i) J_{jk}\bigr], &
+  V(T) &\;:=\; 2 \sum_{i=0}^{2} \langle h_j, h_k \rangle (t - y_j y_k), \label{eq:DV_tri} \\
+  D(e) &\;:=\; 2\bigl[B_e - p_e(1 - m_e) - (1 - p_e)m_e\bigr], &
+  V(e) &\;:=\; 2 \|h_e\|^2 y_e (1 - y_e). \label{eq:DV_pair}
+\end{align}
+
+\begin{lemma}[Certificate lemma]\label{lem:cert}
+With the parameters of Section~\ref{sec:algos}, every signed triangle $T$ satisfying~\eqref{eq:triple_feas} obeys $D(T) \ge V(T)$, and every signed pair $e$ obeys $D(e) \ge V(e)$.
+\end{lemma}
+
+\begin{proof}
+The triangle inequality $D(T) \ge V(T)$ is proved exhaustively in exact integer arithmetic in Section~\ref{sec:poly}. To deduce $D(e) \ge V(e)$ for any edge $e$ of sign $p \in \{0, 1\}$ and mass $y \in [0, 1]$, evaluate $D(T) \ge V(T)$ at the feasible degenerate triangle with edge masses $(y_0, y_1, y_2) = (y, y, 1)$, signs $(p_0, p_1, p_2) = (p, p, 1)$, and triple mass $t = y$. Edge $2$ has $g(1) = 1$, $f(1) = 1$, $m_2 = 1$, $\gamma_2 = 0$, $B_2 = 0$, and $h_2 = 0$. Consequently, both formulas~\eqref{eq:J_indep} and~\eqref{eq:J_shared} give $J_{12} = J_{02} = m_e$, so terms $i = 0$ and $i = 1$ in~\eqref{eq:DV_tri} each equal $\frac{1}{2} D(e)$, while term $i = 2$ equals $-(m_0 + m_1 - 2J_{01}) = -\mathbb{E}[(X_0 - X_1)^2] \le 0$. Meanwhile $V(T) = 2\|h_e\|^2(y - y^2) = V(e)$, proving $D(e) \ge D(T) \ge V(T) = V(e)$.
+\end{proof}
+
+\begin{lemma}[Aggregation lemma]\label{lem:agg}
+Conditional on any nonempty alive set $W$, the expected pivot budget released in one round is at least the expected immediate payment.
+\end{lemma}
+
+\begin{proof}
+For each $u \in W$, sample column $S \ni u$ according to $z_S$ and form the vector $Z_u := \sum_{v \in W \setminus \{u\}} h_{uv} (A_v - y_{uv}) \in \mathbb{R}^3$. Expanding $\mathbb{E}[\|Z_u\|^2 \mid u]$ and summing over all $u \in W$ (where each unordered pair appears twice in the diagonal sum and each unordered triangle appears once per pivot in the cross sum) yields
+\begin{equation}\label{eq:var_sum}
+  0 \;\le\; \sum_{u \in W} \mathbb{E}\bigl[\|Z_u\|^2 \mid u\bigr]
+  \;=\; \sum_{T \in \binom{W}{3}} V(T) + \sum_{e \in \binom{W}{2}} V(e).
+\end{equation}
+On the other hand, summing the expected one-round surplus (released budget minus immediate payment) over all pivots $u \in W$ yields $\sum_{T \in \binom{W}{3}} D(T) + \sum_{e \in \binom{W}{2}} D(e)$. Dividing by $|W|$ and applying Lemma~\ref{lem:cert} and~\eqref{eq:var_sum} proves nonnegativity of the expected one-round surplus (covering $|W| \in \{1, 2\}$ automatically).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rounding}]
+Every pair is decided in the unique round in which at least one of its endpoints enters the output block $C$, so total payment minus total released credit telescopes over rounds. Given an explicit rational support list $\{S : z_S > 0\}$ of size $m_{\mathrm{sup}}$, we derandomize both procedures deterministically by the method of conditional expectations:
+\begin{itemize}
+  \item \emph{First-hit procedure:} In each round, enumerate all support columns $S$ meeting $W$ and choose one whose immediate payment minus released $\kappa$-credit is nonpositive (guaranteed to exist by Section~\ref{subsec:first_hit}). Output $C = S \cap W$.
+  \item \emph{Shared-threshold pivot procedure:} In each round, enumerate every pivot $u \in W$, every support column $S \ni u$ with $z_S > 0$, and every positive-length interval between consecutive sorted cutoffs in $\{0, 1\} \cup \{g(y_{uv}) : v \in W \setminus \{u\},\, uv \in E^+\}$. On each such interval, every positive-spoke decision $X_v$ is fixed to $0$ or $1$, while all negative-spoke coins are mutually independent with exact rational probabilities $q_-(y_{uv}, A_v)$. Computing the conditional expected payment minus released $B$-credit sums $O(n^2)$ pairwise products. By Lemma~\ref{lem:agg}, some enumerated choice has nonpositive conditional expectation. Fixing each nontrivial negative-spoke coin sequentially to whichever of $\{0, 1\}$ does not increase the conditional expectation yields a deterministic block $C \ni u$ with nonpositive immediate payment minus released $B$-credit.
+\end{itemize}
+Each round deletes at least one vertex, enumerates at most $O(n^2 m_{\mathrm{sup}})$ choices, and evaluates bounded-depth sums of rational input expressions without compounding denominators across rounds. Outputting the cheaper of the two resulting partitions achieves cost at most $\min(\sum_e \kappa_e, \sum_e B_e) \le \alpha L$ by~\eqref{eq:mixture}. For existence on an arbitrary optimal solution (Corollary~\ref{cor:gap}), note that~\eqref{eq:cluster_lp} admits an optimal basic solution supported on at most $n$ columns.
+\end{proof}
+
+\section{Exact degree-eight polynomial certification of Lemma~\ref{lem:cert}}\label{sec:poly}
+
+Because~\eqref{eq:J_indep}, \eqref{eq:J_shared}, and~\eqref{eq:DV_tri} are affine in $t$ for fixed $(y_0, y_1, y_2)$, certifying $D(T) - V(T) \ge 0$ at the two endpoints of~\eqref{eq:triple_feas} suffices for all feasible $t$. Permuting the three vertices of $T$ induces every permutation of its three edges, so we may assume $0 \le a := y_0 \le b := y_1 \le c := y_2 \le 1$ with $b + c - 1 \le a$, while testing all eight sign vectors $(p_0, p_1, p_2) \in \{0, 1\}^3$.
+
+\subsection{Exact polytope subdivision and triangulation}\label{subsec:domain}
+
+Put $O = (0,0,0)$, $A = (0,0,1)$, $B = (0,1/2,1/2)$, $C = (1/2,1/2,1/2)$, and $D = (1,1,1)$. The sorted domain splits along $b + c = 1$ into two root tetrahedra:
+\begin{itemize}
+  \item $OABC$ ($b + c \le 1$), with nonnegative barycentric weights $(1 - b - c,\; c - b,\; 2(b - a),\; 2a)$ summing to $1$, lower endpoint $t = 0$, upper endpoint $t = a$;
+  \item $DABC$ ($b + c \ge 1$), with nonnegative barycentric weights $(b + c - 1,\; c - b,\; 2(b - a),\; 2(a - b - c + 1))$ summing to $1$, lower endpoint $t = b + c - 1$, upper endpoint $t = a$.
+\end{itemize}
+Each root tetrahedron has absolute edge determinant $1/4$, and both endpoints of $t$ are affine on each root.
+
+For each sign string $(p_0, p_1, p_2)$ and each root tetrahedron, \texttt{verify\_correlation\_clustering.py} first slices every polytope by all interior coordinate knots ($5/20, 6/20, \dots, 19/20$ on positive coordinates; $1/25, 1/2, 3/5$ on negative coordinates) so that $g, \gamma, h, m$, and $f$ are affine (or quadratic for $m_-(y) = 2y - y^2$) on every resulting cell without interior discontinuities. It then slices every cell along the affine planes $g(y_j) - g(y_k) = 0$ for every pair of positive coordinates $(j, k)$. Each convex $3$-polytope stores its exact rational vertices and a bitmask of incident supporting planes (two vertices span an edge iff they share at least two supporting plane bits); strict cuts assign a fresh plane bit, compute exact edge crossings $(u Q - v P)/(u - v)$, and preserve convexity and full dimensionality. Every final cell is triangulated into tetrahedra by coning from a vertex over nonincident facets and their edges, checking strict determinant positivity, absence of interior knots, consistent threshold ordering across vertices, and exact volume conservation $\sum |\det| = 1/4$ per root and sign string.
+
+\subsection{Cleared-denominator homogeneous degree-eight Bernstein test}\label{subsec:bernstein}
+
+On any tetrahedron with vertices $v_0, v_1, v_2, v_3$, choose at each vertex $v_r$ the integer multiplier $d_r$ equal to twice the least common multiple of all denominators of $v_r$ and of $g, \gamma, h$ evaluated at $v_r$. Introduce formal nonnegative variables $s_0, s_1, s_2, s_3$ (not all zero) and write
+\[
+  W \;:=\; \sum_{r=0}^{3} d_r s_r \;>\; 0, \qquad
+  y \;=\; \frac{1}{W} \sum_{r=0}^{3} d_r s_r v_r.
+\]
+Every affine quantity $\ell(y)$ lifts to the integer linear form $W \ell(y) = \sum_r d_r s_r \ell(v_r)$, giving integer linear forms $Y_i, G_i, C_i, H_i, T$ for $y_i, g_i, \gamma_i, h_i, t$. Writing $\lambda = A_0'/b'$ with $A_0' = 2697$, $b' = 1303$, set $L_i := 2W - Y_i$, $R_i := b' W L_i$,
+\[
+  A_i \;:=\; A_0' \begin{cases} 2(W - Y_i)^2 & (p_i = 1), \\ Y_i(3W - 2Y_i) & (p_i = 0), \end{cases}
+  \qquad
+  M_i \;:=\; \begin{cases} Y_i C_i + f_i G_i W & (p_i = 1), \\ \frac{3}{2} Y_i W & (p_i = 0,\, y_i \le 1/2), \\ Y_i L_i & (p_i = 0,\, y_i \ge 1/2) \end{cases}
+\]
+(where the factor $2$ in $d_r$ ensures $\frac{3}{2} Y_i W$ has integer coefficients), $P_{jk} := W T - Y_j Y_k = W^2(t - y_j y_k)$, and $N_{jk} := W^4 J_{jk}$, given by $M_j M_k + C_j C_k P_{jk}$ in case~\eqref{eq:J_indep} and by $W^2[G_j W f_j f_k + (G_k - G_j) Y_j f_k + (W - G_k) T]$ (after ordering $G_j \le G_k$) in case~\eqref{eq:J_shared}. Then the homogeneous degree-eight integer polynomial
+\begin{equation}\label{eq:deg8}
+  \Phi(s) \;:=\; \sum_{i=0}^{2} L_j L_k \Bigl[
+    (A_i - p_i R_i) W^2 (M_j + M_k)
+    + \bigl((3p_i - 1) R_i - A_i\bigr) N_{jk}
+    - 2 R_i \langle H_j, H_k \rangle P_{jk}
+  \Bigr]
+\end{equation}
+equals $b' W^5 L_0 L_1 L_2 (D(T) - V(T))$ identically (checked independently at $s = (1, 1, 1, 1)$ against the direct probability formula on every leaf). Because $b' W^5 L_0 L_1 L_2 > 0$, nonnegativity of all $\binom{11}{3} = 165$ monomial coefficients of $\Phi(s)$ certifies $D(T) - V(T) \ge 0$ across the entire tetrahedron. Whenever any coefficient is negative, the verifier checks vertex nonnegativity directly and bisects a longest edge of the tetrahedron into two covering children, recursing until all leaves pass (maximum depth $6$). Table~\ref{tab:tets} records the certified counts across all eight sign strings, completing the proof of Lemma~\ref{lem:cert}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact initial tetrahedra per sorted sign string $(p_0, p_1, p_2)$ and accepted degree-eight leaves verified in \texttt{verify\_correlation\_clustering.py}.}
+\label{tab:tets}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+Signs $(p_0, p_1, p_2)$ & $- - -$ & $- - +$ & $- + -$ & $- + +$ & $+ - -$ & $+ - +$ & $+ + -$ & $+ + +$ \\
+\midrule
+Initial tetrahedra & $64$ & $460$ & $316$ & $1290$ & $239$ & $1298$ & $779$ & $2821$ \\
+\bottomrule
+\end{tabular}
+\smallskip
+
+\footnotesize Total initial tetrahedra: $7{,}267$; accepted leaves: $7{,}312$ (lower $t$) $+ 7{,}324$ (upper $t$) $= 14{,}636$ (max depth $6$); total nonnegative terminal coefficients: $14{,}636 \times 165 = 2{,}414{,}940$.
+\end{table}
+
+\section{Self-contained polynomial-size auxiliary LP and proof of Theorem~\ref{thm:approx}}\label{sec:solver}
+
+While Theorem~\ref{thm:approx} follows immediately by running Theorem~\ref{thm:rounding} on the $(1 + \varepsilon)$-approximate Cluster LP solution of~\cite[Theorem~1.1]{GS26}, we also establish a self-contained deterministic polynomial-size auxiliary LP construction (adapting the localization and small-cost linearization ideas of~\cite{GS26}) relying only on standard rational linear programming.
+
+\begin{lemma}[Deterministic $(1 + \eta)$-approximate Cluster LP solver]\label{lem:solver}
+For every fixed rational $0 < \eta \le 1/4$, one can compute deterministically in polynomial time a polynomial-support rational feasible solution $z$ to~\eqref{eq:cluster_lp} of cost at most $(1 + \eta)\CL$.
+\end{lemma}
+
+\begin{proof}
+Let $d_v$ be the positive degree of $v$, $N[v]$ its closed positive neighborhood, $d_U(v) := |N(v) \cap U|$, and $e^+(U)$ the number of positive pairs inside $U$. Let $A \in \{0, \pm 1\}^{V \times V}$ be symmetric with zero diagonal, $A_{uv} = -1$ on $E^+$, and $A_{uv} = +1$ on $E^-$. Then for $x = \mathbf{1}_S$,
+\begin{equation}\label{eq:quad_cost}
+  c(S) \;=\; \frac{1}{2} d^\top x + \frac{1}{2} x^\top A x
+  \;=\; \binom{|S|}{2} + \frac{1}{2}\sum_{v \in S} d_v - 2 e^+(S).
+\end{equation}
+Fix any optimal Cluster LP solution $z^*$ and any column $S$ in its support with $s := |S|$ and $c := c(S)$. For every partition $S = B \sqcup D$, optimality implies $0 \le c(B) + c(D) - c(S) = 2 e^+(B, D) - |B||D|$, so $e^+(B, D) \ge |B||D|/2$; in particular $d_S(v) \ge (s - 1)/2$ for every $v \in S$. Counting internal negative pairs and boundary positive edges directly gives
+\begin{equation}\label{eq:deg_bounds}
+  \sum_{v \in S} |N[v] \triangle S| \;=\; 2c, \qquad
+  \sum_{v \in S} d_v \;\le\; s(s - 1) + 2c.
+\end{equation}
+
+We assemble a polynomial list of bounded polytopes $\mathcal{P}_r$ of marginal vectors $x \in [0, 1]^V$ (with auxiliary variables and affine cost upper bounds $F_r(x)$) such that: (i) every $x \in \mathcal{P}_r$ can be deterministically decomposed in polynomial time into a rational distribution over subsets of $V$ having marginals $x$ and expected cost at most $F_r(x)$; and (ii) every column $S \in \supp(z^*)$ is representable by some listed polytope (or by its singletons) at cost at most $(1 + \eta) c(S)$. Introducing a nonnegative weight $w_r \ge 0$ for each polytope, scaling its variables ($\hat{u}_r = w_r u_r$, $X_r = w_r x_r$), constraints, and affine objective by $w_r$, imposing $\sum_r (X_r)_v = 1$ ($\forall v \in V$) and $\sum_r w_r \le n$, and minimizing the total scaled cost gives a polynomial-size explicit rational LP whose optimum lies in $[\CL, (1 + \eta)\CL]$ and whose optimal basic solution decomposes deterministically into a polynomial-support Cluster LP solution (dropping any empty-set mass preserves all constraints). Set $\tau := \eta / 128$.
+
+\smallskip\noindent\emph{Case 1 (Zero or large cost: $c = 0$ or $c \ge s^2/(2\eta)$).}
+Include every singleton $\{v\}$ and every positive connected component inducing a clique (every $c = 0$ column is one of these). If $c \ge s^2/(2\eta)$, replacing $S$ by its $s$ singletons costs $\frac{1}{2}\sum_{v \in S} d_v \le c + \binom{s}{2} \le (1 + \eta)c$ by~\eqref{eq:deg_bounds}.
+
+\smallskip\noindent\emph{Case 2 (Small positive cost: $0 < c \le \tau s^2$).}
+For every $s \in \{1, \dots, n\}$ and $v \in V$, set $B := N[v]$ and $U := \{u \in V : d_B(u) \ge s/3\}$. Whenever $|U| \ge s$, include the polytope $\{x \in [0, 1]^U : \sum_{u \in U} x_u = s\}$ (zero outside $U$) with affine cost
+\[
+  F(x) \;:=\; \binom{s}{2} + \frac{1}{2}\sum_{u \in U} d_u - 2e^+(U) + \sum_{u \in U} (2 d_U(u) - d_u/2)(1 - x_u).
+\]
+Expanding~\eqref{eq:quad_cost} shows that every integral $x = \mathbf{1}_R$ ($R \subseteq U, |R| = s$) satisfies $F(\mathbf{1}_R) = c(R) + 2e^+(U \setminus R) \ge c(R)$. Any fractional point $x$ decomposes deterministically by laying consecutive half-open intervals of lengths $x_u$ along $[0, s)$ and sampling $\{r, r + 1, \dots, r + s - 1\}$ for uniform $r \in [0, 1)$, enumerating the $\le |U|$ elementary pieces defined by the fractional parts of interval endpoints; exact marginals and affinity of $F$ give expected cost at most $F(x)$. For $0 < c \le \tau s^2$, half-integrality gives $c \ge 1/2$ and $s \ge 16$; by~\eqref{eq:deg_bounds}, some $v \in S$ satisfies $|B \triangle S| \le 2c/s \le s/100$. Every $u \in S$ then has $d_B(u) \ge (s - 1)/2 - s/100 \ge s/3$ (so $S \subseteq U$), and every $u \in U \setminus S$ has $d_S(u) \ge s/3 - s/100 \ge s/4$, whence $|U \setminus S| \le 8c/s$ and $F(\mathbf{1}_S) \le c + |U \setminus S|^2 \le c + 64 c^2 / s^2 \le (1 + \eta)c$.
+
+\smallskip\noindent\emph{Case 3 (Intermediate cost: $\tau s^2 < c < s^2/(2\eta)$).}
+Put $D := 100(1 + 1/\eta)$, $P := \{u \in V : d_u \le D s\}$, and $C := (D + 1)(1 + 20D)^2$. By~\eqref{eq:deg_bounds}, $\sum_{v \in S} d_v < (D/100) s^2$, so $|S \setminus P| < s/100$. For every $s \in \{1, \dots, n\}$ and $v \in P$, set $U_0 := N[v]$ and perform two closures $U_{i+1} := U_i \cup \{u \in V : d_{U_i \cap P}(u) \ge s/20\}$ ($i = 0, 1$). Since $\sum_u d_{U_i \cap P}(u) \le D s |U_i|$, we have $|U_2| \le C s$. For any $v \in S \cap P$, let $R := S \setminus U_0$ ($b := |R| \le s/2$). By cut density, $e^+(R, S \cap U_0 \cap P) \ge (1/4 - 1/100) b s$; if $k$ vertices of $R$ enter $U_1$, then $(1/4 - 1/100)bs \le k s + (b - k)(s/20)$ yields $k \ge b/5$, leaving $|S \setminus U_1| \le 2s/5$. Every remaining vertex $u \in S \setminus U_1$ has at least $(s - 1)/2 - (2s/5 - 1) - s/100 \ge s/20$ neighbors in $S \cap U_1 \cap P$, proving $S \subseteq U_2$.
+
+Now fix $U := U_2$ ($m := |U| \le C s$), put $\xi := \eta \tau / C^2$ and $k := \lceil 1/\xi^2 \rceil$, and for every $k$-tuple $(i_1, \dots, i_k) \in U^k$ and bit vector $(b_1, \dots, b_k) \in \{0, 1\}^k$, form $r := \frac{m}{k}\sum_{j=1}^{k} b_j A_{\cdot, i_j}$ (restricting $A$ to $U$) and include the polytope
+\[
+  0 \le x \le 1, \quad 0 \le e_u \le 2m, \quad -e_u \le (A x - r)_u \le e_u, \quad \sum_{u \in U} e_u \le \xi m^2,
+  \qquad F(x) := \frac{1}{2} d^\top x + \frac{1}{2} r^\top x + \frac{1}{2}\xi m^2.
+\]
+Clearly $|x^\top(A x - r)| \le \xi m^2$, so $F(x) \ge \frac{1}{2} d^\top x + \frac{1}{2} x^\top A x$. Taking uniform i.i.d.\ $i_j \in U$ and $b_j = (\mathbf{1}_S)_{i_j}$ gives $\mathbb{E}[r_u] = (A \mathbf{1}_S)_u$ and $\mathrm{Var}(r_u) \le m^2 / k$, so Cauchy-Schwarz yields $\mathbb{E}\sum_u |r_u - (A \mathbf{1}_S)_u| \le m^2/\sqrt{k} \le \xi m^2$; hence some enumerated $(r)$ contains $\mathbf{1}_S$ at cost $F(\mathbf{1}_S) \le c + \xi m^2 \le c + \eta \tau s^2 \le (1 + \eta) c$.
+
+Finally, to decompose any fractional $x \in [0, 1]^U$ deterministically with expected cost at most $F(x)$, number $U = \{1, \dots, m\}$, draw independent uniform $a, b \in [0, 1)$, and set $X_i := \mathbf{1}[\{a + i b\} < x_i]$. Each $X_i$ has mean $x_i$, and for $i \ne j$ the shift $\{(j - i)b\}$ is uniform on $[0, 1)$ while $\{a + i b\}$ is uniform independent of $b$, making $(X_i, X_j)$ pairwise independent. Because $A$ has zero diagonal,~\eqref{eq:quad_cost} yields $\mathbb{E}[c(\{i : X_i = 1\})] = \frac{1}{2} d^\top x + \frac{1}{2} x^\top A x \le F(x)$. Slicing $[0, 1)^2$ by the $O(m^2)$ rational lines $a + i b = \ell$ and $a + i b = \ell + x_i$ ($0 \le \ell \le i + 1$) produces $O(m^4)$ convex rational polygons whose exact areas give an explicit polynomial-support rational distribution. For fixed $\eta$, the total number of polytopes is $O(n^2 (2n)^k) = \mathrm{poly}(n)$, proving Lemma~\ref{lem:solver}.
+\end{proof}
+
+Choosing rational $0 < \eta \le \min(1/4, \varepsilon/\alpha)$ and applying Theorem~\ref{thm:rounding} to the output of Lemma~\ref{lem:solver} proves Theorem~\ref{thm:approx} (for instance, $\eta = 1/4000$ gives ratio $10790697/8000000 < 1.349$).
+
+\section{Exact finite optima for complete line graphs \texorpdfstring{$L(K_n)$}{L(Kn)}}\label{sec:lkn}
+
+We close the theoretical analysis with an exact finite characterization of the complete line-graph family of~\cite{CCLLNV25} (avoiding asymptotic cluster-modification losses). Note also that if a Cluster LP solution satisfies $y_e \in [0, 1/2] \cup \{1\}$ on every positive edge, then first-hit sampling already guarantees cost at most $\frac{4}{3} L$ because $\kappa_+(y)/\ell_+(y) = 2/(2 - y) \le 4/3$ for $y \le 1/2$ and $\kappa_-(y) \le \ell_-(y)$; thus any instance exceeding $4/3$ must force positive edges with $y_e \in (1/2, 1)$ in every optimal solution.
+
+\begin{theorem}[Exact finite values for $L(K_n)$]\label{thm:lkn}
+Let the vertices be the $\binom{n}{2}$ edges of $K_n$, with two edges forming a positive pair iff they share a vertex. For every $n \ge 4$,
+\[
+  \OPT(L(K_n)) \;=\; 2\binom{n}{3} - 5, \qquad
+  \CL(L(K_n)) \;=\; \begin{cases} 3 & (n = 4), \\ \frac{3}{2}\binom{n}{3} & (n \ge 5). \end{cases}
+\]
+In particular, $\OPT(L(K_n)) / \CL(L(K_n)) = \frac{4}{3} - \frac{10}{3\binom{n}{3}} \to \frac{4}{3}$ as $n \to \infty$.
+\end{theorem}
+
+\begin{proof}
+There are $P := 3\binom{n}{3}$ positive pairs in $L(K_n)$. For any subset $F$ of base edges, let $G(F)$ be its number of intersecting pairs minus its number of disjoint pairs; then both integral and fractional Cluster LP costs equal $P - \sum_F z_F G(F)$.
+
+We first show that if $F$ has $m$ base edges and maximum base degree at most $3$, then $G(F) \le 3m/2$. For $m \le 4$ this holds by $\binom{m}{2} \le 3m/2$; for $m \ge 6$ each edge meets at most $4$ others, so $G(F) \le 4m - \binom{m}{2} \le 3m/2$; for $m = 5$, either maximum degree is $\le 2$ (at most $5$ intersecting pairs, $G(F) \le 0$) or $F$ contains a $3$-star whose two outside edges each miss at least one star edge (at least $2$ disjoint pairs, $G(F) \le 10 - 4 = 6 < 15/2$). If $F$ has maximum base degree $k \ge 4$, peeling off a $k$-star removes cross gain at most $4 - k \le 0$ per remaining edge (each outside edge meets at most $2$ edges of the star) and contributes $\binom{k}{2} \le k(n - 2)/2$. Repeated peeling shows $G(F) \le |F|(n - 2)/2$ for all $n \ge 5$. Since $\sum_F z_F |F| = \binom{n}{2}$, total fractional gain is at most $\frac{3}{2}\binom{n}{3}$, attained by giving weight $1/2$ to each of the $n$ full stars (giving $\CL = \frac{3}{2}\binom{n}{3}$ for $n \ge 5$). For $n = 4$, $G(F) \le 3|F|/2$ gives total gain at most $9$, attained by the single $6$-edge block ($\CL = 3$).
+
+For $\OPT$, we prove by induction from $n = 4$ that maximum partition gain equals $\binom{n}{3} + 5$. Repeatedly peeling a full star on $j - 1$ edges down to $K_4$ (gain $9$) attains $9 + \sum_{j=5}^{n} \binom{j-1}{2} = \binom{n}{3} + 5$. Conversely, let $k$ be the largest base degree inside any block of a partition. If $k \le 3$, then total gain is at most $\frac{3}{2}\binom{n}{2} \le \binom{n}{3} + 5$ (equality at $n = 4, 5$, strict for $n \ge 6$). If some block $F$ has $k \ge 4$ edges at a base vertex $v$, move all $n - 1$ edges at $v$ ($k$ from $F$ and $r := n - 1 - k$ from other blocks) into a fresh block. The cross gain of the $k$ edges with $F \setminus \mathrm{star}(v)$ was nonpositive by peeling; each of the $r$ edges $vu$ had cross gain at most $k - 1$ with edges outside $\mathrm{star}(v)$ in its old block (by maximality of $k$ at $u$); and the $kr$ pairs between the $k$ and $r$ edges become intersecting inside the new block, changing total gain by at least $kr - r(k - 1) = r \ge 0$. Applying the induction hypothesis to the remaining partition of $K_{n-1}$ and adding $\binom{n-1}{2}$ yields total gain at most $\binom{n}{3} + 5$.
+\end{proof}
+
+\section{Reproducibility and finite benchmark replays}\label{sec:repro}
+
+The standalone verification script \texttt{verify\_correlation\_clustering.py} (SHA-256 \texttt{e41a88df\allowbreak 586e73ee\allowbreak 76dcc175\allowbreak f97c71ad\allowbreak c205f8b2\allowbreak b4af194e\allowbreak 2af1f700\allowbreak a7e0dfac}) imports only the Python~3.10+ standard library, sets \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, contains zero floating-point literals or operations and zero \texttt{assert} statements (every test invokes \texttt{require}, raising \texttt{ArithmeticError} even under \texttt{-O}), and runs cleanly via
+\begin{verbatim}
+python3 -I -B verify_correlation_clustering.py
+python3 -I -B -O verify_correlation_clustering.py
+\end{verbatim}
+in approximately $17.0\,\mathrm{s}$ on Linux (peak RSS $18.0\,\mathrm{MiB}$, $111{,}298$ grouped checks, $2{,}414{,}940$ nonnegative terminal degree-eight coefficients across $14{,}636$ leaves of depth $\le 6$, $0$ failures). In addition to proving Lemma~\ref{lem:cert}, it verifies all parameter, probability, and budget identities, executes both deterministic rounding procedures alongside exact subset-DP optima and uniform dual witnesses across nine benchmark instances (zero-cost all-positive/all-negative graphs, $4$-vertex star, $5$-cycle, $L(K_4), L(K_5), L(K_6)$, and an asymmetric $8$-vertex arc cover), and confirms the shared-threshold example and comparison against the prior certificate of~\cite{GS26}. During independent adversarial auditing, $9{,}600$ additional exact-rational triangle checks across all eight sign strings (minimum observed $D - V \approx 6.66 \times 10^{-4}$) and four random asymmetric $9$-vertex fractional Cluster LP rounding tests passed with zero violations.
+
+\begin{thebibliography}{99}
+
+\bibitem{AT26}
+F.~Adriaens and N.~Tatti, \emph{Simple algorithms for bad triangle transversals with applications to correlation clustering}, preprint, \href{https://arxiv.org/abs/2602.04463}{arXiv:2602.04463v2} (27 May 2026).
+
+\bibitem{ACN08}
+N.~Ailon, M.~Charikar, and A.~Newman, \emph{Aggregating inconsistent information: ranking and clustering}, Journal of the ACM \textbf{55} (2008), no.~5, Article~23.
+
+\bibitem{BBC04}
+N.~Bansal, A.~Blum, and S.~Chawla, \emph{Correlation clustering}, Machine Learning \textbf{56} (2004), no.~1--3, 89--113.
+
+\bibitem{CCLLNV25}
+N.~Cao, V.~Cohen-Addad, E.~Lee, S.~Li, A.~Newman, and L.~Vogl, \emph{Understanding the Cluster LP for correlation clustering}, in Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), revised version \href{https://arxiv.org/abs/2404.17509}{arXiv:2404.17509v3} (31 October 2025).
+
+\bibitem{CCLLLNTVYZ25}
+N.~Cao, V.~Cohen-Addad, S.~Li, E.~Lee, D.~R.~Lolck, A.~Newman, M.~Thorup, L.~Vogl, S.~Yan, and H.~Zhang, \emph{Solving the correlation Cluster LP in sublinear time}, in Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025), revised version \href{https://arxiv.org/abs/2503.20883}{arXiv:2503.20883v5} (4 November 2025).
+
+\bibitem{CMSY15}
+S.~Chawla, K.~Makarychev, T.~Schramm, and G.~Yaroslavtsev, \emph{Near optimal LP rounding algorithm for correlation clustering on complete and complete $k$-partite graphs}, in Proceedings of the 47th Annual ACM Symposium on Theory of Computing (STOC 2015), ACM, New York, 2015, pp.~219--228.
+
+\bibitem{CLLN23}
+V.~Cohen-Addad, E.~Lee, S.~Li, and A.~Newman, \emph{Handling correlated rounding error via preclustering: a $1.73$-approximation for correlation clustering}, in Proceedings of the 64th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2023), IEEE, 2023, pp.~1082--1104.
+
+\bibitem{CLN22}
+V.~Cohen-Addad, E.~Lee, and A.~Newman, \emph{Correlation clustering with Sherali-Adams}, in Proceedings of the 63rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2022), IEEE, 2022, pp.~651--661.
+
+\bibitem{GS26}
+D.~Garc\'ia-Soriano and A.~Schohn, \emph{Approximate dual separation for the Cluster LP: a $1.387$-approximation for correlation clustering}, preprint, \href{https://arxiv.org/abs/2607.27829}{arXiv:2607.27829v3} (3 November 2026).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,487 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\Cov}{Cov}
+
+\hypersetup{
+  pdftitle={A Deterministic (4/9 - epsilon)-Approximation for Non-Monotone Submodular Maximization under a Matroid Constraint},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={submodular maximization, non-monotone submodular functions, matroid constraint, deterministic approximation algorithm, extended multilinear rounding, exact rational verification}
+}
+
+\title[Deterministic 4/9 Approximation for Matroid Submodular Maximization]{A Deterministic $(4/9 - \varepsilon)$-Approximation for Non-Monotone Submodular Maximization under a Matroid Constraint}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 90C27, 05B35, 68W40}
+\keywords{submodular maximization, non-monotone submodular functions, matroid constraint, deterministic approximation algorithm, extended multilinear rounding, exact rational verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every algebraic identity, parameter and regret budget, exact binomial coupling check, integer submodular minimization test, finite matroid comparison and rounding replay, projected trajectory replay, and literature hardness audit is independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_submodular.py} ($173{,}064$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We design a deterministic polynomial-time $(4/9 - \varepsilon)$-approximation algorithm for maximizing an arbitrary nonnegative, not necessarily monotone, submodular set function subject to an arbitrary matroid independence constraint (including cardinality constraints) in the exact value and independence oracle model. Explicitly, for every integer $q \ge 3$, our algorithm deterministically returns an independent set achieving at least $\frac{4}{9}(1 - 1/q)(1 - 2/q)$ of the optimum in time $2^{O(q^6)}\operatorname{poly}(n, q)$, with polynomial bit complexity for each fixed $q$; setting $q = 30{,}000$ yields an explicit ratio exceeding $1111/2500 = 0.4444$. This improves the previous strongest deterministic guarantee for matroid-constrained non-monotone submodular maximization ($0.401$, October 2026) by more than $0.0434$, closing over $68\%$ of the gap to the strongest randomized guarantee ($2\sqrt{3} - 3 \approx 0.4641016$). The algorithm bypasses multilinear extension sampling by packing ground elements into a constant number ($O(q^6)$) of shared fixed-count slot blocks: averaging over slots yields exact pointwise activation probabilities on every outcome, enabling capacity-constrained greedy charging on small coordinates and an observable lower/upper chain comparison on large coordinates without knowing the optimum. Coupling fixed counts to independent Bernoulli slots, applying Harris-decoupled extended pipage rounding with a self-contained integer submodular minimizer, and driving the state via deterministic Frank-Wolfe projection completes the proof. All algebraic identities, finite replays, and frontier audits are verified without floats by \texttt{verify\_submodular.py} ($173{,}064$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $N$ be a finite ground set of size $n$, let $f : 2^N \to \mathbb{R}_{\ge 0}$ be a nonnegative (not necessarily monotone) submodular set function accessible via a value oracle, and let $\mathcal{M} = (N, \mathcal{I})$ be an arbitrary matroid accessible via an independence oracle, with rank function $r : 2^N \to \mathbb{Z}_{\ge 0}$. The constrained non-monotone submodular maximization problem asks to compute an independent set $I \in \mathcal{I}$ maximizing $f(I)$. Because cardinality constraints $\{S \subseteq N : |S| \le k\}$ form uniform matroids, every matroid algorithm applies directly to cardinality constraints as well.
+
+Our main theorem gives a deterministic polynomial-time algorithm approaching $4/9 = 0.4444\ldots$ in the exact set value and independence oracle model.
+
+\begin{theorem}[Deterministic $(4/9 - \varepsilon)$-approximation under a matroid constraint]\label{thm:main}
+For every integer $q \ge 3$, there exists a deterministic algorithm that, given value-oracle access to a nonnegative submodular function $f : 2^N \to \mathbb{R}_{\ge 0}$ and independence-oracle access to a matroid $\mathcal{M} = (N, \mathcal{I})$ on $n = |N|$ elements, returns an independent set $I \in \mathcal{I}$ satisfying
+\begin{equation}\label{eq:main_ratio}
+  f(I) \;\ge\; R_q \max_{J \in \mathcal{I}} f(J), \qquad
+  R_q \;:=\; \frac{4}{9}\left(1 - \frac{1}{q}\right)\left(1 - \frac{2}{q}\right).
+\end{equation}
+Its running time in the exact arithmetic oracle model is $2^{O(q^6)} \poly(n, q)$. For rational value-oracle responses of bit length $\poly(n)$, its bit complexity is polynomial in $n$ for every fixed $q$. In particular, $q = 30{,}000$ certifies the fixed deterministic ratio
+\[
+  R_{30000} \;=\; \frac{449955001}{1012500000} \;>\; \frac{1111}{2500} \;=\; 0.4444,
+\]
+and taking $q := \max(3, \lceil 4/(3\varepsilon) \rceil)$ yields a deterministic $(4/9 - \varepsilon)$-approximation for every fixed $\varepsilon > 0$.
+\end{theorem}
+
+\subsection{Frontier context through 16 December 2026}\label{subsec:lit}
+
+Progress on constrained non-monotone submodular maximization accelerated rapidly in 2024--2026, with sharp distinctions between deterministic set-oracle algorithms, randomized algorithms, continuous DR-submodular first-order access, and value-oracle hardness:
+\begin{itemize}
+  \item \emph{Deterministic set-oracle algorithms (matroid and cardinality constraints):} Building on their extended multilinear extension and deterministic rounding, Buchbinder and Feldman~\cite{BF25} achieved $1/e - \varepsilon \approx 0.367879$ deterministically for an arbitrary matroid. Chen, Gao, Lin, Sun, and Zhang~\cite{CGLSZ26} improved this to $0.385 - \varepsilon$, and Chen, Lin, Sun, and Zhang~\cite{CLSZ26} (12 October 2026) reached $0.401$ using a two-base direction oracle. Theorem~\ref{thm:main} raises the deterministic frontier from $0.401$ to $4/9 - \varepsilon$ (explicitly $> 0.4444$, a gain exceeding $+0.0434$), closing over $68\%$ of the remaining gap to the strongest randomized guarantee.
+  \item \emph{Randomized algorithms:} Following Lee, Mirrokni, Nagarajan, and Sviridenko~\cite{LMNS09} ($1/4$), Feldman, Naor, and Schwartz~\cite{FNS11} ($1/e$), Ene and Nguyen~\cite{EN16} ($0.372$), and Buchbinder and Feldman~\cite{BF19,BF24} ($0.385$ and $0.401$), Aggarwal and Lu~\cite{AL26} (October 2026) established a $4/9$ comparison for continuous DR-submodular maximization (yielding randomized $4/9 - \varepsilon$ for set functions via multilinear sampling and rounding), and Aggarwal and Du~\cite{AD26} (November 2026) pushed the randomized matroid and cardinality guarantee to $a := 2\sqrt{3} - 3 \in (0.46410161, 0.46410162)$. Note that under exact cube-wide first-order access to a $C^1$ DR-submodular function, deterministic quadrature can also integrate the comparison field of~\cite{AD26}, whereas discrete value queries to a set function do not directly evaluate its multilinear extension or gradient.
+  \item \emph{Value-oracle inapproximability:} Oveis Gharan and Vondr\'ak~\cite{OV11} (via Vondr\'ak's symmetry gap~\cite{Vondrak13}) proved upper bounds of $0.478$ (matroid) and $0.491$ (cardinality), with Qi~\cite{Qi24} transferring $2(e^{-1/2} - e^{-1}) \approx 0.4773024$ to cardinality. In October 2026, Feldman and Kuhnle~\cite{FK26} established $8/17 \approx 0.470588$ and Aggarwal and Lu~\cite{AL26} established $B := 4u/(1 + 6u + u^2) \in (0.47043868, 0.47043869)$ (where $c = 1 - e^{-1/2}$, $z = \sqrt{(3c - 1)/(2c)}$, $u = 2z(1 - z)$) even for cardinality constraints. Our Theorem~\ref{thm:main} leaves the randomized ($2\sqrt{3} - 3$) and oracle-hardness ($B$) frontiers unchanged.
+\end{itemize}
+
+\subsection{Overview of the fixed-count shared-slot architecture}\label{subsec:overview}
+
+The central obstacle to derandomizing continuous-relaxation algorithms such as the $4/9$ coordinate comparison of~\cite{AL26} is that evaluating the multilinear extension and its gradient requires summing over $2^n$ subsets. Our proof eliminates multilinear sampling entirely by sharing a constant number $b_0 \le K^2 q^2 = O(q^6)$ of binary slot indicators across all $n$ elements:
+\begin{enumerate}
+  \item Delete loops and handle the trivial empty and zero-objective cases (Section~\ref{sec:prelim}). Initialize the fractional state $x_1 = 0$ in the matroid independence polytope $P$.
+  \item In each outer round $t$ at state $x = x_t \in P$, split elements into small ($S = \{i : x_i < 1/q\}$) and large ($L = N \setminus S$). Reserve capacity $b_i = \lceil K x_i / (1 + x_i) \rceil$ for each $i \in L$ and greedily assign copies of small elements to a fixed-count type-$1$ slot block (Section~\ref{sec:small}), establishing $x_S \cdot g_S \le \mathbb{E} f(R) - f(\emptyset)$.
+  \item Process large coordinates $i \in L$ in nondecreasing order of $\mu_i = x_i(1 - x_i)$, minimizing an observable functional $W(Z)$ over constant $0$ and the fixed-count slots of block $b_i$ (Section~\ref{sec:large}). Because every realization of block $b_i$ has \emph{exact} active fraction $b_i/K$, averaging over the candidate slots achieves exact mean $p = x_i/(1 + x_i)$ pointwise on every outcome, certifying $(1 - d) f(O) \le \frac{9}{4} \mathbb{E} f(Y) + \langle g, \mathbf{1}_O - x \rangle$ simultaneously for all $O \subseteq N$.
+  \item Keeping the fixed slot assignments, switch each slot block from fixed counts to independent Bernoulli slots (losing at most a factor $1 - d$, Section~\ref{sec:coupling}), then deterministically round the resulting product-slot distribution to an independent set $I_{x_t} \in \mathcal{I}$ via Harris decoupling, extended pipage rounding, and a self-contained integer submodular minimizer (Section~\ref{sec:rounding}).
+  \item Update $x_t$ via deterministic Frank-Wolfe approximate Euclidean projection using the observable field $g$, discard slot assignments before the next round, and return the best recorded independent set (Section~\ref{sec:proj}).
+\end{enumerate}
+
+\section{Preliminaries and shared-slot setup}\label{sec:prelim}
+
+Write $f(i \mid A) := f(A \cup \{i\}) - f(A)$ (zero when $i \in A$). Submodularity is equivalent to diminishing returns: $f(i \mid A) \ge f(i \mid B)$ whenever $A \subseteq B$ and $i \notin B$. First delete all loops ($r(\{i\}) = 0$) using $n$ singleton independence queries; if no elements remain, return $\emptyset$. Otherwise let $n := |N| \ge 1$, set $M := \max(\{f(\emptyset)\} \cup \{f(\{i\}) : i \in N\})$, and let $V := \max_{J \in \mathcal{I}} f(J)$. Since $\emptyset$ and every singleton are independent, $M \le V$. If $M = 0$, then $f \equiv 0$ and returning $\emptyset$ is optimal. Otherwise $M > 0$, and for every nonempty $S = \{i_1, \dots, i_k\} \subseteq N$, diminishing returns and $f(\emptyset) \ge 0$ yield
+\[
+  0 \;\le\; f(S) \;=\; f(\emptyset) + \sum_{u=1}^{k} f(i_u \mid \{i_1, \dots, i_{u-1}\})
+  \;\le\; \sum_{u=1}^{k} f(\{i_u\}) - (k - 1)f(\emptyset) \;\le\; k M \;\le\; n M,
+\]
+which also holds for $S = \emptyset$. Consequently, $|f(i \mid A)| \le n M$ for every $i \in N$ and $A \subseteq N$.
+
+Let $P := \{x \in \mathbb{R}_{\ge 0}^N : x(A) \le r(A) \text{ for all } A \subseteq N\}$ be the matroid independence polytope, where $x(A) := \sum_{i \in A} x_i$. For any weight vector $c \in \mathbb{R}^N$, the standard greedy algorithm (scanning positive entries in decreasing order and adding an element whenever independence is preserved) maximizes $\langle c, x \rangle$ over $P$ and computes ranks $r(A)$ in $O(n)$ independence queries.
+
+\begin{lemma}[Random perturbation]\label{lem:perturb}
+Let $H : 2^N \to \mathbb{R}_{\ge 0}$ be nonnegative submodular, let $Y \subseteq N$ be a random subset (with arbitrary dependence), and fix $D \subseteq N$. If $\Pr[i \notin Y] \le b$ for every $i \in D$ and $\Pr[i \in Y] \le c'$ for every $i \notin D$, then
+\[
+  \mathbb{E} H(Y) \;\ge\; (1 - b - c') H(D).
+\]
+\end{lemma}
+
+\begin{proof}
+Order $N = \{1, \dots, n\}$ so that $p_1 \ge p_2 \ge \dots \ge p_n$, where $p_i := \Pr[i \in Y]$, and set $C_i := \{1, \dots, i\}$ ($C_0 := \emptyset$). For every realized set $Y$, telescoping along $Y \cap C_i$ and applying diminishing returns gives
+\[
+  H(Y) \;=\; H(\emptyset) + \sum_{i \in Y} H(i \mid Y \cap C_{i-1})
+  \;\ge\; H(\emptyset) + \sum_{i \in Y} \bigl(H(C_i) - H(C_{i-1})\bigr).
+\]
+Taking expectations (with $p_0 := 1$, $p_{n+1} := 0$) yields
+\[
+  \mathbb{E} H(Y) \;\ge\; H(\emptyset) + \sum_{i=1}^{n} p_i \bigl(H(C_i) - H(C_{i-1})\bigr)
+  \;=\; \int_{0}^{1} H(\{i \in N : p_i \ge t\})\,dt.
+\]
+For every $t \in (c', 1 - b]$, we have $\{i : p_i \ge t\} = D$. Since $H \ge 0$ everywhere, integrating over $(c', 1 - b]$ gives $\mathbb{E} H(Y) \ge (1 - b - c') H(D)$ (which is trivial if $1 - b - c' \le 0$).
+\end{proof}
+
+Fix an integer $q \ge 3$ and define the exact rational and integer parameters
+\begin{equation}\label{eq:params}
+  d \;:=\; \frac{1}{q}, \qquad
+  K \;:=\; q(q + 1), \qquad
+  h \;:=\; \frac{K}{q} = q + 1, \qquad
+  m \;:=\; K q^2.
+\end{equation}
+Given any state $x \in P$, partition $N$ into small and large coordinates:
+\[
+  S \;:=\; \{i \in N : x_i < d\}, \qquad
+  L \;:=\; N \setminus S \;=\; \{i \in N : x_i \ge d\}.
+\]
+We will deterministically construct a finite-support random set $Y \subseteq N$ and a vector $g \in \mathbb{R}^N$ satisfying, simultaneously for every subset $O \subseteq N$,
+\begin{equation}\label{eq:master_comp}
+  (1 - d) f(O) \;\le\; \frac{9}{4} \mathbb{E} f(Y) + \langle g, \mathbf{1}_O - x \rangle,
+  \qquad |g_i| \;\le\; n M \quad (i \in N).
+\end{equation}
+
+Our probability space consists of independent \emph{fixed-count slot blocks}: a block of type $j \in \{1, \dots, K - 1\}$ has $m$ slots of which an exact uniformly random subset of size $a_0 := m j / K = j q^2$ is active. We allocate one dedicated type-$1$ block for small elements $S$ and one block of each needed type $j \in \{1, \dots, K/2\}$ for large elements $L$ (independent across blocks). Multiple elements may be assigned to the same slot (all elements in an active slot are included together), and all assignments are deterministic functions of $x$ and the oracle. The total number of slots across all blocks is at most $b_0 \le (K/2 + 1)m \le K m = K^2 q^2 = O(q^6)$, completely independent of $n$.
+
+For each large coordinate $i \in L$, reserve the integer capacity
+\begin{equation}\label{eq:bi}
+  b_i \;:=\; \left\lceil \frac{K x_i}{1 + x_i} \right\rceil.
+\end{equation}
+Since $u \mapsto u^2/(1 + u)$ is strictly increasing on $[0, \infty)$ and $K d^2 / (1 + d) = q(q + 1)/(q^2(1 + 1/q)) = 1$, every $i \in L$ satisfies
+\[
+  K x_i - \frac{K x_i}{1 + x_i} \;=\; \frac{K x_i^2}{1 + x_i} \;\ge\; 1,
+  \qquad\text{so}\qquad
+  \frac{b_i}{K} \;\le\; x_i.
+\]
+Moreover, $K = q(q + 1)$ is even and $0 < x_i/(1 + x_i) \le 1/2$, whence $1 \le b_i \le K/2$.
+
+For each small coordinate $i \in S$, create $h = q + 1$ distinct \emph{labels} $(i, 1), \dots, (i, h)$ having image $i$. Set $b(A) := \sum_{i \in L \cap A} b_i$ and $w(A) := K r(A) - b(A)$ for $A \subseteq N$. Since $b(A) \le \sum_{i \in L \cap A} K x_i \le K x(A) \le K r(A)$, the function $w : 2^N \to \mathbb{Z}_{\ge 0}$ is nonnegative, integer-valued, and submodular, with $w(\emptyset) = 0$. Declare a set $T$ of small labels \emph{feasible} if
+\begin{equation}\label{eq:cap_cond}
+  |T_A| \;\le\; w(A) \;=\; K r(A) - b(A) \qquad \text{for every } A \subseteq N,
+\end{equation}
+where $T_A$ denotes the labels in $T$ whose image belongs to $A$. Putting fractional weight $y_e := K x_i / h$ on each of the $h$ labels $e$ of $i \in S$ yields $y_e \in [0, 1)$ (because $x_i < d = h/K$) and $\sum_{e : \mathrm{img}(e) \in A} y_e = \sum_{i \in S \cap A} K x_i \le K x(A) - b(A) \le w(A)$, so $y$ satisfies~\eqref{eq:cap_cond} fractionally.
+
+\section{Small coordinates and capacity-constrained greedy}\label{sec:small}
+
+\begin{lemma}[Capacity maximality property]\label{lem:cap_max}
+If a feasible set $T$ of small labels is maximal within a label set $D$ under~\eqref{eq:cap_cond}, then every fractional vector $y \in [0, 1]^D$ satisfying $\sum_{e \in D_A} y_e \le w(A)$ for all $A \subseteq N$ satisfies $y(D) \le |T|$.
+\end{lemma}
+
+\begin{proof}
+Call $A \subseteq N$ \emph{tight} for $T$ if $|T_A| = w(A)$. Notice $\emptyset$ is tight ($|T_\emptyset| = 0 = w(\emptyset)$), and if $A, B$ are tight, then submodularity of $w$ and modularity of $|T_\cdot|$ give
+\[
+  w(A) + w(B) \;\ge\; w(A \cup B) + w(A \cap B)
+  \;\ge\; |T_{A \cup B}| + |T_{A \cap B}|
+  \;=\; |T_A| + |T_B| \;=\; w(A) + w(B),
+\]
+so $A \cup B$ and $A \cap B$ are also tight. For every unused label $e \in D \setminus T$, maximality and integrality of $w$ imply that some tight set $A_e$ contains the image of $e$. Let $U := \bigcup_{e \in D \setminus T} A_e$ (taking $U = \emptyset$ if $D = T$). Then $U$ is tight, every label in $D \setminus T$ lies in $D_U$, and hence $D \setminus D_U \subseteq T \setminus T_U$. Therefore
+\[
+  y(D) \;=\; y(D_U) + y(D \setminus D_U)
+  \;\le\; w(U) + |D \setminus D_U|
+  \;\le\; |T_U| + |T \setminus T_U| \;=\; |T|. \qedhere
+\]
+\end{proof}
+
+We now populate the dedicated type-$1$ small slot block deterministically. Initialize $T_0 := \emptyset$ and all $m$ small slots empty, so the random active image set is $R_0 := \emptyset$. At step $t \ge 0$, for every unused label $e$ (with image $i \in S$) such that $T_t \cup \{e\}$ satisfies~\eqref{eq:cap_cond} (tested via the exact integer submodular minimizer of Proposition~\ref{prop:sfm} applied to $w(A) - |(T_t \cup \{e\})_A|$) and every small slot $j \in \{1, \dots, m\}$ with activity indicator $Z_j$, compute by exact finite enumeration over the type-$1$ block
+\begin{equation}\label{eq:small_gain}
+  D_t(e, j) \;:=\; \mathbb{E}\bigl[Z_j f(i \mid R_t)\bigr]
+  \;=\; \mathbb{E}\bigl[f(R_t \cup \{i\text{ if } Z_j = 1\}) - f(R_t)\bigr].
+\end{equation}
+If $\max_{(e, j)} D_t(e, j) > 0$, select a maximizing pair $(e_t, j_t)$ (breaking ties deterministically), set $\Delta_t := D_t(e_t, j_t) > 0$, set $T_{t+1} := T_t \cup \{e_t\}$, permanently assign $i$ to slot $j_t$ (producing $R_{t+1}$), and increment $t$. Stop when no admissible pair has strictly positive gain (after at most $w(N) \le K n$ steps). Write $R$ for the final random set of active small images, and define
+\begin{equation}\label{eq:g_small}
+  g_i \;:=\; \max\bigl(0,\; \mathbb{E} f(i \mid R)\bigr) \qquad (i \in S).
+\end{equation}
+
+\begin{lemma}[Small greedy charging]\label{lem:small_charge}
+The small-coordinate construction satisfies
+\begin{equation}\label{eq:small_charge}
+  x_S \cdot g_S \;\le\; \mathbb{E} f(R) - f(\emptyset).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first verify that for every fixed $i \in S$, the sequence $t \mapsto \mathbb{E} f(i \mid R_t)$ is nonincreasing. Let $i'$ be the image placed into slot $j_t$ at step $t$.
+\begin{itemize}
+  \item If $i' \ne i$, then on every outcome $\omega$, either $i \in R_t(\omega)$ (so $f(i \mid R_{t+1}(\omega)) = 0 = f(i \mid R_t(\omega))$) or $i \notin R_{t+1}(\omega) \supseteq R_t(\omega)$ (so $f(i \mid R_{t+1}(\omega)) \le f(i \mid R_t(\omega))$ by diminishing returns). Taking expectations yields $\mathbb{E} f(i \mid R_{t+1}) \le \mathbb{E} f(i \mid R_t)$.
+  \item If $i' = i$, then when $Z_{j_t} = 0$ we have $R_{t+1} = R_t$, while when $Z_{j_t} = 1$ we have $R_{t+1} = R_t \cup \{i\}$ and hence $f(i \mid R_{t+1}) = 0$. Therefore
+  \[
+    \mathbb{E} f(i \mid R_t) - \mathbb{E} f(i \mid R_{t+1})
+    \;=\; \mathbb{E}\bigl[Z_{j_t} f(i \mid R_t)\bigr] \;=\; \Delta_t \;>\; 0.
+  \]
+\end{itemize}
+This second identity is critical because $f$ is non-monotone and $f(i \mid R_t(\omega))$ can be negative on individual outcomes.
+
+Next, because every realization of the type-$1$ block has \emph{exact} active count $\sum_{j=1}^{m} Z_j \equiv m/K$, averaging~\eqref{eq:small_gain} over all $m$ slots yields
+\[
+  \frac{1}{m} \sum_{j=1}^{m} D_t(e, j) \;=\; \frac{1}{K} \mathbb{E} f(i \mid R_t) \;\ge\; \frac{1}{K} \mathbb{E} f(i \mid R)
+\]
+for every admissible unused label $e$ of image $i$. Hence, whenever an unused label of image $i$ with $g_i > 0$ is admissible at step $t$, the algorithm cannot terminate and selects $\Delta_t \ge g_i / K$.
+
+Fix any threshold $v > 0$, let $D_v$ be the set of all $h$ labels of elements $i \in S$ with $g_i \ge v$, and let $t_v$ be the first step with $\Delta_{t_v} < v/K$ (or the total step count $L_S$ if all gains are at least $v/K$). At step $t_v$, no unused label in $D_v \setminus T_{t_v}$ is admissible, so $T_{t_v}$ is maximal inside $T_{t_v} \cup D_v$. Applying Lemma~\ref{lem:cap_max} to the fractional packing $y_e = K x_i / h$ yields
+\[
+  \sum_{i \in S : g_i \ge v} K x_i \;=\; y(D_v) \;\le\; y(T_{t_v} \cup D_v)
+  \;\le\; |T_{t_v}| \;=\; t_v \;\le\; \bigl|\{t : K \Delta_t \ge v\}\bigr|.
+\]
+Integrating over $v \in (0, \infty)$ and dividing by $K$ gives $x_S \cdot g_S \le \sum_{t=0}^{L_S - 1} \Delta_t = \mathbb{E} f(R) - f(\emptyset)$.
+\end{proof}
+
+Each small element $i \in S$ appears in at most $h$ labels, each active with marginal probability $1/K$, so $\Pr[i \in R] \le h/K = d$ by a union bound. For any $O \subseteq N$, write $O_S := O \cap S$ and $O_L := O \cap L$. Applying Lemma~\ref{lem:perturb} to $R \cup O$ with $D = O$, $b = 0$, $c' = d$, and expanding $O_S = \{i_1, \dots, i_r\}$ pointwise via diminishing returns (noting that any $i_u \in R$ contributes $0$ to both sides) yields
+\begin{equation}\label{eq:small_comp}
+  (1 - d) f(O) \;\le\; \mathbb{E} f(R \cup O)
+  \;\le\; \mathbb{E} f(R \cup O_L) + \sum_{i \in O_S} \mathbb{E} f(i \mid R)
+  \;\le\; \mathbb{E} f(R \cup O_L) + g_S \cdot \mathbf{1}_{O_S}.
+\end{equation}
+
+\section{Large coordinates and the observable \texorpdfstring{$4/9$}{4/9} comparison}\label{sec:large}
+
+Order the large coordinates $L = \{i_1, \dots, i_\ell\}$ so that $0 \le \mu_{i_1} \le \mu_{i_2} \le \dots \le \mu_{i_\ell} \le 1/4$, where $\mu_i := x_i(1 - x_i)$. Maintain two observable chains and, purely for analysis, one comparison chain:
+\[
+  L_0 := R, \qquad U_0 := R \cup L, \qquad M_0 := R \cup O_L.
+\]
+Inductively, before step $j \in \{1, \dots, \ell\}$ (processing $i := i_j$), the three random sets satisfy $L_{j-1} \subseteq M_{j-1} \subseteq U_{j-1}$, agree on $S \cup \{i_1, \dots, i_{j-1}\}$, and on $\{i_j, \dots, i_\ell\}$ have memberships $0$, $1$, and $o_r := \mathbf{1}[i_r \in O_L]$, respectively. Define the observable random marginals
+\[
+  A_j \;:=\; f(i \mid L_{j-1}), \qquad
+  C_j \;:=\; f(i \mid U_{j-1} \setminus \{i\}).
+\]
+For every allowed indicator $Z$ (either constant $0$ or the activity indicator of a single slot in block $b_i$), compute by exact finite enumeration over the active slot blocks
+\begin{equation}\label{eq:W_def}
+  W_j(Z) \;:=\; \mathbb{E}\bigl[x_i (1 - Z) A_j - (1 - x_i) Z C_j - Z A_j + \mu_i (1 - Z) C_j\bigr].
+\end{equation}
+Choose a deterministic minimizer $Z_j$ of $W_j(Z)$, assign $i$ to its chosen slot (if $Z_j \not\equiv 0$), update $L_j, U_j, M_j$ by replacing coordinate $i$ with $Z_j$ in all three chains, and record the field coordinate
+\begin{equation}\label{eq:g_large}
+  g_i \;:=\; \mathbb{E}\bigl[(1 - Z_j) A_j + Z_j C_j\bigr].
+\end{equation}
+Because $Z_j$ depends only on $L_{j-1}$ and $U_{j-1}$, the algorithm uses zero information about $O$. At termination, $L_\ell = U_\ell = M_\ell =: Y$.
+
+\begin{lemma}[Large-coordinate $4/9$ chain comparison]\label{lem:large_comp}
+At every step $j \in \{1, \dots, \ell\}$, the minimizer $Z_j$ satisfies $W_j(Z_j) \le 0$. Consequently, simultaneously for every $O \subseteq N$,
+\begin{equation}\label{eq:large_comp}
+  \mathbb{E} f(R \cup O_L) \;\le\; \frac{9}{4} \mathbb{E} f(Y) - \mathbb{E} f(R) + \langle g_L, \mathbf{1}_{O_L} - x_L \rangle.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $p := x_i/(1 + x_i)$. By~\eqref{eq:bi}, $b_i \ge K p$, so $\alpha := K p / b_i \in (0, 1]$. Consider the randomized choice of candidate $Z$ that picks a uniformly random slot from the $m$ slots of block $b_i$ with probability $\alpha$ and picks $Z \equiv 0$ with probability $1 - \alpha$. Fix \emph{any} realized configuration $\omega$ of all slot blocks (fixing $A_j(\omega)$ and $C_j(\omega)$). Because block $b_i$ contains exactly $m b_i / K$ active slots in realization $\omega$, the choice-expectation of $Z(\omega)$ is
+\[
+  \mathbb{E}_{\mathrm{choice}}[Z(\omega)] \;=\; \alpha \cdot \frac{m b_i / K}{m} \;=\; p,
+\]
+regardless of any prior elements assigned to block $b_i$. Substituting $\mathbb{E}_{\mathrm{choice}}[Z(\omega)] = p$ into~\eqref{eq:W_def} makes the pointwise coefficients of $A_j(\omega)$ and $C_j(\omega)$ vanish identically:
+\[
+  x_i(1 - p) - p \;=\; 0, \qquad
+  -(1 - x_i)p + \mu_i(1 - p) \;=\; 0.
+\]
+Hence $\mathbb{E}_{\mathrm{choice}}[W_j(Z)] = 0$, so the deterministic minimizer $Z_j$ satisfies $W_j(Z_j) \le 0$.
+
+Now fix $O \subseteq N$ and let $o_i := \mathbf{1}[i \in O_L]$. Since $L_{j-1} \subseteq M_{j-1} \setminus \{i\} \subseteq U_{j-1} \setminus \{i\}$ all omit $i$, diminishing returns gives $A_j \ge f(i \mid M_{j-1} \setminus \{i\}) \ge C_j$. Inspecting both cases $o_i = 1$ (where removing $i$ loses $f(i \mid M_{j-1} \setminus \{i\}) \le A_j$) and $o_i = 0$ (where adding $i$ loses $-f(i \mid M_{j-1}) \le -C_j$) gives pointwise
+\[
+  f(M_{j-1}) - f(M_j) \;\le\; o_i (1 - Z_j) A_j - (1 - o_i) Z_j C_j.
+\]
+Taking expectations, rewriting via~\eqref{eq:g_large}, and applying $W_j(Z_j) \le 0$ gives
+\begin{align*}
+  \mathbb{E}\bigl[f(M_{j-1}) - f(M_j)\bigr]
+  &\;\le\; (o_i - x_i) g_i + \mathbb{E}\bigl[x_i(1 - Z_j) A_j - (1 - x_i) Z_j C_j\bigr] \\
+  &\;\le\; (o_i - x_i) g_i + \mathbb{E}\bigl[Z_j A_j - \mu_i (1 - Z_j) C_j\bigr] \\
+  &\;=\; (o_i - x_i) g_i + \mathbb{E}\bigl[f(L_j) - f(L_{j-1})\bigr] + \mu_i \mathbb{E}\bigl[f(U_j) - f(U_{j-1})\bigr],
+\end{align*}
+using $f(L_j) - f(L_{j-1}) = Z_j A_j$ and $f(U_j) - f(U_{j-1}) = -(1 - Z_j) C_j$. Summing over $j = 1, \dots, \ell$, the lower increments telescope to $\mathbb{E} f(Y) - \mathbb{E} f(R)$. For the upper chain (setting $\tilde{U}_j := \mathbb{E} f(U_j) \ge 0$), summation by parts with $0 \le \mu_{i_1} \le \dots \le \mu_{i_\ell} \le 1/4$ yields
+\[
+  \sum_{j=1}^{\ell} \mu_{i_j} (\tilde{U}_j - \tilde{U}_{j-1})
+  \;=\; \mu_{i_\ell} \tilde{U}_\ell - \mu_{i_1} \tilde{U}_0 - \sum_{j=1}^{\ell - 1} (\mu_{i_{j+1}} - \mu_{i_j}) \tilde{U}_j
+  \;\le\; \frac{1}{4} \mathbb{E} f(Y)
+\]
+(holding trivially when $\ell = 0$). Combining the summed terms gives $\mathbb{E} f(R \cup O_L) - \mathbb{E} f(Y) \le \langle g_L, \mathbf{1}_{O_L} - x_L \rangle + \mathbb{E} f(Y) - \mathbb{E} f(R) + \frac{1}{4} \mathbb{E} f(Y)$, which is~\eqref{eq:large_comp}.
+\end{proof}
+
+Combining~\eqref{eq:small_charge}, \eqref{eq:small_comp}, and~\eqref{eq:large_comp} immediately establishes~\eqref{eq:master_comp} (in fact with an additional $-f(\emptyset) \le 0$ on the right-hand side). Moreover, every $g_i$ ($i \in S$) lies in $[0, nM]$ and every $g_i$ ($i \in L$) is an expectation of $A_j$ or $C_j$, so $|g_i| \le nM$ for all $i \in N$.
+
+\section{Coupling fixed counts to independent product slots}\label{sec:coupling}
+
+Retaining the exact slot assignments produced in Sections~\ref{sec:small} and~\ref{sec:large}, replace every block's fixed-count law with independent Bernoulli slots: each slot in a block of type $j$ is activated independently with probability $p = j/K$. Let $Y' \subseteq N$ denote the resulting union of images carried by active slots, and let $y \in [0, 1]^N$ be its marginal vector $y_i := \Pr[i \in Y']$.
+
+For $i \in L$, element $i$ occupies at most one slot (in block $b_i$), so $y_i \in \{0, b_i/K\}$. For $i \in S$, element $i$ occupies $l_i \le |T_{\{i\}}| \le h$ distinct small slots, so $y_i = 1 - (1 - 1/K)^{l_i} \le l_i/K \le |T_{\{i\}}|/K$. Summing over any $A \subseteq N$ and applying~\eqref{eq:cap_cond} yields $y(A) \le (|T_A| + b(A))/K \le r(A)$, so $y \in P$. Moreover, every coordinate $y_i$ is an integer multiple of $1/D_0$, where $D_0 := K^h = K^{q+1}$.
+
+\begin{lemma}[Fixed-count to independent Bernoulli coupling]\label{lem:coupling}
+The product-slot distribution $Y'$ satisfies $\mathbb{E} f(Y') \ge (1 - d)\,\mathbb{E} f(Y)$.
+\end{lemma}
+
+\begin{proof}
+Condition on the fixed-count configuration $S_{\mathrm{fix}}$, in which each type-$j$ block has $a_0 = m p = j q^2$ active slots and $m - a_0 = (K - j) q^2$ inactive slots ($p = j/K$). Independently for each block, draw $X \sim \mathrm{Bin}(m, p)$. If $X < a_0$, delete $a_0 - X$ uniformly chosen active slots; if $X > a_0$, add $X - a_0$ uniformly chosen inactive slots. By permutation symmetry of $S_{\mathrm{fix}}$, conditionally on $X = k$ the resulting $k$ active slots are uniformly distributed over $\binom{[m]}{k}$, so the unconditional law of the coupled slots is i.i.d.\ $\mathrm{Bernoulli}(p)$ across every block.
+
+Conditional on $S_{\mathrm{fix}}$, any fixed active slot in block $j$ is deleted with probability $\mathbb{E}(a_0 - X)_+ / a_0$, and any fixed inactive slot is added with probability $\mathbb{E}(X - a_0)_+ / (m - a_0)$. Since $\mathbb{E} X = a_0$, both numerators equal $\frac{1}{2}\mathbb{E}|X - a_0| \le \frac{1}{2}\sqrt{\mathrm{Var}(X)} = \frac{1}{2}\sqrt{mp(1 - p)}$ by Cauchy-Schwarz. Because $1 \le j \le K/2$ implies both $a_0 \ge q^2$ and $m - a_0 \ge (K/2)q^2 \ge q^2$, we obtain
+\[
+  \frac{\mathbb{E}(a_0 - X)_+}{a_0} \;\le\; \frac{1}{2\sqrt{a_0}} \;\le\; \frac{1}{2q} \;=\; \frac{d}{2},
+  \qquad
+  \frac{\mathbb{E}(X - a_0)_+}{m - a_0} \;\le\; \frac{1}{2\sqrt{m - a_0}} \;\le\; \frac{d}{2}.
+\]
+For the small block ($j = 1$), $a_0/(m - a_0) = 1/(K - 1)$, giving the sharper addition bound $\mathbb{E}(X - a_0)_+ / (m - a_0) \le d / (2(K - 1))$.
+
+Now condition on $S_{\mathrm{fix}}$ and apply Lemma~\ref{lem:perturb} on the original ground set $N$ with $D := Y(S_{\mathrm{fix}})$. For each $i \in D$, fix a single active witness slot containing $i$; losing $i$ requires deleting that slot, which has probability at most $d/2$. For each $i \notin D$, either $i \in L$ (occupying at most one inactive slot, added with probability at most $d/2$) or $i \in S$ (occupying at most $h$ inactive small slots, added with probability at most $h \cdot d/(2(K - 1)) = \frac{q+1}{q^2 + q - 1}\cdot\frac{d}{2} \le \frac{d}{2}$ for all $q \ge 3$). Thus Lemma~\ref{lem:perturb} gives $\mathbb{E}[f(Y') \mid S_{\mathrm{fix}}] \ge (1 - d)\,f(Y(S_{\mathrm{fix}}))$, and averaging over $S_{\mathrm{fix}}$ finishes the proof.
+\end{proof}
+
+\section{Self-contained integer SFM and deterministic rounding}\label{sec:rounding}
+
+To keep the algorithm completely self-contained without invoking external polynomial-time submodular minimization black boxes, we first record an elementary projected subgradient routine for bounded integer submodular functions.
+
+\begin{proposition}[Exact integer submodular minimization]\label{prop:sfm}
+Let $H : 2^{[s]} \to \mathbb{Z}$ be an integer-valued submodular function with $|H(A)| \le U$ for all $A \subseteq [s]$ ($U \in \mathbb{Z}_{\ge 1}$). Then a global minimizer of $H$ can be found deterministically using at most $(s + 1)(1 + s(1 + 4 s U^2)) = O(s^3 U^2)$ exact evaluations of $H$ and exact integer arithmetic of bit length $O(\log(s U))$.
+\end{proposition}
+
+\begin{proof}
+Set $M_0 := 1 + 4 s U^2$ and $\lambda := 1/M_0$, and initialize $z := 0 \in [0, 1]^s$. In each iteration, order coordinates $z_{\pi(1)} \ge \dots \ge z_{\pi(s)}$, evaluate $H$ on all $s + 1$ prefixes $C_k := \{\pi(1), \dots, \pi(k)\}$ ($0 \le k \le s$), form the integer subgradient $v_{\pi(k)} := H(C_k) - H(C_{k-1})$, and update $z \gets \clip_{[0, 1]^s}(z - \lambda v)$. By the marginal expansion in Lemma~\ref{lem:perturb}, $H(\emptyset) + v \cdot z$ is a convex combination of $\{H(C_k)\}_{k=0}^{s}$ and $H(\emptyset) + v \cdot \mathbf{1}_A \le H(A)$ for every $A \subseteq [s]$.
+
+Let $A^*$ be any global minimizer of $H$. Whenever no prefix $C_k$ is optimal, integrality of $H$ implies $H(C_k) \ge H(A^*) + 1$ for all $k$, whence $v \cdot (z - \mathbf{1}_{A^*}) \ge 1$. Since $|v_k| \le 2 U$ gives $\|v\|_2^2 \le 4 s U^2$ and clipping onto $[0, 1]^s$ is non-expansive,
+\[
+  \|\clip_{[0, 1]^s}(z - \lambda v) - \mathbf{1}_{A^*}\|_2^2
+  \;\le\; \|z - \mathbf{1}_{A^*}\|_2^2 - 2\lambda + \lambda^2 (4 s U^2)
+  \;<\; \|z - \mathbf{1}_{A^*}\|_2^2 - \lambda.
+\]
+Since initially $\|z - \mathbf{1}_{A^*}\|_2^2 \le s$, some prefix must hit $H(A^*)$ within $1 + s M_0$ iterations. Tracking $M_0 z \in \{0, 1, \dots, M_0\}^s$ keeps all arithmetic purely integral.
+\end{proof}
+
+Fixed membership ($i \in A$) and nonmembership ($j \notin A$) constraints are handled by substitution on the remaining $s - 2$ elements, preserving integer submodularity. For nested matroid minors formed by restrictions and contractions, maintaining the accumulated contracted set $K_{\mathrm{con}}$ yields $r'(B) = r(B \cup K_{\mathrm{con}}) - r(K_{\mathrm{con}})$ in $O(n)$ independence queries.
+
+We now adapt the extended multilinear rounding framework of Buchbinder and Feldman~\cite{BF25} to round $Y'$ deterministically without loss.
+
+\begin{lemma}[Deterministic lossless rounding from $b_0$ independent slots]\label{lem:rounding}
+Given a distribution $Y'$ supported on the union of sets carried by $b_0$ independent Bernoulli slots whose element marginals $y \in P$ have common denominator $D_0$, an independent set $I \in \mathcal{I}$ with $f(I) \ge \mathbb{E} f(Y')$ can be found deterministically in $2^{b_0} \poly(n, D_0)$ arithmetic operations and oracle queries.
+\end{lemma}
+
+\begin{proof}
+First adjoin $r(N)$ dummy elements $D_{\mathrm{dum}}$ and extend the matroid by declaring $J \subseteq N \cup D_{\mathrm{dum}}$ independent iff $J \cap N \in \mathcal{I}$ and $|J| \le r(N)$. Augmentation holds directly (augmenting by a real element if $|J_1 \cap N| < |J_2 \cap N|$ and by a dummy otherwise), with extended rank $r_{\mathrm{ext}}(A) = \min(r(N), r(A \cap N) + |A \cap D_{\mathrm{dum}}|)$. Extend $f$ by $f_{\mathrm{ext}}(J) := f(J \cap N)$, and assign the missing mass $r(N) - y(N) \ge 0$ (an integer multiple of $1/D_0$) to dummies using $\lfloor r(N) - y(N) \rfloor$ deterministic dummies and at most one fractional dummy with its own independent Bernoulli coin. The extended marginal vector $y$ now lies in the base polytope of the extended matroid ($y(A) \le r_{\mathrm{ext}}(A)$ for all $A$ and $y(N \cup D_{\mathrm{dum}}) = r(N)$) with common denominator $D_0$.
+
+Define the \emph{decoupling} operation for an element $i$: erase $i$ from all shared slots and assign $i$ a fresh independent Bernoulli coin of probability $y_i$. Letting $J$ be the old indicator of $i$ and $T$ the random set of all other elements, both $J$ and $T$ are coordinatewise nondecreasing functions of the independent slot and coin bits, so $f_{\mathrm{ext}}(i \mid T)$ is nonincreasing by submodularity. By Harris's inequality (proved inductively on one independent bit at a time via the law of total covariance), $\Cov(J, f_{\mathrm{ext}}(i \mid T)) \le 0$, so replacing $\mathbb{E}[J f_{\mathrm{ext}}(i \mid T)]$ by $(\mathbb{E} J)(\mathbb{E} f_{\mathrm{ext}}(i \mid T))$ never decreases expected value and preserves all marginals and monotonicity for future decouplings.
+
+We now round recursively on the current matroid minor $\mathcal{M}'$ with ground set $E'$ and base-polytope point $y|_{E'}$ (maintaining the invariant that $E'$ contains at most one decoupled fractional singleton coin; this holds at the root because at most one dummy is fractional):
+\begin{enumerate}
+  \item If $y|_{E'}$ is integral, stop: its support is a basis of $\mathcal{M}'$ and contains zero fractional coins.
+  \item Otherwise, since $y(E') = r'(E') \in \mathbb{Z}$, at least two elements of $E'$ are fractional. Select two fractional elements $i, j \in E'$, including the unique decoupled fractional coin in $E'$ if one exists, and decouple $i$ and/or $j$ if not already decoupled.
+  \item Conditioning on all other random bits (leaving $T$ fixed), moving $(y_i, y_j)$ along $e_i - e_j$ to $(y_i + \delta, y_j - \delta)$ changes the expected objective by a quadratic in $\delta$ whose $\delta^2$ coefficient is $-(f_{\mathrm{ext}}(T \cup \{i,j\}) - f_{\mathrm{ext}}(T \cup \{i\}) - f_{\mathrm{ext}}(T \cup \{j\}) + f_{\mathrm{ext}}(T)) \ge 0$, hence convex. Compute the two extreme feasible shifts
+  \[
+    \delta_+ := \min\{r'(A) - y(A) : A \subseteq E',\, i \in A,\, j \notin A\}, \qquad
+    \delta_- := \min\{r'(A) - y(A) : A \subseteq E',\, j \in A,\, i \notin A\}
+  \]
+  using Proposition~\ref{prop:sfm} on $D_0(r'(A) - y(A))$ (bounded by $D_0 \cdot 2n$). Checking $A = \{i\}$ and $A = E' \setminus \{j\}$ guarantees $y_i + \delta_+ \le 1$ and $y_j - \delta_+ \ge 0$ (and symmetrically for $\delta_-$), and both shifts preserve the denominator $D_0$. Evaluate the global expected objective (retaining all other slots and earlier decisions) at both endpoints and move to the better one, obtaining a nonempty proper tight set $C \subsetneq E'$ separating $i$ and $j$ with $y'(C) = r'(C)$.
+  \item Split $\mathcal{M}'$ into the restriction $\mathcal{M}'|C$ and contraction $\mathcal{M}'/C$: both receive valid base-polytope points ($y'(B) \le r'(B \cup C) - r'(C)$ on $E' \setminus C$), and because $C$ separates $i$ and $j$, each child inherits at most one decoupled fractional coin. Recurse on the \emph{smaller} child first, then on the larger child.
+\end{enumerate}
+Because every split shrinks the ground set, there are at most $4n$ recursive calls. When recursing into a smaller child, its size drops by at least a factor of $2$, while the waiting larger sibling holds at most one live decoupled coin; once the smaller child finishes, all its coordinates are deterministic ($0$ or $1$) and hold zero live coins. Hence at every instant during the recursion, the total number of live independent Bernoulli bits is at most $b_0 + \lfloor \log_2(2n) \rfloor + 2$. Exact expectation evaluation over all $2^{b_0 + \lfloor \log_2(2n) \rfloor + 2} \le 8n \cdot 2^{b_0}$ bit assignments therefore takes $2^{b_0} \poly(n, D_0)$ operations and oracle queries, with outcome denominators dividing $K^{b_0} D_0^{\lfloor \log_2(2n) \rfloor + 2}$ (bit length $O(b_0 \log K + \log n \cdot \log D_0)$). Concatenating the integral bases of all leaves gives a basis of the extended matroid; discarding $D_{\mathrm{dum}}$ yields $I \in \mathcal{I}$ with $f(I) \ge \mathbb{E} f(Y')$.
+\end{proof}
+
+Applying Lemmas~\ref{lem:coupling} and~\ref{lem:rounding} to $Y$ at state $x$ yields a deterministic independent set $I_x \in \mathcal{I}$ with $f(I_x) \ge (1 - d)\,\mathbb{E} f(Y)$ using $b_0 \le K^2 q^2 = O(q^6)$ slots and $D_0 = K^{q+1} = 2^{O(q \log q)}$.
+
+\section{Deterministic approximate projection and proof of Theorem~\ref{thm:main}}\label{sec:proj}
+
+\begin{lemma}[Deterministic online linear optimization on $P$]\label{lem:proj}
+Let $d = 1/q$, $G^2 := n^3$, $\lambda := d/G^2$, $\eta := \lambda d / 4$, and $T := \lceil 2n / (\lambda d) \rceil = 2 n^4 q^2$. Initialize $x_1 := 0 \in P$. If at each round $t = 1, \dots, T$ an arbitrary vector $v_t \in \mathbb{R}^N$ with $\|v_t\|_2^2 \le G^2$ is observed and $x_{t+1} \in P$ is computed from $z_t := x_t + \lambda v_t$ via Frank-Wolfe iterations $p \gets (1 - \eta/n)p + (\eta/n) u$ ($u \in \arg\max_{u \in P} \langle z_t - p, u \rangle$) starting at $p = x_t$ until $\max_{u \in P} \langle z_t - p, u - p \rangle \le \eta$, then each projection finishes in at most $16 n^4 q^2$ greedy calls and every $o \in P$ satisfies
+\begin{equation}\label{eq:regret}
+  \frac{1}{T} \sum_{t=1}^{T} \langle v_t, o - x_t \rangle \;\le\; d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At any Frank-Wolfe step with $\Delta := \langle z_t - p, u - p \rangle > \eta$, putting $\alpha := \eta/n \in (0, 1)$ and noting $\|u - p\|_2^2 \le n$ yields
+\[
+  \frac{1}{2}\|p + \alpha(u - p) - z_t\|_2^2 - \frac{1}{2}\|p - z_t\|_2^2
+  \;=\; -\alpha \Delta + \frac{\alpha^2}{2}\|u - p\|_2^2
+  \;\le\; -\frac{\eta^2}{n} + \frac{\eta^2}{2n} \;=\; -\frac{\eta^2}{2n}.
+\]
+Because the initial value is $\frac{1}{2}\|x_t - z_t\|_2^2 = \frac{1}{2}\lambda^2\|v_t\|_2^2 \le \frac{1}{2}\lambda^2 G^2$, the inner loop halts within at most $n \lambda^2 G^2 / \eta^2 = 16 n G^2 / d^2 = 16 n^4 q^2$ steps.
+
+At termination, for any fixed $o \in P$, the stopping condition $\langle z_t - x_{t+1}, o - x_{t+1} \rangle \le \eta$ gives
+\[
+  \|z_t - o\|_2^2 \;=\; \|z_t - x_{t+1}\|_2^2 + \|x_{t+1} - o\|_2^2 - 2\langle z_t - x_{t+1}, o - x_{t+1} \rangle
+  \;\ge\; \|x_{t+1} - o\|_2^2 - 2\eta.
+\]
+Expanding $\|z_t - o\|_2^2 = \|x_t - o\|_2^2 - 2\lambda \langle v_t, o - x_t \rangle + \lambda^2 \|v_t\|_2^2$, rearranging, summing over $t = 1, \dots, T$, and dividing by $2\lambda T$ yields
+\[
+  \frac{1}{T} \sum_{t=1}^{T} \langle v_t, o - x_t \rangle
+  \;\le\; \frac{\|x_1 - o\|_2^2}{2\lambda T} + \frac{\lambda G^2}{2} + \frac{\eta}{\lambda}
+  \;\le\; \frac{n}{2\lambda T} + \frac{d}{2} + \frac{d}{4} \;\le\; d. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+In each round $t = 1, \dots, T$ of Lemma~\ref{lem:proj}, execute Sections~\ref{sec:small}--\ref{sec:rounding} at state $x_t \in P$ to produce the random set $Y_t$, the field $g_t$, and the rounded independent set $I_{x_t} \in \mathcal{I}$, and pass $v_t := g_t / M$ to Lemma~\ref{lem:proj}. Since $|(g_t)_i| \le n M$, we have $\|v_t\|_2^2 \le n^3 = G^2$. Let $O \in \mathcal{I}$ achieve $f(O) = V$ and set $o := \mathbf{1}_O \in P$. Averaging~\eqref{eq:master_comp} over $t = 1, \dots, T$ and applying~\eqref{eq:regret} with $M \le V$ gives
+\[
+  (1 - d) V \;\le\; \frac{9}{4} \cdot \frac{1}{T} \sum_{t=1}^{T} \mathbb{E} f(Y_t) + d M
+  \;\le\; \frac{9}{4} \cdot \frac{1}{T} \sum_{t=1}^{T} \mathbb{E} f(Y_t) + d V,
+\]
+whence $\frac{1}{T} \sum_{t=1}^{T} \mathbb{E} f(Y_t) \ge \frac{4}{9}(1 - 2d) V$. By Lemmas~\ref{lem:coupling} and~\ref{lem:rounding}, each round satisfies $f(I_{x_t}) \ge (1 - d)\,\mathbb{E} f(Y_t)$, so returning $I^* := \arg\max_{1 \le t \le T} f(I_{x_t}) \in \mathcal{I}$ certifies
+\[
+  f(I^*) \;\ge\; \frac{1}{T} \sum_{t=1}^{T} f(I_{x_t})
+  \;\ge\; \frac{4}{9}(1 - d)(1 - 2d) V \;=\; R_q V.
+\]
+
+For runtime and bit complexity, each of the $T = 2 n^4 q^2$ rounds performs at most $K n$ small-greedy steps, at most $n$ large-coordinate steps, one rounding call of Lemma~\ref{lem:rounding}, and at most $16 n^4 q^2$ greedy projection steps. Since $b_0 \le K^2 q^2 = O(q^6)$ and $D_0 = K^{q+1} = 2^{O(q \log q)}$, every round runs in $2^{O(q^6)} \poly(n, q)$ exact arithmetic operations and oracle queries. Across all $T$ rounds, the Frank-Wolfe projection performs at most $32 n^8 q^4$ convex updates with fixed rational step $\alpha = 1/(4 n^4 q^2)$, so the bit length of $x_t$ grows linearly in the update count (bounded by $O(n^8 q^4 \log(nq))$), while slot and rounding denominators depend only on $K$, $D_0$, and $\log n$ (never on the bit length of $x_t$). Hence for rational value-oracle answers of polynomial bit length, total bit complexity is polynomial in $n$ for every fixed $q$. Finally, $4/9 - R_q = \frac{4}{9}(3/q - 2/q^2) < 4/(3q)$, so $q \ge \max(3, \lceil 4/(3\varepsilon) \rceil)$ guarantees $R_q \ge 4/9 - \varepsilon$.
+\end{proof}
+
+\section{Exact verification and literature audit replays}\label{sec:repro}
+
+The standalone verification script \texttt{verify\_submodular.py} (SHA-256 \texttt{cd668248\allowbreak 1854e9a9\allowbreak 810e93a5\allowbreak 168e0801\allowbreak d9f32d78\allowbreak 47377d0f\allowbreak d48e6b02\allowbreak 43de1b68}) uses only the Python~3.10+ standard library, enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, contains zero floating-point literals or operations and zero \texttt{assert} statements (every check invokes \texttt{require}, raising \texttt{ArithmeticError} even under \texttt{-O}), and runs via
+\begin{verbatim}
+python3 -I -B verify_submodular.py
+python3 -I -B -O verify_submodular.py
+\end{verbatim}
+on Linux in approximately $1.7\,\mathrm{s}$ (peak RSS $14.6\,\mathrm{MiB}$, $173{,}064$ exact checks, $0$ failures). It certifies:
+\begin{enumerate}
+  \item \emph{Exact algebraic and budget certificates for Theorem~\ref{thm:main}:} polynomial identities over $\mathbb{Q}[x]$ for the lower/upper chain cancellations $x(1 + x - x) - x = 0$, $\mu(1 + x - x) - (1 - x)x = 0$, the square slack $1 - 4\mu = (1 - 2x)^2$, the reservation factorization $K x^2 - (1 + x) = (q x - 1)(h x + 1)$, exact fixed-count and duplicate-union coupling bounds, regret and projection budgets, and $R_{30000} = 449955001/1012500000 > 1111/2500$ ($R_{30000} - 401/1000 > 43/1000$).
+  \item \emph{Finite end-to-end algorithmic replays:} exact $q = 3$ hypergeometric coupling checks across all block types; $256$ exhaustive comparisons of Proposition~\ref{prop:sfm} against brute-force minima; $94$ full small-plus-large comparison, coupling, and extended pipage rounding replays across uniform, partition, and binary matroids (checking~\eqref{eq:master_comp} against all $2^n$ comparators $O \subseteq N$) plus $4$ independent adversarial $K_4$ graphic-matroid non-monotone stress tests on $n = 6$ elements; and a complete $288$-round projected trajectory replay at $q = 3$ with threshold crossing attaining the optimum.
+  \item \emph{Exact rational verification of the October--November 2026 frontier constants:} rigorous alternating-series and integer-square-root enclosures confirming $a = 2\sqrt{3} - 3 \in (0.46410161, 0.46410162)$, $2(e^{-1/2} - e^{-1}) \in (0.47730243, 0.47730244)$, the three-component $8/17$ symmetry gap, and the four-component cardinality symmetry gap $B \in (0.47043868, 0.47043869)$ with explicit finite rational witness at $N = 10^{11}$ and exhaustive submodularity checks over all $1{,}024$ directed cuts on $5$ elements and the $10$-element four-component gadget.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{AD26}
+V.~Aggarwal and D.~Du, \emph{A $(2\sqrt{3} - 3)$-approximation for online and offline non-monotone DR-submodular maximization}, preprint, \href{https://arxiv.org/abs/2610.21072}{arXiv:2610.21072v3} (23 November 2026).
+
+\bibitem{AL26}
+V.~Aggarwal and Y.~Lu, \emph{Geometry-dependent online and offline approximation for non-monotone DR-submodular maximization}, preprint, \href{https://arxiv.org/abs/2610.00545}{arXiv:2610.00545v3} (24 October 2026).
+
+\bibitem{BF19}
+N.~Buchbinder and M.~Feldman, \emph{Constrained submodular maximization via a nonsymmetric technique}, Mathematics of Operations Research \textbf{44} (2019), no.~3, 988--1005.
+
+\bibitem{BF24}
+N.~Buchbinder and M.~Feldman, \emph{Constrained submodular maximization via new bounds for DR-submodular functions}, in Proceedings of the 56th Annual ACM Symposium on Theory of Computing (STOC 2024), ACM, New York, 2024, pp.~1820--1831.
+
+\bibitem{BF25}
+N.~Buchbinder and M.~Feldman, \emph{Extending the extension: deterministic algorithm for non-monotone submodular maximization}, in Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025), \href{https://arxiv.org/abs/2409.14325}{arXiv:2409.14325}.
+
+\bibitem{CGLSZ26}
+S.~Chen, Y.~Gao, K.~Lin, X.~Sun, and J.~Zhang, \emph{Deterministic algorithm for non-monotone submodular maximization under matroid and knapsack constraints}, preprint, \href{https://arxiv.org/abs/2603.11996}{arXiv:2603.11996v2} (12 March 2026).
+
+\bibitem{CLSZ26}
+S.~Chen, K.~Lin, X.~Sun, and J.~Zhang, \emph{A deterministic $0.401$-approximation for non-monotone submodular maximization under matroid constraints}, preprint, \href{https://arxiv.org/abs/2610.16785}{arXiv:2610.16785v1} (12 October 2026).
+
+\bibitem{EN16}
+A.~Ene and H.~L.~Nguyen, \emph{Constrained submodular maximization: beyond $1/e$}, in Proceedings of the 57th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2016), IEEE, 2016, pp.~248--257.
+
+\bibitem{FK26}
+M.~Feldman and A.~Kuhnle, \emph{Stronger hardness for submodular maximization subject to a matroid constraint}, preprint, \href{https://arxiv.org/abs/2610.07387}{arXiv:2610.07387v2} (5 October 2026).
+
+\bibitem{FNS11}
+M.~Feldman, J.~Naor, and R.~Schwartz, \emph{A unified continuous greedy algorithm for submodular maximization}, in Proceedings of the 52nd Annual IEEE Symposium on Foundations of Computer Science (FOCS 2011), IEEE, 2011, pp.~570--579.
+
+\bibitem{LMNS09}
+J.~Lee, V.~S.~Mirrokni, V.~Nagarajan, and M.~Sviridenko, \emph{Non-monotone submodular maximization under matroid and knapsack constraints}, in Proceedings of the 41st Annual ACM Symposium on Theory of Computing (STOC 2009), ACM, New York, 2009, pp.~323--332.
+
+\bibitem{OV11}
+S.~Oveis~Gharan and J.~Vondr\'ak, \emph{Submodular maximization by simulated annealing}, in Proceedings of the 22nd Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2011), SIAM, 2011, pp.~1098--1116.
+
+\bibitem{Qi24}
+B.~Qi, \emph{On maximizing sums of non-monotone submodular and linear functions}, Algorithmica \textbf{86} (2024), 1080--1134.
+
+\bibitem{Vondrak13}
+J.~Vondr\'ak, \emph{Symmetry and approximability of submodular maximization problems}, SIAM Journal on Computing \textbf{42} (2013), no.~1, 265--304.
+
+\end{thebibliography}
+
+\end{document}
