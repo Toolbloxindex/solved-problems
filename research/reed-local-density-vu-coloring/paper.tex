@@ -1,0 +1,818 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Alin}{A_{\mathrm{lin}}}
+\newcommand{\Blin}{B_{\mathrm{lin}}}
+
+\hypersetup{
+  pdftitle={Priority Witnesses, Neighborhood Matchings, and Improved Bounds for Locally Sparse Coloring, Reed's Conjecture, and Vu's Conjecture},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={graph coloring, locally sparse graphs, Reed's conjecture, Vu's conjecture, Lovasz local lemma, random priority coloring}
+}
+
+\title[Priority witnesses and neighborhood matchings in graph coloring]{Priority Witnesses, Neighborhood Matchings, and Improved Bounds for Locally Sparse Coloring, Reed's Conjecture, and Vu's Conjecture}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C15; Secondary 05D40}
+\keywords{graph coloring, locally sparse graphs, Reed's conjecture, Vu's conjecture, random priority coloring, Lov\'asz local lemma}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite algebraic, polynomial, and combinatorial certificate is checked in exact rational arithmetic by the bundled standalone Python script \texttt{verify\_reed\_local\_density.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish sharper asymptotic upper bounds on the chromatic number of graphs of large maximum degree $\Delta$ under local edge-density, adjacent-pair codegree, and clique-number constraints, using two disjoint priority-reuse witnesses inside an iterative random-priority coloring framework together with a weighted complement-matching obstruction for critical subgraphs. First, if every neighborhood induces at most $(1-s)\binom{\Delta}{2}$ edges, we prove $\chi(G) \le (1-\max\{A(s),P(s)\}+\iota)\Delta$ uniformly in $s \in [0,1]$, where $A(s)=\max\{A_0(s),A_1(s)\}$ strictly improves $s/2 - s^{3/2}/6$ on all $0<s\le 1$, eliminates the negative $s^{3/2}$ term near $s=0$ via $A_1(s)=s/2-s^2/8-7s^{5/2}/16$, reaches $A(1)=13/36$ from the priority witnesses alone, and approaches full saving $P(s)\to 1$ as $s\to 1$; we also establish unrestricted list-coloring saving $\max\{L(s),P(s)\}$ with $L(s)=s(315-82s)/1000$, and the full ordinary curves for list assignments of subexponential color-component multiplicity. Second, requiring only adjacent-pair codegrees $|N(u)\cap N(v)|\le (1-h)\Delta$, we prove $\chi(G)\le(1-\max\{C(h),A(h),P(h)\}+\iota)\Delta$ with $C(h)=h/(1+2h)+h^2(2h-1)_+/36$, completely removing the previous $(2h)^{3/2}$ penalty. Third, we prove unconditionally and self-containedly that $\chi(G)\le \lceil(1-z)(\Delta+1)+z\omega(G)\rceil$ with $z=3661/25000=0.14644$ for all sufficiently large $\Delta$, together with the unrounded half bound $\chi(G)\le (\Delta+1)-\lceil (\Delta+1-\omega(G))/2\rceil$ whenever $\Delta+1-\omega(G)\le (\Delta+1)/400000$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+All graphs in this paper are finite and simple. A proper coloring assigns distinct colors to the endpoints of every edge. We denote by $\chi(G)$ the chromatic number of $G$, and by $\chi_\ell(G)$ the list chromatic number (choice number), that is, the least integer $k$ such that every assignment of lists of size $k$ admits a proper coloring from the lists. We write $\Delta=\Delta(G)$ for the maximum degree, $\omega=\omega(G)$ for the clique number, and $e(H)$ for the number of edges of a graph $H$. Neighborhoods $N(v)$ are open unless brackets $N[v]=N(v)\cup\{v\}$ denote closed neighborhoods.
+
+Write $x_+=\max(x,0)$ and define, for $s,h\in[0,1]$,
+\begin{align}
+ A_0(s) &= \frac{s}{2+s-s(1-4s)_+^2/4} + \frac{s(2s-1)_+^2}{36}, &
+ A_1(s) &= \frac{s}{2} - \frac{s^2}{8} - \frac{7s^{5/2}}{16}, \label{eq:Adef}\\
+ C(h) &= \frac{h}{1+2h} + \frac{h^2(2h-1)_+}{36}, &
+ L(s) &= \frac{s(315-82s)}{1000}, \label{eq:CLdef}
+\end{align}
+and $A(s)=\max\{A_0(s),A_1(s)\}$. For the sparse-end regime, define for each integer $j\ge 2$ the explicit positive constants
+\begin{equation}\label{eq:Pdef}
+ c_j = (4j\,3^{2j})^{-1},\qquad
+ t_j = \frac{64}{c_j^2},\qquad
+ d_j = \frac{c_j^4}{10^5 t_j^2},\qquad
+ P(s) = \sup\bigl(\{0\}\cup\{1-1/j : 1-s\le d_j\}\bigr).
+\end{equation}
+
+Our first main theorem improves the asymptotic coloring bounds for graphs of bounded local edge density and bounded adjacent-pair codegree.
+
+\begin{theorem}\label{thm:local}
+Let $\Delta=\Delta(G)$. Each of the following bounds with $+\iota$ holds for every $\iota>0$ and all sufficiently large $\Delta$, uniformly in the density parameter $s\in[0,1]$ or $h\in[0,1]$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item If $e(G[N(v)])\le (1-s)\binom{\Delta}{2}$ for every $v\in V(G)$, then
+ \[
+  \chi(G)\le \bigl(1-\max\{A(s),P(s)\}+\iota\bigr)\Delta,\qquad
+  \chi_\ell(G)\le \bigl(1-\max\{L(s),P(s)\}+\iota\bigr)\Delta.
+ \]
+ \item If $|N(u)\cap N(v)|\le (1-h)\Delta$ for every edge $uv\in E(G)$, then
+ \[
+  \chi(G)\le \bigl(1-\max\{C(h),A(h),P(h)\}+\iota\bigr)\Delta.
+ \]
+ Moreover, the $P(h)$ and $L(h)$ bounds hold for unrestricted list coloring up to the same additive tolerance $+\iota\Delta$.
+ \item All ordinary-coloring bounds in \textup{(i)} and \textup{(ii)} also hold for list assignments in which every color occurs at most $\Delta^b$ times for any fixed $b>0$ (allowing the threshold on $\Delta$ to depend on $b$). More generally, a uniform multiplicity bound $\exp(o(\Delta))$ suffices, even when imposed separately on each connected component induced by the vertices whose lists contain a given color.
+\end{enumerate}
+\end{theorem}
+
+We do not claim the full ordinary curves $A(s)$ and $C(h)$ for unrestricted list assignments; Section~\ref{sec:iteration} identifies the exact role of the multiplicity bound in global palette partitioning.
+
+Our second main theorem gives a completely self-contained and unconditional advance on Reed's conjecture~\cite{Reed1998}, including an explicit self-contained large-clique threshold.
+
+\begin{theorem}\label{thm:reed}
+Put $D=\Delta+1$, $b=D-\omega(G)$, and $z=3661/25000=0.14644$. For all sufficiently large $\Delta$,
+\[
+ \chi(G)\le D - \lfloor zb\rfloor = \bigl\lceil (1-z)(\Delta+1) + z\omega(G)\bigr\rceil.
+\]
+Moreover, if $b\le D/400000$, then
+\[
+ \chi(G)\le D - \lceil b/2\rceil = \left\lfloor\frac{\Delta+1+\omega(G)}{2}\right\rfloor.
+\]
+In particular, the unrounded half bound $\chi(G)\le \frac{1}{2}(\Delta+1+\omega(G))$ holds whenever $\omega(G)\ge (1-1/500000)\Delta$ and $\Delta$ is sufficiently large.
+\end{theorem}
+
+\subsection*{Context and comparison with prior benchmarks}
+
+The local-density program originates in Molloy and Reed~\cite{MolloyReed1997} and was successively sharpened by Bruhn and Joos~\cite{BruhnJoos2018}, Bonamy, Perrett, and Postle~\cite{BonamyPerrettPostle2022}, and Hurley, de Joannis de Verclos, and Kang~\cite{HJK2022}. In~\cite{HJK2022}, the authors proved $\chi(G)\le (1-\varepsilon_{\mathrm{HJK}}(s)+\iota)\Delta$ with $\varepsilon_{\mathrm{HJK}}(s)=s/2-s^{3/2}/6$ (Theorem~1.2 of~\cite{HJK2022}), deduced $\chi(G)\le \lceil 0.881(\Delta+1)+0.119\omega(G)\rceil$ conditionally upon an unrefereed criticality result of Delcourt and Postle~\cite{DelcourtPostle2017} together with Reed's large-clique theorem~\cite{Reed1998} (Theorem~1.10 of~\cite{HJK2022}; unconditionally their framework yields $0.113$), and established progress toward Vu's conjecture~\cite{Vu2002} with codegree saving $\max\{h/(1+2h)-(2h)^{3/2},\varepsilon_{\mathrm{HJK}}(h)\}$ (Theorem~1.12 of~\cite{HJK2022}). Table~\ref{tab:comparison} summarizes the improvements obtained by Theorems~\ref{thm:local} and~\ref{thm:reed}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & Prior benchmark~\cite{HJK2022,Reed1998} & Present work (Theorems~\ref{thm:local}--\ref{thm:reed}) \\
+\midrule
+Local edge density ($s$-sparse) & $s/2 - s^{3/2}/6$ (value $1/3$ at $s=1$) & $\max\{A_0,A_1,P\}$ ($A(1)=13/36$, $P(1)=1$) \\
+Small-$s$ expansion ($s\to 0$) & $s/2 - s^{3/2}/6$ & $s/2 - s^2/8 - 7s^{5/2}/16$ (no $s^{3/2}$ loss) \\
+Edge codegree (Vu regime) & $\max\{\frac{h}{1+2h}-(2h)^{3/2},\,\frac{h}{2}-\frac{h^{3/2}}{6}\}$ & $\max\{C,A,P\}$, $C(h)=\frac{h}{1+2h}+\frac{h^2(2h-1)_+}{36}$ \\
+Reed's conjecture ($z$ coeff.) & $0.119$ (cond.\ on~\cite{DelcourtPostle2017}); $0.113$ (uncond.) & $3661/25000 = 0.14644$ (unconditional) \\
+Large-clique half bound & $\omega\ge (1-10^{-8})\Delta$~\cite{Reed1998} & $b\le D/400000$ ($\omega\ge (1-1/500000)\Delta$) \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Quantitative comparison against the prior benchmarks of~\cite{HJK2022,Reed1998}. All constants in the present work are proved self-containedly without invoking~\cite{DelcourtPostle2017} or external large-clique thresholds.}
+\label{tab:comparison}
+\end{table}
+
+We record the elementary analytic comparisons with~\cite{HJK2022} and with the clique lower bounds. For $0<s<1$, writing $x=\sqrt{s}$ gives
+\begin{equation}\label{eq:hjk-gap}
+ \frac{s}{2+s} - \left(\frac{s}{2}-\frac{s^{3/2}}{6}\right)
+ = \frac{x^3(1-x)(2-x)}{6(2+x^2)} > 0.
+\end{equation}
+At $s=1$, we have $A(1)=C(1)=13/36>1/3$ purely from the priority witnesses, while $P(1)=1$ (matching the asymptotic Johansson--Molloy scale~\cite{Johansson1996,Molloy2019} up to $\iota\Delta$). For adjacent-pair codegree, $C(h)\ge h/(1+2h)$ strictly dominates the first branch $h/(1+2h)-(2h)^{3/2}$ of~\cite{HJK2022} for every $h>0$, and the first summand $h/(1+2h)$ alone exceeds $h/2$ throughout $0<h<1/2$. As $s\to 0$, $A(s)=A_1(s)=s/2-s^2/8-7s^{5/2}/16$ beats $A_0(s)=s/2-3s^2/16+O(s^3)$, and $C(h)=h-2h^2+O(h^3)$. There cannot be a uniform positive absolute separation down to $s=0$ or $h=0$.
+
+For fixed $0<s<1$, a clique of order $m=\lfloor\sqrt{1-s}\,\Delta\rfloor$ with private pendant leaves attached to each clique vertex to bring its degree to $\Delta$ is $s$-sparse for large $\Delta$, since $(m-1)(m-2)\le (1-s)\Delta(\Delta-1)$ for $m\ge 2$. This yields the universal upper limit $1-\sqrt{1-s}=s/2+s^2/8+O(s^3)$ on any saving function, though it does not fix the sign of the optimal quadratic term. For sanity checks, $A_1(s)\le s/2$ directly, $A_0(s)\le s/2$ because on $s\ge 1/2$ we have $1/2-1/(2+s)\ge 1/10>1/36$, $C(h)\le h$ (matching a clique of order $\lfloor(1-h)\Delta\rfloor+1$ plus a disjoint star), and $P(s)\le 1-\sqrt{1-s}$ since $d_j\le j^{-2}$.
+
+\subsection*{Overview of the proof}
+
+We use the priority-and-palette scheme of~\cite{HJK2022} and adapt the complement-matching obstruction of Kelly and Postle~\cite{KellyPostle2020} (Section~4) to obtain a completely self-contained proof. Section~\ref{sec:prob} proves the two local probability tools we require: conditional avoidance (Lov\'asz local lemma) and a Freedman exposure bound, together with a truncated priority-round concentration lemma. Section~\ref{sec:witnesses} introduces two disjoint priority-reuse witnesses after splitting outside blockers into private copies: the first witness yields a kernel $1/(1+a_u+a_v)$ depending on both complement degrees of a missing edge, and the second witness captures ordered complement triangles when the earliest candidate fails against a private blocker. Section~\ref{sec:eval} evaluates these witnesses to obtain $A_0$, $A_1$, $C$, and $L$. Section~\ref{sec:iteration} turns the witness bounds into full colorings via regularizing completions, color-clone graphs, persistent weighted tracking, global palette partitioning for bounded-multiplicity lists, and an independent hard-core Gibbs proof of $P(s)$. Section~\ref{sec:reed} proves the complement-matching lemma, derives a quadratic complement-edge density floor for vertex-minimal obstructions and their padded neighborhoods, applies independent vertex thinning with rate $r_0=4/5$ to control the exact bilinear form appearing in a supporting inequality for $1/(1+a+b)$, and closes Theorem~\ref{thm:reed} for all $\alpha=1-\omega/D\ge 1/400000$. Sections~\ref{sec:clusters}, \ref{sec:rempairs}, and~\ref{sec:cores} give a self-contained large-clique extension argument for $b\le D/400000$: extracting large-clique clusters with maximum complement matchings, peeling the original remainder before adding heavy-contact conflicts, running a two-stage randomized coloring of the unpeeled remainder and matched pairs to cap saturated colors per core, and filling all cores simultaneously via random bijections and a clique local lemma. Section~\ref{sec:checks} summarizes the independent exact rational certificates.
+
+\section{Two local probability tools}\label{sec:prob}
+
+Throughout the paper a trial may be a vector of random choices. We state and prove the exact versions of local avoidance and martingale concentration required in later sections.
+
+\begin{lemma}[Avoidance]\label{lem:avoid}
+Let $\mathcal{E}$ be a finite family of bad events and let $\Gamma$ be a dependency graph on $\mathcal{E}$ of maximum degree at most $d$. Suppose that for every $E\in\mathcal{E}$ and every subfamily $\mathcal{N}\subseteq\mathcal{E}$ consisting solely of nonneighbors of $E$ in $\Gamma$, one has $\Prob(E\mid\bigcap_{F\in\mathcal{N}}\overline{F})\le p$ whenever $\Prob(\bigcap_{F\in\mathcal{N}}\overline{F})>0$. If $p\le 1/(4(d+1))$, then $\Prob(\bigcap_{E\in\mathcal{E}}\overline{E})>0$.
+\end{lemma}
+
+\begin{proof}
+We prove by induction on $|S|$ that for every $S\subseteq\mathcal{E}$ we have $\Prob(\bigcap_{F\in S}\overline{F})>0$, and for every $E\in\mathcal{E}\setminus S$ we have $\Prob(E\mid\bigcap_{F\in S}\overline{F})\le 2p$. The base case $S=\emptyset$ is immediate since $p\le 1/4$. For $|S|\ge 1$, write $S=S_1\cup S_2$ where $S_1=S\cap N_\Gamma(E)$ has size at most $d$ and $S_2=S\setminus N_\Gamma(E)$. If $S_1=\emptyset$, the hypothesis directly gives $\Prob(E\mid\bigcap_{F\in S}\overline{F})\le p\le 2p$. Otherwise $|S_2|<|S|$, so by induction $\Prob(\bigcap_{G\in S_2}\overline{G})>0$ and $\Prob(F\mid\bigcap_{G\in S_2}\overline{G})\le 2p$ for every $F\in S_1$. By the union bound,
+\[
+ \Prob\Bigl(\bigcap_{F\in S_1}\overline{F}\;\Big|\;\bigcap_{G\in S_2}\overline{G}\Bigr)
+ \ge 1 - \sum_{F\in S_1}\Prob\Bigl(F\;\Big|\;\bigcap_{G\in S_2}\overline{G}\Bigr)
+ \ge 1 - 2pd \ge 1 - \frac{d}{2(d+1)} > \frac{1}{2}.
+\]
+Hence $\Prob(\bigcap_{F\in S}\overline{F})>0$, and dividing $\Prob(E\mid\bigcap_{G\in S_2}\overline{G})\le p$ by this conditional probability gives $\Prob(E\mid\bigcap_{F\in S}\overline{F})\le 2p$. Multiplying the resulting conditional avoidance probabilities $\ge 1-2p>0$ over all events in $\mathcal{E}$ completes the proof. For independent trials, intersection of trial supports supplies a valid dependency graph $\Gamma$.
+\end{proof}
+
+\begin{lemma}[Exposure bound]\label{lem:exposure}
+Let $(Z_0,Z_1,\dots,Z_n)$ be a martingale with increments $X_i=Z_i-Z_{i-1}$ satisfying $|X_i|\le B$ almost surely and $\sum_{i=1}^n\E[X_i^2\mid\mathcal{F}_{i-1}]\le V$ almost surely for deterministic constants $B>0$ and $V\ge 0$. Then for every $t>0$,
+\[
+ \Prob(Z_n-Z_0\ge t)\le \exp\left(-\frac{t^2}{4(V+Bt)}\right),\qquad
+ \Prob(Z_n-Z_0\le -t)\le \exp\left(-\frac{t^2}{4(V+Bt)}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+For $|x|\le 1$, the power series gives $e^x\le 1+x+x^2$ (for $x\in[0,1]$ since $e-2<1$, and for $x\in[-1,0]$ by alternating pairs). Put $\theta=t/[2(V+Bt)]$, so $0<\theta B\le 1/2\le 1$. For either sign $\sigma\in\{+1,-1\}$, $|\theta\sigma X_i|\le 1$, hence
+\[
+ \E\bigl[e^{\theta\sigma X_i}\mid\mathcal{F}_{i-1}\bigr]
+ \le 1 + \theta^2\E[X_i^2\mid\mathcal{F}_{i-1}]
+ \le \exp\bigl(\theta^2\E[X_i^2\mid\mathcal{F}_{i-1}]\bigr).
+\]
+Consequently $W_r=\exp(\theta\sigma(Z_r-Z_0)-\theta^2\sum_{i=1}^r\E[X_i^2\mid\mathcal{F}_{i-1}])$ is a nonnegative supermartingale with $W_0=1$, so $\E W_n\le 1$. On $\{\sigma(Z_n-Z_0)\ge t\}$, we have $W_n\ge \exp(\theta t-\theta^2 V)$. Since
+\[
+ \theta t - \theta^2 V = \frac{t^2(V+2Bt)}{4(V+Bt)^2} \ge \frac{t^2}{4(V+Bt)},
+\]
+Markov's inequality yields the result. When exposing independent trials sequentially for a function $f$, taking $Z_i=\E[f\mid\mathcal{F}_i]$ bounds $|X_i|$ by the range of $f$ under varying coordinate $i$, and bounds $\E[X_i^2\mid\mathcal{F}_{i-1}]$ by the conditional expected squared deviation from any $\mathcal{F}_{i-1}$-measurable reference value.
+\end{proof}
+
+We now specialize Lemma~\ref{lem:exposure} to a single random-priority coloring round at degree scale $M$. Each vertex independently chooses a uniform color from a list of size $k$ (with $k/M$ bounded below by a fixed positive constant) and an independent uniform mark in $[0,1]$. A vertex succeeds if no adjacent proposer of the same color receives a smaller mark, and if it passes an optional individual test depending solely on its own trial (such as an independent thinning coin or exclusion of previously forbidden colors). Even proposals failing their individual test compete in the priority comparison. Null ties are broken by a fixed deterministic ordering. We assume only that for every vertex $v$ and every color $c$ on its list, at most $2M$ neighbors of $v$ have $c$ on their lists.
+
+\begin{lemma}[Priority-round concentration]\label{lem:round-conc}
+Under the hypotheses above, let $S$ be a fixed set of $m\le M$ vertices, and let $X$ be either the number of successes in $S$, or the number of distinct successful colors in $S$ belonging to a fixed target set of colors. If $m\ge M^{1/20}$, then
+\[
+ \Prob\bigl(|X-\E X| > m^{9/10}\bigr) \le \exp\bigl(-\Omega(m^{1/10})\bigr),
+\]
+where the implied constant depends only on the fixed lower bound for $k/M$.
+\end{lemma}
+
+\begin{proof}
+Set $H=\lceil m^{1/10}\rceil$, and define the truncated variable $\widetilde{X}$ by capping the contribution of each color to $X$ at $H$ while keeping all priority competitions unaltered. Note that $\widetilde{X}$ can differ from $X$ only if some color appearing in $\bigcup_{v\in S} L(v)$ (at most $mk$ colors) is proposed by at least $H$ vertices of $S$. Using $H!\ge (H/e)^H$ (from integrating $\log x$), a union bound gives
+\[
+ \Prob(\widetilde{X}\ne X) \le mk\binom{m}{H}k^{-H}
+ \le mk\left(\frac{3m}{kH}\right)^H
+ = \frac{3m^2}{H}\left(\frac{3m}{kH}\right)^{H-1} = \exp\bigl(-\Omega(H\log H)\bigr),
+\]
+because $m/k=O(1)$ and $H\ge M^{1/200}\to\infty$. Since $0\le X-\widetilde{X}\le m\,\ind_{\widetilde{X}\ne X}$, we also have $0\le \E X-\E\widetilde{X}\le m\,\Prob(\widetilde{X}\ne X)=o(1)$.
+
+We apply Lemma~\ref{lem:exposure} to $\widetilde{X}$ by exposing all trials in $S$ first, and then exposing all external trials $w\notin S$. Changing a single trial $v\in S$ alters proposals for at most two colors (its old and new colors), so it changes $\widetilde{X}$ by at most $2H$; each stage-one increment has absolute value at most $2H$ and conditional variance at most $4H^2$, contributing at most $4mH^2$ to the variance sum.
+
+With all trials in $S$ fixed, for each external vertex $w\notin S$ let $r_w$ be the number of vertices $u\in S\cap N(w)$ whose fixed proposed color lies on $w$'s list. By the competitor bound, $\sum_{w\notin S} r_w\le 2Mm$. Compare $w$'s actual trial with a silent reference trial making no proposal. The conditional expectation of $\widetilde{X}$ differs from this reference value only when $w$ proposes one of the at most $r_w$ colors proposed by $S\cap N(w)$, an event of probability at most $r_w/k$, and on that event the difference has magnitude at most $H$ (as only one color is affected). Therefore the conditional variance at step $w$ is at most $(r_w/k)H^2$, and the increment is bounded in absolute value by $2H$. Summing both stages yields $B=2H$ and
+\[
+ V = \Bigl(4m + \frac{2Mm}{k}\Bigr)H^2 = O(m^{6/5}).
+\]
+Applying Lemma~\ref{lem:exposure} with $t=m^{9/10}/2$ gives $t^2/(V+Bt)=\Omega(m^{9/5}/m^{6/5})=\Omega(m^{3/5})\gg m^{1/10}$. Combining this tail with $\Prob(\widetilde{X}\ne X)$ proves the lemma.
+\end{proof}
+
+\begin{remark}\label{rem:weights}
+For any set $S$ of size at most $M$, we may always take error $O(M^{9/10})$ with failure probability $\exp(-\Omega(M^{1/200}))$, treating $|S|<M^{1/20}$ deterministically. Given deterministic weights $w_v\in[0,1]$ on $S$, rounding each $w_v$ down to $\lfloor M w_v\rfloor/M$ changes the weighted sum by less than $1$ and decomposes it as $M^{-1}\sum_{j=1}^M \sum_{v: \lfloor M w_v\rfloor\ge j} \ind_{v\text{ succeeds}}$, yielding error $O(M^{9/10})$ with a polynomial factor $M$ in the tail bound.
+\end{remark}
+
+\section{Priority witnesses}\label{sec:witnesses}
+
+Let $H$ be an $M$-regular graph, fix a root $r\in V(H)$, and set $B=N_H(r)$ and $F=\overline{H[B]}$. For a single color at list size $k$, assign independent uniform priorities $X_v\sim\mathrm{Unif}[0,1]$ to all $v\in V(H)$, and declare $u$ \emph{selected} if $X_u\le 1/k$ and $X_u<X_w$ for every $w\in N_H(u)$. This matches the one-color marginal of Section~\ref{sec:prob}: map proposing the color with mark $U\in[0,1]$ to $X_v=U/k$, and not proposing it to $\mathrm{Unif}[1/k,1]$. Write $\gamma=M/k$ and
+\[
+ q_M = M\Prob(u\text{ selected}) = \int_0^\gamma \left(1-\frac{x}{M}\right)^M dx,\qquad
+ q = 1 - e^{-\gamma}.
+\]
+Note that $q_M\le 1-e^{-\gamma}<1$, and $q_M=q+O(1/M)$ uniformly for bounded $\gamma$. Put $a_u=d_F(u)/M$ for $u\in B$ and $s=M^{-1}\sum_{u\in B} a_u$. Denote by $\int_F f = M^{-2}\sum_{uv\in E^{\to}(F)} f(u,v)$ the normalized sum over all oriented edges of $F$ (both directions), and by $\int g = M^{-1}\sum_{u\in B} g(u)$ the uniform vertex average on $B$; thus $\int_F 1 = \int a = s$.
+
+Let $Y$ be the number of selected vertices in $B$. Then $\E Y = q_M$, and $Y-\ind_{Y>0}$ counts selected vertices of $B$ that have a strictly earlier selected vertex in $B$. Define the \emph{reuse fraction} at $r$ to be
+\[
+ 1 - \frac{\Prob(Y>0)}{q_M} = \frac{\E(Y-\ind_{Y>0})}{q_M} \ge \E(Y-\ind_{Y>0}).
+\]
+Define also the ordered-triangle functional
+\begin{equation}\label{eq:J2def}
+ J_2(F) = \frac{1}{M^3}\sum_{(u,v,w)\in T^{\to}(F)} \frac{a_v}{p_{uw}^2(p_{uw}+a_v)},\qquad
+ p_{uw} = 1 + a_u + a_w,
+\end{equation}
+where $T^{\to}(F)$ is the set of ordered triples $(u,v,w)$ of distinct vertices forming a triangle in $F$. Set $t_{uv}=|N_F(u)\cap N_F(v)|/M$ and
+\begin{equation}\label{eq:Rdef}
+ R_*(F) = \int_F \frac{1}{1+a_u+a_v} + J_2(F),\qquad
+ R(F) = \int_F \frac{1}{1+a_u+a_v} + \frac{1}{36}\int_F a_u t_{uv}.
+\end{equation}
+
+\begin{lemma}[Blocker splitting and disjoint witnesses]\label{lem:witnesses}
+Let $H$, $r$, $B$, and $F$ be as above.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item Replacing every outside vertex $z\in V(H)\setminus N_H[r]$ by independent copies, one per incidence between $z$ and $B$, leaves $\E Y=q_M$ unchanged and cannot decrease $\Prob(Y>0)$. After splitting, each $v\in B$ has exactly $M a_v$ private outside competitors.
+ \item In the split model, $\E(Y-\ind_{Y>0})$ is at least the sum of two exact integrals:
+ \begin{equation}\label{eq:W1}
+  I_1 = \int_F \int_0^\gamma \left(1-\frac{x}{M}\right)^M \int_0^x \left(1-\frac{y}{M}\right)^{M(a_u+a_v)-1} dy\,dx,
+ \end{equation}
+ and
+ \begin{equation}\label{eq:W2}
+  I_2 = \frac{1}{M^3}\sum_{(u,v,w)\in T^{\to}(F)} \iiint_{0<y<z<x<\gamma}
+  \left(1-\frac{x}{M}\right)^M \left(1-\frac{z}{M}\right)^{M(a_u+a_w)-2}
+  \left[1-\left(1-\frac{y}{M}\right)^{M a_v}\right] dy\,dz\,dx.
+ \end{equation}
+ \item For any $\varepsilon>0$ and any fixed bounded interval $[\gamma_0,\gamma_1]$ with $\gamma_0$ sufficiently large, there exists $M_0$ (independent of $F$) such that whenever $\gamma\in[\gamma_0,\gamma_1]$ and $M\ge M_0$,
+ \[
+  1 - \frac{\Prob(Y>0)}{q_M} \ge R_*(F) - \varepsilon \ge R(F) - \varepsilon.
+ \]
+ Moreover, $\int_F a_u t_{uv} \ge s(2s-1)_+^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Split outside vertices one at a time. Fix $z\in V(H)\setminus N_H[r]$ and condition on all priorities except $X_z$. Each vertex $v\in B\cap N_H(z)$ either fails already for a reason not involving $z$, or succeeds if and only if $X_z>X_v$. If some vertex in $B\setminus N_H(z)$ is already selected, $\Prob(Y>0\mid\text{rest})=1$ both before and after splitting $z$. Otherwise, letting $C\subseteq B\cap N_H(z)$ be the candidates needing to beat $z$, the conditional hit probability is $1-\min_{v\in C} X_v$ before splitting and $1-\prod_{v\in C} X_v \ge 1-\min_{v\in C} X_v$ after splitting into independent copies. Each vertex $v\in B$ still has $M$ distinct independent neighbors: $r$, its $(M-1)-M a_v$ neighbors in $B$, and $M a_v$ private outside copies. Hence $\E Y=q_M$ is preserved while $\Prob(Y>0)$ can only increase.
+
+(ii) Since $\E(Y-\ind_{Y>0})=\sum_{u\in B}\Prob(u\text{ selected and }\exists v\in B\text{ selected with }X_v<X_u)$, fix $u\in B$ and condition on $X_u=x/M\in(0,\gamma/M)$ and on $u$ being selected. This requires all $M$ neighbors of $u$ (namely $r$, $B\setminus(S\cup\{u\})$, and $u$'s private outside copies, where $S=N_F(u)$ has size $M a_u$) to have priority exceeding $x/M$, with density $M^{-1}(1-x/M)^M dx$. The priorities on $S$ and on all private outside copies of vertices in $S$ are completely untouched by this conditioning.
+
+For each $v\in S$, define the first witness event $\mathcal{W}_1(u,v)$: $v$ is the unique minimum of $S$ at $X_v=y/M<x/M$, and $v$ beats all $M a_v$ of its private outside competitors. Every neighbor of $v$ in $B\setminus S$ is adjacent to $u$ and hence has priority exceeding $x/M>y/M$, as does $r$; all $M a_u-1$ remaining vertices of $S$ exceed $y/M$; and $v$ is nonadjacent to $u$. Thus $v$ is guaranteed to be selected. The events $\mathcal{W}_1(u,v)$ are disjoint across $v\in S$, and summing their probabilities over all $u\in B$ and $v\in N_F(u)$ gives $I_1$ in~\eqref{eq:W1}.
+
+For each ordered triangle $(u,v,w)\in T^{\to}(F)$, define the second witness event $\mathcal{W}_2(u,v,w)$: $v$ is the minimum of $S$ at $X_v=y/M<x/M$ and fails against at least one of its $M a_v$ private outside competitors, while $w$ is the second minimum of $S$ at $X_w=z/M\in(y/M,x/M)$ and beats all $M a_w$ of its private outside competitors. Since $vw\in E(F)$, $v$ and $w$ are nonadjacent in $H$; every neighbor of $w$ in $H$ lies in $\{r\}\cup(B\setminus(S\cup\{u\}))$ (priority $>x/M>z/M$), in $S\setminus\{v,w\}$ (priority $>z/M$), or among $w$'s private outside competitors (priority $>z/M$). Thus $w$ is guaranteed to be selected. The events $\mathcal{W}_2(u,v,w)$ are pairwise disjoint (as $(v,w)$ are the unique first and second minima of $S$) and disjoint from every $\mathcal{W}_1(u,v')$ (where the minimum of $S$ beats all its private competitors). Since the private competitor sets of $v$ and $w$ are disjoint, summing over $(u,v,w)\in T^{\to}(F)$ yields $I_2$ in~\eqref{eq:W2}.
+
+(iii) For $0\le t\le 1/2$, integrating $u/(1-u)$ gives $0\le -\log(1-t)-t\le t^2/(1-t)\le 2t^2$. Consequently, for $0\le x\le\gamma\le M/2$, $0\le c,b\le 2$, and $0\le cM-b$ (all of which hold in~\eqref{eq:W1}--\eqref{eq:W2} since $M(a_u+a_v)\ge 2$ on edges of $F$ and $M(a_u+a_w)\ge 4$ on triangles of $F$), the logarithms of $(1-x/M)^{cM-b}$ and $e^{-cx}$ differ by at most $(2\gamma+4\gamma^2)/M$. Because $z\mapsto e^z$ is $1$-Lipschitz on $(-\infty,0]$ and each integrand is a product of at most three factors in $[0,1]$, replacing all discrete powers by exponentials changes $I_1$ and $I_2$ by $O_\gamma(1/M)$ uniformly in $F$. Extending the outer $x$-integral from $[0,\gamma]$ to $[0,\infty)$ changes the exponential versions of $I_1$ and $I_2$ by at most
+\[
+ \int_\gamma^\infty x e^{-x}\,dx = (1+\gamma)e^{-\gamma}
+ \qquad\text{and}\qquad
+ \int_\gamma^\infty \frac{x^2}{2}e^{-x}\,dx = \left(1+\gamma+\frac{\gamma^2}{2}\right)e^{-\gamma},
+\]
+respectively, uniformly in $F$. Reversing integration order yields
+\[
+ \int_0^\infty e^{-x}\int_0^x e^{-(a_u+a_v)y}\,dy\,dx = \frac{1}{1+a_u+a_v}
+\]
+and, writing $p=p_{uw}=1+a_u+a_w\le 3$,
+\[
+ \int_0^\infty e^{-x}\int_0^x e^{-(a_u+a_w)z}\int_0^z (1-e^{-a_v y})\,dy\,dz\,dx
+ = \int_0^\infty e^{-pz}\int_0^z (1-e^{-a_v y})\,dy\,dz
+ = \frac{a_v}{p^2(p+a_v)} \ge \frac{a_v}{36}.
+\]
+Because $q_M\le 1$, this proves $1-\Prob(Y>0)/q_M \ge \E(Y-\ind_{Y>0}) \ge R_*(F)-\varepsilon$.
+
+Finally, relabeling $(u,v,w)\mapsto(v,u,w)$ gives $J_2(F)\ge \frac{1}{36}\int_F a_u t_{uv}$, so $R_*(F)\ge R(F)$. Since $t_{uv}\ge a_u+a_v-1$, we have $\int_F t_{uv}\ge 2\int a^2 - s \ge s(2s-1)$ by Cauchy--Schwarz on $\int a^2$. Since $a_u\ge t_{uv}$, Cauchy--Schwarz on $\int_F$ (of total mass $s$) yields $\int_F a_u t_{uv}\ge \int_F t_{uv}^2 \ge s(2s-1)_+^2$, trivially valid also when $s=0$.
+\end{proof}
+
+\section{Evaluating the witnesses}\label{sec:eval}
+
+We now bound $R_*(F)$, $R(F)$, and the finite-$\gamma$ first witness from below by the explicit curves $A_0$, $A_1$, $C$, and $L$ of~\eqref{eq:Adef}--\eqref{eq:CLdef}.
+
+\begin{proposition}[Local density, quadratic correction, and codegree bounds]\label{prop:curves}
+For any graph $F$ on $M$ vertices with normalized complement degrees $a_u=d_F(u)/M$ and density $s=\int a$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $R(F)\ge A_0(s)$, and $A_0$ is increasing on $[0,1]$.
+ \item $R_*(F)\ge A_1(s)$, and $A=\max\{A_0,A_1\}$ is increasing on $[0,1]$.
+ \item If $a_u\ge h>0$ for every $u\in V(F)$, then $R(F)\ge C(h)$, and $C$ is increasing on $[0,1]$.
+ \item For $1\le\gamma\le 2$, the limiting finite-$\gamma$ reuse bound $q^{-1}\int_F \int_0^\gamma e^{-x}\int_0^x e^{-(a_u+a_v)y}\,dy\,dx$ is at least $L(s)$, and $L$ is increasing on $[0,1]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\int_{\neg F}$ denote the normalized sum $M^{-2}\sum_{(u,v)\notin E^{\to}(F)}$ over all ordered pairs not in $E^{\to}(F)$, including the diagonal $u=v$. Expanding $\int_{\neg F} a_u a_v + \int_F (1-a_u)(1-a_v)$ cancels $\int_F a_u a_v$ and yields the exact identity
+\begin{equation}\label{eq:moment-id}
+ 2\int a^2 = s + s^2 - \int_{\neg F} a_u a_v - \int_F (1-a_u)(1-a_v).
+\end{equation}
+
+(i) Put $J=\{u: a_u\le 1/2\}$. On every ordered pair $(u,v)\in J^2$, we have $(1-a_u)(1-a_v)\ge a_u a_v$, so $\int_{\neg F} a_u a_v + \int_F (1-a_u)(1-a_v) \ge \int_{J^2} a_u a_v = (\int_J a)^2$. The vertex mass of $B\setminus J$ is at most $2s$, so directed edges of $F$ inside $B\setminus J$ have mass at most $4s^2$. Counting both directions of edges crossing between $J$ and $B\setminus J$ gives $2\int_J a \ge s - 4s^2$, hence $\int_J a \ge (s-4s^2)_+/2$ and
+\[
+ 2\int a^2 \le s + s^2 - \frac{s^2(1-4s)_+^2}{4}.
+\]
+Applying Jensen's inequality to the convex map $t\mapsto 1/(1+t)$ on the measure $\int_F$ (with $\int_F(a_u+a_v)=2\int a^2$) and adding the triangle term from Lemma~\ref{lem:witnesses}(iii) gives $R(F)\ge A_0(s)$. Writing $g(s)=2+s-s(1-4s)_+^2/4$ for the denominator of the first term, we have $g(s)-s g'(s)=2-2s^2(1-4s)>0$ on $[0,1/4]$ and $g(s)-sg'(s)=2>0$ on $[1/4,1]$, so $A_0$ is increasing.
+
+(ii) The case $s=0$ is trivial. Write $x=\sqrt{s}$. For $x\ge 2/7$, we have $A_1(s)\le s/2-s^2/4 \le s/(2+s)\le A_0(s)\le R_*(F)$, so assume $0<x\le 2/7$. Put $d=a_u+a_v-1$. Using $1/(2+d)=1/2-d/4+d^2/[4(2+d)]$ together with~\eqref{eq:moment-id} yields
+\begin{equation}\label{eq:quad-id}
+ 4\bigl(R_*(F)-s/2\bigr) + s^2
+ = \int_{\neg F} a_u a_v + \int_F (1-a_u)(1-a_v) + \int_F \frac{d^2}{2+d} + 4J_2(F).
+\end{equation}
+We must show that the right-hand side of~\eqref{eq:quad-id} is at least $(2-7x)s^2/4$. Assume $\int_F(1-a_u)(1-a_v)<s^2/2$, as otherwise the bound holds immediately.
+
+Define $H=\{v: a_v\ge 1-x\}$ of mass $h=|H|/M$; note $H\cap J=\emptyset$ since $x\le 2/7<1/2$. Partition $E^{\to}(F)$ into three classes: directed edges with both endpoints outside $J$ have mass at most $4s^2$; edges avoiding $H$ with at least one endpoint in $J$ satisfy $(1-a_u)(1-a_v)\ge x/2$ and thus have mass less than $(s^2/2)/(x/2)=s^2/x$; the remaining edges touch $H$ and have mass at most $2h$. Therefore
+\[
+ h \ge \frac{s(1-x-4x^2)}{2} > 0.
+\]
+The contribution to the first two integrals of~\eqref{eq:quad-id} from $J^2$ is at least $(\int_J a)^2\ge s^2(1-4x^2)^2/4$.
+
+We now collect an independent contribution on $H^2$, disjoint from $J^2$. Each nonedge $(u,v)\in H^2\setminus E^{\to}(F)$ (including the diagonal) contributes $a_u a_v\ge (1-x)^2$ per unit mass to $\int_{\neg F} a_u a_v$. For each oriented edge $uv\in E^{\to}(F)\cap H^2$:
+\begin{itemize}
+ \item In $\int_F d^2/(2+d)$, we have $d\ge 1-2x>0$ and $2+d\le 3$, contributing at least $(1-2x)^2/3$ per unit mass.
+ \item Since $1-a_u\le x$, $1-a_v\le x$, and the vertex mass of $\{w: a_w>x\}$ is at most $s/x=x$, the set $W_{uv}=\{w\in N_F(u)\cap N_F(v): a_w\le x\}$ has vertex mass at least $1-3x>0$ and is disjoint from $H$. For each $w\in W_{uv}$, charge both ordered triangles $(u,v,w)$ and $(w,v,u)$ in $4J_2(F)$ to the oriented edge $uv$. In either triple, the middle vertex is $v\in H$ (the vertex whose private test failed), and the remaining high vertex in $\{u,w\}\cap H$ is $u$, while the low vertex $w\notin H$ occupies the third slot in $(u,v,w)$ and the first slot in $(w,v,u)$. Hence every ordered triangle is charged at most once. In both orders $p_{uw}=p_{wu}=1+a_u+a_w\le 2+x$ and $a_v\ge 1-x$, so the combined contribution from $\int_F d^2/(2+d)$ and $4J_2(F)$ per unit mass on $uv$ is at least
+ \[
+  W(x) = \frac{(1-2x)^2}{3} + \frac{8(1-3x)(1-x)}{(2+x)^2(3+x)}.
+ \]
+\end{itemize}
+Since $(2+x)^2(3+x)\ge 12$, we have $(1-x)^2-W(x)\ge 2x-\frac{7}{3}x^2\ge 0$ on $[0,2/7]$, so every pair in $H^2$ (edge or nonedge) contributes at least $W(x)$. Summing the disjoint $J^2$ and $H^2$ contributions gives
+\[
+ 4\bigl(R_*(F)-s/2\bigr) + s^2 \ge \frac{s^2}{4}\Bigl[(1-4x^2)^2 + (1-x-4x^2)^2 W(x)\Bigr].
+\]
+Multiplying $(1-4x^2)^2+(1-x-4x^2)^2 W(x)-(2-7x)$ by $3(2+x)^2(3+x)$ yields the polynomial
+\[
+ 4x + 94x^2 + 855x^3 - 510x^4 - 1103x^5 + 1464x^6 + 804x^7 + 416x^8 + 64x^9,
+\]
+which is nonnegative on $[0,2/7]$ since $510(2/7)+1103(2/7)^2 = 16562/49 < 855$. On $[0,4/49]$ we have $A_1'(s)=1/2-s/4-35s^{3/2}/32>0$, while $A_0$ dominates for $s\ge 4/49$; thus $A=\max\{A_0,A_1\}$ is increasing on $[0,1]$.
+
+(iii) For $h>0$ and $a,b\in[h,1]$, we claim
+\begin{equation}\label{eq:codeg-ineq}
+ \frac{1}{1+a+b} \ge \frac{h}{2(1+2h)}\left(\frac{1}{a}+\frac{1}{b}\right).
+\end{equation}
+Clearing positive denominators gives $N(a,b)=2ab(1+2h)-h(a+b)(1+a+b)$, which satisfies $\partial^2 N/\partial a^2=\partial^2 N/\partial b^2=-2h<0$ and therefore achieves its minimum on $[h,1]^2$ at a corner. At $(h,h)$, $(h,1)$, $(1,h)$, and $(1,1)$, $N$ takes the nonnegative values $0$, $h^2(1-h)$, $h^2(1-h)$, and $2(1-h)$, proving~\eqref{eq:codeg-ineq}. Integrating over $F$ uses $\int_F(1/a_u+1/a_v)=2$ to give $\int_F(1+a_u+a_v)^{-1}\ge h/(1+2h)$. Also $t_{uv}\ge (a_u+a_v-1)_+\ge (2h-1)_+$ and $\int_F 1 = s\ge h$, so $\int_F a_u t_{uv}\ge h^2(2h-1)_+$, proving $R(F)\ge C(h)$. Monotonicity of $C$ is immediate.
+
+(iv) For $b=a_u+a_v$, the finite-$\gamma$ kernel $K_\gamma(b)=q^{-1}\int_0^\gamma e^{-x}\bigl(\int_0^x e^{-by}\,dy\bigr)\,dx$ is the expectation of the increasing function $x\mapsto \int_0^x e^{-by}\,dy$ for an $\mathrm{Exp}(1)$ random variable conditioned on being at most $\gamma$, so $K_\gamma(b)$ increases in $\gamma$. At $\gamma=1$, put $p=e^{-1}$ and reverse the order of integration to write
+\[
+ f(b) = K_1(b) = \frac{1}{1-p}\int_0^1 (e^{-y}-p)e^{-by}\,dy.
+\]
+Since $e^{-y}-p\ge 0$ on $[0,1]$, differentiating under the integral sign shows that $f$ is decreasing and convex on $[0,\infty)$. Direct integration and the alternating Taylor series for $e^{-1}$ through orders $9$ and $10$ give
+\[
+ f(1) = \frac{1-p}{2} > \frac{315}{1000},\qquad
+ -f'(1) = \frac{(1-3p^2)/4 - p(1-2p)}{1-p} < \frac{82}{1000}.
+\]
+By Jensen's inequality and $2\int a^2\le s+s^2$ (from~\eqref{eq:moment-id}),
+\[
+ \int_F K_\gamma(a_u+a_v) \ge \int_F f(a_u+a_v) \ge s f(1+s) \ge s\bigl(f(1)+s f'(1)\bigr) \ge L(s),
+\]
+and $L'(s)=(315-164s)/1000>0$ on $[0,1]$. By continuity, the same bound holds up to $o(1)$ for $\gamma=1-o(1)$.
+\end{proof}
+
+\section{From witness bounds to colorings}\label{sec:iteration}
+
+We now prove Theorem~\ref{thm:local} and set up the persistent tracking invariants needed later for Theorem~\ref{thm:reed}.
+
+\subsection*{Doubling regularization and persistent tracking}
+
+Given $G$ of maximum degree $\Delta$, repeatedly double the current graph and join each vertex of degree less than $\Delta$ to its twin across the two copies until the graph becomes $\Delta$-regular. Each doubling step creates no new triangles (a common neighbor of a twin pair $v,v'$ would have to cross between copies to both $v$ and $v'$, impossible), decreases every positive deficiency by one, and preserves both the local edge-density bound and the edge-codegree bound relative to $\Delta$. Specifically, every neighborhood in the $\Delta$-regularized graph $G'$ is an isomorphic copy of an original neighborhood padded with isolated vertices; under hypothesis~(i) of Theorem~\ref{thm:local} the initial normalized complement density is at least $s(1-1/\Delta)$, and under hypothesis~(ii) every complement degree fraction satisfies $a_u\ge h-1/\Delta$. For list coloring, renaming all colors on the second copy with disjoint fresh names at each doubling preserves color multiplicities and component multiplicities. We color $G'$ and restrict to the original copy of $G$.
+
+Write $B_r=N_{G'}(r)$ and $F_r=\overline{G'[B_r]}$ for each $r\in V(G')$, with initial complement degree fractions $a_u^{(0)}=d_{F_r}(u)/\Delta$. We run a fixed finite number of rounds (independent of $\Delta$). Before a round, let $U\subseteq V(G')$ be the surviving uncolored vertices and let $M$ be the current integer degree cap on $G'[U]$. For any $r\in V(G')$, form the padded residual neighborhood $B_{\mathrm{new}}$ of size $M$ by adjoining $M-|B_r\cap U|$ isolated vertices to $G'[B_r\cap U]$, with complement $F_{\mathrm{new}}$. We maintain, for a deterministic scalar $\rho$ bounded away from $0$,
+\[
+ M = \rho\Delta + o(\Delta),\qquad |B_r\cap U| = \rho\Delta + o(\Delta)
+\]
+uniformly over $r\in V(G')$. For each fixed $r_0\in\{0,4/5\}$, set $p_u=1-r_0 a_u^{(0)}$ on $B_r$ and track on $U$ the weighted sums $\sum_{v\in N_{F_r}(u)\cap U} p_v$ (for every $u\in B_r$) and $\sum_{u\in B_r\cap U} w_u$, where $w_u = p_u\Delta^{-1}\sum_{v\in N_{F_r}(u)} p_v \in [0,1]$, maintaining that every tracked sum equals $\rho$ times its initial value up to $o(\Delta)$ uniformly.
+
+\begin{lemma}[Persistence of neighborhood invariants]\label{lem:persist}
+If the tracking invariants above hold for $r_0\in\{0,4/5\}$, then in every padded residual neighborhood $B_{\mathrm{new}}$, each surviving vertex $u\in B_r\cap U$ has normalized complement degree $a'_u = a_u^{(0)}+o(1)$, each of the $o(\Delta)$ pad vertices has $a'_z = 1-o(1)$, and
+\begin{equation}\label{eq:persist}
+ s_{\mathrm{new}} = s_{\mathrm{initial}} + o(1),\qquad
+ \int_{F_{\mathrm{new}}} (1-r_0 a'_u)(1-r_0 a'_v) = \int_{F_r} p_u p_v + o(1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Each $u\in B_r\cap U$ is nonadjacent in $B_{\mathrm{new}}$ to $N_{F_r}(u)\cap U$ and to all $o(\Delta)$ pads, so $d_{F_{\mathrm{new}}}(u)=\rho|N_{F_r}(u)|+o(\Delta)=\rho\Delta a_u^{(0)}+o(\Delta)$, giving $a'_u=a_u^{(0)}+o(1)$. Pads have complement degree $M-1$, so $a'_z=1-o(1)$. Pairs involving a pad number $o(M^2)$ and contribute $o(1)$ to either normalized sum. Substituting $1-r_0 a'_u=p_u+o(1)$ and $\sum_{v\in N_{F_r}(u)\cap U} p_v = \rho\sum_{v\in N_{F_r}(u)} p_v + o(\Delta)$ yields
+\[
+ \int_{F_{\mathrm{new}}} (1-r_0 a'_u)(1-r_0 a'_v)
+ = \frac{\rho\Delta}{M^2}\sum_{u\in B_r\cap U} w_u + o(1)
+ = \frac{\rho^2\Delta^2}{M^2}\int_{F_r} p_u p_v + o(1)
+ = \int_{F_r} p_u p_v + o(1),
+\]
+and setting $r_0=0$ gives $s_{\mathrm{new}}=s_{\mathrm{initial}}+o(1)$. No triangle persistence is required, as all witness lower bounds in Proposition~\ref{prop:curves} apply directly to $F_{\mathrm{new}}$ from~\eqref{eq:persist} and $\min a'_u\ge \min a_u^{(0)}-o(1)$.
+\end{proof}
+
+\subsection*{One round via clone graphs}
+
+Suppose every surviving vertex $v\in U$ has a working list $L(v)$ of size $k=\Theta(M)$. For sampling only, complete $G'[U]$ to an $M$-regular graph $G_{\mathrm{comp}}$ by doubling as above, assigning arbitrary lists of size $k$ to newly added copy vertices. Enlarge the finite color universe $\mathcal{C}=\bigcup_v L(v)$ to a multiple $L_0 k$ of $k$. At every base vertex $v\in V(G_{\mathrm{comp}})$, partition $\mathcal{C}$ into $L_0$ subsets of size $k$ starting with $L(v)$, and replace $v$ by $L_0$ clones $v^{(0)},v^{(1)},\dots,v^{(L_0-1)}$ carrying these lists, where $v^{(0)}$ is the real clone. Join all clones of $u$ to all clones of $v$ across each edge $uv\in E(G_{\mathrm{comp}})$.
+
+For every color $c\in\mathcal{C}$, exactly one clone per base vertex contains $c$ on its list, so the color-$c$ competitor graph is isomorphic to the $M$-regular graph $G_{\mathrm{comp}}$ (satisfying the $\le 2M$ competitor bound of Section~\ref{sec:prob}). Run the independent priority trials of Section~\ref{sec:prob} on all clones and retain successes only on the original real vertices $u^{(0)}$ ($u\in U$). These form a proper partial coloring in which each $u\in U$ succeeds with exact probability
+\[
+ \beta = \frac{k q_M}{M}.
+\]
+At any $r\in U$, count the distinct working colors in $L(r)$ lost to successful real neighbors $u\in B_r\cap U$ (without conditioning on $r$ remaining blank). A real-neighbor hit on $c\in L(r)$ is also a hit in the color-$c$ copy of $G_{\mathrm{comp}}$, whose neighborhood of $r$ is exactly the padded residual neighborhood $B_{\mathrm{new}}$. Hence, if every padded residual neighborhood has reuse fraction at least $E-\eta$, the expected number of working colors lost at $r$ is at most
+\begin{equation}\label{eq:loss}
+ k q_M (1 - E + \eta) = \beta M (1 - E + \eta).
+\end{equation}
+
+To guarantee all concentration tests simultaneously, group the tests (the loss test at $r$, the unweighted test on $B_r\cap U$, and the $O(\Delta)$ weighted level-set tests of Remark~\ref{rem:weights} on $B_r$ and $N_{F_r}(u)$) by initial center $r\in V(G')$. Every clone projects to a vertex of $G'$ by forgetting its clone index and all doubling-copy indices; every edge of $G_{\mathrm{comp}}$ projects either to an edge of $G'$ or to equality. Every test grouped at $r$ depends solely on trials of real vertices $u\in B_r\cap U$ and their competitors in the clone graph, all of whose projections lie within distance $2$ of $r$ in $G'$. Consequently, grouped events whose centers have distance greater than $4$ in $G'$ have completely disjoint trial supports, yielding dependency degree at most $1+\Delta+\Delta^2+\Delta^3+\Delta^4$ independent of $L_0$ and $|V(G)|$. There are polynomially many tests in $\Delta$ per center, each failing with probability $\exp(-\Omega(\Delta^{1/200}))$ by Lemma~\ref{lem:round-conc} and Remark~\ref{rem:weights}, so Lemma~\ref{lem:avoid} produces an outcome passing every test simultaneously. Update $U$ by removing successes, set $\rho'=(1-\beta)\rho$, and set $M'=\lceil (1-\beta)M + M^{19/20}\rceil$; the unweighted neighborhood test guarantees $\Delta(G'[U'])\le M'$ and propagates all tracking invariants across any fixed finite number of rounds.
+
+\subsection*{Common palette and bounded-multiplicity lists}
+
+Suppose that a reuse lower bound $E-o(1)$ with $0\le E\le 1/2$ is certified throughout by~\eqref{eq:persist} (this covers $A(s)\le 1/2$, $C(h)\le 13/36<1/2$, and Section~\ref{sec:reed}'s estimate). Fix $0<\eta<1/20$ as small as required, and choose a fixed $\Gamma>4$ large enough that Lemma~\ref{lem:witnesses}(iii) gives error below $\eta/2$ uniformly for $\gamma\in[\Gamma/2,\Gamma]$. In each round set $k=\lceil M/\Gamma\rceil$, so $\gamma=M/k\to\Gamma$ and $\beta\to (1-e^{-\Gamma})/\Gamma\in(0,1)$. Stop after a fixed number of rounds $T$ (depending only on $\eta$ and $\Gamma$) so that the final cap satisfies $M_f\le \eta\Delta$ while $\rho_T$ remains bounded below by a positive constant.
+
+Start with $k_0=\lceil\Delta/\Gamma\rceil$ common colors. In round $i$, budget the integer color loss
+\[
+ B_i = \lceil \beta_i M_i(1-E+2\eta)\rceil,
+\]
+which absorbs the $O(M_i^{9/10})$ concentration error. Trim surviving lists to $\max(k_i-B_i,0)$ colors and top up to $k_{i+1}=\lceil M_{i+1}/\Gamma\rceil$ from fresh common colors (never blocked by prior rounds). Because $E\le 1/2$ and $\Gamma>4$, we have $B_i\ge \frac{1}{2}\beta_i M_i \ge k_i-k_{i+1}$ for large $\Delta$, so at most $B_i+k_{i+1}-k_i$ fresh colors are needed in round $i$ (and if $k_i-B_i<0$, topping up from $0$ uses $k_{i+1}<B_i+k_{i+1}-k_i$). Telescoping $k_0+\sum_i(B_i+k_{i+1}-k_i)$ and finishing greedily with $M_f+1$ additional colors uses at most
+\[
+ \sum_{i=0}^{T-1} B_i + k_f + M_f + 1
+ \le (1-E+2\eta)(\Delta-M_f) + 2M_f + o(\Delta)
+ \le (1-E+4\eta+o(1))\Delta
+\]
+colors, since $\sum_i \beta_i M_i = \Delta-M_f+o(\Delta)$ and $k_f=\lceil M_f/\Gamma\rceil\le M_f-1$. Choosing $\eta<\iota/10$ establishes the ordinary-coloring bounds $A(s)$ and $C(h)$ in Theorem~\ref{thm:local} uniformly in $s$ and $h$.
+
+For list assignments whose color multiplicity is bounded by $\Delta^b$ (or more generally $\exp(o(\Delta))$), trim all input lists to a common deterministic size with fixed linear slack $\eta\Delta$ above the deterministic total budget $k_0+\sum_i(B_i+k_{i+1}-k_i)+(M_f+1)$. Independently allocate each color in the universe to one of the $T+2$ deterministic bins (initial working list, each round's top-up, and greedy finish) with probabilities proportional to each bin's target budget plus an equal share of the slack. By Lemma~\ref{lem:exposure}, each bin at a vertex falls short of its target with probability $\exp(-\Omega(\Delta))$. Each vertex shares colors with at most $O(\Delta^{b+1})$ (respectively $\exp(o(\Delta))$) other vertices, so Lemma~\ref{lem:avoid} yields a global partition meeting all bin targets simultaneously; selecting arbitrary needed subsets from each bin executes the exact common-palette schedule. In the component-multiplicity version, first rename each color distinctly on every connected component of the subgraph induced by vertices listing that color; collapsing the names at the end creates no monochromatic edges, as adjacent occurrences belonged to the same component. Notice that for unrestricted list assignments, global partitioning can fail (for instance, the family of all $k$-subsets of a $2k$-element universe admits no global $2$-partition meeting every list).
+
+\subsection*{Unrestricted list coloring via \texorpdfstring{$L(s)$}{L(s)}}
+
+Take $E=L(s)\in[0,315/1000]$ with initial density at least $s-o(1)$. Trim input lists to $k_0=\lceil(1-E+4\eta)\Delta\rceil$. In each round, if $k>M$ terminate greedily; otherwise apply~\eqref{eq:loss} with no top-up and trim surviving lists to $k'=k-B_i$. Summing the cap identity across any fixed number of rounds gives
+\[
+ k \ge (1-E+2\eta)M + 2\eta\Delta - o(\Delta).
+\]
+Thus throughout continuation we have $M/2<k\le M$, so $\gamma=M/k\in[1,2]$ and Proposition~\ref{prop:curves}(iv) applies, while $\beta=k q_M/M$ stays bounded strictly away from $0$ and $1$. Consequently $M$ drops below $\eta\Delta$ within a bounded number of rounds (forcing $k>M$ and greedy termination). Under the edge-codegree hypothesis, initial complement density is at least $h-1/\Delta$, so the same argument yields $L(h)$ by continuity.
+
+\subsection*{The very sparse end \texorpdfstring{$P(s)$}{P(s)}}
+
+Fix an integer $j\ge 2$ and abbreviate $c=c_j$, $t=t_j$, $d=d_j$ from~\eqref{eq:Pdef}. Suppose $2e(G[N(v)])\le d\Delta^2$ for every $v\in V(G)$ (implied by both $1-s\le d$ and $1-h\le d$), and let each vertex have a list of size $k=\lceil\Delta/j\rceil$. Sample a random proper partial list coloring $\phi$ from the Gibbs distribution $\mu(\phi)\propto (t/\Delta)^{\#\text{colored}(\phi)}$ (including the empty coloring). For each blank vertex $u$, let $L_{\mathrm{free}}(u)$ be the colors of $L(u)$ not appearing on colored neighbors of $u$. Declare the bad event $\mathcal{B}_v$ if $v$ is blank and either $|L_{\mathrm{free}}(v)|<2c\Delta$ or $\sum_{u\in N(v)\text{ blank}}|L_{\mathrm{free}}(u)| > c^2\Delta^2/16$.
+
+Fix $v\in V(G)$, condition on the coloring $\phi_{\mathrm{ext}}$ outside $N[v]$, and condition on $v$ being blank. Let $L_{\mathrm{ext}}(u)$ be the externally available colors at $u\in N(v)$, of size $k_u=|L_{\mathrm{ext}}(u)|\le k$. Under $\mu(\cdot\mid\phi_{\mathrm{ext}}, v\text{ blank})$, the restriction to $N(v)$ is distributed as the product measure $\nu$ in which each $u\in N(v)$ independently chooses blank with weight $1$ or each color in $L_{\mathrm{ext}}(u)$ with weight $t/\Delta$, conditioned on the event $\mathcal{P}$ that no edge of $G[N(v)]$ is monochromatic.
+
+Under $\nu$, each $u\in N(v)$ proposes any specific color in $L_{\mathrm{ext}}(u)$ with probability $p_u=t/(\Delta+t k_u)$, so $1-p_u\ge e^{-2p_u}$ for large $\Delta$, and $\sum_{u\in N(v)} k_u p_u\le \Delta$. Hence, by independence and Jensen's inequality over $\gamma\in L(v)$,
+\[
+ \E_\nu|L_{\mathrm{free}}(v)|
+ \ge \sum_{\gamma\in L(v)} \exp\Bigl(-2\sum_{u\in N(v):\,\gamma\in L_{\mathrm{ext}}(u)} p_u\Bigr)
+ \ge k e^{-2\Delta/k} \ge \frac{\Delta}{j}3^{-2j} = 4c\Delta.
+\]
+Moreover, $\sum_{u\in N(v)\text{ blank}} |L_{\mathrm{free}}(u)|\le \sum_{u\in N(v)\text{ blank}} k_u$, whose expectation under $\nu$ is at most $\sum_{u\in N(v)} k_u\Delta/(\Delta+t k_u)\le \Delta^2/t = c^2\Delta^2/64$. Expose the independent proposals of $u\in N(v)$ one by one. Varying a single neighbor's proposal changes $|L_{\mathrm{free}}(v)|$ by at most $1$ (the set of blocked colors from other neighbors can gain at most one element) and changes $\Delta^{-1}\sum_{u\in N(v)\text{ blank}} k_u$ by at most $k_u/\Delta\le 1$. Applying Lemma~\ref{lem:exposure} with $B=1$, $V=\Delta$, and $t_0=c^2\Delta/32$ (which is below both gaps $2c\Delta$ and $3c^2\Delta/64$) gives
+\[
+ \Prob_\nu\bigl(\mathcal{B}_v\bigr)
+ \le 2\exp\left(-\frac{(c^2\Delta/32)^2}{4\Delta(1+c^2/32)}\right)
+ \le 2\exp\left(-\frac{c^4\Delta}{8192}\right).
+\]
+
+To lower-bound $\Prob_\nu(\mathcal{P})$, order $N(v)$ as $u_1,\dots,u_r$ by repeatedly deleting a vertex of minimum degree in the remaining induced subgraph of $G[N(v)]$ and reversing the deletion order. Let $d^-_{u_i}$ count neighbors of $u_i$ in $\{u_1,\dots,u_{i-1}\}$. In every induced subgraph of $G[N(v)]$, the minimum degree is at most $\sqrt{2e(G[N(v)])}\le \sqrt{d}\,\Delta$, so $d^-_{u_i}\le \sqrt{d}\,\Delta$ for every $i$ and $\sum_i d^-_{u_i}=e(G[N(v)])\le d\Delta^2/2$. Let $\mathcal{P}_i$ be the event that $\phi$ is proper on $\{u_1,\dots,u_i\}$. Conditional on $\mathcal{P}_{i-1}$ and on the coloring of $\{u_1,\dots,u_{i-1}\}\setminus\{w\}$ for any earlier neighbor $w$ of $u_i$, comparing color $\gamma$ against blank (which is always proper) yields $\Prob_\nu(\phi(w)=\gamma\mid\mathcal{P}_{i-1})\le t/\Delta$. By independence of $u_i$ from $\{u_1,\dots,u_{i-1}\}$ and a union bound over its $d^-_{u_i}$ earlier neighbors and $k_{u_i}\le\Delta$ colors (each proposed with probability $p_{u_i}\le t/\Delta$),
+\[
+ \Prob_\nu(\overline{\mathcal{P}_i}\mid\mathcal{P}_{i-1})
+ \le d^-_{u_i}\cdot \frac{t^2}{\Delta} \le \sqrt{d}\,t^2 < \frac{1}{2},
+\]
+since $d t^4 = 64^2/10^5 < 1/4$. Using $1-x\ge e^{-2x}$ on $[0,1/2]$ and multiplying over $i=1,\dots,r$ gives
+\[
+ \Prob_\nu(\mathcal{P}) \ge \exp\left(-2t^2\frac{e(G[N(v)])}{\Delta}\right) \ge \exp\bigl(-t^2 d\Delta\bigr) = \exp\left(-\frac{c^4\Delta}{10^5}\right).
+\]
+Dividing $\Prob_\nu(\mathcal{B}_v)$ by $\Prob_\nu(\mathcal{P})$ and dropping the conditioning on $v$ being blank (which only reduces the probability of $\mathcal{B}_v$) yields $\Prob_\mu(\mathcal{B}_v\mid\phi_{\mathrm{ext}})\le 2\exp(-c^4\Delta(1/8192-1/10^5))$. Every event $\mathcal{B}_w$ with $\operatorname{dist}_G(v,w)>3$ is determined solely by $\phi_{\mathrm{ext}}$, so Lemma~\ref{lem:avoid} with dependency degree at most $1+\Delta+\Delta^2+\Delta^3$ produces a proper partial coloring avoiding every $\mathcal{B}_v$.
+
+Finally, trim each blank vertex's free list to size $\lceil c\Delta\rceil$ and sample a color uniformly and independently per blank vertex. For each edge $uv$ between blank vertices and each common color $\gamma$ in their trimmed lists, forbid both choosing $\gamma$ (probability at most $(c\Delta)^{-2}$). By $\overline{\mathcal{B}_u}$ and $\overline{\mathcal{B}_v}$, each such event shares a vertex with at most $2(c^2\Delta^2/16)=c^2\Delta^2/8$ other events, so Lemma~\ref{lem:avoid} completes the list coloring. To make the threshold on $\Delta$ uniform over the supremum in~\eqref{eq:Pdef}, choose $J$ with $1/J<\iota/2$ and consider only the finitely many integers $2\le j\le J$ (since $d_j$ decreases). This completes the proof of Theorem~\ref{thm:local}.
+
+\section{Matching obstruction and the Reed coefficient}\label{sec:reed}
+
+We now prove the bulk regime $\alpha = 1 - \omega(G)/D \ge \alpha_* = 1/400000$ of Theorem~\ref{thm:reed}, completely self-containedly.
+
+\begin{lemma}[Matching list-coloring test]\label{lem:match-test}
+Let $H$ be an $n$-vertex graph whose complement $\overline{H}$ contains a matching $M_0$ of size $m$. Suppose each vertex $v\in V(H)$ is given a list $L(v)$ such that $|L(v)|\ge n-m$ if $v$ is unmatched by $M_0$, $|L(v)|\ge m$ if $v$ is matched by $M_0$, and $|L(u)|+|L(v)|\ge n$ for every pair $uv\in M_0$. Then $H$ is $L$-colorable.
+\end{lemma}
+
+\begin{proof}
+Induct on $n$. If some pair $uv\in M_0$ shares a color $c\in L(u)\cap L(v)$, assign $c$ to both $u$ and $v$ (valid since $uv\notin E(H)$), delete $u,v$, and remove $c$ from all remaining lists. The list hypotheses persist with parameters $n-2$ and $m-1$, completing the induction.
+
+Otherwise, every matched pair has disjoint lists. We verify Hall's condition for a rainbow coloring. Take any nonempty $S\subseteq V(H)$. If $S$ contains a matched pair $uv\in M_0$, then $|\bigcup_{w\in S} L(w)|\ge |L(u)\cup L(v)|=|L(u)|+|L(v)|\ge n\ge |S|$. If $S$ contains no matched pair, then $|S|\le m$ when every vertex of $S$ is matched (and any $v\in S$ has $|L(v)|\ge m$), while $|S|\le n-m$ when $S$ contains an unmatched vertex $v$ (which has $|L(v)|\ge n-m$). Thus $|\bigcup_{w\in S} L(w)|\ge |S|$ for all $S$. Taking a maximum partial injection of distinct representatives, any unassigned vertex initiates an alternating BFS along incident list edges and assigned edges back to vertices; reaching an unused color yields an augmenting path, while failure to reach one produces a vertex set $S$ with $|\bigcup_{w\in S} L(w)|<|S|$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Complement-edge density floor]\label{lem:density-floor}
+Let $G_0$ be a graph of maximum degree at most $D-1$ and clique number at most $W\ge 1$, and let $k\ge 0$ be an integer. Assume that every nonempty induced subgraph $H$ of $G_0$ (on $n$ vertices) fails the sufficient matching test of Lemma~\ref{lem:match-test} with input lower bounds $\ell_H(v)=n-k-d_{\overline{H}}(v)$ for every matching in $\overline{H}$. (In particular, this holds whenever $G_0$ is vertex-minimal among graphs not colorable from an assignment of $D-k$ colors per vertex.) Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item For every induced subgraph $H$ of $G_0$ on $n$ vertices whose complement contains a matching of size $m\ge k$,
+ \begin{equation}\label{eq:match-pot}
+  e(\overline{H}) \ge (m-k)(n-m-k).
+ \end{equation}
+ \item For every induced subgraph $H$ of $G_0$ on $n$ vertices, and more generally for every $n$-vertex graph formed by padding such an $H$ with isolated vertices,
+ \begin{equation}\label{eq:quad-floor}
+  2e(\overline{H}) \ge g(n) := \max\left(0,\;\frac{(n-2k)^2 - W^2}{2}\right).
+ \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First note why a vertex-minimal non-$(D-k)$-list-colorable graph $G_0$ satisfies the hypothesis: for any nonempty induced $H\subseteq G_0$, coloring $G_0-V(H)$ by minimality leaves each $v\in V(H)$ with at most $(D-1)-(n-1-d_{\overline{H}}(v))=D-n+d_{\overline{H}}(v)$ colored external neighbors, hence at least $(D-k)-(D-n+d_{\overline{H}}(v))=n-k-d_{\overline{H}}(v)$ available colors.
+
+(i) Induct on $n$. If $m=k$, the right-hand side of~\eqref{eq:match-pot} is $0\le e(\overline{H})$. For $m>k$, since $H$ fails Lemma~\ref{lem:match-test} for its chosen matching $M_0$ of size $m$:
+\begin{itemize}
+ \item If a matched vertex $v$ fails its individual bound, then $d_{\overline{H}}(v)>n-m-k$. Deleting $v$ and its matching edge reduces $(n,m)$ to $(n-1,m-1)$ and reduces $(m-k)(n-m-k)$ by exactly $n-m-k$.
+ \item If an unmatched vertex $v$ fails its bound, then $d_{\overline{H}}(v)>m-k$. Deleting $v$ keeps $M_0$, reducing $(n,m)$ to $(n-1,m)$ and $(m-k)(n-m-k)$ by $m-k$.
+ \item If a matched pair $uv\in M_0$ fails its sum bound, then $d_{\overline{H}}(u)+d_{\overline{H}}(v)>n-2k$. Since $uv\in E(\overline{H})$, deleting both $u$ and $v$ removes $d_{\overline{H}}(u)+d_{\overline{H}}(v)-1>n-2k-1$ edges of $\overline{H}$, reducing $(n,m)$ to $(n-2,m-1)$ and $(m-k)(n-m-k)$ by exactly $n-2k-1$.
+\end{itemize}
+In all three cases, induction establishes~\eqref{eq:match-pot}.
+
+(ii) On an unpadded induced subgraph $H$ of $G_0$, a maximal matching in $\overline{H}$ of size $m$ leaves $n-2m$ pairwise adjacent vertices, so $n-2m\le W$ and $m\ge (n-W)/2$. If $n\ge W+2k$, then $k\le (n-W)/2\le m\le n/2$. Since $2(m-k)(n-m-k)=[(n-2k)^2-(n-2m)^2]/2$ increases on $m\in[0,n/2]$, substituting $m\ge (n-W)/2$ yields~\eqref{eq:quad-floor}. For $n<W+2k$, $g(n)=0$ holds trivially.
+
+Finally, adjoining one isolated vertex to an $n$-vertex graph increases $2e(\overline{H})$ by $2n$. Meanwhile, $g(n+1)-g(n)=0$ if $n+1\le W+2k$ (covering $n=0$ since $W\ge 1$), and $g(n+1)-g(n)=n-2k+1/2\le n+1/2\le 2n$ for $n\ge \max(1,W+2k)$. By induction on the number of isolated pads,~\eqref{eq:quad-floor} persists under arbitrary padding.
+\end{proof}
+
+\begin{proposition}[Proof of Theorem~\ref{thm:reed} for \texorpdfstring{$\alpha\ge 1/400000$}{alpha >= 1/400000}]\label{prop:reed-bulk}
+Set $z=3661/25000=0.14644$ and $\alpha_*=1/400000$. There exists $\Delta_0$ such that every graph $G$ with $\Delta=\Delta(G)\ge\Delta_0$ and $\alpha=1-\omega(G)/(\Delta+1)\ge\alpha_*$ satisfies $\chi(G)\le (\Delta+1)-\lfloor z\alpha(\Delta+1)\rfloor$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $G$ is not $(D-k)$-colorable, where $D=\Delta+1$ and $k=\lfloor z\alpha D\rfloor$. Pass to a vertex-minimal non-$(D-k)$-colorable induced subgraph $G_0\subseteq G$; we retain the ambient caps $\Delta=D-1$ and $W=(1-\alpha)D\ge\omega(G_0)$. Regularize $G_0$ to a $\Delta$-regular graph $G'$ as in Section~\ref{sec:iteration}. Every vertex $r\in V(G')$ is a copy of some vertex of $G_0$, so its neighborhood $B_r$ in $G'$ is an isomorphic copy of a neighborhood in $G_0$ padded with isolated vertices; hence every subset of $B_r$ obeys~\eqref{eq:quad-floor}.
+
+Put $r_0=4/5$, $u=1-2z$, $w=1-2z\alpha$, and
+\[
+ m_0 = \frac{w^2-(1-\alpha)^2}{2} = u\alpha\left(1-\frac{1+2z}{2}\alpha\right).
+\]
+Fix any $r\in V(G')$ and work in the normalized notation of Section~\ref{sec:witnesses} on $B_r$ ($M=\Delta$). Applying~\eqref{eq:quad-floor} to $B_r$ itself gives $s\ge m_0-O(1/\Delta)$. Next, form a random subset $X\subseteq B_r$ by including each $v\in B_r$ independently with probability $1-r_0 a_v\in[0,1]$. Then $\E|X|=\Delta(1-r_0 s)$, and by independence on distinct endpoints $vy\in E^{\to}(F_r)$,
+\[
+ \Delta^2\int_{F_r} (1-r_0 a_v)(1-r_0 a_y) = \E\bigl[2e(\overline{G'[X]})\bigr] \ge \E\bigl[g(|X|)\bigr] \ge g\bigl(\Delta(1-r_0 s)\bigr),
+\]
+because $g$ in~\eqref{eq:quad-floor} is continuous and convex on $\mathbb{R}$. Whenever $s\le 2/5$, we have $w-r_0 s\ge u-2r_0/5>0$, so dividing by $\Delta^2$ and replacing $\Delta$ by $D$ at cost $O(1/\Delta)$ gives
+\begin{equation}\label{eq:weighted-floor}
+ \int_{F_r}(1-r_0 a_v)(1-r_0 a_y) \ge \frac{(w-r_0 s)^2 - (1-\alpha)^2}{2} - O(1/\Delta).
+\end{equation}
+Both $s\ge m_0-O(1/\Delta)$ and~\eqref{eq:weighted-floor} persist up to $o(1)$ under Section~\ref{sec:iteration}'s tracking~\eqref{eq:persist}.
+
+Define the supporting constants
+\[
+ \Blin = \frac{1}{(1+u)^2 r_0(1-r_0 u/2)},\qquad
+ \Alin = \frac{1}{1+u} - \Blin\left(1-\frac{r_0 u}{2}\right)^2.
+\]
+We claim that for all $a,b\in[0,1]$,
+\begin{equation}\label{eq:support}
+ \frac{1}{1+a+b} \ge \Alin + \Blin(1-r_0 a)(1-r_0 b).
+\end{equation}
+Indeed, setting $x=a+b\in[0,2]$, we have $(1-r_0 a)(1-r_0 b)\le (1-r_0 x/2)^2$. The cubic polynomial $P(x)=1-(1+x)[\Alin+\Blin(1-r_0 x/2)^2]$ has a double root at $x=u$ by direct substitution and differentiation, so $P(x)=(x-u)^2 q_{\mathrm{lin}}(x)$ where $q_{\mathrm{lin}}$ is linear and decreasing (its slope is $-\Blin r_0^2/4<0$). Exact rational arithmetic verifies $0<\Alin<28/100$, $59/100<\Blin<60/100$, and $P(2)=1-3[\Alin+\Blin(1-r_0)^2]>1-3(28/100+60/2500)>0$, so $q_{\mathrm{lin}}(2)>0$ and $P(x)\ge 0$ on $[0,2]$, proving~\eqref{eq:support}.
+
+We now verify that at every initial neighborhood $B_r$, the certified reuse bound before vanishing $o(1)$ errors is at least $z\alpha + 10^{-8}$:
+\begin{itemize}
+ \item If $s\ge 2/5$, then $R(F)\ge s/(2+s)\ge 1/6 > z + 10^{-8} \ge z\alpha + 10^{-8}$.
+ \item If $\alpha_*\le\alpha\le 3/4$ and $s<2/5$, the quadratic $m_0(\alpha)$ attains its global maximum $\frac{u}{2(1+2z)}<3/10$, and $m_0(\alpha)/\alpha$ decreases in $\alpha$. Substituting $\alpha=3/4$ and denominator $2+m_0\le 23/10$ yields $m_0/(2+m_0)\ge (z+1/100)\alpha \ge z\alpha + \alpha_*/100 > z\alpha + 10^{-8}$.
+ \item If $3/4\le\alpha\le 1$ and $s<2/5$, combining~\eqref{eq:weighted-floor} and~\eqref{eq:support} certifies reuse at least $Q(s)-o(1)$, where
+ \[
+  Q(s) = \Alin s + \Blin\frac{(w-r_0 s)^2 - (1-\alpha)^2}{2}.
+ \]
+ Since $w-r_0 m_0(\alpha)$ is convex in $\alpha$ (its second derivative is $r_0 u(1+2z)>0$), checking the endpoints $\alpha\in\{3/4,1\}$ yields $Q'(m_0)=\Alin-\Blin r_0(w-r_0 m_0)>1/200>0$, and $Q''(s)=\Blin r_0^2>0$, so $Q(s)$ increases for $s\ge m_0$. Moreover, $Q(m_0(\alpha))-z\alpha$ decreases on $[3/4,1]$: its derivative is
+ \[
+  Q'(m_0)m_0' + \Blin\bigl(1-\alpha - 2z(w-r_0 m_0)\bigr) - z,
+ \]
+ where $0<Q'(m_0)<28/100$, $m_0'(\alpha)\le m_0'(3/4)<3/100$, $w-r_0 m_0\ge u-3r_0/10>45/100$, and $59/100<\Blin<60/100$, bounding the derivative above by $(28/100)(3/100)+(60/100)/4-(59/100)2z(45/100)-z<0$. At $\alpha=1$ we have $m_0=u^2/2$ and $(w-r_0 m_0)^2/2=m_0(1-r_0 u/2)^2$, giving the exact minimum margin
+ \[
+  Q(m_0(1)) - z = \frac{u^2}{2(1+u)} - z = \frac{2921}{266737500} > \frac{1}{100000} > 10^{-8}.
+ \]
+\end{itemize}
+Therefore Section~\ref{sec:iteration} (common palette) applied to $G'$ with $E=z\alpha+10^{-8}<1/2$ and fixed tolerance $\eta=10^{-9}$ (independent of $\alpha$) colors $G'$, and hence $G_0$, with at most $(1-z\alpha-6\cdot 10^{-9}+o(1))\Delta < (1-z\alpha)D \le D-k$ colors for all $\Delta\ge\Delta_0$, a contradiction.
+\end{proof}
+
+\section{Extension around large cliques}\label{sec:clusters}
+
+To complete Theorem~\ref{thm:reed}, we now treat the complementary small-gap regime in which any fixed linear color error would exceed the gap. Set
+\begin{equation}\label{eq:ext-params}
+ \lambda = \frac{1}{50000},\qquad
+ \tau = \frac{1}{100},\qquad
+ b = D-\omega(G) \le \frac{D}{400000},\qquad
+ k = \lceil b/2\rceil,\qquad
+ K = D-k.
+\end{equation}
+For all sufficiently large $D$, we have $k\le \lambda D/12$. We construct a proper $K$-coloring of $G$ with constants independent of $b$.
+
+\subsection*{Extracting large-clique clusters}
+
+While the remaining graph contains a clique $Q$ of size $D-l\ge (1-\lambda)D$ (so $0\le l\le \lambda D$), form a cluster $T$ consisting of $Q$ together with every remaining vertex outside $Q$ having at least $3D/4$ neighbors in $Q$, remove $T$, and repeat. Let $S_0$ be the final remainder, which therefore satisfies $\omega(G[S_0])<(1-\lambda)D$.
+
+Let $t=|T\setminus Q|$ and $n=|T|=D-l+t$. Each vertex of $Q$ has at most $(D-1)-(D-l-1)=l$ neighbors outside $Q$, so $t(3D/4)\le |Q|l\le Dl$, giving $t\le 4l/3$. Every vertex of $T$ has at most $D/4$ neighbors outside $T$ (counting earlier clusters as well), whereas every vertex outside $T$ has fewer than $3D/4$ neighbors in $Q$ if still present when $T$ is extracted, and at most $D/4$ neighbors in $Q$ if extracted in an earlier cluster.
+
+In $\overline{G[T]}$, choose a \emph{maximum} matching $M_T$ of size $m$. Because $Q$ is an independent set in $\overline{G[T]}$, every edge of $M_T$ meets $T\setminus Q$, so $m\le t\le 4\lambda D/3$. The unmatched vertices $U=T\setminus V(M_T)$ form the \emph{core} of $T$, a clique in $G$ of size
+\[
+ |U| = n-2m = D-l+t-2m \ge D-l-t \ge \left(1-\frac{7}{3}\lambda\right)D > (1-3\lambda)D.
+\]
+Contract each matched pair of $M_T$ into a single \emph{pair part} (to receive a single color, valid since its endpoints are nonadjacent in $G$), giving $n-m$ parts in $T$.
+
+\begin{lemma}[Cluster slack and retained incidences]\label{lem:cluster-slack}
+Call a matched endpoint $x\in V(M_T)$ \emph{rich} if $x$ has at least two complement neighbors in $U$, and let $h$ be the number of rich endpoints in $T$. Put $w=D-n+h$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $n-2m+h\le D-b$, $0\le w\le l$, and
+ \begin{equation}\label{eq:cluster-slack}
+  K - (n-m) \ge \lfloor w/2\rfloor.
+ \end{equation}
+ \item For each core vertex $v\in U$, its exterior degree (neighbors in $V(G)\setminus T$) is at most $w+e_v$, where $\sum_{v\in U} e_v\le 2m$. Retaining at most $w$ exterior incidences per $v\in U$ drops at most $2m\le 8\lambda D/3$ incidences across $U$.
+ \item Defining the contact weight $a(x,U)$ of a remainder vertex $x\in S_0$ or a pair part $x$ of another cluster $T'\ne T$ as its number of retained incidences to $U$ (summing both endpoints of a pair), we have $\sum_x a(x,U)\le wD$ and $a(x,U)\le 751D/1000$ for every part $x$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The partner $y$ of a rich endpoint $x$ has no complement neighbor in $U$: otherwise choosing a distinct complement neighbor of $x$ in $U$ would replace $xy$ by two matching edges in $\overline{G[T]}$, contradicting maximality of $M_T$. Similarly, the partners $y_1,y_2$ of two rich endpoints $x_1,x_2$ must be adjacent in $G$: otherwise matching $y_1y_2$ and matching $x_1,x_2$ to two distinct complement neighbors in $U$ would replace two edges of $M_T$ by three. Hence $U$ together with the $h$ partners of rich endpoints forms a clique of size $n-2m+h\le\omega(G)=D-b$. Because $h\le m\le t$, we have $w=D-(D-l+t)+h=l-t+h\le l$. Combining $D-n+2m\ge b+h$ with $h=w-D+n$ yields $2(D-n+m)\ge b+w$, so by integrality $D-n+m\ge \lceil(b+w)/2\rceil$. Checking the four parities of $(b,w)\pmod 2$ gives $K-(n-m)=(D-n+m)-\lceil b/2\rceil\ge \lceil(b+w)/2\rceil-\lceil b/2\rceil\ge \lfloor w/2\rfloor$.
+
+(ii) Each $v\in U$ has at most $(D-1)-(n-1-d_{\overline{G[T]}}(v))=D-n+d_{\overline{G[T]}}(v)$ exterior neighbors. Since $U$ is a clique, every complement neighbor of $v$ in $T$ is a matched endpoint; at most $h$ of them are rich, and letting $e_v$ count those that are nonrich gives exterior degree at most $D-n+h+e_v=w+e_v$. Because each nonrich endpoint has at most one complement neighbor in $U$, $\sum_{v\in U} e_v\le 2m$. If $w\le -1$, then every $v\in U$ would satisfy $e_v\ge 1$, forcing $|U|\le 2m$, contrary to $|U|>(1-3\lambda)D>8\lambda D/3\ge 2m$. Thus $w\ge 0$, and retaining at most $w$ exterior incidences per $v\in U$ drops at most $\sum_{v\in U} e_v\le 2m$ incidences in total.
+
+(iii) Immediately $\sum_x a(x,U)\le |U|w\le wD$. A vertex $x\in S_0$ has fewer than $3D/4$ neighbors in $Q$ and at most $t\le 4\lambda D/3$ in $T\setminus Q$, so $a(x,U)<(3/4+4\lambda/3)D<751D/1000$. A pair part in another cluster $T'\ne T$ has at most $D/4$ exterior neighbors per endpoint, hence $a(x,U)\le D/2<751D/1000$.
+\end{proof}
+
+\subsection*{Heavy-contact conflicts and peeling the remainder}
+
+Form an augmented conflict graph on the remainder and all pair parts as follows: retain all original edges between parts, make all pair parts belonging to the same cluster mutually adjacent, and for each core $U$ with $w>0$ define the threshold
+\[
+ H_U = \begin{cases}
+  \tau D & \text{if } w > D^{3/10}\quad (\text{large threshold}),\\
+  D^{4/5} & \text{if } 0 < w \le D^{3/10}\quad (\text{small threshold}).
+ \end{cases}
+\]
+Call a contacting part $x$ \emph{heavy} for $U$ if $a(x,U)\ge H_U$ (excluding pairs of $U$'s own cluster), and join all heavy parts for $U$ into a clique.
+
+For a large-threshold core, $\sum_x a(x,U)\le \lambda D^2$ yields at most $\lambda D/\tau$ heavy parts. A remainder vertex heavy for $p$ large-threshold cores loses at least $p\tau D$ original neighbors to those disjoint cores while gaining at most $p\lambda D/\tau$ heavy edges, so its degree with large-threshold conflicts alone is at most $D-1-p(\tau-\lambda/\tau)D\le D-1$. For small-threshold cores, each core has at most $D^{13/10}/D^{4/5}=D^{1/2}$ heavy parts, and each part has at most $2D$ total core incidences and is thus heavy for at most $2D^{1/5}$ small-threshold cores, costing at most $2D^{7/10}$ in degree. Each pair part has at most $D/2$ original exterior neighbors, is heavy for at most $(D/2)/(\tau D)=1/(2\tau)$ large-threshold cores, and sees at most $m\le 4\lambda D/3$ other pairs in its own cluster; hence its total augmented degree is at most
+\begin{equation}\label{eq:pair-deg}
+ \left(\frac{1}{2} + \frac{\lambda}{2\tau^2} + \frac{4\lambda}{3}\right)D + 2D^{7/10} < \frac{61}{100}D.
+\end{equation}
+
+Before imposing any heavy conflicts, we \emph{peel} the original induced graph $G[S_0]$: repeatedly remove any nonempty induced subset $H$ that passes Lemma~\ref{lem:match-test} with input lower bounds $|V(H)|-k-d_{\overline{H}}(v)$, and let $S\subseteq S_0$ be the unpeeled remainder. Because the peeled sets will be restored \emph{last} (after coloring $S$, all pairs, and all cores) in reverse peeling order, their original edges forbid at most $D-|V(H)|+d_{\overline{H}}(v)$ colors at each $v\in V(H)$, so Lemma~\ref{lem:match-test} guarantees proper extension without needing any heavy conflicts at peeled vertices.
+
+Now restrict the augmented conflict graph to $S$ and the pair parts. Let $G_{\mathrm{aug}}[S]$ be the augmented graph on $S$ alone, which has maximum degree at most $M=\lceil D+2D^{7/10}\rceil$.
+
+\begin{lemma}[Neighborhood sparsity in \texorpdfstring{$G_{\mathrm{aug}}[S]$}{G\_aug[S]}]\label{lem:S-sparse}
+For all sufficiently large $D$, every $M$-element subset of $S$ (allowing padding with isolated vertices) has normalized complement edge density at least $3\lambda/5$ in $G_{\mathrm{aug}}[S]$.
+\end{lemma}
+
+\begin{proof}
+In the original graph $G[S]$, no nonempty subset passes Lemma~\ref{lem:match-test} with $k\le \lambda D/12$, and $\omega(G[S])\le W:=\lfloor(1-\lambda)D\rfloor$. By Lemma~\ref{lem:density-floor}(ii), every $D$-element subset $A$ of $S$ (with arbitrary isolated pads) has twice its original complement edge count at least
+\begin{equation}\label{eq:peel-floor}
+ \frac{(1-\lambda/6)^2 - (1-\lambda)^2}{2}D^2 > \frac{4\lambda}{5}D^2.
+\end{equation}
+Any vertex $v\in A$ heavy for $p$ large-threshold cores has at least $p\tau D$ original neighbors outside $S$ and therefore original complement degree at least $p\tau D$ inside $A$, while large-threshold heavy conflicts add at most $p\lambda D/\tau$ edges at $v$. Summing over $v\in A$, large-threshold conflicts fill at most a fraction $\lambda/\tau^2 = 1/5$ of the original missing edges in $A$. Small-threshold conflicts add at most $2D^{17/10}=o(D^2)$ edges inside $A$. Hence $2e(\overline{G_{\mathrm{aug}}[A]})\ge (4/5)(4\lambda/5)D^2-o(D^2)=(16/25)\lambda D^2-o(D^2)$. Given any $M$-element padded subset $B$ of $S$, restricting to any $D$ of its elements gives $2e(\overline{G_{\mathrm{aug}}[B]})/M^2 \ge (16/25)\lambda - o(1) > 3\lambda/5$ for large $D$.
+\end{proof}
+
+\section{Coloring the remainder and pairs}\label{sec:rempairs}
+
+We now construct a proper $K$-coloring of the augmented graph on $S$ and all pair parts with controlled color saturation at every core.
+
+\begin{proposition}[Controlled coloring of \texorpdfstring{$S$}{S} and pairs]\label{prop:rem-pairs}
+For all sufficiently large $D$, there exists a proper $K$-coloring of the augmented graph on $S$ and all pair parts such that for every core $U$, at most $\lfloor w/2\rfloor$ colors appear on exterior neighbors (in $S$ and pairs of other clusters) of more than $92D/100$ vertices of $U$.
+\end{proposition}
+
+\begin{proof}
+We color $S$ first (ignoring pair parts), fix a valid coloring of $S$, and only then color the pair parts.
+
+\emph{First phase: Coloring $S$.} Perform one full priority round from the common palette $[K]$ on the $M$-regular completion of $G_{\mathrm{aug}}[S]$ (no color clones are needed since all lists equal $[K]$), retaining successes on real vertices of $S$ only. Let $x_1=1-\beta$ with $\beta=Kq_M/M$. Since $M/K\in[1,1+\lambda/10]$ for large $D$, the integral formula gives $\beta>61/100$ and $1/3<x_1<1/2$. By Lemma~\ref{lem:S-sparse} and Proposition~\ref{prop:curves}(iv), every padded neighborhood in $G_{\mathrm{aug}}[S]$ has reuse fraction at least $L(3\lambda/5)-o(1)\ge (23/100)(3\lambda/5)-o(1)$. Using~\eqref{eq:loss}, on the concentration event below each vertex of $S$ has available colors minus remaining blank degree in $S$ at least
+\[
+ K - \beta M\left(1 - \frac{23}{100}\cdot\frac{3\lambda}{5}\right) - (1-\beta)M - o(D)
+ = \left(\beta\cdot\frac{23}{100}\cdot\frac{3}{5}\right)\lambda D - k - o(D) > 0,
+\]
+since $(61/100)(23/100)(3/5)>1/12\ge k/(\lambda D)$ leaves a fixed positive linear margin. This strict greedy-finishability inequality persists under every further proper partial coloring of $S$.
+
+Next execute $200$ additional rounds on $S$ (for $201$ rounds total) with target blank fractions
+\[
+ x_{i+1} = x_i\left(1-\frac{x_i}{2}\right),\qquad 1\le i\le 200.
+\]
+Since $x_{i+1}^{-1}-x_i^{-1}=1/(2-x_i)\in(1/2,2/3)$ and $x_1^{-1}\in(2,3)$, we have $x_i>1/300$ throughout and $x_{201}<1/100$. In step $i$, every blank vertex $v\in S$ independently proposes a uniform color from the whole palette $[K]$ with a uniform mark in $[0,1]$; all blank proposals compete (regardless of availability), and $v$ succeeds pre-thinning if its proposed color is still available at $v$ and it beats all blank neighbors proposing that color. Conditional on the past, $v$ knows its pre-thinning success probability
+\[
+ p_v = \frac{|\mathrm{avail}(v)|}{K}\int_0^1 \left(1-\frac{t}{K}\right)^{b_v} dt,
+\]
+where $b_v\le M$ is its current blank degree in $S$; if $p_v\ge x_i/2$, thin $v$'s success by an independent coin of probability $x_i/(2p_v)$, and otherwise fall back to no thinning. Tracking blank counts in each augmented neighborhood of $S$ to $x_i d + o(D)$ ensures that on the good event each blank $v$ has at most $(1-x_i)M+o(D)$ colored neighbors, so $|\mathrm{avail}(v)|/K\ge x_i-1/100000$, while $\int_0^1(1-t/K)^M dt>6/10$. Since $(3/5)(1/300-1/100000)>1/600$, thinning is strictly feasible ($p_v>x_i/2$) with no fallback on the good event, leaving each blank vertex blank with exact conditional probability $1-x_i/2$. After round $201$, finish remaining blanks of $S$ greedily.
+
+\emph{Second phase: Coloring pair parts.} With the full coloring of $S$ fixed, execute $30$ rounds on the pair parts using the identical rule (excluding colors used on adjacent vertices of $S$ and already-colored adjacent pairs) with target success probability $1/5$ per round. By~\eqref{eq:pair-deg}, the available color fraction always exceeds $1-(61/100)/(1-\lambda/12)>1/3$ and the priority factor exceeds $6/10$, so thinning to $1/5$ is unconditionally feasible without fallback. After $30$ rounds, $(4/5)^{30}<1/100$; finish remaining blank pairs greedily by~\eqref{eq:pair-deg}.
+
+\emph{Simultaneous tests and light-weight control.} Fix a core $U$ with $w>0$ and consider only its light contacts $a=a(x,U)<H_U$ in one population ($S$ or pairs).
+\begin{enumerate}[label=\textup{\arabic*.}]
+ \item \emph{Greedy light weight.} For each integer $1\le i\le H_U$, let $L_i=\{x: a(x,U)\ge i\}$ be the light level set. Ignore sets with $|L_i|<D^{1/10}$; their total contribution is at most $H_U D^{1/10}$, which is $o(wD)$ in both regimes ($\tau D^{11/10}=o(D^{13/10})$ when $w>D^{3/10}$, and $D^{9/10}=o(D)$ when $1\le w\le D^{3/10}$). Partition each remaining $L_i$ into fixed blocks $B$ of sizes $m_B\in[D^{1/10}/2,D]$ (at most $2D^{19/10}$ blocks per core). In each round, test the new blank count in $B$ against its conditional expectation given the past, with tolerance $C_0 m_B^{9/10}$. If fewer than $M^{1/20}$ vertices of $B$ remain blank, the deviation is deterministically at most $M^{1/20}<m_B^{9/10}$; otherwise Lemma~\ref{lem:round-conc} gives failure probability $\exp(-\Omega(D^{1/200}))$ for \emph{every} past (including fallback histories), hence unconditionally. On the simultaneous good event, induction gives no fallback and final blank counts at most $(\frac{1}{100}+o(1))m_B$, so summing over blocks and levels caps the combined greedy-finish light weight of $S$ and pairs at $(1/100+o(1))wD+o(wD)\le wD/50$.
+ \item \emph{Presampled proposal budgets.} In each population, presample all $R$ proposals per part (including unused ones), using
+ \[
+  (R,\theta) = \left(201,\,\frac{75}{1000}\right)\ \text{for }S,\qquad
+  (R,\theta) = \left(30,\,\frac{45}{1000}\right)\ \text{for pairs}.
+ \]
+ Set $j=\lceil w/2\rceil$, and forbid any $j$-set $J\subseteq[K]$ receiving at least $T=\theta j D$ total presampled light weight (with multiplicity). For fixed $J$, this weight is a sum of independent variables in $[0,H_U]$ of mean $\mu\le RwDj/K\le (R+1)wj<T$. Normalizing by $H_U$, bounding $e^{\alpha y}\le 1+(e^\alpha-1)y$ on $[0,1]$, and applying Markov's inequality with $\alpha=\log(T/\mu)$ yields tail at most $(3\mu/T)^{T/H_U}$. Taking a union bound over $\binom{K}{j}\le (3K/j)^j\le (6D/w)^j$ sets gives failure probability at most
+ \begin{equation}\label{eq:prop-tail}
+  \left[\frac{6D}{w}\left(\frac{3(R+1)w}{\theta D}\right)^{\theta D/H_U}\right]^j.
+ \end{equation}
+ When $w>D^{3/10}$, $H_U=\tau D$, so $\theta D/H_U=\theta/\tau>1$ and $w\le\lambda D$ bounds the bracket above by $(6/\lambda)(3(R+1)\lambda/\theta)^{\theta/\tau}<1/2$ in both populations (giving $(1/2)^j=\exp(-\Omega(D^{3/10}))$). When $1\le w\le D^{3/10}$, $\theta D/H_U=\theta D^{1/5}$ and $w/D\le D^{-7/10}$, giving $\exp(-\Omega(D^{1/5}))$.
+ \item \emph{Locality and two-stage avoidance.} Form an auxiliary graph $G_{\mathrm{aux}}$ containing the augmented part graph, one node per core $U$ joined to all its contacting parts, and the Round-1 $M$-regular completion attached to $S$. By incidence counting ($\le wD\le D^2$ contacting parts per core), $\Delta(G_{\mathrm{aux}})\le 10D^2$ for large $D$. Each round reads only previous states and degrees within closed neighborhoods, so by induction over at most $201$ rounds every test grouped at a vertex of $S$ or a core node $U$ depends only on trials within radius $410$ in $G_{\mathrm{aux}}$. Grouping polynomially many count tests and at most one union event~\eqref{eq:prop-tail} per center gives dependency degree at most $(11D^2)^{821}$, dominated by the stretched-exponential tails via Lemma~\ref{lem:avoid}. Fix a passing outcome for $S$ and complete $S$ greedily (requiring no locality). Then apply Lemma~\ref{lem:avoid} separately to the $30$ rounds and proposal events~\eqref{eq:prop-tail} for pairs, with $S$ fixed.
+\end{enumerate}
+
+Finally, check color saturation at any core $U$. In a proper coloring, at most one heavy part for $U$ can receive a given color $c$ (contributing at most $751D/1000$ incidences by Lemma~\ref{lem:cluster-slack}(iii)), and all dropped incidences together number at most $2m\le 8\lambda D/3$. If $w=0$, there are no retained incidences and $8\lambda D/3<92D/100$, so no color is saturated. If $w>0$, any color occurring on exterior neighbors of more than $92D/100$ core vertices must receive light weight exceeding $(92/100-751/1000-8\lambda/3)D>16D/100$. If $j=\lceil w/2\rceil$ such colors existed, their combined light weight would exceed $16jD/100$; subtracting the combined greedy light weight $wD/50\le 4jD/100$ would force the combined random-round proposals of $S$ and pairs on this $j$-set to exceed $12jD/100=(75/1000+45/1000)jD$, violating~\eqref{eq:prop-tail}. Hence strictly fewer than $j=\lceil w/2\rceil$ colors are saturated, that is, at most $j-1\le\lfloor w/2\rfloor$.
+\end{proof}
+
+\section{Filling the cores}\label{sec:cores}
+
+We now complete the proof of Theorem~\ref{thm:reed} by simultaneously coloring all cores via independent uniform bijections and a clique local lemma.
+
+\begin{proof}[Proof of Theorem~\ref{thm:reed} for $b\le D/400000$]
+Fix the proper $K$-coloring of $S$ and all pair parts given by Proposition~\ref{prop:rem-pairs}. For each core $U$, remove from $[K]$ the $m$ colors assigned to its own cluster's pair parts and the at most $\lfloor w/2\rfloor$ saturated colors of Proposition~\ref{prop:rem-pairs}. By~\eqref{eq:cluster-slack}, at least $K-m-\lfloor w/2\rfloor\ge n-2m=|U|$ colors remain; select a subset $C_U$ of exactly $|U|$ remaining colors.
+
+Because $|U|>(1-3\lambda)D$ and $U$ is a clique, each $v\in U$ has at most $D-|U|\le 3\lambda D$ exterior neighbors, hence at most $3\lambda D$ forbidden colors in $C_U$ (seen on already-colored neighbors in $S$ or other clusters' pairs; colors of its own cluster's pairs are absent from $C_U$) and at most $3\lambda D$ neighbors in other cores. By Proposition~\ref{prop:rem-pairs}, each color $c\in C_U$ is forbidden at most $92D/100$ vertices of $U$.
+
+Draw an independent uniform bijection $\pi_U:U\to C_U$ for each core $U$. Define two classes of bad events:
+\begin{itemize}
+ \item Unary events ($a=1$): $E=\{(U,v,c)\}$ where $c\in C_U$ is forbidden at $v\in U$, asserting $\pi_U(v)=c$.
+ \item Binary events ($a=2$): $E=\{(U_1,v_1,c),(U_2,v_2,c)\}$ where $v_1v_2\in E(G)$ joins distinct cores $U_1\ne U_2$ and $c\in C_{U_1}\cap C_{U_2}$, asserting $\pi_{U_1}(v_1)=c$ and $\pi_{U_2}(v_2)=c$.
+\end{itemize}
+Call $(U,v)$ a \emph{row} and $(U,c)$ a \emph{column}. Declare two events adjacent if they share any row or any column. We claim that for every event $E$ of size $a\in\{1,2\}$ and every subfamily $\mathcal{N}$ of nonneighbors of $E$,
+\begin{equation}\label{eq:lopsided}
+ \Prob\Bigl(E\;\Big|\;\bigcap_{F\in\mathcal{N}}\overline{F}\Bigr)
+ \le p_E := \bigl[(1-3\lambda)D\bigr]^{-a}
+\end{equation}
+whenever $\Prob(\bigcap_{F\in\mathcal{N}}\overline{F})>0$. Indeed, for each $(U,v,c)\in E$ (at most one per core), define the forcing map $\Phi_E$ on the product space of bijections by swapping the colors of $v$ and $\pi_U^{-1}(c)$ in $\pi_U$. Every outcome in $E$ has the exact same preimage count $\prod_{(U,v,c)\in E}|U|$, so $\Phi_E(\pi)$ is uniform on $E$. Moreover, every nonneighbor $F\in\mathcal{N}$ occurring in $\pi$ still occurs in $\Phi_E(\pi)$: any assignment $(U,w,d)\in F$ in a core touched by $(U,v,c)\in E$ satisfies $w\ne v$ (distinct rows) and $d\ne c$ (distinct columns), so $w\ne \pi_U^{-1}(c)$ as well, leaving $\pi_U(w)=d$ untouched. Thus $\Prob(\bigcap_{F\in\mathcal{N}}\overline{F}\mid E)\le \Prob(\bigcap_{F\in\mathcal{N}}\overline{F})$, and Bayes' formula yields~\eqref{eq:lopsided} since $\Prob(E)=\prod_{(U,v,c)\in E}|U|^{-1}\le p_E$.
+
+Let $\mathcal{C}$ be the family of cliques consisting, for each row $(U,v)$ or column $(U,c)$, of all events mentioning that row or column. For every event $E$, $\bigcup_{C\ni E} C = N[E]$. Assign weight $y_E=(20/D)^a$ to each event $E$, and set $P_C=1+\sum_{F\in C} y_F$ for $C\in\mathcal{C}$. We verify the clique local lemma criterion
+\begin{equation}\label{eq:clique-lll}
+ p_E \prod_{C\ni E} P_C \le y_E \qquad\text{for every event }E.
+\end{equation}
+Each row $(U,v)$ belongs to at most $3\lambda D$ unary events and $3\lambda D^2$ binary events (at most $3\lambda D$ neighbors in other cores times at most $D$ colors), so $P_{\mathrm{row}}\le 1+3\lambda(20+400)$. Each column $(U,c)$ belongs to at most $92D/100$ unary events and $3\lambda D^2$ binary events (at most $D$ vertices in $U$ times at most $3\lambda D$ neighbors in other cores), so $P_{\mathrm{col}}\le 1+(92/100)\cdot 20+3\lambda\cdot 400$. Their product satisfies
+\[
+ \bigl(1 + 3\lambda(20+400)\bigr)\bigl(1 + (92/100)\cdot 20 + 3\lambda\cdot 400\bigr)
+ = 19.9134848 < 19.9988 = 20(1-3\lambda),
+\]
+establishing~\eqref{eq:clique-lll} for both $a=1$ (one row, one column) and $a=2$ (two rows, two columns).
+
+To deduce positivity of avoidance from~\eqref{eq:clique-lll}, write $Z(T)=\Prob(\bigcap_{F\in T}\overline{F})$ for any event subfamily $T$, and prove by induction on $|T|$ that $Z(T)>0$ and $Z(T)\ge Z(T\setminus C)/P_C$ for every $C\in\mathcal{C}$. The base $T=\emptyset$ is immediate. For $|T|\ge 1$ and $C\in\mathcal{C}$ meeting $T$, we have $|T\setminus C|<|T|$, so $Z(T\setminus C)>0$. By the union bound and~\eqref{eq:lopsided},
+\[
+ Z(T\setminus C) - Z(T)
+ \le \sum_{E\in T\cap C} \Prob\Bigl(E\cap\bigcap_{F\in T\setminus N[E]}\overline{F}\Bigr)
+ \le \sum_{E\in T\cap C} p_E Z(T\setminus N[E]).
+\]
+Starting from $T\setminus C$ and successively deleting the other cliques $C'\ni E$ ($C'\ne C$) produces $T\setminus N[E]$ via subsets of size strictly smaller than $|T|$; applying the induction hypothesis at each step gives $Z(T\setminus N[E])\le Z(T\setminus C)\prod_{C'\ni E,\,C'\ne C} P_{C'}$. Substituting this bound and~\eqref{eq:clique-lll} yields
+\[
+ Z(T\setminus C) - Z(T)
+ \le \frac{Z(T\setminus C)}{P_C}\sum_{E\in T\cap C} p_E\prod_{C'\ni E} P_{C'}
+ \le \frac{Z(T\setminus C)}{P_C}(P_C-1),
+\]
+so $Z(T)\ge Z(T\setminus C)/P_C>0$ (note that this union-bound induction requires no mutual exclusivity among events in $C$).
+
+Hence there exists a choice of core bijections avoiding all unary and binary bad events. Expanding every matched pair to its two nonadjacent endpoints and restoring all peeled subsets of $S_0\setminus S$ in reverse order via Lemma~\ref{lem:match-test} produces a proper $K$-coloring of $G$. Combining this with Proposition~\ref{prop:reed-bulk} proves Theorem~\ref{thm:reed}; finally, $\omega\ge (1-1/500000)\Delta$ implies $b\le 1+\Delta/500000\le D/400000$ for all sufficiently large $\Delta$.
+\end{proof}
+
+\section{Scope of computational checks and reproducibility}\label{sec:checks}
+
+The analytic, asymptotic, and probabilistic proofs for arbitrary graph orders reside entirely in Sections~\ref{sec:prob}--\ref{sec:cores}. The bundled standalone Python script \texttt{verify\_reed\_local\_density.py} (standard library only; zero floating-point literals, zero true-division operators, zero assertions, and zero external file dependencies) checks every finite rational identity, Bernstein-basis polynomial positivity certificate, Taylor enclosure, matching potential identity, proposal-tail exponent, clique local lemma product, and exhaustive finite combinatorial cross-check:
+\begin{itemize}
+ \item Exact polynomial and Bernstein certificates for $A_0$, $A_1$ (including the degree-$9$ polynomial on $[0,2/7]$), $C$, $L$, the Taylor enclosure for $e^{-1}$, the Reed supporting cubic~\eqref{eq:support}, the exact endpoint margin $2921/266737500>10^{-5}$, the sparse-end constants~\eqref{eq:Pdef}, the proposal-tail inequalities~\eqref{eq:prop-tail}, and the core product $19.9134848<19.9988$.
+ \item Exhaustive inclusion--exclusion verification of blocker splitting and both exact discrete witnesses~\eqref{eq:W1}--\eqref{eq:W2} across $3{,}297$ labeled neighborhood trials ($n\le 5$, $k\in\{1,2,4\}$; strict splitting in $3{,}282$ trials, positive second witness in $1{,}980$), plus $85$ exact two-class split models through order $10^{18}$.
+ \item Exhaustive verification of Lemma~\ref{lem:density-floor} over all $33{,}867$ labeled graphs on $1\le n\le 6$ vertices ($90$ vertex-critical graphs, $15{,}828$ subset tests, $5{,}778$ padded neighborhood tests), $3{,}304$ cluster matching models ($67$ with rich endpoints), $45$ forcing events ($7{,}128$ surviving remote occurrences) on two cores of order $3$, and $7{,}593$ pendant-clique extremal comparisons.
+\end{itemize}
+
+The bundled script \texttt{verify\_reed\_local\_density.py} (SHA-256 digest
+\texttt{58af1ede\allowbreak 50a89137\allowbreak 54de5d03\allowbreak a9df05f0\allowbreak 4c6ad251\allowbreak 1dd9c7a5\allowbreak 54f1affc\allowbreak dc01855b})
+replays deterministically in an isolated directory under
+\[
+ \texttt{prlimit\ -{-}as=235000000:235000000\ python3\ -I\ -B\ verify\_reed\_local\_density.py}
+\]
+in approximately $3.0$\,s and $14.5$\,MiB peak RSS, producing byte-identical output with and without \texttt{-O} (12 lines, 717 bytes, stdout SHA-256
+\texttt{fac7536e\allowbreak 62adf56e\allowbreak ab8d2e7d\allowbreak 7bb557e4\allowbreak c35f6ef3\allowbreak 83f1cac6\allowbreak 9f00c86d\allowbreak 8caa08a0}).
+
+\begin{thebibliography}{99}
+
+\bibitem{AlonKrivelevichSudakov1999}
+N.~Alon, M.~Krivelevich, and B.~Sudakov, \emph{Coloring graphs with sparse neighborhoods}, J. Combin. Theory Ser. B \textbf{77} (1999), no.~1, 73--82.
+
+\bibitem{BonamyPerrettPostle2022}
+M.~Bonamy, T.~Perrett, and L.~Postle, \emph{Colouring graphs with sparse neighbourhoods: bounds and applications}, J. Combin. Theory Ser. B \textbf{155} (2022), 278--317.
+
+\bibitem{BruhnJoos2018}
+H.~Bruhn and F.~Joos, \emph{A stronger bound for the strong chromatic index}, Combin. Probab. Comput. \textbf{27} (2018), no.~1, 21--43.
+
+\bibitem{DelcourtPostle2017}
+M.~Delcourt and L.~Postle, \emph{On the list coloring version of Reed's conjecture}, Electron. Notes Discrete Math. \textbf{61} (2017), 343--349.
+
+\bibitem{ErdosLovasz1975}
+P.~Erd\H{o}s and L.~Lov\'asz, \emph{Problems and results on $3$-chromatic hypergraphs and some related questions}, in Infinite and Finite Sets, Vol.~II, Colloq. Math. Soc. J\'anos Bolyai \textbf{10} (1975), 609--627.
+
+\bibitem{HJK2022}
+E.~Hurley, R.~de~Joannis~de~Verclos, and R.~J.~Kang, \emph{An improved procedure for colouring graphs of bounded local density}, Adv. Combin. \textbf{2022}:7 (2022), 33~pp., \href{https://doi.org/10.19086/aic.2022.7}{doi:10.19086/\allowbreak aic.2022.7}.
+
+\bibitem{Johansson1996}
+A.~Johansson, \emph{Asymptotic choice number for triangle free graphs}, DIMACS Technical Report, 1996.
+
+\bibitem{KellyPostle2020}
+T.~Kelly and L.~Postle, \emph{A local epsilon version of Reed's conjecture}, J. Combin. Theory Ser. B \textbf{141} (2020), 181--222.
+
+\bibitem{Molloy2019}
+M.~Molloy, \emph{The list chromatic number of graphs with small clique number}, J. Combin. Theory Ser. B \textbf{134} (2019), 264--284.
+
+\bibitem{MolloyReed1997}
+M.~Molloy and B.~Reed, \emph{A bound on the strong chromatic index of a graph}, J. Combin. Theory Ser. B \textbf{69} (1997), no.~2, 103--109.
+
+\bibitem{Reed1998}
+B.~Reed, \emph{$\omega$, $\Delta$, and $\chi$}, J. Graph Theory \textbf{27} (1998), no.~4, 177--212.
+
+\bibitem{Vu2002}
+V.~H.~Vu, \emph{A general upper bound on the list chromatic number of locally sparse graphs}, Combin. Probab. Comput. \textbf{11} (2002), no.~1, 103--111.
+
+\end{thebibliography}
+
+\end{document}
