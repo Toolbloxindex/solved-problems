@@ -1,7 +1,7 @@
 # Replay Instructions: Rainbow-free zero sums in prime fields with four or more colors
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25241224](https://doi.org/10.5281/zenodo.25241224) (Concept DOI [10.5281/zenodo.25241223](https://doi.org/10.5281/zenodo.25241223))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261333](https://doi.org/10.5281/zenodo.25261333) (Concept DOI [10.5281/zenodo.25241223](https://doi.org/10.5281/zenodo.25241223))
 
 ## Standalone Exact Verification
 

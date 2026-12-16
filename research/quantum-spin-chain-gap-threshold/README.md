@@ -1,7 +1,7 @@
 # Finite-size gap thresholds for frustration-free spin chains and the sharp five-site criterion
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25246911](https://doi.org/10.5281/zenodo.25246911); concept DOI [10.5281/zenodo.25246910](https://doi.org/10.5281/zenodo.25246910))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25261373](https://doi.org/10.5281/zenodo.25261373); concept DOI [10.5281/zenodo.25246910](https://doi.org/10.5281/zenodo.25246910))
 **Canonical Page:** [https://www.tomdco.com/research/quantum-spin-chain-gap-threshold](https://www.tomdco.com/research/quantum-spin-chain-gap-threshold)
 
 ## Abstract

@@ -1,7 +1,7 @@
 # Minimal reversible oscillators and higher bifurcations in bimolecular mass-action networks
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25239817](https://doi.org/10.5281/zenodo.25239817); concept DOI [10.5281/zenodo.25239816](https://doi.org/10.5281/zenodo.25239816))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25261342](https://doi.org/10.5281/zenodo.25261342); concept DOI [10.5281/zenodo.25239816](https://doi.org/10.5281/zenodo.25239816))
 **Canonical Page:** [https://www.tomdco.com/research/crnt-minimal-reversible-bt-codim3](https://www.tomdco.com/research/crnt-minimal-reversible-bt-codim3)
 
 ## Abstract

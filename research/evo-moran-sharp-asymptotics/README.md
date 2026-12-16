@@ -1,11 +1,11 @@
 # Sharp Asymptotics of Minimum Fixation Probability and Optimal Amplification Speed in Evolutionary Graph Theory
 
 **Author:** Tomás Correia (Independent researcher, Delft, The Netherlands; [www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142); `thomas.correia.dc@gmail.com`)
-**Edition:** Version 1.0 (12 December 2026; DOI [10.5281/zenodo.25120528](https://doi.org/10.5281/zenodo.25120528); concept DOI [10.5281/zenodo.25120527](https://doi.org/10.5281/zenodo.25120527))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25260294](https://doi.org/10.5281/zenodo.25260294); concept DOI [10.5281/zenodo.25120527](https://doi.org/10.5281/zenodo.25120527))
 
 ## Overview
 
-This package contains the complete self-contained 45-page LaTeX manuscript, compiled PDF, embedded and standalone vector figures, standalone zero-float Python 3 verification script, and exact rational CSV certificate tables for the undirected birth-first Moran process (Bd) with uniform initialization at fixed mutant fitness $r > 1$.
+This package contains the complete self-contained 34-page AMS journal (`amsart`) LaTeX manuscript, compiled PDF, embedded and standalone vector figures, standalone zero-float Python 3 verification script, and exact rational CSV certificate tables for the undirected birth-first Moran process (Bd) with uniform initialization at fixed mutant fitness $r > 1$.
 
 ### Main Results
 
@@ -17,7 +17,7 @@ This package contains the complete self-contained 45-page LaTeX manuscript, comp
 
 ## Contents
 
-- `paper.tex` / `paper.pdf`: Complete self-contained 45-page LaTeX manuscript (with all three TikZ figures embedded directly) and compiled PDF.
+- `paper.tex` / `paper.pdf`: Complete self-contained 34-page AMS journal (`amsart`) LaTeX manuscript (with all three TikZ figures embedded directly) and compiled PDF.
 - `figures/`: Standalone SVG copies of the three manuscript figures (`suppressor.svg`, `clique-comparison.svg`, `amplifier.svg`).
 - `verify/verify_evo_moran.py`: Standalone zero-float Python 3 verification script (2,780 lines, Python 3.10+, standard library only: exact arbitrary-precision integers, `fractions.Fraction`, exact Markov kernel checks, exact linear systems, capped ancestral residuals, and polynomial interval certificates).
 - `verify/certificates.csv`: Exact rational suppressor and weak-selection certificate table across orders $n = 20$ through $500$.
@@ -50,7 +50,7 @@ All 99 project modules build with zero warnings (`-DwarningAsError=true`) and `A
 
 ### 3. Compile the manuscript from source
 
-Requires a standard TeX Live distribution (`pdflatex`, `mathpazo`, `tikz`, `booktabs`, `longtable`, `titlesec`, `fancyhdr`, `hyperref`, `bookmark`):
+Requires a standard TeX Live distribution (`pdflatex`, `amsart`, `amsaddr`, `lmodern`, `tikz`, `booktabs`, `longtable`, `hyperref`):
 
 ```bash
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex

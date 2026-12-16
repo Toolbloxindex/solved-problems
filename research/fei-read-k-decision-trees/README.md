@@ -1,7 +1,7 @@
 # A doubly logarithmic entropy-influence bound for read-k decision trees, biased inputs, and the read-once constant to ten digits
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25238877](https://doi.org/10.5281/zenodo.25238877); concept DOI [10.5281/zenodo.25238876](https://doi.org/10.5281/zenodo.25238876))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25261357](https://doi.org/10.5281/zenodo.25261357); concept DOI [10.5281/zenodo.25238876](https://doi.org/10.5281/zenodo.25238876))
 **Canonical Page:** [https://www.tomdco.com/research/fei-read-k-decision-trees](https://www.tomdco.com/research/fei-read-k-decision-trees)
 
 ## Abstract

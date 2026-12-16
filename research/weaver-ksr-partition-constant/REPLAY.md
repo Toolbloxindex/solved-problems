@@ -1,7 +1,7 @@
 # Replay Instructions: Two sharp coefficients in Weaver's r-partition problem
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25247531](https://doi.org/10.5281/zenodo.25247531) (Concept DOI [10.5281/zenodo.25247530](https://doi.org/10.5281/zenodo.25247530))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261336](https://doi.org/10.5281/zenodo.25261336) (Concept DOI [10.5281/zenodo.25247530](https://doi.org/10.5281/zenodo.25247530))
 
 ## Standalone Exact Verification
 

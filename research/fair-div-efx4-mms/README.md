@@ -1,7 +1,7 @@
 # Complete EFX for values 1, 2, 3 and a sharp two-type maximin share bound for four agents
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25240421](https://doi.org/10.5281/zenodo.25240421); concept DOI [10.5281/zenodo.25240420](https://doi.org/10.5281/zenodo.25240420))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25261309](https://doi.org/10.5281/zenodo.25261309); concept DOI [10.5281/zenodo.25240420](https://doi.org/10.5281/zenodo.25240420))
 **Canonical Page:** [https://www.tomdco.com/research/fair-div-efx4-mms](https://www.tomdco.com/research/fair-div-efx4-mms)
 
 ## Abstract

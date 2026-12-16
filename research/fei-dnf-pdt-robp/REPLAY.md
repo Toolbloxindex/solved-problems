@@ -1,7 +1,7 @@
 # Replay Instructions: Fourier entropy for formulas, parity decision trees and branching programs
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25239647](https://doi.org/10.5281/zenodo.25239647) (Concept DOI [10.5281/zenodo.25239646](https://doi.org/10.5281/zenodo.25239646))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260433](https://doi.org/10.5281/zenodo.25260433) (Concept DOI [10.5281/zenodo.25239646](https://doi.org/10.5281/zenodo.25239646))
 
 ## Standalone Exact Verification
 

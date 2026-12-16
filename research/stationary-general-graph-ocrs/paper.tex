@@ -1,0 +1,943 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.14}
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Stationary Online Matching Beyond the Maximum-Entropy Bound},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online contention resolution, online matching, stationary OCRS, matching polytope, maximum entropy, Gibbs distribution, prophet inequalities}
+}
+
+\title[Stationary Online Matching Beyond the Maximum-Entropy Bound]{Stationary Online Matching Beyond the Maximum-Entropy Bound}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{15 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 05C70, 90C27}
+\keywords{online contention resolution, online matching, stationary OCRS, matching polytope, maximum entropy, Gibbs distribution, prophet inequalities}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite polynomial identity, interval row bound, and dual linear-program certificate is verified independently by the bundled standalone Python script \texttt{verify\_tcs.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We construct a stationary online contention resolution scheme for matchings in general
+graphs. Edges activate independently, with total activation probability at most one at
+each vertex. In every adversarial arrival order the scheme selects each edge with
+probability exactly \(733/2000=0.3665\) times its activation probability. The entire
+output distribution is independent of the order. The sharp universal factor for the
+ordinary maximum-entropy law is \((\sqrt3-1)/2\). We exceed it by rewarding opposite
+edges on disjoint four-cycles forced by a local inequality for two free vertices. The
+construction allows parallel edges and adaptive arrivals with hidden future randomness.
+For rational inputs, an arbitrarily small loss gives a stationary implementation in
+expected polynomial time. We also bound every universal stationary factor on the
+matching polytope by \((9069-2605\sqrt5)/8662<0.374515\), strictly below the bipartite
+optimum.
+\end{abstract}
+
+\maketitle
+
+\section*{Introduction and results}
+An online matching algorithm sees edges one by one. It can accept an active edge only
+while both endpoints are free. The difficulty in prescribing selection probabilities is
+that the decisions at the two endpoints may be dependent even if the arriving edges
+activate independently. We study this dependence by prescribing a distribution on the
+\emph{final} matching.
+
+Let \(G=(V,E)\) be a finite simple undirected graph. Each edge \(e\) is independently
+active with known probability \(x_e\), where
+\[
+  \sum_{e\ni v}x_e\le 1\qquad(v\in V).
+\]
+This includes every point of the matching polytope, the convex hull of matching
+indicators. An adversary fixes the order before the activities and private coins are
+drawn. Decisions are irrevocable and the order need not be known in advance. A
+\(c\)-selectable online contention resolution scheme (OCRS) returns a matching of active
+edges, with \(\Pr(e\text{ selected})\ge c x_e\) for every edge in every order. A scheme
+is \emph{stationary} if the whole output law is the same for every order.
+
+\begin{theorem}[General graphs]\label{th:1}
+There is a stationary OCRS with
+\[
+  \Pr(e\text{ selected})=\frac{733}{2000}\,x_e=0.3665\,x_e.
+\]
+The guarantee extends to loopless multigraphs and to an adaptive choice of the next edge
+based on past decisions and revealed activations, with future activations and private
+coins hidden. Rational inputs admit a finite exact construction. For rational
+\(\varepsilon>0\), selectability \(733/2000-\varepsilon\) is attainable in expected time
+polynomial in the input length and \(1/\varepsilon\), retaining stationarity. A time cap
+yields the same guarantee in worst-case polynomial time, with no stationarity assertion
+after truncation.
+\end{theorem}
+
+\begin{theorem}[Maximum entropy]\label{th:2}
+The sharp universal stationary implementation threshold for the ordinary maximum-entropy
+law with matching marginals \(c x\) is
+\[
+ c_0=(\sqrt3-1)/2.
+\]
+At this scaling every two distinct vertices are simultaneously free with probability at
+least \(c_0\).
+\end{theorem}
+
+\begin{theorem}[Stationary upper bound]\label{th:3}
+Even on the matching polytope, every universal stationary guarantee for general graphs
+satisfies
+\[
+ c\le\frac{9069-2605\sqrt5}{8662}\in(0.37451430,0.37451431).
+\]
+The bipartite optimum is \(\alpha=(3-\sqrt5)/2\). On simple general graphs with \(\max_e
+x_e\le\Delta\), a stationary scheme achieves \(\alpha-3\Delta\), and the limiting
+optimum as \(\Delta\to0\) is \(\alpha\).
+\end{theorem}
+
+\paragraph{Related work.}
+Feldman, Svensson and Zenklusen introduced the OCRS framework \cite{FSZ}. In the
+edge-arrival model Ezra, Feldman, Gravin and Tang obtained \(0.337\), alongside \(1/2\)
+for vertex arrivals \cite{EFGT}. MacRury, Ma and Grammel obtained \(0.3445\) for general
+graphs and \(0.349\) for bipartite graphs \cite[Theorem 1(ii) and Section 2]{MMG}. The
+improvement over \(0.3445\) is \(11/500=0.0220\), about \(6.39\%\). The \(0.361\)
+ceiling in \cite[Section 2.3]{MMG} applies to a particular algorithm. Random arrival
+order admits separate guarantees of \(0.474\) and \(0.4789\), respectively \cite{MMG}.
+Ma, MacRury and Nuti obtained the vanishing-probability benchmark and an upper bound of
+about \(0.390\) for unrestricted schemes \cite{MMN}. Theorem~\ref{th:3} uses
+stationarity essentially.
+
+Aminian, Niazadeh and Nuti developed stationary replacement and obtained \(1/3\) for
+general graphs and \(\alpha\) for bipartite graphs \cite{ANN}. Theorem~\ref{th:2} proves
+their conjecture at the end of \cite[Section 5.2]{ANN}. We include the four-vertex
+obstruction of \cite[Proposition EC.1]{ANN}. Theorem~\ref{th:1} exceeds the ordinary
+Gibbs threshold by more than \(0.00047\).
+
+\paragraph{Proof idea.}
+Scale the prescribed marginals up from zero. At the first parameter where a pair of
+vertices could have too little joint free probability, delete the pair and examine each
+possible partner. The resulting inequalities force two common partners on large
+fractional edges. Together the four edges form a cycle component of the large-edge
+subgraph. Giving a bonus to both perfect matchings of every such cycle rules out this
+first crossing.
+
+\section{Stationarity and prescribed marginals}\label{sec:1}
+
+\subsection{The replacement rule}
+Reject zero coordinates and drop them from the analysis. The empty input is immediate.
+Write \(\mu(M)\) for the probability of a matching \(M\) and \(M+e\) for \(M\cup\{e\}\).
+We first prove the stationary characterization and replacement rule of Aminian, Niazadeh
+and Nuti \cite[Sections 3 and 4]{ANN}.
+
+A law is implementable if and only if, for every matching \(M\) omitting \(e\) for which
+\(M+e\) is feasible,
+\begin{equation}\label{eq:1}
+(1-x_e)\mu(M+e)\le x_e\mu(M).
+\end{equation}
+Indeed, place \(e\) last. The earlier decisions are independent of its activity. The
+earlier matching is \(M\) with probability \(\mu(M)+\mu(M+e)\). Conditional on this
+event, the chance of adding \(e\) is at most \(x_e\). Stationarity allows this argument
+for every \(e\) with a common law.
+
+Conversely, draw a simulated matching from \(\mu\). At each arrival erase the arriving
+edge \(e\) if present, leaving \(M\). If \(e\) is active and addable, accept and insert
+it with probability
+\[
+\frac{\mu(M+e)}{x_e(\mu(M)+\mu(M+e))}.
+\]
+Use zero on null states. Otherwise reject it. This resamples the coordinate from its
+conditional law, since the current activity is independent of the simulated state before
+this step. Equation \eqref{eq:1} makes this legal. Each step preserves \(\mu\) and
+leaves all past decisions unchanged. Thus the final law is \(\mu\). We can thin any
+stationary solution with marginals at least \(c x\) to equality by independently
+suppressing accepted edges with fixed edge-specific probabilities while simulating the
+original decisions internally.
+
+\subsection{A tilted matching distribution}
+For a fixed family of vertex-disjoint four-cycles, call their cycle edges marked. Let
+\(B(M)\) count cycles on which \(M\) contains two opposite marked edges. For
+\(\gamma\ge1\) use the law
+\begin{equation}\label{eq:2}
+\mu_w(M)=Z^{-1}\gamma^{B(M)}\prod_{e\in M}w_e.
+\end{equation}
+Here \(Z\) is the sum of the unnormalized weights over all matchings.
+The ordinary Gibbs law has \(\gamma=1\). Write \(\widehat w_e=\gamma w_e\) on marked
+edges and \(w_e\) otherwise. On adding an edge its weight ratio is \(w_e\) or \(\gamma
+w_e\), and is at most \(\widehat w_e\). Hence \(\widehat w_e\le x_e\) is sufficient for
+\eqref{eq:1}.
+
+For any \(0<\lambda<1/2\) there are unique positive weights realizing marginals
+\(p_e=\lambda x_e\). To see this, put \(\theta_e=\log w_e\) and minimize
+\[
+\log Z(\exp\theta)-\lambda\sum_e x_e\theta_e.
+\]
+Its gradient is the marginal vector minus \(\lambda x\). Its Hessian is the covariance
+of matching indicators, positive definite since the empty matching and each singleton
+have positive mass. Greedily take positive-\(\theta\) edges in decreasing order,
+skipping those conflicting with an edge already taken. Charge each skipped edge to a
+conflicting chosen edge of at least its weight. The sum of \(x\) charged to any chosen
+edge including itself is at most two. Thus \(\log Z\) is at least
+\(\frac12\sum_{\theta_e>0}x_e\theta_e\). The objective is therefore at least
+\(\min(\lambda,1/2-\lambda)(\min_e x_e)\|\theta\|_1\) and tends to infinity with
+\(\|\theta\|_\infty\), uniformly for \(\lambda\) in compact subintervals of \((0,1/2)\).
+Existence and uniqueness follow, and compactness plus uniqueness gives continuity of the
+minimizer. As \(\lambda\downarrow0\) the probability of a nonempty matching is at most
+\(\lambda\sum x_e\), giving continuity of all probabilities at zero. At \(\gamma=1\) the
+solution maximizes entropy uniquely, since the expectation of \(\log\mu_w\) is fixed by
+the marginals and relative entropy is nonnegative by \(\log u\le u-1\).
+
+\paragraph{Adaptive variant.} If the order can depend on the observed past, use a fresh
+sample from \(\mu\) conditional on the decisions already fixed at each arrival. Apply
+the same erasure and insertion rule to that sample for the new edge and retain just its
+decision. Given the full observed history and next edge, its chance of acceptance is
+exactly its conditional marginal under \(\mu\) given the fixed decisions. This follows
+by averaging the replacement rule for \eqref{eq:1} over the fresh sample and the
+independent new activity. By backward induction on the number of unprocessed edges, the
+final law starting at any reachable history is \(\mu\) conditioned on those decisions.
+At the induction step the two possible new decisions mix their corresponding conditional
+laws with precisely the correct probabilities, even when subsequent choices also depend
+on past activations. Histories with a zero-probability decision are never reached.
+
+\section{A local inequality for two vertices}\label{sec:2}
+
+We prove both lower bounds with the same argument. In the ordinary case take \(s=c_0\),
+\(\gamma=1\) and no marked edges. For the tilted law take
+\[
+s=733/2000,\qquad \gamma=521/500.
+\]
+In this case call \(e\) heavy if \(x_e>1/3\). The heavy subgraph has maximum
+degree two. Mark precisely the cycle edges of its four-cycle components. Other edges,
+including chords, remain unmarked.
+
+\subsection{The first crossing}
+Let \(q_{uv}\) denote the probability that both vertices are free. We will prove
+\(q_{uv}\ge s\) for \textbf{every} distinct pair at \(\lambda=s\). If this fails,
+continuity from \(\lambda=0\) gives a first \(\lambda<s\) where the minimum over pairs
+is \(s\). Work at this point, with \(q_{uv}=s\) and all \(q_{ij}\ge s\). Use
+\[
+b=1-2s,\qquad t=b/s,\qquad T=\frac{s(3s-1)}{b^2}.
+\]
+The probability of vertex occupancy is at most \(\lambda<s\). For any edge \(ij\),
+adding it to a matching where both are free gives \(p_{ij}\ge w_{ij}q_{ij}\). Also
+\(q_{ij}\ge b+p_{ij}\) by inclusion-exclusion. Consequently
+\[
+w_{ij}\le x_{ij},\qquad w_{ij}\le\frac{s x_{ij}}{b+s x_{ij}}.
+\]
+On marked edges \(\gamma s<b+s/3\) and \(x_{ij}<2/3\) since another heavy edge is
+incident. Thus \(\widehat w_{ij}\le x_{ij}\) and \(w_{ij}\le 1/2\) there, using
+\(2s/3<b\). In particular \(\sum_{j}\widehat w_{ij}\le1\) everywhere. The same
+conclusions apply at \(\lambda=s\) once the joint free bound is proved.
+
+\subsection{The two-vertex deletion}
+Delete \(u,v\) and let \(H\) have the restricted law \eqref{eq:2}, keeping bonuses only
+when both constituent edges survive. This is the conditional law given both vertices
+free. In any further vertex deletion the matched-to-free odds at a vertex are at most
+the sum of its remaining \(\widehat w\) by removing its incident matching edge.
+Therefore every conditional free probability under such deletions is at least \(1/2\).
+
+For \(i\) in \(H\) write \(r_i=1-h_i\) for its free probability and, for \(i\ne j\), set
+\[
+K_{ij}=\frac{\Pr_H(i,j\text{ free})}{r_i r_j},\qquad K_{ii}=0.
+\]
+A useful bound is
+\begin{equation}\label{eq:3}
+K_{ij}\ge\frac{1}{1+h_i}\quad(i\ne j).
+\end{equation}
+Indeed \(\Pr_H(i,j\text{ free})\ge r_i/2\) by conditioning on \(i\) free. Given \(j\)
+free, the odds that \(i\) is matched are at most \(h_i/(r_i/2)\). The free probability
+is therefore at least \(r_i/(1+h_i)\). In particular, \eqref{eq:3} allows negative
+correlation.
+
+Let \(A\) be the probability that only \(u\) is matched of the two, and \(B\) the
+probability that only \(v\) is matched. Each exceeds \(b\), since for example
+\(A=1-\Pr(v\text{ matched})-s>1-2s\). Let \(l_i\) and \(m_i\) be their respective conditional
+partner distributions on \(H\). Missing edges have weight zero. For
+\[
+g=1+(\gamma-1)/3
+\]
+we have
+\begin{equation}\label{eq:4}
+s w_{ui}r_i\le A l_i\le g s w_{ui}r_i,\qquad
+s w_{vi}r_i\le B m_i\le g s w_{vi}r_i.
+\end{equation}
+For example, insert \(ui\) in the both-free state conditioned on \(i\) free. Any extra
+multiplier requires that its unique opposite marked edge be present. That edge, if
+surviving, cannot receive a bonus in \(H\) because \(ui\) is absent. Its probability
+even after deleting \(i\) is at most \(w/(1+w)\le 1/3\) by the single-edge conditional
+odds. This proves \eqref{eq:4}. We may set \(g=1\) if neither vertex is on a marked
+cycle or if they are opposite on the same marked cycle. In the latter case each
+potential opposite edge touches the other deleted vertex.
+
+Write \(C_{ij}\) for the probability of \(ui,vj\) both in the matching, zero for
+\(i=j\). For \(i\ne j\), inserting both edges into \(H\) cannot decrease
+the bonus factor. Thus \(C_{ij}\ge s w_{ui}w_{vj}r_i r_j K_{ij}\).
+Using the upper bounds in \eqref{eq:4} gives
+\begin{equation}\label{eq:5}
+C_{ij}\ge \frac{AB}{s g^2}l_i m_j K_{ij}.
+\end{equation}
+If \(u,v\) are opposite on a marked cycle with other vertices \(i,j\), the two terms for
+\((i,j),(j,i)\) gain a further factor \(\gamma\) in \eqref{eq:5} with \(g=1\).
+
+\subsection{The occupancy inequality}
+For each \(i\) put
+\[
+z_i=(l_i+m_i)/2,\quad d_i=(l_i-m_i)/2,\quad
+k_i=\sum_j m_j K_{ij},\quad n_i=\sum_j l_j K_{ij}.
+\]
+Ignore rows with \(z_i=0\). Define
+\[
+f_i=\frac{l_i k_i+m_i n_i}{2z_i},\qquad F_{\mathrm{av}}=\sum_i z_i f_i=\sum_{ij}l_i m_j K_{ij}.
+\]
+The \(z_i\) sum to one. The probability of both vertices matched is \(1-s-A-B<3s-1\)
+since \(A,B>b\), and includes all \(C_{ij}\) plus any mass of edge \(uv\). Thus
+\begin{equation}\label{eq:6}
+F_{\mathrm{av}}<Tg^2.
+\end{equation}
+
+Fix a row and suppress its index. Set \(e_*=d^2/z\). From \eqref{eq:3},
+\begin{equation}\label{eq:7}
+(1+h)f\ge 1-z+e_*.
+\end{equation}
+From \eqref{eq:4} and \(w_{ui}+w_{vi}\le1\) we have \(2tz/g\le r=1-h\). A second bound,
+using the occupancy budget at \(i\), is
+\begin{equation}\label{eq:8}
+s\ \ge\ s h+\frac b g(1+z+e_*-r f)+\frac{2bt}{g^2}z f.
+\end{equation}
+
+Here is the accounting for \eqref{eq:8}. When both are free the contribution is \(s h\).
+When only one is matched, the direct partner contribution is \(A l+B m\ge2bz\). For
+internal occupancy at \(i\) when only \(v\) is matched to \(j\ne i\), insertion into
+\(H\) gives at least \(s w_{vj}r_j(1-r K_{ij})\). Thus the internal contributions in the
+two cases sum to at least
+\[
+\frac b g(U_1+U_2),\qquad U_1=1-m-rk,\quad U_2=1-l-rn.
+\]
+Both \(U\)'s are nonnegative. Their sum is at least \((lU_1+mU_2)/(2z)=1-z+e_*-r f\)
+since \(l,m\le 2z\). Finally the direct contributions when both are matched are at least
+\(2bt z f/g^2\) by summing \eqref{eq:5} with \(i\) as either partner. These events are
+disjoint. Weakening \(2bz\) to \(2bz/g\) gives \eqref{eq:8}.
+
+For a row with \(f\le F\), the coefficient of \(f\) on the right of \eqref{eq:8} is
+\((b/g)(2tz/g-r)\le0\). Substituting \(F\) into \eqref{eq:7} and \eqref{eq:8} gives the
+following linear bounds for the numerical certificate.
+\begin{equation}\label{eq:9}
+\begin{gathered}
+N=1+2tF/g,\quad U=\frac{s-(b/g)(1-F)}{(b/g)N},\quad
+V=\frac{s+(b/g)F}{(b/g)N},\\
+L(h)=1-F(1+h),\quad W(h)=U-Vh,\\
+L(h)+e_*\le z\le W(h)-e_*/N.
+\end{gathered}
+\end{equation}
+
+\section{Sharp threshold for ordinary Gibbs laws}\label{sec:3}
+
+For \(s=c_0\) we have \(2s^2=b\) and \(b^2/(2s)=3s-1\), so \(T=1/2\). Suppose
+\(f\le1/2\) in a row. Dropping \(e_*\) from \eqref{eq:8} and using \(g=1\), \(f=1/2\) on
+the right gives
+\[
+0\ge (b+b^2/s)(z-1/2)+h/2.
+\]
+But \eqref{eq:7} gives \(z\ge(1-h)/2\). Since \(b+b^2/s<1\), this forces \(h=0\),
+\(z=1/2\), and then \(f=1/2\). Thus every row has \(f\ge1/2\), contradicting
+\eqref{eq:6}. This excludes a first crossing anywhere in \(0<\lambda<s\).
+By continuity, \(q_{ij}\ge s\) and hence \(w_{ij}\le x_{ij}\) throughout
+\(0<\lambda\le s\), which proves implementability.
+
+\subsection{The four-vertex obstruction}
+To see sharpness, take a four-cycle with each cycle coordinate \((1-\eta)/2\) and both
+diagonals \(\eta\). This is a convex combination of the three perfect matchings. Fix a
+proposed scaling \(c\) with \(c_0<c\le1\) and let \(\eta\downarrow0\). At positive
+\(\eta\) stationarity forces the diagonal addability probability to be at least \(c\),
+by summing \eqref{eq:1} over addable states. Here the addability event is measured after
+erasing the diagonal itself. For \(c<1\) the scaled vector here admits a positive Gibbs
+law. Indeed, draw the unscaled perfect matching and retain its two edges independently
+with probability \(c\). This gives positive mass to every matching. In the log-partition
+minimization of Section~\ref{sec:1} the maximum matching score minus its expectation
+under this full-support law is strictly positive in every unit direction (the empty and
+singleton scores cannot all coincide). By continuity and compactness it is uniformly
+positive, proving coercivity also in this case.
+
+For an ordinary positive Gibbs law the probability of a perfect matching times the empty
+probability equals the product of the corresponding two singleton probabilities. This
+identity persists in any subsequential limit. Both diagonals disappear, and symmetry
+gives the same singleton probability \(a\) on each cycle edge and the same probability
+\(D\) on each cycle perfect matching. Write \(q\) for the empty probability. A diagonal
+is addable only in the empty state in the limit, so \(q\ge c\). With \(a+D=c/2\) and
+\(qD=a^2\) we have
+\[
+2D=2c-1+q,\qquad 2a=1-c-q.
+\]
+Thus \(2q(2c-1+q)=(1-c-q)^2\), equivalently \(q^2+2cq=(1-c)^2\). Substituting \(q\ge c\)
+gives \(2c^2+2c\le1\), a contradiction. For \(c=1\) the failure also follows immediately
+from the absence of empty mass. At \(c_0\), the four-cycle alone with all activities
+\(w=c_0\) has \(Z=1+4c_0+2c_0^2=1/c_0\), marginals \(c_0/2\) and opposite-pair free
+probability \(c_0\). This completes the proof of Theorem~\ref{th:2}.
+
+\section{Passing the Gibbs threshold}\label{sec:4}
+
+Now \(s=733/2000\), \(\gamma=521/500\) and the general value of \(g\) is \(507/500\).
+Here \(T=145867/285156\). The following are rational implications of \eqref{eq:9} and
+the edge marginal bound below. Decimal endpoints throughout this certificate are exact
+fractions.
+
+\begin{center}
+\small
+\begin{tabular}{@{}cclc@{}}
+\toprule
+\(g\) & \(F\) & Consequences of \(f\le F\) & Heavy edges \\
+\midrule
+\(507/500\) & \(0.526\) & \(h<0.087\), \(z>0.428\), \(\lvert d\rvert<0.128\) & \(ui,vi\) \\
+\(1\) & \(0.49575\) & impossible &  \\
+\(1\) & \(0.5285\) & \(h<0.069\), \(0.435<z<0.51\), \(\lvert d\rvert<0.112\) & \(ui,vi\) \\
+\(1\) & \(0.51154\) & \(h<0.035\), \(z>0.46\), \(\lvert d\rvert<0.08\) &  \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Certificate details.} For each line \(V>F\) and \(C=1+1/N\). From \eqref{eq:9},
+\[
+h\le H_*=\frac{U-1+F}{V-F},\quad
+0\le e_*\le E(h)=\frac{W(h)-L(h)}{C}.
+\]
+The second line has \(H_*<0\). Otherwise use \(z\ge L(H_*)\), \(z\le U\), \(d^2\le U
+E(0)\) and \(h\le H_*\). For heaviness we need the individual marginal bound obtained
+from the definition of \(A l_i\), \eqref{eq:5} and \eqref{eq:3},
+\begin{equation}\label{eq:10}
+x_{ui}\ \ge\ t l_i\left(1+\frac{t(1-m_i)}{g^2(1+h_i)}\right),
+\end{equation}
+and its interchange. Indeed \(s x_{ui}\ge p_{ui}\ge A l_i+\sum_j C_{ij}\).
+
+Partition \([0,H_*]\) into 128 equal closed subintervals. On each \([a_1,a_2]\) put
+\(W_0=W(a_1)\), \(E_0=E(a_1)\) and round \(\sqrt{W_0 E_0}\) upwards to \(D_0\) using
+\((\lfloor10^{10}\sqrt{W_0 E_0}\rfloor+1)/10^{10}\). We check \(0<E_0\le W_0/4\). The
+function \(u-\sqrt{W_0 u}\) is nonincreasing there for \(0\le u\le E_0\). Thus both
+\(l_i,m_i\) lie between
+\[
+m_*=L(a_2)+E_0-D_0,\qquad M_*=W_0+D_0
+\]
+since \(z-|d|\ge L(a_2)+e_*-\sqrt{W_0 e_*}\). The finite checks are
+\[
+0<m_*\le M_*<1,\qquad t m_*\left(1+\frac{t(1-M_*)}{g^2(1+a_2)}\right)>1/3 .
+\]
+The respective margins over \(1/3\) exceed \(0.009586\) and \(0.024453\) on the first
+and third lines. The function \code{row} in \code{verify\_tcs.py} covers the entire
+intervals including endpoints. No sampling of the continuum is used.
+
+\paragraph{Forcing a marked cycle.} By \eqref{eq:6}, some row has
+\(f<T(507/500)^2<0.526\). Both \(ui\) and \(vi\) are heavy there. If either \(u\) or
+\(v\) lies in a marked cycle, those two consecutive heavy edges must belong to it, by
+maximum degree two. Then \(u,v\) are opposite. Otherwise neither lies on a marked cycle.
+Either way \eqref{eq:4} now holds with \(g=1\). Reapply \eqref{eq:5} through
+\eqref{eq:9} with this value.
+
+Every row has \(f>0.49575\). There must be at least two rows with \(f\le0.5285\).
+Otherwise their combined weight is at most \(0.51\) by the third line, so
+\[
+F_{\mathrm{av}}\ge 0.51\cdot0.49575+0.49\cdot0.5285>T.
+\]
+Two such rows give a heavy four-cycle, which must be marked. There are exactly two such
+rows because \(u\) has at most two heavy incident edges.
+
+\paragraph{Using the bonus.} In summing \eqref{eq:5} with \(g=1\), rows other than these
+two already have \(f>T\). For either cycle row \(i\), with the other one \(j\), the
+improved summation replaces \(f_i\) by
+\[
+f_i+(\gamma-1)K_{ij}\frac{l_i m_j+m_i l_j}{2z_i}
+=f_i+(\gamma-1)K_{ij}\left(z_j-\frac{d_i d_j}{z_i}\right).
+\]
+Indeed, the sum is weighted by \(z_i\) and each of the two boosted entries is split
+equally between its two row indices. If \(f_i\le T<0.51154\), the last two lines of the
+certificate and \eqref{eq:3} give a corrected value at least
+\[
+0.49575+\frac{0.042}{1.035}
+\left(0.435-\frac{0.08\cdot0.112}{0.46}\right)>T+0.001077 .
+\]
+Otherwise no bonus is needed. The corrected average is strictly above \(T\),
+contradicting the same joint occupancy budget that gave \eqref{eq:6}. This rules out the
+first crossing. At the final parameter \(\lambda=s\), all \(\widehat w_e\le x_e\),
+proving the simple-graph assertion of Theorem~\ref{th:1} by \eqref{eq:1}.
+
+\textbf{Example.} On \(K_4\) take cycle activities \(181/500\) and diagonal activities
+\(1/10000\). Use the cycle bonus and define the input coordinates as the resulting
+marginal probabilities divided by \(s\). Each vertex has incident sum
+\(997195706000/997354876249<1\). The heavy edges are exactly the cycle. The verifier
+checks all ten matching states and each of the six possible coordinate updates in
+rational arithmetic. Invariance for each update implies invariance for every
+permutation. This example tests the implementation rules independently of the universal
+argument.
+
+\subsection{Extensions and exact implementation}
+\textit{Parallel edges.} On a loopless multigraph collapse each parallel class to its
+sum \(x_C\). Fit the law on the simple graph and whenever a class is selected
+independently label its edge \(e\) with probability \(x_e/x_C\). This defines a target
+law on matchings of the multigraph. Relative to the law of the same matching with \(e\)
+removed, its mass ratio is at most \(x_C(x_e/x_C)=x_e\), so \eqref{eq:1} holds for the
+individual activations. This argument splits the fitted activities in the same
+proportions and preserves the ordinary Gibbs form when \(\gamma=1\). The vanishing
+result in Section~\ref{sec:7} uses the maximum \textbf{class sum}, equal to the maximum
+edge probability on simple graphs.
+
+For rational inputs the exact guarantee has a direct finite implementation even if the
+fitted weights are irrational. Enumerate matchings and impose nonnegative mass,
+normalization, \eqref{eq:1} and the equalities \(\Pr(e\in M)=s x_e\). This rational LP
+is feasible by the proof. A rational solution can be found by eliminating one variable
+at a time, retaining all comparisons of its lower and upper bounds, then
+back-substituting a rational point in each resulting interval. Sample rational
+probabilities by rejection from a uniform binary integer. This exact construction can
+take exponential space or more.
+
+\paragraph{Prophet inequality.} For independent nonnegative edge values of finite mean
+with known distributions, the same \(s\) is a competitive ratio against the expected
+maximum weight matching under fixed adversarial edge order. Fix a measurable tie rule
+for an offline optimum. Take \(x_e\) to be its marginal inclusion probabilities. On
+observing a value, activate \(e\) with probability equal to its conditional chance of
+inclusion given that value, using fresh randomness. Equivalently, resample all other
+values independently just for this test. Activations are independent across edges.
+Expected value times the activity indicator on each edge equals its offline expected
+contribution. The OCRS uses only activity indicators and independent coins, so the
+conditional probability of acceptance given activation is \(s\) regardless of that
+edge's value. Sum over edges. This is the standard reduction in the spirit of Ezra,
+Feldman, Gravin and Tang \cite{EFGT}. The exact ratio assumes access to the \(x_e\) and
+does not assert efficient integration for arbitrary value distributions.
+
+\section{Polynomial time with arbitrarily small loss}\label{sec:5}
+
+This section gives an elementary implementation for Theorem~\ref{th:1}. It avoids
+dependence on \(1/\min x_e\). Fix \(0<\varepsilon<s\) rational and write \(m\) for the
+number of positive coordinates, assumed nonzero. We use \(w_e=x_e y_e\) with \(0<y_e\le
+u_e\), where \(u_e=1/\gamma\) on marked edges and \(1\) elsewhere. Every such choice
+satisfies \eqref{eq:1}. The unknown exact solution \(y^*\) is in this box. In fact
+\(y_e^*\ge s/\gamma>1/4\) by \(p_e\le\gamma w_e\).
+
+\subsection{Sampling at given rational weights}
+
+Expand each bonus factor as \(1+(\gamma-1)\). In addition to ordinary two-vertex edges
+allow a four-vertex object for each opposite pair of marked edges \(a,b'\) with weight
+\((\gamma-1)w_a w_{b'}\). Objects cannot overlap. Project a chosen four-vertex object
+back to its two edges. Summing the two ways to realize each completed pair gives exactly
+\eqref{eq:2}. At any vertex the total two-vertex weight \(W\) is at most one, and
+four-vertex weight \(d\) is at most \(\gamma-1\) since the incident ordinary weights sum
+to at most one and each has at most one opposite.
+
+To sample the status of vertex \(v\) in a remaining instance, give the free option
+weight one and each incident object its weight. Propose proportionally. Return
+immediately on free. For an object, test whether its other vertices are all free in the
+instance with \(v\) deleted. Do this by recursive status samples, deleting each tested
+free vertex before the next test. On a failed test restart at \(v\) with fresh
+randomness. On success return the object. Induction on the number of vertices proves
+correctness. The success probability of the test is the ratio of the partition function
+with all object vertices deleted to that with just \(v\) deleted. Thus the returned
+probabilities have exactly the desired relative masses. For a full sample fix that
+status, delete its covered vertices (or just \(v\) if free) and continue with fresh
+samples.
+
+In every deletion instance the free probability is at least \(1/(1+W+d)>1/3\). The
+terminal probability in a trial is at least \((1+W/3)/(1+W+d)\), counting just free and
+two-vertex successes. The expected number of direct recursive tests over all trials is
+at most
+\[
+(W+3d)/(1+W/3)<9/10.
+\]
+This follows by dividing the upper bound on expected tests per trial by the terminal
+probability. Expected trials per call are at most \(1+W+d\). Inductively the expected
+number of calls per status sample is at most ten, and all trials have polynomial
+expected bit cost for rational weights of polynomial bit length. In particular full
+samples take expected polynomial time.
+
+\subsection{Learning the activities}
+
+For a matching \(M\) let \(J_e(M)\) be zero unless both endpoints of \(e\) are free. If
+free, let it be the factor \(1\) or \(\gamma\) by which insertion changes the bonus. Set
+\(Z_e(y)=\mathbb E_y J_e\) (distinct from the partition function). Insertion gives
+\[
+p_e(y)=x_e y_e Z_e(y),\qquad 0\le J_e\le\gamma.
+\]
+Use \(\delta=\varepsilon/(28m)\), integer \(N_0=\lceil m/\delta^2\rceil\),
+\(\eta=\log(1+1/N_0)\) and \(K=N_0^2\). Work with variables \(\theta_e=\log y_e\)
+projected to \([\log u_e-2N_0\eta,\log u_e]\). This box contains \(\theta^*\) because
+\((1+1/N_0)^{2N_0}\ge4\). Start at its upper corner.
+
+At each of \(K\) iterations draw a matching and for each edge draw two bits with
+conditional probabilities \(y_e J_e(M)/\gamma\) and \(s/\gamma\). Write \(D_e\) for the
+first bit minus the second. Replace \(\theta_e\) by the projection of \(\theta_e-\eta
+D_e\). Only integer exponents on the grid \(y_e=u_e(1+1/N_0)^{-k_e}\) are needed. No
+logarithms are evaluated. For input bit length \(L\), a common denominator for the
+incident edge weights uses the least common multiple (LCM) of the powers of \(N_0+1\)
+(exponents at most \(2N_0\)), the product of the incident input denominators and a fixed
+factor for \(\gamma\), hence has \(O(L+N_0\log N_0)\) bits. The two possible four-vertex
+weights at a vertex involve only a bounded number of additional factors. All these
+operations have polynomial bit cost.
+
+The conditional expectation of \(\gamma x_e D_e\) is \(p_e(y)-s x_e\). Let \(P\) denote
+the current law and \(P^*\) the exact one. Their symmetrized relative entropy is
+\[
+I=\sum_M(P(M)-P^*(M))\log(P(M)/P^*(M))
+=\sum_e(p_e(y)-s x_e)(\theta_e-\theta_e^*).
+\]
+The base weights and bonuses cancel. Projection cannot increase squared distance to
+\(\theta^*\). Put \(V(\theta)=\sum_e x_e(\theta_e-\theta_e^*)^2\). Expanding the change
+and using \(D_e^2\le1\) gives, conditionally on the current state,
+\[
+\mathbb E[V(\theta_{\mathrm{next}})\mid\theta]
+\le V(\theta)-2\eta I/\gamma+\eta^2 m .
+\]
+Initially \(V\le m(2N_0\eta)^2\). Sum over the \(K\) updates and choose an iterate
+uniformly from the \(K\) pre-update states. Using \(\eta\le1/N_0\) gives
+\[
+\mathbb E I \le \frac{\gamma m}{2\eta K}\big((2N_0\eta)^2+K\eta^2\big)
+\le \frac{5\gamma m}{2N_0}.
+\]
+For positive \(a,b'\), \((a-b')\log(a/b')\ge2(a-b')^2/(a+b')\) by differentiating \(\log
+u-2(u-1)/(u+1)\) and using its sign about one. Summation and Cauchy--Schwarz give
+\(I\ge4\,\operatorname{TV}(P,P^*)^2\) where TV is half the \(\ell_1\) distance. Thus
+\(\mathbb E\,\operatorname{TV}(P,P^*)\le\sqrt{5\gamma m/(8N_0)}\le\delta\).
+
+\subsection{Relative guarantees even on very rare edges}
+
+Use that random iterate only to estimate each \(Z_e\) by the sample mean \(\widehat
+Z_e\) of \(\lceil1/\delta^2\rceil\) fresh samples. Conditional mean absolute error is at
+most \(\gamma\delta\) by the variance bound. Changing the law to \(P^*\) costs at most
+another \(\gamma\delta\) in expectation. Now put
+\[
+y'_e=\min\{u_e,s/\widehat Z_e\},
+\]
+using \(u_e\) at zero. This clipped map is \(1/s\)-Lipschitz on the nonnegative axis (on
+its nonconstant part the slope has magnitude at most \(u_e^2/s\)) and maps \(Z_e(y^*)\)
+to \(y^*_e\). Consequently \(\mathbb E|y'_e-y_e^*|\le 2\gamma\delta/s<6\delta\).
+
+Changing a single weight \(w_e\) while keeping the others fixed changes only the mixing
+probability between the laws with and without that edge. This probability has form \(w_e
+A/(1+w_e A)\) for \(A\le\gamma\) by deletion. Telescoping gives \(\mathbb
+E\,\operatorname{TV}(P_{y'},P^*)\le6\gamma m\delta\). Use a fresh sample from \(P_{y'}\)
+and the replacement rule \eqref{eq:1}, whose conditional odds are read directly from
+\eqref{eq:2}. The expected error in \(p_e(y')/x_e=y'_e Z_e(y')\) is at most
+\(\gamma(6+6\gamma m)\delta<14m\delta=\varepsilon/2\). This gives the claimed relative
+guarantee simultaneously in the sense of unconditional marginals. The mixture over
+preprocessing randomness is stationary.
+
+\subsection{Adaptive orders and a time cap}
+For the adaptive variant, conditional sampling also has polynomial expected cost. Remove
+rejected edges, and remove endpoints of accepted edges. For a surviving marked edge
+whose opposite has already been accepted, absorb the factor \(\gamma\) into its weight
+and drop its bonus interaction. All ordinary incident sums remain at most one by the box
+constraints, and no new four-vertex objects are needed. Sample afresh before each
+decision. For parallel edges one can first split weights proportionally as above, sum
+remaining weights by parallel class after restrictions, and draw a label within each
+sampled class proportionally. Every bound on the number of trials still holds.
+
+The expected running time has a polynomial bound uniform even conditional on any one
+activation, since preprocessing is independent, there is at most one rational acceptance
+coin per arrival, and fresh conditional samples have uniform expected cost for every
+history. For example, each rational choice from a denominator of bit length \(L\) costs
+at most \(2L\) expected random bits by binary rejection, and the preceding trial and
+recursion bounds apply independently of edge activities. A cap of \(2/\varepsilon\)
+times a polynomial upper bound on conditional expected time, rejecting remaining edges
+on timeout, costs at most \(\varepsilon/2\) conditional on each activation by Markov's
+inequality. The stationarity claim applies before this optional truncation. This proves
+the running-time assertions of Theorem~\ref{th:1}.
+
+\section{Upper bounds for stationary schemes}\label{sec:6}
+
+\subsection{A family with a vanishing test edge}
+
+Let \(k\ge3\) be odd. Use vertices \(u,v,h\) and a set \(A\) of \(k\) others. Give
+\(hu,hv\) weight \(1/2\) each (hub edges), every edge from \(u,v\) to \(A\) weight
+\(1/(2k)\) (spokes), and edges inside \(A\) weight \(1/k\). These are exact perfect
+matching marginals. Match \(h\) to a random one of \(u,v\), the other to a uniform point
+of \(A\), then match the remaining points uniformly among themselves. A given pair in
+\(A\) survives with probability \((k-2)/k\) and is paired conditionally with probability
+\(1/(k-2)\).
+
+Mix with an arbitrarily small positive fraction of the uniform perfect matching on all
+\(k+3\) vertices. Suppose \(c\) is a universal stationary guarantee. Thin to exact
+marginals and pass to a subsequence as the mixing fraction goes to zero. This uses
+compactness of the finite probability simplex. The limiting law has the stated support
+edges, with marginals scaled by \(c\), and obeys \eqref{eq:1}. For each disappearing
+edge its limiting addability probability is at least \(c\), since before the limit its
+selection probability was \(c x_e\) and placing it last requires addability. Now
+addability for it means both vertices are free. All vertices have occupancy \(c\). In
+particular,
+\begin{equation}\label{eq:11}
+\Pr(u,v\text{ both matched})\ge 3c-1,\qquad
+\Pr(h,i\text{ both matched})\ge 3c-1\quad(i\in A).
+\end{equation}
+This step is why one cannot simply omit all tiny edges from the original instance.
+
+\subsection{Finite LP certificate}
+
+The case \(k=3\) is the limiting six-vertex support suggested by Aminian, Niazadeh and
+Nuti \cite[footnote 16]{ANN}. We first give a small independently checkable bound. Write
+\(T_0,S,P\) for the counts of internal edges, spokes and hub edges in a matching. Then
+\(\mathbb E S=\mathbb E P=c\), \(P\in\{0,1\}\). Permuting \(A\) and interchanging
+\(u,v\) partitions matchings into orbits specified by these triples. In \eqref{eq:1},
+sum over insertions of a fixed kind from a fixed base orbit, in the form
+\[
+\sum_{M,e}\left(\mu(M+e)-\frac{x_e}{1-x_e}\mu(M)\right)\le0.
+\]
+The following multipliers are an LP dual certificate.
+
+\begin{center}
+\small
+\begin{tabular}{@{}clr@{}}
+\toprule
+Base \((T_0,S,P)\) & Insert & Multiplier \\
+\midrule
+\((0,0,1)\) & spoke & 365 \\
+\((0,1,0)\) & spoke & 215 \\
+\((1,0,1)\) & spoke & 415 \\
+\((1,1,0)\) & hub edge & 86 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Add \(86\mathbb E(S-P)=0\). Add 602 times \(\mathbb E[3P-\mathbf{1}_{S+P=2}]\le1\) and
+204 times \(\mathbb E[3P-P(2T_0+S)/3]\le1\) from \eqref{eq:11}. Indeed \(S+P=2\) means
+that both \(u,v\) are matched, and \(P(2T_0+S)/3\) averages the joint occupancy
+indicators for \(h,i\) over \(i\in A\).
+
+For a direct coefficient check, let \(I\) be the contribution from the four insertion
+inequalities and let \(J\) be the contribution from the other three terms, both per
+matching. At a base triple, the number of available spokes is \((2-S-P)(3-2T_0-S)\) and
+the number of available hub edges is \((2-S)(1-P)\). For the positive contributions,
+delete each edge of the indicated kind whose removal gives the base triple. The
+resulting coefficients are as follows.
+
+\begin{center}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+\((T_0,S,P)\) & Matchings & \(I\) & \(J\) & \(I+J\) \\
+\midrule
+\((0,0,0)\) & 1 & 0 & 0 & 0\\
+\((0,0,1)\) & 2 & \(-219\) & 2332 & 2113\\
+\((0,1,0)\) & 6 & \(-86\) & 86 & 0\\
+\((0,1,1)\) & 6 & 365 & 1748 & 2113\\
+\((0,2,0)\) & 6 & 430 & \(-430\) & 0\\
+\((1,0,0)\) & 3 & 0 & 0 & 0\\
+\((1,0,1)\) & 6 & \(-83\) & 2196 & 2113\\
+\((1,1,0)\) & 6 & \(-86\) & 86 & 0\\
+\((1,1,1)\) & 6 & 501 & 1612 & 2113\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thus \(I+J=2113P\) on all 42 matchings, also checked by \code{six\_vertex\_dual}. The
+right side is \(602+204=806\), giving \(2113c\le806\) and hence
+\(c\le806/2113<(3-\sqrt5)/2\).
+
+\subsection{A stronger limit certificate}
+\begin{proof}[Proof of Theorem~\ref{th:3}]
+
+Retain the same count notation for all odd \(k\) and let \(R=1-2T_0/k\), the fraction of
+\(A\) unused by internal edges. Write
+\[
+r=(\sqrt5-1)/2,\qquad r^2=1-r.
+\]
+We first prove \(\mathbb E (r-R)_+\to0\). Let \(p_i=\Pr(T_0=i)\). Summing \eqref{eq:1}
+for adding an internal edge to matchings with \(i\) internal edges gives
+\begin{equation}\label{eq:12}
+(i+1)p_{i+1}\le\frac{\binom{k-2i}{2}}{k-1}p_i.
+\end{equation}
+The bound overcounts available pairs when spokes are present, which is safe. For any
+fixed \(0<\xi<r\), once \(1-2i/k\le r-\xi/2\) the ratio bound for \(p_{i+1}\) is
+uniformly below a constant \(\rho<1\) for large \(k\), since the displayed factor
+divided by \(i+1\) is at most
+\[
+\frac{k}{k-1}\frac{(r-\xi/2)^2}{1-r+\xi/2}.
+\]
+The event \(R\le r-\xi\) lies at least \(k\xi/4-2\) indices later. Its probability is
+bounded by the corresponding geometric tail. Then send \(\xi\) to zero. Also \(\mathbb E
+R=1-(k-1)c/k\).
+
+Condition now on \(T_0\) of positive probability and denote by \(S_1,P_1\) the
+conditional means of \(S,P\). Let \(X\) be the conditional probability of
+\((S,P)=(1,1)\) and \(Y\) that of \((2,0)\). Conditional joint occupancy of \(u,v\) is
+\(J=X+Y\). Put \(R'=2kR/(2k-1)\). Counting insertions within this conditioning, using
+odds \(1/(2k-1)\) per spoke and one per hub edge, gives
+\begin{equation}\label{eq:13}
+\begin{aligned}
+2X &\le R'(P_1-X),\\
+4Y &\le R'(S_1-X-2Y),\\
+2S_1 &\le R'(2-P_1-S_1),\\
+P_1 &\le 2-S_1-2P_1+X .
+\end{aligned}
+\end{equation}
+In the first two inequalities one center is available and it can use at most \(kR\)
+points, while a two-spoke matching can be reached in two ways. The third counts all
+available centers. For the last, the number of hub edges available is \((2-S)(1-P)\),
+whose expectation includes the term \(\mathbb E[SP\mid T_0]=X\).
+
+To keep the limiting comparison uniform set \(w=\max(r,R')\), \(y=w/(2+w)\),
+\(a=r/(2+r)\). Increasing \(R'\) to \(w\) only weakens \eqref{eq:13}. We obtain
+\[
+X\le yP_1,\quad Y\le y(S_1-X)/2,\quad
+S_1+yP_1\le 2y,\quad S_1+(3-y)P_1\le2 .
+\]
+Hence
+\[
+J\le y S_1/2+y(1-y/2)P_1.
+\]
+The excess of this last expression above \(a S_1/2+a(1-a/2)P_1\) is
+\[
+(y-a)\big[S_1/2+(1-(y+a)/2)P_1\big].
+\]
+Here \(a\le y\le 3/8\) for \(k\ge3\), since \(w\le6/5\). The bracket is at most
+\((2-y-a(1-y))/(3-2y)\). Indeed multiply the two linear bounds on \(S_1,P_1\) by
+\(1/2-\omega\) and \(\omega\), respectively, where
+\[
+\omega=\frac{1-y-a/2}{3-2y}.
+\]
+Both multipliers are nonnegative in this range. Since \(y-a=(w-r)(1-y)(1-a)/2\) and both
+\((1-y)/(3-2y)\) and \(2-y-a(1-y)\) are positive and decreasing, the excess is at most
+\(D(w-r)\) with
+\[
+D=\frac{(1-a)^2(2-a-a(1-a))}{2(3-2a)} .
+\]
+We have \(\mathbb E(w-r)=1-c-r+o(1)\) by \eqref{eq:12} and \(0\le R'-R\le1/(2k-1)\).
+Averaging and using \eqref{eq:11}, \(\mathbb E S_1=\mathbb E P_1=c\) gives
+\[
+3c-1\le \frac{3a-a^2}{2}c+D(1-c-r).
+\]
+Rearranging gives
+\[
+c\le \frac{1+D(1-r)}{3+D-(3a-a^2)/2}
+=\frac{9069-2605\sqrt5}{8662}.
+\]
+This proves the general stationary upper bound without assuming that optimal algorithms
+treat equivalent vertices symmetrically.
+
+\section{Two exact stationary benchmarks}\label{sec:7}
+
+Write \(\alpha=(3-\sqrt5)/2=1-r\). First consider the complete bipartite graph
+\(K_{n,n}\) with every \(x_e=1/n\) for \(n>1\). Let \(p_j\) be the probability of
+selecting \(j\) edges. Summing \eqref{eq:1} gives
+\[
+(j+1)p_{j+1}\le (n-j)^2 p_j/(n-1).
+\]
+At \(j/n\ge\alpha+\xi/2\) for fixed small \(\xi>0\), the ratio bound is at most
+\([n/(n-1)](1-\alpha-\xi/2)^2/(\alpha+\xi/2)\), eventually bounded strictly below one
+since \((1-\alpha)^2=\alpha\). As in \eqref{eq:12}, the tail beyond \(n(\alpha+\xi)\)
+tends to zero. Expected matching size is at most \((\alpha+o(1))n\). This proves the
+upper bound for both benchmarks.
+
+\subsection{Bipartite graphs}
+For the known bipartite lower bound, take the ordinary Gibbs law at \(\lambda=\alpha\).
+In a vertex deletion subgraph \(G'\) its free probabilities obey
+\[
+R_i(G')=\left(1+\sum_{j\sim i}w_{ij}R_j(G'-i)\right)^{-1}
+\]
+by partitioning according to \(i\)'s partner. Deleting a different vertex on the
+opposite side weakly increases \(R_i\), and deleting one on the same side weakly
+decreases it. Induct on the graph size. In the first case each remaining neighbor's
+probability in \(G'-i\) weakly decreases and a summand may disappear. In the second,
+each weakly increases and none disappears. Therefore for an edge the joint free
+probability is at least \((1-\alpha)^2=\alpha\). Equation \eqref{eq:1} follows as
+before, recovering \cite[Theorem 2]{ANN}.
+
+\subsection{Vanishing activation probabilities}
+For general graphs with \(\max x_e\le\Delta\) take \(\lambda=\alpha-3\Delta\) when
+positive. We give the quantitative stationary extension suggested in \cite[footnote
+14]{ANN}. The union bound gives \(w_e\le L x_e\) with \(L=\alpha/(1-2\alpha)\). For all
+vertex deletion subgraphs and all distinct \(i,v\), let \(D_0\) be the maximum change in
+\(\log R_i\) on deleting \(v\). In the recurrence, dropping the direct term costs at
+most \(L\Delta\) in log by \(\log(1+t)\le t\). Changing the remaining log inputs costs
+at most \(L D_0/(1+L)\) since the sum of absolute derivatives is \(\sum
+w_{ij}R_j/(1+\sum w_{ij}R_j)\le L/(1+L)\) along the segment in log coordinates. Thus
+\(D_0\le L(1+L)\Delta<5\Delta\). Joint free probability is at least
+\[
+(1-\lambda)^2\exp(-5\Delta)\ge (1-\lambda)^2-5\Delta\ge\lambda,
+\]
+using \(3(1+2r)>5\). This proves the lower limit by \eqref{eq:1}. The unrestricted
+asymptotic guarantee was already known from Ma, MacRury and Nuti \cite{MMN}. This
+argument supplies a stationary realization. This completes the proof of
+Theorem~\ref{th:3}.
+\end{proof}
+
+\section{Exact arithmetic checks}\label{sec:8}
+Run \code{python3 -I -B verify\_tcs.py} on Linux with Python 3.8 or later. The program
+uses only the standard library and limits its address space to at most 235,000,000
+bytes. It performs 1,712 exact checks. After clearing denominators the partner
+identities have degrees at most two in \(z,d\) and at most one in \(k,n,r\). The
+verifier tests the corresponding Cartesian interpolation grid. It also checks the row
+bounds on both sets of 128 intervals, all coordinate updates of the four-vertex example,
+the six-vertex dual coefficient by coefficient, and the algebraic comparisons in the
+quadratic fields. The probabilistic reductions and limiting arguments are proved in the
+text.
+
+\section*{Acknowledgments}
+AI tools assisted with developing and checking the arguments, preparing the manuscript
+and writing the verifier. The accompanying Python program checks the finite arithmetic
+certificates using exact arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{ANN}
+M. R. Aminian, R. Niazadeh and P. Nuti.
+Stationary online contention resolution schemes: theory and applications to Bayesian
+online resource allocation.
+\arxiv{2603.21532v3} (2026).
+\bibitem{EFGT}
+T. Ezra, M. Feldman, N. Gravin and Z. G. Tang.
+Prophet matching with general arrivals.
+\emph{Mathematics of Operations Research} \textbf{47} (2022).
+\href{https://doi.org/10.1287/moor.2021.1152}{doi:10.1287/moor.2021.1152}.
+\bibitem{FSZ}
+M. Feldman, O. Svensson and R. Zenklusen.
+Online contention resolution schemes.
+\emph{Proceedings of SODA} (2016). \arxiv{1508.00142}.
+\bibitem{MMN}
+W. Ma, C. MacRury and P. Nuti.
+Online matching and contention resolution for edge arrivals with vanishing probabilities.
+\arxiv{2406.14506v3} (2026).
+\bibitem{MMG}
+C. MacRury, W. Ma and N. Grammel.
+On (random-order) online contention resolution schemes for the matching polytope of
+(bipartite) graphs.
+\emph{Operations Research} \textbf{73} (2025), 689--703. Full version \arxiv{2209.07520v2}.
+\end{thebibliography}
+\end{document}
+

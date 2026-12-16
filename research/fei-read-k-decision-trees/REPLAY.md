@@ -1,7 +1,7 @@
 # Replay Instructions: A doubly logarithmic entropy-influence bound for read-k decision trees, biased inputs, and the read-once constant to ten digits
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25238877](https://doi.org/10.5281/zenodo.25238877) (Concept DOI [10.5281/zenodo.25238876](https://doi.org/10.5281/zenodo.25238876))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261357](https://doi.org/10.5281/zenodo.25261357) (Concept DOI [10.5281/zenodo.25238876](https://doi.org/10.5281/zenodo.25238876))
 
 ## Standalone Exact Verification
 

@@ -1,7 +1,7 @@
 # Replay Instructions: Minimal Weakly Reversible Bimolecular Hopf Oscillators
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25239063](https://doi.org/10.5281/zenodo.25239063) (Concept DOI [10.5281/zenodo.25239062](https://doi.org/10.5281/zenodo.25239062))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261419](https://doi.org/10.5281/zenodo.25261419) (Concept DOI [10.5281/zenodo.25239062](https://doi.org/10.5281/zenodo.25239062))
 
 ## Standalone Exact Verification
 

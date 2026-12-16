@@ -1,7 +1,7 @@
 # Replay Instructions: Finite-size gap thresholds for frustration-free spin chains and the sharp five-site criterion
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25246911](https://doi.org/10.5281/zenodo.25246911) (Concept DOI [10.5281/zenodo.25246910](https://doi.org/10.5281/zenodo.25246910))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261373](https://doi.org/10.5281/zenodo.25261373) (Concept DOI [10.5281/zenodo.25246910](https://doi.org/10.5281/zenodo.25246910))
 
 ## Standalone Exact Verification
 

@@ -1,7 +1,7 @@
 # Replay Instructions: Weak additivity of coherent information for depolarizing channels in dimensions 2, 3 and 4
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25248926](https://doi.org/10.5281/zenodo.25248926) (Concept DOI [10.5281/zenodo.25248925](https://doi.org/10.5281/zenodo.25248925))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260795](https://doi.org/10.5281/zenodo.25260795) (Concept DOI [10.5281/zenodo.25248925](https://doi.org/10.5281/zenodo.25248925))
 
 ## Standalone Exact Verification
 

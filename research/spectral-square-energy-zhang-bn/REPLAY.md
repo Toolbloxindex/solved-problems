@@ -1,7 +1,7 @@
 # Replay Instructions: Positive square energy, spectral asymmetry and the spectral clique bound
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25247471](https://doi.org/10.5281/zenodo.25247471) (Concept DOI [10.5281/zenodo.25247470](https://doi.org/10.5281/zenodo.25247470))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261405](https://doi.org/10.5281/zenodo.25261405) (Concept DOI [10.5281/zenodo.25247470](https://doi.org/10.5281/zenodo.25247470))
 
 ## Standalone Exact Verification
 

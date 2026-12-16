@@ -1,0 +1,807 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.14}
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\linspan}{\operatorname{span}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Illuminating Cube Sections of Codimension at Most Two},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Hadwiger-Boltyanski illumination conjecture, convex polytopes, facet normals, cube sections, illumination number, homothetic covering, normal cones}
+}
+
+\title[Illuminating Cube Sections of Codimension at Most Two]{Illuminating Cube Sections of Codimension at Most Two}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{15 December 2026}
+
+\subjclass[2020]{Primary 52A37; Secondary 52B11, 52C17}
+\keywords{Hadwiger-Boltyanski illumination conjecture, convex polytopes, facet normals, cube sections, illumination number, homothetic covering, normal cones}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite combinatorial, matching, and polyhedral check is verified independently by the bundled standalone Python script \texttt{verify\_discrete\_geom.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Every full-dimensional convex polytope in dimension \(d\) with at most
+\(d+2\) distinct facet-normal lines can be illuminated by \(2^d\)
+directions. Equivalently, the bound holds for every \(d\)-dimensional
+affine section of a \((d+2)\)-cube. In the centrally symmetric case
+\(2^{d-1}\) opposite pairs suffice. We normalize the supporting widths,
+lift the center of a planar projection and round on a slice of a box.
+A determinant bound lets one perturbation resolve all rounding ties.
+For a hyperplane section of a cube we compute the exact minimum by
+bipartite matching. We also obtain paired illumination bounds for
+centrally symmetric bodies with normal cones of dimension at most two
+and for cubes subject to a planar constraint.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+How many directions suffice to illuminate every boundary point of a
+convex body \(K\) in \(\R^d\)? The Hadwiger--Boltyanski illumination
+conjecture asks for \(I(K)\le2^d\), where \(I(K)\) is the smallest
+number of such directions. A parallelotope needs all \(2^d\).
+The equivalent covering problem asks for smaller positive homothetic
+copies of \(K\) whose union covers \(K\) \cite{BK}.
+
+For each facet of a polytope take the line through the origin spanned
+by its normal. Opposite normals count once. We prove the following
+bound without any symmetry or simplicity assumption.
+
+\medskip
+\noindent\textbf{Main result.}
+\emph{If the facets of a full-dimensional bounded convex \(d\)-polytope
+\(K\) determine at most \(d+2\) normal lines, then}
+\[
+  \boxed{I(K)\le 2^d.}
+\]
+\emph{If \(K\) is centrally symmetric, at most \(2^{d-1}\) opposite
+pairs of lights suffice.}
+
+\medskip
+In particular this covers every centrally symmetric \(d\)-polytope with
+at most \(2d+4\) facets, since each facet has a unique opposite facet.
+In dimension four, twelve facets thus permit sixteen directions under
+central symmetry. The cube makes the bound sharp for the class.
+For \(d=1\) the assertion is immediate. An interval has one normal line
+and its two endpoints require one opposite pair. We take \(d\ge2\)
+in the constructions with additional normal lines.
+
+Livshyts and Tikhomirov \cite{LT} obtain strictness for bodies sufficiently
+close to a cube in Banach--Mazur distance, excluding parallelotopes.
+Sun and Vritsiou \cite{SV} treat \(1\)-unconditional bodies in dimensions
+three and four and certain higher-dimensional cases. Ivanov \cite{Ivanov}
+considers primitive polytopes, for which deletion of any facet inequality
+leaves an unbounded intersection. A cube with one vertex truncated can
+retain all its original facets, so deleting the cut still leaves a
+bounded polytope. The normal-line hypothesis allows such cuts at
+arbitrary depths compatible with the specified number of lines.
+
+Section~\ref{sec:coordinates} identifies our class with cube sections
+of codimension at most two. Theorems~\ref{thm:two} and~\ref{thm:one}
+in Section~\ref{sec:round} establish the main result and give quantitative
+savings. For one additional line the bound is strict for every
+nonparallelotope. We also give an exact matching formula for hyperplane
+sections. Section~\ref{sec:bodies} extends the rounding argument to two
+classes with possibly curved boundary. Section~\ref{sec:checks} gives
+exact examples, including a limitation of the construction with three
+additional lines. The equality cases for two additional lines remain
+outside the scope of the argument.
+
+\section{Directions and coordinates}\label{sec:coordinates}
+
+A convex body is a compact convex set with nonempty interior in its
+ambient space. For a section we work in its affine hull. We represent
+a light by \(v\), with the convention that the actual direction is
+\(-v\). It illuminates \(x\in\partial K\) if
+\(x-\delta v\in\intr K\) for some \(\delta>0\). An invertible affine
+map preserves \(I(K)\) by its linear action on the directions.
+
+\subsection{Active rows and vertices}
+
+For a full-dimensional bounded intersection of finitely many closed
+halfspaces \(r\cdot x\le h\) with \(r\ne0\), call a row active at
+equality. A representative \(v\) works at \(x\) precisely when
+\(r\cdot v>0\) for every active row. These inequalities make all
+tight constraints strict immediately, and the others have positive
+slack. This criterion applies also to redundant supporting inequalities.
+
+The active rows span the space exactly at the vertices. Indeed, if
+they fail to span, a nonzero common kernel vector gives a short feasible
+segment through the point. In the converse direction any segment with
+the point in its relative interior must be constant under all active
+rows. Extending a feasible segment in both directions until new rows
+become active increases the active rank at each end. Iteration expresses
+the original point as a convex combination of vertices. Every row active
+there is active at each vertex with positive weight, so illuminating
+the vertices suffices.
+
+One can start with the facet inequalities alone. In an irredundant
+description every inequality admits a point violating it and satisfying
+all the others. The segment to an interior point meets its hyperplane
+where all other inequalities are strict, exhibiting a facet.
+
+Set \(Q=[-1,1]^d\), \(S=\{-1,1\}^d\), and let \(e_i\) denote the
+coordinate vectors. A light at a cube corner \(s\) must have
+representative of strict coordinate signs \(s\). Each \(v_s=s\)
+works at its own corner and no vector works at two distinct corners.
+Thus \(I(Q)=2^d\).
+
+\subsection{Passage to smaller homothets}
+
+Translate an interior point of \(K\) to zero. Given finitely many
+illuminating representatives \(v\), the sets
+\(\intr K+\delta v\), for all such \(v\) and \(\delta>0\), cover \(K\).
+Interior points are covered for small steps. Take a finite subcover
+and reduce all its steps to their positive minimum. Coverage persists
+because the segment from a point of \(K\) to an interior point lies
+in the interior after leaving the starting point, as seen by taking
+convex combinations with a small ball. With these translations fixed,
+the open sets \(\lambda\intr K+\delta v\) increase to the preceding
+ones as \(\lambda\uparrow1\). Compactness gives a common \(\lambda<1\)
+still covering \(K\). Conversely, if \(x=\lambda y+p\in\partial K\)
+with \(y\in K\) and \(0<\lambda<1\), then \(x-p\in\intr K\).
+Every such copy meeting the boundary supplies the light \(-p\).
+
+\subsection{Normalization by supporting widths}
+
+Choose a finite set of normal lines containing all the facet-normal
+lines. Scale a row on each so its range on \(K\) has length two. The
+two supports on that line define a slab, even if only one of them
+contains a facet. The intersection of the slabs is exactly \(K\),
+since all original facet inequalities remain. Boundedness implies that
+the rows span.
+
+Select \(d\) rows maximizing the absolute determinant. Use their
+values minus their range midpoints as the new coordinates. Then
+\(K\subset Q\) and every remaining row gives a slab
+\(|a\cdot x-c|\le1\) attaining both support levels. In these coordinates
+the selected rows form the identity matrix. Replacing one or two of them
+by additional rows \(a,b\) and taking determinant ratios gives
+\begin{equation}\label{eq:minors}
+  |a_i|\le1,\qquad |a_i b_j-a_j b_i|\le1\quad(i\ne j).
+\end{equation}
+For a centrally symmetric body the center goes to zero and every
+remaining midpoint is zero.
+
+Restricting the coordinate inequalities of a \((d+2)\)-cube to an
+affine \(d\)-space gives at most \(d+2\) normal lines, after constant
+restrictions are dropped. Conversely the map to all normalized row
+values minus midpoints is injective and affine. Its image of \(K\)
+is the intersection of its image space with the cube. We may append
+zero coordinates to reach \(d+2\) coordinates. This proves the claimed
+equivalence even in the presence of redundant constraints.
+
+\section{Rounding with at most two additional rows}\label{sec:round}
+
+\begin{lemma}[A common center]\label{lem:center}
+If a compact convex set \(C\subset[-1,1]^2\) meets all four sides,
+then \(0\in C\).
+\end{lemma}
+\begin{proof}
+Otherwise take \(p\in C\) of minimum Euclidean norm. Minimizing along
+segments starting at \(p\) gives \(p\cdot y\ge\|p\|_2^2>0\) for every
+\(y\in C\). Choose \(i\) with \(|p_i|\) largest and take \(y\) on the
+side with \(y_i\) opposite in sign to \(p_i\). Then \(p_i y_i=-|p_i|\)
+and the other contribution is at most \(|p_i|\), a contradiction.
+\end{proof}
+
+\begin{lemma}[Rounding on a slice]\label{lem:round}
+Let \(x\in Q\) and \(\norm a,\norm b\le1\), where
+\(\norm a=\max_i|a_i|\). Freeze the coordinates with \(|x_i|=1\).
+There is a point \(y\in Q\) agreeing with \(x\) there and satisfying
+\begin{equation}\label{eq:slice}
+  a\cdot y=a\cdot x,\qquad b\cdot y\ge b\cdot x,\qquad
+  \#\{i:|y_i|<1\}\le1 .
+\end{equation}
+Rounding the remaining free coordinate, if any, to a nearest endpoint
+gives \(s\in S\) with
+\begin{equation}\label{eq:round}
+  |a\cdot(s-x)|\le\norm a,\qquad b\cdot s\ge b\cdot x-1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Maximize \(b\cdot y\) on the frozen face subject to \(a\cdot y=a\cdot x\),
+choosing a maximizer with as many endpoint coordinates as possible.
+If two coordinates are free, a nonzero vector supported on them lies
+in the kernel of \(a\). Both small moves along this vector are feasible,
+so \(b\) is constant along it. Moving to the first endpoint contradicts
+the choice of maximizer. The rounding changes one coordinate by at most
+one, which proves \eqref{eq:round}.
+\end{proof}
+
+\emph{When can rounding lose strict positivity?}
+Suppose the required signed rows \(A,B\) have margins
+\(A\cdot(y-t),B\cdot(y-t)\ge1\) relative to a fixed \(t\), and all
+entries have absolute value at most one. A nonzero free coordinate
+moves by strictly less than one. At a midpoint \(y_i=0\) the choices
+\(e=\pm1\) add \(eA_i,eB_i\) to the margins. Each test can fail at
+only one endpoint, and only by dropping to zero. Both endpoint choices
+fail precisely when
+\begin{equation}\label{eq:tie}
+  A\cdot(y-t)=B\cdot(y-t)=1,\qquad A_i=-B_i\in\{-1,1\}.
+\end{equation}
+The resulting pairs of margins are then \((0,2)\) and \((2,0)\).
+With just one required test there is always a successful choice.
+
+\subsection{Two additional normal lines}
+
+\begin{theorem}\label{thm:two}
+In the normalization of Section~\ref{sec:coordinates}, let
+\[
+  K=\{x\in Q: |a\cdot x-c|\le1,\ |b\cdot x-f|\le1\}.
+\]
+Then
+\begin{equation}\label{eq:bound}
+  I(K)\le |S_a|\le2^d,\qquad
+  S_a=\{s\in S:|a\cdot s-c|\le 1+\norm a\}.
+\end{equation}
+The roles of the rows can be interchanged to take the smaller count.
+If \(K\) is centrally symmetric, \(|S_a|/2\) opposite pairs suffice.
+\end{theorem}
+\begin{proof}
+The image of \(K\) under \(x\mapsto(a\cdot x-c,b\cdot x-f)\) meets
+each side of the square by the width normalization. Lemma~\ref{lem:center}
+gives \(t\in K\) with \(a\cdot t=c\) and \(b\cdot t=f\). This lift
+of the center may have \(|t_i|=1\) in some coordinates.
+
+Fix \(x\in\partial K\). For each active extra slab take its outward
+signed row \(A=\alpha a\) or \(B=\beta b\), with signs chosen so that
+the required margins at \(x-t\) are one. Apply Lemma~\ref{lem:round}
+with equality row \(a\), even if inactive. Maximize \(B\) if active
+and the zero functional otherwise. Each required extra margin at
+\(y-t\) is at least one. By \eqref{eq:round}, every nearest rounding
+lies in \(S_a\), since \(|a\cdot x-c|\le1\). Also \(s_i=x_i\) at
+every active coordinate wall. The initial representative \(s-t\)
+may give zero at such a wall or in the tie \eqref{eq:tie}.
+
+Put \(J=\{j:|a_j|=|b_j|=1\}\). For distinct \(i,j\in J\) the minor
+\(a_i b_j-a_j b_i\) is zero or \(\pm2\). By \eqref{eq:minors} it
+must vanish. Thus all the corresponding two-entry columns are parallel.
+If \eqref{eq:tie} occurs anywhere, its index belongs to \(J\), and
+\(A_j=-B_j=\pm1\) for every \(j\in J\).
+
+If \(J=\varnothing\), set \(h=t\). Otherwise fix one \(j\in J\)
+for the entire construction and set
+\[
+  h=t+(2d+1)\sigma e_j,\qquad
+  \sigma=\begin{cases}1& t_j\ge0,\\ -1& t_j<0.\end{cases}
+\]
+For every retained \(s\) take the same shift \(h_s=h\) and use
+\begin{equation}\label{eq:shift}
+  v_s=s-t+\varepsilon h_s.
+\end{equation}
+Whenever \(s_i=t_i=\pm1\), we have \(s_i h_i>0\). This repairs every
+zero coordinate test. In the tie case exactly one of \(A\cdot h\)
+and \(B\cdot h\) is positive, since \(|A\cdot t|,|B\cdot t|\le d\)
+and the added terms have opposite signs and magnitude \(2d+1\).
+Choose the endpoint where the row gaining from the shift has margin
+zero. Its margin becomes positive and the other starts at two.
+
+To preserve every initially nonzero test, take \(\varepsilon\) equal
+to the minimum of \(1/2\) and the finite collection
+\begin{equation}\label{eq:step}
+  \frac{|r\cdot(s-t)|}{2|r\cdot h_s|}\qquad
+  (r\in\{e_1,\ldots,e_d,a,b\},\ s\in S_a),
+\end{equation}
+omitting terms with zero numerator or denominator. This makes all
+coordinate signs of \(v_s\) strictly those of \(s\), and at every
+boundary point some \(v_s\) passes all the active tests.
+
+For the symmetric assertion the center is zero, so \(c=f=0\) and
+we take \(t=0\). Use \(h_s=0\) for empty \(J\) and otherwise set
+\(h_s=-s_j e_j\) with the same fixed \(j\) and rule \eqref{eq:step}.
+When the tie index \(i\) differs from \(j\), the two candidate endpoints
+have the same perturbation and exactly one of the two rows gains.
+When \(i=j\), the row \(R\) with zero margin satisfies \(R_i s_i=-1\),
+so \(R\cdot h_s=1\) at either choice. Now \(S_a=-S_a\) and
+\(v_{-s}=-v_s\), giving the asserted pairs.
+\end{proof}
+
+The two-column minor bound enters only in aligning the columns in \(J\).
+The step in \eqref{eq:step} may depend on the entire polytope.
+
+\subsection{One additional normal line}
+
+\begin{theorem}\label{thm:one}
+Let \(K=\{x\in Q:L\le a\cdot x\le U\}\) in the same normalization.
+Thus \(U-L=2\) and \(\norm a\le1\). Put
+\[
+  N=\{s\in S:a\cdot s<L\},\qquad P=\{s\in S:a\cdot s>U\}.
+\]
+Then
+\begin{equation}\label{eq:one}
+  I(K)\le2^d-\max\{|N|,|P|\}.
+\end{equation}
+In particular every nonparallelotope with at most \(d+1\) facet-normal
+lines satisfies \(I(K)\le2^d-1\).
+\end{theorem}
+\begin{proof}
+To omit \(N\), choose a vector \(v_s\) of strict signs \(s\) for each
+remaining corner. Require \(a\cdot v_s>0\) when \(a\cdot s\ge U\)
+and \(a\cdot v_s<0\) otherwise. In the first case some \(a_i s_i\)
+is positive, since otherwise \(s\) minimizes \(a\) on the cube, which
+contains a point at level \(L<U\). In the second case some \(a_i s_i\)
+is negative, by the corresponding maximum argument at level \(U\).
+Increase the magnitude of the chosen entry until the test holds.
+
+At a vertex at least \(d-1\) coordinate rows are active by the rank
+criterion. Thus we need to cover feasible corners and strict crossings
+of cube edges by a slab boundary. An edge on which \(a\) is constant
+cannot contain a vertex in its relative interior. Each feasible corner
+is covered by its assigned light. At an interior crossing of \(U\) use
+the endpoint above \(U\). At an interior crossing of \(L\) use the
+higher endpoint. Its value is strictly less than \(U\), since the lower
+one is below \(L\) and the jump is at most \(2\norm a\le U-L\).
+In each case the chosen vector gives the required slab sign and all
+the fixed coordinate signs.
+
+Replacing \((a,L,U)\) by \((-a,-U,-L)\) exchanges \(N,P\), proving
+\eqref{eq:one}. If neither set is nonempty then all corners are feasible
+and \(K=Q\). With only \(d\) normal lines the normalized body is already
+the cube.
+\end{proof}
+
+For the paired assertion with one extra line and central symmetry,
+take all \(v_s=s\). At \(x\) freeze the active coordinates. Maximize
+the active signed extra row over the resulting cube face if such a row
+exists. Some corner attains at least its value at \(x\), which is one.
+Without an extra test any corner of that face works. Together with
+Theorem~\ref{thm:two} and the cube case this proves the main result.
+
+\subsection{The exact minimum for a hyperplane section}
+
+The embedding of Section~\ref{sec:coordinates} with one extra row
+gives a hyperplane section of a \((d+1)\)-cube meeting its interior.
+Flip coordinate signs to make all nonzero coefficients positive and
+move the \(q\) zero coefficients to the end. Write the section as
+\(H\times[-1,1]^q\), where
+\[
+  H=\{y\in[-1,1]^m:\ell(y)=h\},\qquad
+  \ell(y)=\sum_{i=1}^{m}w_i y_i,\qquad
+  w_i>0,\quad |h|<\sum_i w_i.
+\]
+One nonzero coefficient simply leaves a \(q\)-cube. Assume \(m\ge2\).
+A corner of the \(m\)-cube is \emph{mixed} if it has both signs.
+Let \(Z\) consist of all corners at level \(h\). Call an edge a strict
+crossing if one endpoint lies strictly below the level and the other
+strictly above. For each such edge with an unmixed endpoint, put the
+other endpoint in a set \(F\) of forced corners. Delete all strict
+crossings incident to \(F\). Let \(G\) be the graph of the remaining
+strict crossings on their endpoints and let \(\nu(G)\) be its maximum
+matching size.
+
+\begin{proposition}\label{prop:matching}
+The illumination number is
+\[
+  \boxed{ I(H\times[-1,1]^q)=2^q\bigl(|Z|+|F|+\nu(G)\bigr). }
+\]
+\end{proposition}
+\begin{proof}
+Work first in the hyperplane of \(H\). There is a point satisfying
+all box constraints strictly, so a light must move strictly inwards
+at each tight coordinate. A representative \(v\) has \(\ell(v)=0\).
+It can be perturbed in this kernel to avoid zero coordinates while
+preserving all successful tests. Indeed, the kernel contains a vector
+with all entries nonzero, for example one with first \(m-1\) entries
+one and last entry \(-\sum_{i<m} w_i/w_m\). Along this vector only
+finitely many parameters give a zero. The possible signs are exactly
+the mixed ones. For each mixed pattern distribute total weighted
+contribution \(1\) over the positive coordinates and \(-1\) over the
+negative ones, with every contribution nonzero.
+
+A vertex has at most one free coordinate, since two would allow small
+opposite moves in the kernel. Conversely, fixing all but at most one
+coordinate determines a feasible point uniquely under \(\ell=h\).
+The vertices are therefore precisely \(Z\) and the interior points
+where edges cross strictly. Each corner in \(Z\) requires its own mixed
+pattern. A strict crossing permits precisely its mixed endpoints as
+patterns, since all coordinates except the edge coordinate have fixed
+signs. Two unmixed corners cannot be adjacent for \(m\ge2\). Thus every
+element of \(F\) is forced, none belongs to \(Z\), and the remaining
+problem is minimum vertex cover in \(G\).
+
+The bipartition \(L',R'\) into endpoints below and above the level
+allows a short proof of K\H{o}nig's matching theorem here. Every cover
+has size at least that of a maximum matching \(M\). Starting from the
+unmatched left vertices, follow unmatched edges from left to right and
+matched edges from right to left. Write \(W\) for the vertices reached.
+No unmatched right vertex is reached, since switching the edges of a
+shortest such path would enlarge \(M\). Each matched pair is reached
+together or missed together. Every neighbor of a reached left vertex
+is reached, by traversal or by this pair property. Hence
+\((L'\setminus W)\cup(R'\cap W)\) covers all edges and contains one
+endpoint of each matched edge and no unmatched vertex. Its size is
+\(\nu(G)\).
+
+Finally, the vertices of the product are exactly pairs of factor
+vertices, by the segment criterion in each factor. Distinct appended
+cube corners require distinct signs in the final \(q\) entries, and all
+these signs can be chosen freely. Each corner requires a full cover of
+\(H\) and a copy of an optimal cover suffices for it. This gives
+the factor \(2^q\).
+\end{proof}
+
+For equal weights \(w_i=1\), put \(\rho=(m+h)/2\). A corner on the
+plane has \(\rho\) plus signs. For \(q=0\) the formula becomes
+\[
+  I(H)=
+  \begin{cases}
+  \binom m\rho & \rho\in\mathbb Z,\\[2pt]
+  m & 0<\rho<1\ \text{or}\ m-1<\rho<m,\\[2pt]
+  \min\{\binom mk,\binom m{k+1}\}& k<\rho<k+1,\quad 1\le k\le m-2 .
+  \end{cases}
+\]
+An integral level has only corner vertices. In the extreme intervals
+the unmixed corner forces all \(m\) neighbors. Otherwise the graph
+joins consecutive Boolean layers by inclusion. The smaller layer
+covers every edge. Dividing the edge count by the maximum degree
+\(\max(m-k,k+1)\) gives the same lower bound, since the two layer
+degrees are \(m-k\) and \(k+1\).
+
+\section{Extensions beyond finite facet counts}\label{sec:bodies}
+
+\subsection{A compact family of constraints}
+
+Suppose a compact set of rows \(D\) describes a convex body \(K\)
+by \(r\cdot x\le1\) for \(r\in D\). Strict inequalities imply interior
+membership by compactness. At \(x\in\partial K\), positivity of
+\(r\cdot v\) for all active rows is again necessary and sufficient.
+Indeed, if it holds but arbitrarily small steps fail, there are
+\(\delta_n\downarrow0\) and \(r_n\in D\) with
+\(r_n\cdot(x-\delta_n v)\ge1\). Then \(r_n\cdot v\le0\), and a
+convergent subsequence gives an active limiting row with nonpositive
+test, a contradiction.
+
+For \(0\in\intr K\), one such family is the polar
+\[
+  K^\circ=\{r:r\cdot y\le1\text{ for all }y\in K\}.
+\]
+It is closed and bounded, the latter by the interior ball about zero.
+To see that its inequalities suffice, take \(z\notin K\) and a nearest
+point \(p\in K\). Setting \(u=z-p\), minimization along segments gives
+\(u\cdot(y-p)\le0\) on \(K\). The ball gives \(u\cdot p>0\), so
+\(u/(u\cdot p)\in K^\circ\) separates \(z\) strictly. In particular
+there is an active polar row at each boundary point.
+
+\subsection{Small normal cones}
+
+\begin{theorem}\label{thm:cones}
+Suppose \(K\) is a centrally symmetric convex body and at each boundary
+point the normal cone
+\[
+  N_K(x)=\{u:u\cdot(y-x)\le0\text{ for every }y\in K\}
+\]
+satisfies \(\dim\linspan N_K(x)\le2\). Then \(2^{d-1}\) opposite pairs
+of lights suffice.
+\end{theorem}
+\begin{proof}
+Translate the center to zero. Choose \(d\) rows of \(K^\circ\) maximizing
+the absolute determinant. The maximum exists by compactness and is
+positive since the polar contains a ball. We may choose every row extreme
+in \(K^\circ\). Fix the sign of the maximizing determinant and replace
+each row in turn by a point of greatest squared norm in its maximizing
+face with the other rows fixed. A proper convex decomposition of that
+point forces both endpoints into the same face and contradicts strict
+convexity of the squared norm. These replacements preserve the maximum.
+
+In the coordinates given by these rows the polar transforms by the
+inverse map on row vectors. Thus \(\pm e_i\) are extreme polar points,
+\(K\subset Q\), and all polar entries have absolute value at most one
+by single-row replacement. The dimensions of the normal cones are
+preserved by this invertible change. At \(x\in\partial K\), the face
+\(F_x=\{r\in K^\circ:r\cdot x=1\}\) lies in the span of \(N_K(x)\)
+and in an affine hyperplane missing zero. Its affine dimension is at
+most one. It is a point or a closed segment, so testing its endpoints
+suffices by linearity.
+
+If some \(|x_i|=1\), every corresponding \(x_i e_i\) is in \(F_x\)
+and is an endpoint by extremality. Freeze all these coordinates.
+At most one endpoint test remains. Maximizing it over the resulting
+cube face gives a sign vector with value at least one, its value at
+\(x\). If none remains, any corner of that face works.
+
+If every \(|x_i|<1\), take \(\lambda>1\) with \(\lambda x\in Q\).
+Both endpoint values there are \(\lambda\), duplicating the row if
+necessary. Apply Lemma~\ref{lem:round} at \(\lambda x\) with those
+rows. The loss is at most one, so both tests stay positive. In every
+case some member of \(S\) works, and \(S\) comes in opposite pairs.
+\end{proof}
+
+\subsection{A planar constraint on a cube}
+
+\begin{theorem}\label{thm:planar}
+Let \(T:\R^d\to\R^2\) be linear of rank two and \(B\) an origin-symmetric
+planar convex body. Assume \(p_i=Te_i\in B\) for every \(i\). Then
+\[
+  K=Q\cap\{x:Tx\in B\}\qquad\text{satisfies}\qquad I(K)\le2^d
+\]
+using opposite pairs. If \(B\) is not a parallelogram, the unmodified
+sign vectors \(S\) work.
+\end{theorem}
+\begin{proof}
+Zero is interior to \(K\). A parallelogram imposes at most two extra
+normal lines, so the paired part of the main result applies. Otherwise
+use the signed coordinate rows and the compact family \(rT\) for
+\(r\in B^\circ\). Freeze the active coordinates at \(x\in\partial K\).
+If \(z=Tx\) is interior to \(B\), these are all the tests. Otherwise
+the active face of \(B^\circ\) on the line \(r\cdot z=1\) is a point
+or a segment. It suffices to test its endpoints. Their induced rows
+have entries of absolute value at most one because \(\pm p_i\in B\).
+
+Apply Lemma~\ref{lem:round} with these rows, duplicating one if needed.
+By \eqref{eq:tie} the only possible failure involves distinct endpoints
+\(r,u\) with \(r\cdot z=u\cdot z=1\) and, after interchanging them,
+\(r\cdot p_i=1,\ u\cdot p_i=-1\). The map
+\(w\mapsto(r\cdot w,u\cdot w)\) is invertible since the images of
+\(z,p_i\) are independent. It maps \(B\) into \([-1,1]^2\) and the
+points \(\pm z,\pm p_i\) onto its four corners. Convexity forces the
+image to be the whole square, contrary to the assumption on \(B\).
+Thus the sign vectors suffice.
+\end{proof}
+
+For instance \(B\) may be a disk and the columns of \(T\) any points
+of that disk spanning the plane.
+
+\subsection{Persistence under perturbations}\label{sec:persistence}
+
+Any fixed finite set of lights illuminating \(K\) works throughout
+some Hausdorff neighborhood of \(K\). Suppose otherwise and let
+\(K_m\to K\) in Hausdorff distance with a boundary point \(x_m\)
+missed by all these lights on each \(K_m\). The bodies have a common
+interior ball for large \(m\). Indeed, if \(\overline B(c,2r)\subset K\)
+for \(r>0\), then the support functions on unit vectors differ by at
+most the Hausdorff distance. Once it is less than \(r\), separation
+gives \(\overline B(c,r)\subset\intr K_m\). We can therefore use \(c\)
+as a common origin in the polar criterion.
+
+After taking a subsequence, \(x_m\to x\in K\). For each representative
+\(v\), the criterion gives a unit supporting normal \(u_{m,v}\) at
+\(x_m\) with \(u_{m,v}\cdot v\le0\). Pass to simultaneous limits for
+this finite set of normals. Approximating every \(y\in K\) by points
+of \(K_m\) gives \(u_v\cdot(y-x)\le0\) for every limit \(u_v\).
+These are unit normals, so \(x\in\partial K\) and every light fails
+there, a contradiction. The neighborhood may depend on \(K\) and on
+the chosen lights.
+
+\section{Exact examples and a limit of the method}\label{sec:checks}
+
+\subsection{Six four-dimensional polytopes}
+
+In \(Q=[-1,1]^4\) each entry \((r,c)\) in Table~\ref{tab:cases}
+adds the constraint \(|r\cdot x-c|\le1\). A row written alone has
+center zero. For the first five examples write
+\[
+\begin{aligned}
+ u&=(1,1,1,1),                 & w&=(1,1,-1,-1)/2,\\
+ p&=(1,1/2,1/3,1/6),          & r&=(-1,1/4,1/4,1/2),\\
+ z_+&=(1/2,1,0,0),            & z_-&=(1/2,-1,0,0).
+\end{aligned}
+\]
+All six bodies contain zero in their interiors. The first example
+corresponds to \(m=5,\ h=1/2\) in the equal-weight formula, by
+appending \(y_5=1/2-\sum_{i=1}^4 x_i\). It has exact minimum ten
+although Theorem~\ref{thm:one} constructs eleven lights.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact vertex and illumination counts. The lights column gives
+the size of the constructed family. The final row lies outside
+Theorem~\ref{thm:two}.}\label{tab:cases}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Case & Extra slabs & Facets & Vertices & Lights & \(I(K)\)\\
+\midrule
+One slab & \((u,1/2)\) & 10 & 30 & 11 & 10\\
+Two cuts & \(u,w\) & 12 & 36 & 14 & 9\\
+Offset & \((u,1/2),w\) & 12 & 36 & 10 & 9\\
+Ties & \(p,r\) & 12 & 28 & 16 & 11\\
+Boundary center & \((z_+,-1/2),(z_-,-1/2)\) & 7 & 12 & 16 & 12\\
+Three rows & \(a',b',g'\) & 14 & 42 & \multicolumn{1}{c}{n/a} & 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The raw signs miss two vertices in the ties example. At \((0,1,1,1)\)
+the last three signs must be positive, and either first sign gives
+zero on one of \(p,r\). In the boundary center example the raw signs
+miss four vertices. Some supporting sides are redundant, and we use
+all six supplied lines in the normalization. The two midlevels force
+\(t_1=-1,t_2=0\). Thus the projected center has no lift in the open
+cube. We take \(t=(-1,0,0,0)\), use \(t=u/8\) in the offset example
+and take \(t=0\) in the two centered two-row examples.
+
+\subsection{An obstruction with three additional lines}
+
+For the last row of the table set
+\[
+  \begin{aligned}
+    a'&=(-130,-130,127,125)/200,\\
+    b'&=(90,0,41,41)/100,\qquad
+    g'=(0,90,41,41)/100 .
+  \end{aligned}
+\]
+At \(x=(1/5,1/5,1,1)\) each extra row takes value one. The rows
+\(b',g',e_3,e_4\) are independent and active, so \(x\) is a vertex.
+A working sign vector needs \(s_3=s_4=1\). If \(s_1=-1\) then
+\(b'\cdot s=-8/100\), and if \(s_2=-1\) then \(g'\cdot s=-8/100\).
+In the remaining case \(a'\cdot s=-8/200\). Every row has sum of
+absolute values less than four, so every vector within maximum-norm
+distance \(1/100\) of any sign still fails at \(x\).
+
+Among the \(\binom74=35\) four-row determinants of these normalized
+rows, the coordinate basis alone attains absolute value one, and all
+others are smaller. Thus a different maximizing choice of frame cannot
+avoid the obstruction. This limits the sign construction with small
+perturbations. The polytope itself admits eight lights. Choosing small
+integer entries that preserve the signs of the seven row products in
+an optimal cover gives the following inward directions \(-v\).
+\[
+  \begin{array}{rrrr}
+   (-1,1,1,2) & (1,1,-1,-2) & (1,-1,1,-1) & (1,-1,-1,2)\\
+   (-4,1,1,-4) & (-4,1,-4,1) & (1,1,1,-1) & (1,1,-1,1).
+  \end{array}
+\]
+The verifier tests these directions against all 42 vertices separately
+from the computation of the minimum.
+
+\subsection{Verification of the finite certificates}
+
+Run \code{python3 -I -B verify\_discrete\_geom.py} on Linux with Python
+3.10 or later. The program uses standard-library integer and rational
+arithmetic. It sets both address-space limits to at most \(210\,000\,000\)
+bytes. Add \verb|--witnesses| to print optimal sets of integer inward
+directions \(-v\). The universal bounds were proved above. The following
+finite checks establish the entries of Table~\ref{tab:cases}.
+
+\emph{Incidence and illumination.}
+For rows \(r_i\) with centers \(c_i\), solve every independent subsystem
+of four equalities \(r_i\cdot x=c_i\pm1\). Keep feasible solutions,
+remove duplicates and record all active signed rows. The rank criterion
+proves completeness. A supporting side contributes a facet exactly
+when its nonempty set of incident vertices has no other common active
+inequality. In that case their barycenter satisfies every other test
+strictly, giving a relatively open patch. Conversely, another common
+equality would confine the face to an intersection of dimension at
+most two, since the oriented hyperplanes here are distinct.
+
+The script checks both support levels on each row, all frame determinants
+for the two-row and three-row cases, and coverage by the constructed
+lights where applicable. In the one-slab instance it gives magnitude
+five to the emphasized coordinate. The endpoint tests classify a row
+by which endpoint can give zero margin, or by the absence of such an
+endpoint. The program also exhausts the two unit columns and perturbation
+signs allowed by \eqref{eq:minors}, for 19 checks in all.
+
+\emph{Enumerating all relevant directions.}
+Any vector can be moved off the finitely many hyperplanes
+\(r_i\cdot v=0\) while retaining all successful vertex tests, by
+strictness. For each realized pattern of signs \(\eta_i\) we may
+then scale to \(\eta_i r_i\cdot v\ge1\) for all \(i\). Such a system
+has a solution with four independent tight rows. If the tight rank is
+smaller, move along a nonzero common kernel vector of the tight rows.
+Some row changes because the coordinate rows are present. Choose the
+direction of motion to decrease one such left side and stop at the
+first new equality. This preserves feasibility and increases tight rank.
+Iteration proves the claim even for an unbounded chamber. Thus solving
+all independent four-row systems \(r_i\cdot v=\pm1\) and keeping points
+with \(|r_i\cdot v|\ge1\) for every \(i\) realizes all needed patterns.
+
+\emph{Optimality.}
+Represent each pattern by its set \(M\) of illuminated vertices.
+Remove empty sets and proper subsets of other sets. For uncovered
+vertices \(U\), choose any \(i\in U\) when the set is nonempty and use
+\[
+  D(\varnothing)=0,\qquad D(U)=1+\min_{M\ni i} D(U\setminus M).
+\]
+Every cover uses some set containing \(i\), and adjoining such a set
+to a cover of the remainder suffices. Induction gives the minimum.
+The program reconstructs an optimal cover, clears denominators, removes
+common factors and checks the inward dot products again.
+
+\emph{Sections and products.}
+The matching routine verifies a matching and a cover of equal size in
+the residual graph. There are 158 comparisons. The first 80 use the
+equal-weight formula for \(2\le m\le9\). The next 70 use four unequal
+weight lists at all integral heights strictly between their support
+levels, including negative heights. Eight more use \(q=1,2\) with
+integral and fractional heights. For these last 78 cases the program
+eliminates \(y_m\) and independently solves the chamber covering problem
+in the full dimension \(m-1+q\), including the free cube factors.
+
+For example, take weights \((1,1,10)\) at height \(-9\). The only
+corners below the section are \((-,-,-)\), \((+,-,-)\) and
+\((-,+,-)\). No corner lies on it. The crossing from \((-,-,-)\)
+forces \((-,-,+)\). In the residual graph the two remaining lower
+corners cover every edge, and flipping their last signs gives two
+disjoint crossing edges. Thus \(|Z|=0\), \(|F|=1\) and \(\nu(G)=2\).
+Proposition~\ref{prop:matching} gives three lights for the section
+and twelve for its product with a square.
+
+\paragraph{Assistance and independent verification.}
+AI tools assisted with the mathematical analysis, implementation and
+preparation of this manuscript. Two AI model families independently
+audited the proofs and finite calculations, including the rounding
+ties and the exact illumination minima.
+
+\begin{thebibliography}{9}
+\bibitem{BK}
+K. Bezdek and M.~A. Khan.
+The geometry of homothetic covering and illumination.
+In \emph{Discrete Geometry and Symmetry}, Springer Proc. Math. Stat.
+\textbf{234} (2018), 1--30. \arxiv{1602.06040}.
+
+\bibitem{Ivanov}
+I. Ivanov. Illuminating primitive polytopes.
+Preprint (2026). \arxiv{2607.08944}.
+
+\bibitem{LT}
+G. Livshyts and K. Tikhomirov.
+\href{https://doi.org/10.1007/s00454-019-00115-9}{Cube is a strict local
+maximizer for the illumination number}.
+\emph{Discrete Comput. Geom.} \textbf{63} (2020), 209--228.
+
+\bibitem{SV}
+W.~R. Sun and B.-H. Vritsiou.
+Illuminating \(1\)-unconditional convex bodies in \(\R^3\) and \(\R^4\),
+and certain cases in higher dimensions. Preprint (2024).
+\arxiv{2407.11331}.
+\end{thebibliography}
+\end{document}
+

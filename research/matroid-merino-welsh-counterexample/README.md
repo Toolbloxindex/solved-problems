@@ -1,7 +1,7 @@
 # Binary counterexamples to the Merino–Welsh inequalities and sharp growth of the Tutte quotient
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25241205](https://doi.org/10.5281/zenodo.25241205); concept DOI [10.5281/zenodo.25241204](https://doi.org/10.5281/zenodo.25241204))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25261346](https://doi.org/10.5281/zenodo.25261346); concept DOI [10.5281/zenodo.25241204](https://doi.org/10.5281/zenodo.25241204))
 **Canonical Page:** [https://www.tomdco.com/research/matroid-merino-welsh-counterexample](https://www.tomdco.com/research/matroid-merino-welsh-counterexample)
 
 ## Abstract

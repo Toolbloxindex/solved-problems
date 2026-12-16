@@ -1,7 +1,7 @@
 # Temperature-initialized Birth-death fixation on unweighted graphs: a universal gap to weighted graphs and an extremal triangle
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25238991](https://doi.org/10.5281/zenodo.25238991); concept DOI [10.5281/zenodo.25238990](https://doi.org/10.5281/zenodo.25238990))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25261381](https://doi.org/10.5281/zenodo.25261381); concept DOI [10.5281/zenodo.25238990](https://doi.org/10.5281/zenodo.25238990))
 **Canonical Page:** [https://www.tomdco.com/research/moran-temperature-bd-triangle-extremality](https://www.tomdco.com/research/moran-temperature-bd-triangle-extremality)
 
 ## Abstract

@@ -1,7 +1,7 @@
 # Replay Instructions: A 29/100 balance bound for neighbors in expected rank order
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25240403](https://doi.org/10.5281/zenodo.25240403) (Concept DOI [10.5281/zenodo.25240402](https://doi.org/10.5281/zenodo.25240402))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260430](https://doi.org/10.5281/zenodo.25260430) (Concept DOI [10.5281/zenodo.25240402](https://doi.org/10.5281/zenodo.25240402))
 
 ## Standalone Exact Verification
 

@@ -1,7 +1,7 @@
 # Replay Instructions: Minimal reversible oscillators and higher bifurcations in bimolecular mass-action networks
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25239817](https://doi.org/10.5281/zenodo.25239817) (Concept DOI [10.5281/zenodo.25239816](https://doi.org/10.5281/zenodo.25239816))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261342](https://doi.org/10.5281/zenodo.25261342) (Concept DOI [10.5281/zenodo.25239816](https://doi.org/10.5281/zenodo.25239816))
 
 ## Standalone Exact Verification
 

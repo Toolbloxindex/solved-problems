@@ -1,7 +1,7 @@
 # A 29/100 balance bound for neighbors in expected rank order
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25240403](https://doi.org/10.5281/zenodo.25240403); concept DOI [10.5281/zenodo.25240402](https://doi.org/10.5281/zenodo.25240402))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25260430](https://doi.org/10.5281/zenodo.25260430); concept DOI [10.5281/zenodo.25240402](https://doi.org/10.5281/zenodo.25240402))
 **Canonical Page:** [https://www.tomdco.com/research/poset-balance-29-100](https://www.tomdco.com/research/poset-balance-29-100)
 
 ## Abstract

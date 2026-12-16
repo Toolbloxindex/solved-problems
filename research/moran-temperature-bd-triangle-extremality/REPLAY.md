@@ -1,7 +1,7 @@
 # Replay Instructions: Temperature-initialized Birth-death fixation on unweighted graphs: a universal gap to weighted graphs and an extremal triangle
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25238991](https://doi.org/10.5281/zenodo.25238991) (Concept DOI [10.5281/zenodo.25238990](https://doi.org/10.5281/zenodo.25238990))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261381](https://doi.org/10.5281/zenodo.25261381) (Concept DOI [10.5281/zenodo.25238990](https://doi.org/10.5281/zenodo.25238990))
 
 ## Standalone Exact Verification
 

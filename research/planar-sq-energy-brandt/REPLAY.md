@@ -1,7 +1,7 @@
 # Replay Instructions: Extreme adjacency eigenvalues of triangle-free graphs and the square energy of triangulations
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25241193](https://doi.org/10.5281/zenodo.25241193) (Concept DOI [10.5281/zenodo.25241192](https://doi.org/10.5281/zenodo.25241192))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261422](https://doi.org/10.5281/zenodo.25261422) (Concept DOI [10.5281/zenodo.25241192](https://doi.org/10.5281/zenodo.25241192))
 
 ## Standalone Exact Verification
 

@@ -1,7 +1,7 @@
 # Replay Instructions: Binary counterexamples to the Merino–Welsh inequalities and sharp growth of the Tutte quotient
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25241205](https://doi.org/10.5281/zenodo.25241205) (Concept DOI [10.5281/zenodo.25241204](https://doi.org/10.5281/zenodo.25241204))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261346](https://doi.org/10.5281/zenodo.25261346) (Concept DOI [10.5281/zenodo.25241204](https://doi.org/10.5281/zenodo.25241204))
 
 ## Standalone Exact Verification
 

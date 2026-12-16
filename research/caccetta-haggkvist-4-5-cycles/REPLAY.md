@@ -1,7 +1,7 @@
 # Replay Instructions: Short directed cycles from expansion inside out-balls
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25246854](https://doi.org/10.5281/zenodo.25246854) (Concept DOI [10.5281/zenodo.25246853](https://doi.org/10.5281/zenodo.25246853))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260464](https://doi.org/10.5281/zenodo.25260464) (Concept DOI [10.5281/zenodo.25246853](https://doi.org/10.5281/zenodo.25246853))
 
 ## Standalone Exact Verification
 

@@ -1,0 +1,958 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\PrOp}{Pr}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Ne}{N_{\mathrm{eff}}}
+\newcommand{\Hharm}{H^{\mathrm{harm}}}
+\newcommand{\Cpath}{C_{\mathrm{path}}}
+\newcommand{\Ccl}{C_{\mathrm{cl}}}
+\newcommand{\Ctot}{C_{\mathrm{tot}}}
+
+\title[Selection and Absorption in the Death-Birth Moran Process]{Selection and Absorption in the Death-Birth Moran Process}
+\author{Tom\'{a}s Correia}
+\address{Independent Researcher}
+\email{research@tomdco.com}
+\date{December 16, 2026}
+
+\subjclass[2020]{60J10, 92D15, 05C81, 05C35}
+\keywords{death-Birth Moran process, evolutionary graph theory, weak selection, effective population size, coalescing random walks, global reducer, absorption time}
+
+\begin{document}
+
+\begin{abstract}
+We determine the sharp asymptotic orders of weak-selection amplification and neutral absorption time, classify all strict global reducers, and establish strong-selection and finite-fitness bounds for the death-Birth (dB) Moran process on connected simple unweighted graphs of order $n \ge 2$. First, weak selection admits unbounded amplification without edge weights: the maximum fixation slope $\rho'(1)$ over connected $n$-vertex graphs has exact order $\Theta(n)$, equivalently the maximum effective population size $\Ne$ has exact order $\Theta(n^2)$ for every sufficiently large $n$, achieved by an explicit multi-scale expander-core graph with clique-terminated path branches. Conversely, $\rho'(1)$ is uniquely minimized on the star with value $(n-2)/n^2$. Second, weak amplification obeys a quadratic time tradeoff $T(1) + 1 \ge \Ne^2/n$, forcing $\Omega(n^3)$ neutral absorption time for linear-slope amplifiers, while every $m$-edge graph satisfies $T(1) \le Cmn$; hence maximum neutral absorption time is $\Theta(n^3)$ and the minimum is asymptotic to $n$. Third, low-fitness fixation vanishes to exact order $r^{c-1}$, where $c$ is the minimum connected vertex cover size, proving that only cycles of length at least $4$ are strict global reducers and answering negatively the global isothermal-reducer question of Allen et al. Fourth, we determine the exact infinite-fitness extrema (complete graph, star, and path), give an exact finite $O(1/r)$ recursion, and tighten the beneficial-fitness time bound to $O_r(nm)$ without a maximum-degree factor. Finally, exact rational certificates classify all $142$ connected graphs through $n = 6$ for all $r > 0$ and prove unique beneficial crossings $r_* > 1$ for all four $11$-vertex amplifiers of Richter (2023).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Summary of Main Results}
+
+Let $G = (V, E)$ be a connected simple undirected unweighted graph on $n \ge 2$ vertices. Write $m = |E|$, $M = 2m$, $d_i = \deg(i)$, and $\pi_i = d_i / M$. In the death-Birth (dB) Moran process with relative mutant fitness $r > 0$, each discrete update chooses a uniformly random vertex $i \in V$ to die, and its neighbors compete to fill the vacancy with weight $r$ for mutants and $1$ for residents. The discrete clock counts all updates, including holds in which the state does not change. Let $\rho(r) = \rho_G(r)$ and $T(r) = T_G(r)$ denote the fixation probability and the mean absorption time (to either all-mutant or all-resident state) from a single uniformly random initial mutant, and let $\rho_v(r)$ denote fixation starting from a single mutant at vertex $v$. Subscript $\pi$ changes the initial singleton distribution from uniform to degree-proportional $\pi$. Throughout, $K_n$, $C_n$, $S_n$, and $P_n$ denote the complete graph, cycle, star, and path on $n$ vertices, respectively, and $\Hharm_j = \sum_{\ell=1}^j 1/\ell$ denotes the $j$th harmonic number (with $\Hharm_0 = 0$).
+
+Our main results resolve the extremal orders of weak-selection amplification and neutral absorption time on simple unweighted graphs, settle the classification of strict global reducers, determine the strong-selection extrema and first-order $1/r$ expansion, tighten the finite-fitness absorption-time envelope, and supply exact computer-verified certificates for small orders and four $11$-vertex amplifiers.
+
+\begin{theorem}[Weak-selection extrema and quadratic time tradeoff]\label{thm:weak}
+Let $G$ be a connected simple unweighted graph on $n \ge 2$ vertices with effective population size $\Ne = 2 + 2n\rho'(1)$ as in~\eqref{eq:slope-Ne}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Minimum and universal upper bound.)} We have
+\[
+\frac{n-2}{n^2} \le \rho'(1) \le \frac{n(n-1) - 2}{2n}, \qquad \frac{4(n-1)}{n} \le \Ne \le n(n-1),
+\]
+with equality on the left if and only if $G \cong S_n$.
+\item \textup{(Unbounded unweighted amplification.)} There exist absolute constants $c_0 > 0$ and $n_0 \ge 2$ such that for every integer $n \ge n_0$ there is a connected simple unweighted graph $G_n$ on $n$ vertices satisfying $\Ne(G_n) \ge c_0 n^2$ and $\rho'_{G_n}(1) \ge \frac{c_0}{4} n$. Hence $\max_{|V(G)|=n} \rho'_G(1) = \Theta(n)$ and $\max_{|V(G)|=n} \Ne(G) = \Theta(n^2)$.
+\item \textup{(Quadratic amplification-time tradeoff.)} Every connected graph $G$ satisfies
+\[
+T(1) \ge \frac{\Ne^2}{n} - 1 = \frac{(2 + 2n\rho'(1))^2}{n} - 1.
+\]
+In particular, $\rho'(1) = \Theta(n)$ forces $T(1) = \Omega(n^3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Neutral absorption time]\label{thm:neutral-time}
+There exists an absolute constant $C > 0$ such that every connected simple graph $G$ on $n \ge 2$ vertices with $m$ edges satisfies
+\[
+n - 1 \le T(1) \le C m n.
+\]
+Together with Theorem~\ref{thm:weak}, the maximum neutral absorption time over connected $n$-vertex graphs has exact order $\Theta(n^3)$. At the fast end, the star satisfies
+\[
+T_{S_n}(1) = \frac{n-1}{n}\left(n - 1 + 2\Hharm_{n-1} - \frac{1}{n-1}\right) = n + 2\ln n + O(1),
+\]
+so the minimum neutral absorption time is asymptotic to $n$.
+\end{theorem}
+
+\begin{theorem}[Low-fitness exponent and classification of strict global reducers]\label{thm:reducers}
+For each vertex $v$ of a connected simple graph $G$, let $c_v$ be the minimum size of a connected vertex cover containing $v$, and let $c = \min_{v \in V} c_v$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item As $r \downarrow 0$, there exists a positive rational constant $a_v > 0$ such that
+\[
+\rho_v(r) = a_v r^{c_v - 1} + O_G(r^{c_v}).
+\]
+Consequently, both $\rho(r)$ and $\rho_\pi(r)$ vanish to exact order $r^{c-1}$ as $r \downarrow 0$.
+\item We have $c = n - 1$ if and only if $G \cong K_n$ or $G \cong C_n$; every other connected simple graph satisfies $c \le n - 2$ and therefore $\rho_G(r) / \rho_{K_n}(r) \to \infty$ as $r \downarrow 0$.
+\item A connected noncomplete simple graph $G$ is a strict global reducer ($\rho_G(r) < \rho_{K_n}(r)$ for all $r \in (0,\infty) \setminus \{1\}$) if and only if $G \cong C_n$ with $n \ge 4$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:reducers}(iii) answers negatively the global isothermal-reducer question raised in the Discussion of Allen et al.~\cite{Allen2020}: regular graphs other than complete graphs and cycles fail to suppress fixation relative to $K_n$ at sufficiently small $r > 0$.
+
+\begin{theorem}[Strong selection and finite beneficial fitness]\label{thm:strong-finite}
+Let $G$ be a connected simple graph on $n \ge 2$ vertices with $M = 2m$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Infinite-fitness extrema.)} The limiting fixation probabilities satisfy
+\[
+\rho(\infty) = \frac{1}{n}\sum_{v \in V}\frac{d_v}{1+d_v}, \qquad
+\rho_\pi(\infty) = 1 - \frac{1}{M}\sum_{v \in V}\frac{d_v}{1+d_v}.
+\]
+Both $\rho(\infty)$ and $\rho_\pi(\infty)$ are uniquely maximized on $K_n$ with value $(n-1)/n$. The uniform limit $\rho(\infty)$ is uniquely minimized on the star $S_n$ with value $(n-1)(n+2)/(2n^2)$, and the degree-initialized limit $\rho_\pi(\infty)$ is uniquely minimized on the path $P_n$ with value $\frac{2}{3} - \frac{1}{6(n-1)}$. Moreover, the $O(1/r)$ correction satisfies the exact finite recursion~\eqref{eq:strong-corr} in Section~\ref{sec:strong}.
+\item \textup{(Beneficial-fitness time envelope.)} For every $r > 1$,
+\[
+n \Hharm_{n-1} \rho(r) \le T(r) \le 1 + \frac{2n(r+1)}{r-1} M\left(\rho(r) - \frac{1}{n}\right),
+\]
+where the lower bound holds for all $r > 0$.
+\item \textup{(Exact finite-fitness certificates.)} Across all $142$ connected graphs on $2 \le n \le 6$ vertices, every noncomplete graph satisfies $\rho_G(r) < \rho_{K_n}(r)$ for all $r > 1$; for $0 < r < 1$, every irregular graph satisfies $\rho_G(r) > \rho_{K_n}(r)$, every noncomplete cycle satisfies $\rho_G(r) < \rho_{K_n}(r)$, and each of the remaining three regular graphs ($K_{3,3}$, the triangular prism, and the octahedral graph) has a unique crossing $r_* \in (0,1)$. On each of the four explicit $11$-vertex graphs of Richter~\cite{Richter2023}, there is a unique crossing $r_* > 1$ with $\rho_G(r) > \rho_{K_{11}}(r)$ on $(1, r_*)$ and $\rho_G(r) < \rho_{K_{11}}(r)$ on $(r_*, \infty)$, enclosed by the exact rational brackets in Table~\ref{tab:richter11}.
+\end{enumerate}
+\end{theorem}
+
+The rest of the paper is organized as follows. Section~\ref{sec:neutral} records normalizations and self-contained proofs of the neutral coalescing-walk identities. Section~\ref{sec:weak} proves Theorem~\ref{thm:weak}, including the full explicit construction of quadratic-$\Ne$ graphs in Subsection~\ref{subsec:quad-Ne}. Section~\ref{sec:time} proves Theorem~\ref{thm:neutral-time} by bounding the integrated lineage count without an extra logarithmic factor. Section~\ref{sec:reducers} proves Theorem~\ref{thm:reducers}. Section~\ref{sec:strong} proves the strong-selection extrema and derives the $O(1/r)$ recursion. Section~\ref{sec:beneficial} proves the beneficial-fitness time bounds of Theorem~\ref{thm:strong-finite}(ii). Section~\ref{sec:certs} describes the exact polynomial and interval-arithmetic certificates proving Theorem~\ref{thm:strong-finite}(iii). Section~\ref{sec:lit} places our results in the context of the evolutionary graph theory literature and states open problems, and Section~\ref{sec:repro} documents the standalone exact verifier.
+
+\section{Normalizations and Neutral Identities}\label{sec:neutral}
+
+For a mutant subset $S \subseteq V$, write $k_i = |N(i) \cap S|$ and $b_i = d_i - k_i$ for the numbers of mutant and resident neighbors of $i$. When vertex $i$ is selected to die, its replacement is a mutant with probability $r k_i / (r k_i + b_i)$. Every nontrivial configuration can absorb along a finite sequence of positive-probability steps, for example by expanding one type along a spanning tree. Finiteness of the state space therefore gives geometric absorption tails at every fixed $r > 0$. The first-step harmonic equations for fixation probability have a unique solution with boundary values $0$ at $\varnothing$ and $1$ at $V$; their coefficients and solutions are rational functions of $r$, analytic locally at every $r > 0$.
+
+On the complete graph $K_n$, the ratio of downward to upward transition probabilities at $k \in \{1, \dots, n-1\}$ mutants is
+\[
+r^{-1} \frac{rk + n - 1 - k}{r(k-1) + n - k}.
+\]
+Successive differences of fixation probabilities satisfy this ratio. The product of ratios through $k$ telescopes to $r^{-k}(rk + n - 1 - k)/(n-1)$, and summing over $k = 0, \dots, n-1$ gives $1 / \rho_{K_n}(r)$, hence
+\begin{equation}\label{eq:Kn}
+\rho_{K_n}(r) = \frac{n-1}{n} \frac{1}{\sum_{j=0}^{n-2} r^{-j}}, \qquad \rho'_{K_n}(1) = \frac{n-2}{2n}.
+\end{equation}
+
+The following coalescence identities are standard, in particular in Allen et al.~\cite[Equations 5--9]{Allen2020}. We include short self-contained proofs to lock down all factors of $2$ and $n$. Embed the discrete process in continuous time with independent rate-$1$ Poisson update clocks at each vertex; mean absorption time in discrete updates is then $n$ times the mean continuous absorption time. Tracing copying arrows backwards at neutrality ($r = 1$), distinct ancestral lineages execute independent rate-$1$ simple random walks until meeting, after which they coalesce into a single lineage. This duality follows directly by reversing the order of the independent marked Poisson update events on any fixed time interval.
+
+Let $P_{ij} = \ind_{i \sim j} / d_i$ be the simple random walk transition matrix. Write $\tau_{ij}$ for the expected number of jumps of two independent walks started at $i$ and $j$ until they meet, which equals twice their mean continuous meeting time. Thus
+\begin{equation}\label{eq:tau-rec}
+\tau_{ii} = 0, \qquad \tau_{ij} = 1 + \frac{1}{2}\sum_{k \in V} (P_{ik}\tau_{kj} + P_{jk}\tau_{ik}) \qquad (i \neq j).
+\end{equation}
+Set $u_i = 1 + \sum_{j \in V} P_{ij}\tau_{ij}$ and $\Ne = \sum_{i \in V} \pi_i u_i$.
+
+\begin{proposition}[Neutral identities]\label{prop:neutral}
+For every connected simple graph $G$ on $n \ge 2$ vertices:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\sum_{i \in V} \pi_i^2 u_i = 1$.
+\item $\rho_i(1) = \pi_i$, so $\rho(1) = 1/n$ and $\rho_\pi(1) = \sum_{i \in V} \pi_i^2$.
+\item The weak-selection slope satisfies
+\begin{equation}\label{eq:slope-Ne}
+2n\rho'(1) = \sum_{i,j,k \in V} \pi_i P_{ij} P_{ik} \tau_{jk} = \Ne - 2.
+\end{equation}
+\item Let $C_t$ denote the number of distinct lineages at backward continuous time $t$ when coalescing walks start at all $n$ vertices. Then
+\begin{equation}\label{eq:T1-lineage}
+T(1) = \int_0^\infty \E\big[C_t \ind_{\{C_t > 1\}}\big]\,dt \ge \max_{i,j \in V} \tau_{ij}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Extending the off-diagonal recursion~\eqref{eq:tau-rec} to all pairs $(i,j)$ requires subtracting $\ind_{i=j} u_i$ on the right-hand side. Averaging against $\pi \otimes \pi$ cancels the walk terms by stationarity of $\pi$ and yields
+\begin{equation}\label{eq:pi2u}
+\sum_{i \in V} \pi_i^2 u_i = 1.
+\end{equation}
+
+(ii) At $r = 1$, the mutant mass $\sum_{i \in V} \pi_i X_i$ is a bounded martingale by stationarity of $\pi$, which gives $\rho_i(1) = \pi_i$ and therefore $\rho(1) = 1/n$ and $\rho_\pi(1) = \sum_i \pi_i^2$.
+
+(iii) Differentiating the continuous-time harmonic equation for fixation probability at $r = 1$ yields a Poisson equation with zero boundary values and source $\sum_{i \in V} \pi_i p_i(1 - p_i)$, where $p_i = \sum_{j} P_{ij} X_j$, because this is the derivative at $r = 1$ of the drift of $\sum_i \pi_i X_i$. Integrating the neutral semigroup up to absorption solves this finite linear system. Under uniform singleton initialization, the probability that $X_j(t) = 1$ and $X_k(t) = 0$ equals $1/n$ times the probability that the lineages of $j$ and $k$ have not met by continuous time $t$. Integrating over $t \in [0,\infty)$ gives $\tau_{jk}/2$, yielding the first equality in~\eqref{eq:slope-Ne}. By reversibility of $P$, the middle sum in~\eqref{eq:slope-Ne} is the average of two-step endpoint meeting times. Averaging~\eqref{eq:tau-rec} over a stationary oriented edge $(i,j)$ (whose endpoints are distinct) gives $\Ne - 1 = 1 + \sum_{i,j,k} \pi_i P_{ij} P_{ik}\tau_{jk}$, proving the second equality.
+
+(iv) In continuous time, a uniform initial singleton yields a nonconstant configuration at forward time $t$ if and only if the unique initial mutant lies in the ancestral set of size $C_t$ and $C_t > 1$, which occurs with probability $(C_t / n)\ind_{\{C_t > 1\}}$. Multiplying by $n$ to convert to discrete updates and integrating over $t \in [0,\infty)$ gives the identity in~\eqref{eq:T1-lineage}. Tracking any fixed pair of labeled ancestors $i, j$ within the coalescing process, $C_t \ind_{\{C_t > 1\}} \ge 2 \ind_{\{T_{ij} > t\}}$, where $T_{ij}$ is their continuous meeting time; integrating yields $T(1) \ge 2\E[T_{ij}] = \tau_{ij}$.
+\end{proof}
+
+The distinction in~\eqref{eq:T1-lineage} between the integrated lineage count (total branch length of the genealogy) and the time to the final merger will be essential in Section~\ref{sec:time}.
+
+\section{Sharp Orders for Weak Selection}\label{sec:weak}
+
+\subsection{Lower extremum, universal upper bound, and quadratic time tradeoff}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak}\textup{(i)} and \textup{(iii)}]
+Let $\delta = \min_i d_i \ge 1$. From~\eqref{eq:pi2u},
+\[
+\Ne = \sum_{i \in V} \pi_i u_i \le \frac{M}{\delta} \sum_{i \in V} \pi_i^2 u_i = \frac{M}{\delta} \le M \le n(n-1).
+\]
+In the opposite direction, summing over unordered edges $ij \in E$, we have
+\[
+\sum_{ij \in E} (d_i + d_j)\tau_{ij}
+= \sum_{i \in V} d_i^2 \sum_{j \in V} P_{ij}\tau_{ij}
+= \sum_{i \in V} d_i^2 (u_i - 1)
+= M^2 - \sum_{i \in V} d_i^2,
+\]
+using~\eqref{eq:pi2u}, and likewise
+\begin{equation}\label{eq:Ne-edge}
+\Ne = \sum_{i \in V} \pi_i \left(1 + \sum_{j \in V} P_{ij}\tau_{ij}\right) = 1 + \frac{2}{M}\sum_{ij \in E} \tau_{ij}.
+\end{equation}
+On every edge $ij \in E$ we have $d_i + d_j \le m + 1$, and summing over all edges gives $\sum_{i \in V} d_i^2 = \sum_{ij \in E}(d_i + d_j) \le m(m+1)$. Therefore
+\[
+\Ne \ge 1 + \frac{2}{M}\cdot \frac{M^2 - \sum_i d_i^2}{m+1}
+= 1 + \frac{4m^2 - \sum_i d_i^2}{m(m+1)}
+\ge 1 + \frac{4m^2 - m(m+1)}{m(m+1)}
+= \frac{4m}{m+1} \ge \frac{4(n-1)}{n}.
+\]
+Equality requires $m = n - 1$ (so $G$ is a tree) and $d_i + d_j = m + 1$ for every edge $ij \in E$, meaning every two edges share an endpoint; hence $G \cong S_n$, which attains equality. Substituting into~\eqref{eq:slope-Ne} proves Theorem~\ref{thm:weak}(i). (Note also that every regular graph satisfies $\Ne = n$ directly from~\eqref{eq:pi2u}.)
+
+For Theorem~\ref{thm:weak}(iii), Cauchy--Schwarz and~\eqref{eq:pi2u} give
+\[
+\Ne^2 = \left(\sum_{i \in V} \pi_i u_i\right)^2 \le \left(\sum_{i \in V} \pi_i^2 u_i\right)\left(\sum_{i \in V} u_i\right) = \sum_{i \in V} u_i.
+\]
+Since $u_i = 1 + \sum_j P_{ij}\tau_{ij} \le 1 + \max_{j,k} \tau_{jk} \le 1 + T(1)$ by~\eqref{eq:T1-lineage}, we obtain $\Ne^2 \le n(1 + T(1))$, which rearranges to
+\begin{equation}\label{eq:tradeoff}
+T(1) \ge \frac{\Ne^2}{n} - 1 = \frac{(2 + 2n\rho'(1))^2}{n} - 1.
+\end{equation}
+For $n > 2$, the numerator inside the square may also be written as $2 + (n-2)\rho'(1)/\rho'_{K_n}(1)$.
+\end{proof}
+
+\subsection{A graph family with quadratic effective population size}\label{subsec:quad-Ne}
+
+We now prove Theorem~\ref{thm:weak}(ii). For an explicit absolute constant $K$, we construct a connected simple unweighted graph on $n$ vertices for every $n \ge 8192 K$ such that two independent rate-$1$ random walks with independent uniform starts in a bounded-degree expander core $B$ avoid each other through time $t_0$ with probability at least $1/2$. All counting and analytic inequalities prior to the final survival conclusion hold for every integer $K \ge 1$.
+
+\begin{lemma}[Bounded-degree expander core]\label{lem:core}
+For every integer $N \ge 2$, there exists a connected simple graph $B$ on $N$ vertices with maximum degree at most $64$ such that for every function $f \colon V(B) \to \mathbb{R}$ with arithmetic mean $\bar{f} = \frac{1}{N}\sum_{v \in B} f_v$,
+\begin{equation}\label{eq:poincare}
+\sum_{v \in B} (f_v - \bar{f})^2 \le 512 \sum_{vw \in E(B)} (f_v - f_w)^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Draw $32$ independent uniformly random permutations of the $N$-element vertex set, join each vertex to its images, and delete loops and duplicate edges. Each permutation contributes at most $2$ incident edges per vertex, so the maximum degree is at most $64$. If a nonempty subset $S \subseteq V(B)$ of size $1 \le s \le N/2$ has at most $s/2$ outside neighbors, then all $32$ permuted images of $S$ lie inside an enlargement of $S$ by $h = \lfloor s/2 \rfloor$ vertices. For a fixed $S$ and enlargement, the probability that one permutation maps $S$ into the enlargement is $\binom{s+h}{s}/\binom{N}{s} \le ((s+h)/N)^s$ by sampling without replacement. By the union bound, the failure probability at size $s$ is at most
+\[
+\binom{N}{s}\binom{N-s}{h}\left(\frac{3s}{2N}\right)^{32s}
+\le \left[\frac{eN}{s}\left(\frac{2eN}{s}\right)^{1/2}\left(\frac{3s}{2N}\right)^{32}\right]^s.
+\]
+Here $\binom{N}{q} \le (eN/q)^q$ follows by bounding the $q$th term of $(1 + q/N)^N \le e^q$; the upper bound increases for real $0 < q \le N$ and extends to $1$ at $q = 0$, allowing $h$ to be replaced by $s/2$. The bracketed quantity scales as $(s/N)^{32 - 3/2}$, so it attains its maximum at $s/N = 1/2$, where it is at most $24(3/4)^{32} < 1/4$ since $e \le 2 + \frac{1/2}{1 - 1/3} < 3$. Summing over $s \ge 1$ gives total failure probability strictly less than $\sum_{s \ge 1} 4^{-s} = 1/3$. Choose a graph $B$ satisfying the resulting vertex-expansion property (for instance, the first in lexicographic edge order); expansion implies connectivity by considering a smallest component.
+
+Now let $g \colon V(B) \to [0,\infty)$ be supported on at most $N/2$ vertices. Every positive superlevel set $\{v : g_v^2 > \lambda\}$ has at least half its cardinality in crossing edges. Integrating over $\lambda > 0$ yields
+\[
+\frac{1}{2}\sum_{v \in B} g_v^2 \le \sum_{vw \in E(B)} |g_v^2 - g_w^2|.
+\]
+By Cauchy--Schwarz, the square of the right-hand side is at most
+\[
+\left(\sum_{vw \in E(B)} (g_v - g_w)^2\right) \left(\sum_{vw \in E(B)} (g_v + g_w)^2\right)
+\le \left(\sum_{vw \in E(B)} (g_v - g_w)^2\right) \cdot 128 \sum_{v \in B} g_v^2,
+\]
+since $(g_v + g_w)^2 \le 2(g_v^2 + g_w^2)$ and $\deg_B(v) \le 64$. Dividing by $\sum_v g_v^2$ (with the case $g \equiv 0$ trivial) gives $\sum_v g_v^2 \le 512 \sum_{vw \in E(B)} (g_v - g_w)^2$. Applying this bound separately to the positive and negative parts of $f - \mu$, where $\mu$ is a median of $f$, noting that their squared edge differences sum to at most $(f_v - f_w)^2$ on every edge, and using $\sum_v (f_v - \bar{f})^2 \le \sum_v (f_v - \mu)^2$, proves~\eqref{eq:poincare}.
+\end{proof}
+
+\subsubsection*{Levels and exact counts}
+Fix an integer $K \ge 1$ and an order $n \ge 8192 K$. Let $J$ be the largest integer with $8K \cdot 32^J \le n$. Then $J \ge 2$ and $8KR \le n < 256KR$, where $R = 32^J \ge 1024$. For each level $0 \le i \le J$, set
+\[
+\begin{aligned}
+k_i &= K \cdot 4^i, & L_i &= 32^{J-i} = R/32^i, & s_i &= R/16^i = 2^{5J - 4i},\\
+t_i &= L_i s_i^2 = R^3 / 8192^i, & R_i &= L_i / k_i = R / (K \cdot 128^i), & D_i &= s_i(s_i - 1) + 1.
+\end{aligned}
+\]
+Each of the $k_i$ branches at level $i$ consists of a fresh clique $K_{s_i}$ together with a path of $L_i$ edges joining one designated clique vertex to a distinct vertex of the core $B$, called its \emph{port}. The path adds $L_i - 1$ internal vertices of degree $2$ (for $i = J$, $L_J = 1$ is a single edge). All branches are disjoint outside $B$, and all ports are distinct across all levels. Inside a level-$i$ clique, the designated vertex has degree $s_i$ and the remaining $s_i - 1$ vertices have degree $s_i - 1$, giving total clique degree sum $D_i = s_i(s_i - 1) + 1$. Direct algebra yields the scale relations
+\begin{equation}\label{eq:scales}
+\begin{gathered}
+1 \le L_i \le s_i \le R, \qquad s_i \ge 2^J \ge 4, \qquad \frac{s_i^2}{2} \le D_i \le s_i^2, \qquad \frac{L_i}{s_i^2} = \frac{8^i}{R} \le 4^{-J} \le \frac{1}{16},\\
+t_0 = R^3, \qquad t_J = 4^J \in [16, R], \qquad t_j = 8192 t_{j+1}, \qquad R_j = 128 R_{j+1} \quad (0 \le j < J),\\
+\frac{R_i}{t_i} = \frac{1}{k_i s_i^2}, \qquad \frac{R_i^2}{t_i} = \frac{L_i}{k_i^2 s_i^2} = \frac{1}{K^2 R \cdot 2^i},
+\end{gathered}
+\end{equation}
+where the last identity uses $256/(16 \cdot 32) = 1/2$. Write $P_*$ for the total number of ports, $W$ for the sum of path lengths, and $S$ for the total number of clique vertices. Unless indicated otherwise, sums over $i$ run from $0$ to $J$. Geometric summation gives
+\begin{equation}\label{eq:geom-counts}
+\begin{aligned}
+P_* &= \sum_i k_i = \frac{K(4^{J+1}-1)}{3} \le W, & W &= \sum_i k_i L_i = KR \sum_i 8^{-i} < \frac{8}{7} KR,\\
+S &= \sum_i k_i s_i = KR \sum_i 4^{-i} < \frac{4}{3} KR, & \sum_i k_i s_i^2 &= KR^2 \sum_i 64^{-i} < \frac{64}{63} KR^2.
+\end{aligned}
+\end{equation}
+The exact number of vertices outside the core is $S + W - P_* < 3KR$. Choose the core $B$ from Lemma~\ref{lem:core} on $N = n - S - W + P_*$ vertices. Then $4KR \le n/2 < N \le n < 256KR$ and $P_* < N$, so all ports can be assigned distinctly in $B$. Every core vertex has degree between $1$ and $65$ in the full graph $G$, and every internal path vertex has degree $2$. Writing $m_B = |E(B)|$, the exact vertex count and total degree are
+\[
+n = N + \sum_i k_i(s_i + L_i - 1), \qquad M = 2m_B + \sum_i k_i\big[s_i(s_i - 1) + 2L_i\big],
+\]
+because each branch adds $1 + 2(L_i - 1) + D_i$ to the degree sum, including the $+1$ increment at its port. Since $2(N-1) \le 2m_B \le 64N$ and $R \ge 1024$, the level-$0$ cliques and~\eqref{eq:geom-counts} yield
+\begin{equation}\label{eq:M-bounds}
+\frac{1}{2} KR^2 \le KR(R - 1) \le M \le 64N + \frac{64}{63} KR^2 + \frac{16}{7} KR < 18 KR^2,
+\end{equation}
+since $64 \cdot 256/1024 + 64/63 + 16/(7 \cdot 1024) < 18$. Thus $n = \Theta(KR)$ and $M = \Theta(KR^2)$ for every $n \ge 8192K$.
+
+\subsubsection*{Heat estimates on the core}
+Equip functions on $V(G)$ with the degree inner product $\langle f, g \rangle = \sum_{v \in V} d_v f_v g_v$. By $d_v P_{vw} = d_w P_{wv} = \ind_{v \sim w}$, the Laplacian $A = I - P$ is self-adjoint with nonnegative Dirichlet form $\mathcal{E}(f) = \langle f, Af \rangle = \sum_{vw \in E} (f_v - f_w)^2$. Define
+\[
+p_0(v) = \frac{\ind_{v \in B}}{N d_v}, \qquad p_t = e^{-tA} p_0, \qquad a(t) = \frac{1}{N}\sum_{v \in B} p_t(v) = \langle p_0, e^{-tA} p_0 \rangle.
+\]
+By reversibility, $d_v p_t(v)$ is the distribution at continuous time $t$ of a rate-$1$ simple random walk started uniformly on $B$. Spectral decomposition writes $a(t)$ as a sum of decaying exponentials with nonnegative weights and constant term $1/M$ (since the normalized constant eigenfunction is $1/\sqrt{M}$ and $\langle p_0, \ind \rangle = 1$). Hence $a(t)$ decreases monotonically to $1/M$ and $\|p_h\|^2 = a(2h)$. Setting $e_v(t) = p_t(v) - a(t)$ for $v \in B$, integrating~\eqref{eq:poincare} over $[h, \infty)$ using $\mathcal{E}_B(p_t) \le \mathcal{E}(p_t) = -\frac{1}{2}\frac{d}{dt}\|p_t\|^2$ gives
+\begin{equation}\label{eq:core-dev-L2}
+\int_h^\infty \sum_{v \in B} e_v(t)^2\,dt \le 256\big(a(2h) - 1/M\big) \le 256 a(2h), \qquad a(0) = \frac{1}{N^2}\sum_{v \in B}\frac{1}{d_v} \le \frac{1}{N}.
+\end{equation}
+
+\begin{lemma}[Level decay, global square integral, and integrated deviations]\label{lem:heat-core}
+Set $b = 6144$, $H = 2t_0$, $C_8 = 8192 b^2 + 1 = 309237645313$, and $U = 256 \cdot 8191 b / 128 = 100651008$. For every level $0 \le i \le J$:
+\begin{align}
+\int_0^{t_i} a(t)\,dt &\le b R_i, \qquad a(t_i) \le \frac{b R_i}{t_i}, \label{eq:level-a}\\
+\frac{1}{162 K^2 R} < \frac{H}{M^2} &\le \int_0^H a(t)^2\,dt \le \frac{C_8}{K^2 R}, \label{eq:global-sq}\\
+E_i := \sum_{v \in B}\left(\int_0^{t_i} |e_v(t)|\,dt\right)^2 &\le 3 U R_i + \frac{128}{K}. \label{eq:int-dev}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Fix a level $i$ and abbreviate $k = k_i$, $D = D_i$, $L = L_i$, $s = s_i$. For any test function $f$, let $m_B(f) = \langle p_0, f \rangle$ be its core average, $m_p$ its average over the $k$ level-$i$ ports, and $m_Q$ the average over the $k$ level-$i$ cliques of the degree-weighted clique averages $\sum_{x \in Q} (d_x / D) f_x$. By Jensen's inequality and~\eqref{eq:poincare},
+\[
+|m_B(f) - m_p|^2 \le \frac{1}{k}\sum_{v \in B} (f_v - m_B(f))^2 \le \frac{512}{k}\mathcal{E}(f).
+\]
+Every vertex in a level-$i$ clique is at graph distance at most $L + 1$ from its port. By Cauchy--Schwarz, the squared difference along such a path is at most $(L + 1)$ times the Dirichlet energy of that branch. Averaging within each clique and then over the $k$ edge-disjoint branches yields $|m_p - m_Q|^2 \le \frac{L+1}{k}\mathcal{E}(f)$. Finally, $|m_Q|^2 \le \frac{1}{kD}\|f\|^2$ by Jensen's inequality. Combining these three bounds via $(x+y+z)^2 \le 3(x^2+y^2+z^2)$ and using $L \ge 1$ and $D \ge s^2/2$ gives
+\[
+|\langle p_0, f \rangle|^2 \le \frac{3(512 + L + 1)}{k}\mathcal{E}(f) + \frac{3}{kD}\|f\|^2
+\le 1542 R_i \mathcal{E}(f) + 6\frac{R_i}{t_i}\|f\|^2
+\le 2048 R_i \left(\mathcal{E}(f) + \frac{\|f\|^2}{t_i}\right).
+\]
+Setting $f = (A + I/t_i)^{-1} p_0$, the factor in parentheses equals $\langle p_0, f \rangle = \int_0^\infty e^{-t/t_i} a(t)\,dt > 0$. Dividing by $\langle p_0, f \rangle$ yields $\int_0^\infty e^{-t/t_i} a(t)\,dt \le 2048 R_i$. Since $e^{-t/t_i} \ge e^{-1} > 1/3$ on $[0, t_i]$ and $a$ is nonincreasing, we obtain $\int_0^{t_i} a(t)\,dt \le 3 \cdot 2048 R_i = b R_i$ and $t_i a(t_i) \le \int_0^{t_i} a(t)\,dt \le b R_i$, proving~\eqref{eq:level-a}.
+
+For~\eqref{eq:global-sq}, partition $[0, H]$ at the increasing times $t_J < \dots < t_0 < H = 2t_0$. Monotonicity of $a$,~\eqref{eq:core-dev-L2}, and~\eqref{eq:level-a} bound $a(t)$ above by $1/N$ on $[0, t_J]$, by $b R_{j+1}/t_{j+1}$ on $[t_{j+1}, t_j]$ ($0 \le j < J$), and by $b R_0 / t_0$ on $[t_0, H]$. Integrating the square of this step function using $t_j - t_{j+1} = 8191 t_{j+1}$, $H - t_0 = t_0$, and $R_i^2 / t_i = 1/(K^2 R \cdot 2^i)$ yields
+\[
+\begin{aligned}
+I(N)
+&:= \frac{t_J}{N^2} + \sum_{j=0}^{J-1} (t_j - t_{j+1})\left(\frac{b R_{j+1}}{t_{j+1}}\right)^2 + (H - t_0)\left(\frac{b R_0}{t_0}\right)^2\\
+&= \frac{t_J}{N^2} + \frac{b^2}{K^2 R}\left[8191\sum_{j=0}^{J-1} 2^{-(j+1)} + 1\right]
+= \frac{t_J}{N^2} + \frac{b^2}{K^2 R}\big[8191(1 - 2^{-J}) + 1\big].
+\end{aligned}
+\]
+Since $t_J / N^2 \le R / (4KR)^2 = 1/(16 K^2 R) \le 1/(K^2 R)$, we have $I(N) \le (8192 b^2 + 1)/(K^2 R) = C_8/(K^2 R)$. The lower bound follows from $a(t) \ge 1/M$ and $M < 18 KR^2$, which give $H/M^2 > 2R^3 / (324 K^2 R^4) = 1/(162 K^2 R)$. This proves~\eqref{eq:global-sq}.
+
+For~\eqref{eq:int-dev}, Cauchy--Schwarz in time and~\eqref{eq:core-dev-L2} give, for any interval $[x, y]$,
+\[
+\sum_{v \in B}\left(\int_x^y |e_v(t)|\,dt\right)^2 \le (y - x)\int_x^y \sum_{v \in B} e_v(t)^2\,dt \le 256(y - x) a(2x).
+\]
+On $[0, t_J]$, this squared $\ell^2(B)$ norm is at most $256 t_J / N \le 64/K$. On $[t_{j+1}, t_j]$ ($i \le j \le J-1$), monotonicity and~\eqref{eq:level-a} bound it by
+\[
+256 \cdot 8191 t_{j+1} a(2t_{j+1}) \le 256 \cdot 8191 b R_{j+1} = U R_j,
+\]
+since $R_{j+1} = R_j / 128$. Summing the $\ell^2(B)$ norms over $[0, t_J]$ and $[t_{j+1}, t_j]$ for $j = i, \dots, J-1$ via the triangle inequality and using $R_j = R_i / 128^{j-i}$ gives
+\[
+E_i^{1/2} \le \sqrt{\frac{64}{K}} + \sqrt{U R_i}\sum_{\ell=0}^{J-1-i} 128^{-\ell/2}
+\le \sqrt{\frac{64}{K}} + \frac{8}{7}\sqrt{U R_i},
+\]
+since $128^{-1/2} < 1/8$ and $\sum_{\ell \ge 0} 8^{-\ell} = 8/7$ (including the empty sum at $i = J$). Squaring via $(x+y)^2 \le 2x^2 + 2y^2$ and $2(8/7)^2 < 3$ proves~\eqref{eq:int-dev}.
+\end{proof}
+
+\subsubsection*{Meetings on the core, internal paths, and cliques}
+Let $X, Y$ be independent continuous-time rate-$1$ random walks started independently and uniformly on $B$, continued independently even after a meeting. For any non-core vertex $x$ on a branch attached to port $v \in B$, let $\nu_x$ be the distribution of the first hitting time of $v$ starting from $x$ (a probability measure by finite irreducibility). Since $p_t(x) = \E_x[p_0(X_t)]$ and every path from $x$ to $B$ passes through $v$, the strong Markov property gives
+\begin{equation}\label{eq:port-conv}
+p_t(x) = \int_{[0,t]} p_{t-u}(v)\,d\nu_x(u).
+\end{equation}
+Extending $p_\cdot(v)$ by zero outside $[0,H]$, convolution with a probability measure contracts the $L^2(\mathbb{R})$ norm by Jensen's inequality and translation invariance, hence $\int_0^H p_t(x)^2\,dt \le \int_0^H p_t(v)^2\,dt$.
+
+\begin{lemma}[Core, path, and clique meeting probabilities]\label{lem:meetings}
+Define
+\[
+\Cpath = 18 \cdot 65^2 (256 C_8 + 64), \qquad
+\Ccl = 2 \cdot 9216\big(8b^2 + 24U + 1024b + 1024 + 4C_8\big), \qquad
+\Ctot = \Cpath + \Ccl.
+\]
+Then the probability that $X$ and $Y$ meet anywhere in $G$ during $[0, t_0]$ is at most $\Ctot / K$. Explicitly,
+\[
+\Cpath = 6020485869074601600, \qquad
+\Ccl = 22849680159350784, \qquad
+2\Ctot = 12086671098467904768.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: Core and internal path vertices.} Let $Z$ be the total time during $[0, H]$ that $X$ and $Y$ occupy the same core or internal path vertex. By independence, $\E[Z]$ is the sum of $\int_0^H d_x^2 p_t(x)^2\,dt$ over those vertices. By~\eqref{eq:port-conv}, each of the $L_i - 1$ internal path vertices on a branch contributes at most the squared time norm at its port $v$. Counting the port itself, each core vertex $v$ appears with multiplicity at most $L_0 = R$ because ports are distinct, and the total count of vertices with multiplicity is $N + W - P_* = n - S < 256KR$. Using $d_x \le 65$, $(a + e_v)^2 \le 2a^2 + 2e_v^2$,~\eqref{eq:core-dev-L2},~\eqref{eq:global-sq}, and $N \ge 4KR$ gives
+\begin{equation}\label{eq:EZ}
+\begin{aligned}
+\E[Z] &\le 2 \cdot 65^2 \left[(n - S)\int_0^H a(t)^2\,dt + R\int_0^H \sum_{v \in B} e_v(t)^2\,dt\right]\\
+&\le 2 \cdot 65^2 \left[\frac{256KR \cdot C_8}{K^2 R} + \frac{256R}{N}\right]
+\le \frac{2 \cdot 65^2 (256 C_8 + 64)}{K}.
+\end{aligned}
+\end{equation}
+Conditioned on the first meeting in this region occurring at some time $\tau \le t_0$, the strong Markov property gives probability $e^{-2} > 1/9$ that neither walk jumps during $[\tau, \tau + 1] \subseteq [0, H]$. Hence the probability of a meeting on the core or internal paths by time $t_0$ is at most $9\E[Z] \le \Cpath / K$.
+
+\emph{Step 2: Expected joint occupation time of a clique.} Fix a clique $Q$ at level $i$ with port $v$, and write $D = D_i$, $L = L_i$, $s = s_i$. Let $\nu$ be the average of $\nu_x$ over $x \in Q$ with degree weights $\mu_Q(x) = d_x / D$. Starting a walk from $\mu_Q$, its initial density relative to degree is $\ind_Q / D$, and reversibility preserves the pointwise upper bound $1/D$ on this density for all $t \ge 0$. At the designated clique vertex (of degree $s$), the occupancy probability times the jump rate $1/s$ along the unique outgoing path edge is therefore at most $s(1/D)(1/s) = 1/D$. After each departure from $Q$ along that edge, the probability of reaching the port $v$ before returning to $Q$ is $1/L$ (the hitting probability at distance $j$ from $Q$ is linear in $j$, hence $j/L$). The joint law of crossing duration and success, restricted to success, has mass $1/L$ and is independent of the past at each departure. Conditioning at each departure and summing shows that the expected counting measure of successful arrivals at $v$ is the convolution of the expected departure measure (density at most $1/D$) with this subprobability law; this dominates the first-arrival law $\nu$. Thus $\nu$ has a density bounded everywhere by $1/(DL)$ (including $L = 1$, where the successful crossing duration is $0$), whence $\|\nu\|_2^2 \le \|\nu\|_\infty \|\nu\|_1 \le 1/(DL) \le 2/t_i$.
+
+Set $q_Q(t) = \PrOp(X_t \in Q)$. Summing~\eqref{eq:port-conv} with weights $d_x$ over $x \in Q$ gives $q_Q = D(\nu * p_\cdot(v))$. Split the port input on $[0, H]$ at $t_i$: on $[0, t_i]$ apply Young's inequality $\|\nu * f\|_2 \le \|\nu\|_2 \|f\|_1$, and on $[t_i, H]$ apply $L^2$ contraction of $\nu$. Using $(x + y)^2 \le 2x^2 + 2y^2$ and summing over the $k_i$ cliques at level $i$ (with port set $V_i \subseteq B$) yields
+\[
+\sum_{Q \text{ at } i} \int_0^H q_Q(t)^2\,dt
+\le 2 D_i^2 \left[\frac{1}{D_i L_i} \sum_{v \in V_i} \left(\int_0^{t_i} p_t(v)\,dt\right)^2 + \sum_{v \in V_i} \int_{t_i}^H p_t(v)^2\,dt\right].
+\]
+Writing $p_t(v) = a(t) + e_v(t)$ and applying $(x+y)^2 \le 2x^2 + 2y^2$ again, the early port sum is at most $2(k_i b^2 R_i^2 + E_i)$ by~\eqref{eq:level-a}, and the late port sum is at most
+\[
+2\left[k_i \int_0^H a(t)^2\,dt + 256 a(2t_i)\right] \le 2\left[\frac{k_i C_8}{K^2 R} + \frac{256 b R_i}{t_i}\right]
+\]
+by~\eqref{eq:core-dev-L2},~\eqref{eq:level-a},~\eqref{eq:global-sq}, and monotonicity of $a$. Substituting~\eqref{eq:int-dev} and $1/(D_i L_i) \le 2/t_i$ gives
+\begin{equation}\label{eq:clique-L2}
+\sum_{Q \text{ at } i} \int_0^H q_Q(t)^2\,dt
+\le D_i^2 \left[\frac{8(k_i b^2 R_i^2 + 3U R_i + 128/K)}{t_i} + \frac{4 C_8 k_i}{K^2 R} + \frac{1024 b R_i}{t_i}\right].
+\end{equation}
+
+\emph{Step 3: Dwell time after a clique meeting.} Let $g = \ind_Q$, and let $f$ equal $1$ on $Q$, taper linearly from $1$ to $0$ along the $L$-edge path to the port, and vanish elsewhere. Then
+\[
+\mathcal{E}(f) = L\left(\frac{1}{L}\right)^2 = \frac{1}{L}, \qquad
+\|f\|^2 = D + 2\sum_{j=1}^{L-1}\left(\frac{j}{L}\right)^2 = D + \frac{(L-1)(2L-1)}{3L} \le D + 2L \le 2D,
+\]
+since $2L_i \le s_i^2/8 \le D_i$ by~\eqref{eq:scales}. Using $(1 - e^{-x})^2 \le x$ for $x \ge 0$ in the spectral expansion gives $\|(I - e^{-uA/2})f\|^2 \le \frac{u}{2}\mathcal{E}(f) = \frac{u}{2L} \le \frac{D}{4}$ for $0 \le u \le LD/2$. Since $\|g\|^2 = \langle g, f \rangle = D$, Cauchy--Schwarz and self-adjointness yield
+\[
+\langle g, e^{-uA/2} f \rangle \ge D - \sqrt{D}\sqrt{D/4} = \frac{D}{2}, \qquad
+\langle g, e^{-uA} g \rangle = \|e^{-uA/2} g\|^2 \ge \frac{\langle g, e^{-uA/2} f \rangle^2}{\|f\|^2} \ge \frac{D}{8}.
+\]
+Dividing by $D$ gives $\PrOp_{\mu_Q}(X_u \in Q) \ge 1/8$. From any $x \in Q$, the time-$1$ transition probability to any $y \in Q$ is at least $e^{-1}/s$ (zero jumps if $y = x$, or exactly one jump to $y$ if $y \neq x$), which exceeds $1/(3s) \ge d_y / (6D)$ because $d_y \le s$ and $D \ge s^2/2$. By the Markov property, $\PrOp_x(X_{1+u} \in Q) \ge 1/48$ for all $u \in [0, LD/2]$. Given a first meeting in $Q$ at time $\tau \le t_0$, the two walks evolve independently afterwards, so both occupy $Q$ at time $\tau + 1 + u$ with probability at least $1/48^2$. Since $LD/2 \ge t_i/4$ and $1 + LD/2 \le 1 + t_i/2 \le t_i$ (as $t_i \ge 16$), the expected subsequent joint occupation time in $Q$ during $[\tau, \tau + t_i] \subseteq [0, H]$ is at least $c_* t_i$, where $c_* = 1/(4 \cdot 48^2) = 1/9216$.
+
+\emph{Step 4: Summing over all levels.} By independence, $\int_0^H q_Q(t)^2\,dt$ equals the expected joint occupation time of $Q$ during $[0, H]$. Dividing~\eqref{eq:clique-L2} by $c_* t_i$ bounds the union over all cliques at level $i$ of the probability of a first meeting in $Q$ by time $t_0$. Putting $\theta_i = D_i / s_i^2 \in [1/2, 1]$, the four ratios in~\eqref{eq:clique-L2} simplify via~\eqref{eq:scales} to
+\[
+\begin{aligned}
+\frac{D_i^2 k_i R_i^2}{t_i^2} &= \frac{\theta_i^2}{k_i} \le \frac{1}{k_i}, &
+\frac{D_i^2 R_i}{t_i^2} &= \frac{\theta_i^2}{k_i L_i} \le \frac{1}{k_i},\\
+\frac{D_i^2}{K t_i^2} &= \frac{\theta_i^2}{K L_i^2} \le \frac{1}{K L_i^2}, &
+\frac{D_i^2 k_i}{K^2 R t_i} &= \theta_i^2 \frac{k_i s_i^2}{K^2 R L_i} = \frac{\theta_i^2}{K \cdot 2^i} \le \frac{1}{K \cdot 2^i},
+\end{aligned}
+\]
+where the late-mean scaling uses $k_i s_i^2 / (K^2 R L_i) = K^{-1}(4 \cdot 32 / 256)^i = 1/(K \cdot 2^i)$. Hence the meeting probability across all cliques at level $i$ is at most
+\[
+\frac{1}{c_*}\left[\frac{8b^2 + 24U + 1024b}{k_i} + \frac{1024}{K L_i^2} + \frac{4 C_8}{K \cdot 2^i}\right].
+\]
+Summing over $i = 0, \dots, J$, each geometric series is strictly bounded by $2/K$:
+\[
+\sum_{i=0}^J \frac{1}{k_i} < \frac{4}{3K}, \qquad
+\sum_{i=0}^J \frac{1}{K L_i^2} = \frac{1}{K}\sum_{h=0}^J 1024^{-h} < \frac{1024}{1023 K}, \qquad
+\sum_{i=0}^J \frac{1}{K \cdot 2^i} = \frac{2}{K}(1 - 2^{-(J+1)}) < \frac{2}{K}.
+\]
+Thus the total probability of any clique meeting by time $t_0$ is at most $\Ccl / K$, and adding Step~1 gives total meeting probability at most $\Ctot / K$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weak}\textup{(ii)}]
+Fix the absolute integer $K = 2\Ctot = 12086671098467904768$ (or any larger integer independently of $n$) and let $n \ge 8192 K$. By Lemma~\ref{lem:meetings}, two independent rate-$1$ walks started uniformly on $B$ survive without meeting through time $t_0 = R^3$ with probability at least $1/2$.
+
+Let $T_{vw}$ be the continuous meeting time of walks started at $v, w \in B$, so $\tau_{vw} = 2\E[T_{vw}]$. In the coalescing walk process on $G$, partition $B$ at time $t$ by which labels have coalesced, assign a distinct standard basis vector to each equivalence class, and let $h_v \in \mathbb{R}^N$ be the vector assigned to $v$. Then $\|h_v - h_w\|^2 = 2\ind_{\{T_{vw} > t\}}$. Applying~\eqref{eq:poincare} coordinatewise to $h$ and taking expectations gives
+\[
+\frac{1}{N}\sum_{v,w \in B} \PrOp(T_{vw} > t) = \E\sum_{v \in B} \|h_v - \bar{h}\|^2 \le 1024 \sum_{vw \in E(B)} \PrOp(T_{vw} > t),
+\]
+using the variance identity $\sum_{v} \|h_v - \bar{h}\|^2 = \frac{1}{2N}\sum_{v,w}\|h_v - h_w\|^2$. Integrating over $t \in [0,\infty)$ and multiplying by $2$, the uniform pair survival bound at $t_0$ implies $N^{-2}\sum_{v,w \in B} \tau_{vw} \ge 2 t_0 (1/2) = t_0$ (including diagonal pairs $v = w$). Therefore
+\[
+\sum_{vw \in E(B)} \tau_{vw} \ge \frac{1}{1024 N}\sum_{v,w \in B} \tau_{vw} \ge \frac{N t_0}{1024}.
+\]
+Substituting into~\eqref{eq:Ne-edge} and using $N \ge 4KR$, $M < 18 KR^2$, and $t_0 = R^3$ gives
+\[
+1 + \frac{R^2}{2304} \le 1 + \frac{N t_0}{512 M} \le \Ne \le n(n-1).
+\]
+Since $R \ge 1024$, we have $\Ne - 2 \ge R^2/2304 - 1 \ge R^2/4608$. By~\eqref{eq:slope-Ne} and $n < 256KR$,
+\[
+\rho'(1) \ge \frac{R^2}{9216 n} > \frac{n}{9216 (256 K)^2}.
+\]
+Because $K$ is an absolute constant and every $n \ge 8192K$ is realized, $\max_{|V(G)|=n} \Ne(G) = \Theta(n^2)$ and $\max_{|V(G)|=n} \rho'_G(1) = \Theta(n)$.
+\end{proof}
+
+Note that the derivative $\rho'(1)$ is evaluated at each finite $n$; no uniform Taylor approximation at fixed nonzero selection strength is required.
+
+\section{Neutral Absorption Time and Total Genealogy Length}\label{sec:time}
+
+We now prove Theorem~\ref{thm:neutral-time}. Controlling only the final coalescence time via standard reversible-walk bounds yields an extra logarithmic factor for general graphs; we instead bound the integrated lineage count~\eqref{eq:T1-lineage} directly.
+
+\subsection{Heat kernel estimates for an arbitrary graph}
+
+Retain the degree inner product $\langle f, g \rangle = \sum_v d_v f_v g_v$ and $A = I - P$, and write $P_s = e^{-sA}$ throughout this section only. Let $p_s(x, z) = P_s(x, z) / d_z$ denote the symmetric transition density, and for $t > 0$ define
+\[
+H(z) = \int_0^t p_{2s}(z, z)\,ds.
+\]
+
+\begin{lemma}[Pointwise, trace, and inhomogeneous heat bounds]\label{lem:heat-general}
+There exists an absolute constant $C > 0$ such that for every connected graph $G$ on $n \ge 2$ vertices with $M = 2m$ and every $t > 0$:
+\begin{align}
+\frac{t}{M} \le H(z) &\le \frac{t}{M} + n, \qquad \sum_{z \in V} d_z H(z) \le t + C\sqrt{M n t}, \label{eq:trace-H}\\
+\sup_{x \in V} \int_0^t \sum_{z \in V} \frac{P_s(x, z)^2}{d_z H(z)}\,ds &\le C\big[1 + \log(1 + Mn/t)\big] =: B_t. \label{eq:inhom-H}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $\{\phi_j\}_{j=0}^{n-1}$ be an orthonormal eigenbasis of $A$ in the degree inner product with eigenvalues $0 = \lambda_0 < \lambda_1 \le \dots \le \lambda_{n-1}$. The constant mode contributes $t/M$ to $H(z)$. For any function $f$ orthogonal to constants (so $\sum_w d_w f(w) = 0$), comparing $f(z)$ with $f(w)$ along a simple path of length at most $n$ and averaging with weights $d_w / M$ gives $|f(z)|^2 \le n \mathcal{E}(f)$. Testing this inequality on $f = \sum_{j > 0} (\phi_j(z)/\lambda_j)\phi_j$ yields $\sum_{j > 0} \phi_j(z)^2 / \lambda_j \le n$, which proves the pointwise bound in~\eqref{eq:trace-H} since $\int_0^t e^{-2s\lambda_j}\,ds \le 1/(2\lambda_j)$.
+
+To bound the eigenvalues from below, traverse a spanning tree of $G$ twice via a depth-first tour of length $2(n-1)$, inserting at the first visit to each vertex $z$ a flat pause of length $n d_z / M$. Extending any function $f$ constantly on pauses and linearly on edge traversals produces a continuous piecewise-linear function $F$ on an interval of total length $L_F \le 3n$ satisfying
+\[
+\int_0^{L_F} F^2 \ge \frac{n}{M}\|f\|^2, \qquad \int_0^{L_F} |F'|^2 \le 2\mathcal{E}(f).
+\]
+For $1 \le j < n$, within the $(j+1)$-dimensional span of $\phi_0, \dots, \phi_j$, choose a nonzero function $f$ whose extension $F$ vanishes at the $j$ left endpoints of $j$ equal subintervals of $[0, L_F]$ (with $F$ vanishing at a point on each subinterval). On each subinterval of length $L_F / j$, Cauchy--Schwarz bounds $\int F^2$ by $(L_F / j)^2 \int |F'|^2$, yielding $\lambda_j \ge \mathcal{E}(f)/\|f\|^2 \ge c j^2 / (M n)$ for an absolute constant $c > 0$. Consequently,
+\[
+\sum_{z \in V} d_z H(z) = t + \sum_{j=1}^{n-1} \frac{1 - e^{-2t\lambda_j}}{2\lambda_j}
+\le t + \sum_{j=1}^{n-1} \min\left(t, \frac{CMn}{j^2}\right)
+\le t + C'\sqrt{Mnt},
+\]
+by splitting the sum at $j \approx \sqrt{Mn/t}$ (or summing $1/j^2$ directly if $\sqrt{Mn/t} < 1$), proving~\eqref{eq:trace-H}.
+
+For~\eqref{eq:inhom-H}, partition $V$ into dyadic groups $G_r = \{z : h_r \le H(z) < 2h_r\}$ with $h_r = 2^r t/M$. By~\eqref{eq:trace-H}, the number of nonempty groups is at most $O(1 + \log(1 + Mn/t))$. Fix one group $G_r$ and stop the single walk started at $x$ at its first entrance time $\tau_r$ to $G_r$. For $z \in G_r$, we have $P_s(x, z) = \E_x\big[\ind_{\{\tau_r \le s\}} P_{s - \tau_r}(X_{\tau_r}, z)\big]$. Applying Jensen's inequality to the square, dividing by $d_z$, summing over $z \in G_r$ (and then extending to all $z \in V$), and integrating over $s \in [0, t]$ yields
+\[
+\int_0^t \sum_{z \in G_r} \frac{P_s(x, z)^2}{d_z}\,ds
+\le \sup_{w \in G_r} \int_0^t \sum_{z \in V} \frac{P_s(w, z)^2}{d_z}\,ds
+= \sup_{w \in G_r} \int_0^t p_{2s}(w, w)\,ds = \sup_{w \in G_r} H(w) \le 2 h_r.
+\]
+Dividing by $h_r$ bounds each dyadic group's contribution by $2$, and summing over the nonempty groups proves~\eqref{eq:inhom-H}.
+\end{proof}
+
+\subsection{Many mergers on a short time scale}
+
+\begin{proof}[Proof of Theorem~\ref{thm:neutral-time}]
+\emph{Upper bound.} Start $k$ independent rate-$1$ walks $X_1, \dots, X_k$ from arbitrary distinct sites $x_1, \dots, x_k \in V$. Set $t = Mn / k^{3/2}$, $\alpha = k^{-1/4}$, $b_s(z) = \sum_{i=1}^k P_s(x_i, z)$, and
+\[
+W_s(z) = \frac{1}{d_z H(z) + \alpha t b_s(z)}, \qquad
+Y_{ij} = \int_0^t \ind_{\{X_i(s) = X_j(s)\}} W_s(X_i(s))\,ds \quad (i \neq j).
+\]
+Put $Y = \sum_{i \neq j} Y_{ij}$ over ordered pairs. Including the diagonal terms $i = j$ with product marginals gives an integrand $\sum_z W_s(z) b_s(z)^2$, which by Cauchy--Schwarz is at least
+\[
+\frac{\left(\sum_{z \in V} b_s(z)\right)^2}{\sum_{z \in V} W_s(z)^{-1}}
+= \frac{k^2}{\sum_{z \in V} d_z H(z) + \alpha t k}.
+\]
+By~\eqref{eq:trace-H} and $t = Mn/k^{3/2}$, $\sum_z d_z H(z) \le t + C\sqrt{Mnt} = t(1 + C k^{3/4}) \le C_1 t k^{3/4}$ while $\alpha t k = t k^{3/4}$. Integrating over $s \in [0,t]$ yields at least $c_1 k^{5/4}$. Meanwhile, the subtracted diagonal contribution is at most
+\[
+\sum_{i=1}^k \int_0^t \sum_{z \in V} \frac{P_s(x_i, z)^2}{d_z H(z)}\,ds \le k B_t = O(k \log(2k))
+\]
+by~\eqref{eq:inhom-H}. Hence, for all $k$ above an absolute threshold $k_0$, we have $\E[Y] \ge c_2 k^{5/4}$.
+
+Next write $Y_i = \sum_{j \neq i} Y_{ij}$. Conditioned on the entire trajectory of $X_i$, the terms $Y_{ij}$ ($j \neq i$) are independent and their conditional expectations sum to
+\[
+\E[Y_i \mid X_i] = \int_0^t W_s(X_i(s)) \sum_{j \neq i} P_s(x_j, X_i(s))\,ds \le \int_0^t \frac{b_s(X_i(s))}{\alpha t b_s(X_i(s))}\,ds = \frac{1}{\alpha}.
+\]
+In particular $\E[Y] \le k / \alpha$. Furthermore, $\E[Y_{ij}^2] \le 2 B_t \E[Y_{ij}]$: writing $Y_{ij}^2$ as twice the integral over $0 \le s_1 \le s_2 \le t$, conditioning at $s_1$ on $X_i(s_1) = X_j(s_1) = w$, and applying~\eqref{eq:inhom-H} to the remaining independent trajectories from $w$ using $W_s(z) \le 1/(d_z H(z))$ bounds the inner integral by $B_t$. Expanding $\E[Y_i^2] = \E[\mathrm{Var}(Y_i \mid X_i)] + \E[\E[Y_i \mid X_i]^2] \le \sum_{j \neq i} \E[Y_{ij}^2] + 1/\alpha^2$ and summing over $i$ yields
+\[
+\E\sum_{i=1}^k Y_i^2 \le \frac{k}{\alpha^2} + 2 B_t \E[Y] \le C_2 k^{3/2}.
+\]
+
+Realize coalescing walks by killing the higher-indexed walk whenever two live independent paths meet; surviving walks continue with fresh independent increments, matching the coalescing law. Every ordered pair $(i, j)$ with $Y_{ij} > 0$ has at least one of $i, j$ killed by time $t$ (since two surviving labels never met). Letting $D$ denote the number of killed labels at time $t$, we have $Y \le 2\sum_{i \text{ killed}} Y_i \le 2\sqrt{D \sum_{i=1}^k Y_i^2}$ by Cauchy--Schwarz. Taking expectations and applying Cauchy--Schwarz again gives
+\[
+\E[D] \ge \frac{(\E[Y])^2}{4 \E\sum_{i=1}^k Y_i^2} \ge c_3 k \qquad (k \ge k_0).
+\]
+
+Now partition the lineage count $C_t \ge k_0$ into dyadic ranges $b \le C_t < 2b$. Within a range $[b, 2b)$, run successive blocks of duration $t_b = Mn / b^{3/2}$. While $C_t \in [b, 2b)$, monotonicity of $C_t$ and the bound above ensure an expected decrement of at least $c_3 b$ per block, so the expected number of blocks spent in $[b, 2b)$ is at most $2/c_3$ (justified by applying optional stopping with a finite time cutoff and letting the cutoff tend to infinity). Each block contributes at most $2b \cdot t_b = 2Mn / \sqrt{b}$ to $\int C_t\,dt$, so the total expected lineage integral over all $C_t \ge k_0$ is bounded by a geometric series summing to $O(Mn)$.
+
+For the remaining $C_t < k_0$ lineages, define the Green function $G(x,y) = \sum_{j>0} \phi_j(x)\phi_j(y)/\lambda_j$. The pointwise estimate above gives $|G(x,y)| \le n$ by Cauchy--Schwarz. For $x \neq y$, the generator $-(A_x + A_y)$ of two independent walks applied to $G$ equals $2/M$ because $A_x G(x,y) = \ind_{x=y}/d_y - 1/M$ and likewise in $y$. Stopping $G(X_t, Y_t) - 2t/M$ at the meeting time (via a finite cutoff) bounds the expected continuous meeting time of any pair by $Mn$. Merging at most $k_0 - 1$ remaining pairs sequentially adds at most $O(Mn)$ to $\int_0^\infty \E[C_t \ind_{\{C_t > 1\}}]\,dt$. Combining both regimes in~\eqref{eq:T1-lineage} yields
+\begin{equation}\label{eq:T1-upper}
+T(1) \le C M n = 2 C m n.
+\end{equation}
+Together with Theorem~\ref{thm:weak}(ii) and~\eqref{eq:tradeoff}, the worst-case neutral absorption time has exact order $\Theta(n^3)$.
+
+\emph{Lower bound and the star.} Every jump of a live coalescing lineage decreases $C_t$ by at most $1$. Since the total jump rate when $C_t = k$ is $k$, the expected integral $\int_0^\infty \E[C_t \ind_{\{C_t > 1\}}]\,dt$ equals the expected total number of jumps of live lineages before $C_t$ reaches $1$, which is at least $n - 1$. Thus $T(1) \ge n - 1$.
+
+On the star $S_n$, write $A_k$ for the expected remaining live jumps when $k$ sites are occupied including the center ($A_1 = 0$). When $k \ge 2$ leaves are occupied and the center is empty, the next jump necessarily fills the center, so the expected remaining jumps equal $1 + A_k$. From $k$ occupied sites including the center, a leaf jumps with probability $(k-1)/k$ (causing a merger to $k-1$ including the center), while the center jumps with probability $1/k$, always vacating the center and hitting an occupied leaf with conditional probability $p = (k-1)/(n-1)$. Conditioning on the first jump gives
+\[
+A_k = 1 + \frac{k-1}{k} A_{k-1} + \frac{1}{k}\big[p(1 + A_{k-1})\ind_{\{k > 2\}} + (1 - p)(1 + A_k)\big],
+\]
+which simplifies for $2 \le k \le n$ (noting that $1 - p = 0$ at $k = n$) to
+\[
+(k - 1 + p)(A_k - A_{k-1}) = k + 1 - p\ind_{\{k=2\}}.
+\]
+Since $k - 1 + p = \frac{n}{n-1}(k - 1)$, telescoping from $k = 2$ to $n$ yields
+\[
+T_{S_n}(1) = A_n = \frac{n-1}{n}\left(n - 1 + 2\Hharm_{n-1} - \frac{1}{n-1}\right).
+\]
+This establishes the asymptotic leading constant $1$ for $\min_{|V(G)|=n} T_G(1)$ (we make no claim regarding the exact finite-$n$ minimizer).
+\end{proof}
+
+\section{Low Fitness and the Global Reducer Problem}\label{sec:reducers}
+
+Recall that a \emph{connected vertex cover} of $G$ is a subset $C \subseteq V$ that intersects every edge of $G$ and induces a connected subgraph. For $v \in V$, let $c_v$ be the minimum size of a connected vertex cover containing $v$, and let $c = \min_{v \in V} c_v$.
+
+\begin{lemma}[Graph deletion lemma]\label{lem:delete-two}
+Let $G$ be a connected simple graph on $n \ge 2$ vertices. Unless $G \cong K_n$ or $G \cong C_n$, there exist two nonadjacent vertices whose simultaneous deletion leaves a connected graph.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $G$ has a cut vertex $w$. For each of two distinct components $H_1, H_2$ of $G - w$, build a spanning tree of $H_i \cup \{w\}$ rooted at $w$ and pick a leaf $u_i \in H_i$ different from $w$. Then $u_1$ and $u_2$ are nonadjacent and $G - \{u_1, u_2\}$ is connected.
+
+Suppose now that $G$ is $2$-connected ($n \ge 3$) and neither $K_n$ nor $C_n$. Choose a vertex $x$ of degree at least $3$. If $x$ is universal ($d_x = n-1$), take any nonadjacent pair of vertices (which exists since $G \neq K_n$); deleting them leaves a connected graph because $x$ remains adjacent to all remaining vertices. If $G - x$ has no cut vertex, delete $x$ together with any vertex nonadjacent to $x$.
+
+In the remaining case, $H := G - x$ is connected and possesses a cut vertex $z$. In each of two distinct components $K_1, K_2$ of $H - z$, choose a minimum-cardinality nonempty subset $U_i \subseteq K_i$ that is itself a component of $H - w_i$ for some cut vertex $w_i$ of $H$ (such a set exists since $K_i$ is a component of $H - z$). No vertex $u \in U_i$ can disconnect $H$, because any component of $H - u$ not containing $w_i$ would be strictly contained in $U_i$, contradicting minimality. Moreover, $x$ must have at least one neighbor $u_i \in U_i$, for otherwise $w_i$ would disconnect $U_i$ from $x$ in $G$, contradicting $2$-connectivity of $G$. The vertices $u_1 \in U_1$ and $u_2 \in U_2$ are nonadjacent because they lie in distinct components of $H - z$. Deleting $u_i$ leaves every remaining vertex of $K_i$ connected to $z$ within $K_i \cup \{z\}$ (since any simple path in $H - u_i$ from $K_i \setminus \{u_i\}$ to $z$ stays in $K_i$ until hitting $z$). Therefore $H - \{u_1, u_2\}$ is connected, and $x$ retains at least $d_x - 2 \ge 1$ neighbor in $H - \{u_1, u_2\}$, so $G - \{u_1, u_2\}$ is connected.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reducers}]
+\emph{(i)} Call a resident-to-mutant flip \emph{paid} if the updated resident has both mutant and resident neighbors, and \emph{free} if all of its neighbors are already mutants. Along any fixation trajectory started from a singleton $\{v\}$, record the first time each vertex becomes a mutant (counting $v$ as mutant at time $0$), and let $C \subseteq V$ consist of $v$ together with all vertices whose first acquisition is paid. Every vertex outside $C$ has all of its neighbors already mutant at its first acquisition, so no two vertices outside $C$ can be adjacent; hence $C$ is a vertex cover. Every vertex in $C \setminus \{v\}$ has an earlier mutant neighbor, which must lie in $C$ (as vertices outside $C$ have no later neighbors), so $C$ induces a connected subgraph containing $v$. Thus every fixation path uses at least $c_v - 1$ paid flips. Conversely, choosing a minimum connected vertex cover $C$ of size $c_v$ containing $v$, growing $C$ from $v$ in spanning-tree order (using $c_v - 1$ paid flips), and then flipping the independent complement $V \setminus C$ via free flips realizes a fixed finite trajectory of probability $\Omega_G(r^{c_v - 1})$.
+
+To establish the matching upper bound despite possible loops in the state graph, observe that at $r = 0$ (interpreted by continuity, preserving unanimous transitions) any resident can expand along a spanning tree in $n-1$ steps with probability at least $n^{-(n-1)}$. For all $0 \le r \le 1$, each such step succeeds with probability at least $1/(n(n-1))$, giving a uniform geometric absorption-time tail in blocks of $n-1$ steps. At every update, the probability of a paid flip is at most $(n-1)r$, so the probability of experiencing at least one paid flip prior to absorption is $O_G(r)$ uniformly over all initial states. Applying the strong Markov property after successive paid flips bounds the probability of at least $j$ paid flips by $O_G(r^j)$ for every fixed $j$. In particular, $\rho_v(r) = O_G(r^{c_v - 1})$. Since the transient harmonic matrix $A(r)$ is nonsingular at $r = 0$, the rational solution $p(r) = A(r)^{-1} b(r)$ is analytic at $r = 0$ with rational Taylor coefficients recursively given by $p_j = A_0^{-1}\big(b_j - \sum_{\ell=1}^j A_\ell p_{j-\ell}\big)$. Combining the lower and upper bounds proves
+\begin{equation}\label{eq:low-r}
+\rho_v(r) = a_v r^{c_v - 1} + O_G(r^{c_v}), \qquad a_v \in \mathbb{Q}_{>0},
+\end{equation}
+so both $\rho(r)$ and $\rho_\pi(r)$ vanish to exact order $c - 1$.
+
+\emph{(ii)} Deleting two nonadjacent vertices whose removal leaves a connected graph yields a connected vertex cover of size $n - 2$. By Lemma~\ref{lem:delete-two}, every connected graph other than $K_n$ and $C_n$ satisfies $c \le n - 2$. On $K_n$, a vertex cover omits at most one vertex, so $c = n - 1$. On $C_n$, any connected proper induced subset is a path interval, whose complement is independent only if it has size $1$, so $c = n - 1$ as well. Since $\rho_{K_n}(r) \sim \frac{n-1}{n} r^{n-2}$ as $r \downarrow 0$ by~\eqref{eq:Kn}, every connected graph outside $\{K_n, C_n\}$ satisfies $\rho_G(r) / \rho_{K_n}(r) \to \infty$ as $r \downarrow 0$, and in particular fails to be a global reducer.
+
+\emph{(iii)} On the cycle $C_n$ ($n \ge 4$), a single mutant evolves strictly as a contiguous interval. The downward-to-upward transition probability ratios at mutant counts $k = 1$, $2 \le k \le n-2$, and $k = n-1$ are $(r+1)/(2r)$, $1/r$, and $2/(r+1)$, respectively. Summing the telescoping products with $z = 1/r$ gives
+\[
+\frac{1}{\rho_{C_n}(r)} = \sum_{j=0}^{n-2} z^j + \frac{1 + z^{n-2}}{2},
+\]
+whereas~\eqref{eq:Kn} gives $1/\rho_{K_n}(r) = \frac{n}{n-1}\sum_{j=0}^{n-2} z^j$. Comparing the two,
+\[
+\frac{1}{\rho_{C_n}(r)} - \frac{1}{\rho_{K_n}(r)} = \frac{1 + z^{n-2}}{2} - \frac{1}{n-1}\sum_{j=0}^{n-2} z^j > 0 \qquad (z > 0,\; z \neq 1)
+\]
+by strict convexity of $j \mapsto z^j$ (since $n - 2 \ge 2$). Hence $\rho_{C_n}(r) < \rho_{K_n}(r)$ for all $r \in (0,\infty) \setminus \{1\}$.
+\end{proof}
+
+As concrete regular illustrations, $K_{3,3}$ has $c = 4$ (take one whole part plus one vertex on the opposite side), giving exponent $3$ against $4$ on $K_6$; the cube $Q_3$ has $c = 6$ (exponent $5$ vs.\ $6$ on $K_8$); and the Petersen graph has $c = 7$ (exponent $6$ vs.\ $8$ on $K_{10}$). Theorem~\ref{thm:reducers}(iii) addresses the global reducer definition of Allen et al.~\cite{Allen2020}; it does not settle whether arbitrary regular graphs suppress fixation in a small two-sided neighborhood of $r = 1$.
+
+\section{Strong Selection and the First-Order \texorpdfstring{$1/r$}{1/r} Recursion}\label{sec:strong}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strong-finite}\textup{(i)}, infinite-fitness extrema]
+At $r = \infty$ (interpreted by continuity as $x = 1/r \downarrow 0$), any adjacent pair of mutants cannot lose either vertex (each has a mutant neighbor, so replacement is mutant with probability $1$) and expands to fill the graph. Prior to forming an adjacent pair, a singleton at $v$ races its own death (rate $1$) against the first death of any of its $d_v$ neighbors (total rate $d_v$), giving
+\begin{equation}\label{eq:strong-lim}
+\rho_v(\infty) = \frac{d_v}{1 + d_v}, \qquad
+\rho(\infty) = \frac{1}{n}\sum_{v \in V}\frac{d_v}{1 + d_v}, \qquad
+\rho_\pi(\infty) = \frac{1}{M}\sum_{v \in V}\frac{d_v^2}{1 + d_v} = 1 - \frac{1}{M}\sum_{v \in V}\frac{d_v}{1 + d_v}.
+\end{equation}
+Because the $x = 0$ chain absorbs from every configuration, the transient harmonic system is nonsingular at $x = 0$, proving continuity as $r \to \infty$.
+
+Set $f(d) = d/(1+d)$, which is strictly increasing with strictly decreasing discrete increments $f(d+1) - f(d) = 1/[(d+1)(d+2)]$. For any positive initial distribution, maximizing $\rho_\mu(\infty)$ requires every degree to be $n - 1$, uniquely attained by $K_n$ with value $(n-1)/n$.
+
+For the uniform minimum, deleting an edge while keeping $G$ connected strictly decreases $\sum_v f(d_v)$, so any minimizer is a tree ($\sum_v d_v = 2n - 2$). Whenever two vertices have degrees $2 \le a \le b$, replacing $(a, b)$ by $(a-1, b+1)$ strictly decreases $f(a) + f(b)$ by strict concavity of $f$. Iterating pushes the degree sequence strictly to $(n-1, 1, \dots, 1)$, uniquely realized by the star $S_n$ with value
+\[
+\rho_{S_n}(\infty) = \frac{1}{n}\left(\frac{n-1}{n} + \frac{n-1}{2}\right) = \frac{(n-1)(n+2)}{2n^2}.
+\]
+
+For the degree-initialized minimum, minimizing $\rho_\pi(\infty)$ is equivalent to maximizing $Q(G) := \frac{1}{M}\sum_{v \in V} f(d_v)$. On any tree, balancing two degrees $a \le b - 2$ to $(a+1, b-1)$ strictly increases $\sum_v f(d_v)$ while keeping $M = 2n-2$ fixed. The unique maximally balanced tree degree sequence is $(2, \dots, 2, 1, 1)$, realized exclusively by the path $P_n$ with $\sum_v f(d_v) = \frac{2n-1}{3}$ and $Q(P_n) = \frac{2n-1}{6(n-1)} > \frac{1}{3}$. Adding any edge to a connected graph increases $M$ by $2$ and increases $\sum_v f(d_v)$ by at most $2(f(2) - f(1)) = 1/3$, an incremental ratio of at most $1/6 < Q(P_n)$. Starting from a spanning tree $T$ of $G$, $Q(G)$ is a weighted average of $Q(T) \le Q(P_n)$ and incremental ratios at most $1/6$, so $Q(G) < Q(P_n)$ strictly whenever $G$ is not a tree. Hence $P_n$ uniquely minimizes $\rho_\pi(\infty)$ with value $1 - Q(P_n) = \frac{2}{3} - \frac{1}{6(n-1)}$.
+\end{proof}
+
+\begin{remark}[Initialization conventions]
+Here degree initialization means precisely $\pi_v = d_v / M$, as in the temperature experiment of Gao, Liu, and Wu~\cite[Appendix A.5]{Gao2024}. Under neutral dB updating, the site receiving a new offspring is uniformly distributed, whereas the Birth-death incoming temperature $h_v = \sum_{u \sim v} 1/d_u$ represents a third weighting. For any prescribed singleton law $\mu$, $\rho_\mu(\infty) = \sum_v \mu_v d_v / (1 + d_v)$.
+\end{remark}
+
+\subsection{Exact finite recursion at order \texorpdfstring{$1/r$}{1/r}}
+
+For a subset $S \subseteq V$, let $B(S) = \{j \in V \setminus S : N(j) \cap S \neq \varnothing\}$ be its outer vertex boundary. Let $E(S)$ denote the extinction probability from mutant set $S$ at $r = \infty$. Then $E(\varnothing) = 1$, $E(S) = 0$ whenever $S$ contains an edge, and on every nonempty independent set $S$,
+\[
+E(S) = \frac{\sum_{i \in S} E(S \setminus \{i\})}{|S| + |B(S)|},
+\]
+because any update of a boundary vertex $j \in B(S)$ forms a protected adjacent mutant pair.
+
+Next set $F(V) = 0$, and for every proper connected mutant set $S \subsetneq V$ of size $|S| \ge 2$, define recursively in decreasing order of $|S|$:
+\begin{equation}\label{eq:strong-F}
+F(S) = \frac{\sum_{j \in B(S)} F(S \cup \{j\}) + \sum_{i \in S} \frac{b_i}{k_i} E(S \setminus \{i\})}{|B(S)|},
+\end{equation}
+where $k_i = |N(i) \cap S| \ge 1$ and $b_i = d_i - k_i$. Finally, for each singleton $\{v\}$, set
+\begin{equation}\label{eq:strong-corr}
+F(\{v\}) = \frac{\sum_{j \sim v} F(\{v, j\}) + E(\{v\})\sum_{j \sim v} (d_j - 1)}{1 + d_v}.
+\end{equation}
+
+\begin{proposition}[First-order strong-selection expansion]\label{prop:strong-corr}
+For every vertex $v \in V$ of a connected simple graph $G$,
+\[
+\rho_v(r) = \frac{d_v}{1 + d_v} - \frac{F(\{v\})}{r} + O_G(r^{-2}) \qquad (r \to \infty).
+\]
+Moreover, $F(\{v\}) > 0$ for every $v \in V$ whenever $n \ge 3$.
+\end{proposition}
+
+\begin{proof}
+Set $x = 1/r$. In continuous time, a vertex $i$ with $k_i > 0$ mutant neighbors flips to (or remains) mutant at rate $1 - x b_i/k_i + O(x^2)$ and to resident at rate $x b_i/k_i + O(x^2)$; when $k_i = 0$ its mutant rate is identically $0$. Expanding the extinction probability $q(S; x) = 1 - \rho_S(1/x) = E(S) + x F(S) + O(x^2)$ in the continuous-time harmonic equation at a proper connected set $S$ with $|S| \ge 2$, the zeroth-order terms $E(S)$ and $E(S \cup \{j\})$ ($j \in B(S)$) all vanish. Equating the $O(x)$ coefficients yields
+\[
+|B(S)| F(S) = \sum_{j \in B(S)} F(S \cup \{j\}) + \sum_{i \in S} \frac{b_i}{k_i} E(S \setminus \{i\}),
+\]
+which is~\eqref{eq:strong-F}. At a singleton $S = \{v\}$, the loss rate is $1$ (with $E(\varnothing) = 1$ and $F(\varnothing) = 0$) and each neighbor $j \sim v$ turns mutant at rate $1 - x(d_j - 1) + O(x^2)$ (since $k_j = 1$ and $b_j = d_j - 1$); matching $O(x)$ terms gives
+\[
+(1 + d_v) F(\{v\}) = \sum_{j \sim v} F(\{v, j\}) + E(\{v\})\sum_{j \sim v} (d_j - 1),
+\]
+proving~\eqref{eq:strong-corr}.
+
+When $n \ge 3$, if some neighbor $j \sim v$ has $d_j \ge 2$, the second term in the numerator of~\eqref{eq:strong-corr} is strictly positive; otherwise every neighbor of $v$ is a leaf, so $G \cong S_n$ with center $v$, and for every pair $\{v, j\}$ we have $b_v = n - 2 \ge 1$ and $E(\{j\}) = 1/2 > 0$, making $F(\{v, j\}) > 0$ and hence $F(\{v\}) > 0$.
+\end{proof}
+
+Notice that in~\eqref{eq:strong-F}, a deletion of $i \in S$ contributes whenever $S \setminus \{i\}$ is an independent set, so deleting the center of an induced star can contribute at order $1/r$ even after several mutant acquisitions. By contrast, in the Birth-death (Bd) process a singleton has relative loss rate $h_v / r$ against gain rate $1$ and extinction from two mutants is $O_G(r^{-2})$ (after rescaling mutant reproduction to rate $1$ and resident reproduction to $1/r$), yielding $\rho_v^{\mathrm{Bd}}(r) = 1 - h_v / r + O_G(r^{-2})$.
+
+\section{Absorption Time at Finite Beneficial Fitness}\label{sec:beneficial}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strong-finite}\textup{(ii)}]
+We prove that for every $r > 1$ and uniform singleton initialization,
+\begin{equation}\label{eq:ben-time}
+n \Hharm_{n-1} \rho(r) \le T(r) \le 1 + \frac{2n(r+1)}{r-1} M\left(\rho(r) - \frac{1}{n}\right),
+\end{equation}
+with the lower bound valid for every $r > 0$. (For an arbitrary singleton law $\mu$, the same proof replaces $1/n$ on the right by $\sum_v \mu_v d_v / M$ and uses $\rho_\mu(r)$.)
+
+\emph{Lower bound.} Define a potential $\Phi(k)$ on the mutant count $k = |S|$ by $\Phi(0) = \Phi(1) = 0$ and $\Phi(k) = \Hharm_{n-1} - \Hharm_{n-k}$ for $1 \le k \le n$. From a nonabsorbing configuration with $k \ge 1$ mutants, a mutant gain requires selecting one of the $n - k$ residents to die, which occurs with probability at most $(n-k)/n$, and increases $\Phi$ by $1/(n-k)$; a loss decreases $\Phi$. Hence the expected one-step increment of $\Phi(|S_t|)$ is at most $\frac{n-k}{n} \cdot \frac{1}{n-k} = 1/n$ prior to absorption. Summing up to the absorption time $\tau$ yields $\Hharm_{n-1} \rho(r) = \E[\Phi(|S_\tau|)] \le T(r)/n$, proving the left inequality of~\eqref{eq:ben-time}.
+
+Equality holds in the limit $r \to \infty$ on $K_n$: the initial singleton race takes expected time $1$, and once an adjacent pair exists, every remaining resident converts upon death. Moreover, at any fixed $r > 1$, the $O_r(n \log n)$ order is attainable on $K_n$: at mutant count $k$, the gain probability per update is at least $k(n-k)/(n(n-1))$, while in the embedded jump chain the product of consecutive down/up ratios over any $\ell$ steps is at most $r^{1-\ell}$ by the formula in Section~\ref{sec:neutral}, so starting from $k+1$ the escape probability to $n$ before returning to $k$ is at least $1/(1 + \sum_{\ell \ge 1} r^{1-\ell}) > 0$, bounding expected visits per level by $O_r(1)$ and summing holding times to $O_r(n \log n)$.
+
+\emph{Upper bound.} Track the mutant volume $V_t = \sum_{i \in V} d_i X_i(t)$. Subtracting its neutral drift (which is zero by stationarity of $\pi$), the exact one-step drift of $V_t$ is
+\[
+\E[V_{t+1} - V_t \mid S_t]
+= \frac{1}{n}\sum_{i \in V} d_i \left(\frac{r k_i}{r k_i + b_i} - \frac{k_i}{d_i}\right)
+= \frac{r - 1}{n}\sum_{i \in V} \frac{k_i b_i}{r k_i + b_i}.
+\]
+Call a nonabsorbing configuration $S_t$ \emph{mixed} if some vertex $i$ has $k_i \ge 1$ and $b_i \ge 1$, and \emph{alternating} otherwise. At every mixed vertex,
+\[
+\frac{k_i b_i}{r k_i + b_i} = \frac{1}{r/b_i + 1/k_i} \ge \frac{1}{r+1},
+\]
+so every mixed configuration has one-step volume drift at least $\frac{r-1}{n(r+1)}$. On the other hand, if a nonconstant configuration $S_t$ has no mixed vertex, then every edge joins opposite types (for any same-type edge would force all incident edges to share that type by propagation, contradicting connectivity and nonconstancy). The very next update from an alternating configuration flips the chosen vertex with probability $1$, creating a same-type edge and hence either absorbing (if $n = 2$) or entering a mixed configuration. Therefore, along every sample path prior to absorption, the number of alternating steps exceeds the number of mixed steps by at most $1$, whence $T(r) \le 1 + 2 N_{\mathrm{mix}}$, where $N_{\mathrm{mix}}$ is the expected number of mixed steps before absorption. Summing the nonnegative volume drift to absorption gives
+\[
+M\left(\rho(r) - \frac{1}{n}\right) = \E[V_\tau - V_0] \ge \frac{r-1}{n(r+1)} N_{\mathrm{mix}},
+\]
+which rearranges to the right-hand inequality in~\eqref{eq:ben-time}.
+\end{proof}
+
+Inequality~\eqref{eq:ben-time} gives $T(r) = O_r(nm)$, refining Theorem~1 of Durocher et al.~\cite{Durocher2022}, whose drift lower bound loses a factor of the maximum degree $\Delta$. We make no matching worst-case lower-bound claim for fixed $r > 1$.
+
+\section{Exact Finite-Fitness Certificates}\label{sec:certs}
+
+All comparisons in this section are for uniform singleton initialization against $K_n$ of the same order. The accompanying standalone script \texttt{verify\_evo\_moran\_db.py} executes every enumeration, polynomial sign certificate, and rational interval-arithmetic proof described below using only exact integer and rational arithmetic.
+
+\subsection{Complete classification through six vertices}
+
+Connected unlabeled graphs on $2 \le n \le 6$ vertices are generated inductively by starting from $K_1$ and adjoining a new vertex with every nonempty subset of neighbors, deduplicating isomorphism classes via all vertex permutations; completeness follows by deleting a leaf of a spanning tree. This yields the exact counts $1, 2, 6, 21, 112$ for $n = 2, 3, 4, 5, 6$ (total $142$ connected graphs).
+
+\begin{proposition}[Exact polynomial classification for $n \le 6$]\label{prop:n6}
+Across all $142$ connected graphs of order $2 \le n \le 6$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $r > 1$, every noncomplete graph satisfies $\rho_G(r) < \rho_{K_n}(r)$.
+\item For every $0 < r < 1$, every irregular graph satisfies $\rho_G(r) > \rho_{K_n}(r)$, and every noncomplete cycle ($C_4, C_5, C_6$) satisfies $\rho_G(r) < \rho_{K_n}(r)$.
+\item Each of the three remaining regular graphs ($K_{3,3}$, the triangular prism, and the octahedral graph) has a unique crossing $r_* \in (0, 1)$, with $\rho_G(r) > \rho_{K_n}(r)$ on $(0, r_*)$ and $\rho_G(r) < \rho_{K_n}(r)$ on $(r_*, 1)$, enclosed by the exact rational intervals in Table~\ref{tab:n6-crossings}.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[htbp]
+\centering
+\caption{Unique deleterious crossings $r_* \in (0,1)$ for regular noncomplete noncycles on $n \le 6$ vertices.}
+\label{tab:n6-crossings}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Graph & Degree & Triangles & Certified open interval for $r_*$ \\
+\midrule
+$K_{3,3}$ & $3$ & $0$ & $(17727, 17728)/100000$ \\
+Triangular prism & $3$ & $2$ & $(10382, 10383)/100000$ \\
+Octahedral graph & $4$ & $8$ & $(13992, 13993)/100000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Each flip rate is $ar/(ar+b)$ for a gain and $b/(ar+b)$ for a loss, with $(a,b) = (k_i, b_i)/\gcd(k_i, b_i)$, and $1$ for a unanimous flip. Partition transient states initially by $(|S|, \sum_{i \in S} d_i)$ and iteratively refine classes by the multiset of flip labels $(a, b, \text{loss flag})$ paired with target classes. At stability, every state in a class has identical aggregate transition rate to every other class for all $r > 0$, so the quotient linear system yields the exact fixation probabilities on the full state space. Let $w$ record the singleton class multiplicities.
+
+Multiply each transient row $i$ by the product of its $D_i$ distinct mixed denominators $ar + b$, writing $A(r)p(r) = b(r)$ with total exit rates on the diagonal, negative off-diagonal rates, and success rates on the right. Before row clearing, dividing by the diagonal gives $I - Q$ with $Q$ substochastic and transient on every subset, so $(I - Q)^{-1} = \sum_{j \ge 0} Q^j \ge 0$ entrywise and $\det(I - uQ) \neq 0$ for $u \in [0, 1]$; positive row scaling preserves inverse positivity and positivity of every principal minor of $A(r)$ for all $r > 0$.
+
+Put $S(r) = \sum_{j=0}^{n-2} r^j$. By the Schur complement identity and~\eqref{eq:Kn}, the polynomial
+\[
+P(y) = \det\begin{pmatrix} A(1+y) & b(1+y) \\ S(1+y)\,w^\top & (n-1)(1+y)^{n-2} \end{pmatrix}, \qquad r = 1 + y,
+\]
+has the exact sign of $\rho_{K_n}(r) - \rho_G(r)$ (since $\det A(r) > 0$) and degree at most $D = n - 2 + \sum_i D_i$. The verifier evaluates $P(y)$ at $y = 0, \dots, D$ via exact fraction-free Bareiss elimination (with delayed row rescaling: positive principal minors eliminate all pivoting and guarantee exact integer divisions because each rescaled entry equals the determinant of the eliminated leading block bordered by the row and column) and recovers exact monomial coefficients from forward differences.
+
+For every noncomplete graph with $n \le 6$, the certificate verifies $P(0) = 0$ and all monomial coefficients of $P(y)$ nonnegative with at least one positive, proving $\rho_G(r) < \rho_{K_n}(r)$ for all $r > 1$. For $0 < r < 1$, set $z = 1/r - 1 > 0$ and form the exact polynomial
+\[
+Q(z) = (1+z)^D P\left(-\frac{z}{1+z}\right).
+\]
+Listing the nonzero coefficients of $Q(z)$ in increasing power order, the certificate verifies that all signs are negative for every irregular graph, all signs are positive for $C_4, C_5, C_6$, and the signs change exactly once from positive to negative for each graph in Table~\ref{tab:n6-crossings}. In the single-sign-change case, dividing $Q(z)$ by $z^k$ at the first negative coefficient produces a function that is strictly decreasing from $+\infty$ (or a positive constant) to $-\infty$ on $(0, \infty)$, proving uniqueness of $r_* \in (0, 1)$. Exact integer evaluations of $P$ at the endpoints in Table~\ref{tab:n6-crossings} certify the brackets.
+\end{proof}
+
+\subsection{Unique beneficial crossings on four eleven-vertex amplifiers}
+
+We consider the four $11$-vertex unweighted dB amplifiers drawn in Richter~\cite[Fig.~1, panels (a)--(d)]{Richter2023}. To specify them without dependence on drawings, number vertices inside each end-gadget from $0$: a cap $C_j$ is a $K_4$ on $\{0,1,2,3\}$ with port $4$ adjacent to $\{0, \dots, j-1\}$; a diamond end $D$ is $C_2$ with edge $01$ removed; end $F$ is $K_5$ minus edge $01$, with port $5$ adjacent to $0$ and $1$; and a plain $K_4$ uses any vertex as its port. Each graph joins the two end ports by a path of the stated length using fresh internal vertices, with no other edges. (Note that panel (d) has maximum degree $3$ as drawn and encoded here.)
+
+\begin{table}[htbp]
+\centering
+\caption{Exact structural parameters, effective population sizes $\Ne$, quotient state counts, and certified unique beneficial crossing brackets $\frac{10^8}{10^8 - c + 10} < r_* < \frac{10^8}{10^8 - c - 10}$ for the four $11$-vertex graphs of Richter~\cite{Richter2023}.}
+\label{tab:richter11}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrlr@{}}
+\toprule
+Panel & Ends & Path & States & Exact $\Ne$ & $c$ \\
+\midrule
+a & $F, C_3$ & $1$ & $382$ & $2668552698098 / 242579025123$ & $82271$ \\
+b & $D, K_4$ & $3$ & $574$ & $2890154941667179019 / 262436329991601232$ & $991938$ \\
+c & $D, C_2$ & $2$ & $646$ & $88175846355074579 / 8011935789939084$ & $481226$ \\
+d & $D, D$   & $2$ & $340$ & $328435957 / 29601736$ & $7125261$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Unique beneficial crossing on Richter's four graphs]\label{prop:richter11}
+All four $11$-vertex graphs in Table~\ref{tab:richter11} satisfy $\Ne > 11$ (matching the printed numerical values in~\cite{Richter2023}). Each graph has a unique beneficial crossing $r_* > 1$ with $\rho_G(r) > \rho_{K_{11}}(r)$ for $1 < r < r_*$ and $\rho_G(r) < \rho_{K_{11}}(r)$ for $r > r_*$, enclosed by
+\[
+\frac{10^8}{10^8 - c + 10} < r_* < \frac{10^8}{10^8 - c - 10},
+\]
+with $c$ given in Table~\ref{tab:richter11}.
+\end{proposition}
+
+\begin{proof}
+Change variables to $x = 1 - 1/r \in [0, 1]$, so mixed denominators become $a + b - bx$, gain numerators become $a$, and loss numerators become $b(1-x)$. Clear row denominators as above to obtain $A(x) p(x) = b(x)$. Let $v$ be the vector of transient mutant volumes (constant per quotient class). Set
+\[
+u(x) = \frac{M p(x) - v}{x}, \qquad A(x) u(x) = f(x) := \frac{M b(x) - A(x) v}{x},
+\]
+\[
+S(x) = \sum_{j=0}^{9} (1-x)^j, \qquad D(x) = S(x) w^\top u(x) + \frac{M(S(x) - 10)}{x}.
+\]
+Both quotients are regular polynomials at $x = 0$ by neutrality ($A(0) v = M b(0)$). For $x > 0$, we have $D(x) = 11 M S(x)(\rho_G(r) - \rho_{K_{11}}(r))/x$. Inverse positivity of $A(x)$ holds on the entire closed interval $[0, 1]$, including $x = 1$ ($r = \infty$) by absorption from all states.
+
+To certify monotonicity and signs rigorously on a closed interval $x \in [(a-1)/h, (a+1)/h]$, substitute $x = (a+y)/h$ with $|y| \le 1$ and clear the common factor $h^d$ (where $d$ bounds the row degrees); retain $A, f$ for the rescaled integer-coefficient polynomial matrix and vector. Define the coefficient $\ell^1$ norms $|g|_c = \max_i \sum_k |g_{i,k}|$ for vector polynomials and $|M|_c = \max_i \sum_j \sum_k |M_{ij,k}|$ for matrix polynomials, which dominate the respective uniform $\infty$-norms on $|y| \le 1$. The verifier constructs dyadic polynomial proposals $V(y), U(y)$ (degree $22$ on macro-intervals, degree $4$ on the final endpoint brackets, denominator $2^{210}$) and checks three exact integer-polynomial inequalities directly against the unrounded matrices $A, f$:
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Verify $|AV - \ind|_c \le 1/2$. Since $A^{-1} \ge 0$ entrywise, $A^{-1}\ind \le 2V$ pointwise, giving $\|A^{-1}\|_\infty \le H := 2|V|_c$ uniformly on $|y| \le 1$.
+\item Compute $e = |AU - f|_c$ and let $q$ bound the degree of the residual $AU - f$. Then $\|U - u\|_\infty \le \epsilon := He$. Differentiating $A(U - u) = AU - f$ gives $\|U' - u'\|_\infty \le H(q e + |A'|_c \epsilon) =: \eta$ (with derivatives in $y$), rounding upward in exact arithmetic.
+\item Form $P = h^9 D$ with $U$ replacing $u$ and $W = h^9 S$. The approximation error satisfies $|P - h^9 D| \le B \epsilon$ with $B = 11|W|_c$, and the derivative error satisfies $|P' - (h^9 D)'| \le B(\eta + 9\epsilon)$. A strict sign is certified whenever $|P_0| > \sum_{k > 0} |P_k| + B\epsilon$, and strict decrease ($D' < 0$) is certified whenever $-P_1 > \sum_{k > 1} k|P_k| + B(\eta + 9\epsilon)$.
+\end{enumerate}
+No floating-point arithmetic, sampling, or convergence assumption enters these implications. The verifier certifies $D' < 0$ on $[0, 1/8]$ for panel (a) and on $[0, 1/4]$ for panels (b), (c), (d); certifies $D < 0$ on $[1/8, 1/4]$ for panel (a) and on $[1/4, 1/2]$ and $[1/2, 1]$ for all four graphs; and certifies $D > 0$ at $x = (c - 10)/10^8$ and $D < 0$ at $x = (c + 10)/10^8$ via intervals of radius $10^{-8}$. Because every bracket lies inside the strictly decreasing region, continuity proves existence, uniqueness, and the stated enclosures of $r_*$.
+\end{proof}
+
+\section{Literature Context and Open Problems}\label{sec:lit}
+
+We summarize the relationship between our theorems and existing work in evolutionary graph theory:
+
+\begin{itemize}[leftmargin=1.8em,nosep]
+\item \emph{Weak selection and effective population size.} Allen et al.~\cite{Allen2017} developed the coalescing random walk framework for weak selection on arbitrary population structures. The dB effective-size identity, remeeting normalization, regular-graph first-order equality ($\Ne = n$), unweighted $12$-vertex amplifier example, and weighted Fan calculations appear in Allen et al.~\cite{Allen2020}, where the weighted families studied achieve a limiting ratio $3/2$. Theorem~\ref{thm:weak}(ii) proves that over unweighted simple graphs the maximum effective population size actually grows quadratically ($\Theta(n^2)$), so $\max \rho'(1) = \Theta(n)$ is unbounded. The Discussion of~\cite{Allen2020} also explicitly asks whether all isothermal (regular) graphs are reducers; Theorem~\ref{thm:reducers}(iii) settles the global version negatively.
+
+\item \emph{Suppression and reducers.} Hindersin and Traulsen~\cite{Hindersin2015} surveyed random graphs up to order $14$, observing widespread suppression under dB. Kaveh, Komarova, and Kohandel~\cite{Kaveh2015} analyzed limitations of isothermal equivalence. Hindersin et al.~\cite[Fig.~2]{Hindersin2016} discussed regular two-layer structures as suppressing fixation on both sides of neutrality; by Theorem~\ref{thm:reducers}, for simple connected noncomplete noncycles such suppression cannot hold across all $r > 0$, even when absolute fixation probabilities are very small.
+
+\item \emph{Strong selection and low fitness.} Tkadlec et al.~\cite{Tkadlec2020} established degree-based upper bounds, eventual suppression for all noncomplete graphs above a fitness threshold at most $2n^2$, and the upper bound $r/(r+1)$ for $r > 1$. The singleton race leading to~\eqref{eq:strong-lim} and the complete-graph maximum at $r = \infty$ are natural refinements of their reasoning, to which Section~\ref{sec:strong} adds the exact star and path minimizations and the full $O(1/r)$ recursion~\eqref{eq:strong-corr}. At $r \downarrow 0$, Durocher et al.~\cite[Lemma~6]{Durocher2022} characterized seed sets with positive limiting fixation via ordinary vertex covers; Theorem~\ref{thm:reducers} identifies the vanishing order from a single founder via \emph{connected} vertex covers and uses it to classify global reducers. Moreover, Theorem~\ref{thm:strong-finite}(ii) removes the $\Delta$ factor from the $O_r(\Delta n m)$ absorption-time bound of~\cite[Theorem~1]{Durocher2022}.
+
+\item \emph{Small-order amplifiers.} Richter~\cite{Richter2021,Richter2023} constructed unweighted transient dB amplifiers via guided edge removal from regular graphs, supplying the four $11$-vertex graphs analyzed in Section~\ref{sec:certs}. Svoboda et al.~\cite{Svoboda2024} studied small unweighted dB amplifiers and weighted graphs amplifying under both Bd and dB. Callens~\cite{Callens2026} reported an exhaustive computational census of weak-selection slopes through $n = 10$ together with a Lean verification on Richter's $11$-vertex graph (a), indicating minimum order $11$ for weak-selection amplification ($\rho'(1) > \rho'_{K_n}(1)$). Our self-contained certificates in Section~\ref{sec:certs} neither re-run nor depend on that census; for the distinct question of the minimum order admitting amplification at \emph{some} $r > 1$ (which a slope census at $r = 1$ does not exclude), our self-contained bounds place the minimum in $\{7, 8, 9, 10, 11\}$, while Proposition~\ref{prop:richter11} proves uniqueness of the beneficial crossing for all four Richter graphs.
+
+\item \emph{Absorption time and companion update rules.} Neutral absorption speed on graphs was studied in Gao, Liu, and Wu~\cite{Gao2024} and diversity maintenance (with distinct types at every site) in Brewster et al.~\cite{Brewster2025}. For the final coalescence time of all $n$ lineages, Oliveira's reversible-walk theorem~\cite{Oliveira2012} controls the last merger, whereas Section~\ref{sec:time} integrates $C_t \ind_{\{C_t > 1\}}$ directly to obtain $T(1) \le Cmn$ without an extra logarithmic factor. Mixed Bd/dB updating has been analyzed in~\cite{Brewster2026ITCS,Brewster2026PLOS}, while absorption time and fixation probability under pure Birth-death updating have been studied in~\cite{Diaz2014,Diaz2013,Goldberg2019,Tkadlec2019,Allen2021} and in companion work on Birth-death asymptotics~\cite{Correia2026BdAsymp} and temperature-initialized Bd triangle extremality~\cite{Correia2026BdTemp}.
+\end{itemize}
+
+Several sharp questions remain open: determining the exact leading constant in $\max_{|V(G)|=n} \rho'_G(1) / n$, identifying the exact finite-$n$ minimizers and maximizers of $T(1)$, establishing the sharp worst-case order of $T(r)$ at fixed $r > 1$, and determining the exact minimum order $n \in \{7, \dots, 11\}$ of a connected unweighted graph admitting $\rho_G(r) > \rho_{K_n}(r)$ at some $r > 1$.
+
+\section{Exact Verification and Reproducibility}\label{sec:repro}
+
+The accompanying standalone Python script \texttt{verify\_evo\_moran\_db.py} uses only the Python standard library (Python 3.10 or later on Linux) and is executed via \texttt{python3 -I -B verify\_evo\_moran\_db.py}. Before importing computational modules, the script enforces an address-space cap of at most $235{,}000{,}000$ bytes (preserving any tighter caller-imposed \texttt{RLIMIT\_AS}) and verifies that peak resident set size remains strictly below $235{,}000{,}000$ bytes. Any failed check raises an exception immediately.
+
+The verification suite executes $98{,}533$ exact integer and rational assertions covering every quantitative claim in the paper:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{Section~\ref{subsec:quad-Ne} (unbounded weak amplification):} checks $60$ schedules across $J = 2, \dots, 16$ and $K \in \{10, 50, 100, 2\Ctot\}$ ($600$ levels total), testing both endpoints of the order range $n \in [8KR, 256KR - 1]$ and both extremes of the core degree sum $2m_B \in [2(N-1), 64N]$. It certifies all constants ($\Cpath, \Ccl, 2\Ctot$), exact vertex and degree counts, scale relations~\eqref{eq:scales}, step-function integral enclosures for~\eqref{eq:global-sq} over the gap-free partition of $[0, H]$ (including stationary lower bounds interval by interval and reverse-traversal sums), integrated core deviations~\eqref{eq:int-dev}, path multiplicities, clique crossing and dwell factors, all four scaled terms after dividing~\eqref{eq:clique-L2} by $c_* t_i$, the three geometric sums (including the late clique sum strictly below $2/K$), and the conversion to $\Ne$ and $\rho'(1)$.
+\item \emph{Sections~\ref{sec:neutral}--\ref{sec:beneficial}:} enumerates all $142$ connected unlabeled graphs on $2 \le n \le 6$ vertices; verifies the neutral identities~\eqref{eq:slope-Ne}--\eqref{eq:pi2u}, the low-fitness connected vertex cover exponents~\eqref{eq:low-r} against shortest paid-flip paths and full-state rational expansions, and the strong-selection limit~\eqref{eq:strong-lim} and $O(1/r)$ recursion~\eqref{eq:strong-corr} against full-state equations; checks closed forms for $K_n$, $C_n$, $S_n$, $P_n$ and the beneficial-fitness time envelope~\eqref{eq:ben-time} for $n = 3, \dots, 6$; and certifies minimum connected vertex cover sizes $c(K_{3,3}) = 4$, $c(Q_3) = 6$, and $c(\text{Petersen}) = 7$ together with $\rho_G(1/20) > \rho_{K_n}(1/20)$ directly.
+\item \emph{Section~\ref{sec:certs}:} reproduces every exact Bareiss polynomial sign certificate on all $142$ graphs through $n = 6$ (including the three crossing brackets in Table~\ref{tab:n6-crossings}) and all exact interval-arithmetic monotonicity and sign certificates on the four $11$-vertex Richter graphs in Table~\ref{tab:richter11}.
+\end{enumerate}
+
+On Linux under Python 3.14.4 with \texttt{prlimit --as=235000000:235000000}, the complete suite passes with $98{,}533$ checks, $0$ failures, and peak RSS $40{,}048\text{ KiB}$ ($41.0\text{ MB}$).
+
+\begin{thebibliography}{99}
+
+\bibitem{Allen2017}
+B.~Allen, G.~Lippner, Y.-T.~Chen, B.~Fotouhi, N.~Momeni, S.-T.~Yau, and M.~A.~Nowak,
+\emph{Evolutionary dynamics on any population structure},
+Nature \textbf{544} (2017), no.~7649, 227--230.
+\href{https://doi.org/10.1038/nature21723}{doi:10.1038/nature21723}
+
+\bibitem{Allen2020}
+B.~Allen, C.~Sample, R.~Jencks, J.~Withers, P.~Steinhagen, L.~Brizuela, J.~Kolodny, D.~Parke, G.~Lippner, and Y.~A.~Dementieva,
+\emph{Transient amplifiers of selection and reducers of fixation for death-Birth updating on graphs},
+PLOS Comput.\ Biol.\ \textbf{16} (2020), no.~1, e1007529.
+\href{https://doi.org/10.1371/journal.pcbi.1007529}{doi:10.1371/journal.pcbi.1007529}
+
+\bibitem{Allen2021}
+B.~Allen, C.~Sample, P.~Steinhagen, J.~Shapiro, M.~King, T.~Hedspeth, and M.~Goncalves,
+\emph{Fixation probabilities in graph-structured populations under weak selection},
+PLOS Comput.\ Biol.\ \textbf{17} (2021), no.~2, e1008695.
+\href{https://doi.org/10.1371/journal.pcbi.1008695}{doi:10.1371/journal.pcbi.1008695}
+
+\bibitem{Brewster2025}
+D.~A.~Brewster, J.~Svoboda, D.~Roscow, K.~Chatterjee, J.~Tkadlec, and M.~A.~Nowak,
+\emph{Maintaining diversity in structured populations},
+PNAS Nexus \textbf{4} (2025), no.~8, pgaf252.
+\href{https://doi.org/10.1093/pnasnexus/pgaf252}{doi:10.1093/pnasnexus/pgaf252}
+
+\bibitem{Brewster2026ITCS}
+D.~A.~Brewster, Y.~Huang, M.~Mitzenmacher, and M.~A.~Nowak,
+\emph{The mixed Birth-Death/death-Birth Moran process (Extended Abstract)},
+17th Innovations in Theoretical Computer Science Conference (ITCS 2026), LIPIcs, 2026, Art.~29.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2026.29}{doi:10.4230/LIPIcs.ITCS.2026.29}
+
+\bibitem{Brewster2026PLOS}
+D.~A.~Brewster, Y.~Huang, M.~Mitzenmacher, and M.~A.~Nowak,
+\emph{Mixed updating in structured populations},
+PLOS Comput.\ Biol.\ \textbf{22} (2026), no.~9, e1014829.
+\href{https://doi.org/10.1371/journal.pcbi.1014829}{doi:10.1371/journal.pcbi.1014829}
+
+\bibitem{Callens2026}
+X.~Callens,
+\emph{No connected graph with at most ten vertices is an unweighted death-Birth amplifier of weak selection: an exhaustive census, and a Lean check that Richter's eleven-vertex graph is one},
+Zenodo preprint v1.1 (2026).
+\href{https://doi.org/10.5281/zenodo.23722607}{doi:10.5281/zenodo.23722607}
+
+\bibitem{Correia2026BdAsymp}
+T.~Correia,
+\emph{Sharp asymptotics of minimum fixation probability and optimal amplification speed in evolutionary graph theory},
+Zenodo preprint (2026).
+\href{https://doi.org/10.5281/zenodo.25120527}{doi:10.5281/zenodo.25120527}
+
+\bibitem{Correia2026BdTemp}
+T.~Correia,
+\emph{Temperature-initialized Birth-death fixation on unweighted graphs: a universal gap to weighted graphs and an extremal triangle},
+Zenodo preprint (2026).
+\href{https://doi.org/10.5281/zenodo.25238990}{doi:10.5281/zenodo.25238990}
+
+\bibitem{Diaz2014}
+J.~D\'{i}az, L.~A.~Goldberg, G.~B.~Mertzios, D.~Richerby, M.~Serna, and P.~G.~Spirakis,
+\emph{Approximating fixation probabilities in the generalized Moran process},
+Algorithmica \textbf{69} (2014), no.~1, 78--91.
+\href{https://doi.org/10.1007/s00453-012-9722-7}{doi:10.1007/s00453-012-9722-7}
+
+\bibitem{Diaz2013}
+J.~D\'{i}az, L.~A.~Goldberg, D.~Richerby, and M.~Serna,
+\emph{Absorption time of the Moran process},
+arXiv:1311.7631 (2013).
+\href{https://arxiv.org/abs/1311.7631}{arXiv:1311.7631}
+
+\bibitem{Durocher2022}
+L.~Durocher, P.~Karras, A.~Pavlogiannis, and J.~Tkadlec,
+\emph{Invasion dynamics in the biased voter process},
+arXiv:2201.08207 (2022).
+\href{https://arxiv.org/abs/2201.08207}{arXiv:2201.08207}
+
+\bibitem{Gao2024}
+S.~Gao, Y.~Liu, and B.~Wu,
+\emph{The speed of neutral evolution on graphs},
+J.\ R.\ Soc.\ Interface \textbf{21} (2024), 20230594.
+\href{https://doi.org/10.1098/rsif.2023.0594}{doi:10.1098/rsif.2023.0594}
+
+\bibitem{Goldberg2019}
+L.~A.~Goldberg, J.~Lapinskas, and D.~Richerby,
+\emph{Phase transitions of the Moran process and algorithmic consequences},
+Random Structures Algorithms \textbf{56} (2020), no.~3, 597--647.
+\href{https://doi.org/10.1002/rsa.20890}{doi:10.1002/rsa.20890}
+
+\bibitem{Hindersin2015}
+L.~Hindersin and A.~Traulsen,
+\emph{Most undirected random graphs are amplifiers of selection for Birth-death dynamics, but suppressors of selection for death-Birth dynamics},
+PLOS Comput.\ Biol.\ \textbf{11} (2015), no.~11, e1004437.
+\href{https://doi.org/10.1371/journal.pcbi.1004437}{doi:10.1371/journal.pcbi.1004437}
+
+\bibitem{Hindersin2016}
+L.~Hindersin, B.~Werner, D.~Dingli, and A.~Traulsen,
+\emph{Should tissue structure suppress or amplify selection to minimize cancer risk?},
+Biol.\ Direct \textbf{11} (2016), Art.~41.
+\href{https://doi.org/10.1186/s13062-016-0140-7}{doi:10.1186/s13062-016-0140-7}
+
+\bibitem{Kaveh2015}
+K.~Kaveh, N.~L.~Komarova, and M.~Kohandel,
+\emph{The duality of spatial death-birth and birth-death processes and limitations of the isothermal theorem},
+R.\ Soc.\ Open Sci.\ \textbf{2} (2015), no.~4, 140465.
+\href{https://doi.org/10.1098/rsos.140465}{doi:10.1098/rsos.140465}
+
+\bibitem{Oliveira2012}
+R.~I.~Oliveira,
+\emph{On the coalescence time of reversible random walks},
+arXiv:1009.0664 (2010).
+\href{https://arxiv.org/abs/1009.0664}{arXiv:1009.0664}
+
+\bibitem{Richter2021}
+H.~Richter,
+\emph{Spectral analysis of transient amplifiers for death-birth updating constructed from regular graphs},
+J.\ Math.\ Biol.\ \textbf{82} (2021), no.~7, Art.~61.
+\href{https://doi.org/10.1007/s00285-021-01609-y}{doi:10.1007/s00285-021-01609-y}
+
+\bibitem{Richter2023}
+H.~Richter,
+\emph{Spectral dynamics of guided edge removals and identifying transient amplifiers for death-Birth updating},
+J.\ Math.\ Biol.\ \textbf{87} (2023), no.~1, Art.~3.
+\href{https://doi.org/10.1007/s00285-023-01937-1}{doi:10.1007/s00285-023-01937-1}
+
+\bibitem{Svoboda2024}
+J.~Svoboda, S.~Joshi, J.~Tkadlec, and K.~Chatterjee,
+\emph{Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating},
+PLOS Comput.\ Biol.\ \textbf{20} (2024), no.~3, e1012008.
+\href{https://doi.org/10.1371/journal.pcbi.1012008}{doi:10.1371/journal.pcbi.1012008}
+
+\bibitem{Tkadlec2019}
+J.~Tkadlec, A.~Pavlogiannis, K.~Chatterjee, and M.~A.~Nowak,
+\emph{Population structure determines the tradeoff between fixation probability and fixation time},
+Commun.\ Biol.\ \textbf{2} (2019), no.~1, Art.~138.
+\href{https://doi.org/10.1038/s42003-019-0373-y}{doi:10.1038/s42003-019-0373-y}
+
+\bibitem{Tkadlec2020}
+J.~Tkadlec, A.~Pavlogiannis, K.~Chatterjee, and M.~A.~Nowak,
+\emph{Limits on amplifiers of natural selection under death-Birth updating},
+PLOS Comput.\ Biol.\ \textbf{16} (2020), no.~1, e1007494.
+\href{https://doi.org/10.1371/journal.pcbi.1007494}{doi:10.1371/journal.pcbi.1007494}
+
+\end{thebibliography}
+
+\end{document}

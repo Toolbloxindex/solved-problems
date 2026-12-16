@@ -1,7 +1,7 @@
 # Replay Instructions: Positive square energy beyond the unicyclic threshold
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25239411](https://doi.org/10.5281/zenodo.25239411) (Concept DOI [10.5281/zenodo.25239410](https://doi.org/10.5281/zenodo.25239410))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261308](https://doi.org/10.5281/zenodo.25261308) (Concept DOI [10.5281/zenodo.25239410](https://doi.org/10.5281/zenodo.25239410))
 
 ## Standalone Exact Verification
 

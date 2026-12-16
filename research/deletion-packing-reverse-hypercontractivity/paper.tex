@@ -1,0 +1,1176 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.14}
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Deletion Packing to Exponential Accuracy and Sharp Reverse Hypercontractivity},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={deletion-correcting codes, fractional packing, operator logarithm, burst deletions, reverse hypercontractivity, resampling noise, Varshamov-Tenengolts codes}
+}
+
+\title[Deletion Packing and Sharp Reverse Hypercontractivity]{Deletion Packing to Exponential Accuracy and Sharp Reverse Hypercontractivity}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{15 December 2026}
+
+\subjclass[2020]{Primary 94B25; Secondary 60E15, 05A05}
+\keywords{deletion-correcting codes, fractional packing, operator logarithm, burst deletions, reverse hypercontractivity, resampling noise, Varshamov-Tenengolts codes}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite algebraic identity, packing dual, and sharp reverse-hypercontractivity enclosure is verified independently by the bundled standalone Python script \texttt{verify\_coding\_mgl.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove two results in coding theory and discrete functional analysis.
+First, for either \(t\) arbitrary symbol deletions or a single burst of
+exactly \(t\) deletions over a \(q\)-ary alphabet, let \(\lambda\) be the
+number of length-\(n\) parents of any output. We show that the fractional
+packing and covering optimum equals \((q^n/\lambda)(1+O_t(e^{-c_t n}))\)
+uniformly over \(q\ge2\), with fully explicit finite constants. This answers
+affirmatively the exponential-error question of Cullina and Kiyavash for
+deletion packing linear programs and sharpens the upper bounds on unrestricted
+deletion-correcting code cardinalities beyond the leading polynomial terms.
+The proof introduces a formal operator logarithm on distinct subsequences
+whose coefficients are supported on contiguous deleted blocks, enabling a
+truncated Neumann inversion on local word statistics of linear width.
+Second, for the resampling noise semigroup on any finite probability law and
+every pair of finite real exponents \(r<p<1\), we prove that the exact reverse
+hypercontractive threshold (for both positive and negative correlations)
+depends only on the least atom, tensorizes across arbitrary product spaces,
+and is given by a scalar two-point formula. We also characterize the sharp
+uniform positive threshold over all finite laws, derive its exact first-order
+finite-alphabet correction, and certify the opposite-sign value at
+\((p,r)=(1/2,-1/2)\) strictly between \(0.5768174\) and \(0.5768175\).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+All alphabets and probability spaces in this paper are finite, and unmarked
+logarithms are natural. The analytical proofs in Sections~\ref{sec:del}--\ref{sec:uniform}
+are self-contained and independent of numerical computations; an accompanying
+standard-library verifier independently checks finite incidence identities,
+algebraic inequalities, and rational enclosures.
+
+\subsection{Deletion packing and fractional covering}
+
+Consider a \(q\)-ary channel on length-\(n\) words that deletes either \(t\)
+arbitrary symbols or a single contiguous burst of exactly \(t\) symbols, and
+let \(\lambda\) denote the number of parents of each output word. For a single
+deletion (\(t=1\)), Kulkarni and Kiyavash \cite{KK} proved the upper bound
+\((q^n-q)/((q-1)(n-1))\), and Cullina and Kiyavash \cite{CK} obtained the
+binary fractional cover bound \(\frac{2^n}{n+1}(1+\frac{26}{n(n-1)})\)
+\cite[Theorem~2]{CK}, improving earlier fractional covers such as Fazeli,
+Vardy, and Yaakobi \cite{FVY}. Following Theorem~2 of \cite{CK}, Cullina and
+Kiyavash asked whether the binary single-deletion linear program admits an
+exponentially small additive error \(O(2^{cn})\) with \(c<1\)
+\cite[Section~III.B, p.~5]{CK}; a public formalization \cite{Colle} reports
+the general \(q\)-ary polynomial remainder
+\(q(4q+3)q^n/((q-1)^3(n-2)(n-1)n)\). For bursts of length \(t\) over the
+binary alphabet, Schoeny, Wachter-Zeh, Gabrys, and Yaakobi \cite{SWGY}
+established the upper bound \((2^{n-t+1}-2^t)/(n-2t+1)\) for \(n\ge2t\);
+recent constructions include \cite{SLZG,YG} for bursts, \cite{NCS,BKRS} for
+nonbinary differential Varshamov--Tenengolts (VT) codes, and
+\cite{BGZ,SRB,Yasunaga,EnGad,GSY,XC} for two arbitrary deletions.
+
+Theorem~\ref{thm:del} in Section~\ref{sec:del} gives an explicit finite-length
+fractional cover establishing
+\[
+  \kappa=\frac{q^n}{\lambda}\bigl(1+O_t(e^{-c_t n})\bigr)
+\]
+for both arbitrary \(t\)-deletion and exact \(t\)-burst channels, uniformly
+over \(q\ge2\). This resolves the exponential-error question of \cite{CK}
+affirmatively and improves the polynomial remainder in every case. For
+unrestricted code cardinalities \(L_q(n)\) (one \(q\)-ary deletion) and
+\(D_2(n)\) (two binary deletions), it yields
+\[
+  L_q(n)\le\frac{q^n}{(q-1)n+1}\bigl(1+O(e^{-c_1 n})\bigr),\qquad
+  D_2(n)\le\frac{2^{n+1}}{n^2+n+2}\bigl(1+O(e^{-c_2 n})\bigr).
+\]
+In particular, \(D_2(n)\le 2^{n+1}n^{-2}(1-1/n-1/n^2+O(n^{-3}))\), and for
+binary bursts of length \(t\), the denominator \(n-2t+1\) of \cite{SWGY} is
+replaced by \(n-t+2\) up to exponentially small relative error. Notice that
+the leading constant gap for \(q\ge3\) (between \(1/q\) and \(1/(q-1)\)) and
+the binary two-deletion redundancy gap remain open; the tight fractional bound
+shows that no output-weighting relaxation alone can lower the leading constant.
+In Section~\ref{sec:constructions} we also give self-contained proofs of the
+comparison checksum constructions (binary VT, \(q\)-ary differential VT with
+an exact Fourier character-sum class bound \(q^{n/2}\), and binary bursts of
+length at most two).
+
+\subsection{Sharp reverse hypercontractivity}
+
+For a finite probability law \(\mu\) of full support on at least two points,
+the resampling noise operator \(T_\rho f=\E f+\rho(f-\E f)\) is stochastic
+precisely for \(-1/b\le\rho\le1\), where \(m=\min_i\mu_i\) and \(b=(1-m)/m\).
+Mossel, Oleszkiewicz, and Sen \cite{MOS} proved uniform sufficient reverse
+hypercontractive times across general spaces (improving their
+Corollary~1.11 for same-sign exponents via Theorem~1.12). Recent work on
+forward hypercontractivity \(1<p<r\) includes Cao et~al.\ \cite{Cao} (whose
+remark on p.~4 anticipates a reverse formula for the ternary uniform law when
+\(0<r<p<1\)) and Kripner et~al.\ \cite{Kripner}, who report a least-atom
+theorem for forward norms.
+
+Theorem~\ref{thm:rev} in Section~\ref{sec:rev} settles the reverse
+hypercontractive threshold for every finite probability law, every pair of
+finite real exponents \(r<p<1\), and both positive and negative correlations
+\(\rho\): after canonical duality orientation, the threshold depends solely on
+the least atom \(m\), equals the solution of a scalar two-point test on the
+Bernoulli law \((m,1-m)\), is algebraic for rational nonzero exponents and
+rational \(m\), and tensorizes over arbitrary heterogeneous product channels.
+Theorem~\ref{thm:uniform} in Section~\ref{sec:uniform} determines the sharp
+uniform positive threshold \(R=\inf_m R_m(p,r)\) over all finite laws via a
+unique tangent maximum \(G_R(x_*)=G_R'(x_*)=0\), computes the exact \(O(m)\)
+asymptotic correction as \(m\downarrow0\), and certifies the opposite-sign
+constant at \((p,r)=(1/2,-1/2)\) strictly between \(0.5768174\) and
+\(0.5768175\) (compared with \(1/3\) from \cite[Corollary~1.11]{MOS} and
+\(8/15\) from composing \cite[Theorem~1.12]{MOS} through exponent zero).
+
+\section{Exponential accuracy for deletion packing}\label{sec:del}
+
+\subsection{Statement and incidence counts}\label{sec:del-stmt}
+
+Fix \(q\ge2\) and \(1\le t\le n\). Every output is counted once, regardless of
+how many deletion patterns produce it. For each channel in Table~\ref{tab:chan},
+let \(D(x)\) denote the set of outputs of \(x\in\{0,\ldots,q-1\}^n\). Put
+\(p=(q-1)/q\) throughout Sections~\ref{sec:del} and \ref{sec:constructions}.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters \((h,b)\) and exact parent count \(\lambda\) per output
+for the two deletion channels.}\label{tab:chan}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Channel & \(h\) & \(b\) & Number \(\lambda\) of parents per output\\
+\midrule
+Exactly \(t\) arbitrary deletions & \(t\) & \(1\) & \(\sum_{j=0}^t\binom{n}{j}(q-1)^j\)\\
+One burst of exactly \(t\) deletions & \(1\) & \(t\) & \(q^{t-1}\bigl((q-1)(n-t+1)+1\bigr)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here \(h\) is the degree in \(n\) of a typical row size and \(b\) is the
+elementary block length. Correcting \(t\) arbitrary deletions also corrects
+any smaller number (by deleting extra symbols from a common output), and the
+upper bound for exact bursts applies to bursts of length at most \(t\) by
+restriction.
+
+To verify the first formula for \(\lambda\), greedily match a length-\((n-t)\)
+output from left to right inside a length-\(n\) parent: a deleted block before
+a retained letter contains no copy of that letter, while a trailing deleted
+block is unrestricted. This condition is necessary and sufficient for the
+canonical greedy embedding. Extending the target to an infinite word and
+recording the positions where the left-to-right scan fails to match the next
+requested letter, the valid parents correspond bijectively to patterns with at
+most \(t\) failures, with \(q-1\) choices at each failure.
+
+For a single burst of length \(t\), deleting blocks starting at \(i<j\)
+produces identical outputs if and only if \(x_k=x_{k+t}\) for all
+\(i\le k<j\). Choosing the rightmost representative, an insertion immediately
+before a given output letter has \((q-1)q^{t-1}\) choices (its first symbol
+must differ from that letter), and a terminal insertion has \(q^t\) choices.
+Summing over all \(n-t+1\) positions yields the second formula.
+
+Define the fractional covering number \(\kappa\) as the infimum of
+\(\sum_y w(y)\) over nonnegative weights \(w\) satisfying
+\(\sum_{y\in D(x)}w(y)\ge1\) for every input \(x\). Clearly \(\kappa\) upper
+bounds the maximum cardinality of a code correcting the channel. Summing all
+constraints gives \(\kappa\ge q^n/\lambda\). The dual fractional packing
+maximizes \(\sum_x v(x)\) subject to \(v\ge0\) and
+\(\sum_{x:\,y\in D(x)}v(x)\le1\) for every output \(y\). The uniform
+assignment \(v(x)=1/\lambda\) is feasible, and weak duality
+\(\sum_x v(x)\le\sum_x\sum_{y\in D(x)}v(x)w(y)\le\sum_y w(y)\) shows that the
+bounds below apply equally to both linear programs without invoking strong
+duality.
+
+\begin{theorem}[Exponential accuracy for deletion packing]\label{thm:del}
+Suppose \(n\ge 8192\,t^2 h^2\). Define
+\[
+  K=\left\lfloor\frac{n}{8192\,t^2 h^2}\right\rfloor,\qquad
+  \delta=4^{-K},\qquad
+  \beta=2^{1-\lfloor n/(8192\,h^2)\rfloor}.
+\]
+Then
+\begin{equation}\label{eq:del-main}
+  1\le\frac{\lambda\kappa}{q^n}
+  \le\frac{1+\delta+\frac{4}{3}2^h\beta}{1-\delta}
+    +\frac{\lambda}{q^t}\beta.
+\end{equation}
+\end{theorem}
+
+For \(n<8192\,t^2h^2\), the constant weight \(1\) gives \(\kappa\le q^{n-t}\).
+Since \(\lambda/q^t\) is the average row size, \(\lambda/q^t\le n^h\). For
+fixed \(t\) one may take \(c_t=(\log 2)/(16384\,t^4)\) in the exponential
+error, absorbing \(n^h\) into the exponential and using \(h\le t\). In
+particular, the binary single-deletion additive error is
+\(O(2^{(1-1/16384)n})\).
+
+\subsection{An operator logarithm for distinct subsequences}\label{sec:oplog}
+
+Work on functions defined on words of all lengths at most \(n\), keeping \(n\)
+fixed in every normalization. Write \(D_j F(x)\) for the sum of \(F(y)\) over
+all distinct descendants \(y\) of \(x\) obtained by \(j\) arbitrary deletions
+(zero if \(j>|x|\)), with \(D_0=I\). Define formal operator coefficients
+\(L_d\) by
+\[
+  \log\!\left(I+\sum_{j\ge1}z^j D_j\right)=\sum_{d\ge1}z^d L_d.
+\]
+Each \(L_d\) involves only finite sums and the ordinary power series for
+\(\log(1+u)\). Write \(x\setminus[i,i+d)\) for the word obtained by deleting
+the \(d\) consecutive letters starting at position \(i\), and pad beyond both
+ends of \(x\) with a special symbol \(\#\).
+
+\begin{lemma}[Locality of the deletion logarithm]\label{lem:locality}
+For every \(d\ge1\) there exists a function \(c_d\) of \(d+1\) symbols with
+\(|c_d|\le d^d\) such that
+\begin{equation}\label{eq:locality}
+  L_d F(x)=\sum_{i=1}^{|x|-d+1}
+    c_d(x_i,\ldots,x_{i+d})\,F\bigl(x\setminus[i,i+d)\bigr).
+\end{equation}
+In particular, \(c_1(x_i,x_{i+1})=1\) if \(x_i\ne x_{i+1}\) and \(0\)
+otherwise.
+\end{lemma}
+
+\begin{proof}
+Expand the \(m\)-th power of \(D(z)=\sum_{j\ge0}z^j D_j\) for an integer
+\(m\ge0\). Fix a set \(S\) of original positions deleted over the \(m\) steps,
+and assign a deletion time in \(\{1,\ldots,m\}\) to each element of \(S\). An
+assignment is valid if at every step the canonical greedy deletion rule of
+Section~\ref{sec:del-stmt} holds on the surviving word at that step. Because
+every pair of successive words has a unique greedy deletion set, valid
+assignments count operator paths exactly; keeping original positions labeled
+avoids any ambiguity from distinct paths reaching identical final words.
+
+Let \(P_S(m)\) be the number of valid assignments for \(S\). Partitioning by
+the number \(k\) of distinct used times shows that \(P_S(m)\) is a polynomial
+in \(m\): it equals \(\sum_{k=1}^{|S|}\binom{m}{k}N_S(k)\), where \(N_S(k)\)
+counts valid surjective assignments onto \(\{1,\ldots,k\}\). Across disjoint
+maximal contiguous components of \(S\), \(P_S(m)\) factors multiplicatively: a
+permanently retained position separates any two components, so a deleted
+letter never looks past the first permanently retained position on its right
+when checking the greedy rule, and simultaneous deletion times in different
+components are independent. Every nonempty component gives a polynomial
+vanishing at \(m=0\).
+
+Since the linear coefficient \([m^1]D(z)^m\) equals \(\log D(z)\) (as
+\([m^1]\binom{m}{k}=(-1)^{k-1}/k\) for \(k\ge1\)), every set \(S\) with at
+least two maximal contiguous components has \([m^1]P_S(m)=0\) and contributes
+zero to \(L_d\). For a single contiguous block of \(d\) positions, only the
+block itself and its immediate right neighbor (or the padding symbol \(\#\))
+affect validity. Finally,
+\[
+  |c_d|\le\sum_{k=1}^d\frac{k^d}{k}\le d^d,
+\]
+proving \eqref{eq:locality}. For example, \(2D_2=D_1^2+2L_2\) as operators, so
+all corrections to two successive single deletions are supported on adjacent
+pairs.
+\end{proof}
+
+For the burst channel a single operator suffices. For block length \(b\), let
+\(a_i(x)=1\) if the block \([i,i+b)\) fits inside \(x\) and
+\(x_i\ne x_{i+b}\), and \(a_i(x)=0\) otherwise; its sum over \(i\) is
+\(R_b(x)\), the number of distinct burst outputs. In either channel define
+\[
+  U F(x)=\frac{1}{pn}\sum_i a_i(x)\,F\bigl(x\setminus[i,i+b)\bigr),
+  \qquad H=I-U,\qquad s(x)=1-\frac{R_b(x)}{pn}.
+\]
+Then \(H1=s\), and for arbitrary deletions \(U=L_1/(pn)\).
+
+\subsection{Local statistics with a controlled expansion}\label{sec:local}
+
+Set \(\eta=1/(16h)\). A \emph{local average} of width \(\ell=1+l+r\) is a
+function of the form
+\[
+  M_g(x)=\frac{1}{n}\sum_{j=1}^{|x|}g(x_{j-l},\ldots,x_{j+r}),
+  \qquad l,r\ge0,\quad |g|\le1,
+\]
+evaluated with the same fixed denominator \(n\) on words of all lengths
+\(\le n\). We represent functions as finite sums of products of local averages
+and powers of the distinguished factor \(s\), which has width \(b+1\). The
+\emph{width} of a product is the sum of the widths of its factors (zero for
+the empty product). The \emph{cost} of a term with scalar coefficient \(a\)
+and \(u\) factors of \(s\) is \(|a|\eta^u\); the cost of a representation is
+the sum of its term costs. Any representation of cost \(C\) satisfies
+\(|F(x)|\le C\) on every word with \(|s(x)|\le\eta\). Since we construct
+representations explicitly, no uniqueness of representations is needed.
+
+For \(1\le d\le t\) and a fixed mask \(c_i(x)=c(x_i,\ldots,x_{i+d})\) with
+\(|c|\le1\), define
+\[
+  V_{d,c}F(x)=\frac{1}{n}\sum_{i=1}^{|x|-d+1}
+    c_i(x)\,F\bigl(x\setminus[i,i+d)\bigr).
+\]
+
+\begin{lemma}[Linear width growth and cost multipliers]\label{lem:cost}
+Applied to a product \(P\) of width \(L\), the operator \(V_{d,c}\) admits a
+representation of maximum width at most \(L+d+1\) and cost multiplier at most
+\begin{equation}\label{eq:cost-mult}
+  \exp\!\left(\frac{4dL}{n\eta}\right),
+\end{equation}
+and the subtracted operator \(P\mapsto V_{d,c}P-(V_{d,c}1)P\) has cost
+multiplier at most \(\exp(4dL/(n\eta))-1\). Moreover, if \(L\le 2tK\) and
+\(d\le t\), then
+\begin{equation}\label{eq:H-mult}
+  \frac{4dL}{n\eta}\le\frac{1}{64h},\qquad
+  \operatorname{mult}(H)\le\frac{1}{8h},
+\end{equation}
+where \(\operatorname{mult}\) denotes a valid cost multiplier.
+\end{lemma}
+
+\begin{proof}
+For each factor of \(P\), write its post-deletion value as its original value
+plus a difference, matching surviving anchors by original position. For a
+local average \(M_g\) of width \(\ell=1+l+r\), deleting \([i,i+d)\) removes
+\(d\) anchors, and only the \(r\) anchors immediately left of \(i\) and the
+\(l\) anchors immediately right of \(i+d-1\) can see a modified window.
+Splitting each modified anchor into its old and new terms gives at most
+\(d+2(\ell-1)\le 2d\ell\) signed terms of magnitude at most \(1/n\). Every
+such term depends only on an interval containing the deleted block with at
+most \(\ell\) additional positions: a removed anchor's old window extended to
+include \([i,i+d)\) has length at most \(d+\ell\); a left anchor \(i-j\)
+(\(1\le j\le r\)) uses \([i-j-l,i-j+r+d]\) of length \(\ell+d\); a right
+anchor \(i+d-1+j\) (\(1\le j\le l\)) uses \([i-1+j-l,i+d-1+j+r]\) of length
+\(\ell+d\); and missing anchors vanish via padding. For the distinguished
+factor \(s\), the constant \(1\) cancels and the factor \(1/p\le2\) yields
+total absolute coefficients at most \(4d\ell/n\).
+
+Expanding the product over all subsets of factors replaced by differences,
+the empty subset produces \((V_{d,c}1)P\). For any nonempty replaced subset,
+the union of the replaced intervals together with the mask \([i,i+d]\) all
+contain \([i,i+d)\), so their union has length at most
+\(d+1+\sum_{\mathrm{replaced}}\ell\). Averaging over \(i\) yields a single
+local average anchored at \(i\) (with the mask set to \(0\) when the block
+does not fit), leaving the unreplaced factors outside. Each replaced factor
+loses at most \(\eta^{-1}\) in cost bookkeeping (if it was \(s\)).
+Multiplying the per-factor bounds \(1+4d\ell/(n\eta)\) and applying
+\(1+z\le e^z\) proves \eqref{eq:cost-mult} and its subtracted form.
+
+Since \(H P=sP-[UP-(U1)P]\) and \(U=p^{-1}V_{b,a}\) with \(1/p\le2\), \(H\)
+adds at most \(b+1\) to width and has cost multiplier at most
+\(\eta+2(\exp(4bL/(n\eta))-1)\). When \(L\le 2tK\), the definition of \(K\)
+gives \(4dL/(n\eta)\le 4t\cdot 2t\cdot 16h/(8192\,t^2h^2)=1/(64h)\le1/2\).
+Using \(e^z-1\le2z\) on \([0,1/2]\) yields
+\(\operatorname{mult}(H)\le 1/(16h)+4/(64h)=1/(8h)\), proving
+\eqref{eq:H-mult}.
+\end{proof}
+
+\subsection{Approximate inverse}\label{sec:approx-inv}
+
+Let \(D\) denote the operator summing over distinct outputs of the chosen
+channel. Put
+\[
+  C=\frac{(pn)^h}{h!},\qquad A=\frac{D}{C},\qquad J=I-A.
+\]
+
+\begin{lemma}[Contraction of the remainder operator]\label{lem:J-mult}
+Applied to any representation of width at most \(2t(K-1)\), the operator \(J\)
+adds at most \(2t\) to the maximum width and multiplies cost by at most
+\(1/4\).
+\end{lemma}
+
+\begin{proof}
+For the burst channel, \(h=1\), \(b=t\), and \(J=H\), so Lemma~\ref{lem:cost}
+gives width increase at most \(t+1\le2t\) and cost multiplier at most
+\(1/8<1/4\).
+
+For arbitrary deletions, \(h=t\) and \(b=1\). Set \(B_d=L_d/(pn)^d\).
+Exponentiating the formal logarithm \(\sum_{d\ge1}z^d L_d\) and extracting the
+coefficient of \(z^t\) yields, in composition order,
+\[
+  A=\sum_{k=1}^t\frac{t!}{k!}
+    \sum_{\substack{d_1+\cdots+d_k=t\\d_j\ge1}}B_{d_1}\cdots B_{d_k}.
+\]
+Each product adds at most \(\sum_{j=1}^k(d_j+1)=t+k\le2t\) to width, so every
+intermediate width is at most \(2tK\) and satisfies \eqref{eq:H-mult}. Because
+\(B_1=U=I-H\), expanding \(I-B_1^t=I-(I-H)^t\) gives cost multiplier at most
+\((1+1/(8t))^t-1\le e^{1/8}-1<1/7\). For \(d\ge2\), Lemma~\ref{lem:locality},
+\(1/p\le2\), and \eqref{eq:cost-mult} with \(e^{1/64}<2\) give
+\[
+  \operatorname{mult}(B_d)
+  \le\frac{2^{d+1}d^d}{n^{d-1}}
+  \le\frac{(4t)^d}{n^{d-1}}.
+\]
+All \(B_1\) factors in any composition have combined cost multiplier at most
+\((1+1/(8t))^t\le 8/7\). Distribute \(t!/k!\le t^{t-k}=\prod_{j=1}^k t^{d_j-1}\)
+across the factors; whenever \(d_j\ge2\) we have
+\((4t)^{d_j}\le(4t)^{2(d_j-1)}\), so each factor \(B_{d_j}\) with \(d_j\ge2\)
+contributes at most \((16t^3/n)^{d_j-1}\). Summing over all
+\(\binom{t-1}{k-1}\) compositions of length \(k\) for \(1\le k<t\) bounds the
+cost multiplier of the remaining terms by
+\[
+  \frac{8}{7}\Bigl[\Bigl(1+\frac{16t^3}{n}\Bigr)^{t-1}-1\Bigr]
+  \le\frac{8}{7}\bigl(e^{1/512}-1\bigr)
+  \le\frac{8}{7\cdot511}.
+\]
+Adding \(1/7+8/(7\cdot511)<1/4\) completes the proof.
+\end{proof}
+
+Set \(W=\sum_{k=0}^{K-1}J^k 1\). By induction via Lemma~\ref{lem:J-mult}, on
+every word with \(|s|\le\eta\) we have \(|W-1|\le\sum_{k=1}^{K-1}4^{-k}<1/3\)
+and \(|J^K 1|\le4^{-K}=\delta\). On all words, telescoping gives
+\(AW=1-J^K 1\) (using the uniform denominator \(n\) across all word lengths).
+
+\subsection{Positive cover and tail bound}\label{sec:tail}
+
+\begin{proof}[Proof of Theorem~\ref{thm:del}]
+Call a length-\(n\) input word \(x\) \emph{good} if \(|s(x)|\le\eta/2\), and
+\emph{bad} otherwise. Every output \(y\in D(x)\) of a good word satisfies
+\(|s(y)|\le\eta\): indeed, for arbitrary deletions, each single deletion
+changes \(R_1\) (width \(2\)) by at most \(3\), so \(t\) deletions change
+\(s\) by at most \(3t/(pn)\le6t/n\); for a burst of length \(t\), deleting a
+block of length \(t\) affects at most \(t+2t=3t\) anchors of \(R_t\), again
+changing \(s\) by at most \(6t/n\). Since \(n\ge 8192\,t^2h^2\), we have
+\(6t/n\le\eta/2\).
+
+Under a uniform length-\(n\) input \(X\), the lag-\(b\) mismatch indicators
+\(\ind_{\{X_i\ne X_{i+b}\}}\) (\(1\le i\le n-b\)) partition into \(b\)
+disjoint chains by residue modulo \(b\). Exposing letters sequentially along
+each chain makes each comparison an independent \(\mathrm{Bernoulli}(p)\)
+indicator, so \(R_b(X)\sim 1+\mathrm{Bin}(n-b,p)\). Therefore
+\(|\E s(X)|=|b-1/p|/n\le t/n\le\eta/4\). For completeness, the cumulant
+generating function \(\psi(u)=\log\E e^{u(\xi-p)}\) of a centered Bernoulli
+variable has \(\psi(0)=\psi'(0)=0\) and \(\psi''(u)\le1/4\) (being the
+variance of an exponentially tilted Bernoulli variable), so for a sum of \(N\)
+independent copies Markov's inequality at \(u=\pm 4a/N\) yields the two-sided
+Hoeffding tail \(2e^{-2a^2/N}\). Taking \(N=n-b\le n\) and \(a=pn\eta/4\) with
+\(p\ge1/2\) bounds the fraction of bad length-\(n\) words by
+\[
+  2\exp\!\left(-\frac{2(pn\eta/4)^2}{n}\right)
+  \le 2\exp\!\left(-\frac{n\eta^2}{32}\right)
+  =2\exp\!\left(-\frac{n}{8192\,h^2}\right)
+  \le 2^{1-\lfloor n/(8192\,h^2)\rfloor}=\beta.
+\]
+
+Clip \(W\) to \(\widehat{W}=\min(\max(W,0),4/3)\). On every good row \(x\),
+each output \(y\in D(x)\) satisfies \(|s(y)|\le\eta\), so
+\(\widehat{W}(y)=W(y)\) and \(A\widehat{W}(x)=AW(x)\in[1-\delta,1+\delta]\).
+On every row (good or bad), \(A1(x)=|D(x)|/C\le 2^h\), using
+\(\binom{n}{t}\le n^t/t!\) for arbitrary deletions and \(n-t+1\le n\) for
+bursts together with \(p\ge1/2\). Assign each output \(y\) the initial weight
+\(w_0(y)=\widehat{W}(y)/(C(1-\delta))\). Every good row is covered, and
+double counting row sums over all \(q^n\) inputs yields
+\[
+  \sum_y w_0(y)
+  =\frac{1}{\lambda}\sum_x\frac{A\widehat{W}(x)}{1-\delta}
+  \le\frac{q^n}{\lambda}\cdot\frac{1+\delta+\frac{4}{3}2^h\beta}{1-\delta}.
+\]
+
+Finally, let \(Y\) be a uniform output of length \(n-t\). Then
+\(R_b(Y)\sim 1+\mathrm{Bin}(n-t-b,p)\) and \(|\E s(Y)|=|t+b-1/p|/n\le2t/n\).
+Every output \(y\) of a bad row \(x\) satisfies
+\[
+  \bigl|s(y)-\E s(Y)\bigr|>\frac{\eta}{2}-\frac{6t}{n}-\frac{2t}{n}
+  \ge\frac{\eta}{4}.
+\]
+Add weight \(1\) once to every output \(y\) whose deviation exceeds
+\(\eta/4\). This covers every bad row (since \(D(x)\) is nonempty), and the
+same Hoeffding tail with \(N=n-t-b<n\) bounds the added weight by
+\(q^{n-t}\beta\). Adding the two costs and multiplying by \(\lambda/q^n\)
+proves \eqref{eq:del-main}.
+\end{proof}
+
+As explicit finite illustrations (checked in exact rational arithmetic by the
+verifier \code{verify\_coding\_mgl.py}), at \(n=2^{20}\) and \(t=1\) (\(K=128\),
+\(\beta=2^{-127}\)) the relative excess in \eqref{eq:del-main} is strictly
+below \(2^{-106}\) uniformly for every alphabet size \(q\ge2\); at
+\(n=2^{24}\) for two arbitrary deletions (\(K=128\), \(\beta=2^{-511}\)) it is
+strictly below \(2^{-254}\) uniformly for every \(q\ge2\).
+
+\section{Where the packing bound is attained}\label{sec:constructions}
+
+We record self-contained verifications of the comparison code constructions.
+
+\paragraph{Binary single deletion.}
+Partition \(\{0,1\}^n\) by the VT checksum
+\(\sum_{i=1}^n i x_i\bmod(n+1)\). Fix an output of length \(n-1\) and Hamming
+weight \(w\). Canonical rightmost insertions of a \(0\) immediately before a
+\(1\), or at the end, shift the checksum by \(0,1,\ldots,w\). Canonical
+insertions of a \(1\) immediately before a \(0\), or at the end, increase the
+checksum by \(w+1\) plus the number of zeros strictly preceding the insertion,
+covering \(w+1,\ldots,n\) bijectively. Hence every class corrects one
+deletion, and some class has size at least \(2^n/(n+1)\). Combined with
+Theorem~\ref{thm:del}, this pins down \(L_2(n)\) to within exponentially small
+relative error (without asserting exact VT optimality).
+
+\paragraph{General \(q\)-ary differential VT codes.}
+For \(x\in\{0,\ldots,q-1\}^n\), define the bijective differential transform
+\(v_i=(x_i-x_{i+1})\bmod q\in\{0,\ldots,q-1\}\) with \(x_{n+1}=0\), and
+consider the checksum \(\sum_{i=1}^n i v_i\bmod qn\). Fix an output with
+differences \(u_1,\ldots,u_{n-1}\), total \(W_0=\sum_{j=1}^{n-1}u_j\), and
+suffix sums \(S_i=\sum_{j=i}^{n-1}u_j\) (\(S_n=0\)). For a canonical rightmost
+insertion at position \(i\) with inserted difference \(d=v_i\), we have
+\(1\le d\le q-1\) when \(i<n\), and \(0\le d\le q-1\) when \(i=n\). If
+\(i>1\), the previous difference \(a=u_{i-1}\) changes to \((a-d)\bmod q\).
+The checksum increment is
+\[
+  S_i+d+(i-1)q\,\ind_{\{d>a\}},
+\]
+with the indicator term omitted at \(i=1\). Terminal \(d=0\) yields \(0\).
+Across \(i>1\), the choices \(1\le d\le a\) partition \(\{1,\ldots,W_0\}\).
+Positive \(d\) at \(i=1\) fill \(\{W_0+1,\ldots,W_0+q-1\}\). The remaining
+nonempty intervals for \(i>1\) run from \(S_{i-1}+1+(i-1)q\) to
+\(S_i+iq-1\); these are strictly ordered, disjoint, and bounded by \(qn-1\).
+Thus every syndrome class corrects one deletion, and averaging gives
+\(L_q(n)\ge q^n/(qn)\).
+
+To see that maximizing over syndromes cannot improve the leading constant
+\(1/q\), let \(\zeta\) be a nontrivial \(qn\)-th root of unity of exact order
+\(k\ge2\). The exponential sum over all \(v\in\{0,\ldots,q-1\}^n\) is
+\[
+  \prod_{i=1}^n\sum_{a=0}^{q-1}\zeta^{ia}.
+\]
+If \(\gcd(k,q)>1\), then the index \(i=k/\gcd(k,q)\) divides \(n\) (since
+\(k\mid qn\)), and at this index \(\zeta^i\) is a nontrivial \(q\)-th root of
+unity, making the factor vanish. Otherwise \(\gcd(k,q)=1\), so \(k\mid n\) and
+multiplication by \(q\) permutes the nonzero residues modulo \(k\): the
+geometric-series ratios \((1-\zeta^{iq})/(1-\zeta^i)\) over indices
+\(k\nmid i\) cancel in product, leaving \(q^{n/k}\) from the \(n/k\) multiples
+of \(k\). Averaging these character sums against \(\zeta^{-r}\) extracts the
+size of syndrome class \(r\); since \(k\ge2\), every class size differs from
+\(q^n/(qn)\) by at most \(q^{n/2}\).
+
+\paragraph{Binary bursts of length at most two.}
+Use the same binary differential checksum \(\sum_{i=1}^n i v_i\bmod 2n\).
+Single deletions are already corrected by the argument above. For a burst of
+length \(2\), let \(u_1,\ldots,u_{n-2}\) be the output differences with suffix
+sums \(S_i=\sum_{j=i}^{n-2}u_j\) and \(W_0=S_1\). By the rightmost rule, an
+insertion before a surviving letter inserts a difference pair \((d,1-d)\) with
+\(d\in\{0,1\}\) and flips \(u_{i-1}\) if \(i>1\); these pairs are also allowed
+at \(i=n-1\). Their checksum increments are
+\[
+  2S_i+2i-1-2(i-1)u_{i-1}+(1-d),
+\]
+omitting the \(u_{i-1}\) term at \(i=1\). Pairs after \(u_{i-1}=1\) fill
+\(\{1,\ldots,2W_0\}\); \(i=1\) gives \(2W_0+1,2W_0+2\); pairs after
+\(u_{i-1}=0\) start at \(2W_0+1\) plus twice the count of preceding zeros,
+filling \(\{2W_0+3,\ldots,2n-2\}\); and the terminal equal pairs \((0,0)\),
+\((1,1)\) leave \(u_{n-2}\) unchanged and contribute \(0\) and \(2n-1\). Thus
+every class corrects bursts of length at most two, the largest has size at
+least \(2^n/(2n)\), and Theorem~\ref{thm:del} (\(t=2,h=1\)) matches this
+optimum up to exponentially small relative error.
+
+\section{Sharp reverse hypercontractivity on a finite law}\label{sec:rev}
+
+From this point onward, \(p\) and \(r\) denote real exponents. Let \(\mu\) be
+a finite probability law of full support on at least two points, with least
+atom \(m=\min_i\mu_i\in(0,1/2]\) and \(b=(1-m)/m\ge1\). Define the
+resampling operator
+\[
+  T_\rho f=\E f+\rho(f-\E f),\qquad -\frac{1}{b}\le\rho\le1,
+\]
+which is self-adjoint in \(L^2(\mu)\) and stochastic precisely on this range
+of \(\rho\). For a strictly positive function \(f\) and real \(a\), define the
+power mean \(N_a(f)=(\E f^a)^{1/a}\) for \(a\ne0\) and
+\(N_0(f)=\exp(\E\log f)\) (with boundary values obtained by continuity).
+
+\subsection{Threshold theorem}\label{sec:rev-stmt}
+
+\begin{theorem}[Least-atom threshold theorem]\label{thm:rev}
+Fix finite real exponents \(r<p<1\). Orient \((p,r)\) as follows: if
+\((1-p)(1-r)>1\), replace \((p,r)\) by \((r',p')\), where \(a'=a/(a-1)\);
+otherwise keep \((p,r)\). Denoting the oriented exponents again by \((p,r)\),
+we have
+\[
+  0<p<1,\qquad r<p,\qquad (1-p)(1-r)\le1.
+\]
+On the two-point Bernoulli law \((m,1-m)\), define
+\[
+  F_a(u)=N_a(1+bu,1-u),\qquad -\frac{1}{b}<u<1.
+\]
+Then the original reverse hypercontractive inequality
+\(N_r(T_\rho f)\ge N_p(f)\) holds for every \(f>0\) on \(\mu\) if and only if
+\begin{equation}\label{eq:bernoulli-test}
+  F_r(\rho u)\ge F_p(u)\qquad\text{for all }0<u<1.
+\end{equation}
+In particular:
+\begin{enumerate}
+\item The exact largest nonnegative admissible correlation is
+\begin{equation}\label{eq:Rm-formula}
+  R_m(p,r)=\inf_{0<u<1}\frac{v(u)}{u},
+  \qquad\text{where }0<v(u)<u\text{ solves }F_r(v(u))=F_p(u).
+\end{equation}
+For negative correlation, the exact largest admissible magnitude
+\(|\rho|\le1/b\) is the infimum over \(0<u<1\) of the largest
+\(a\in[0,1/b]\) satisfying \(F_r(-au)\ge F_p(u)\) (equal to \(1/b\) if the
+endpoint passes, and otherwise the unique root).
+\item Whenever \(p,r,m\in\mathbb Q\) with \(pr\ne0\), both thresholds are
+algebraic numbers.
+\item The inequality tensorizes: on any finite product of probability spaces
+with resampling operators \(T_{\rho_j}\) on coordinates \(j\), the product
+operator satisfies the reverse inequality if and only if each coordinate does.
+\item In the oriented one-coordinate problem, any nonconstant positive
+equality case attains a unique value above its mean on a single least atom
+and is constant off that atom.
+\item Write \(G_*=\sqrt{(1-p)/(1-r)}\) (invariant under orientation). For
+positive correlation, \(R_{1/2}=G_*\), and \(R_m=G_*\) whenever
+\((1-p)(1-r)=1\). If \((1-p)(1-r)<1\) in the oriented problem, then
+\(R_m<G_*\) for all \(m<1/2\), and \(m\mapsto R_m\) is strictly increasing on
+\((0,1/2]\).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Orientation and the defect inequality}\label{sec:defect}
+
+For any real \(a<1\), the reverse H\"older duality
+\[
+  \E[fg]\ge N_a(f)N_{a'}(g),\qquad
+  N_a(f)=\inf_{N_{a'}(g)=1}\E[fg]
+\]
+holds for all \(f,g>0\). Indeed, normalizing \(N_a(f)=N_{a'}(g)=1\), for
+\(a\ne0\) minimizing \(xy-x^a/a\) over \(x>0\) gives
+\(xy\ge x^a/a+y^{a'}/a'\) with equality when \(g\propto f^{a-1}\), while at
+\(a=0\) (where \(a'=0\)) the arithmetic--geometric mean inequality applies.
+The infimum formula also shows that \(N_a\) is concave for \(a<1\). Since
+\(T_\rho\) is self-adjoint, testing \(\E[g T_\rho f]\) against
+\(N_p(f)N_{r'}(g)\) in both orders shows that \(N_r(T_\rho f)\ge N_p(f)\) is
+equivalent to \(N_{p'}(T_\rho g)\ge N_{r'}(g)\). Because \(1-a'=1/(1-a)\),
+reorienting when \((1-p)(1-r)>1\) achieves \(0<p<1\), \(r<p\), and
+\((1-p)(1-r)\le1\), while preserving \(G_*\).
+
+In the oriented regime, normalize \(\E f=1\) and set
+\begin{align*}
+  D_a(x)&=x-1-\frac{x^a-1}{a}\quad(a\ne0), &
+  D_0(x)&=x-1-\log x,\\
+  G(x)&=D_r\bigl(1+\rho(x-1)\bigr)-D_p(x).
+\end{align*}
+For every \(a<1\), \(D_a\) is strictly convex on \((0,\infty)\) with
+\(D_a(1)=D_a'(1)=0\). For \(0\le z<1/p\), set
+\[
+  B(z)=\begin{cases}
+    \dfrac{1-(1-pz)^{r/p}}{r}, & r\ne0,\\[6pt]
+    -\dfrac{\log(1-pz)}{p}, & r=0,
+  \end{cases}
+  \qquad E(z)=B(z)-z.
+\]
+Because \(\E D_p(f)=(1-N_p(f)^p)/p\) and \(v\mapsto(1-v^r)/r\) is strictly
+decreasing on \((0,\infty)\) for both signs of \(r\) (with limit \(-\log v\)
+at \(r=0\)), the inequality \(N_r(T_\rho f)\ge N_p(f)\) is equivalent to
+\begin{equation}\label{eq:defect}
+  \E G(f)\le E\bigl(\E D_p(f)\bigr).
+\end{equation}
+We have \(E(0)=E'(0)=0\) and \(E''(z)=(p-r)(1-pz)^{r/p-2}>0\).
+
+Expanding \eqref{eq:bernoulli-test} to second order at \(u=0\) forces
+\(|\rho|\le G_*\), since \(G(1)=G'(1)=0\),
+\(G''(1)=\rho^2(1-r)-(1-p)\), and \(E(\E D_p)=O(u^4)\).
+
+\begin{lemma}[{Curvature convexity on \((0,1]\)}]\label{lem:curv}
+If \(0<p<1\), \(r<p\), \((1-p)(1-r)\le1\), and \(|\rho|\le G_*\), then
+\begin{equation}\label{eq:negG-convex}
+  -G\text{ is convex on }(0,1].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \(\rho=0\) the claim is immediate from strict convexity of \(D_p\). For
+\(\rho\ne0\) with \(-1/b\le\rho\le G_*\), note that \(1-\rho+\rho x>0\) on
+\((0,1]\) (strictly greater than \(1\) when \(\rho<0\)). The ratio of the
+positive term to the subtracted term in \(G''(x)\) is
+\[
+  Q(x)=\frac{(1-r)\rho^2}{1-p}\cdot\frac{x^{2-p}}{(1-\rho+\rho x)^{2-r}}.
+\]
+The logarithmic derivative of \(Q(x)\) has the sign of
+\((2-p)(1-\rho)-(p-r)\rho x\). When \(\rho<0\), both terms are strictly
+positive on \((0,1)\). When \(\rho>0\), this expression is positive on
+\((0,1)\) because \(\rho\le G_*\le(2-p)/(2-r)\), where the second inequality
+squares to \((1-p)(2-r)^2\le(1-r)(2-p)^2\), equivalently
+\((p-r)\bigl(1-(1-p)(1-r)\bigr)\ge0\). Hence \(Q(x)\le Q(1)=\rho^2/G_*^2\le1\)
+on \((0,1]\), so \(G''(x)\le0\) there.
+\end{proof}
+
+\subsection{Combining the high atoms, algebraicity, and tensorization}\label{sec:combine}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rev}, parts 1--4]
+Necessity of \eqref{eq:bernoulli-test} is immediate by testing a function
+taking \(1+bu\) on a least atom and \(1-u\) elsewhere. Conversely, assume
+\eqref{eq:bernoulli-test} (so \(|\rho|\le G_*\)) and let \(f>0\) be
+nonconstant with \(\E f=1\). For each high index \(i\) with \(x_i=f(i)>1\),
+define
+\[
+  a_i=\frac{\mu_i}{m}\ge1,\qquad
+  d_i=\frac{m(x_i-1)}{1-m},\qquad
+  z_i=m D_p(x_i)+(1-m)D_p(1-d_i).
+\]
+Positivity and unit mean give \(0<d_i<1\). Applying \eqref{eq:bernoulli-test}
+via \eqref{eq:defect} to the Bernoulli test with values \(x_i\) and \(1-d_i\)
+yields
+\begin{equation}\label{eq:high-test}
+  m G(x_i)\le E(z_i)+(1-m)\bigl(-G(1-d_i)\bigr).
+\end{equation}
+Let \(L=\sum_{f(j)<1}\mu_j\) be the mass strictly below \(1\) and
+\(D=\sum_{f(j)<1}\mu_j(1-f(j))\) the total shortage there. Then
+\(0<L\le1-m\) and
+\[
+  D=\sum_{x_i>1}\mu_i(x_i-1)=(1-m)\sum_{x_i>1}a_i d_i<L.
+\]
+For any convex function \(P\) on \([0,1)\) with \(P(0)=0\), Jensen's
+inequality and the nondecreasing slope \(v\mapsto P(v)/v\) (since
+\(d_i\le D/(1-m)\le D/L<1\)) give
+\begin{equation}\label{eq:agg}
+  \sum_{f(j)<1}\mu_j P\bigl(1-f(j)\bigr)
+  \ge L P\!\left(\frac{D}{L}\right)
+  \ge(1-m)P\!\left(\frac{D}{1-m}\right)
+  \ge(1-m)\sum_{x_i>1}a_i P(d_i).
+\end{equation}
+Applying \eqref{eq:agg} to \(P(v)=D_p(1-v)\) gives
+\(\sum_{x_i>1}a_i z_i\le\E D_p(f)\). Applying \eqref{eq:agg} to
+\(P(v)=-G(1-v)\) using Lemma~\ref{lem:curv} cancels the final terms of
+\eqref{eq:high-test} after multiplying by \(a_i\) and summing over high
+indices, leaving
+\[
+  \E G(f)
+  \le\sum_{x_i>1}a_i E(z_i)
+  \le E\!\left(\sum_{x_i>1}a_i z_i\right)
+  \le E\bigl(\E D_p(f)\bigr),
+\]
+where the second step uses convexity of \(E\) with \(E(0)=0\) and \(a_i\ge1\).
+This proves sufficiency of \eqref{eq:bernoulli-test}. For equality at a
+nonconstant positive \(f\), strict convexity of \(E\) and \(z_i>0\) force a
+single high index with \(a_i=1\) (hence a least atom), and strict increase of
+\(E\) on \((0,1/p)\) forces equality in the first application of
+\eqref{eq:agg}, whence \(L=1-m\) and \(f\) is constant off that atom.
+
+For part~1, strict convexity of \(a\mapsto\log\E e^{a\log f}\) shows that
+\(F_r(u)<F_p(u)<1\) for \(0<u<1\), and direct differentiation shows that
+\(F_r\) decreases strictly away from \(0\) on each ray. Hence \(v(u)\) in
+\eqref{eq:Rm-formula} and the negative-correlation root exist uniquely, and
+the infimal thresholds are attained by continuity in \(\rho\).
+
+For part~2, assume \(p,r,m\in\mathbb Q\) with \(pr\ne0\), and let \(c\) be the
+stochastic endpoint for the chosen sign (\(1\) or \(1/b\)). If the threshold
+equals \(c\), it is rational. Otherwise let a sequence of tests have critical
+magnitudes \(a(u)<c\) tending to the threshold. Define the inverse
+\(F_r(\pm v)=F_p(u)\) (\(0<v<c\)) on the open interval where
+\(F_p(u)>F_r(\pm c)\) (interpreting the endpoint by continuity); it is
+differentiable because \(F_r'\ne0\) off \(0\), and \(a(u)=v/u\) wherever
+\(v/u<c\). Because \(F_r(v)\) is built from rational powers and arithmetic,
+adjoining its fractional powers gives a finite-dimensional field extension of
+\(\mathbb Q(v)\) (each root of degree \(k\) is spanned by its first \(k\)
+powers via polynomial division), yielding a nonzero polynomial relation
+\(A(v,F_r(v))=0\) over \(\mathbb Q\). Substituting \(F_p(u)\) in the second
+slot keeps the polynomial nonzero in \(v\) because \(F_p(u)\) is nonconstant
+on every open interval. Hence \(v=\pm u a(u)\) is algebraic over
+\(\mathbb Q(u,F_p(u))\), which is itself finite-dimensional over
+\(\mathbb Q(u)\). Multiplying the two finite spanning sets yields a nonzero
+polynomial \(P(u,a(u))=0\) over \(\mathbb Q\) holding on the open interval by
+analyticity. Divide out all powers of \(u\) and \(1-u\) from \(P\). If a
+minimizing sequence tends to \(u\to0\) or \(u\to1\), specialization yields a
+nonzero polynomial for the limiting threshold. Otherwise a subsequence
+converges to an interior minimizer \(u_0\in(0,1)\) with magnitude
+\(a_0<c\). If a factor depending solely on the second variable vanishes at
+\(a_0\), then \(a_0\) is algebraic. Otherwise pass to the square-free part
+\(Q(u,a)\) of \(P\) in \(u\) over \(\mathbb Q(a)\) and clear denominators.
+If \(a_0\) were transcendental, no nonzero coefficient or denominator in
+\(\mathbb Q[a]\) could vanish at \(a_0\); the identity \(Q(u,a(u))=0\) would
+hold near \(u_0\) with \(a'(u_0)=0\), forcing
+\(Q(u_0,a_0)=\partial_u Q(u_0,a_0)=0\), contradicting the B\'ezout identity
+\(U Q+V\partial_u Q=1\) over \(\mathbb Q(a)\).
+
+For part~3, on a positive array \(V(x,y)\), raising to the positive power
+\(p\) and applying concavity of \(N_{r/p,x}\) to the \(y\)-average of \(V^p\)
+proves the Minkowski interchange inequality
+\[
+  N_{r,x}\bigl(N_{p,y}(V)\bigr)\ge N_{p,y}\bigl(N_{r,x}(V)\bigr).
+\]
+Applying the one-coordinate bound inside \(N_{p,y}\), interchanging the means,
+and applying the other coordinate bound proves two-factor tensorization;
+induction and one-coordinate test functions finish part~3 (reorientation
+applies identically on products).
+\end{proof}
+
+\subsection{Gaussian value, strictness, and monotonicity in the least mass}\label{sec:balanced}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rev}, part 5]
+When \((1-p)(1-r)=1\), at \(\rho=G_*\) the curvature ratio \(Q(x)\) attains
+its global maximum \(1\) at \(x=1\) (from the proof of Lemma~\ref{lem:curv},
+since the derivative numerator vanishes at \(x=1\) and changes from positive
+to negative). Hence \(G''\le0\) everywhere, so \(G\le0\) everywhere and
+\eqref{eq:defect} holds for every \(m\), giving \(R_m=G_*\).
+
+When \((1-p)(1-r)<1\) in the oriented problem, at \(\rho=G_*\) we compute
+\[
+  G'''(1)=(1-p)\bigl((2-p)-G_*(2-r)\bigr)>0.
+\]
+For \(m<1/2\), the centered Bernoulli perturbation \((b,-1)\) has strictly
+positive third moment \(m b^3-(1-m)>0\), so the left side of \eqref{eq:defect}
+has a positive \(u^3\) term while the right side is \(O(u^4)\). Thus
+\(R_m<G_*\) strictly whenever \(m<1/2\).
+
+For the balanced case \(m=1/2\), we give a self-contained verification. Define
+\(\operatorname{Ent}(Y)=\E[Y\log Y]-(\E Y)\log(\E Y)\). On a uniform bit,
+\(\operatorname{Ent}(g^2)\le 2\operatorname{Var}(g)\) for every \(g>0\):
+normalizing \(\E g^2=1\) and writing \(g^2=1\pm z\) (\(0\le z<1\)), both sides
+vanish at \(z=0\) and have derivatives \(\operatorname{arctanh}z\) and
+\(z/\sqrt{1-z^2}\), with the latter larger by comparing derivatives once more.
+For any real \(a<1\), \(a\ne0\), integrating \(u^{a/2-1}\) between the two
+values \(x,y\) of \(f\) and applying Cauchy--Schwarz yields
+\[
+  (x^{a/2}-y^{a/2})^2
+  \le\frac{a^2}{4(1-a)}(x-y)(y^{a-1}-x^{a-1}),
+\]
+and hence
+\[
+  \E\bigl[f^{a-1}(\E f-f)\bigr]\ge\frac{2(1-a)}{a^2}\operatorname{Ent}(f^a).
+\]
+Along the semigroup \(f_\tau=T_{e^{-\tau}}f\) with
+\(a(\tau)=1-(1-p)e^{2\tau}\) (so \(a'=-2(1-a)\)), differentiating
+\(\log N_{a(\tau)}(f_\tau)\) gives
+\[
+  \frac{d}{d\tau}\log N_{a(\tau)}(f_\tau)
+  =\frac{\E\bigl[f_\tau^{a-1}(\E f_\tau-f_\tau)\bigr]
+    +(a'/a^2)\operatorname{Ent}(f_\tau^a)}{\E f_\tau^a}\ge0,
+\]
+passing continuously across \(a=0\). Integrating until \(a(\tau)=r\) yields
+\(R_{1/2}\ge G_*\), and the second-order expansion gives equality.
+
+Finally, assume \((1-p)(1-r)<1\) and let \(0<m<m'<1/2\). Because
+\eqref{eq:high-test}--\eqref{eq:agg} apply to any law with minimum atom at
+least \(m\), the equality characterization of part~4 forces every
+nonconstant Bernoulli test on \((m',1-m')\) at \(\rho=R_m\) to be strict,
+including the limit \(u\to1^-\) by continuity of \(D_p\) at \(0\) and of \(G\)
+there (since \(R_m<1\)). Moreover, \(\bigl(F_r(\rho u)-F_p(u)\bigr)/u^2\)
+extends continuously to \(u=0\) with value
+\(\frac{1-m'}{2m'}[(1-p)-\rho^2(1-r)]>0\) at \(\rho=R_m<G_*\). Being strictly
+positive on the compact interval \([0,1]\), this quotient remains positive for
+slightly larger \(\rho\), proving \(R_{m'}>R_m\). Together with
+\(R_{1/2}=G_*>R_m\), this proves strict monotonicity on \((0,1/2]\).
+\end{proof}
+
+\section{Optimal uniform constant and the finite-alphabet correction}\label{sec:uniform}
+
+Retain the oriented exponents \(0<p<1\), \(r<p\), \((1-p)(1-r)\le1\), and
+write \(G_\rho\) for \(G\) at correlation \(\rho\). Let
+\(R=\inf_{m\in(0,1/2]}R_m(p,r)\) be the largest nonnegative correlation valid
+for every finite probability law (and hence every product of simple resampling
+channels at correlation \(R\)).
+
+\begin{theorem}[Sharp uniform threshold and \(O(m)\) correction]\label{thm:uniform}
+In the self-dual case \((1-p)(1-r)=1\), we have \(R=G_*\). Otherwise there
+exists a unique pair \((R,x_*)\) with \(0<R<G_*\) and \(x_*>1\) solving
+\begin{equation}\label{eq:tangent}
+  G_R(x_*)=0,\qquad G_R'(x_*)=0.
+\end{equation}
+Moreover, as \(m\downarrow0\),
+\begin{equation}\label{eq:m-corr}
+  R_m=R+m\,\frac{(p-r)D_p(x_*)^2-G_R''(1)(x_*-1)^2}
+    {2(x_*-1)\bigl[1-(1+R(x_*-1))^{r-1}\bigr]}+O_{p,r}(m^2).
+\end{equation}
+In particular, on uniform \(q\)-ary alphabets (\(m=1/q\)), the coefficient of
+\(1/q\) is strictly positive whenever \((1-p)(1-r)<1\).
+\end{theorem}
+
+\begin{proof}
+For \(0\le\rho\le G_*\), we first show that \(\rho\) is uniformly admissible
+if and only if \(G_\rho(x)\le0\) for all \(x>1\). Sufficiency follows from
+Lemma~\ref{lem:curv} (which gives \(G_\rho(x)\le0\) on \((0,1]\)) and
+\eqref{eq:defect} (as \(E\ge0\)). Conversely, testing a value \(x>1\) of mass
+\(m\) against \(y=1-m(x-1)/(1-m)\) and dividing \eqref{eq:defect} by \(m\)
+leaves \(G_\rho(x)+O(m)\le O(m)\), because \(G_\rho(y)=O(m^2)\) and
+\(E(m D_p(x)+(1-m)D_p(y))=O(m^2)\). Letting \(m\downarrow0\) yields
+\(G_\rho(x)\le0\) for all \(x>1\), and testing any fixed \(\rho\in(R,G_*)\)
+also confirms \(R_m\to R\).
+
+For small \(\rho>0\), substituting \(z=\rho x/(1-\rho)\) in the curvature
+ratio \(Q(x)\) bounds it by a constant times \(\rho^p(1-\rho)^{r-p}\), because
+\(z^{2-p}/(1+z)^{2-r}\) is bounded on \((0,\infty)\). Hence \(Q<1\) globally
+for small \(\rho>0\), proving \(R>0\). Off the self-dual line, the cubic
+derivative \(G_{G_*}'''(1)>0\) forces \(R<G_*\), and feasibility at \(R\)
+follows by continuity. For \(\rho\) in a compact neighborhood of \(R\) inside
+\((0,G_*)\), we have \(G_\rho''(1)<0\) (strict negativity just above \(1\))
+and \(G_\rho(x)/x\to\rho-1<0\) uniformly as \(x\to\infty\). If \(G_R\) had
+no zero on \((1,\infty)\), compactness would allow a larger admissible
+\(\rho\), so \(G_R\) must attain a stationary maximum zero \(x_*>1\).
+
+By the derivative test in Lemma~\ref{lem:curv}, on \((1,\infty)\) the ratio
+\(Q(x)\) increases to a single peak and then decreases to \(0\). Thus
+\(G_\rho''\) on \((1,\infty)\) either stays nonpositive or has sign pattern
+\((-,+,-)\). Together with \(G_\rho(1)=G_\rho'(1)=0\) and
+\(G_\rho'(\infty)=\rho-1<0\), a stationary zero above \(1\) can occur only at
+the unique strict local maximum following a negative minimum, with
+\(G_\rho''(x_*)<0\) and \(G_\rho(x)<0\) for all \(x\in(1,\infty)\setminus\{x_*\}\).
+Consequently every solution of \eqref{eq:tangent} is feasible. Because
+\[
+  \partial_\rho G_\rho(x)
+  =(x-1)\bigl[1-(1+\rho(x-1))^{r-1}\bigr]>0
+  \qquad(\rho>0,\;x>1),
+\]
+the pair \((R,x_*)\) is unique.
+
+To prove \eqref{eq:m-corr}, set \(y=1-m(x-1)/(1-m)\) for \(1<x<1/m\) and
+define the scaled Bernoulli residual
+\[
+  P_m(\rho,x)=G_\rho(x)+\frac{1-m}{m}G_\rho(y)
+    -\frac{1}{m}E\bigl(m D_p(x)+(1-m)D_p(y)\bigr).
+\]
+Feasibility at mass \(m\) means \(P_m(\rho,x)\le0\) for all \(x\in(1,1/m)\).
+Since \(P_m(\rho,x)\le G_\rho(x)\) by Lemma~\ref{lem:curv} and \(E\ge0\), for
+\(\rho\) near \(R\) any nonnegative value of \(P_m(\rho,x)\) must lie in a
+fixed compact neighborhood \(I\) of \(x_*\) strictly inside \((1,1/m)\). At
+\(\rho=R_m\), continuity forces \(\max_{x\in I}P_m(R_m,x)=0\). Uniformly on
+\(I\), Taylor expansion gives
+\[
+  P_m(\rho,x)=G_\rho(x)-m C_\rho(x)+O(m^2),\qquad
+  C_\rho(x)=\frac{1}{2}\bigl[(p-r)D_p(x)^2-G_\rho''(1)(x-1)^2\bigr],
+\]
+and the same estimate holds after differentiating once in \(x\). Evaluating
+at \(x_*\) and using \(\partial_\rho G_R(x_*)>0\) yields
+\(0\le R_m-R=O(m)\). Any maximizer \(x_m\in I\) satisfies \(x_m\to x_*\) and
+\(\partial_x P_m(R_m,x_m)=0\), whence \(G_R'(x_m)=O(m)\) and therefore
+\(x_m-x_*=O(m)\) because \(G_R''(x_*)<0\). Expanding
+\(P_m(R_m,x_m)=0\) to first order in \(m\) and \((R_m-R)\) gives
+\eqref{eq:m-corr}, and both terms in \(2C_R(x_*)\) are strictly positive.
+\end{proof}
+
+\subsection{An exact opposite-sign example: \texorpdfstring{\((p,r)=(1/2,-1/2)\)}{(p,r)=(1/2,-1/2)}}\label{sec:example}
+
+Take \(p=1/2\) and \(r=-1/2\) (already oriented since
+\((1-p)(1-r)=3/4<1\), with \(G_*=1/\sqrt{3}\)). For \(x>1\) and \(\rho>0\),
+set \(z=\sqrt{1+\rho(x-1)}>1\). Direct algebra gives
+\[
+  D_{1/2}(x)=(\sqrt{x}-1)^2,\qquad
+  D_{-1/2}(z^2)=(z-1)^2\!\left(1+\frac{2}{z}\right).
+\]
+The uniform condition \(G_\rho(x)\le0\) becomes
+\(\sqrt{x}\ge 1+(z-1)\sqrt{1+2/z}\). Set \(u=\sqrt{1+2/z}\in(1,\sqrt{3})\),
+so \(z=2/(u^2-1)\) and \(x=1+(z^2-1)/\rho\). Solving for \(\rho\) gives the
+exact uniform constant
+\[
+  R=\min_{1<u<\sqrt{3}}\frac{1+u^2}{-u^4+2u^3+3u^2-2u}.
+\]
+The denominator equals \((u^2-1)(2u+(z-1)u^2)>0\) on \((1,\sqrt{3})\). The
+numerator of the derivative of this rational function is \(2P(u)\), where
+\[
+  P(u)=u^5-u^4+2u^3-4u^2-3u+1.
+\]
+Setting \(v=u-1>0\) transforms \(P(1+v)\) into
+\(-4-4v+6v^2+8v^3+4v^4+v^5\); dividing by \(v\) yields a strictly increasing
+function on \(v>0\), so \(P\) has a unique root \(u_*>1\). Evaluating in exact
+rational arithmetic gives \(P(1.6994537351)<0<P(1.6994537352)\), and
+substituting this interval term by term into the numerator and denominator
+proves
+\[
+  \boxed{0.5768174<R<0.5768175.}
+\]
+Even if the universal class is restricted to uniform alphabets of arbitrary
+finite size \(q\) (\(m=1/q\)), this threshold remains sharp by the necessity
+proof of Theorem~\ref{thm:uniform}.
+
+An explicit finite counterexample violating the upper endpoint
+\(\rho=5768175/10^7\) lives on the uniform alphabet of \(100\,000\) letters
+(\(m=10^{-5}\)). Set
+\[
+  u=\frac{169945}{10^5},\qquad
+  z=\frac{2}{u^2-1},\qquad
+  x=1+\frac{z^2-1}{\rho},\qquad
+  y=\frac{1-mx}{1-m},
+\]
+and assign value \(x\) to one letter and \(y\) to the remaining \(99\,999\)
+letters. Then \(0<y<1<x\) and \(\E f=1\). At \((p,r)=(1/2,-1/2)\), the reverse
+hypercontractive inequality requires
+\[
+  \bigl(m\sqrt{x}+(1-m)\sqrt{y}\bigr)
+  \left(\frac{m}{z}+\frac{1-m}{\sqrt{1+\rho(y-1)}}\right)\le1.
+\]
+Using the exact integer-square-root lower bound
+\(L(v)=10^{-30}\lfloor\sqrt{\lfloor 10^{60}v\rfloor}\rfloor\) on the two
+numerator roots and \(L+10^{-30}\) on the denominator root, the verifier
+proves in exact rational arithmetic that the left-hand side exceeds
+\(1+10^{-14}\).
+
+\section{Reproducibility and scope}\label{sec:repro}
+
+Run \code{python3 -I -B verify\_coding\_mgl.py} on Linux with Python~3.10 or
+later. The script uses only the Python standard library, performs all checks
+in exact integer, rational, or outward-enclosed arithmetic, and enforces soft
+and hard \code{RLIMIT\_AS} limits of at most \(235\,000\,000\) bytes (retaining
+any smaller preexisting cap). A reference run completes \(88\,949\) checks
+with \(0\) failures and exits with status zero.
+
+Specifically, the verifier checks:
+\begin{itemize}
+\item exhaustive enumeration of all \(q\)-ary words for \((q,n)\) through
+\((2,9)\), \((3,6)\), and \((4,5)\) with deletion counts through \(4,3,3\),
+verifying greedy and rightmost burst representatives, exact column degrees
+\(\lambda\), mismatch histograms, binary VT, and \(q\)-ary differential VT
+checksums;
+\item independent computation of operator logarithm rows via subsequence
+chains versus labeled deletion-time surjections, disconnected-set
+cancellation, exact padded local window differences, output-statistic
+changes, finite Neumann telescoping identities, and repaired covers;
+\item exact rational verification of all width, composition, and tail
+inequalities in Theorem~\ref{thm:del} through \(t=12\) and the explicit
+\(n=2^{20}\) and \(n=2^{24}\) finite comparisons;
+\item exact verification of exponent orientation, curvature ratios, discrete
+convex aggregation \eqref{eq:agg}, the quintic \(P(u)\) and its isolating
+interval, the enclosure \(0.5768174<R<0.5768175\), the \(100\,000\)-letter
+strict finite violation, and multi-atom reverse norm samples.
+\end{itemize}
+The universal asymptotic and infinite-family claims are established by the
+analytic proofs in Sections~\ref{sec:del}--\ref{sec:uniform}.
+
+\section*{Acknowledgments}
+AI tools assisted with the mathematical analysis, software implementation, and
+manuscript preparation. Two distinct AI model families independently audited
+all mathematical proofs and finite computational certificates reported in this
+preprint.
+
+\begin{thebibliography}{19}
+\bibitem{BKRS}
+S. Babu, A. Krishnamoorthy, R.~M. Roth, and P.~H. Siegel.
+Analysis of differential Varshamov--Tenengolts codes.
+In \emph{Proc. IEEE Int. Symp. Information Theory (ISIT)} (2025).
+
+\bibitem{BGZ}
+J. Brakensiek, V. Guruswami, and S. Zbarsky.
+Efficient low-redundancy codes for correcting multiple deletions.
+\emph{IEEE Trans. Inform. Theory} \textbf{64} (2018), 3403--3410.
+\arxiv{1507.06175}.
+
+\bibitem{Cao}
+M. Cao et~al.
+Forward hypercontractivity for discrete channels.
+Preprint (March 2026). \arxiv{2602.17248}.
+
+\bibitem{Colle}
+A. Coll\'e.
+Public formalization of general \(q\)-ary single-deletion upper bounds.
+\url{https://mathematics.distributed.systems/problems/open-fourier-coding-information.html}.
+
+\bibitem{CK}
+D. Cullina and N. Kiyavash.
+An improvement to Levenshtein's upper bound on the cardinality of deletion
+correcting codes.
+\emph{IEEE Trans. Inform. Theory} \textbf{62} (2016), 4458--4469.
+\doi{10.1109/TIT.2016.2565578}. \arxiv{1405.1464}.
+
+\bibitem{EnGad}
+E. En Gad.
+Existence bounds for two-deletion correcting codes.
+Preprint v2 (October 18, 2026). \arxiv{2609.19493v2}.
+
+\bibitem{FVY}
+A. Fazeli, A. Vardy, and E. Yaakobi.
+Generalized sphere packing bound.
+\emph{IEEE Trans. Inform. Theory} \textbf{61} (2015), 2313--2334.
+
+\bibitem{GSY}
+R. Gabrys, S. Singhvi, and E. Yaakobi.
+Efficient codes correcting two binary edits.
+Preprint (November 2026). \arxiv{2611.04023}.
+
+\bibitem{Kripner}
+J. Kripner et~al.
+A least-atom theorem for forward hypercontractivity.
+Preprint (November 2026).
+\url{https://hexagonmath.org/pdf/2611.00051v1}.
+
+\bibitem{KK}
+A.~A. Kulkarni and N. Kiyavash.
+Nonasymptotic upper bounds for deletion correcting codes.
+\emph{IEEE Trans. Inform. Theory} \textbf{59} (2013), 5115--5130.
+\arxiv{1211.3128}.
+
+\bibitem{MOS}
+E. Mossel, K. Oleszkiewicz, and A. Sen.
+On reverse hypercontractivity.
+\emph{Geom. Funct. Anal.} \textbf{23} (2013), 1062--1097.
+\arxiv{1108.1210}.
+
+\bibitem{NCS}
+T.~T. Nguyen, K. Cai, and P.~H. Siegel.
+Differential Varshamov--Tenengolts codes with efficient encoding.
+\emph{IEEE Trans. Inform. Theory} \textbf{70} (2024).
+\arxiv{2212.10721}.
+
+\bibitem{SWGY}
+C. Schoeny, A. Wachter-Zeh, R. Gabrys, and E. Yaakobi.
+Codes correcting a burst of deletions or insertions.
+\emph{IEEE Trans. Inform. Theory} \textbf{63} (2017), 1971--1985.
+\arxiv{1602.06820}.
+
+\bibitem{SRB}
+J. Sima, N. Raviv, and J. Bruck.
+Two deletion correcting codes from indicator vectors.
+\emph{IEEE Trans. Inform. Theory} \textbf{66} (2020), 2375--2391.
+\arxiv{1806.09240}.
+
+\bibitem{SLZG}
+Y. Sun, Y. Lu, Y. Zhang, and G. Ge.
+Optimal redundancy codes for a burst of deletions.
+\emph{IEEE Trans. Inform. Theory} \textbf{71} (2025).
+\arxiv{2403.11750}.
+
+\bibitem{XC}
+M. Xie and B. Chen.
+Nonbinary codes correcting two edits.
+Preprint (November 2026). \arxiv{2611.16835}.
+
+\bibitem{Yasunaga}
+K. Yasunaga.
+Improved bounds for multiple-deletion correcting codes.
+\emph{Des. Codes Cryptogr.} \textbf{92} (2024).
+\doi{10.1007/s10623-023-01342-1}.
+
+\bibitem{YG}
+Z. Ye and G. Ge.
+Codes correcting a burst of at most \(t\) deletions.
+Preprint (October 2026). \arxiv{2610.05696}.
+\end{thebibliography}
+\end{document}
+

@@ -1,7 +1,7 @@
 # Replay Instructions: Zero-error codes, two theta numbers and rigidity of fractional Haemers bounds
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25240450](https://doi.org/10.5281/zenodo.25240450) (Concept DOI [10.5281/zenodo.25240449](https://doi.org/10.5281/zenodo.25240449))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261402](https://doi.org/10.5281/zenodo.25261402) (Concept DOI [10.5281/zenodo.25240449](https://doi.org/10.5281/zenodo.25240449))
 
 ## Standalone Exact Verification
 

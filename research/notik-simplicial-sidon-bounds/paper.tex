@@ -1,0 +1,1253 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{mathrsfs}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.14}
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Strict Cube Bandwidth Bounds and Higher Convolution Minima},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={distinct subset sums, Harper bandwidth, simplicial order, self-convolution energy, Paley-Wiener spaces, Sidon sets, $B_h$ sets}
+}
+
+\title[Strict Cube Bandwidth Bounds and Higher Convolution Minima]{Strict Cube Bandwidth Bounds and Higher Convolution Minima}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{15 December 2026}
+
+\subjclass[2020]{Primary 11B13; Secondary 05D05, 42A05}
+\keywords{distinct subset sums, Harper bandwidth, simplicial order, self-convolution energy, Paley-Wiener spaces, Sidon sets, $B_h$ sets}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite rational certificate for cube bandwidths, convolution minima, and $B_h$ Sidon bounds is verified independently by the bundled standalone Python script \texttt{verify\_analysis\_nt.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish three results in additive combinatorics and harmonic analysis.
+First, for every \(n\ge6\), any positive real weights whose subset sums are
+pairwise separated by at least one have largest weight at least \(1+H_n\),
+where \(H_n=\sum_{j=0}^{n-1}\binom{j}{\lfloor j/2\rfloor}\) is the Harper
+bandwidth threshold of the \(n\)-cube. This settles a conjecture of Notik and
+improves the general integer distinct-subset-sum lower bound by one. The proof
+combines shifted-down section uniqueness at critical simplicial cuts, a
+real-to-integer rounding reduction, and a finite tiling obstruction across 49
+consecutive positions that lifts uniformly to all dimensions \(n\ge8\).
+Second, for probability measures on a unit interval, the \(k\)-fold
+self-convolution energy satisfies \(\sqrt{\pi k}\,M_k>1\) for every \(k\ge2\),
+and we determine the exact second-order asymptotic expansion with
+\(O((\log^2 k)/k^2)\) remainder both for positive measures and for the full
+Paley--Wiener point-evaluation problem, answering a question of Eriksson.
+Third, exact integer-polynomial primal and dual certificates at grid size 2048
+yield rigorous rational enclosures for the convolution energies at orders
+\(3\le k\le8\) and strictly sharpen explicit upper bounds for the twelve
+higher-order Sidon densities \(\sigma_5,\ldots,\sigma_{16}\).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+This preprint proves three results: a strict improvement of the Harper
+bandwidth lower bound for separated subset sums in every dimension \(n\ge6\),
+a universal strict inequality and exact second-order asymptotic expansion for
+higher self-convolution energies and bandlimited point-evaluation constants,
+and exact rational finite-order enclosures that tighten upper bounds for
+higher-order Sidon sets.
+
+\subsection{Separated subset sums and cube bandwidth}
+
+Let \(f_{\R}(n)\) be the infimum of the largest weight \(x_n\) over real
+tuples \(0<x_1<\cdots<x_n\) whose \(2^n\) subset sums differ pairwise by at
+least \(1\), and let \(f_{\Z}(n)\) be the corresponding minimum over positive
+integers with distinct subset sums. Following Erd\H{o}s's distinct-subset-sum
+problem, Aliev \cite{Aliev} obtained a lower bound with leading factor
+\(\sqrt{3/(2\pi)}\) on \(2^n/\sqrt{n}\), and Dubroff, Fox, and Xu \cite{DFX}
+proved the central binomial lower bound with leading factor \(\sqrt{2/\pi}\);
+see also Steinerberger \cite{Steinerberger} for an analytic approach and
+Hasratyan and Ruszink\'o \cite{HR} for twice the preceding dimension's central
+binomial coefficient. Costa and Della Fiore \cite{CDF} established the
+cube-bandwidth lower bound
+\[
+  f_{\Z}(n)\ge H_n,
+  \qquad H_n=\sum_{j=0}^{n-1}\binom{j}{\lfloor j/2\rfloor},
+\]
+with relative \(1/n\) corrections \(5/12\) and \(7/12\) for even and odd \(n\)
+against the leading scale. Notik \cite{Notik} certified the real minima
+through \(n=8\), recorded the integer minima \(1,2,4,7,13,24,44,84,161,309\)
+for \(1\le n\le10\) (see also \cite{OEIS}), and posed the conjecture that
+\(f_{\R}(n)\ge H_n+1\) for all \(n\ge6\) \cite[Section~7, item~4]{Notik}.
+Malek \cite{Malek} obtained \(f_{\R}(9)\ge149\), and Schubr \cite{Schubr}
+reported \(152\le f_{\R}(9)\le161\) while clarifying Malek's reduction from
+reals to integers. For \(n=11\), Shen \cite{Shen} studied replacements in the
+construction with maximum \(594\).
+
+\begin{theorem}[Separated subset sums]\label{thm:A}
+Let \(0<x_1<\cdots<x_n=M\) be real numbers. If the sums over distinct subsets
+of \(\{1,\ldots,n\}\) differ by at least \(1\), then
+\[
+  M\ge H_n+1\qquad\text{for every }n\ge6.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:A} proves \cite[Section~7, item~4]{Notik} and improves the
+general integer lower bound by one in every dimension \(n\ge6\), giving for
+instance \(275\le f_{\Z}(10)\le309\), \(527\le f_{\Z}(11)\le594\), and
+\(989\le f_{\Z}(12)\le1157\) (the leading asymptotic constant is unchanged).
+The proof in Section~\ref{sec:notik} builds on the critical-prefix and rounding
+framework of Malek and Schubr, adding a structural tiling constraint: between
+consecutive equality cuts of the closed neighborhood, the newly added
+neighborhood vertices must be partitioned by the actual translates of new
+parents. The multiplicities of tile sizes are forced by shifted-down section
+uniqueness, and four top weights suffice to reach a contradiction across a
+49-position window that lifts identically from dimensions \(8\) and \(9\) to
+every \(n\ge8\).
+
+\subsection{Higher convolution energies and bandlimited point evaluation}
+
+For probability measures \(\mu\) supported on a unit interval, define the
+\(k\)-fold self-convolution energy
+\[
+  M_k=\inf_{\mu}\|\mu^{*k}\|_2^2,
+\]
+taking the energy to be infinite if \(\mu^{*k}\) has no \(L^2\) density. With
+the Fourier convention \(\widehat{\mu}(t)=\int e^{2\pi\mathrm{i}ty}\,d\mu(y)\)
+for measures on \([-1/2,1/2]\), Plancherel's identity identifies \(M_k\) with
+\(J_{2k}^+\), where for real \(p\ge2\),
+\[
+  J_p^+=\inf_{\mu\text{ probability}}\int_{\R}|\widehat{\mu}(t)|^p\,dt,
+  \qquad
+  J_p=\inf_{F(0)=1,\;F\in PW^p}\int_{\R}|F(t)|^p\,dt.
+\]
+Here \(PW^p\) is the Paley--Wiener space of continuous \(L^p(\R)\) functions
+with distributional spectrum in \([-1/2,1/2]\) (the type-\(\pi\)
+normalization), so \(J_p=1/\mathscr{C}_p\) in the point-evaluation convention
+of Brevig, Chirre, Ortega-Cerd\`a, and Seip \cite{BCOS} (see also the survey
+\cite{SeipICM}), who obtained a two-sided estimate of order \((\log p)/\sqrt{p}\)
+for the deficit \(\sqrt{\pi p/2}-\mathscr{C}_p\). Eriksson \cite{Eriksson}
+bracketed \(\sqrt{\pi k}\,M_k\) between \(1-1/(8k)+O(k^{-2})\) and
+\(1+O(\sqrt{(\log k)/k})\) and asked whether \(\sqrt{\pi k}\,M_k>1\) holds for
+all \(k\ge2\) and what its precise second-order asymptotic behavior is
+\cite[Section~7]{Eriksson}.
+
+\begin{theorem}[Higher convolution asymptotics]\label{thm:B}
+For every real \(p\ge4\),
+\[
+  J_p^+\ge J_p>\sqrt{\frac{2}{\pi p}}.
+\]
+In particular \(\sqrt{\pi k}\,M_k>1\) for every integer \(k\ge2\). Moreover,
+for either \(J=J_p\) or \(J=J_p^+\), as \(p\to\infty\),
+\begin{equation}\label{eq:thmB}
+  \sqrt{\frac{\pi p}{2}}\,J
+  =1+\frac{1}{p}\left(\frac{\log(\pi^2 p)+1}{3}
+    -\frac{4}{\pi^2}\zeta'(2)-\frac{1}{4}\right)
+    +O\!\left(\frac{\log^2 p}{p^2}\right),
+\end{equation}
+where \(-\zeta'(2)=\sum_{j\ge1}(\log j)/j^2\). Equivalently, for integer
+\(k\ge2\),
+\[
+  \sqrt{\pi k}\,M_k
+  =1+\frac{\log(2\pi^2 k)+1}{6k}
+    -\frac{2\zeta'(2)}{\pi^2 k}-\frac{1}{8k}
+    +O\!\left(\frac{\log^2 k}{k^2}\right),
+\]
+and in the point-evaluation deficit \(\sqrt{\pi p/2}-\mathscr{C}_p\) the
+exact leading coefficient on the scale \((\log p)/\sqrt{p}\) is
+\(\sqrt{\pi/2}/3\).
+\end{theorem}
+
+Writing the \(1/k\) correction in \(\sqrt{\pi k}\,M_k\) as
+\((\log k)/(6k)+C/k\), we also certify in Section~\ref{sec:asymp} the exact
+rational enclosure
+\[
+  0.72875477
+  <C=\frac{1+\log(2\pi^2)}{6}-\frac{2\zeta'(2)}{\pi^2}-\frac{1}{8}
+  <0.72875488.
+\]
+
+\subsection{Finite-order enclosures and higher-order Sidon sets}
+
+For an integer \(h\ge2\) and \(X\ge1\), let \(F_h(X)\) denote the largest size
+of a \(B_h\) subset of \(\{1,\ldots,X\}\), meaning all unordered \(h\)-term
+sums (repetitions permitted) are distinct, and define the upper density
+constant
+\[
+  \sigma_h=\limsup_{X\to\infty}\frac{F_h(X)}{X^{1/h}}.
+\]
+Green \cite{Green} linked \(B_3\) and \(B_4\) upper bounds to the squared
+\(L^2\) energy \(\mu_2^2\) for \(k=2\). White \cite{White} obtained
+\(0.574635728\le\mu_2^2\le0.574643711\), and Rechnitzer \cite{Rechnitzer}
+narrowed \(\mu_2^2\) to 128 common digits beginning
+\(0.57463960715151959272\), giving \(\sigma_3\le(2/\mu_2^2)^{1/3}<1.515462\)
+and \(\sigma_4\le(4/\mu_2^2)^{1/4}<1.624300\) via the transfer argument of
+Section~\ref{sec:finite}. For general \(h\), Johnston, Tait, and Timmons
+\cite{JTT} proved the asymptotic upper factor \(\sqrt{\pi h/2}(1+O(h^{-1/3}))\)
+after factoring out the factorials in \(\sigma_h^h\), and Eriksson
+\cite{Eriksson} gave explicit finite-order enclosures for \(M_3,\ldots,M_8\)
+and explicit upper bounds for \(\sigma_5,\ldots,\sigma_{16}\).
+
+\begin{theorem}[Finite orders and Sidon upper ceilings]\label{thm:C}
+The exact rational endpoints in Table~\ref{tab:Mk} form open intervals
+containing \(M_k\) for \(3\le k\le8\), and the exact rational ceilings in
+Table~\ref{tab:sigma} satisfy \(\sigma_h<q_h\) strictly for every
+\(5\le h\le16\). All six energy intervals and all twelve density ceilings
+strictly improve the explicit table in \cite[Table~1 and Theorem~1.1]{Eriksson}.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Rigorous open rational enclosures for \(M_k\) (\(3\le k\le8\)),
+compared with \cite[Table~1]{Eriksson}.}\label{tab:Mk}
+\small
+\begin{tabular}{@{}c l r r@{}}
+\toprule
+\(k\) & Prior interval for \(M_k\) & New lower & New upper\\
+\midrule
+3 & \([0.42415,\;0.42885]\) & 0.42803748 & 0.42821397\\
+4 & \([0.34981,\;0.35240]\) & 0.35164273 & 0.35179001\\
+5 & \([0.30236,\;0.30451]\) & 0.30380370 & 0.30393262\\
+6 & \([0.26947,\;0.27124]\) & 0.27057684 & 0.27069291\\
+7 & \([0.24501,\;0.24653]\) & 0.24590825 & 0.24601469\\
+8 & \([0.22589,\;0.22735]\) & 0.22672343 & 0.22682236\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Proved strict upper ceilings for \(\sigma_h\) (\(5\le h\le16\)),
+compared with \cite[Theorem~1.1]{Eriksson}. No matching lower constructions
+are claimed.}\label{tab:sigma}
+\small
+\begin{tabular}{@{}r r r @{\qquad\qquad} r r r@{}}
+\toprule
+\(h\) & Prior ceiling & Proved ceiling & \(h\) & Prior ceiling & Proved ceiling\\
+\midrule
+5  & 1.95134 & 1.9477800 & 11 & 3.16626 & 3.1650744\\
+6  & 2.09635 & 2.0931650 & 12 & 3.33949 & 3.3383449\\
+7  & 2.36322 & 2.3614575 & 13 & 3.56109 & 3.5600883\\
+8  & 2.52391 & 2.5222615 & 14 & 3.73722 & 3.7362408\\
+9  & 2.76756 & 2.7660919 & 15 & 3.95578 & 3.9521218\\
+10 & 2.93619 & 2.9347895 & 16 & 4.13378 & 4.1302044\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, \(\sigma_5^5\le12/0.42803748<28.035\), down from \(28.2918\) in
+\cite{Eriksson}. As an independent external check on hidden precision,
+evaluating formula~(8) of \cite{Eriksson} on its archived certificate arrays
+yields lower scores starting with \(0.4241518\), \(0.3498116\), \(0.3023647\),
+\(0.2694726\), \(0.2450154\), and \(0.2258993\) for \(k=3,\ldots,8\).
+
+All infinite-dimensional, analytic, and all-dimension induction arguments are
+proved in full in Sections~\ref{sec:notik}--\ref{sec:finite}. The finite
+parts of the proofs (base cube neighborhoods, small-dimension integer
+exclusions, the 49-position tiling search, the constant-term enclosure, and
+all exact polynomial-power rational inequalities) are checked by the
+standalone standard-library verifier \code{verify\_analysis\_nt.py} described
+in Section~\ref{sec:repro}.
+
+\section{A strict bandwidth bound for separated subset sums}\label{sec:notik}
+
+We prove Theorem~\ref{thm:A}. Throughout this section write
+\([n]=\{1,\ldots,n\}\).
+
+\subsection{Cube facts and equality in a section}\label{sec:cube-facts}
+
+Vertices of the \(n\)-cube are subsets of \([n]\), edges flip one bit, and
+\(N(P)\) denotes the closed neighborhood of a family \(P\). Simplicial order
+sorts subsets by cardinality and, within a cardinality, places the subset
+containing the first differing index earlier. Write \(I_n(r)\) for its first
+\(r\) vertices and \(\nu_n(r)=|N(I_n(r))|\).
+
+\begin{lemma}[Harper's theorem and section uniqueness]\label{lem:harper}
+For every family \(P\subseteq 2^{[n]}\), one has \(|N(P)|\ge\nu_n(|P|)\).
+Moreover, if \(P\) is shifted down (closed under deletions and under replacing
+any element by a smaller unused element) and achieves equality
+\(|N(P)|=\nu_n(|P|)\), then for every \(j\in[n]\) the number of vertices of
+\(P\) contained in \([j]\) equals the corresponding count in \(I_n(|P|)\). In
+particular, the histogram of largest elements in \(P\) agrees with that of
+\(I_n(|P|)\).
+\end{lemma}
+
+\begin{proof}
+For any nonempty proper prefix \(I_n(r)\), the closed neighborhood consists of
+whole initial levels together with an initial segment of the next level.
+Indeed, the earliest predecessor of a nonempty set is obtained by deleting its
+largest element, and these earliest predecessors are nondecreasing in
+simplicial order. Thus neighborhoods of prefixes are prefixes; the same holds
+trivially for the empty and full prefixes.
+
+We prove \(|N(P)|\ge\nu_n(|P|)\) by induction on \(n\), the cases \(n\le2\)
+being immediate by checking sizes. Given a coordinate, split \(P\) into its
+two sections \(U,V\) and replace each section simultaneously by the simplicial
+prefix of the same size in the \((n-1)\)-cube. The original neighborhood
+sections are \(N(U)\cup V\) and \(N(V)\cup U\). Because prefixes are nested,
+each new union has the larger of the two new section sizes, hence by induction
+is no larger than before. Each strict change decreases the sum of simplicial
+ranks, so the process terminates with all coordinate sections initial.
+
+Suppose a terminal family has an inversion: an earlier missing vertex and a
+later present vertex. They cannot agree on any coordinate, since otherwise
+they would share a section; hence they form a complementary pair. No vertex
+can lie strictly between them in simplicial order, because it would create a
+second inversion with one of the two. Since complementation reverses
+simplicial order, the pair must be the unique middle pair. In dimension
+\(2m+1\) this swaps the last \(m\)-set for the first \((m+1)\)-set. All levels
+through \(m+1\) remain covered because every \((m+1)\)-set has at least two
+predecessors and the missing \(m\)-set has a smaller neighbor. In dimension
+\(2m\) (\(m\ge2\)), the original middle prefix contains all sets of size below
+\(m\) and all \(m\)-sets containing \(1\). After the swap, every \((m+1)\)-set
+containing \(1\) still has a predecessor containing \(1\), as there are
+\(m\ge2\) choices to delete an element different from \(1\), and lower levels
+remain covered. This proves \(|N(P)|\ge\nu_n(|P|)\).
+
+Now let \(P\) be shifted down of size \(r\), and split off the largest
+coordinate \(n\): let \(U\) consist of the sets in \(P\) omitting \(n\), and
+let \(V\) consist of \(S\setminus\{n\}\) for \(S\in P\) containing \(n\).
+Because \(P\) is shifted down, deleting \(n\) or replacing \(n\) by any
+smaller unused index keeps membership in \(P\), so \(N(V)\subseteq U\).
+Writing \(u=|U|\), it follows that
+\[
+  |N(P)|=|N(U)|+u,\qquad \nu_{n-1}(r-u)\le u.
+\]
+Among integers \(0\le u\le 2^{n-1}\) with \(0\le r-u\le 2^{n-1}\) and
+\(\nu_{n-1}(r-u)\le u\), let \(u_0\) be the smallest. Taking the two initial
+sections of sizes \(u_0\) and \(r-u_0\) produces a family of size \(r\) whose
+closed neighborhood has size \(\nu_{n-1}(u_0)+u_0\), by nesting of prefixes.
+Conversely, \(u+\nu_{n-1}(u)\) increases strictly with \(u\) since prefixes
+are nested. Since \(I_n(r)\) is itself shifted down and minimizes \(|N(P)|\),
+every shifted-down minimizer \(P\) must satisfy \(u=u_0\), and its section
+\(U\) must again be a shifted-down minimizer in dimension \(n-1\). Iterating
+this splitting on the remaining coordinates proves the lemma.
+\end{proof}
+
+Both simplicial prefixes and increasing-weight prefixes are shifted down, so
+Lemma~\ref{lem:harper} applies to every minimizing cut in weight order.
+
+\subsection{Critical cuts in all dimensions}\label{sec:critical-cuts}
+
+Let \(A(n,l)=\sum_{0\le j<l}\binom{n}{j}\) and set
+\[
+  D_n(l,t)=\nu_n\bigl(A(n,l)+t\bigr)-A(n,l)-t.
+\]
+At the levels used below, \(D_n(l,t)\) equals \(\binom{n}{l}-t\) plus the
+upper shadow size of the first \(t\) sets of size \(l\) in simplicial order.
+Splitting level \(l\) into the \(\binom{n-1}{l-1}\) sets containing \(1\) and
+the \(\binom{n-1}{l}\) sets omitting \(1\) yields the exact recurrences
+\begin{align}
+  D_n(l,t)
+  &=\binom{n-1}{l}+D_{n-1}(l-1,t)
+   &&\Bigl(0\le t\le\binom{n-1}{l-1}\Bigr),\label{eq:lift-odd}\\
+  D_n\!\left(l,\binom{n-1}{l-1}+t\right)
+  &=\binom{n-1}{l}+D_{n-1}(l,t)
+   &&\Bigl(0\le t\le\binom{n-1}{l}\Bigr).\label{eq:lift-even}
+\end{align}
+Indeed, in the first block every upper-shadow set contains \(1\), while in the
+second block all upper-shadow sets containing \(1\) have already appeared.
+
+Index ranks starting at \(1\). Begin with \(r_6=14\) at level \(l=2\). Lift
+from dimension \(2m\) to \(2m+1\) via \eqref{eq:lift-odd} at level \(m\), and
+from dimension \(2m-1\) to \(2m\) via \eqref{eq:lift-even} at level \(m-1\).
+These lifts add \(A(2m,m)\) and \(A(2m-1,m-1)\), respectively, to the rank,
+and each adds exactly \(\binom{n-1}{\lfloor(n-1)/2\rfloor}=H_n-H_{n-1}\) to
+the boundary size. Put \(W_n=2^n+1-2r_n-H_n\). Direct enumeration gives
+Table~\ref{tab:base-ranks}.
+
+\begin{table}[htbp]
+\centering
+\caption{Base critical ranks, Harper boundaries, and reflection margins.}\label{tab:base-ranks}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(n\) & \(r_n\) & \(\nu_n(r_n)-r_n=H_n\) & \(W_n=2^n+1-2r_n-H_n\)\\
+\midrule
+6 & 14  & 23  & 14\\
+7 & 36  & 43  & 14\\
+8 & 65  & 78  & 49\\
+9 & 158 & 148 & 49\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By binomial symmetry of the rank increments, the odd lift preserves \(W_n\)
+and the even lift adds \(H_n-H_{n-1}\) to \(W_n\). Consequently
+\(H_n-W_n\) never decreases, each two-dimensional step increases \(W_n\) by
+at least \(4\), and therefore
+\[
+  2n\le W_n<H_n\qquad\text{for all }n\ge6.
+\]
+
+For \(n\ge8\), put \(r=r_n\) and define the sixteen offsets
+\[
+  \mathcal{T}=(0,1,3,4,10,11,13,14,35,36,38,39,45,46,48,49).
+\]
+In each simplicial block of ranks \(r+a+1,\ldots,r+b\) between successive
+offsets \(a<b\) of \(\mathcal{T}\), let \(m(S)=n-\max S\) (for nonempty
+\(S\subseteq[n]\)).
+
+\begin{lemma}[Lifted cuts and block histograms]\label{lem:lifts}
+For every \(n\ge8\) and every \(t\in\mathcal{T}\), the simplicial prefix of
+size \(r_n+t\) satisfies \(\nu_n(r_n+t)-(r_n+t)=H_n\). Moreover, across each
+block of ranks \(r_n+a+1,\ldots,r_n+b\) between consecutive entries of
+\(\mathcal{T}\), the histogram of \(m(S)=n-\max S\) depends only on the block
+length \(b-a\) and is given by Table~\ref{tab:hist}.
+\end{lemma}
+
+\begin{table}[htbp]
+\centering
+\caption{Counts of \(m(S)=n-\max S\) in each block of length \(b-a\) between
+consecutive offsets of \(\mathcal{T}\).}\label{tab:hist}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(b-a\) & \(m=0\) & \(m=1\) & \(m=2\) & \(m=3\) & \(m=4\)\\
+\midrule
+1  & 0  & 1 & 0 & 0 & 0\\
+2  & 1  & 0 & 1 & 0 & 0\\
+6  & 3  & 1 & 1 & 1 & 0\\
+21 & 10 & 5 & 3 & 2 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The verifier checks both base cases \(n=8\) and \(n=9\) directly by flipping
+each bit of each vertex in simplicial order. In dimension \(9\), the entire
+range from rank \(158\) through rank \(207\) lies inside level \(4\). Every
+subsequent lift \eqref{eq:lift-odd} or \eqref{eq:lift-even} therefore embeds
+the entire range inside a single block of the next level, shifting all old
+indices up by \(1\) and (on odd lifts) adjoining \(1\). Shifting every element
+up by \(1\) when \(n\) increases by \(1\) preserves \(m(S)=n-\max S\), and
+\eqref{eq:lift-odd}--\eqref{eq:lift-even} preserve all sixteen boundary
+equalities inductively for every \(n\ge9\).
+\end{proof}
+
+\subsection{Passing from reals to integers}\label{sec:real-to-int}
+
+\begin{proposition}[Rounding reduction]\label{prop:rounding}
+Fix \(n\ge6\). If real weights \(0<x_1<\cdots<x_n=M\) have all subset sums
+separated by at least \(1\) and satisfy \(M<H_n+1\), then their integer floors
+\(a_i=\lfloor x_i\rfloor\) form distinct positive integers with \(2^n\)
+distinct subset sums and \(a_n=H_n\).
+\end{proposition}
+
+\begin{proof}
+Write \(H=H_n\), \(r=r_n\), and let \(v_1<\cdots<v_{2^n}\) be the subset sums
+in increasing order. Every neighbor of the first \(r\) vertices has sum at
+most \(v_r+M\). By Lemma~\ref{lem:harper}, \(|N(P_r)|\ge r+H\), where \(P_j\)
+denotes the first \(j\) vertices in weight order. Thus \(v_{r+H}\le v_r+M\),
+and separation forces \(M\ge H\). Since \(v_{r+H+1}\ge v_r+H+1>v_r+M\), we
+obtain exact equality \(N(P_r)=P_{r+H}\). Only the vertex at rank \(r\) can
+supply the last neighbor, and the connecting edge must insert coordinate \(n\)
+because every smaller weight is at most \(M-1<H\). Hence \(v_{r+H}=v_r+M\).
+
+Set \(\theta=M-H\in[0,1)\). On the rank interval \([r,r+H]\), the total excess
+above unit consecutive gaps is \(\theta\), so every pair of sums has positive
+difference equal to its positive rank difference plus a number in
+\([0,\theta]\). Project this interval onto the first \(n-1\) coordinates. A
+subset \(S\subseteq[n-1]\) lies in the projection precisely when its sum lies
+in \([v_r-M,v_r+M]\), and only the two endpoints of \([r,r+H]\) share a common
+projection. This projected family is connected in the \((n-1)\)-cube: to walk
+from one projected subset to another while both an insertion and a deletion
+are still needed, insert an element if the current sum is at most \(v_r\) and
+delete an element if the current sum exceeds \(v_r\); each step stays in
+\([v_r-M,v_r+M]\) since every weight is at most \(M\), and the final moves are
+monotone.
+
+On any projected edge, the positive difference between the two lifted sums in
+\([r,r+H]\) is either \(x_i\) or \(M-x_i\) (as \(M+x_i>M\)). In the latter
+case, the fractional part of \(x_i\) cannot exceed \(\theta\), since otherwise
+the fractional part of \(M-x_i\) would exceed \(\theta\). In either case, the
+difference of the floored-weight sums in the same orientation equals the rank
+difference, namely \(a_i\) or \(H-a_i\). This also holds for the
+common-projection endpoints, whose floored difference is \(a_n=H\). By
+connectivity, the floored-weight sum minus the rank is constant across
+\([r,r+H]\).
+
+Complementation \(S\mapsto[n]\setminus S\) yields the same conclusion on the
+rank interval \([r+W_n,r+W_n+H]\). Because \(W_n<H\), the two intervals
+overlap, so the two constants agree. Their outer endpoints are complementary,
+and therefore across the union \([r,r+H+W_n]\) the integer sums of the
+\(a_i\) are consecutive integers centered at \(T/2\) (where
+\(T=\sum_{i=1}^n a_i\)) with radius \((H+W_n)/2\).
+
+Suppose now that two distinct masks have equal integer sum. Cancel their
+common elements and add a common subset of the unused indices to both so that
+the new common integer sum \(K\) lies within \(H/2\) of \(T/2\); this is
+possible by selecting the partial sum of unused \(a_i\) closest to half the
+unused total, as each step is at most \(H\). Since every fractional part
+\(x_i-a_i\) lies in \([0,1)\), the fractional part of any subset sum is
+strictly less than \(n\). Because \(W_n/2\ge n\), both translated real sums
+lie in \([K,K+n)\subset(v_r,v_{r+H+W_n})\): indeed the lower outer integer
+endpoint \(I_{\mathrm{low}}=(T-H-W_n)/2\) satisfies
+\(v_r<I_{\mathrm{low}}+n\le K\), while the upper outer endpoint
+\(I_{\mathrm{high}}=(T+H+W_n)/2\) satisfies \(K+n\le I_{\mathrm{high}}\le
+v_{r+H+W_n}\). Hence both masks belong to the union interval, contradicting
+the injectivity of integer sums there. The \(a_i\) are therefore distinct
+positive integers with distinct subset sums and maximum \(H\).
+\end{proof}
+
+For \(n=6\) and \(n=7\), the verifier exhaustively excludes integer
+distinct-subset-sum tuples with maximum at most \(H_6=23\) and \(H_7=43\),
+respectively. It extends an increasing tuple only when the bitmask of current
+subset sums is disjoint from its translate by the new weight, reserving room
+for all remaining weights. This pruning is necessary and sufficient. The node
+counts by depth are
+\begin{align*}
+  (1,18,171,1050,3642,3031,0)&\qquad(n=6),\\
+  (1,37,703,8778,72123,286264,138975,0)&\qquad(n=7),
+\end{align*}
+establishing Theorem~\ref{thm:A} for \(n=6,7\).
+
+\subsection{The 49-position tiling obstruction}\label{sec:49-positions}
+
+It remains to exclude an integer solution \(0<a_1<\cdots<a_n=H_n\) for
+\(n\ge8\). Use \(v_j\) now for these integer subset sums and \(P_j\) for their
+prefixes. By Lemma~\ref{lem:lifts}, every offset \(t\in\mathcal{T}\) is a
+minimizing cut, so the argument of Proposition~\ref{prop:rounding} gives
+\[
+  N(P_{r+t})=P_{r+t+H},\qquad v_{r+t+H}=v_{r+t}+H\qquad(t\in\mathcal{T}).
+\]
+Since \(H\ge78>49\), the intervals \([r,r+H]\) and \([r+49,r+49+H]\) overlap,
+so all ranks from \(r\) through \(r+H+49\) have consecutive integer sums.
+Because each critical prefix \(P_{r+t}\) minimizes neighborhood size and is
+shifted down, Lemma~\ref{lem:harper} and Lemma~\ref{lem:lifts} imply that the
+block histograms of Table~\ref{tab:hist} hold verbatim for the actual
+consecutive blocks in weight order.
+
+Let \(S_j\) be the subset at rank \(r+j\) and set \(m_j=n-\max S_j\) for
+\(1\le j\le49\). Define the strictly increasing integer deficits
+\[
+  d_i=H-a_{n-i}\quad(i=0,1,2,3),\qquad d_0=0.
+\]
+For any nonempty subset, its earliest predecessor in weight order is obtained
+by deleting its largest element, because deleting any smaller element leaves a
+larger sum and inserting an element increases the sum. Therefore a nonempty
+vertex lies in the closed neighborhood of a downset prefix if and only if its
+earliest predecessor lies in that prefix. The empty set is already contained
+in both neighborhoods here.
+
+Between consecutive offsets \(a<b\) of \(\mathcal{T}\), the newly added
+neighborhood vertices \(P_{r+b+H}\setminus P_{r+a+H}\) are precisely the
+children of \(S_j\) (\(a<j\le b\)) obtained by adjoining any element strictly
+larger than \(\max S_j\). These children have unique earliest predecessors,
+hence distinct parents. Subtracting \(v_r+H\) from their sums expresses each
+block as the disjoint union
+\begin{equation}\label{eq:tiling}
+  \{a+1,\ldots,b\}
+  =\bigsqcup_{a<j\le b}\{j-d_i:0\le i<m_j\}.
+\end{equation}
+Every nonempty tile \(\{j-d_i:0\le i<m_j\}\) has rightmost element \(j\). By
+Table~\ref{tab:hist}, the blocks of lengths \(2\), \(6\), and \(21\) contain a
+tile of size \(2\), \(3\), and \(4\), respectively. Hence
+\[
+  d_1=1,\qquad 2\le d_2\le5,\qquad d_2<d_3\le20.
+\]
+
+There is a second forced rule. Whenever \(1\le m_j\le3\), we may replace
+\(\max S_j=n-m_j\) by the larger index \(n-i\) for any \(0\le i<m_j\). The
+sum increases by \(d_{m_j}-d_i\), while all other elements remain strictly
+smaller than \(n-i\). Consecutiveness and uniqueness of sums in the 49-window
+therefore force
+\begin{equation}\label{eq:replace}
+  m_{j+d_{m_j}-d_i}=i\qquad\text{whenever }j+d_{m_j}-d_i\le49.
+\end{equation}
+
+We now complete the finite exclusion. For each allowed pair \((d_2,d_3)\),
+process the fifteen blocks of \(\mathcal{T}\) from left to right. Within a
+block, take the largest uncovered site \(j\): the tile covering \(j\) must
+have maximum \(j\), since any larger maximum would already be covered. Branch
+over every remaining positive tile size \(m\in\{1,2,3,4\}\) in the block's
+histogram, requiring its tile \(\{j-d_i:0\le i<m\}\) to lie inside the
+uncovered sites. Assign \(m_j=m\), assign \(0\) to every other site of the
+tile (since it cannot be a tile maximum), decrement the block counts, enforce
+\eqref{eq:replace}, and backtrack on any conflict. This enumerates every valid
+word \((m_1,\ldots,m_{49})\) exactly once. Only three deficit pairs produce
+any words before the final test, listed in Table~\ref{tab:words}.
+
+\begin{table}[htbp]
+\centering
+\caption{All deficit pairs \((d_2,d_3)\) surviving \eqref{eq:tiling} and
+\eqref{eq:replace}, and survivors after the \(S_{11}\) replacement test.}\label{tab:words}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(d_2\) & \(d_3\) & Words after \eqref{eq:tiling} and \eqref{eq:replace} & Survivors after \(S_{11}\) test\\
+\midrule
+2 & 8  & 15 & 0\\
+2 & 11 & 2  & 0\\
+2 & 14 & 2  & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the final test, note that the singleton block \((10,11]\) forces
+\(m_{11}=1\), so \(n\notin S_{11}\) and \(n-1\in S_{11}\). Thus the top-four
+signature \(A=\{i\in\{0,1,2,3\}:n-i\in S_{11}\}\) must be one of the four sets
+\[
+  \{1\},\qquad \{1,2\},\qquad \{1,3\},\qquad \{1,2,3\}.
+\]
+For each choice of \(A\) and every subset \(B\subseteq\{0,1,2,3\}\) with
+\(|B|=|A|\), replacing the top-four elements indexed by \(A\) with those
+indexed by \(B\) changes the sum by \(\sum_{i\in A}d_i-\sum_{i\in B}d_i\)
+(the equal factors of \(H\) cancel) and leaves all remaining elements strictly
+below \(n-3\). Hence whenever
+\[
+  u=11+\sum_{i\in A}d_i-\sum_{i\in B}d_i\in\{1,\ldots,49\},
+\]
+the word must satisfy \(m_u=\min B\). The verifier confirms that for all
+\(19\) surviving words, every one of the four choices of \(A\) admits a
+violating replacement \(B\). This contradiction proves Theorem~\ref{thm:A}.
+
+\medskip
+Note that the proof relies on sum consecutiveness in addition to cube
+isoperimetry; it does not assert that every realizable subset ordering has
+bandwidth greater than \(H_n\).
+
+\section{The second term of the convolution minimum}\label{sec:asymp}
+
+We prove Theorem~\ref{thm:B}. All input measures in this section live on
+\([-1/2,1/2]\), which is equivalent to \([0,1]\) by translation. First note
+that if \(\widehat{\mu}\in L^{2k}(\R)\), then \(\widehat{\mu}^k\in L^2(\R)\),
+and its inverse Fourier transform is an \(L^2\) density of \(\mu^{*k}\) by
+uniqueness against smooth test functions; hence \(M_k=J_{2k}^+\) by
+Plancherel. Moreover, requiring smooth densities gives the same infimum
+\(J_p^+\): shrinking \(\mu\) by \(1-\epsilon\) and convolving with the uniform
+probability density on \([-\epsilon/2,\epsilon/2]\) stays supported in
+\([-1/2,1/2]\) and increases \(\int|\widehat{\mu}|^p\) by at most
+\((1-\epsilon)^{-1}\).
+
+\subsection{Lower bound from all integer samples}\label{sec:lower}
+
+For the lower bound on \(J_p\), we may restrict to Fourier transforms \(F\) of
+smooth densities supported inside \([-1/2,1/2]\), allowing complex values.
+Indeed, given \(F\in PW^p\) with \(F(0)=1\) and a smooth probability density
+\(\psi\) supported inside \([-1/2,1/2]\), the function
+\(F_\epsilon(t)=F((1-\epsilon)t)\widehat{\psi}(\epsilon t)\) satisfies
+\(F_\epsilon(0)=1\), has smooth spectrum supported in \([-1/2,1/2]\), and
+satisfies \(\|F_\epsilon\|_p^p\le\|F\|_p^p/(1-\epsilon)\). Letting
+\(\epsilon\downarrow0\) transfers any uniform lower bound. Since \(F\) decays
+at infinity, translate a point of maximum modulus to zero and divide by the
+value there (whose modulus is at least \(1\)). Taking the real part and then
+the even part preserves \(F(0)=1\) and cannot increase \(\|F\|_p^p\) by
+convexity. Thus we assume \(F\) is real, even, has real even smooth spectral
+density supported in \([-1/2,1/2]\), and satisfies \(\|F\|_\infty=F(0)=1\).
+
+Define
+\[
+  c(u)=\cos(\pi u),\qquad
+  B_p=\int_{-1/2}^{1/2}c(u)^p\,du,\qquad
+  a=\frac{B_{p-1}}{B_p},\qquad
+  w_j=\frac{1}{\pi^2 j^2}\quad(j\ge1).
+\]
+Set \(d_m=1-(-1)^m F(m)\) for \(m\in\Z\), so \(0\le d_m\le2\), \(d_{-m}=d_m\),
+\(d_0=0\), and let \(D=\sum_{j\ge1}w_j d_j\).
+
+For \(|u|\le1/2\), expand the continuous \(1\)-periodic extension from
+\([-1/2,1/2]\) of \(y\mapsto\cos(2\pi uy)\) in the cosine basis:
+\[
+  \cos(2\pi uy)=s(u)+\sum_{j\ge1}(-1)^{j+1}b_j(u)\cos(2\pi jy),
+  \qquad
+  s(u)=\frac{\sin(\pi u)}{\pi u},
+  \qquad
+  b_j(u)=\frac{2u\sin(\pi u)}{\pi(j^2-u^2)},
+\]
+with \(s(0)=1\). The series converges absolutely and uniformly and equals the
+function by Fourier uniqueness. Every \(b_j(u)\ge0\), evaluating at
+\(y=1/2\) yields \(s(u)-\sum_{j\ge1}b_j(u)=c(u)\), and comparing \(u^2\)
+coefficients at \(0\) recovers \(\sum_{j\ge1}w_j=1/6\). Integrating against
+the spectral density of \(F\) gives
+\begin{equation}\label{eq:F0}
+  F(u)=c(u)+\sum_{j\ge1}b_j(u)d_j
+  \ge c(u)+2\pi u\sin(\pi u)\,D.
+\end{equation}
+For \(m\ge1\), multiplying the same cosine series by \((-1)^m\cos(2\pi my)\)
+before integrating yields
+\begin{equation}\label{eq:Fm}
+  (-1)^m\frac{F(m+u)+F(m-u)}{2}
+  =c(u)-s(u)d_m+\frac{1}{2}\sum_{j\ge1}b_j(u)(d_{m+j}+d_{m-j})
+  \ge c(u)-d_m.
+\end{equation}
+Neither \eqref{eq:F0} nor \eqref{eq:Fm} requires spectral positivity.
+
+Apply the tangent inequality for the \(p\)-th power at \(c(u)\) in
+\eqref{eq:F0}. Since integration by parts gives
+\(-\int_{-1/2}^{1/2}u(c(u)^p)'\,du=B_p\), the central cell \(|u|\le1/2\)
+contributes at least \(B_p(1+2D)\). In the cell centered at \(m\ge1\), pair
+\(u\) with \(-u\) and apply convexity to \eqref{eq:Fm}; the cell contributes at
+least \(\int_{-1/2}^{1/2}(c(u)-d_m)_+^p\,du\). Under the probability measure
+\(c(u)^p\,du/B_p\), applying Jensen's inequality to the convex function
+\(z\mapsto(1-d_m z)_+^p\) at \(z=1/c(u)\) gives the lower bound
+\(B_p(1-ad_m)_+^p\) (the endpoints have measure zero). Summing over the
+central cell and all pairs \(\pm m\) (\(m\ge1\)) yields
+\begin{equation}\label{eq:lower-sum}
+  \frac{\int_{\R}|F|^p}{B_p}
+  \ge 1+2\sum_{j\ge1}\bigl\{w_j d_j+(1-ad_j)_+^p\bigr\}
+  \ge 1+\frac{2}{a}\sum_{j\ge1}w_j
+  \left[1-\left(1-\frac{1}{p}\right)
+    \left(\frac{w_j}{pa}\right)^{1/(p-1)}\right].
+\end{equation}
+Here the final step minimizes each summand separately on \(d\ge0\), where
+differentiation locates the minimum at \(ad=1-(w_j/(pa))^{1/(p-1)}\).
+
+To deduce the strict inequality \(J_p>\sqrt{2/(\pi p)}\) for every real
+\(p\ge4\), observe that integration by parts gives \(B_p=(p-1)B_{p-2}/p\),
+hence \(1\le a\le p/(p-1)\). The beta integral evaluates to
+\(B_p=\Gamma((p+1)/2)/(\sqrt{\pi}\,\Gamma((p+2)/2))\), so
+\(B_p B_{p+1}=2/(\pi(p+1))\) and \(B_p>\sqrt{2/(\pi(p+1))}\). For \(p\ge4\)
+and \(j\ge1\), \(\log(p/w_j)=\log(\pi^2 j^2 p)\ge\log(4\pi^2)>3\), so
+\(a\ge1\) and \(e^x\ge1+x\) bound \((w_j/(pa))^{1/(p-1)}\le e^{-3/(p-1)}\le
+(p-1)/(p+2)\). Using \(\sum_{j\ge1}w_j=1/6\) and \(1/a\ge(p-1)/p\), the gain
+over \(1\) in \eqref{eq:lower-sum} is at least
+\[
+  \frac{p-1}{3p}\left[1-\frac{p-1}{p}\cdot\frac{p-1}{p+2}\right]
+  =\frac{(p-1)(4p-1)}{3p^2(p+2)}
+  >\frac{1}{2p},
+\]
+because \(5p^2-16p+2>0\) for \(p\ge4\). Since \(1+1/(2p)>\sqrt{1+1/p}\), we
+conclude \(J_p>\sqrt{2/(\pi p)}\).
+
+For the large-\(p\) lower expansion, set \(L_j=\log(p/w_j)\). Since
+\(a=1+O(1/p)\) and \(0\le e^{-x}-1+x\le x^2/2\) for all \(x\ge0\) (applied to
+\(x=(L_j+\log a)/(p-1)\) uniformly in \(j\ge1\)), and since
+\(\sum_{j\ge1}w_j(1+L_j)^2=O(\log^2 p)\), expanding \eqref{eq:lower-sum} gives
+\begin{equation}\label{eq:lower-asymp}
+  \frac{J_p}{B_p}
+  \ge 1+\frac{2}{p}\sum_{j\ge1}w_j(1+L_j)-O\!\left(\frac{\log^2 p}{p^2}\right).
+\end{equation}
+
+\subsection{A positive spectrum matching the sample costs}\label{sec:positive}
+
+For all sufficiently large real \(p\), set \(s_0=2/p\),
+\(\rho=(\pi^2 p)^{-1/p}\), and define on \((0,1)\)
+\[
+  P_t(x)=\frac{1-e^{-2t}}{1-2e^{-t}\cos(2\pi x)+e^{-2t}},
+  \qquad
+  q(x)=1+\frac{\rho}{\Gamma(s_0)}\int_0^\infty\bigl(P_t(x)-1\bigr)t^{s_0-1}\,dt.
+\]
+By geometric series, the Poisson kernel \(P_t\) has integral \(1\) on
+\((0,1)\) and Fourier coefficients \(e^{-t|j|}\). The integral converges in
+\(L^1(0,1)\) because \(\|P_t-1\|_1\le2\) for \(0<t\le1\) and
+\(\|P_t-1\|_1=O(e^{-t})\) for \(t\ge1\). Thus \(q\) is symmetric about
+\(1/2\), integrates to \(1\), and has nonzero integer Fourier coefficients
+\(\rho|j|^{-s_0}\).
+
+For positivity, note that \(1-P_t(x)\le 2/(e^t+1)\). Splitting the integral of
+\(2t^{s_0-1}/(e^t+1)\) at \(t=1\) and using \(2/(e^t+1)=1+O(t)\) near \(0\)
+gives \(1/s_0+O(1)\). The same estimate holds for \(\Gamma(s_0)\) by splitting
+\(\int_0^\infty e^{-t}t^{s_0-1}\,dt\) at \(1\). Hence the subtracted part in
+\(q(x)\) is at most \(\rho(1+O(1/p))<1\) for large \(p\), proving \(q>0\)
+almost everywhere.
+
+Let \(F\) be the Fourier transform of \(q\) centered via \(y=x-1/2\), and set
+\(b_m=(-1)^m F(m)=\rho m^{-s_0}=\exp(-L_m/p)\) for \(m\ge1\). Then
+\[
+  D=\sum_{j\ge1}w_j(1-b_j)
+  =\frac{1}{p}\sum_{j\ge1}w_j L_j+O\!\left(\frac{\log^2 p}{p^2}\right).
+\]
+Furthermore, two integrations by parts yield the absolutely convergent cosine
+series \(x(1-x)=\sum_{j\ge1}w_j(1-\cos(2\pi jx))\) on \([0,1]\), so
+\(D=\int_0^1 x(1-x)q(x)\,dx\). Writing \(R(x)=\min(x,1-x)\), we obtain
+\(\E_q[R]\le2D\).
+
+\subsection{Integrals between samples and the far tail}\label{sec:upper}
+
+All cell integrals below are over \(|u|\le1/2\), and implicit constants are
+independent of \(m\) and \(p\). From the equality in \eqref{eq:F0} and
+\((1-u^2/j^2)^{-1}=1+O(u^2)\),
+\[
+  F(u)-c(u)=2\pi u\sin(\pi u)\,D+O(Du^4),
+  \qquad
+  0\le F(u)-c(u)\le C D u^2.
+\]
+Using \(1-\cos(\pi u)\ge2u^2\), we have \(F(u)\le e^{-c_0 u^2}\) for a fixed
+\(c_0>0\) and large \(p\). Taylor expansion of \(t\mapsto t^p\) at \(c(u)\)
+with second derivative bounded by \(p(p-1)F(u)^{p-2}\) yields
+\begin{equation}\label{eq:central-upper}
+  \int_{-1/2}^{1/2}F(u)^p\,du
+  =B_p\bigl\{1+2D+O(D/p+D^2)\bigr\}.
+\end{equation}
+Indeed, the linear term integrates to \(2B_p D\) by the integration by parts
+above, while the two error terms are bounded by a constant times
+\((pD+p^2D^2)\int_{-1/2}^{1/2}u^4 e^{-c_0(p-2)u^2}\,du
+=O((pD+p^2D^2)p^{-5/2})\), and \(B_p\asymp p^{-1/2}\).
+
+For \(m\ge1\) and either sign, decompose
+\[
+  (-1)^m F(m\pm u)=b_m c(u)+E\pm O_1,
+\]
+where
+\begin{align*}
+  E&=\int_0^1\cos(2\pi mx)\bigl(\cos(2\pi u(x-1/2))-c(u)\bigr)q(x)\,dx,\\
+  O_1&=-\int_0^1\sin(2\pi mx)\sin\bigl(2\pi u(x-1/2)\bigr)q(x)\,dx.
+\end{align*}
+For the even part, the mean value theorem between \(|x-1/2|\) and \(1/2\) gives
+\(|\cos(2\pi u(x-1/2))-c(u)|\le C u^2 R(x)\), whence \(|E|\le C D u^2\).
+
+To bound \(|O_1|\) independently of \(m\), put \(h_u(x)=\sin(2\pi u(x-1/2))\).
+On \(0<x<1/2\), \(|h_u(x)|\le\pi|u|\) and \(|h_u'(x)|\le2\pi|u|\), and by
+symmetry \(|O_1|=2\bigl|\int_0^{1/2}\sin(2\pi mx)h_u(x)q(x)\,dx\bigr|\). From
+the Poisson formula, \(q\) is decreasing on \((0,1/2)\). For \(0<t\le1\), the
+denominator of \(P_t(x)\) is at least \(c_1(t^2+x^2)\) for some \(c_1>0\)
+(since \(1-e^{-t}\ge t/2\) and \(1-\cos(2\pi x)\ge8x^2\)). Therefore
+\[
+  0\le q(x)
+  \le 1-\frac{\rho}{s_0\Gamma(s_0)}+O(s_0)
+    +C s_0\int_0^1\frac{t^{s_0}}{t^2+x^2}\,dt
+  \le C\left(\frac{\log p}{p}+\frac{1}{px}\right),
+\]
+where \(O(s_0)\) bounds \(t\ge1\) and the last integral is at most
+\(\pi/(2x)\). Integrating over \((0,1/(2m))\) with
+\(|\sin(2\pi mx)|\le2\pi mx\) contributes \(O(|u|(\log p)/p)\). On
+\((1/(2m),1/2)\), monotonicity of \(q\) and the derivative bound on \(h_u\)
+bound both \(\sup|h_u q|\) and the total variation of \(h_u q\) by
+\(C|u|q(1/(2m))\). Integration by parts against \(\sin(2\pi mx)\) therefore
+contributes \(O(|u|q(1/(2m))/m)=O(|u|(\log p)/p)\). Since
+\(D\asymp(\log p)/p\), we obtain the uniform estimates
+\[
+  |E|\le C D u^2,\qquad |O_1|\le C D|u|.
+\]
+
+Now take \(1\le m\le p^3\), so \(b_m\ge1/2\) for large \(p\). On
+\(|u|\le1/4\), both signed expressions \(b_m c(u)+E\pm O_1\) are positive.
+Factoring out \(b_m c(u)\), using \(1+x\le e^x\), and averaging the two
+\(p\)-th powers yields the upper bound
+\[
+  b_m^p c(u)^p e^{CpDu^2}\cosh(CpD|u|)
+  \le b_m^p c(u)^p e^{C'(pD+p^2D^2)u^2},
+\]
+comparing the power series of \(\cosh z\) and \(e^{z^2/2}\). With
+\(\lambda=C'(pD+p^2D^2)=o(p)\), the inequality
+\(e^{\lambda u^2}-1\le\lambda u^2 e^{\lambda u^2}\) and
+\(c(u)\le e^{-2u^2}\) show that the extra exponential multiplies the integral
+by \(1+O(D+pD^2)\). On \(1/4\le|u|\le1/2\), the integrand has modulus at most
+\(b_m(1/\sqrt{2}+O(D))\), contributing an exponentially small fraction of
+\(b_m^p B_p\). Consequently each side cell \(1\le m\le p^3\) contributes at
+most
+\begin{equation}\label{eq:side-upper}
+  B_p b_m^p\bigl\{1+O(D+pD^2)\bigr\},\qquad b_m^p=\frac{w_m}{p}.
+\end{equation}
+
+Finally, let \(Y\) have the centered density \(q(y+1/2)\) and let \(Z\) be
+independent and uniform on \([-1/2,1/2]\). Set \(\epsilon=p^{-2}\) and form
+the probability density of \((Y+\epsilon Z)/(1+\epsilon)\) on \([-1/2,1/2]\).
+Its Fourier \(L^p\) integral is
+\[
+  (1+\epsilon)\int_{\R}\bigl|F(t)s(\epsilon t)\bigr|^p\,dt.
+\]
+On cells \(|m|\le\lfloor p^3\rfloor\), drop \(|s(\epsilon t)|^p\le1\). On the
+remaining tail \(|t|>p^3/2\), using \(|F|\le1\) and \(|s(\epsilon t)|\le
+(\pi\epsilon|t|)^{-1}\) bounds the integral by
+\(2(\pi\epsilon)^{-p}(p^3/2)^{1-p}/(p-1)\), which decays faster than every
+inverse power of \(p\). Summing \eqref{eq:central-upper} and
+\eqref{eq:side-upper} gives
+\[
+  \frac{J_p^+}{B_p}
+  \le 1+\frac{2}{p}\sum_{j\ge1}w_j(L_j+1)+O\!\left(\frac{\log^2 p}{p^2}\right).
+\]
+Together with \eqref{eq:lower-asymp} and
+\[
+  2\sum_{j\ge1}w_j(L_j+1)
+  =\frac{\log(\pi^2 p)+1}{3}-\frac{4}{\pi^2}\zeta'(2),
+\]
+this matches both sides. For \(B_p\), the beta formula and Stirling's
+expansion give \(B_p=\sqrt{2/(\pi p)}(1-1/(4p)+O(p^{-2}))\) (equivalently,
+substitute \(\log\cos v=-v^2/2-v^4/12+O(v^6)\) with \(v=\pi u=z/\sqrt{p}\) on
+\(|z|\le p^{1/10}\) and use the Gaussian fourth moment \(3\)). This completes
+the proof of Theorem~\ref{thm:B}.
+
+\subsection{Rational enclosure of the constant term}\label{sec:const-enclosure}
+
+Writing the \(1/k\) correction in \(\sqrt{\pi k}\,M_k\) as
+\((\log k)/(6k)+C/k\), the verifier certifies
+\[
+  0.72875477
+  <C=\frac{1+\log(2\pi^2)}{6}-\frac{2\zeta'(2)}{\pi^2}-\frac{1}{8}
+  <0.72875488
+\]
+in exact rational arithmetic as follows. Machin's identity
+\(\pi=16\arctan(1/5)-4\arctan(1/239)\) (which holds by the tangent addition
+formula since \(\tan(4\arctan(1/5))=120/119\)) is bracketed using the
+alternating partial sums of lengths \(12\) and \(13\). Logarithms are reduced
+by powers of \(2\) to \(1\le y\le2\); with \(z=(y-1)/(y+1)\), the series
+\(\log y=2\sum_{j\ge0}z^{2j+1}/(2j+1)\) has remainder after \(12\) terms at
+most \(2z^{25}/(25(1-z^2))\). For \(-\zeta'(2)=\sum_{n\ge2}(\log n)/n^2\), the
+first \(4096\) terms are rounded outwards to multiples of \(10^{-18}\), and
+the remaining tail is bracketed by monotonicity between the integrals of
+\((\log x)/x^2\) starting at \(4097\) and \(4096\), where
+\(\int_T^\infty x^{-2}\log x\,dx=(1+\log T)/T\). Opposite endpoints for
+numerator and denominator complete the enclosure.
+
+\section{Exact bounds for finite orders}\label{sec:finite}
+
+We prove Theorem~\ref{thm:C}. All decimals in Tables~\ref{tab:Mk} and
+\ref{tab:sigma} represent exact rationals.
+
+\subsection{Why a discrete lower certificate suffices}\label{sec:discrete-lower}
+
+For a probability vector \(p=(p_0,\ldots,p_N)\), define its discrete
+\(k\)-fold self-convolution energy
+\[
+  e_k(p)=\sum_s(p^{*k}_s)^2
+  =\int_0^1\left|\sum_{j=0}^N p_j e^{2\pi\mathrm{i}jt}\right|^{2k}dt,
+\]
+with ordinary convolution on \(\Z\) (zero extension). Let
+\(\Lambda(y)=(1-|y|)_+\) be the unit tent function. Given any probability
+measure \(\mu\) on \([0,1]\), form the probability vector
+\(p_i=\int_0^1\Lambda(Nx-i)\,d\mu(x)\) (\(0\le i\le N\)); its entries are
+nonnegative and sum to \(1\) by piecewise linear interpolation.
+
+\begin{lemma}[Tent discretization and dual lower bound]\label{lem:lower-cert}
+For every probability measure \(\mu\) on \([0,1]\) and every symmetric
+positive integer vector \(w=(w_0,\ldots,w_N)\) with
+\(W(z)=\sum_{i=0}^N w_i z^i\), \(S=W(1)\),
+\[
+  R_i=[z^{(k-1)N+i}]W(z)^{2k-1},\qquad
+  E_j=[z^{kN+j}]W(z)^{2k},\qquad
+  R_*=\min_{0\le i\le N}R_i,
+\]
+one has
+\begin{equation}\label{eq:tent}
+  N e_k(p)\le\int_{\R}|\widehat{\mu}(t)|^{2k}\,dt
+\end{equation}
+and
+\begin{equation}\label{eq:L-cert}
+  M_k\ge L=\frac{N R_*^{2k}}{E_0^{2k-1}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix \(t\in[0,1]\) and expand the continuous \(1\)-periodic function
+\(y\mapsto e^{-2\pi\mathrm{i}ty}\sum_{\ell\in\Z}\Lambda(y-\ell)e^{2\pi\mathrm{i}\ell t}\)
+in Fourier series. Its \(j\)-th coefficient is
+\(\int_{\R}\Lambda(v)e^{-2\pi\mathrm{i}(t+j)v}\,dv=s(t+j)^2\), because
+\(\Lambda\) is the convolution of two centered unit boxes. These coefficients
+are nonnegative, summable, and sum to \(1\) by evaluating at \(y=0\). Setting
+\(y=Nx\), multiplying by \(e^{2\pi\mathrm{i}ty}\), and integrating against
+\(d\mu(x)\) yields
+\(\sum_{i=0}^N p_i e^{2\pi\mathrm{i}it}=\sum_{j\in\Z}s(t+j)^2\widehat{\mu}(N(t+j))\).
+By Jensen's inequality its absolute \(2k\)-th power is at most
+\(\sum_{j\in\Z}s(t+j)^2|\widehat{\mu}(N(t+j))|^{2k}\). Dropping the factors
+\(s(t+j)^2\le1\), integrating over \(t\in[0,1]\), and changing variables
+proves \eqref{eq:tent}.
+
+For \eqref{eq:L-cert}, write \(P(z)=\sum_{i=0}^N p_i z^i\). By symmetry of
+\(w\), on the unit circle \(z=e^{2\pi\mathrm{i}t}\) we have
+\(\overline{W(z)}=z^{-N}W(z)\), and coefficient reflection in \(W^{2k-1}\)
+gives \(E_j=\sum_{i=0}^N w_i R_{i+j}=E_{-j}\) and
+\[
+  R_*\le\sum_{i=0}^N p_i R_i
+  =\int_0^1 P(z)\overline{W(z)}\,|W(z)|^{2k-2}\,dt
+  \le e_k(p)^{1/(2k)} E_0^{(2k-1)/(2k)}
+\]
+by H\"older's inequality. Raising to the \(2k\)-th power and applying
+\eqref{eq:tent} gives \eqref{eq:L-cert}.
+\end{proof}
+
+\subsection{Upper certificate from the same vector}\label{sec:discrete-upper}
+
+Place constant density \((N+1)w_i/S\) on each cell
+\([i/(N+1),(i+1)/(N+1))\) for \(0\le i\le N\). Its \(k\)-fold convolution is a
+mixture of translates of the \(k\)-fold box spline \(B^{\mathrm{box}}_k\)
+(the \(k\)-fold convolution of \(1_{[0,1]}\)), rescaled by \(1/(N+1)\).
+Reflection about \(k/2\) gives
+\(\int B^{\mathrm{box}}_k(v)B^{\mathrm{box}}_k(v-j)\,dv
+=B^{\mathrm{box}}_{2k}(k+j)\), and the cross terms of discrete translates have
+coefficients \(E_j\) by symmetry. By inclusion-exclusion on the \(l\)-cube,
+the volume below sum \(x\) is \(\sum_{i=0}^l(-1)^i\binom{l}{i}(x-i)_+^l/l!\);
+differentiating yields the box density at integer knots by continuity, giving
+\begin{equation}\label{eq:U-cert}
+  M_k\le U=\frac{N+1}{(2k-1)!\,S^{2k}}
+  \sum_{j=1-k}^{k-1}E_j
+  \sum_{i=0}^{k+j-1}(-1)^i\binom{2k}{i}(k+j-i)^{2k-1}.
+\end{equation}
+
+\subsection{Compact specification of the integer data}\label{sec:data}
+
+Take \(N=2048\) and \(B=10^{18}\). For each \(k\in\{3,\ldots,8\}\), let
+\(c_0,\ldots,c_6\) be the seven integers in Table~\ref{tab:cheb}. Define
+\(r_0=B\) and \(r_{i+1}=\lfloor r_i(ki+1)/(k(i+1))\rfloor\) for
+\(0\le i<N\). For \(0\le i\le N\), set
+\[
+  z=\left\lfloor B\left(1-\frac{8i(N-i)}{N^2}\right)\right\rfloor,\qquad
+  T_0=B,\quad T_1=z,\quad
+  T_{j+2}=\left\lfloor\frac{2zT_{j+1}}{B}\right\rfloor-T_j,
+\]
+and define the symmetric positive integer weights
+\[
+  w_i=\left\lfloor\frac{10^{13}\,r_i r_{N-i}\sum_{j=0}^6 c_j T_j}{10^{10}B^3}\right\rfloor.
+\]
+These trial vectors arose from numerically equalizing the central coefficients
+\(R_i\) and fitting a low-degree Chebyshev correction to a symmetric product of
+rising factorials, but only the resulting integers and floor operations enter
+the proof; no optimality test on any floating-point calculation is needed.
+
+\begin{table}[htbp]
+\centering
+\caption{Integer Chebyshev correction coefficients \(c_0,\ldots,c_6\) defining
+the weight vectors at \(N=2048\).}\label{tab:cheb}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+\(k\) & \(c_0\) & \(c_1\) & \(c_2\) & \(c_3\) & \(c_4\) & \(c_5\) & \(c_6\)\\
+\midrule
+3 & 10063570538 & \(-312528582\) & \(-7191192\)  & \(-200548\) & \(-5711\)  & \(-163\) & \(-5\)\\
+4 & 10159192198 & \(-468931334\) & \(-11148480\) & \(-319089\) & \(-9272\)  & \(-269\) & \(-8\)\\
+5 & 10264906454 & \(-606277433\) & \(-14555731\) & \(-420675\) & \(-12332\) & \(-360\) & \(-10\)\\
+6 & 10371496144 & \(-728257179\) & \(-17482668\) & \(-506684\) & \(-14912\) & \(-437\) & \(-13\)\\
+7 & 10475163856 & \(-837963978\) & \(-20018511\) & \(-579897\) & \(-17092\) & \(-503\) & \(-15\)\\
+8 & 10574421207 & \(-937714342\) & \(-22238347\) & \(-642819\) & \(-18952\) & \(-558\) & \(-16\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To extract \(W(z)^{2k-1}\) exactly, encode \(W(z)\) in base \(256^b\) with
+\(b=\lceil(2k-1)\operatorname{bitlength}(S)/8\rceil\). Since every
+coefficient of \(W(z)^{2k-1}\) is at most \(S^{2k-1}<256^b\), integer powering
+is carry-free across \(b\)-byte blocks. The verifier extracts all needed
+coefficients, checks symmetry and the Eulerian weights in \eqref{eq:U-cert},
+and verifies strict containment of \([L,U]\) from \eqref{eq:L-cert} and
+\eqref{eq:U-cert} inside the open intervals of Table~\ref{tab:Mk} in exact
+rational arithmetic.
+
+\subsection{Transfer to higher-order Sidon sets}\label{sec:bh-transfer}
+
+\begin{proposition}[Green-type transfer]\label{prop:transfer}
+For every integer \(k\ge2\) and \(h\in\{2k-1,2k\}\), putting \(l=h-k\),
+\begin{equation}\label{eq:transfer}
+  \sigma_h^h\le\frac{k!\,l!}{M_k}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let \(A\subseteq\{1,\ldots,X\}\) be a \(B_h\) set of size \(m\). Consider
+differences \((a_1+\cdots+a_k)-(b_1+\cdots+b_l)\) of \(h\) distinct elements
+of \(A\). Two such representations with the same value yield equal \(h\)-term
+sums upon moving negative terms across; by the \(B_h\) property their
+multisets agree, and cancelling common entries recovers the two disjoint
+signed supports uniquely. Hence each integer difference has at most \(k!\,l!\)
+ordered representations with all \(h\) entries distinct, while at most
+\(\binom{h}{2}m^{h-1}\) ordered \(h\)-tuples contain a repeated entry.
+
+Let \(\mu\) be the uniform probability measure on \(A/X\), let \(b\) be the
+uniform probability density on \([0,\epsilon]\), and set
+\(K=b^{*k}*\widetilde{b^{*k}}\), where tilde denotes reflection. Then \(K\) is
+continuous, nonnegative, compactly supported, and has integral \(1\). The
+energy \(\|(\mu*b)^{*k}\|_2^2\) equals the expectation of \(K\) at the
+difference of two independent \(k\)-sums drawn from \(\mu\). When \(h=2k\) set
+\(c=0\); when \(h=2k-1\) condition on the last negative draw \(b_k\), giving a
+fixed shift \(c=b_k/X\in[0,1]\). Since \(\mu*b\) is supported on an interval
+of length \(1+\epsilon\), the multiplicity counts give
+\[
+  \frac{M_k}{1+\epsilon}
+  \le\|(\mu*b)^{*k}\|_2^2
+  \le\frac{k!\,l!}{m^h}\sup_{0\le c\le1}\sum_{d\in\Z}K\!\left(\frac{d}{X}-c\right)
+    +\frac{\binom{h}{2}\|K\|_\infty}{m}.
+\]
+By uniform continuity of \(K\) on its bounded support, the sum equals
+\(X(1+o(1))\) uniformly in \(c\in[0,1]\) as \(X\to\infty\). Counting unordered
+\(h\)-sums gives \(\binom{m+h-1}{h}\le hX\), so \(\sigma_h<\infty\). Along a
+sequence \(X\to\infty\) with \(m=F_h(X)\) realizing \(\sigma_h>0\) we have
+\(m\to\infty\); letting \(X\to\infty\) and then \(\epsilon\downarrow0\) yields
+\eqref{eq:transfer}.
+\end{proof}
+
+For each \(h\in\{5,\ldots,16\}\), with \(k=\lceil h/2\rceil\) and \(l=h-k\),
+the verifier checks \(q_h^h L_0>k!\,l!\) for the reported rational ceiling
+\(q_h\) of Table~\ref{tab:sigma} and certified lower endpoint \(L_0\) of
+Table~\ref{tab:Mk}, completing the proof of Theorem~\ref{thm:C}. For large
+\(k\), Theorem~\ref{thm:B} likewise refines the factor \(1/M_k\) in
+\eqref{eq:transfer} to
+\[
+  \sqrt{\pi k}\left(1-\frac{\log(2\pi^2 k)+1}{6k}
+    +\frac{2\zeta'(2)}{\pi^2 k}+\frac{1}{8k}
+    +O\!\left(\frac{\log^2 k}{k^2}\right)\right),
+\]
+where the limits in \eqref{eq:transfer} send \(X\to\infty\) for each fixed
+\(h\).
+
+\section{Reproducibility and scope}\label{sec:repro}
+
+Run \code{python3 -I -B verify\_analysis\_nt.py} on Linux with Python~3.9 or
+later. The script uses only the Python standard library, requires no external
+data or optimizer, and sets both soft and hard \code{RLIMIT\_AS} address-space
+limits to at most \(235\,000\,000\) bytes before importing its arithmetic
+modules. All checks remain active even under \code{-O} optimization, and a
+successful run prints \code{PASS, 0 failures} and exits with status zero.
+
+The script performs the following exact finite verifications:
+\begin{itemize}
+\item direct bit-flip neighborhood enumeration of the simplicial base cases
+\(n=6,7,8,9\), verifying the critical boundary peaks, reflection margins,
+all sixteen cuts of \(\mathcal{T}\), level-4 containment at \(n=9\), and all
+block histograms in Table~\ref{tab:hist};
+\item exhaustive branch-and-bound exclusion of integer distinct-subset-sum
+sets with maximum at most \(23\) (\(n=6\)) and \(43\) (\(n=7\));
+\item exhaustive enumeration of the 49-position tiling words under
+\eqref{eq:tiling} and \eqref{eq:replace}, confirming the counts in
+Table~\ref{tab:words} and zero survivors after the \(S_{11}\) replacement
+test, plus direct verification of explicit integer witnesses at \(n=10,11,12\)
+with maxima \(309,594,1157\);
+\item exact rational enclosure \(0.72875477<C<0.72875488\) for the constant
+term in Theorem~\ref{thm:B};
+\item exact carry-free integer-power evaluation of \eqref{eq:L-cert} and
+\eqref{eq:U-cert} at \(N=2048\) for \(k=3,\ldots,8\), confirming all entries
+of Tables~\ref{tab:Mk} and \ref{tab:sigma} and the conditional \(k=2\)
+arithmetic from \cite{Rechnitzer}.
+\end{itemize}
+The infinite-dimensional, analytic, and all-dimension induction proofs live in
+Sections~\ref{sec:notik}--\ref{sec:finite} and are not inferred from finite
+sampling.
+
+\section*{Acknowledgments}
+AI tools assisted with the mathematical analysis, software implementation, and
+manuscript preparation. Two distinct AI model families independently audited
+all mathematical proofs and finite computational certificates reported in this
+preprint.
+
+\begin{thebibliography}{19}
+\bibitem{Aliev}
+I. Aliev.
+Siegel's lemma and sum-distinct sets.
+\emph{Discrete Comput. Geom.} \textbf{39} (2008), 59--66.
+
+\bibitem{BCOS}
+O.~F. Brevig, A. Chirre, J. Ortega-Cerd\`a, and K. Seip.
+Point evaluation in Paley--Wiener spaces.
+Preprint (2022). \arxiv{2210.13922}.
+
+\bibitem{CDF}
+S. Costa and S. Della Fiore.
+A new lower bound for Erd\H{o}s's distinct subset sums problem.
+Preprint (2026). \arxiv{2609.27941}.
+
+\bibitem{DFX}
+Q. Dubroff, J. Fox, and M.~W. Xu.
+A note on the Erd\H{o}s distinct subset sums problem.
+\emph{SIAM J. Discrete Math.} \textbf{35} (2021), 322--324.
+\arxiv{2006.12988}.
+
+\bibitem{Eriksson}
+L. Eriksson.
+Higher-order self-convolution minima and \(B_h\) sets.
+Preprint v2 (December 10, 2026).
+\url{https://airr.science/papers/ARR-2026-39DRJHGRK28Q78ZD/versions/v2/}.
+
+\bibitem{Green}
+B. Green.
+The number of squares and \(B_h[g]\) sets.
+\emph{Acta Arith.} \textbf{100} (2001), 365--390.
+
+\bibitem{HR}
+A. Hasratyan and M. Ruszink\'o.
+Improved lower bounds for distinct subset sums.
+Preprint (2026). \arxiv{2610.32580}.
+
+\bibitem{JTT}
+D. Johnston, M. Tait, and C. Timmons.
+Upper and lower bounds on the size of \(B_k[g]\) sets.
+\emph{Australas. J. Combin.} \textbf{83} (2022), 129--140.
+\arxiv{2105.03706}.
+
+\bibitem{Malek}
+M. Malek.
+Real separated subset sums at dimension nine.
+Preprint (December 2026).
+\url{https://hexagonmath.org/pdf/2612.00485v1}.
+
+\bibitem{Notik}
+A. Notik.
+Chamber optimality and real separated subset sums.
+Preprint (2026). \arxiv{2611.17360}.
+
+\bibitem{OEIS}
+OEIS Foundation Inc.
+Sequence A276661 in \emph{The On-Line Encyclopedia of Integer Sequences}.
+\url{https://oeis.org/A276661}.
+
+\bibitem{Rechnitzer}
+A. Rechnitzer.
+High-precision computation of the \(B_3\) and \(B_4\) autoconvolution constant.
+Preprint (2026). \arxiv{2602.07292}.
+
+\bibitem{Schubr}
+D. Schubr.
+Real and integer separated subset sums at the Harper bound.
+Edition 2 (2026).
+\url{https://research.luminaryoddities.org/real-and-integer-separated-subset-sums-at-the-harper-bound/v/2}.
+
+\bibitem{SeipICM}
+K. Seip.
+Hardy spaces of Dirichlet series and Paley--Wiener spaces.
+\emph{SIAM Rev.} (2026). \doi{10.1137/25M1804261}.
+
+\bibitem{Shen}
+Y. Shen.
+Replacements in eleven-element distinct-subset-sum sets.
+Preprint (2026). \arxiv{2612.17291}.
+
+\bibitem{Steinerberger}
+S. Steinerberger.
+Some remarks on the Erd\H{o}s distinct subset sums problem.
+Preprint (2022). \arxiv{2208.12182}.
+
+\bibitem{White}
+E.~P. White.
+Sidon sets and an autoconvolution inequality.
+\emph{Canad. Math. Bull.} \textbf{67} (2024), 456--469.
+\doi{10.4153/S0008439523000565}. \arxiv{2210.16437}.
+\end{thebibliography}
+\end{document}
+

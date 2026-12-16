@@ -1,7 +1,7 @@
 # Short directed cycles from expansion inside out-balls
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25246854](https://doi.org/10.5281/zenodo.25246854); concept DOI [10.5281/zenodo.25246853](https://doi.org/10.5281/zenodo.25246853))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25260464](https://doi.org/10.5281/zenodo.25260464); concept DOI [10.5281/zenodo.25246853](https://doi.org/10.5281/zenodo.25246853))
 **Canonical Page:** [https://www.tomdco.com/research/caccetta-haggkvist-4-5-cycles](https://www.tomdco.com/research/caccetta-haggkvist-4-5-cycles)
 
 ## Abstract

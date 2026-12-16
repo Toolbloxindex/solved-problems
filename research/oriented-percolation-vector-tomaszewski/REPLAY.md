@@ -1,7 +1,7 @@
 # Replay Instructions: A universal 1/16 bound for the vector Tomaszewski problem in Hilbert space and lower bounds for oriented percolation
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25246296](https://doi.org/10.5281/zenodo.25246296) (Concept DOI [10.5281/zenodo.25246295](https://doi.org/10.5281/zenodo.25246295))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260415](https://doi.org/10.5281/zenodo.25260415) (Concept DOI [10.5281/zenodo.25246295](https://doi.org/10.5281/zenodo.25246295))
 
 ## Standalone Exact Verification
 

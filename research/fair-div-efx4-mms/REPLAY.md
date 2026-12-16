@@ -1,7 +1,7 @@
 # Replay Instructions: Complete EFX for values 1, 2, 3 and a sharp two-type maximin share bound for four agents
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25240421](https://doi.org/10.5281/zenodo.25240421) (Concept DOI [10.5281/zenodo.25240420](https://doi.org/10.5281/zenodo.25240420))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25261309](https://doi.org/10.5281/zenodo.25261309) (Concept DOI [10.5281/zenodo.25240420](https://doi.org/10.5281/zenodo.25240420))
 
 ## Standalone Exact Verification
 

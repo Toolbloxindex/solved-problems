@@ -1,0 +1,641 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\mapdelimiter}[2]{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\mapdelimiter{parenleft}{0028}\mapdelimiter{parenright}{0029}
+\mapdelimiter{bracketleft}{005B}\mapdelimiter{bracketright}{005D}
+\mapdelimiter{braceleft}{007B}\mapdelimiter{braceright}{007D}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.14}
+\allowdisplaybreaks[1]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\F}{\mathbb{F}_3}
+\newcommand{\A}{\{0,1,2\}}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Two Upper Bounds for Unrestricted Ternary Codes at Distance Ten},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={ternary codes, Hamming distance, $A_3(15,10)$, $A_3(16,10)$, unrestricted codes, Delsarte linear programming, Gram matrices, clique search}
+}
+
+\title[Upper Bounds for Unrestricted Ternary Codes at Distance Ten]{Two Upper Bounds for Unrestricted Ternary Codes at Distance Ten}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{15 December 2026}
+
+\subjclass[2020]{Primary 94B65; Secondary 94B25, 05B30}
+\keywords{ternary codes, Hamming distance, $A_3(15,10)$, $A_3(16,10)$, unrestricted codes, Delsarte linear programming, Gram matrices, clique search}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite linear-programming dual, Gram-matrix certificate, and branch-and-bound clique search is verified independently by the bundled standalone Python script \texttt{verify\_qecc\_codes.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+A ternary code of length 15 and minimum Hamming distance at least ten
+has at most 37 words. Shortening gives an upper bound of 111 at length 16.
+At length 15 a centered simplex embedding gives an integral Gram matrix.
+Its real rank forces at least eight singular components, and its rank modulo
+three limits the number of five-word components. This leaves two cases,
+both excluded by a reproducible integer search for cliques. We give matching
+primal and dual certificates for the ordinary Delsarte linear programs
+at the two lengths and derive a lower bound on average decoding error
+when exactly nine coordinates are erased uniformly at random.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let \(A_q(n,d)\) be the largest size of a code in
+\(\{0,\ldots,q-1\}^n\) with minimum Hamming distance at least \(d\).
+We allow arbitrary subsets, with no linearity or symmetry assumption.
+At length 15, ten is exactly the expected distance of two independent
+uniform ternary words. Centering the alphabet therefore turns the distance
+constraint into a sign constraint on inner products.
+
+\begin{theorem}\label{thm:main}
+There is no ternary code of length 15, size 38 and minimum distance at
+least ten. Consequently
+\[
+  \boxed{A_3(15,10)\le 37}\qquad\text{and}\qquad
+  \boxed{A_3(16,10)\le 111}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:main} lowers the distance-ten upper bounds in Brouwer's
+table of general ternary codes \cite{Brouwer} from 39 to 37 at length 15
+and from 114 to 111 at length 16. The latter improves the Terwilliger
+semidefinite programming (SDP) bound of 114 due to Gijswijt, Schrijver
+and Tanaka \cite[Table~1, last row]{GST}. We retain the tabulated lower
+bounds and include the ordinary two-point linear programming (LP)
+optima for comparison. Neither interval determines the exact maximum.
+
+\begin{center}
+\begin{tabular}{@{}crcc@{}}
+\toprule
+Length & Two-point LP & Brouwer's interval & With Theorem~\ref{thm:main}\\
+\midrule
+15 & \(45\)      & \([31,39]\)  & \([31,37]\) \\
+16 & \(4725/37\) & \([54,114]\) & \([54,111]\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The bound 39 also follows by shortening from \(A_3(14,10)=13\)
+\cite{Brouwer}. Shortening once more in the same manner would give 117
+at length 16. The SDP of \cite{GST} uses triples of words. Related
+methods include the quadruple SDP of Litjens, Polak and Schrijver
+\cite{LPS} and divisibility arguments of Polak \cite{Polak}.
+Here the search concerns only length 15. The triples we use are forced
+components in a graph on the hypothetical code.
+
+Section~\ref{sec:rank} obtains the components by comparing two ranks.
+Sections~\ref{sec:reduce} and~\ref{sec:verify} describe the finite
+exclusion and finish the proof. Section~\ref{sec:lp} certifies the
+LP values independently of the search.
+Section~\ref{sec:channel} treats a single use of an erasure channel.
+
+\section{Singular components over the reals and rank modulo three}\label{sec:rank}
+
+Suppose \(C\subset\A^{15}\) has 38 words at pairwise distances at
+least ten. Any larger example contains one of this size. Map each
+letter \(i\) to \(e_i-\mathbf 1/3\) in the sum-zero plane of \(\R^3\)
+and concatenate these vectors to obtain \(v_x\) for each word \(x\).
+Equal letters contribute \(2/3\) to an inner product and unequal ones
+contribute \(-1/3\). Thus the Gram matrix satisfies
+\[
+  G_{xy}=\langle v_x,v_y\rangle=10-d(x,y),\qquad
+  \operatorname{rank}_{\R}G\le 30.
+\]
+It is positive semidefinite with diagonal 10 and nonpositive off-diagonal
+entries. Join two words when their distance is \emph{strictly} greater
+than ten. The connected components index diagonal blocks of \(G\).
+Call a component singular when its block is singular over \(\R\).
+Two words in distinct components agree in exactly five positions.
+
+\begin{lemma}\label{lem:weights}
+There are at least eight singular components. In each, the words admit
+strictly positive weights of sum one giving every letter total weight
+\(1/3\) in every coordinate.
+\end{lemma}
+\begin{proof}
+For a singular block \(B\), take \(0\ne u\in\ker B\). The signs of the
+off-diagonal entries give
+\(0\le |u|^{\mathsf T}B|u|\le u^{\mathsf T}Bu=0\),
+where the absolute value is entrywise. Thus \(B|u|=0\). A zero entry of
+\(|u|\) forces zero at each neighbor by the corresponding row equation.
+Connectivity rules this out. Since every nonzero kernel vector has full
+support, the nullity is one, for otherwise some nonzero linear combination
+would vanish in one entry. The total nullity is at least \(38-30=8\).
+
+Normalize \(|u|\) to weights \(w_x\) summing to one. The vector
+\(\sum_x w_x v_x\) has squared norm zero. Reading off one coordinate
+at a time gives the claimed equality of letter totals.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+A singular component has size three, five or at least six. A component
+of size three of this kind is a \emph{triple}, with all three letters
+distinct in every position. One of size five is a \emph{star}, with a
+center at distance 15 from each of four leaves, whose mutual distances
+are ten.
+\end{lemma}
+\begin{proof}
+Every letter occurs in each coordinate. A word alone in its letter
+class anywhere has weight \(1/3\) by Lemma~\ref{lem:weights}, so it
+is alone everywhere. This proves the triple assertion. With four words,
+two such singletons would leave two identical words.
+
+With five words, there must be a singleton and there cannot be two,
+for the same reason. Make this word all zero by independent alphabet
+permutations. The leaves use only 1 and 2. Each coordinate separates
+at most four of the six leaf pairs, so their distances sum to at most
+\(15\cdot4=60\). The minimum distance gives the reverse inequality.
+Hence every leaf pair has distance ten, and every position splits the
+leaves two against two. Each of the three unordered splits occurs five
+times, since each pair agrees five times and only one split keeps that
+pair together.
+\end{proof}
+
+\begin{lemma}\label{lem:count}
+There are at most three stars and at least three singular triples.
+In the absence of stars there are at least four singular triples.
+\end{lemma}
+\begin{proof}
+In \(\F\) a squared difference of letters indicates inequality, so
+\[
+  G_{xy}\equiv 1-\sum_j x_j^2-\sum_j y_j^2+2\sum_j x_j y_j\pmod 3.
+\]
+The columns lie in the span of the constant vector, the vector of sums
+of squares and the 15 coordinate vectors. Thus the rank modulo three
+is at most 17. Each real singular block contributes at least one, since
+\(10\equiv1\pmod3\). Each star contributes at least four by its leaf
+submatrix \(10I_4\). Block additivity gives \(8+3S\le17\) for the total
+number \(S\) of stars. We need no information on the modular ranks of
+the remaining blocks.
+
+Choose eight singular components and let \(t,s\) count their triples
+and stars, respectively. Their sizes give
+\[
+  38\ge 3t+5s+6(8-t-s)=48-3t-s,\qquad 3t+s\ge10.
+\]
+Now \(s\le S\le3\), so \(t\ge3\), and \(s=0\) gives \(t\ge4\).
+\end{proof}
+
+\section{Reduction to finite tests}\label{sec:reduce}
+
+Let \(a(x,y)=15-d(x,y)\) count agreements. For a union \(D\) of
+selected components, every unselected word belongs to
+\[
+  U(D)=\{w\in\A^{15}: a(w,x)=5\text{ for all }x\in D\}.
+\]
+On a pool of candidate words form the \emph{compatibility graph} by
+joining distinct words with at most five agreements. Its edges include
+distance ten, unlike those of the component graph in Section~\ref{sec:rank}.
+All remaining words must form a clique in this graph.
+
+Two words with no agreements determine a triple. The third word takes
+the unused letter in every position. Against any external word the
+three agreement counts sum to 15, so if two counts are five, so is the
+third. We may label the three rows by their letters at position zero.
+Throughout, permutations of the coordinates and arbitrary permutations
+of the alphabet within each coordinate preserve all the distances.
+
+\subsection{A star is present}\label{sec:star}
+
+Choose the eight singular components in Lemma~\ref{lem:count} to
+include a star. Then \(s\ge1\) and \(t\ge3\), giving three disjoint
+singular triples outside that star. Make the center zero and group the
+coordinates according to the three splits of Lemma~\ref{lem:small}.
+In each position swap 1 and 2 as necessary to make the first leaf
+constant 1. Encoding these letters as \(+1,-1\), the four leaves have
+constant signs within each group of five, with sign matrix
+\[
+  H=\begin{pmatrix}
+    1&1&1\\ 1&-1&-1\\ -1&1&-1\\ -1&-1&1
+  \end{pmatrix},\qquad H^{\mathsf T}H=4I_3 .
+\]
+An external word has five zeros by agreement with the center. Let
+\(b_j\) be the number of 1s minus the number of 2s in group \(j\).
+Among its ten nonzeros the numbers of matches with the four leaves
+are the entries of \(5\mathbf 1+Hb/2\). Thus the leaf conditions are
+equivalent to \(b=0\). The three zero counts are odd with sum five,
+hence a permutation of \((3,1,1)\). The resulting pool has size
+\[
+  3\cdot\frac{5!}{3!\,1!\,1!}
+        \left(\frac{5!}{1!\,2!\,2!}\right)^2=54\,000 .
+\]
+
+In the first triple there are five zeros in each group across its
+three rows. Precisely one row has three zeros there, and each row has
+this distinction once. Index the rows by their distinguished groups.
+Within each group sort columns by the permutation taking row indices
+to letters. These operations preserve the normalized star.
+The function \code{star\_blocks} runs over nondecreasing lists of five
+permutations with the required counts of 1 and 2 in each row. There are
+two choices in each group, giving eight first triples. For each of them
+the exact-five filter leaves \(2\,535\) words.
+
+In the next triple sort the word starting in 0 within equal columns
+of the first triple in each group. Its initial 0 survives as the
+smallest letter. Now label the other rows by their initial letters.
+Try each second word starting in 1 with no agreements with the first.
+Intersect their exact-five neighborhoods in the pool. Repeat for the
+third triple without sorting. Omitting any membership check on a
+determined third word can only enlarge the search. The remaining
+\(38-5-3\cdot3=24\) words must form a compatible clique.
+
+\subsection{Four singular triples}\label{sec:four}
+
+In the absence of a star take four triples by Lemma~\ref{lem:count}.
+Each labeled triple is a list of permutations of \(\F\). In position
+\(j\) the permutation maps row index to letter and has the form
+\(i\mapsto u+\epsilon i\), with \(\epsilon=\pm1\). Its sign is
+\(\epsilon\). Call the sign sequence of the list, taken up to global
+reversal, its \emph{orientation}. Relabeling the rows preserves this
+class. A symbol permutation at one coordinate changes all signs there
+by the same factor. Thus equality of orientations is invariant under
+all allowed isometries.
+
+For two lists \(p,q\) count the occurrences of \(i\mapsto u+i\)
+and \(i\mapsto u-i\) in the relative list \(p_j^{-1}q_j\) by
+\(R_u,S_u\), respectively. Five agreements between row \(i\) of
+the first and row \(k\) of the second give
+\[
+  R_{i-k}+S_{i+k}=5\qquad(i,k\in\F).
+\]
+Since \(2\ne0\) in \(\F\), the subscripts run bijectively through all
+nine pairs. Consequently \(R_u=5-a\) and \(S_u=a\) for every \(u\),
+where \(0\le a\le5\). Call \(a\) the profile. An odd relabeling of
+one triple interchanges \(a\) and \(5-a\). The reduced profile
+\(\min(a,5-a)\) is zero exactly for equal orientations.
+
+If the four triples have at most two orientations, choose two of the
+same orientation and a third of the other orientation when present.
+Otherwise choose three different orientations. Order these three so
+that the reduced profiles on pairs \(12,13,23\) are nondecreasing.
+Every ordering of the edges of a triangle comes from a permutation of
+its vertices. Normalize the first list to identities and relabel the
+other two to make the profiles on \(12,13\) the reduced values \(a,b\).
+Write \(c\) for the actual profile on \(23\). The reflection sets of
+lists two and three have sizes \(3a,3b\) and symmetric difference of
+size \(3c\). Their intersection has integral size \(3(a+b-c)/2\).
+Thus the loop \code{shapes} needs only
+\[
+  0\le a\le b\le\min(c,5-c)\le2,\qquad
+  a+b-c\in\{0,2,\ldots,2a\}.
+\]
+The six possibilities appear in Table~\ref{tab:census}.
+
+Order the six permutations by listing the rotations in order of offset
+\(0,1,2\), then the reflections in the same order. Sort coordinates by
+their second and then third permutations. The second list is now fixed.
+Within each run with second permutation \(p\), \code{third\_lists}
+generates nondecreasing lists of third permutations \(q\). Subtract
+the frequencies of \(q\) and \(p^{-1}q\) from profiles \(b\) and \(c\),
+respectively. Reject a partial list only for a negative remainder.
+Both profiles have total 15, so completion leaves zero remainders.
+The identity triple requires five copies of each letter in each
+external word. Generate all \(15!/(5!)^3=756\,756\) such words and
+filter against lists two and three.
+
+\subsection{Completing the fourth triple}
+
+\emph{Three distinct orientations among the first three, \(a>0\).}
+In \code{general\_fourth} choose two words in the pool with zero
+agreements. Sort the first within identical columns of the three lists,
+keeping its initial 0. Now choose the row starting in 1 as the second
+word and sort it within the remaining ties. In the first tie class it
+cannot contain 0, so its minimum stays 1. The common exact-five neighborhood
+must contain a clique of size \(38-12=26\).
+
+\emph{At most two orientations, \(a=0\).}
+The fourth list has the orientation of the identity or of the third
+list. Labeling its rows by position zero makes its initial permutation
+the identity. This fixes the global sign for each allowed orientation,
+and its first word specifies all the offsets. Sort that word within
+identical columns of the preceding lists, where the proposed signs are
+constant. The routine \code{restricted\_fourth} generates both possible
+patterns when distinct and tests the other two words for membership.
+
+After deleting these four components, at least four singular components
+remain among 26 words. One has size \(h\le6\), since \(4\cdot7>26\).
+Take a maximum weight \(w_i\) in that component as in
+Lemma~\ref{lem:weights}. The kernel equation there gives
+\[
+  10w_i=\sum_{j\ne i}\bigl(d(i,j)-10\bigr)w_j.
+\]
+If all distances from \(i\) were at most 11, the right side would be
+at most \(5w_i\). Hence some pair \(x,y\) in the component agrees in
+at most three positions. Outside it at least \(26-6=20\) words remain.
+They agree with each of \(x,y\) in exactly five positions. For each
+such pair, \code{pair\_check} therefore seeks a clique of size 20 in
+the common exact-five neighborhood.
+
+\section{Search certificate and proof of the bounds}\label{sec:verify}
+
+\subsection{Which cases may be identified}
+
+\emph{Keys for lists.}
+For three or four lists \code{make\_key} packs each column into one
+byte using base six, omitting the initial identity. Choose a column of
+maximum multiplicity as anchor. Right-compose each list with the inverse
+of its anchor entry, a relabeling of the three rows. Permute the lists,
+conjugate all entries by one common permutation and then left-compose
+each column by the inverse of its new first entry. Conjugation combines
+a common symbol permutation with row relabeling. The final left
+compositions are independent symbol permutations. Sort the packed
+columns and take the least byte string over these choices of anchor,
+list order and conjugation.
+
+Each string decodes to an arrangement equivalent to the original.
+Thus equal keys justify retaining just one case, even if equivalent
+arrangements sometimes have different keys. When \(a=0\), the allowed
+orientations for the fourth list are exactly the classes represented
+by the first three. This condition is transported by every operation
+above. The keys for three and four lists are stored separately and
+reset for each profile.
+
+\emph{Orbits for the pair test.}
+It suffices to take the first member \(x\) of a pair up to isometries
+preserving the set of twelve selected words. The generator routine
+\code{automorphisms} swaps identical columns and also tries to map a
+source column \(v\) to a fixed anchor \(r\) of the same multiplicity.
+For a symbol permutation \(h\) and a list permutation \(\pi\), number
+the lists from zero and use row relabelings
+\[
+  g_t=v_{\pi(t)}^{-1}h^{-1}r_t .
+\]
+For each column \(w\) the symbol permutation
+\(\ell=(w_{\pi(0)}g_0)^{-1}\) makes its new first entry the identity.
+Match the column \((\ell w_{\pi(t)}g_t)_t\) to a distinct unused
+target. Retain the map only when every column has been matched.
+
+Encode a word by the set of bit positions
+\[
+  E(x)=\{j+15x_j:0\le j<15\}.
+\]
+The routine \code{orbit\_reps} checks each generated map on all 45
+positions. It must be a permutation, must map each coordinate triple
+\(\{j,j+15,j+30\}\) onto a coordinate triple, and must preserve the
+set of twelve encoded words. The first two tests certify a Hamming
+isometry, and the third makes the candidate pool invariant. Traversal
+by forward images suffices because every generator has finite order.
+An incomplete generating set would only give more orbits. For fixed
+\(x\), all possible \(y\) with at most three agreements are considered,
+regardless of index order. We sort \(y\) only within identical columns
+of the four lists on which \(x\) is also constant. These swaps fix \(x\).
+
+\subsection{Agreement masks and the clique decision}
+
+The intersection size \(|E(x)\cap E(y)|\) is the agreement count.
+For each of the 45 positions, \code{graph} stores a bit set of the
+candidate words using it. For a fixed \(x\), add the 15 bit sets
+selected by \(E(x)\) with carries between four bit planes. Every
+candidate receives an integer from 0 to 15, so the top plane cannot
+overflow. The masks for values 0 through 5 give the exact classes
+needed in the tests. Their union is the compatibility neighborhood
+and excludes \(x\) itself.
+
+Given a target \(k\) and a vertex set \(V\), \code{has\_clique}
+rejects \(|V|<k\) and otherwise accepts \(k=1\). Greedily form up to
+\(k-1\) independent sets from \(V\), each time excluding the neighbors
+of a chosen vertex from the current color class. A \(k\)-clique must
+meet the uncolored remainder. If it is empty, the answer is negative.
+Otherwise branch on the first uncolored vertex of a putative clique,
+in the iteration order. Recurse for \(k-1\) on its neighbors in \(V\)
+after removing earlier uncolored vertices. This retains the colored
+vertices as candidates and covers every possible clique. Induction on
+\(k\) proves the decision rule.
+
+\subsection{Reproducing the census}
+
+Run \code{python3 -I -B verify\_qecc\_codes.py} on Linux with Python
+3.10 or later. The program uses only the standard library and caps
+both address-space limits at \(210\,000\,000\) bytes. Its self-tests
+compare the clique routine with subset enumeration for every labeled
+simple graph on one through five vertices. They also check adjacent
+letter comparisons and the agreement masks. All checks raise exceptions
+on failure, independently of Python's assertion setting. Expected
+census totals are compared after the search and never prune a branch.
+
+The star case has eight initial triples, \(11\,508\) second choices
+after sorting, and \(399\,784\) third choices tested for a 24-clique.
+Table~\ref{tab:census} gives the other branch. The counts describe
+the enumeration, with no claim that the retained lists are inequivalent.
+
+\begin{table}[htbp]
+\centering
+\caption{Four-triple search. For \(a=0\), the fourth column counts
+retained four-list keys. For \(a>0\), it counts 26-clique tests.
+The last column counts 20-clique tests after the size filter, used only
+when \(a=0\).}\label{tab:census}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+\((a,b,c)\)& Third lists & Retained & Fourth cases & Pair tests\\
+\midrule
+\((0,0,0)\)& 21 & 5 & 12 & \(290\,195\)\\
+\((0,1,1)\)& 63 & 6 & 56 & \(1\,053\,982\)\\
+\((0,2,2)\)& 105 & 9 & 114 & \(3\,592\,187\)\\
+\((1,1,2)\)& 171 & 6 & \(5\,230\) & 0\\
+\((1,2,3)\)& 270 & 8 & \(11\,651\) & 0\\
+\((2,2,2)\)& \(3\,249\) & 23 & \(39\,347\) & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every required clique test returned false. A run with Python 3.14.4
+took about 187 seconds, used \(29\,184\) KiB peak resident memory
+and exited with status zero.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:count} forces either the star case or four singular
+triples. Every completion would pass at least one of the clique tests
+in the corresponding branch, contradicting the census. Thus length 15
+allows at most 37 words. At length 16 partition the code by the symbol
+in one coordinate. Deleting that coordinate preserves all distances
+within each class, so the total size is at most \(3\cdot37=111\).
+\end{proof}
+
+\paragraph{Assistance and independent verification.}
+AI tools assisted with the mathematical analysis, implementation and
+preparation of this manuscript. Two AI model families independently
+audited the proof and the finite computations, including the symmetry
+reductions and clique tests.
+
+\section{Exact comparison with the two-point linear program}\label{sec:lp}
+
+For length \(n\), the ternary Krawtchouk polynomials are
+\[
+  K_j(i)=\sum_{h=0}^j(-1)^h2^{j-h}
+               \binom{i}{h}\binom{n-i}{j-h},\qquad 0\le j\le n.
+\]
+Let \(B_i\) count ordered pairs at distance \(i\) divided by the code
+size. The two-point LP of Delsarte \cite{Delsarte} maximizes
+\(\sum_i B_i\) subject to
+\[
+  B_0=1,\quad B_i=0\ (1\le i<10),\quad B_i\ge0,\quad
+  \sum_{i=0}^n B_iK_j(i)\ge0\quad(0\le j\le n).
+\]
+For a code, the objective is its cardinality. To see the last
+inequalities, put \(\omega=\exp(2\pi\mathrm i/3)\) and sum
+\(\bigl|\sum_{x\in C}\omega^{u\cdot x}\bigr|^2/|C|\)
+over words \(u\) of weight \(j\). In the expansion, summing over the
+two nonzero frequencies at a coordinate contributes 2 on equal letters
+and \(-1\) on unequal letters. A pair at distance \(i\) therefore
+receives coefficient \(K_j(i)\).
+
+For a dual certificate take \(f(i)=\sum_j f_jK_j(i)\) with \(f_0>0\),
+all \(f_j\ge0\) and \(f(i)\le0\) for \(10\le i\le n\). Then
+\[
+  f_0\sum_i B_i\le\sum_i B_if(i)\le f(0).
+\]
+The following choices give equality. Each primal row has \(B_0=1\)
+and unspecified entries zero. The dual coefficients begin at \(j=0\).
+
+\begin{center}
+\begin{tabular}{@{}crrrcc@{}}
+\toprule
+\(n\)& \(B_{10}\)& \(B_{14}\)& \(B_{15}\)& \((f_j)\)& Optimum\\
+\midrule
+15 & 42 & 0 & 2 & \((30,16,2)\) & \(45\)\\
+16 & \(3864/37\) & \(600/37\) & \(224/37\) & \((74,33,8,1)\) & \(4725/37\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In order of length the dual polynomials factor as
+\[
+  9(i-10)(i-15),\qquad -\tfrac92(i-10)(i-14)(i-15).
+\]
+Both have the required signs at the allowed integers. The routine
+\code{lp\_certificates} clears the primal denominators and checks every
+moment. It evaluates the dual polynomials from their coefficients and
+compares the two objectives exactly. The primal rows certify feasibility
+in the relaxation only.
+
+\section{A channel erasing exactly nine coordinates}\label{sec:channel}
+
+A ternary input of length \(n\) loses a uniformly random set of nine
+coordinates. The receiver learns their locations and the surviving
+letters. Two words are distinguishable for every erasure pattern exactly
+when their distance is at least ten, so the one-use zero-error size is
+\(A_3(n,10)\). A counting argument also gives a quantitative converse.
+
+\begin{corollary}
+For \(n\ge15\) and \(M\) equiprobable messages, the unassisted average
+error probability satisfies
+\[
+  P_{\rm err}\ge
+  \frac{\max\{0,M-37\cdot3^{n-15}\}}{5005M}.
+\]
+In particular the bounds at \((n,M)=(15,38)\) and \((16,112)\) are
+\(1/190190\) and \(1/560560\), respectively.
+\end{corollary}
+\begin{proof}
+The same statement holds if the reports are encoded by diagonal
+density operators in a common orthonormal basis. The diagonal entries
+of the measurement effects then define stochastic postprocessing of the
+classical reports. For any decoder each message can choose a deterministic
+input maximizing its success. Shared classical randomness gives convex
+combinations. It suffices to consider lists of \(M\) words, allowing
+repetitions.
+
+For an erasure set \(E\), let \(L_E\) be \(M\) minus the number of
+distinct outputs conditional on \(E\). In each group producing the same
+output the sum of the probabilities of correct decoding is at most one.
+Conditional average error is therefore at least \(L_E/M\).
+
+Fix a set \(S\) of 15 positions. For each nine-set \(E\subset S\),
+mark all but one message per output group for deletion. Removing the
+union of the marked sets deletes at most \(\sum_{E\subset S,\,|E|=9}L_E\)
+messages and leaves a list distinguishable for every such \(E\).
+Among survivors agreeing off \(S\), each pair differs in at least ten
+positions of \(S\), since otherwise its differences fit in some \(E\).
+By Theorem~\ref{thm:main} each such class has size at most 37. Thus
+\[
+  \sum_{\substack{E\subset S\\ |E|=9}} L_E\ge M-37\cdot3^{n-15}.
+\]
+Average over \(S\). Each \(E\) lies in \(\binom{n-9}{6}\) such sets,
+and each \(S\) contains \(\binom{15}{9}=5005\) erasure patterns.
+Dividing by \(5005M\) and using nonnegativity proves the result.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Brouwer}
+A.~E. Brouwer.
+\href{https://aeb.win.tue.nl/codes/ternary-1.html}{Table of general
+ternary codes}. \emph{Small ternary codes}, rows 14--16, column 10.
+Accessed 15 December 2026.
+
+\bibitem{Delsarte}
+P. Delsarte.
+\href{https://users.wpi.edu/~martin/RESEARCH/philips.pdf}{An algebraic
+approach to the association schemes of coding theory}.
+\emph{Philips Research Reports Supplements}, no.~10 (1973).
+
+\bibitem{GST}
+D. Gijswijt, A. Schrijver and H. Tanaka.
+\href{https://doi.org/10.1016/j.jcta.2006.03.010}{New upper bounds
+for nonbinary codes based on the Terwilliger algebra and semidefinite
+programming}. \emph{J. Combin. Theory Ser. A} \textbf{113} (2006),
+1719--1731.
+\href{https://diamhomes.ewi.tudelft.nl/~dgijswijt/papers/nonbinarycodes.pdf}{Authors' version}.
+
+\bibitem{LPS}
+B. Litjens, S. Polak and A. Schrijver.
+Semidefinite bounds for nonbinary codes based on quadruples.
+\emph{Des. Codes Cryptogr.} \textbf{84} (2017), 87--100.
+\arxiv{1602.02531}.
+
+\bibitem{Polak}
+S. Polak.
+New nonbinary code bounds based on divisibility arguments.
+\emph{Des. Codes Cryptogr.} \textbf{86} (2018), 861--874.
+\arxiv{1606.05144}.
+\end{thebibliography}
+\end{document}
+

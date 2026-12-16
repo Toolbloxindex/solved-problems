@@ -1,7 +1,7 @@
 # Replay Instructions: Chromatic zeros below 3.97(Delta - 1) by component centering
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25246251](https://doi.org/10.5281/zenodo.25246251) (Concept DOI [10.5281/zenodo.25246250](https://doi.org/10.5281/zenodo.25246250))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260609](https://doi.org/10.5281/zenodo.25260609) (Concept DOI [10.5281/zenodo.25246250](https://doi.org/10.5281/zenodo.25246250))
 
 ## Standalone Exact Verification
 
@@ -9,6 +9,7 @@ From this directory (`research/chromatic-zeros-below-4delta`), run the bundled P
 
 ```bash
 python3 -I -B verify_potts_zeros.py
+python3 -I -B verify_chromatic_384.py
 ```
 
 ## Manuscript Compilation

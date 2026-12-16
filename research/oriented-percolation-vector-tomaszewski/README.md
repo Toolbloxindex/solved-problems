@@ -1,7 +1,7 @@
 # A universal 1/16 bound for the vector Tomaszewski problem in Hilbert space and lower bounds for oriented percolation
 
 **Author:** Tomás Correia (Delft University of Technology, Delft, The Netherlands; [https://www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-**Edition:** Version 1.0 (15 December 2026; DOI [10.5281/zenodo.25246296](https://doi.org/10.5281/zenodo.25246296); concept DOI [10.5281/zenodo.25246295](https://doi.org/10.5281/zenodo.25246295))
+**Edition:** Version 2.0 (16 December 2026; DOI [10.5281/zenodo.25260415](https://doi.org/10.5281/zenodo.25260415); concept DOI [10.5281/zenodo.25246295](https://doi.org/10.5281/zenodo.25246295))
 **Canonical Page:** [https://www.tomdco.com/research/oriented-percolation-vector-tomaszewski](https://www.tomdco.com/research/oriented-percolation-vector-tomaszewski)
 
 ## Abstract

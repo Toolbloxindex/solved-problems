@@ -1,7 +1,7 @@
 # Replay Instructions: Weighted SWAP bounds and approximation algorithms for SU(d) Quantum Max-Cut
 
-**Release:** Version 1.0 (15 December 2026)
-**Zenodo DOI:** [10.5281/zenodo.25240357](https://doi.org/10.5281/zenodo.25240357) (Concept DOI [10.5281/zenodo.25240356](https://doi.org/10.5281/zenodo.25240356))
+**Release:** Version 2.0 (16 December 2026)
+**Zenodo DOI:** [10.5281/zenodo.25260472](https://doi.org/10.5281/zenodo.25260472) (Concept DOI [10.5281/zenodo.25240356](https://doi.org/10.5281/zenodo.25240356))
 
 ## Standalone Exact Verification
 
