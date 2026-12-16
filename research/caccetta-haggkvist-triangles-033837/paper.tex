@@ -1,0 +1,486 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\R}{\mathbb{R}}
+
+\title[Directed Triangles Below $0.33837$ and Short Directed Cycles]{Directed Triangles Below $0.33837$, Short Directed Cycles, and Minimum-Outdegree Second Neighborhoods}
+\author{Tom\'{a}s Correia}
+\address{Independent Researcher}
+\email{research@tomdco.com}
+\date{December 16, 2026}
+
+\subjclass[2020]{05C20, 05C35, 05C38}
+\keywords{Caccetta-Haggkvist conjecture, directed triangles, flag algebras, missing-pair inequality, directed girth, short directed cycles, Seymour second neighborhood conjecture}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every finite simple loopless directed graph on $n$ vertices with no directed cycle of length at most $3$ satisfies $\delta^+(G)/n < 33837/100000 = 0.33837$, improving both the $0.3465$ bound of Hladk\'{y}, Kr\'{a}l', and Norin and the $0.3385$ order-$6$ flag-algebra certificate of Xiang, and implying $\delta^+(G) < 0.33837(n-1)$ for all $n > 1$. The proof introduces an elementary Farkas-duality weighted missing-pair inequality $d^2 \le \frac{\rho}{1-\rho}\, w^\top M w$ that requires no feedback-arc-set theorem, combined with reoptimized exact-integer order-$6$ flag-algebra Gram matrices and exact sampling with replacement (avoiding finite-size error terms). Second, we tighten the minimum-outdegree thresholds forcing a directed cycle of length at most $m$ to $0.282521$ ($m=4$), $0.22957$ ($m=5$), $0.18662$ ($m=6$), $0.163652$ ($m=7$), and $0.143652$ ($m=8$), and lower the uniform directed-girth multiplier across all positive outdegrees to $g(G) \le \lceil 1.14941\, n / \delta^+(G) \rceil$ (with multiplier $1.136$ at cutoffs $m \ge 40$). Third, contrasting with the unrestricted universal second-neighborhood factor $1$, we determine the sharp universal second-neighborhood factors at prescribed minimum-outdegree vertices: exactly $1/2$ for general oriented graphs and exactly $1 - \rho > 0.66163$ for directed-triangle-free oriented graphs. All finite algebraic, positive-definiteness, and rational enclosure steps are certified by a standalone standard-library Python verifier executing $181{,}529$ exact checks with zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $G = (V, E)$ be a finite nonempty simple loopless directed graph on $n = |V|$ vertices with minimum outdegree $r = \delta^+(G)$ and directed girth $g(G)$ (the length of a shortest directed cycle). A pair of opposite arcs gives a directed $2$-cycle (a digon), so a digraph has girth at least $3$ precisely when it is an \emph{oriented graph}. Throughout, we call an oriented graph \emph{triangle-free} if it contains no directed $3$-cycle (transitive triples are permitted). The Caccetta--H\"{a}ggkvist conjecture~\cite{CH1978} asserts that every simple digraph on $n$ vertices with $\delta^+(G) \ge r \ge 1$ contains a directed cycle of length at most $\lceil n/r \rceil$, and in particular every oriented graph with $\delta^+(G) \ge n/3$ contains a directed triangle. We say that $c > 0$ is a \emph{threshold at cutoff $m$} if every finite digraph with $r \ge cn$ contains a directed cycle of length at most $m$.
+
+Define the extremal asymptotic directed-triangle density
+\[
+\rho := \sup\left\{ \frac{\delta^+(G)}{|V(G)|} : G \text{ is a finite nonempty triangle-free oriented graph} \right\}.
+\]
+Clearly $1/3 \le \rho \le 1/2$: the upper bound follows by counting arcs, and the lower bound comes from the circulant on $\mathbb{Z}/(3d+1)\mathbb{Z}$ with step set $\{1, \dots, d\}$ (any nonempty sum of at most three steps lies strictly between $0$ and $3d+1$).
+
+All terminating decimals below represent exact rational numbers. Our main results are as follows.
+
+\begin{theorem}[Weighted missing-pair inequality]\label{thm:missing-pair}
+Let $G$ be a finite nonempty triangle-free oriented graph with adjacency matrix $A$ ($A_{ij} = 1$ if $i \to j$, else $0$) and nonadjacency matrix $M$ ($M_{ij} = 1$ if $i \neq j$ and neither $i \to j$ nor $j \to i$, else $0$). For every positive vertex weight vector $w \in \R_{>0}^{V}$, setting $d = \min_{i \in V} (Aw)_i$, we have
+\begin{equation}\label{eq:missing-pair}
+d^2 \le \frac{\rho}{1 - \rho}\, w^\top M w.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:missing-pair} requires no external feedback-arc-set or CKLS estimate and yields a sharp, self-contained missing-pair ratio $\beta = \rho/(1-\rho)$ inside the order-$6$ flag-algebra system. Combining~\eqref{eq:missing-pair} with exact sampling with replacement and reoptimized integer-factored order-$6$ flag matrices yields our headline triangle bound.
+
+\begin{theorem}[Directed-triangle threshold below $0.33837$]\label{thm:triangle}
+We have $\rho < c_* := 33837/100000 = 0.33837$. Consequently, every finite nonempty triangle-free oriented graph $G$ on $n$ vertices satisfies $\delta^+(G)/n < 0.33837$, and for every $n > 1$,
+\[
+\delta^+(G) < 0.33837(n - 1).
+\]
+In particular, no counterexample to the Caccetta--H\"{a}ggkvist conjecture with $r = \lceil n/3 \rceil$ exists for $n \le 66$ ($n \equiv 0 \pmod 3$), $n \le 199$ ($n \equiv 1 \pmod 3$), or $n \le 131$ ($n \equiv 2 \pmod 3$).
+\end{theorem}
+
+Theorem~\ref{thm:triangle} improves both the $0.3465$ bound of Hladk\'{y}, Kr\'{a}l', and Norin~\cite{HKN2017} and the recent $0.3385$ order-$6$ flag-algebra certificate of Xiang~\cite{Xiang2026} (whose public CC~BY~4.0 flag basis and indexing conventions served as the starting point for our search, with the missing-pair bound, Gram blocks, and multipliers replaced).
+
+Next, sharpening the out-ball expansion framework of~\cite{Correia2026ShortCycles} via indegree variance (at cutoff $4$), internal-arc overlap excess (at cutoff $5$), the new triangle threshold (at cutoff $6$), and a nested step-$3$ ball estimate (at cutoffs $7$ and $8$) improves the short-cycle thresholds and breaks the $1.15$ barrier for the uniform girth multiplier.
+
+\begin{theorem}[Short directed cycles and uniform girth multiplier $1.14941$]\label{thm:short-cycles}
+Let $G$ be a finite simple digraph on $n$ vertices with minimum outdegree $r = \delta^+(G) > 0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For cutoffs $m \in \{4, 5, 6, 7, 8\}$, a directed cycle of length at most $m$ is guaranteed whenever $r \ge c_m n$, with
+\[
+c_4 = 0.282521, \qquad c_5 = 0.22957, \qquad c_6 = 0.18662, \qquad c_7 = 0.163652, \qquad c_8 = 0.143652.
+\]
+\item Across all $n$ and all $r > 0$, the directed girth satisfies
+\[
+g(G) \le \left\lceil \frac{114941}{100000}\frac{n}{r} \right\rceil,
+\]
+and at cutoffs $m \ge 40$ the sharper multiplier $1.136$ holds: $g(G) \le \max\big(40, \lceil 1.136\, n/r \rceil\big)$.
+\end{enumerate}
+\end{theorem}
+
+Relative to~\cite{Correia2026ShortCycles}, Theorem~\ref{thm:short-cycles} improves the cutoff-$4$ threshold from $0.282824$ to $0.282521$, the cutoff-$5$ threshold from $0.230539$ to $0.22957$, and the uniform girth multiplier from $1.1582$ to $1.14941$.
+
+Finally, we clarify the distinction between unrestricted vertices and minimum-outdegree vertices in Seymour's second-neighborhood problem. For any vertex $v$, let $N^{++}(v)$ denote the set of vertices at directed distance exactly $2$ from $v$. Following quantitative progress such as Huang and Peng~\cite{HuangPeng2024} ($0.715538$), recent preprints~\cite{BCCT2026} establish the full unrestricted Seymour second-neighborhood inequality $|N^{++}(v)| \ge |N^+(v)|$ (optimal factor $1$, extending by blow-up to arbitrary nonnegative vertex weights). In sharp contrast, restricting the witness to have \emph{minimum} outdegree strictly lowers the optimal universal constant and ties it directly to $\rho$.
+
+\begin{theorem}[Second neighborhoods at minimum-outdegree vertices]\label{thm:min-deg-sn}
+Let $d \ge 1$ be an integer.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Every oriented graph $G$ with $\delta^+(G) = d$ satisfies $|N^{++}(v)| \ge \lceil (d+1)/2 \rceil$ at every vertex $v$ of outdegree $d$, and this bound is exact. Even when allowed to choose the best vertex among all minimum-outdegree vertices, the sharp universal infimum of $|N^{++}(v)|/d$ over all $d \ge 1$ is $1/2$.
+\item Let $a_d = \max\{\delta^+(H) : |V(H)| = d,\; H \text{ is a triangle-free oriented graph}\}$. Every triangle-free oriented graph $G$ with $\delta^+(G) = d$ satisfies $|N^{++}(v)| \ge d - a_d$ at every vertex $v$ of outdegree $d$, and this bound is exact. Over all $d \ge 1$ (even optimizing over all minimum-outdegree vertices), the sharp universal infimum of $|N^{++}(v)|/d$ equals $1 - \rho$, which by Theorem~\ref{thm:triangle} strictly exceeds $0.66163$.
+\end{enumerate}
+\end{theorem}
+
+The paper is organized as follows. Section~\ref{sec:missing-pair} proves Theorem~\ref{thm:missing-pair}. Section~\ref{sec:triangle} establishes the exact sampling-with-replacement framework, specifies all encoded flag-algebra blocks and cone inequalities, and proves Theorem~\ref{thm:triangle}. Section~\ref{sec:tools} collects the out-ball expansion tools, Section~\ref{sec:four-five} proves the new cutoff-$4$ and cutoff-$5$ bounds, and Section~\ref{sec:higher} completes the proof of Theorem~\ref{thm:short-cycles} for cutoffs $m \ge 6$. Section~\ref{sec:seymour} proves Theorem~\ref{thm:min-deg-sn} and records the weighted transfer of the unrestricted inequality. Section~\ref{sec:repro} documents the standalone exact verifier \texttt{verify\_caccetta\_triangle\_seymour.py} and its data provenance.
+
+\section{The Weighted Missing-Pair Inequality}\label{sec:missing-pair}
+
+We first record the standard weighted blow-up property of $\rho$.
+
+\begin{lemma}[Weighted supremum bound]\label{lem:weighted-rho}
+Let $G = (V, E)$ be a finite nonempty triangle-free oriented graph equipped with positive vertex weights $w \in \R_{>0}^V$ of total weight $W = \sum_{v \in V} w_v$. Then there exists $v \in V$ whose outgoing weight satisfies $\sum_{u \in N^+(v)} w_u \le \rho W$. The same holds in the reversed orientation $G^{\mathrm{rev}}$.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $w$ is rational. Clear denominators to obtain positive integers $m_v$, and form the blow-up graph $\widetilde{G}$ replacing each vertex $v$ by an independent set $I_v$ of size $m_v$, placing all arcs from $I_u$ to $I_v$ whenever $u \to v$ in $G$. Any directed triangle in $\widetilde{G}$ projects to a closed directed walk of length $3$ in $G$, which is impossible since $G$ is a triangle-free oriented graph. Thus $\widetilde{G}$ is a finite triangle-free oriented graph whose ratio $\delta^+(\widetilde{G}) / |V(\widetilde{G})|$ equals $\min_v (\sum_{u \in N^+(v)} w_u) / W$, which is therefore at most $\rho$. Continuity of the finite minimum extends the inequality to all real $w \in \R_{>0}^V$, and reversing every arc preserves triangle-freeness.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:missing-pair}]
+The case $d = 0$ is trivial, so assume $d > 0$ and rescale $w$ so that $d = \min_i (Aw)_i = 1$. Consider the finite family of nonempty induced subgraphs $H \subseteq G$ and weight vectors $x \in \R_{\ge 0}^{V(H)}$ satisfying $A_H x \ge \mathbf{1}$, minimizing $x^\top M_H x$ over all such pairs $(H, x)$. This set is nonempty (taking $H = G$ and $x = w$). Truncating any coordinate $x_v > 1$ down to $1$ preserves $A_H x \ge \mathbf{1}$ (any vertex pointing to $v$ still receives outgoing weight at least $1$ from $v$ alone) and cannot increase $x^\top M_H x$ since $M_H \ge 0$ entrywise and $x \ge 0$. Compactness on $[0, 1]^{|V(H)|}$ over the finitely many choices of $H$ therefore yields a global minimizer $(H, x)$.
+
+Delete all vertices of $H$ with $x_v = 0$; this preserves feasibility and the objective value, leaving $x > 0$ on a nonempty induced subgraph (still denoted $H$). If $\alpha := \min_{i \in V(H)} (A_H x)_i > 1$, replacing $x$ by $x/\alpha$ preserves feasibility and does not increase $x^\top M_H x$. Thus we may assume $x > 0$, $A_H x \ge \mathbf{1}$, and that the set of tight rows
+\[
+T := \{i \in V(H) : (A_H x)_i = 1\}
+\]
+is nonempty.
+
+For every vector $h \in \R^{V(H)}$ satisfying $(A_H h)_i \ge 0$ for all $i \in T$, the perturbed vector $x + \varepsilon h$ remains positive and satisfies $A_H(x + \varepsilon h) \ge \mathbf{1}$ for all sufficiently small $\varepsilon > 0$ (since $x > 0$ and all rows outside $T$ have strict slack). Minimality of $x^\top M_H x$ and symmetry of $M_H$ yield $\frac{d}{d\varepsilon}\big|_{\varepsilon=0} (x + \varepsilon h)^\top M_H (x + \varepsilon h) = 2 h^\top M_H x \ge 0$. By Farkas's lemma (finite-dimensional cone duality), there exists a nonnegative vector $p \in \R_{\ge 0}^{V(H)}$ supported on $T$ such that
+\[
+M_H x = A_H^\top p.
+\]
+
+Now fix any $i \in T$ and set $U := N_H^+(i)$, which has total $x$-weight $(A_H x)_i = 1$. Applying Lemma~\ref{lem:weighted-rho} to the triangle-free oriented graph $H[U]$ with weights $x|_U$ gives a vertex $j \in U$ whose outgoing $x$-weight inside $U$ is at most $\rho$. Because $(A_H x)_j \ge 1$, the outgoing $x$-weight of $j$ into $V(H) \setminus U$ is at least $1 - \rho$. Every outneighbor $k \in N_H^+(j) \setminus U$ satisfies $k \neq i$ (no digon $i \to j \to i$), $k \notin N_H^-(i)$ (no directed triangle $k \to i \to j \to k$), and $k \notin N_H^+(i) = U$; hence $k$ is distinct from $i$ and nonadjacent to $i$ in $H$. Therefore
+\[
+(A_H^\top p)_i = (M_H x)_i = \sum_{\substack{k \in V(H) \\ (M_H)_{ik} = 1}} x_k \ge \sum_{k \in N_H^+(j) \setminus U} x_k \ge 1 - \rho \qquad (i \in T).
+\]
+In particular $p \neq 0$ (as $T \neq \varnothing$ and $1 - \rho > 0$). On the nonempty positive support $P := \{i \in T : p_i > 0\}$, each coordinate $(A_H^\top p)_i = \sum_{k \in P} (A_H)_{ki} p_k$ is the outgoing $p$-weight of $i$ in the reversed triangle-free oriented graph $H^{\mathrm{rev}}[P]$. Applying Lemma~\ref{lem:weighted-rho} to $H^{\mathrm{rev}}[P]$ with weights $p|_P$ yields
+\[
+1 - \rho \le \min_{i \in P} (A_H^\top p)_i \le \rho \sum_{i \in P} p_i = \rho \sum_{i \in T} p_i.
+\]
+Finally, since $(A_H x)_i = 1$ on $T$ and $p$ is supported on $T$,
+\[
+x^\top M_H x = x^\top A_H^\top p = (A_H x)^\top p = \sum_{i \in T} p_i \ge \frac{1 - \rho}{\rho}.
+\]
+Because $(G, w)$ is feasible for the minimization problem, $w^\top M w \ge x^\top M_H x \ge (1 - \rho)/\rho$. Restoring the homogeneous scaling $d$ proves~\eqref{eq:missing-pair}.
+\end{proof}
+
+In particular, for unit weights $w = \mathbf{1}$, Theorem~\ref{thm:missing-pair} bounds the number of unordered missing pairs $e(\overline{G})$ directly by $2 e(\overline{G}) = \mathbf{1}^\top M \mathbf{1} \ge \frac{1-\rho}{\rho}\delta^+(G)^2$.
+
+\section{Exact Order-Six Flag-Algebra Proof of Theorem~\ref{thm:triangle}}\label{sec:triangle}
+
+\subsection{Exact sampling with replacement and structural inequalities}
+
+Assume for contradiction that $\rho \ge c_* = 33837/100000$. Choose a sequence of finite triangle-free oriented graphs $G$ with minimum outdegree densities $s = \delta^+(G)/n$ approaching $\rho$ from below; deleting surplus outgoing arcs separately at each vertex makes $G$ out-regular of degree exactly $sn$ while preserving triangle-freeness. Put $\varepsilon := \rho - s \ge 0$ and assign each vertex mass $1/n$.
+
+Sample six independent uniformly random vertices $v_0, v_1, v_2, v_3, v_4, v_5 \in V(G)$ \emph{with replacement}, and record the induced oriented graph on slots $\{0, 1, 2, 3, 4, 5\}$ by placing an arc $i \to j$ whenever $v_i \to v_j$ in $G$. Equal vertex images have no arc between them and identical relations to all other slots, so the sampled $6$-slot graph is always a simple loopless triangle-free oriented graph. Crucially, conditional on the images of any fixed root slots, disjoint sets of free slots are \emph{strictly independent} at every finite $n$, eliminating all $O(1/n)$ sampling error terms. A \emph{type} prescribes the labeled oriented graph on the first $k$ slots, and a \emph{flag} specifies in addition the induced oriented graph on extra free slots up to permutations fixing the roots; any flag expression evaluates to $0$ when the root type fails to match.
+
+\begin{lemma}[Finite-sample structural inequalities]\label{lem:sample-ineq}
+Conditional on the images of a fixed list of root slots in the out-regular triangle-free oriented graph $G$ with density $s = \rho - \varepsilon$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \textup{(Sink induction.)} Suppose the listed roots contain a sink (a root receiving arcs from every other listed root). Partition $V(G)$ into $X$ (common outneighbors of all listed roots), $S$ (vertices outside $X$ sending no arc to any listed root), and $V(G) \setminus (X \cup S)$ (vertices sending an arc to at least one listed root), with normalized masses $x = |X|/n$ and $z = |S|/n$. Then
+\begin{equation}\label{eq:sink-ind}
+f := z + \rho x - \rho \ge -\varepsilon.
+\end{equation}
+For a single fresh slot, the random score taking value $0$ on $X$, $1 - \rho$ on $S$, and $-\rho$ on $V(G) \setminus (X \cup S)$ has exact conditional expectation $f$.
+\item \textup{(Quadratic missing-pair cone.)} Let $\chi$ denote the conditional probability that two independent fresh slots both fall in $X$ and have no arc in either direction (including collisions). Setting $\beta := \rho / (1 - \rho)$, we have
+\begin{equation}\label{eq:chi-cone}
+(s - z)_+^2 \le \beta \chi,
+\end{equation}
+where $u_+ = \max(u, 0)$. Consequently, for all $p, w, \mu \ge 0$ satisfying $4pw \ge \mu^2$,
+\begin{equation}\label{eq:quad-cone}
+p \beta + w \chi + \mu(z - \rho) \ge -\mu \varepsilon.
+\end{equation}
+\item \textup{(General three-root induction.)} Fix any three root slots (not necessarily having a sink). For each possible relation class $i$ of a fourth slot to the three roots, let $I_i \subseteq \{0, 1, 2\}$ be the roots pointing to it and $O_i \subseteq \{0, 1, 2\}$ the roots it points to. For any subset $T$ of classes, define the allowed exit set
+\[
+R := \{j \notin T : I_i \cap O_j = \varnothing \text{ for some } i \in T\}.
+\]
+For every $h \in T$, writing $P$ for the conditional single-slot distribution,
+\begin{equation}\label{eq:cond3}
+P(h)\big[P(R) - \rho(1 - P(T))\big] \ge -\varepsilon.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Every vertex $u \in X$ sends all of its $sn$ outgoing arcs into $X \cup S$: an arc $u \to w$ where $w$ points to a root $r$ would form the directed triangle $r \to u \to w \to r$. If $X \neq \varnothing$, Lemma~\ref{lem:weighted-rho} gives a vertex $u \in X$ with at most $\rho |X|$ outneighbors in $X$, so $|S| \ge sn - \rho |X|$, giving $z + \rho x \ge s = \rho - \varepsilon$. If $X = \varnothing$, let $r_0$ be the sink root; every outneighbor $w \in N^+(r_0)$ avoids pointing to $r_0$ (no digons) and avoids pointing to any other root $r_1$ (since $r_1 \to r_0 \to w \to r_1$ would be a directed triangle), so $N^+(r_0) \subseteq S$, yielding $z \ge s = \rho - \varepsilon$. The argument holds equally if non-sink roots coincide. Direct expansion confirms $(1-\rho)z - \rho(1 - x - z) = z + \rho x - \rho$.
+
+(ii) Counting ordered pairs with collisions included, $n^2 \chi = 2 e(\overline{G[X]}) + |X| \ge \mathbf{1}_X^\top M_X \mathbf{1}_X$. If $X = \varnothing$, then $s \le z$ from (i), so $(s - z)_+ = 0$. If $X \neq \varnothing$, every $u \in X$ sends at most $|S| = nz$ arcs outside $X$, so $\delta^+(G[X]) \ge n(s - z)_+$. Applying Theorem~\ref{thm:missing-pair} with unit weights on $G[X]$ yields $n^2(s - z)_+^2 \le \beta\,\mathbf{1}_X^\top M_X \mathbf{1}_X \le \beta n^2 \chi$, proving~\eqref{eq:chi-cone}. For $p, w, \mu \ge 0$ with $4pw \ge \mu^2$, AM--GM gives $p\beta + w\chi \ge 2\sqrt{pw\beta\chi} \ge \mu\sqrt{\beta\chi} \ge \mu(s - z)_+ \ge \mu(\rho - \varepsilon - z)$, which rearranges to~\eqref{eq:quad-cone}.
+
+(iii) If $P(h) = 0$, the left-hand side of~\eqref{eq:cond3} vanishes. Otherwise the union $U_T$ of vertices in classes belonging to $T$ is nonempty. Every arc leaving $U_T$ must enter $R$: if $u$ lies in class $i \in T$ and points to $w$ in class $j \notin T$, then any root $r \in I_i \cap O_j$ closes the directed triangle $r \to u \to w \to r$ (even when $w$ itself coincides with a root). Applying Lemma~\ref{lem:weighted-rho} to $G[U_T]$ gives a vertex $u \in U_T$ sending at most $\rho |U_T|$ arcs inside $U_T$ and hence at least $sn - \rho |U_T|$ arcs into $R$. Thus $P(R) \ge s - \rho P(T) = \rho(1 - P(T)) - \varepsilon$. Multiplying by $P(h) \in (0, 1]$ proves~\eqref{eq:cond3}.
+\end{proof}
+
+\subsection{Certificate structure and exact six-slot contradiction}
+
+The standalone script \texttt{verify\_\allowbreak caccetta\_\allowbreak triangle\_\allowbreak seymour.py} encodes an explicit integer linear combination of six families of terms over ordered $6$-slot samples $(v_0, \dots, v_5)$, each multiplied by the indicator of its labeled root type (with unused slots ignored and a common implicit positive scale $10^{20}$):
+
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item \emph{Unweighted sum-of-squares blocks ($36$ blocks).} For each vector $v$ of conditional flag probabilities and lower-triangular integer Cholesky factor $L$ with positive diagonal, the form $v^\top L L^\top v$ is evaluated on disjoint free-slot sets: one unrooted $(0, 3)$-block on slots $\{0,1,2\}$ and $\{3,4,5\}$; one $1$-root $(1,3)$-block on $\{1,2\}$ and $\{3,4\}$; two $2$-root $(2,4)$-blocks (for the arc $1 \to 0$ and the nonedge on $\{0,1\}$) on $\{2,3\}$ and $\{4,5\}$; and $32$ four-root $(4,5)$-blocks on slots $\{4\}$ and $\{5\}$.
+\item \emph{Sink-weighted sum-of-squares blocks ($7$ blocks).} Seven $3$-root blocks on roots $\{0,1,2\}$ evaluate $v^\top L L^\top v$ on slots $3$ and $4$ multiplied by the sink score~\eqref{eq:sink-ind} on slot $5$ (using the full sink triple on types $2$ and $5$, or an embedded arc $u \to v$ inside types $2, 3, 4, 5$). Because $v^\top L L^\top v \ge 0$ and $v$ is a probability vector, each block has conditional expectation at least $-\varepsilon \max_{ij} |(LL^\top)_{ij}|$.
+\item \emph{Out-regularity terms ($1{,}429$ terms).} For each $1$-root $5$-slot flag on slots $0, \dots, 4$, its indicator is multiplied by $(\ind_{\{0 \to 5\}} - \rho)$ with a signed integer coefficient $c_g$. Conditional on slots $0, \dots, 4$, $\E[\ind_{\{0 \to 5\}} - \rho] = s - \rho = -\varepsilon$, bounding the error by $|c_g|\varepsilon$.
+\item \emph{Six-slot sink inductions ($4{,}549$ terms).} Nonnegative integer multipliers pair each $5$-slot flag on slots $0, \dots, 4$ with the sink score~\eqref{eq:sink-ind} on slot $5$ (spanning $1$-root, directed-edge, sink-triple types $2$ and $5$, the $6$ four-root sink types, and the $32$ five-root types with sink at slot $0$).
+\item \emph{Five-slot inductions ($699$ terms).} Nonnegative integer multipliers pair either a $4$-slot flag on slots $0, \dots, 3$ with the sink score~\eqref{eq:sink-ind} on slot $4$, or apply the three-root exit inequality~\eqref{eq:cond3} on slots $3$ and $4$ (for each \texttt{cond3} entry, $T$ and $R$ are reconstructed directly from the root-relation masks and $h \in T$ is verified).
+\item \emph{Missing-pair quadratic cones ($242$ terms).} Each cone triple $(p, w, \mu) \in \mathbb{Z}_{\ge 0}^3$ satisfies $4pw \ge \mu^2$ and multiplies a flag on slots $0, \dots, 3$ (strictly disjoint from slots $4, 5$) by the expression~\eqref{eq:quad-cone} evaluated with slot $4$ for $S$ and slots $4, 5$ for $\chi$.
+\end{enumerate}
+
+Summing all six families yields an expected total score over a uniform ordered $6$-slot sample of at least $-K\varepsilon$, for a fixed finite constant $K > 0$ depending only on the certificate integers and independent of $|V(G)|$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:triangle}]
+For each unlabeled $6$-vertex triangle-free oriented graph $H$ (there are $6{,}583$ isomorphism classes covering $4{,}168{,}935$ labeled graphs), summing the encoded score over all $720$ permutations of $V(H)$ and substituting a formal parameter $b \in [c_*, 1/2]$ for $\rho$ yields an exact rational expression
+\[
+F_H(b) = A_H + D_H b + P_H \frac{b}{1 - b}, \qquad A_H, D_H, P_H \in \mathbb{Z},\quad P_H \ge 0.
+\]
+Here $P_H \ge 0$ holds term by term since every cone weight $p \ge 0$ multiplies a nonnegative flag indicator, and no product mixes two linear factors in $b$. Because $\frac{d^2}{db^2}\big(\frac{b}{1-b}\big) = \frac{2}{(1-b)^3} > 0$ on $(0, 1)$, each $F_H(b)$ is convex on $[c_*, 1/2]$. Consequently, $F_H(b) < 0$ for all $b \in [c_*, 1/2]$ if and only if the cleared integer expression
+\begin{equation}\label{eq:cleared-endpoint}
+(A_H v + D_H u)(v - u) + P_H u v < 0
+\end{equation}
+holds at both endpoints $b = u/v \in \{33837/100000,\; 1/2\}$.
+
+The standalone verifier \texttt{verify\_caccetta\_triangle\_seymour.py} checks exact positive definiteness of all $43$ Gram matrices $L L^\top$ via fraction-free Bareiss elimination (verifying exact divisibility and equality of every leading principal minor with the squared product of diagonal entries of $L$), checks all $4{,}549 + 699$ multiplier signs, all $242$ quadratic cone inequalities $4pw \ge \mu^2$, all \texttt{cond3} witnesses, exhaustively generates all $6{,}583$ classes ($4{,}168{,}935$ labeled graphs), checks $P_H \ge 0$, and verifies~\eqref{eq:cleared-endpoint} strictly across every class at both endpoints. The largest cleared endpoint values across all $6{,}583$ classes are
+\[
+-9915803957158096350477741371060 \quad (b = c_*), \qquad
+-1542040049992063878914866 \quad (b = 1/2).
+\]
+Hence there is a fixed constant $\eta > 0$ such that $F_H(\rho) / 720 \le -\eta$ for every $6$-vertex triangle-free oriented graph $H$. By exchangeability of the six independent uniform draws, the expected ordered score is $\E[F_H(\rho)/720] \le -\eta$. Choosing a finite graph $G$ with $K(\rho - s) < \eta$ contradicts the lower bound $-K\varepsilon$. Therefore $\rho < c_* = 0.33837$.
+
+To deduce $\delta^+(G) < c_*(n - 1)$ for every finite triangle-free oriented graph $G$ of order $n > 1$, form the $j$-fold lexicographic power $G^{(j)}$ on $V(G)^j$, placing an arc $(u_1, \dots, u_j) \to (v_1, \dots, v_j)$ iff $u_\ell \to v_\ell$ at the first index $\ell$ where $u_\ell \neq v_\ell$. Any directed triangle in $G^{(j)}$ projects to a triangle at the first differing coordinate (two vertices cannot share a coordinate while the third differs without forcing opposite arcs between outer classes), so $G^{(j)}$ is triangle-free of order $n^j$ and minimum outdegree $r(1 + n + \dots + n^{j-1})$. Letting $j \to \infty$ gives
+\[
+\frac{r}{n - 1} = \lim_{j \to \infty} \frac{\delta^+(G^{(j)})}{|V(G^{(j)})|} \le \rho < c_*.
+\]
+Setting $r = \lceil n/3 \rceil$, the inequality $\lceil n/3 \rceil < 0.33837(n - 1)$ fails for every $n \le 66$ ($n \equiv 0$), $n \le 199$ ($n \equiv 1$), and $n \le 131$ ($n \equiv 2 \pmod 3$), ruling out counterexamples in those ranges.
+\end{proof}
+
+\section{Out-Ball Expansion Tools for Longer Cycles}\label{sec:tools}
+
+In Sections~\ref{sec:tools}--\ref{sec:higher}, we work within the minimal-counterexample framework of~\cite{Correia2026ShortCycles}. Fix a cutoff $m \ge 4$ and proposed threshold $c \in (0, 1/2)$, and set $N = 1/c$, $q = 1 - c$, and $X = 1 + q$. Assuming a counterexample of girth at least $m + 1$ with $\delta^+(G) \ge cn$ exists, choose one of minimum order $n$ and delete surplus outgoing arcs so that every vertex has outdegree exactly $r = \lceil cn \rceil$. Measure vertex sets in units of $1/r$ by $\|U\| := |U|/r$, so $n/r \le N$.
+
+For an induced subgraph $H \subseteq G$ and vertex $v \in V(H)$, write $B_j^H(v)$ for the set of endpoints of directed walks of lengths $1$ through $j$ in $H$ starting from $v$ (with $B_0^H(v) = \varnothing$), omitting the superscript when $H = G$. Whenever $j \le m$, no vertex lies in its own $j$-ball (since a nonempty closed walk of length at most $m$ contains a directed cycle of length at most $m$). Write $N_H^+(U) = \bigcup_{u \in U} N_H^+(u)$.
+
+\begin{lemma}[Expansion and ball-sum inequalities]\label{lem:ball-tools}
+In a minimum-order out-regular counterexample $G$ at cutoff $m$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every nonempty proper subset $U \subsetneq V(G)$ contained in an induced subgraph $H$ with $\delta^+(H) \ge a r$,
+\begin{equation}\label{eq:expand}
+\|U \cup N_H^+(U)\| \ge a + q\|U\|.
+\end{equation}
+In particular, $x_v := \|B_2(v)\| \ge X = 1 + q$ for every $v \in V(G)$.
+\item For every nonempty induced subgraph $H \subseteq G$ and integers $h, k \ge 1$ with $h + k \le m$,
+\begin{equation}\label{eq:ball-pair}
+\frac{1}{r}\sum_{y \in H} \big(\|B_h^H(y)\| + \|B_k^H(y)\|\big) < \|H\|^2.
+\end{equation}
+\item For $H = G[B_i(v)]$ ($i \ge 2$), put $x = \|H\|$, $z = \|B_{i+1}(v)\|$, $I = B_{i-1}(v)$, and $b_j = \|B_j^H(w)\|$. For any lower bound $\delta \le 1 + x - z$,
+\begin{equation}\label{eq:rec-gen}
+b_1 \ge \delta, \qquad b_{j+1} \ge \delta + q b_j \qquad (w \in H).
+\end{equation}
+For $w \in I$, we additionally have
+\begin{equation}\label{eq:rec-inner}
+b_1 = 1, \qquad b_{j+1} \ge 1 + q\big(b_j - x + \|I\|\big).
+\end{equation}
+\item For an arc $v \to y$, put $t_{vy} := \|N^+(v) \cap N^+(y)\|$ and let $\tau_v := \frac{1}{r}\sum_{y \in N^+(v)} t_{vy} = e(G[N^+(v)]) / r^2 \le 1/2$, with uniform graph average $\tau = \E_v[\tau_v]$. Inside $H = G[B_2(v)]$, every $y \in N^+(v)$ satisfies
+\begin{equation}\label{eq:step-tvy}
+\|B_2^H(y)\| \ge 1 + q t_{vy}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Minimality of $G$ ensures some $u \in U$ has fewer than $c|U|$ outneighbors inside $U$, hence more than $(a - c\|U\|)r$ outneighbors in $N_H^+(U) \setminus U$, giving~\eqref{eq:expand}. Taking $H = G$, $a = 1$, and $U = N^+(v)$ gives $x_v \ge 1 + q = X$.
+
+(ii) For distinct $y, z \in H$, the events $z \in B_h^H(y)$ and $y \in B_k^H(z)$ are disjoint (otherwise concatenating the two walks produces a closed walk of length at most $h + k \le m$), and the diagonal $y = z$ is excluded. Summing over all ordered pairs in $H$ yields~\eqref{eq:ball-pair}.
+
+(iii) Every outgoing arc from $H$ lands in $B_{i+1}(v)$, so $\delta^+(H)/r \ge 1 + x - z \ge \delta$, and~\eqref{eq:expand} yields~\eqref{eq:rec-gen} (if $B_j^H(w) = \varnothing$, $b_{j+1} \ge b_1 \ge \delta$ still holds). For $w \in I$, all outneighbors of $w$ lie in $H$ (so $b_1 = 1$), and expanding $U := B_j^H(w) \cap I$ (whose entire outneighborhood lies in $H$) in $G$ via~\eqref{eq:expand} gives $b_{j+1} \ge 1 + q\|U\| \ge 1 + q(b_j - x + \|I\|)$ (when $U = \varnothing$, the right-hand side is at most $1$).
+
+(iv) Applying~\eqref{eq:expand} in $G$ to the common outneighbors $N^+(v) \cap N^+(y)$ (which together with their outneighbors lie in $H$ and within $2$ steps of $y$ in $H$) gives~\eqref{eq:step-tvy}; when the intersection is empty, $b_2 \ge b_1 = 1$ suffices.
+\end{proof}
+
+\section{Sharpened Thresholds at Cutoffs Four and Five}\label{sec:four-five}
+
+\begin{proposition}[Cutoff $4$ via indegree variance]\label{prop:m4}
+Every finite simple digraph with $\delta^+(G) \ge 0.282521\, n$ contains a directed cycle of length at most $4$.
+\end{proposition}
+
+\begin{proof}
+Take $c = 282521/10^6$ in a minimum-order out-regular counterexample $G$. Set $w_v := d^-(v)/r - 1$, so $\E[w] = 0$, and let $V := \E[w^2]$ be the normalized indegree variance. For any arc $u \to v$, the intersection $B_2(u) \cap B_2(v)$ contains both $N^+(v)$ and the expansion of $N^+(u) \cap N^+(v)$ by~\eqref{eq:expand}, hence has mass at least $1 + q t_{uv}$. Expanding $B_2(u) \cap B_2(v)$ once more by~\eqref{eq:expand} gives $\|B_3(u) \cap B_3(v)\| \ge 1 + q + q^2 t_{uv}$. Since girth is at least $5$, $B_3(u) \cap B_3(v)$ is disjoint from $N^-(u) \cup N^-(v)$, so
+\[
+1 + q + q^2 t_{uv} + \|N^-(u) \cup N^-(v)\| \le N.
+\]
+Averaging over all $nr$ arcs $u \to v$ gives $\E_{u \to v}[\|N^-(u)\|] = 1$ for the source, $\E_{u \to v}[\|N^-(v)\|] = \E_v[(1 + w_v)^2] = 1 + V$ for the head, and $\E_{u \to v}[\|N^-(u) \cap N^-(v)\|] = \tau$ for common predecessors (counting transitive triples by their middle-to-sink arc). Thus the average mass of $N^-(u) \cup N^-(v)$ is $2 + V - \tau$, giving
+\begin{equation}\label{eq:m4-tau}
+(1 - q^2)\tau \ge 3 + q - N + V.
+\end{equation}
+
+Next work inside $H = G[B_2(v)]$. Because $B_3(v)$ is disjoint from $N^-(v)$, we have $\|B_3(v)\| \le N - 1 - w_v$, so~\eqref{eq:rec-gen} holds with $\delta = 2 + x_v - N + w_v$. Applying~\eqref{eq:ball-pair} with $h = k = 2$ inside $H$, using~\eqref{eq:step-tvy} on $N^+(v)$ (mass $1$) and~\eqref{eq:rec-gen} on $B_2(v) \setminus N^+(v)$ (mass $x_v - 1$), gives
+\begin{equation}\label{eq:m4-ball}
+1 + q\tau_v + X(x_v - 1)(2 + x_v - N + w_v) - \frac{x_v^2}{2} < 0.
+\end{equation}
+Write $y_v := x_v - X \ge 0$ and $z := N/2 - X$. By~\eqref{eq:ball-pair} on $G$ with $h = k = 2$, $\E[x_v] < N/2$, so $\E[y_v] < z$. Set
+\[
+L = \frac{q}{1 - q^2}, \qquad a = X - \frac{1}{2} - \frac{X^2}{4L}, \qquad
+b = X(2 + X - N + q) - X, \qquad f = 1 + L(3 + q - N) + Xq(2 + X - N) - \frac{X^2}{2}.
+\]
+Averaging~\eqref{eq:m4-ball} over $v$, substituting~\eqref{eq:m4-tau} (noting $\E[w_v] = 0$), and completing the square via $L w_v^2 + X y_v w_v \ge -X^2 y_v^2/(4L)$ yields $a \E[y^2] + b \E[y] + f < 0$. The verifier confirms in exact rational arithmetic that $z \ge 0$, $a > 0$, $2az + b < 0$, and $az^2 + bz + f > 0$. By Jensen's inequality ($\E[y^2] \ge (\E[y])^2$) and strict decrease of $ay^2 + by + f$ on $[0, z]$, we obtain $a\E[y^2] + b\E[y] + f \ge az^2 + bz + f > 0$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Cutoff $5$ via internal-arc overlap excess]\label{prop:m5}
+Every finite simple digraph with $\delta^+(G) \ge 0.22957\, n$ contains a directed cycle of length at most $5$.
+\end{proposition}
+
+\begin{proof}
+Take $c = 22957/10^5$ in a minimum-order out-regular counterexample $G$. Set $y_v = x_v - X \ge 0$, $u_v = x_v - 1 = q + y_v$, and for each arc $v \to a$ define the excess common outdegree
+\[
+h_{va} := t_{va} - (1 - u_v) \ge 0, \qquad H_v := \frac{1}{r}\sum_{a \in N^+(v)} h_{va} = \tau_v - c + y_v.
+\]
+Nonnegativity of $h_{va}$ holds because at most $u_v r$ outgoing arcs from $a$ can land in $B_2(v) \setminus N^+(v)$.
+
+For any internal arc $a \to b$ inside $N^+(v)$, vertices $a$ and $b$ send masses $u_v - h_{va}$ and $u_v - h_{vb}$ into the same second layer $B_2(v) \setminus N^+(v)$ of mass $u_v$. By inclusion--exclusion, $t_{ab} \ge u_v - h_{va} - h_{vb}$. Since $h_{ab} = t_{ab} - c + y_a \ge t_{ab} - c$ and $u_v \ge q = 1 - c$,
+\[
+h_{ab} + h_{va} + h_{vb} \ge u_v - c \ge 1 - 2c.
+\]
+Sum this inequality over all $nr^2 \tau$ transitive triples $(v, a, b)$ with $v \to a$, $v \to b$, $a \to b$. For fixed $v$, every vertex of $N^+(v)$ is incident with at most $r - 1 < r$ internal arcs in $N^+(v)$, so $\sum_{v} \sum_{a \to b \in N^+(v)} (h_{va} + h_{vb}) \le nr^2 \E[H_v]$. On the other hand, each arc $a \to b$ belongs to at most $d^-(a)$ triples, and since $B_2(a)$ (mass at least $X$) is disjoint from $N^-(a)$, we have $d^-(a) \le (N - X)r$. Therefore $(1 - 2c)\tau \le (N - X + 1)\E[H_v]$. Substituting $\tau = c - \E[y] + \E[H_v]$ yields
+\begin{equation}\label{eq:m5-H}
+\E[H_v] \ge K(c - \E[y]), \qquad K := \frac{1 - 2c}{N - X + 2c}.
+\end{equation}
+
+Now fix $v$ (omitting subscripts on $x, y, u$), put $l_v := x + \|B_3(v)\| - N$ and $D := 1 + 2X - N$, and work inside $H = G[B_2(v)]$, where $\delta^+(H)/r \ge 1 + x - \|B_3(v)\| = D + 2y - l_v =: \delta$. Set $U = q + q^2$, $J = 2 + q$, and $E = 2 + 2q + q^2$. For $a \in N^+(v)$, combining~\eqref{eq:step-tvy} with~\eqref{eq:rec-inner} (using $I = N^+(v)$) gives
+\[
+b_2 + b_3 \ge (1 + q)(1 + q t_{va}) + 1 - q u,
+\]
+which averages over $a \in N^+(v)$ to $U + J(1 - qu) + U H_v$. On the remaining mass $u$ in $H \setminus N^+(v)$,~\eqref{eq:rec-gen} yields $b_2 + b_3 \ge E\delta$. Applying~\eqref{eq:ball-pair} with $h = 2, k = 3$ inside $H$ rearranges to
+\begin{equation}\label{eq:m5-ball}
+E(q + y) l_v > f + by + ay^2 + U H_v,
+\end{equation}
+where $a = 2E - 1$, $b = E(2q + D) - Jq - 2X$, and $f = U + J(1 - q^2) + EqD - X^2$. Notice $H_v \le 1/2 - c + y$ (as $\tau_v \le 1/2$). The verifier confirms in exact rational arithmetic that
+\[
+qb - f - U(1/2 - c) \ge qUK, \qquad qa \ge U(1 + K), \qquad f + UKc > 0.
+\]
+Consequently,
+\[
+q(f + by + ay^2 + U H_v) - (q + y)(f + U H_v + UKy)
+= y\big[(qb - f - U H_v - qUK) + (qa - UK)y\big] \ge 0.
+\]
+Dividing~\eqref{eq:m5-ball} by $q + y > 0$ gives $E q l_v > f + U H_v + U K y$. Averaging over $v$ and substituting~\eqref{eq:m5-H} yields $E q\,\E[l_v] > f + UKc > 0$, contradicting~\eqref{eq:ball-pair} on $G$ with $h = 2, k = 3$ (which implies $\E[l_v] < 0$).
+\end{proof}
+
+\section{Higher Cutoffs and the Uniform Girth Multiplier}\label{sec:higher}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short-cycles}]
+Cutoffs $4$ and $5$ are Propositions~\ref{prop:m4} and~\ref{prop:m5}. For cutoff $6$ with $c = 0.18662$, form the auxiliary digraph on $V(G)$ whose outneighborhood at $v$ is $B_2(v)$. By~\eqref{eq:expand}, its minimum outdegree density is at least $c(2 - c) = 0.3384129756 > c_*$. It is an oriented graph (a digon would yield a closed walk of length at most $4$ in $G$), so Theorem~\ref{thm:triangle} yields a directed triangle in the auxiliary graph, hence a closed walk of length at most $6$ in $G$, contradiction.
+
+For $7 \le m \le 127$, set $h = \lfloor m/2 \rfloor$ and $k = \lceil m/2 \rceil$, and initialize $s_0 = 0$, $s_1 = 1$, $s_2 = 1 + q$. Inductively at step $i$ ($2 \le i < k$), suppose $s_0 < s_1 < \dots < s_i$ satisfy $\|B_j(v)\| \ge s_j$ for all $v$. Put $X = s_i$, $t = s_{i-1}$, $u = X - t$, and $Z = X + 1 - D$ for $0 \le D < 1$, with $\sigma = 2$ when $i = k - 1$ and $h < k$, and $\sigma = 1$ otherwise. The step certifies $\|B_{i+1}(v)\| > Z$ (for $\sigma = 1$) or $\|B_i(v)\| + \|B_{i+1}(v)\| > X + Z$ (for $\sigma = 2$).
+
+Suppose this target fails at some vertex $v$, and work inside $H = G[B_i(v)]$ with $I = B_{i-1}(v)$. Then $x = \|H\| = X + y$ ($y \ge 0$) and $z = \|B_{i+1}(v)\| \le Z - (\sigma - 1)y$, so $1 + x - z \ge D + \sigma y =: \delta$. For any mixing parameter $\lambda \in [0, 1]$, combining~\eqref{eq:rec-gen} and~\eqref{eq:rec-inner} (using $\|I\| \ge t$) gives $b_{j+1} \ge q b_j + A$ for every $w \in I$, where $A = (1 - \lambda)\delta + \lambda(1 - q(u + y))$. Moreover, for $1 \le d \le i - 1$ and $w \in B_{i-d}(v)$, every walk of length at most $d$ from $w$ stays inside $H$, so $b_d \ge s_d$. Setting $U_d = q^{h-d} + q^{k-d}$, $R_d = (2 - U_d)/c$, and $E = R_0$, geometric summation gives $b_h + b_k \ge U_d s_d + R_d A$ on $B_{i-d}(v)$ and $b_h + b_k \ge E\delta$ on all of $H$. Assigning masses $m_d = s_{i-d} - s_{i-d-1}$ ($d = i-1, \dots, 1$) to the nested balls (total mass $t$) and the remaining mass $u + y$ to the general bound yields $C = \sum_d m_d U_d s_d$ and $J = \sum_d m_d R_d$.
+
+At cutoffs $m \in \{7, 8\}$ and step $i = 3$, we refine the $d = 2$ class $N^+(v)$ (mass $m_2 = 1$). Writing $\|I\| = \|B_2(v)\| = s_2 + e$ ($e \ge 0$),~\eqref{eq:rec-inner} replaces $A$ by $A + \lambda q e$ throughout $I$. For $w \in N^+(v)$,~\eqref{eq:step-tvy} inside $G[I]$ gives $\|B_2^{G[I]}(w)\| \ge 1 + q t_{vw}$, and expanding this nonempty proper set once in $G$ via~\eqref{eq:expand} stays inside $H = G[B_3(v)]$ within distance $3$ of $w$. Since $t_{vw} \ge 2 - \|I\| = c - e$, we obtain
+\[
+b_3 \ge 1 + q + q^2 c - q^2 e.
+\]
+Because $h \ge 3$, starting the $N^+(v)$ class from $b_3$ instead of $b_2 \ge s_2$ and using $U_2 = q U_3$ and $R_2 = U_3 + R_3$ modifies $(C, J)$ to
+\[
+C \leftarrow C + U_3(1 + q + q^2 c - q s_2), \qquad J \leftarrow J - U_3,
+\]
+with remaining $e$-coefficient $J\lambda q - U_3 q^2$, which is explicitly verified to be nonnegative for both rows and therefore safely discarded.
+
+Under failure of the step goal,~\eqref{eq:ball-pair} in $H$ forces
+\begin{equation}\label{eq:step-quad}
+F(y) := C + J A + (u + y)E(D + \sigma y) - (X + y)^2 = ay^2 + by + f < 0,
+\end{equation}
+where $a = E\sigma - 1$, $b = J((1-\lambda)\sigma - \lambda q) + E(u\sigma + D) - 2X$, and $f = C + J\lambda(1 - qu) + ((1-\lambda)J + Eu)D - X^2$. Selecting the least grid value $D \in \{0, 10^{-9}, \dots, 1 - 10^{-9}\}$ satisfying $a > 0$ and $4af > \min(0, b)^2$ rules out~\eqref{eq:step-quad} for all $y \ge 0$, certifying the step and setting $s_{i+1} = Z$ (with the sum-only interpretation when $\sigma = 2$). At the final step, verifying $c(s_h + s_k) > 1$ contradicts~\eqref{eq:ball-pair} on $G$.
+
+Table~\ref{tab:cutoffs} lists the certified thresholds and mixing parameters for $7 \le m \le 19$ (rows $m \ge 9$ reproduce the parameters of~\cite{Correia2026ShortCycles}). For $20 \le m \le 39$, $40 \le m \le 63$, and $64 \le m \le 127$, the verifier runs the same exact grid recurrence with $mc = 1.149$, $1.130$, and $1.122$ respectively (and $\lambda = 0$), executing $3{,}842$ exact ball steps in total.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified thresholds $c_m$ and mixing parameters $1000\lambda$ (for steps $i = 2, \dots, \lceil m/2\rceil - 1$) at cutoffs $7 \le m \le 19$.}
+\label{tab:cutoffs}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+$m$ & $10^6 c_m$ & Mixing parameters $1000\lambda$ \\
+\midrule
+$7$  & $163652$ & $879,\; 1000$ \\
+$8$  & $143652$ & $898,\; 688$ \\
+$9$  & $127322$ & $910,\; 671,\; 896$ \\
+$10$ & $114941$ & $920,\; 682,\; 587$ \\
+$11$ & $104127$ & $928,\; 689,\; 598,\; 838$ \\
+$12$ & $95600$  & $935,\; 696,\; 606,\; 557$ \\
+$13$ & $87729$  & $940,\; 700,\; 612,\; 565,\; 801$ \\
+$14$ & $81567$  & $944,\; 705,\; 618,\; 572,\; 539$ \\
+$15$ & $75901$  & $948,\; 708,\; 622,\; 577,\; 546,\; 778$ \\
+$16$ & $71215$  & $952,\; 711,\; 625,\; 581,\; 551,\; 529$ \\
+$17$ & $66775$  & $954,\; 714,\; 628,\; 585,\; 556,\; 534,\; 761$ \\
+$18$ & $63108$  & $957,\; 716,\; 631,\; 588,\; 559,\; 539,\; 522$ \\
+$19$ & $59651$  & $959,\; 718,\; 633,\; 590,\; 562,\; 543,\; 526,\; 749$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, for $m \ge 128$, set $L = 142/125 = 1.136$, $c = L/m$, $p = 1 + \lfloor m/128 \rfloor$, and $b = \lfloor m/p \rfloor$. Then $m/128 < p \le m/64$, so $64 \le b \le 127$ and $m - bp \le p - 1 \le m/128$. Iterating~\eqref{eq:expand} $p$ times in a minimal counterexample and applying Bernoulli's inequality yields
+\[
+\frac{|B_p(v)|}{n} \ge c\sum_{j=0}^{p-1}(1 - c)^j \ge cp\left(1 - \frac{(p-1)c}{2}\right).
+\]
+Forming the loopless auxiliary graph with outneighborhoods $B_p(v)$, its minimum density multiplied by $b$ satisfies
+\[
+b\frac{|B_p(v)|}{n} \ge L\,\frac{127}{128}\left(1 - \frac{L}{256}\right) > 1.122.
+\]
+By the certified row for $b \in [64, 127]$, this auxiliary graph contains a directed cycle of length at most $b$, lifting to a closed walk of length at most $bp \le m$ in $G$, contradiction.
+
+Across all cutoffs $m \ge 2$ (with $c_2 = 1/2$ by arc counting and $c_3 = 0.33837$ by Theorem~\ref{thm:triangle}), the maximum product $m c_m$ is $10 \cdot 0.114941 = 1.14941$, proving $g(G) \le \lceil 1.14941\, n/r \rceil$ for every $r > 0$. Starting from $m = 40$, every cutoff satisfies $m c_m \le 1.136$, giving $g(G) \le \max(40, \lceil 1.136\, n/r \rceil)$.
+\end{proof}
+
+\section{Second Neighborhoods at Minimum-Outdegree Vertices}\label{sec:seymour}
+
+Seymour's second-neighborhood conjecture asserts that every finite oriented graph contains a vertex $v$ with $|N^{++}(v)| \ge |N^+(v)|$. Following quantitative lower bounds such as $0.715538$~\cite{HuangPeng2024}, recent work~\cite{BCCT2026} establishes the full unrestricted factor $1$. We note briefly that the unrestricted inequality transfers directly to arbitrary nonnegative vertex weights $w \in \R_{\ge 0}^V$: for positive rational weights, the independent-class blow-up of Lemma~\ref{lem:weighted-rho} lifts $N^+(v)$ and $N^{++}(v)$ to unions of entire classes (since no digon exists to return to a sibling copy in two steps), giving a vertex $v$ with $w(N^{++}(v)) \ge w(N^+(v))$; rational approximation and passing to a subsequence with a fixed witness extend this to all $w \in \R_{\ge 0}^V$. By convex separation, there equivalently exists a probability distribution $p$ on $V$ such that every destination vertex is at least as likely to be a second outneighbor as a first outneighbor of a $p$-random source.
+
+By contrast, requiring the witness vertex $v$ to have \emph{minimum} outdegree fundamentally changes the extremal factor.
+
+\begin{proof}[Proof of Theorem~\ref{thm:min-deg-sn}]
+Fix an integer $d \ge 1$ and let $G$ be an oriented graph with $\delta^+(G) = d$. For any vertex $v$ with $d^+(v) = d$, put $A := N^+(v)$. Choosing $u \in A$ attaining $\delta^+(G[A])$, every outneighbor of $u$ outside $A$ belongs to $N^{++}(v)$ (no arc can return to $v$ since $G$ is oriented), so
+\[
+|N^{++}(v)| \ge d - \delta^+(G[A]).
+\]
+
+\emph{(i) General oriented graphs.} By arc counting on the $d$-vertex oriented graph $G[A]$, $\delta^+(G[A]) \le \lfloor (d-1)/2 \rfloor$, whence $|N^{++}(v)| \ge d - \lfloor (d-1)/2 \rfloor = \lceil (d+1)/2 \rceil$. To show exactness, let $A$ be a $d$-vertex tournament with $\delta^+(A) = \lfloor (d-1)/2 \rfloor$ (the regular cyclic tournament for odd $d$, or obtained by deleting one vertex from the cyclic tournament of order $d+1$ for even $d$). Form a layered oriented graph from a singleton $\{v\}$, the tournament $A$, an independent set $B$ of size $d - \delta^+(A) = \lceil (d+1)/2 \rceil$, and a terminal oriented graph $C$ with $\delta^+(C) > d$ (for instance, the circulant of Section~1 with step bound $d + 1$); place all forward arcs $v \to A$, $A \to B$, and $B \to C$, with no other cross arcs. Then every vertex outside $\{v\}$ has outdegree at least $d$, $d^+(v) = d$, and $N^{++}(v) = B$ has size exactly $\lceil (d+1)/2 \rceil$. Enlarging $B$ by one vertex makes $v$ the \emph{unique} minimum-outdegree vertex while keeping $|N^{++}(v)|/d = (\lceil (d+1)/2 \rceil + 1)/d \to 1/2$ as $d \to \infty$. Thus $1/2$ is the sharp universal factor even when optimizing over all minimum-outdegree vertices.
+
+\emph{(ii) Triangle-free oriented graphs.} By definition of $a_d$, $\delta^+(G[A]) \le a_d$, giving $|N^{++}(v)| \ge d - a_d$ at every vertex $v$ of outdegree $d$. Repeating the layered construction above with $A$ chosen as a $d$-vertex triangle-free oriented graph attaining $\delta^+(A) = a_d$ and $C$ chosen as a triangle-free circulant with $\delta^+(C) > d$ preserves triangle-freeness (all cross arcs go strictly forward along the four layers $v \to A \to B \to C$) and attains $|N^{++}(v)| = d - a_d$. Enlarging $B$ by $1$ again makes $v$ the unique minimum-outdegree vertex with ratio $(d - a_d + 1)/d$. Since $a_d/d \le \rho$ for all $d$ and balanced blow-ups of near-extremizers realize $a_d/d$ arbitrarily close to $\rho$ at arbitrarily large $d$, the sharp universal infimum of $|N^{++}(v)|/d$ over all minimum-outdegree vertices is exactly $1 - \rho$, which strictly exceeds $1 - 0.33837 = 0.66163$ by Theorem~\ref{thm:triangle}.
+\end{proof}
+
+\section{Exact Verification and Data Provenance}\label{sec:repro}
+
+The standalone standard-library Python script \texttt{verify\_caccetta\_triangle\_seymour.py} (Python 3.10 or later on Linux, zero external dependencies, zero floating-point arithmetic) contains the complete self-contained numerical certificate and executes via \texttt{python3 -I -B verify\_caccetta\_triangle\_seymour.py}. Immediately after importing \texttt{resource}, it enforces a $235{,}000{,}000$-byte address-space limit (\texttt{RLIMIT\_AS}), rejects floats during JSON parsing, and raises an exception on any failed assertion.
+
+The certificate payload is embedded as a base64-encoded XZ JSON archive listing the small flag representatives (at most $5$ vertices) and the integer Cholesky factors and multipliers; no $6$-vertex graph list or precomputed $6$-vertex coefficients are stored. From these inputs, the verifier:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Reconstructs all $43$ integer Gram matrices $L L^\top$ and verifies positive definiteness by exact fraction-free Bareiss elimination; verifies all multiplier signs, all $242$ quadratic cone inequalities $4pw \ge \mu^2$, and all \texttt{cond3} exit sets.
+\item Exhaustively generates all $6{,}583$ isomorphism classes ($4{,}168{,}935$ labeled graphs) of $6$-vertex triangle-free oriented graphs by inductive extension, sums all encoded flag products across all $720$ labelings per class, verifies $P_H \ge 0$, and checks the strict negative endpoint tests~\eqref{eq:cleared-endpoint} at both $b = 33837/100000$ and $b = 1/2$. The sorted ASCII serialization of all $6{,}583$ endpoint pairs has SHA-256 digest \texttt{4edebd5b222ef54ce813ce410db00646ee77edaf7dea1e7a4c615530d6a769f8} (independently reproduced bit-for-bit by a separate rooted-flag grouping implementation).
+\item Executes all exact rational tests for Propositions~\ref{prop:m4} and~\ref{prop:m5}, all $3{,}842$ grid-bisection ball steps for $7 \le m \le 127$ (with independent recurrence replays at $y \in \{0, 1, -1\}$ through $m = 10$), the $m \ge 128$ transfer bound, and the finite-order rounding reach for Theorem~\ref{thm:triangle}.
+\end{enumerate}
+
+On Linux with \texttt{prlimit --as=235000000:235000000}, the complete suite passes in $26.3\text{ s}$ with $181{,}529$ exact checks, $0$ failures, and peak RSS $70{,}908\text{ KiB}$ ($72.6\text{ MB}$).
+
+\subsection*{Attribution and data provenance}
+The small-flag basis indexing and cone array naming in \texttt{verify\_\allowbreak caccetta\_\allowbreak triangle\_\allowbreak seymour.py} are adapted from Chucheng Xiang's public order-$6$ flag-algebra archive~\cite{Xiang2026} (Zenodo~\href{https://doi.org/10.5281/zenodo.24792731}{10.5281/zenodo.24792731}, licensed under CC~BY~4.0). The basis is shortened, all $43$ positive-definite Gram factors and multipliers are newly constructed, and the external CKLS estimate is replaced by our self-contained Theorem~\ref{thm:missing-pair}. The expansion framework for cutoffs $m \ge 9$ builds on~\cite{Correia2026ShortCycles}. AI mathematical reasoning tools assisted with proof discovery, independent cross-family auditing, exposition, and verification scripting; independent human specialist peer review remains pending, and the author takes full responsibility for the published work.
+
+\begin{thebibliography}{9}
+
+\bibitem{BCCT2026}
+R.~Bourneuf, P.~Charbit, S.~Coulomb, and S.~Thomass\'{e},
+\emph{A short proof of Seymour's Second Neighborhood Conjecture},
+arXiv:2611.32872 (2026).
+\href{https://arxiv.org/abs/2611.32872}{arXiv:2611.32872}
+
+\bibitem{CH1978}
+L.~Caccetta and R.~H\"{a}ggkvist,
+\emph{On minimal digraphs with given girth},
+Proc.\ 9th Southeastern Conf.\ Combinatorics, Graph Theory, and Computing, Congr.\ Numer.\ \textbf{21} (1978), 181--187.
+
+\bibitem{Correia2026ShortCycles}
+T.~Correia,
+\emph{Short directed cycles from expansion inside out-balls},
+Zenodo preprint (2026).
+\href{https://doi.org/10.5281/zenodo.25246853}{doi:10.5281/zenodo.25246853}
+
+\bibitem{HKN2017}
+J.~Hladk\'{y}, D.~Kr\'{a}l', and S.~Norin,
+\emph{Counting flags in triangle-free digraphs},
+Combinatorica \textbf{37} (2017), no.~1, 49--76.
+\href{https://doi.org/10.1007/s00493-015-2662-5}{doi:10.1007/s00493-015-2662-5}
+
+\bibitem{HuangPeng2024}
+H.~Huang and F.~Peng,
+\emph{An improved bound on Seymour's second neighborhood conjecture},
+arXiv:2412.20234 (2024).
+\href{https://arxiv.org/abs/2412.20234}{arXiv:2412.20234}
+
+\bibitem{Xiang2026}
+C.~Xiang,
+\emph{Improved out-degree density thresholds for the Caccetta--H\"{a}ggkvist conjecture via exact-rational order-6 flag algebra certificates},
+Zenodo dataset and preprint (2026), CC~BY~4.0.
+\href{https://doi.org/10.5281/zenodo.24792731}{doi:10.5281/zenodo.24792731}
+
+\end{thebibliography}
+
+\end{document}
