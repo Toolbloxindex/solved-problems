@@ -1,0 +1,528 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A Deterministic 19999/10000-Approximation for Prize-Collecting Steiner Forest},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={prize-collecting Steiner forest, approximation algorithms, primal-dual moat growing, nested threshold averaging, network design}
+}
+
+\title[A Deterministic $19999/10000$-Approximation for PCSF]{A Deterministic $19999/10000$-Approximation for Prize-Collecting Steiner Forest}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 05C85, 90C27}
+\keywords{prize-collecting Steiner forest, approximation algorithms, primal-dual moat growing, Borchers--Du decomposition, nested threshold averaging, network design}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent cross-family adversarial auditing, exposition, and exact verification scripting. Every rational constant identity, single-crossing inequality, Fubini density mass, and finite test across $1{,}256$ PCSF instances is verified without floating-point arithmetic, raw-integer true divisions, or \texttt{assert} statements by the bundled standalone Python script \texttt{verify\_pcsf\_below2.py} (SHA-256 \texttt{4d34bd9ca8618362}\allowbreak\texttt{cee2ea3e9eee9f5c}\allowbreak\texttt{f266b2c667f00e60}\allowbreak\texttt{06c2f757509f7d85}; $1{,}089{,}546$ checks across $113$ categories, $0$ failures under \texttt{prlimit -{-}as=235000000:235000000} in both normal and \texttt{-O} modes). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish the first deterministic polynomial-time approximation algorithm with constant factor strictly below $2$ for the undirected Prize-Collecting Steiner Forest (PCSF) problem with nonnegative rational edge costs and penalties, achieving approximation ratio $19999/10000 = 1.9999$ with no additive error term. This surpasses the $2 - 1/|V|$ bound of Ahmadi, Gholami, Hajiaghayi, Jabbarzade, and Mahdavi (SODA 2024) on a problem whose natural cut linear program has integrality gap at least $9/4$. Our algorithm pairs two complementary engines over a continuum of nested demand thresholds induced by a score vector $z \in [0,1]^{\mathcal{D}}$. On upper thresholds $t \in [497/500, 1]$, an adaptive Steiner forest subroutine achieves factor $r = 85/43$ together with nonnegative missing-demand certificates $e_d$ of total mass at most $(9/5)C$ that remain valid simultaneously against every partial forest omitting arbitrary subsets of requested demands, certified via bounded-size greedy tree comparisons ($K = 2^{232}+1$), exact chronological local-ratio packing of two- and three-part blocks, and a five-witness historical containment rule. On lower thresholds $q \in [q_0, 497/500)$, priority moat growth yields a root-free single-crossing inequality whose reciprocal integral cancels fractional score losses via a nonnegative Fubini density of total mass strictly below $1$. Projected gradient updates on the resulting affine surrogate find a forest of cost at most $(19999/10000)\,\mathrm{OPT}$ in deterministic polynomial time, with a theoretical fixed exponent governed by $K = 2^{232}+1$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main result}\label{sec:intro}
+
+In the undirected \emph{Prize-Collecting Steiner Forest} (PCSF) problem, we are given a finite undirected graph $G = (V, E)$, nonnegative rational edge costs $c \colon E \to \mathbb{Q}_{\ge 0}$, a list $\mathcal{D}$ of unordered terminal demand pairs, and nonnegative rational penalties $\pi_d \in \mathbb{Q}_{\ge 0}$ for $d \in \mathcal{D}$. A forest $O \subseteq E$ has objective value
+\begin{equation}\label{eq:obj}
+f(O) = c(O) + \sum_{d \in \mathcal{D}} \pi_d (1 - o_d),
+\qquad
+o_d = \mathbf{1}\{\text{the endpoints of } d \text{ are connected in } O\},
+\qquad
+c(O) = \sum_{e \in O} c_e.
+\end{equation}
+Write $\mathrm{OPT} = \min_{O \subseteq E} f(O)$. Deleting cycles preserves connectivity and cannot increase cost. We discard self-loops, self-demands, and zero-penalty demands upfront, keeping distinct edge and demand identities throughout all contractions and identifications; demand endpoints may be shared, and fixed input orders break all ties deterministically. Empty graphs and empty demand lists return the empty forest.
+
+\begin{theorem}\label{thm:main}
+There is a deterministic polynomial-time algorithm for undirected Prize-Collecting Steiner Forest with nonnegative rational edge costs and penalties returning a forest $F \subseteq E$ satisfying
+\begin{equation}\label{eq:main}
+f(F) \le R\,\mathrm{OPT}, \qquad R = \frac{19999}{10000},
+\end{equation}
+with no additive approximation loss. Its binary running time is $n^{O(K)} \operatorname{poly}(|E|, |\mathcal{D}|, \text{input bits})$, where $n = \max(2, |V|)$ and $K = 2^{232} + 1$.
+\end{theorem}
+
+\subsection{Context and structural barrier}
+
+Ordinary Steiner Forest (the special case $\pi_d = +\infty$) had a classical factor-$2$ barrier dating to Agrawal, Klein, and Ravi~\cite{AKR95} and Goemans and Williamson~\cite{GW95}. For PCSF, Hajiaghayi and Jain~\cite{HJ06} gave a $2.54$-approximation, and K\"onemann, Olver, Pashkovich, Ravi, Swamy, and Vygen~\cite{KOPRSV17} proved that the natural undirected cut LP relaxation has integrality gap at least $9/4$. In a major advance, Ahmadi, Gholami, Hajiaghayi, Jabbarzade, and Mahdavi~\cite{AGHJM24} bypassed the cut LP via iterative penalty deletion (\textsc{IPCSF}) to achieve ratio $2 - 1/|V|$. For ordinary Steiner Forest without penalties, Ahmadi et al.~\cite{AGHJM25} first broke $2$ at $2 - 10^{-11}$, Gupta and Traub~\cite{GT25} simplified and sharpened this to $1.994$, and the author~\cite{Cor26SF} gave a deterministic $39/20$-approximation via adaptive stopping and unions of demand blocks; for rooted Prize-Collecting Steiner Tree (PCST), the author~\cite{Cor26PCST} achieved $17/10$.
+
+Breaking $2$ for general PCSF faces a sharp obstruction inside \textsc{IPCSF}. In the notation of~\cite{AGHJM24}, the primary and recursive estimates at target factor $\alpha$ carry opposing errors $cp_1 - cp_2 + pp$ and $-(\alpha - 1)(cp_1 + pp) + cp_2$, with the first centered at $2$. Whenever $cp_1 = cp_2 > 0$ and $pp = 0$, the first error vanishes while the second stays strictly positive for every $\alpha < 2$, blocking any convex combination.
+
+\subsection{Overview of the algorithm and proof}
+
+We bypass both the $9/4$ cut-LP gap and the \textsc{IPCSF} symmetry barrier by comparing directly to integral forests across a continuum of nested demand thresholds:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Scale and preprocessing (Sections~\ref{sec:init} and~\ref{sec:full}).} We give a self-contained proof of the $2 - 1/|V|$ initializer $U$, delete edges heavier than $U$, record penalties $K_0$ of resulting unreachable pairs, and cap remaining penalties at $2U$.
+  \item \textbf{Steiner forest certificate for partial forests (Sections~\ref{sec:cert}--\ref{sec:closed}).} For any feasible ordinary Steiner forest list, Lemma~\ref{lem:cert} produces a forest of cost $C$ and nonnegative rational charges $e_d$ with $\sum_d e_d \le (9/5)C$ such that simultaneously for \emph{every} subset $I$ of demands and \emph{every} trimmed forest $O$ connecting $I$,
+  \begin{equation}\label{eq:intro-cert}
+  C - \sum_{d \notin I} e_d \le r\,c(O), \qquad r = \frac{85}{43}.
+  \end{equation}
+  Unlike ordinary Steiner forest bounds, \eqref{eq:intro-cert} controls arbitrary omitted demands linearly while using only adaptive stopping with individual blocks of at most $3$ parts and a $5$-witness historical containment rule.
+  \item \textbf{Nested threshold averaging and projected updates (Sections~\ref{sec:avg} and~\ref{sec:full}).} Given a score vector $z \in [0, 1]^{\mathcal{D}}$, we request $L_q = \{d : z_d \ge q\}$ for thresholds $q \in [q_0, 1]$, where $A = 199989/100000$ and $q_0 = 1 - 1/A = 99989/199989$. On lower thresholds $q \in [q_0, T)$ ($T = 497/500$), highest-score priority moat growth satisfies a root-free single-crossing inequality $Y_o + Y_{<t} + X(t) \le 2 X(q)$ whose reciprocal expansion integrates against Lemma~\ref{lem:cert} on $[T, 1]$ with a nonnegative Fubini density of total mass $1 - 2873383/214976350000 < 1$. This produces an affine surrogate $F_z(u)$ with $\min \text{candidate} \le F_z(z)$ and $F_z(o) \le A f(O)$ for every forest $O$. Rounded projected gradient steps on $[0, 1]^m$ locate a forest of value at most $(A + 2\delta)\mathrm{OPT} \le R\,\mathrm{OPT}$ without solving any relaxation.
+\end{enumerate}
+
+The proof is completely self-contained; all references above provide historical context only. Because $K = 2^{232} + 1$, the fixed polynomial exponent is very large and no practical runtime is claimed.
+
+\section{Moats, replay, and basic demand prices}\label{sec:moats}
+
+For a vertex subset $W \subseteq V$, write $D(W)$ for the demands with exactly one endpoint in $W$, and $\delta_F(W)$ for the edges of $F \subseteq E$ with exactly one endpoint in $W$. A part (moat) $W$ is \emph{separating} if $D(W) \ne \varnothing$ and \emph{closed} otherwise, always with respect to the active subroutine's demand list.
+
+In moat growth, we maintain a partition of $V$ into parts and edge loads initialized to $0$. Before each growth phase (including at time $0$), we merge all parts joined by \emph{tight} edges (edges whose load equals their cost), saving a spanning sequence of merger edges in chronological order. A phase of duration $\Delta > 0$ has fixed parts and a fixed growing subfamily; each growing part adds $\Delta$ to the load of every edge on its boundary. Each positive-rate edge has rate $1$ or $2$, so the next edge event is the minimum remaining slack divided by its positive rate (or $+\infty$ if none). We never advance past this event, and internal edges cease to accrue load; hence edge loads remain feasible ($\operatorname{load}_e \le c_e$) and the saved merger edges form a forest.
+
+\begin{lemma}[Replay lemma]\label{lem:replay}
+Suppose a list of required demands is joined by the final parts of a moat-growth run and no nongrowing part during any phase separates a required demand. Given any additional free vertex identifications, replay the saved merger sequence accepting each edge joining distinct current parts, and then delete accepted edges in reverse chronological order whenever the required demands remain joined. In each phase, coarsen the original parts by the free identifications and let $a'$ be the number of coarsened parts containing at least one original growing part. Then the cost of retained edges is at most $\sum 2\Delta a'$. Without free identifications, $2a'$ may be replaced by $(2 - 2/|V|)a'$.
+\end{lemma}
+
+\begin{proof}
+At the start of any phase, the accepted prefix together with free links induces exactly the coarsened partition of that phase's original parts. Let $H$ be the forest obtained from the full accepted forest (on the free-link quotient) by contracting the connected components of the accepted prefix, and let $H_{\mathrm{ret}} \subseteq H$ be its subforest of retained suffix edges. Every retained edge is essential at the end by monotonicity of deletion, so it lies on the unique path of some required demand in the final retained forest. Contracting the connected prefix parts inside the full accepted forest maps this path to a simple path in $H_{\mathrm{ret}}$ after suppressing contracted edges.
+
+An uncounted coarsened part is a union of original parts that did not grow in this phase; by hypothesis none separates a required demand, so their union separates no required demand either. Consequently no uncounted part can be a leaf of $H_{\mathrm{ret}}$, since a simple required path traversing its sole incident edge would have to terminate there. Every retained edge acquiring load in this phase lies in $H_{\mathrm{ret}}$ and crosses between distinct coarsened parts, acquiring at most $\Delta$ per endpoint lying in a counted part. In any nonempty forest on nonisolated parts, the sum of degrees is at most twice the number of nonisolated parts minus $2$. Subtracting at least $2$ for each nonisolated uncounted part leaves degree sum at most $2a' - 2$ (and $0$ when $H_{\mathrm{ret}}$ is empty). Summing over phases by tightness of retained edges yields the bound, and $a' \le |V|$ gives $2a' - 2 \le (2 - 2/|V|)a'$ without free identifications.
+\end{proof}
+
+\begin{definition}[Basic run]\label{def:basic}
+On a feasible ordinary demand list, a \emph{basic run} grows precisely the separating parts until none remain (at most $|V| - 1$ phases, since every separating part has a positive-rate boundary edge). Each growing occurrence's duration is assigned to one separated demand (choosing a highest-score demand first when priorities are given, breaking ties by input order). Write $y_d$ for the assigned totals and $Y = \sum_d y_d$.
+\end{definition}
+
+By Lemma~\ref{lem:replay}, a basic run returns a forest of cost at most $2Y$. For any subset of the requested demands connected by a forest $O$, the assigned total on that subset is at most the cost of the union of their unique paths in $O$, because every assigned cut intersects that union and edge loads are feasible. The same applies after free identifications with projected demands, keeping original demand names for assignments.
+
+\section{Initializer and cost scale}\label{sec:init}
+
+We now present a self-contained proof of the $2 - 1/N$ initializer ($N = |V| \ge 2$) of~\cite{AGHJM24}, including shared demand budgets. Let $y_W$ be the cumulative duration grown by part $W$. A static coloring is \emph{feasible} if there exists a dynamic assignment $x_{W,d} \ge 0$, supported on $d \in D(W)$, with row sums $\sum_d x_{W,d} = y_W$ and column sums $\sum_W x_{W,d} \le \pi_d$ (including current parts as zero rows when needed). Build the flow network \textsc{SetPairGraph} with source-to-row arcs of capacity $y_W$, row-to-incident-demand arcs of capacity strictly exceeding $\sum_W y_W + \sum_d \pi_d$, and demand-to-sink arcs of capacity $\pi_d$.
+
+\begin{lemma}[Flow feasibility, tight rows, and \textsc{FindDeltaP}]\label{lem:flow}
+A static coloring is feasible if and only if for every family $I$ of rows,
+\begin{equation}\label{eq:hall}
+y(I) \le \pi(D(I)), \qquad D(I) = \bigcup_{W \in I} D(W).
+\end{equation}
+Both maximum flows and the exact union of all equality families are computable in strongly polynomial time, and for any nonempty growing subset $J$ of nontight rows, the exact maximum feasible increment
+\begin{equation}\label{eq:deltap}
+\Delta_p = \min_{I :\, |I \cap J| > 0} \frac{\pi(D(I)) - y(I)}{|I \cap J|} > 0
+\end{equation}
+is found using at most $|J| + 1$ maximum-flow computations.
+\end{lemma}
+
+\begin{proof}
+Starting from the zero flow, repeatedly augment along shortest residual paths (found by breadth-first search) by the path bottleneck, creating reverse residual arcs for positive flows. When no augmenting path remains, the source-reachable set $S$ has saturated outgoing arcs and zero incoming flow, certifying max-flow equals min-cut. Shortest-path distances from the source never decrease: every surviving residual arc moves from distance $i$ to at most $i + 1$, and new reverse arcs move from $i + 1$ to $i$, so induction along any new shortest path yields monotonicity (including $+\infty$). Each augmentation saturates some oriented arc, which cannot be saturated again until its reverse is traversed on a shortest path, strictly increasing its tail distance by at least $2$; hence each oriented arc is saturated at most $|V_{\mathrm{net}}|$ times, proving polynomial time.
+
+In \textsc{SetPairGraph}, the cheapest $s$-$t$ cut with row set $I$ on the source side has capacity $y(\bar{I}) + \pi(D(I))$, so saturating all source arcs is equivalent to~\eqref{eq:hall}. A row is \emph{tight} if it lies in an equality family. In the residual graph of a saturating maximum flow, let $S^*$ be the complement of the vertices that can reach the sink. Then $S^*$ contains the source and has no outgoing residual arcs, so it is a minimum cut; conversely every minimum cut has no outgoing residual arcs and thus lies in $S^*$. Hence $S^*$ restricted to rows is precisely the union of all equality families. Equality families remain tight under any feasible growth or creation of new rows, and every demand incident to a tight row is saturated in every feasible assignment.
+
+To compute $\Delta_p$ in~\eqref{eq:deltap}, start with the trial increment $s = (\pi(D(I_{\mathrm{all}})) - y(I_{\mathrm{all}}))/|J|$ over all rows and test feasibility at $s$ by a minimum cut. While infeasible, the minimizing cut's row set $I$ minimizes $a_I - b_I s < 0$ where $a_I = \pi(D(I)) - y(I) \ge 0$ and $b_I = |I \cap J| \ge 1$; replace $s$ by $s' = a_I / b_I < s$. Every trial is an upper bound on $\Delta_p$, and the first feasible trial equals $\Delta_p$. At the new trial $s'$, $a_I - b_I s' = 0$, while any $I'$ with $a_{I'} - b_{I'} s' < 0$ satisfies $a_{I'} - b_{I'} s \ge a_I - b_I s$, whence $(b_I - b_{I'})(s - s') > 0$ and $b_{I'} < b_I$. Thus the positive integer $b_I \le |J|$ strictly decreases at each failure, giving at most $|J| + 1$ cuts.
+\end{proof}
+
+\begin{proposition}[Initializer bound]\label{prop:init}
+Iteratively growing all current nontight rows by $\min(\Delta_e, \Delta_p)$ until all parts are tight, performing saturation transfers to isolate $Q$, replaying on $\mathcal{D} \setminus Q$, and recursing once on $\mathcal{D} \setminus Q$ when $Q \ne \varnothing$ (retaining the cheaper forest at actual penalties) returns in polynomial time a forest of value $U \le (2 - 1/N)\,\mathrm{OPT}$.
+\end{proposition}
+
+\begin{proof}
+Each phase either merges parts or permanently tightens a current row among at most $2N - 1$ distinct parts, so termination occurs in at most $2N - 1$ phases with all final parts tight. Take any saturating assignment $x_{W,d}$. While a saturated demand $d$ receives positive mass from a row $W$ also incident to a slack demand $d'$ (with slack $\sigma > 0$), transfer $\min(x_{W,d}, \sigma)/2$ from $x_{W,d}$ to $x_{W,d'}$; this preserves feasibility, keeps $d'$ slack, and strictly shrinks the set of saturated demands (at most $|\mathcal{D}|$ steps). Let $Q$ be the remaining saturated demands. Every row assigning positive mass to $Q$ separates only demands in $Q$, and by permanence every nongrowing part and every final part also separates only demands in $Q$.
+
+Replaying with required demands $\mathcal{D} \setminus Q$ gives a first candidate of cost $C_1$. Fix an optimal forest $O$ of value $V_* = f(O)$ and partition the total assigned mass into $cc, cp, pc, pp$ according as $O$ connects or pays each demand and whether the demand lies outside or inside $Q$; further split $cp = x + y$ by whether the assigning row satisfies $|\delta_O(W)| = 1$ or $|\delta_O(W)| \ge 2$. Edge-load feasibility on $O$, column capacities, and saturation of $Q$ yield
+\[
+c(O) \ge cc + x + 2y, \qquad \pi(\text{paid by } O) \ge pc + pp, \qquad \pi(Q) = x + y + pp.
+\]
+Set $l = 2 - 2/N$ and $b_0 = 2 - 1/N$. By Lemma~\ref{lem:replay}, $C_1 \le l(cc + x + y + pc + pp) + \pi(Q) \le l V_* + x - (l - 1)y + pp$. If $Q = \varnothing$, then $x = y = pp = 0$ and $C_1 \le l V_* \le b_0 V_*$. Otherwise, delete from $O$ the union $J_x$ of unique edges of rows contributing to $x$. By load feasibility, $c(J_x) \ge x$ even if one edge is unique for several rows. Any $O$-path traversing $e_W \in J_x$ crosses $W$ exactly once, so its demand lies in $D(W) \subseteq Q$. Hence $O \setminus J_x$ connects all $O$-served demands outside $Q$, showing the reduced optimum on $\mathcal{D} \setminus Q$ is at most $V_* - x - pp$. By induction on $|\mathcal{D}|$, the recursive candidate evaluated at original penalties satisfies $C_2 \le b_0(V_* - x - pp) + \pi(Q) = b_0 V_* - (b_0 - 1)(x + pp) + y$. Averaging gives
+\[
+\min(C_1, C_2) \le \frac{C_1 + C_2}{2} \le b_0 V_* + \frac{x + 2y + pp - V_*}{2N} \le b_0 V_*,
+\]
+since $x + 2y + pp \le V_*$. Minimizing optionally with the empty forest preserves the bound.
+\end{proof}
+
+\section{A Steiner forest certificate for partial forests}\label{sec:cert}
+
+Throughout Sections~\ref{sec:cert}--\ref{sec:closed}, fix a feasible ordinary Steiner forest demand list $\mathcal{L}$ on $G = (V, E)$. For any subset $I \subseteq \mathcal{L}$ of demand names, let $O \subseteq E$ be any forest connecting $I$, trimmed to the union of the unique paths for demands in $I$ (it may incidentally connect additional demands; only $I$ defines served demands in Sections~\ref{sec:cert}--\ref{sec:closed}).
+
+\begin{lemma}[Missing-demand Steiner forest certificate]\label{lem:cert}
+In deterministic time $n^{O(K)}\operatorname{poly}(|E|, |\mathcal{L}|, \text{input bits})$ with $K = 2^{232}+1$, one can compute a forest joining all demands in $\mathcal{L}$, of cost $C$, and nonnegative rational charges $\{e_d\}_{d \in \mathcal{L}}$ such that simultaneously for every $I \subseteq \mathcal{L}$ and every trimmed forest $O$ connecting $I$,
+\begin{equation}\label{eq:cert}
+C - \sum_{d \in \mathcal{L} \setminus I} e_d \le r\,c(O), \qquad \sum_{d \in \mathcal{L}} e_d \le \frac{9}{5}\,C, \qquad r = \frac{85}{43}.
+\end{equation}
+\end{lemma}
+
+If $\mathcal{L} = \varnothing$, return $C = 0$ and $e = 0$. Whenever $|V| > 8$ and a basic run (Definition~\ref{def:basic}) already gives $C \le r Y$, return that forest with $e_d = C y_d / Y$ if $Y > 0$ (and $0$ otherwise); Section~\ref{sec:moats} immediately verifies~\eqref{eq:cert}. Otherwise we execute the adaptive procedure below using the exact constants in Table~\ref{tab:const}.
+
+\begin{table}[t]
+\centering
+\caption{Exact rational parameters used across Sections~\ref{sec:cert}--\ref{sec:full}.}
+\label{tab:const}
+\footnotesize
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Param. & Exact value & Param. & Exact value & Param. & Exact value \\
+\midrule
+$p$ & $24/1000$ & $h$ & $116/1000$ & $A$ & $199989/100000$ \\
+$\beta$ & $4/5$ & $a$ & $1095/10000$ & $q_0$ & $99989/199989$ \\
+$\rho_2$ & $21/1000$ & $b$ & $117/1000$ & $T$ & $497/500$ \\
+$\rho_3$ & $11/1000$ & $K$ & $2^{232} + 1$ & $\kappa$ & $1/(2q_0)$ \\
+$\rho$ & $32/1000$ & $r$ & $85/43$ & $R$ & $19999/10000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Adaptive growth and live histories}\label{sec:adaptive}
+
+Every terminal (endpoint of a demand in $\mathcal{L}$) starts \emph{live} and deactivates at most once. Separating parts always grow; closed parts without live terminals remain inactive until a merger. Whenever a closed part has nonempty live terminal set $L$, we inspect the \emph{history} of $L$: for each past phase, record its duration $\Delta$, the set $\mathcal{M}$ of past parts meeting $L$, and the separating subfamily $\mathcal{N} \subseteq \mathcal{M}$. Define $Y_L = \sum \Delta |\mathcal{N}|$ and $B_L = \sum \Delta (|\mathcal{M}| - |\mathcal{N}|)$. Compute the nonnegative profits $G_L, A_{L,2}, A_{L,3}$ defined in Subsections~\ref{sec:greedy} and~\ref{sec:blocks}, and set
+\[
+A_L = \max(A_{L,2}, A_{L,3}), \qquad P_L = G_L + \rho A_L.
+\]
+If $\beta B_L + P_L \ge p Y_L$, deactivate all terminals in $L$, recording $L$ as a \emph{final class} with its chosen trees and blocks. Otherwise, grow this closed part with time limit $(p Y_L - P_L)/\beta - B_L > 0$. Advance by the minimum of all active closed-part limits and the next edge event, merging tight edges before retesting, and stop when no part grows. Note that an unmerged growing closed part appends only a single-part row with $\mathcal{N} = \varnothing$, leaving $Y_L, G_L, A_{L,2}, A_{L,3}$ unchanged while increasing $B_L$ linearly; hence the limit hits equality exactly.
+
+Every unjoined demand has both endpoints live because only closed parts deactivate. Every past part in a tested history grew (since it held a still-live terminal). Every demand cut by a separating part in the history of $L$ has both endpoints in $L$: its inside endpoint stayed merged with $L$ without deactivating, and its partner must have merged into the same closed part without deactivating separately. Two tested live sets are either disjoint or nested, and every growing occurrence across the entire run contains live terminals all destined for a unique final class $L$. Each phase ends in a merger or a deactivation, giving at most $2|V|$ phases, and all demands in $\mathcal{L}$ are joined at termination.
+
+Let $Y, B, G, A_*, P$ be the sums of $Y_L, B_L, G_L, A_L, P_L$ over all final classes. Each growing occurrence is counted in exactly one final class (including occurrences in classes later absorbed after deactivation). Because $p Y_L - \beta B_L \ge 0$ is preserved under disjoint mergers, separating phases, and limited closed phases, summing over final classes yields
+\begin{equation}\label{eq:global-stop}
+\beta B \le p Y, \qquad G + \rho A_* = P \ge p Y - \beta B.
+\end{equation}
+
+\subsection{Greedy bounded-size trees and first candidate}\label{sec:greedy}
+
+At a tested history for $L$, for every subset $S \subseteq L$ with $2 \le |S| \le K$, compute a cheapest tree in $G$ spanning $S$ and let $c_S$ be its cost. Identifying the parts of $\mathcal{M}$ meeting $S$ in every history row (and taking transitive closure across chosen sets) yields a gain function $f_L$ equal to twice the sum over rows of $\Delta$ times the decrease in part count in $\mathcal{M}$. Merging $j$ current classes reduces their count by $j - 1$, so $f_L$ is monotone and submodular (nonnegative diminishing marginal gains). Take all zero-price sets first, then greedily select a set maximizing marginal gain per price while that ratio exceeds $1$ (skipping zero marginal gains). Let $G_L$ be total gain minus total price.
+
+\begin{lemma}[Bounded-size greedy comparison]\label{lem:greedy}
+For any collection of comparison trees in $G$ on marked subsets of $L$ with total edge cost $c_*$ and total gain $f_*$ from identifying their marked sets across the history of $L$,
+\begin{equation}\label{eq:greedy}
+G_L \ge a f_* - b c_*.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First consider any collection of available subsets of sizes in $[2, K]$ with total gain $F$ and total price $C_0 > 0$. Extend the greedy sequence conceptually through all available sets and interpolate cumulative gain $g(x)$ linearly against cumulative positive price $x$ (constant after exhaustion). At the start of each step, remaining comparison sets have total price at most $C_0$ and marginal gains summing to at least $F - g(x)$ by submodularity and monotonicity, so $g'(x) \ge (F - g(x))/C_0$ on every segment. Multiplying the deficit by $e^{x/C_0}$ gives $g(h C_0) \ge (1 - e^{-h})F$. Since greedy slopes are nonincreasing, stopping at slope $1$ maximizes $g(x) - x$, giving $G_L \ge (1 - e^{-h})F - h C_0$ (the $C_0 = 0$ case is immediate). Because $\phi(x) = 1 - e^{-x} - (x - x^2/2 + x^3/6 - x^4/24)$ has $\phi^{(k)}(0) = 0$ for $0 \le k \le 4$ and $\phi^{(5)}(x) = e^{-x} > 0$, successive integration on $[0, h]$ gives $1 - e^{-h} \ge h - h^2/2 + h^3/6 - h^4/24 > 1095/10000 = a$.
+
+To split an arbitrary comparison tree $T$ of cost $c$ with at least two marks in $L$ into pieces of at most $K = 2^{232}+1$ marks, prune unmarked leaves, replace internal marks by zero-cost leaf copies, suppress unmarked degree-$2$ vertices by summing edge lengths, subdivide an edge to place a root at depth $0$, and binarize using zero-cost edges. Assign each internal node a downward path to a marked leaf top-down: if an earlier path enters the node, continue it into one child and start a new path into the other child; otherwise start through either child. These assigned paths are pairwise edge-disjoint, so their lengths sum to at most $c$. Among the $232$ depth residues modulo $232$ of positive internal depths, pick a residue whose assigned paths have total length at most $c/232$. Splitting at every positive-depth internal node of that residue makes it a bottom leaf of the upper piece and the root of the lower piece; attach a copy of its assigned downward path to both incident pieces, marking its leaf endpoint in both. Each unsupplemented piece is a binary tree of height at most $232$, having at most $2^{232}$ bottom leaves (each contributing at most one mark) plus at most one mark from its top split, totaling at most $K$ marks. The pieces project to connected subgraphs of $G$ whose marked sets connect all original marks via shared split marks at total cost at most $(1 + 2/232)c$. Replacing each piece by a minimum tree on its distinct marks (and discarding singletons or duplicates) only decreases cost while preserving all merges on the history. Since $h(1 + 2/232) = 117/1000 = b$,~\eqref{eq:greedy} follows.
+\end{proof}
+
+To form the first candidate forest (cost $C_G$), buy all greedy trees of final classes, identify their marked sets for free, replay (Lemma~\ref{lem:replay}) requiring all demands in $\mathcal{L}$, replace the free links by the bought trees, and prune cycles. In every phase, each already-deactivated final class lies inside a single part, while still-live classes meet pairwise disjoint families of growing parts whose free-identification coarsening equals their greedy merges. Hence Lemma~\ref{lem:replay} yields
+\begin{equation}\label{eq:CG}
+C_G \le 2(Y + B) - G.
+\end{equation}
+
+\subsection{Block packing and second candidate}\label{sec:blocks}
+
+In each row of a history of $L$, the \emph{demand multigraph} has vertex set $\mathcal{N}$ and one edge per separated demand joining its two parts (both endpoints lie in $L$). Its connected components are called \emph{blocks}. Under mergers and loop deletion, all surviving edges of an earlier block remain in a single later block because connecting walks project to walks after dropping loops, and looped demands never reappear.
+
+For $j \in \{2, 3\}$ separately, consider every block of at most $j$ parts in every history row. Its \emph{scope} $H$ is the set of demand names on its edges. For each unordered pair of parts of the block joined by an edge (a \emph{type}), designate the first demand of that type by input order, and compute a cheapest connector tree spanning all endpoints of designated demands (at most $j(j-1)$ vertices). The block \emph{covers} every separating occurrence $W$ in that row or any later row of this history with $D(W) \subseteq H$. Its profit is twice the total covered duration minus connector cost. For each fixed $j$, let $A_{L,j}$ be the maximum total profit of a subcollection of blocks with pairwise disjoint scopes.
+
+\begin{lemma}[Exact chronological local ratio]\label{lem:lr}
+Scanning candidate blocks in chronological row order (breaking ties by input order), pushing any block with positive residual profit $v$ while subtracting $v$ from itself and all later intersecting-scope blocks, and then greedily inserting pushed blocks in reverse stack order whenever disjoint from already-inserted scopes finds an exact maximum-profit disjoint packing.
+\end{lemma}
+
+\begin{proof}
+Let $B_0$ be a pushed block at row $r_0$ with scope $H_0$. Distinct blocks in row $r_0$ are disjoint, so any two later blocks $B_1, B_2$ (at rows $r_0 < r_1 \le r_2$) meeting $H_0$ satisfy: a demand $d_2 \in H_2 \cap H_0$ is still separated at row $r_1$, and some $d_1 \in H_1 \cap H_0$ is separated at row $r_1$. By block persistence, all surviving edges of $B_0$ at row $r_1$ belong to a single block, which must be $B_1$; hence $d_2 \in H_1 \cap H_2$, so $B_1$ and $B_2$ conflict. Therefore any disjoint packing loses at most $v$ in this subtraction step, whereas the reverse selection loses exactly $v$ (any rejected pushed block has an already-selected later conflict). At termination all residuals are nonpositive and selected residuals are $0$, proving optimality.
+\end{proof}
+
+At each final class $L$, take the better of the $j = 2$ and $j = 3$ packings. Scopes are pairwise disjoint across distinct final classes because all endpoints of demands in $L$'s history belong to $L$. Let $v$ be the total covered duration and $c_{\mathrm{con}}$ the total connector cost across all final classes, so $A_* = 2v - c_{\mathrm{con}}$. To form the second candidate forest (cost $C_A$), buy all selected connectors, identify only their designated endpoint sets (one vertex per selected block, merging transitively if endpoints overlap), execute a basic run on the quotient for all projected demands (ignoring loops) with assignments $y'_d$, lift by the connectors, and prune cycles. Projecting the first candidate is feasible in the quotient, so by~\eqref{eq:global-stop} and~\eqref{eq:CG},
+\begin{equation}\label{eq:yprime}
+\sum_{d \in \mathcal{L}} y'_d \le C_G \le 2\Bigl(1 + \frac{p}{\beta}\Bigr) Y.
+\end{equation}
+Lemma~\ref{lem:cert} returns the cheaper of the two forests, of cost $C = \min(C_G, C_A)$.
+
+\subsection{Five-witness historical certificates for small blocks}\label{sec:witness}
+
+To every separating occurrence $W$ in a history row $r$, assign a list of at most five witness demands from its full block $B$ in row $r$, placing one witness incident to $W$ first:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $B$ has at least $4$ parts, take the $3$ edges of a $4$-vertex subtree of $B$ containing $W$ (grown greedily by adding one adjacent vertex at a time).
+  \item If $B$ has $2$ or $3$ parts (scope $H$), take all designated demands of $B$ (at most $3$). In every earlier row $r' < r$, all demands of $H$ were separated and partitioned by the blocks of row $r'$. If there is a latest earlier row $r^* < r$ in which this partition of $H$ is nontrivial, append two demands of $H$ from distinct blocks of row $r^*$.
+\end{itemize}
+Because block partitions of $H$ only coarsen as rows advance, any block in an earlier row $r' < r$ containing all witnesses of a small block $B$ must contain \emph{all} of $H$ (otherwise $r' \le r^* < r$, so the two extra witnesses lay in distinct blocks at row $r^*$ and hence in distinct blocks at row $r'$). Define four linear missing-demand sums (counting multiplicity): $W_1$ charges each separating duration $\Delta$ to the first witness of $W$ if missing ($\notin I$); $W_5$ charges $\Delta$ to each missing witness of $W$; $W_s$ charges each covered duration $\Delta$ of a selected block to each missing designated demand of that block; and $W' = \sum_{d \notin I} y'_d$. Their total coefficient masses over $\mathcal{L}$ are at most $Y$, $5Y$, $3Y$, and $2(1 + p/\beta)Y$, respectively.
+
+\section{Comparison with an arbitrary partial forest}\label{sec:partial}
+
+Fix $I \subseteq \mathcal{L}$ and a trimmed forest $O$ connecting $I$. For each occurrence $W$, set $k_W = |\delta_O(W)|$ and $i_W = \mathbf{1}\{I \cap D(W) \ne \varnothing\}$. Define the nonnegative quantities
+\[
+M = \sum_{\mathrm{sep}} \Delta(1 - i_W), \quad
+D = \sum_{\mathrm{sep}} \Delta(k_W - i_W), \quad
+Z = \sum_{\mathrm{closed}} \Delta k_W, \quad
+R_0 = \sum_{e \in O} (c_e - \operatorname{final\ load}_e).
+\]
+Because $O$ is trimmed to $I$-paths, $k_W = 1$ implies $i_W = 1$. Moreover $M \le W_1$ (if $i_W = 0$, the first witness of $W$ is missing), and summing edge loads on $O$ gives the exact identity
+\begin{equation}\label{eq:Xid}
+X = c(O) = Y - M + D + Z + R_0.
+\end{equation}
+
+\begin{lemma}[Quotient deletion bound]\label{lem:CA}
+For every $I \subseteq \mathcal{L}$ and trimmed forest $O$ connecting $I$,
+\begin{equation}\label{eq:CA}
+C_A \le 2X + 2D + 2W_s + 2W' - A_*.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Discard covered occurrences whose selected block has any missing designated demand (total duration at most $W_s$). Among remaining covered occurrences, every $W$ separates some $d \in H_B$ of a block $B$ whose designated demand $d^*$ of the same type lies in $I$; by merger persistence, $d^*$ has the same sides of $W$ as $d$, so $d^* \in D(W) \cap I$ and hence $k_W \ge 1$ and $i_W = 1$. Discarding occurrences with $k_W \ge 2$ loses at most $D$. Let $J$ be the union of the unique edges $e_W \in \delta_O(W)$ over all kept occurrences ($k_W = 1$). By load feasibility, $c(J) \ge v - W_s - D$.
+
+Take any $d \in I$ whose unique path $P_d$ in $O$ uses some $e_W \in J$. Because $e_W$ is the sole edge of $O$ crossing $W$, we have $d \in D(W) \subseteq H_B$ for a unique selected block $B$ (by scope disjointness), so every deleted edge on $P_d$ comes from $B$. Let $d^* \in I$ be the designated demand of $B$ having the same type as $d$, oriented consistently with $d$ in $B$'s defining row. On every later covered cut of $B$, $d$ and $d^*$ lie on matching sides, so $P_d$ and $P_{d^*}$ traverse the exact same subset of $J$ in the exact same orientation (and neither uses deletions from any other block). Because $P_d \cap P_{d^*}$ is connected in the forest $O$, the two paths share their first and last deleted edges in the same order; thus in $O \setminus J$, the start of $d$ connects to the start of $d^*$ and the end of $d$ connects to the end of $d^*$. Since the quotient identifies the endpoints of $d^*$, $O \setminus J$ connects all projected demands of $I$ at cost $X - c(J)$. By Section~\ref{sec:moats}, $\sum_{d \in I} y'_d \le X - c(J)$, whence $C_A \le c_{\mathrm{con}} + 2(X - c(J) + W') \le 2X + 2D + 2W_s + 2W' - A_*$.
+\end{proof}
+
+\subsection{Local profit bound at a closed test}\label{sec:local}
+
+At any closed test with live set $L$, let $\mathcal{T}_L$ be the nontrivial connected components (trees) of $O$ meeting $L$. For each tree $S$ of $O$, define over the entire run (using $k_{S,W} = |\delta_S(W)|$):
+\[
+d_S = \sum_{\mathrm{sep}} \Delta (k_{S,W} - 1)_+, \quad
+z_S = \sum_{\mathrm{closed}} \Delta k_{S,W}, \quad
+u_S = \sum_{e \in S}(c_e - \operatorname{final\ load}_e), \quad
+E_S = 2 d_S + z_S + u_S.
+\]
+In each row of $L$'s history, let $Q_S \subseteq \mathcal{N}$ be the moats separating at least one demand in $I$ belonging to $S$, put $q_S = |Q_S| \in \{0\} \cup \mathbb{Z}_{\ge 2}$, and let $\mathcal{N}' = \bigcup_{S \in \mathcal{T}_L} Q_S$. Set
+\[
+m_L = \sum_{\mathrm{rows}} \Delta \biggl(\sum_{S \in \mathcal{T}_L} q_S - |\mathcal{N}'|\biggr), \qquad
+D_L = m_L + \sum_{S \in \mathcal{T}_L} d_S, \qquad
+J_L = \sum_{S \in \mathcal{T}_L} (z_S + u_S),
+\]
+and let $M_L, W_{5,L}$ denote the restrictions of $M, W_5$ to $L$'s history. A tree $S$ with $q_S > 0$ is \emph{good} in a row if $Q_S$ is disjoint from all $Q_{S'}$ ($S' \ne S$). An occurrence $W$ is \emph{certified} if all its witnesses belong to $I$.
+
+\begin{lemma}[Local profit bound]\label{lem:local}
+At every closed test with live set $L$,
+\begin{equation}\label{eq:local}
+P_L \ge p(Y_L - M_L) - 2\rho W_{5,L} - \frac{298}{1000} D_L - \frac{149}{1000} J_L.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First, for any $S \in \mathcal{T}_L$ and nonempty $B' \subseteq V(S) \cap L$, the minimal subtree $S[B']$ satisfies
+\begin{equation}\label{eq:subtree}
+c(S[B']) \le E_S + \sum_{\mathrm{rows}} \Delta \min(q_S, |B'|).
+\end{equation}
+Indeed, slack and closed growth are charged to $u_S + z_S$, and global separating phases with $k_{S,W} \ge 2$ to $2d_S$. If $k_{S,W} = 1$ and its unique edge $e \in S[B']$, then $W$ separates $B' \subseteq L$, so $W$ occurs before the test in $L$'s history, carries an $I$-demand of $S$ (hence $W \in Q_S$), and contains a mark of $B'$; by row disjointness at most $\min(q_S, |B'|)$ moats contribute per row.
+
+Applying Lemma~\ref{lem:greedy} to the trees $\{S[V(S) \cap L]\}_{S \in \mathcal{T}_L}$, let $g_0$ be the decrease in part count in $\mathcal{N}'$ when each $Q_S$ is merged; merging on the full history gives at least $g_0$, so~\eqref{eq:greedy} and~\eqref{eq:subtree} yield
+\begin{equation}\label{eq:GL}
+G_L \ge \sum_{\mathrm{rows}} \Delta \biggl(2a g_0 - b \sum_{S \in \mathcal{T}_L} q_S\biggr) - b \sum_{S \in \mathcal{T}_L} E_S.
+\end{equation}
+
+Next, fix $j \in \{2, 3\}$. For each $S \in \mathcal{T}_L$, consider all rows where $S$ is good, $2 \le q_S \le j$, and some $W \in Q_S$ is certified. In such a row, the full block $B$ of $W$ equals $Q_S$ and all designated demands of $B$ lie in $I$ and belong to $S$: if $|B| \ge 4$, following the $3$ certified tree witnesses from $W$ would keep all $4$ reached moats inside $Q_S$ by goodness, contradicting $q_S \le 3$; thus $|B| \le 3$, its certified designated demands stay inside $Q_S$ (so $B \subseteq Q_S$), and conversely the served $I$-demands of $S$ form an isolate-free graph on $q_S \in \{2, 3\}$ vertices, which is automatically connected (so $Q_S \subseteq B$).
+
+For each $S$ having at least one such row, choose its earliest such row $r_S$ and block $B_S = Q_S(r_S)$. These scopes are pairwise disjoint across distinct trees: if $H_{B_S} \cap H_{B_{S'}} \ne \varnothing$ with $r_S \le r_{S'}$, the designated demand of $B_S$ matching any shared edge survives to row $r_{S'}$, lies in $I$ for $S$, and touches $Q_{S'}(r_{S'})$, forcing $S = S'$ by goodness. For every later such row $r \ge r_S$ of the same tree $S$, every witness of its certified occurrence is in $I$, belongs to $S$ by goodness, and was already separated at row $r_S$, hence belongs to $H_{B_S}$; by the five-witness rule of Subsection~\ref{sec:witness}, the \emph{entire} later scope lies in $H_{B_S}$, so $B_S$ covers all $q_S(r)$ occurrences of $Q_S(r)$. Good rows with $2 \le q_S \le j$ and no certified occurrence have every moat in $Q_S$ missing at least one witness, losing at most $2 W_{5,L}$ in total across disjoint good $Q_S$'s. Bounding each connector cost by~\eqref{eq:subtree} with at most $j(j-1)$ marks (subtracted even for unused trees) yields
+\begin{equation}\label{eq:ALj}
+A_{L,j} \ge \sum_{\mathrm{rows}} \Delta \sum_{S \in \mathcal{T}_L} \Bigl(2 q_S \mathbf{1}_{\{S\text{ good},\, q_S \le j\}} - \min(q_S, j(j-1))\Bigr) - \sum_{S \in \mathcal{T}_L} E_S - 2 W_{5,L}.
+\end{equation}
+
+Add~\eqref{eq:GL} to $\rho_2$\,\eqref{eq:ALj}$_{j=2} + \rho_3$\,\eqref{eq:ALj}$_{j=3}$ (whose left side is at most $P_L$). Putting $m(q) = 2q \sum_{j \in \{2,3\},\, j \ge q} \rho_j$, direct evaluation gives
+\[
+2a(q-1) - bq + m(q) - \rho_2 \min(q, 2) - \rho_3 \min(q, 6) - pq \ge 0 \qquad (\forall q \ge 2),
+\]
+with margins $1/1000, 6/1000, 7/1000$ at $q = 2, 3, 4$ and subsequent slope $2a - b - \rho_3 - p = 67/1000 > 0$. Now consider any connected component of the bipartite incidence graph between $\mathcal{N}'$ ($s$ moats) and the trees with $q_S > 0$ ($\ell$ trees), with excess $z' = \sum q_S - s \ge \ell - 1$. Its contribution to $g_0$ is $s - 1$. For $\ell = 1$, the single tree is good and contributes at least $ps$. For $\ell \ge 2$, the shortfall below $ps$ relative to summing individual good-tree bounds is at most
+\[
+2a(z' - \ell + 1) + \sum_{S} m(q_S) - p z' \le \frac{256}{1000}(z' - \ell + 1) + \frac{128}{1000}\ell \le \frac{256}{1000} z' \le \frac{298}{1000} z',
+\]
+using $2a = 219/1000 \le 256/1000$, $m(q) \le 128/1000$, and $\ell \le 2(\ell - 1)$. Finally, $|\mathcal{N}'| = \sum_{W \in \mathcal{N}} i_W$ sums to $Y_L - M_L$, and $b + \rho = 149/1000$ multiplies $\sum_S E_S = 2\sum_S d_S + J_L$, proving~\eqref{eq:local}.
+\end{proof}
+
+\section{Paying for closed growth and proof of Lemma~\ref{lem:cert}}\label{sec:closed}
+
+Split $B = B_0 + B_+$ according as $k_W = 0$ or $k_W > 0$. Since $O$ is trimmed to $I$-paths, no closed cut has $k_W = 1$, so $B_+ \le Z/2$. We claim
+\begin{equation}\label{eq:B0}
+\beta B_0 \le p M + 2\rho W_5 + \frac{298}{1000} D + \frac{149}{1000}(Z + R_0).
+\end{equation}
+Record the live set of every occurrence counted in $B_0$. The maximal distinct recorded live sets are pairwise disjoint by nesting. For each such maximal $L$, pick its last recorded occurrence (part $W_L$ in phase $t_L$). By phase $t_L$, cumulative closed growth in $L$'s history covers every recorded occurrence with live set $L' \subseteq L$, and at the start of phase $t_L$ the growth limit guarantees $\beta B_L^{\mathrm{end}} \le p Y_L - P_L$. Applying Lemma~\ref{lem:local} bounds $\beta B_L^{\mathrm{end}}$ by $p M_L + 2\rho W_{5,L} + (298/1000) D_L + (149/1000) J_L$.
+
+To sum over maximal recorded sets $L$, observe first that no separating occurrence $W$ lies in two chosen histories: if $W$ met both $L_1$ and $L_2$ before $t_{L_1} \le t_{L_2}$, a still-live terminal of $L_2$ would remain inside $W_{L_1}$ at phase $t_{L_1}$, contradicting $L_1 \cap L_2 = \varnothing$. Second, the tree families $\mathcal{T}_L$ are pairwise disjoint: because $k_{W_{L_1}} = 0$, every tree $S \in \mathcal{T}_{L_1}$ lies wholly inside $W_{L_1}$, so if $S$ also met $L_2$ ($t_{L_2} \ge t_{L_1}$), that live terminal of $L_2$ would lie in $W_{L_1}$, again impossible. Hence $\sum_L J_L \le Z + R_0$. For any separating occurrence $W$ crossed by $j'$ trees of $O$, tree excesses sum to $k_W - j'$, while the incidence excess in at most one chosen history is $0$ if $i_W = 0$ and at most $j' - 1$ if $i_W = 1$; together these are at most $k_W - i_W$, giving $\sum_L D_L \le D$ and proving~\eqref{eq:B0}.
+
+Now combine~\eqref{eq:global-stop}, \eqref{eq:CG}, and~\eqref{eq:CA} with weights $1$ and $\rho$, putting $d_0 = 2 - p = 247/125$:
+\[
+(1 + \rho) C \le d_0 Y + (2 + \beta) B + 2\rho(X + D + W_s + W').
+\]
+Substitute $Y = X + M - D - Z - R_0$ from~\eqref{eq:Xid}, $B_+ \le Z/2$, and~\eqref{eq:B0} with $(2 + \beta)/\beta = 7/2$. The resulting nonnegative coefficients on $D, Z, R_0$ to be absorbed by $-d_0(D + Z + R_0)$ are
+\[
+\frac{7}{2}\cdot\frac{298}{1000} + 2\rho = \frac{1107}{1000}, \qquad
+\frac{7}{2}\cdot\frac{149}{1000} + \frac{2+\beta}{2} = \frac{19215}{10000}, \qquad
+\frac{7}{2}\cdot\frac{149}{1000} = \frac{5215}{10000},
+\]
+all at most $d_0 = 19760/10000$. Using $M \le W_1$ yields
+\[
+(1 + \rho) C \le (d_0 + 2\rho) X + \Bigl(d_0 + \frac{7p}{2}\Bigr) W_1 + 7\rho W_5 + 2\rho(W_s + W'),
+\]
+where $(d_0 + 2\rho)/(1 + \rho) = 85/43 = r$. Form tentative nonnegative charges $e_d$ by dividing the linear missing-demand coefficients of $(d_0 + 7p/2) W_1 + 7\rho W_5 + 2\rho(W_s + W')$ by $1 + \rho$. Accept $e$ whenever $\sum_d e_d \le (9/5)C$. By Subsection~\ref{sec:witness} and~\eqref{eq:yprime}, this mass test always succeeds when $C \ge rY$, because
+\[
+\frac{d_0 + 7p/2 + 35\rho + 2\rho(3 + 2(1 + p/\beta))}{1 + \rho} = \frac{21899}{6450} < \frac{153}{43} = \frac{9}{5} r.
+\]
+If the mass test fails, then $C < rY$ and $Y > 0$; assign each separating occurrence's duration to its first witness (totals $y_d$, $\sum y_d = Y$) and set $e_d = C y_d / Y$. Then $\sum_d e_d = C \le (9/5)C$ and $C - \sum_{d \notin I} e_d = (C/Y) \sum_{d \in I} y_d \le (C/Y) X \le r X$ by load feasibility, completing the proof of Lemma~\ref{lem:cert}.
+
+\section{Averaging nested threshold requests}\label{sec:avg}
+
+Fix a feasible reduced demand list $\mathcal{D}$ with penalties $\pi_d \ge 0$. For a score vector $z \in [0, 1]^{\mathcal{D}}$ and $q \in [0, 1]$, define $L_q = \{d \in \mathcal{D} : z_d \ge q\}$ and $\Pi(u) = \sum_d \pi_d(1 - u_d)$. For any forest $O$ with indicator vector $o \in \{0, 1\}^{\mathcal{D}}$, let $O_q$ be the union in $O$ of the paths of $\{d \in L_q : o_d = 1\}$ and write $X(q) = c(O_q)$. Set $A = 199989/100000$, $q_0 = 1 - 1/A = 99989/199989 < 1/2$, $T = 497/500$, and $\kappa = 1/(2q_0)$.
+
+\subsection{Lower thresholds and root-free single-crossing}\label{sec:lower}
+
+For $q \in [q_0, T)$, execute a basic run on $L_q$ assigning each separating occurrence to a highest-score demand it separates, obtaining totals $y_d^q$ (zero outside $L_q$). Define
+\[
+L_q^*(u) = \sum_{d \in \mathcal{D}} \frac{y_d^q u_d}{\max(z_d, 1/2)}, \qquad
+b_q = \max(q, 1/2), \qquad
+k_q = \begin{cases} \kappa & q < 1/2, \\ 1 & q \ge 1/2. \end{cases}
+\]
+Because $k_q z_d / \max(z_d, 1/2) \ge 1$ for every $d \in L_q$ (for $z_d < 1/2$, $k_q z_d / (1/2) = z_d / q_0 \ge q / q_0 \ge 1$), the candidate forest on $L_q$ has edge cost at most $2 k_q L_q^*(z)$.
+
+For any $t \ge b_q$, set $Y_o = \sum_d y_d^q o_d$ and $Y_{<t} = \sum_{z_d < t} y_d^q o_d$. We claim
+\begin{equation}\label{eq:cross}
+Y_o \le X(q), \qquad Y_o + Y_{<t} + X(t) \le 2 X(q).
+\end{equation}
+Indeed, every occurrence in $Y_o$ crosses $O_q$, giving $Y_o \le X(q)$. Split $Y_{<t} = Y_{<t}^{(1)} + Y_{<t}^{(2)}$ according as $|\delta_{O_q}(W)| = 1$ or $|\delta_{O_q}(W)| \ge 2$. By highest-score priority, an occurrence $W$ assigned to $d$ with $z_d < t$ separates no demand in $L_t$. If $|\delta_{O_q}(W)| = 1$, its unique edge $e_W \in O_q$ cannot lie in $O_t \subseteq O_q$, because any served $L_t$-path traversing $e_W$ would cross $W$ once. Thus $e_W \in O_q \setminus O_t$, so edge loads on $O_q \setminus O_t$ yield $Y_{<t}^{(1)} \le X(q) - X(t)$, while edge loads on all of $O_q$ yield $Y_o + Y_{<t}^{(2)} \le X(q)$. Adding both inequalities proves~\eqref{eq:cross} without requiring a common root.
+
+For every $d \in L_q$, we have $1/\max(z_d, 1/2) = 1 + \int_{b_q}^1 \mathbf{1}_{\{z_d < t\}} t^{-2}\,dt$. Integrating~\eqref{eq:cross} against $t^{-2}\,dt$ and using $2 - 1/b_q \ge 0$ (as $b_q \ge 1/2$) gives
+\begin{equation}\label{eq:Lq-bound}
+L_q^*(o) \le \Bigl(2 - \frac{1}{b_q}\Bigr) Y_o + 2\Bigl(\frac{1}{b_q} - 1\Bigr) X(q) - \int_{b_q}^1 X(t) t^{-2}\,dt
+\le \frac{X(q)}{b_q} - \int_{b_q}^1 X(t) t^{-2}\,dt.
+\end{equation}
+
+\subsection{Upper thresholds and the affine query surrogate}\label{sec:upper}
+
+For $t \in [T, 1]$, run Lemma~\ref{lem:cert} on $L_t$ to obtain a forest of cost $C_t$ and charges $e^t$ (extended by $0$ outside $L_t$), and define
+\[
+H_t(u) = \bigl(1 + 2(1 - t)\bigr)\biggl(C_t - \sum_{d \in \mathcal{D}} e_d^t (1 - u_d)\biggr).
+\]
+For $x = 1 - t \in [0, 3/500]$, we have $(1 + 2x)(1 - 9x/5) \ge 1$, so $\sum_d e_d^t(1 - z_d) \le (9/5) x C_t$ implies $C_t \le H_t(z)$. Meanwhile, Lemma~\ref{lem:cert} applied to $I = \{d \in L_t : o_d = 1\}$ and $O_t$ gives $H_t(o) \le r(1 + 2(1 - t)) X(t)$.
+
+\begin{lemma}[Affine query surrogate]\label{lem:query}
+Retaining all distinct threshold forests across $q \in [q_0, 1]$ as candidates and setting
+\begin{equation}\label{eq:Fz}
+F_z(u) = A\biggl(\Pi(u) + \int_{q_0}^T 2 k_q L_q^*(u)\,dq + \int_T^1 H_t(u)\,dt\biggr),
+\end{equation}
+the cheapest candidate has value at most $F_z(z)$, and simultaneously $F_z(o) \le A f(O)$ for every forest $O \subseteq E$.
+\end{lemma}
+
+\begin{proof}
+Under the uniform density $A$ on $[q_0, 1]$, each demand $d$ is excluded on a set of measure at most $A(1 - z_d)$, so averaging edge and penalty bounds yields $\min \text{candidate} \le F_z(z)$. For any forest $O$, substitute~\eqref{eq:Lq-bound} and $H_t(o) \le r(1 + 2(1 - t))X(t)$ into~\eqref{eq:Fz}, and exchange the finite piecewise integrals over rectangles and triangles determined by $\{z_d\}$, $q = t$, and $\{q_0, 1/2, T, 1\}$. Setting $J = T - 1/2 + \kappa(1/2 - q_0)$, the edge integral inside the parentheses equals $\int_{q_0}^1 w(t) X(t)\,dt$ with piecewise density
+\[
+w(t) = \begin{cases}
+4\kappa & q_0 < t < 1/2, \\
+\dfrac{1 - 2\kappa(1/2 - q_0)}{t^2} & 1/2 < t < T, \\[6pt]
+r(1 + 2(1 - t)) - \dfrac{2J}{t^2} & T < t < 1.
+\end{cases}
+\]
+This density is strictly positive everywhere because $\kappa(1/2 - q_0) < 1/2$ and $r T^2 > 2J$. Evaluating its total mass by setting $X \equiv 1$ in~\eqref{eq:Lq-bound} (whose right side identically equals $1$) gives
+\[
+\int_{q_0}^1 w(t)\,dt = 2J + r(1 - T)(2 - T) = 1 - \frac{2873383}{214976350000} < 1.
+\]
+Since $w(t) > 0$ and $X(t) \le c(O)$ for all $t$, we conclude $F_z(o) \le A(\Pi(o) + c(O)) = A f(O)$.
+\end{proof}
+
+Computing $F_z$ splits $[q_0, 1]$ at $\{q_0, 1/2, T, 1\}$ and the distinct coordinates $z_d > q_0$, running at most one basic or adaptive call per nonempty open interval and integrating constants and linear functions exactly.
+
+\section{Full algorithm, exact loss budget, and binary complexity}\label{sec:full}
+
+\subsection{Preprocessing and projected gradient updates}
+
+Run Proposition~\ref{prop:init} to obtain a forest of value $U \le (2 - 1/N)\mathrm{OPT}$; if $U = 0$, return it. Delete every edge of cost strictly exceeding $U$, record the total penalty $K_0$ of all demands now disconnected, remove those demands, and cap every remaining penalty at $2U$. Any optimal forest uses no deleted edge and pays no capped penalty, while any reduced forest paying a capped penalty costs at least $2U > U$; hence the reduced optimum $V_0$ satisfies $V_0 + K_0 = \mathrm{OPT}$. If no demand remains, return the empty forest.
+
+Otherwise, let $m \ge 1$ be the number of remaining demands and set
+\[
+\delta = \frac{1}{10^6}, \qquad H = 100n, \qquad \gamma = \frac{\delta}{m H^2 U}, \qquad B_g = \frac{8 m^2 H^2}{\delta^2}.
+\]
+Initialize $z^{(0)} \in [0, 1]^m$ (all $1$'s for $|V| \le 8$; $1$ for $\pi_d \ge U$ and $1/2$ otherwise for $|V| > 8$) and run at most $B_g/4 + 1$ rounds. In each round, query Lemma~\ref{lem:query} on the reduced instance (evaluating and saving every candidate forest on the original instance), let $d_z = \nabla F_z \in \mathbb{Q}^m$, clip $z - \gamma d_z$ coordinatewise to $[0, 1]$, and round each coordinate down to the nearest multiple of $1/B_g$. Return the cheapest saved forest. Optionally, after at least two queries one may terminate early whenever the incumbent original cost is at most $R$ times either valid lower bound $K_0 + (F_z(0) + \sum_d \min(0, (d_z)_d))/A$ or $U/(2 - 1/|V|)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On the reduced graph (edge costs at most $U$), every basic run satisfies $Y \le nU$ (comparing to a spanning forest) and every upper candidate forest satisfies $C_t \le nU \le 2nU$, so
+\[
+\|d_z\|_\infty \le A\Bigl(2U + 4\kappa n U + \bigl(1 + 2(1 - T)\bigr)\cdot \frac{9}{5}\cdot 2n U\Bigr) \le HU.
+\]
+Let $o \in \{0, 1\}^m$ be the indicator vector of a reduced optimum. Suppose for contradiction that every round's cheapest reduced candidate exceeds $A V_0 + \delta U$. By Lemma~\ref{lem:query} and affinity,
+\[
+d_z \cdot (z - o) = F_z(z) - F_z(o) > \delta U.
+\]
+Before rounding, clipping to $[0, 1]^m$ cannot increase Euclidean distance to $o \in [0, 1]^m$, so
+\[
+\|\hat{z} - o\|_2^2 \le \|z - o\|_2^2 - 2\gamma\delta U + \gamma^2 m H^2 U^2 = \|z - o\|_2^2 - \frac{\delta^2}{m H^2}.
+\]
+Rounding down to the $1/B_g$ grid changes each coordinate by at most $1/B_g$; since $|z'_d + \hat{z}_d - 2o_d| \le 2$, the difference of squares adds at most $2m / B_g = \delta^2 / (4 m H^2)$. Thus $\|z - o\|_2^2$ drops by more than $\delta^2 / (2 m H^2)$ per round, contradicting $\|z^{(0)} - o\|_2^2 \le m$ after $B_g/4 + 1$ rounds. Consequently some round yields a reduced candidate of reduced cost at most $A V_0 + \delta U$, whose cost plus $K_0$ satisfies
+\[
+A V_0 + K_0 + \delta U \le (A + 2\delta)\,\mathrm{OPT} = \frac{1999892}{1000000}\,\mathrm{OPT} \le R\,\mathrm{OPT} < 2U.
+\]
+Because its reduced cost is strictly below $2U$, it pays no capped penalty, so its exact original value is at most $R\,\mathrm{OPT}$.
+\end{proof}
+
+\subsection{Polynomial binary time complexity}\label{sec:time}
+
+To compute minimum trees on $s \le K$ marks, precompute all-pairs shortest paths via dynamic programming over intermediate vertices and enumerate at most $s - 2$ additional branch vertices in the component, taking a minimum spanning tree in the shortest-path metric and expanding (every pruned optimal tree has at most $s - 2$ branch vertices by degree counting), taking $n^{O(K)} \operatorname{poly}(|E|)$ time. Each adaptive run performs $O(n^2)$ closed tests, each inspecting $n^{O(K)}$ greedy sets and polynomially many blocks and witnesses without inner recursion. Section~\ref{sec:init} has at most $|\mathcal{D}| + 1$ levels and polynomially many flows per level, and Sections~\ref{sec:avg}--\ref{sec:full} run polynomially many rounds with at most $m + 3$ intervals per round.
+
+For binary bit complexity, clear all input denominators by multiplying by their product (linear bit length). In Section~\ref{sec:init}, if past durations have common denominator $Q$, each penalty increment divides by at most $N$ and each edge event divides by at most $2$, while each transfer adds at most $1$ denominator bit; total durations are bounded by $\sum \pi_d$. In each adaptive run, tree prices are integers, greedy and block profits inherit denominator $Q$, closed-part time limits multiply $Q$ by at most $4000$, and magnitudes satisfy $Y \le nU$ and $\beta B \le pY$, keeping all Lemma~\ref{lem:cert} charges of polynomial bit length. Because score denominators are reset to $B_g$ after every round, all query integrals and updates remain of polynomial bit length, establishing Theorem~\ref{thm:main}.
+
+\section{Exact verification and open questions}\label{sec:verify}
+
+The bundled standalone Python script \texttt{verify\_pcsf\_below2.py} ($1{,}261$ lines, standard library only, zero floating-point operations, zero raw-integer true divisions, zero \texttt{assert} statements) checks all rational parameter identities of Sections~\ref{sec:cert}--\ref{sec:full}, tests binary-tree splitting including depth period $232$, and executes the complete algorithm on $1{,}256$ PCSF instances ($729$ exhaustive $3$-vertex cases, $440$ seeded random cases, $65$ structured adversarial cases, $14$ balanced $cp_1 = cp_2$ / star-chain instances, $1$ size-crossover instance on $10{,}001$ vertices, and $7$ layered K\"onemann-family examples summarized in Table~\ref{tab:gap}), comparing against exact brute-force or dynamic-programming optima and testing every internal lemma invariant. Replayed standalone under \texttt{prlimit\ -{-}as=235000000:235000000} in normal ($36.75\,\mathrm{s}$, $88{,}044\,\mathrm{KiB}$ RSS) and \texttt{-O} ($36.41\,\mathrm{s}$, $88{,}012\,\mathrm{KiB}$ RSS) modes, all $1{,}089{,}546$ checks across $113$ categories pass with $0$ failures and byte-identical stdout (SHA-256 \texttt{a93ac62be285b39e}\allowbreak\texttt{8c72aa729ea41744}\allowbreak\texttt{d655fbef9f95ad74}\allowbreak\texttt{0b1513231a66b8a5}).
+
+\begin{table}[t]
+\centering
+\caption{Exact verification on seven layered K\"onemann-family PCSF instances in \texttt{verify\_pcsf\_below2.py}.}
+\label{tab:gap}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Base $|V_0|$ & Subdiv. & Depth & Opt.\ penalty & $|V|$ & $|E|$ & $\mathrm{OPT}$ & $\mathrm{ALG}$ \\
+\midrule
+$4$ & $1$ & $0$ & $1/3$ & $10$ & $12$ & $7$ & $7$ \\
+$4$ & $2$ & $0$ & $2/3$ & $16$ & $18$ & $13$ & $13$ \\
+$4$ & $4$ & $0$ & $1/4$ & $28$ & $30$ & $18$ & $18$ \\
+$4$ & $4$ & $0$ & $3/4$ & $28$ & $30$ & $24$ & $24$ \\
+$6$ & $6$ & $0$ & $2/3$ & $60$ & $63$ & $51$ & $51$ \\
+$4$ & $1$ & $1$ & $2/3$ & $64$ & $84$ & $57$ & $60$ \\
+$4$ & $4$ & $1$ & $3/4$ & $676$ & $750$ & $603$ & $675$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three natural open problems remain: tightening the missing-demand coefficient mass $(9/5)C$ in Lemma~\ref{lem:cert} to enlarge the upper threshold interval $[T, 1]$ and push the ratio further below $2$, determining whether a practical low-degree polynomial-time algorithm achieves a constant ratio below $2$ for PCSF, and establishing whether stronger LP or SDP relaxations for PCSF have integrality gap strictly below $2$.
+
+\begin{thebibliography}{99}
+
+\bibitem{AKR95}
+A.~Agrawal, P.~Klein, and R.~Ravi, \emph{When trees collide: an approximation algorithm for the generalized Steiner problem on networks}, SIAM J. Comput. \textbf{24} (1995), no.~3, 440--456.
+
+\bibitem{AGHJM24}
+A.~Ahmadi, I.~Gholami, M.~Hajiaghayi, P.~Jabbarzade, and M.~Mahdavi, \emph{$2$-approximation for prize-collecting Steiner forest}, Proc. 2024 Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2024), arXiv:2309.05172v2.
+
+\bibitem{AGHJM25}
+A.~Ahmadi, I.~Gholami, M.~Hajiaghayi, P.~Jabbarzade, and M.~Mahdavi, \emph{Breaking the $2$-approximation barrier for Steiner forest}, Proc. 66th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2025).
+
+\bibitem{Cor26PCST}
+T.~Correia, \emph{A deterministic $17/10$-approximation for prize-collecting Steiner tree}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25277850}{doi:10.5281/\allowbreak zenodo.25277850}.
+
+\bibitem{Cor26SF}
+T.~Correia, \emph{A deterministic $39/20$-approximation for undirected Steiner forest}, Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25280586}{doi:10.5281/\allowbreak zenodo.25280586}.
+
+\bibitem{GW95}
+M.~X.~Goemans and D.~P.~Williamson, \emph{A general approximation technique for constrained forest problems}, SIAM J. Comput. \textbf{24} (1995), no.~2, 296--317.
+
+\bibitem{GT25}
+A.~Gupta and V.~Traub, \emph{Steiner forest: a simplified better-than-$2$ approximation}, arXiv:2511.18460v1 (2025).
+
+\bibitem{HJ06}
+M.~T.~Hajiaghayi and K.~Jain, \emph{The prize-collecting generalized Steiner tree problem via a new approach of primal-dual schema}, Proc. 17th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2006), 631--640.
+
+\bibitem{KOPRSV17}
+J.~K\"onemann, N.~Olver, K.~Pashkovich, R.~Ravi, C.~Swamy, and J.~Vygen, \emph{On the integrality gap of the prize-collecting Steiner forest LP}, arXiv:1706.06565v1 (2017).
+
+\end{thebibliography}
+
+\end{document}
