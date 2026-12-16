@@ -1,0 +1,527 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Forr}{\mathrm{Forr}}
+\newcommand{\XOR}{\mathrm{XOR}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rk}{\operatorname{rank}}
+
+\hypersetup{
+  pdftitle={Centered Moments and Fourier Growth of XOR Fibers of Communication Protocols},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Fourier growth, communication complexity, XOR functions, Forrelation, martingales, cross covariance, Boolean function analysis}
+}
+
+\title[Centered Moments and Fourier Growth of XOR Fibers]{Centered Moments and Fourier Growth of XOR Fibers of Communication Protocols}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{68Q11 (Primary); 42C10, 60G42, 68Q17 (Secondary)}
+\keywords{Fourier growth, randomized communication complexity, XOR fibers, Forrelation, martingale inequalities, convex potential, Gaussian interpolation}
+
+\thanks{\textit{AI-assistance and verification disclosure:} The mathematical proofs and exact verification code in this preprint were developed with AI assistance and audited through independent cross-family adversarial review together with a standalone zero-float Python verification script. Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the content as published.}
+
+\begin{document}
+
+\begin{abstract}
+We establish an unconditional upper bound on the level-$k$ absolute Fourier weight of the XOR fiber of any randomized or deterministic interactive communication protocol of worst-case cost $d$ on $n$-bit inputs. Writing $\ell = \lceil \log_2(2n) \rceil$, we prove that for every $2 \le k \le n$, the level-$k$ Fourier weight is at most $2^{50 + 22k} (k \ell)^{3k + 3} d^{k - 1}$. At level two, this yields an upper bound of $2^{103} d \ell^9$, improving the previous exponent $3/2$ of Girish, Sinha, Tal, and Wu to the sharp linear dependence on communication and saving a full factor of communication at every fixed higher level. Our proof works directly on the discrete hypercube without truncated Gaussian box estimates: it separates conditional mean products from centered cross-covariances, absorbs centered martingale drift via an operator-norm-clipped convex potential, refines each communication turn with merged finite-precision cleanliness splits, and controls signed mean projections through a dyadic time-interval martingale decomposition. Combining our level-two bound with a self-contained Gaussian interpolation argument yields a randomized communication lower bound of $\Omega(\sqrt{n}/\log^8 n)$ for XOR-lifted Forrelation, lifting the prior cube-root-order lower bound to nearly square root. We also record matching two-block majority lower bounds, one-way upper bounds, and exact small-budget optima certified by a standalone zero-float Python verifier.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $C : \{-1, 1\}^n \times \{-1, 1\}^n \to \{-1, 1\}$ be a two-party deterministic or randomized interactive communication protocol of worst-case cost $d$ bits (counting the bit that declares the output, unless already determined by the transcript; an uncharged local output adds at most $1$ to $d$). Under independent uniform inputs $x, y \in \{-1, 1\}^n$ (averaged also over any independent protocol coins), define the XOR fiber $h : \{-1, 1\}^n \to [-1, 1]$ by $h(z) = \E[C(x, y) \mid x \odot y = z]$, where $\odot$ denotes coordinatewise multiplication. Writing $\chi_S(x) = \prod_{i \in S} x_i$, conditional expectation gives the diagonal Walsh--Fourier coefficients $\widehat{h}(S) = \E[C(x, y) \chi_S(x) \chi_S(y)]$, and we study the level-$k$ absolute Fourier weight $L_{1, k}(h) = \sum_{|S| = k} |\widehat{h}(S)|$. Throughout, set $\ell = \lceil \log_2(2n) \rceil$.
+
+Girish, Tal, and Wu~\cite{GTW21} established Fourier growth bounds for parity decision trees and conjectured optimal bounds for communication protocols, and Girish, Sinha, Tal, and Wu~\cite{GSTW23} proved $L_{1, 1}(h) = O(\sqrt{d})$ (sharp) and $L_{1, 2}(h) = O(d^{3/2} \log^3 n)$, yielding an $\widetilde{\Omega}(n^{1/3})$ randomized communication lower bound for XOR-lifted Forrelation ($\Forr \circ \XOR$) while conjecturing $L_{1, k}(h) \le (O(\sqrt{d \log n}))^k$ (\cite[Conjecture~1.8]{GSTW23}; see also~\cite{Wu25}). We establish the conjectured linear dependence on communication at level two and improve the exponent of $d$ by $1$ at every higher fixed level.
+
+\begin{theorem}[Level-$k$ Fourier growth of XOR fibers]\label{thm:main}
+For every two-party interactive communication protocol \textup{(}deterministic or randomized\textup{)} of worst-case cost $d$ on $n$-bit inputs and every integer $2 \le k \le n$,
+\begin{equation}\label{eq:main}
+L_{1, k}(h) \le 2^{50 + 22k}\, (k \ell)^{3k + 3}\, d^{k - 1}.
+\end{equation}
+In particular, at level two,
+\begin{equation}\label{eq:level2}
+L_{1, 2}(h) \le 2^{103}\, d\, \ell^9.
+\end{equation}
+\end{theorem}
+
+The linear power of $d$ in~\eqref{eq:level2} is sharp up to polylogarithmic factors (Section~\ref{sec:lower}), while for $k \ge 3$ the conjectured exponent $k/2$ remains open.
+
+\begin{corollary}[Randomized communication lower bound for $\Forr \circ \XOR$]\label{cor:forr}
+For the $\Forr \circ \XOR$ promise problem of~\cite{GSTW23} on $n = 2N$ input bits with $N \ge 2^{40}$ a power of two, every randomized communication protocol with worst-case error at most $1/3$ has cost
+\begin{equation}\label{eq:forr}
+d \ge 2^{-103}\, \frac{\sqrt{N} \ln N}{\ell^9}.
+\end{equation}
+Consequently, the randomized communication complexity of $\Forr \circ \XOR$ is $\Omega(\sqrt{n} / \log^8 n)$.
+\end{corollary}
+
+Combined with the $O(\log n)$-bit simultaneous quantum protocol of Girish, Raz, and Tal~\cite{GRT21}, Corollary~\ref{cor:forr} yields a polylogarithmic versus $\Omega(\sqrt{n} / \log^8 n)$ quantum-versus-classical communication separation without invoking higher-level lifting theorems.
+
+\subsection{Comparison with prior techniques}
+
+In~\cite{GSTW23}, the martingale increment is controlled via signed inner products of conditional \emph{raw} second moments; charging each increment to the squared norm of the change in the opposite player's raw second moment times a variance threshold $\lambda = \Theta(d \log^4 n)$ yields terminal energy $O(d^2 \log^2 n)$, giving $O(d^3 \log^6 n)$ before taking a square root (see~\cite[Proposition~4.4, Lemmas~6.9--6.11]{GSTW23}). The extra factor of $d$ arises from cleaning raw quadratic forms. Here we work directly on the discrete hypercube without truncated Gaussian box estimates: we split each raw second moment $U = C_0 + a b^\top$ into a centered cross-covariance $C_0$ and a mean product $a b^\top$, control fluctuations of $C_0$ via an operator-norm-clipped convex potential $\Phi(C_0)$ whose negative centered drift $-\E[m w^\top]$ is absorbed unconditionally by the mean energies $\|a\|^2 + \|b\|^2$, treat an entire turn of one player as a single martingale step, preserve the preceding projection in mean square via merged finite-precision binning, and bound all remaining signed contractions of mean martingales through a dyadic time-interval decomposition. Our proof does not rely on the speculative concentration hypothesis discussed in~\cite[Section~8.2]{GSTW23}. Recent 2025--2026 works~\cite{Wu25,GHD26,RQ26} retain the $d^{3/2}$ exponent at level two for general interactive protocols.
+
+\section{Reduction, Splitting, and Parameters}\label{sec:setup}
+
+By convexity of $L_{1, k}$ over mixtures of deterministic protocols, fix the protocol's random coins. If $d = 0$, then $C$ is constant and $L_{1, k}(h) = 0$. If $d > n$, Parseval and Cauchy--Schwarz give $L_{1, k}(h) \le \sqrt{\binom{n}{k}} \le n^{k/2} \le d^{k - 1}$ for $k \ge 2$. Assume henceforth that $1 \le d \le n$ (and $n \ge k \ge 2$, so $\ell = \lceil \log_2(2n) \rceil \ge 2$).
+
+Extend the protocol tree to $2d$ alternating slots (Alice at odd slots, Bob at even slots): a player sends an idle wait if it is the other's turn or after termination, so each pair of slots consumes at least one remaining original bit. Pad with final idle slots to $T = 2^\ell$ (noting $2d \le 2n \le 2^\ell = T$).
+
+Fix a sign vector $(\eta_S)_{|S| = k} \in \{-1, 1\}^{\binom{n}{k}}$ attaining $L_{1, k}(h) = \sum_{|S|=k} \eta_S \widehat{h}(S)$. Assign each coordinate $i \in [n]$ independently to $I$ with probability $1/k$ and to $J_0 = [n] \setminus I$ otherwise. For every $k$-set $S$, $\Prob(|S \cap I| = 1) = (1 - 1/k)^{k - 1} \ge e^{-1} > 1/4$ (since $(1 - 1/k)^{-1} = 1 + 1/(k-1) \le e^{1/(k-1)}$). By linearity of expectation, there exists a fixed partition $(I, J_0)$ whose restricted signed sum has magnitude at least $L_{1, k}(h)/4$. It suffices to bound this restricted sum and multiply by $4$ (empty $I$ or $|J_0| < k - 1$ contributes zero).
+
+Set the parameters
+\begin{equation}\label{eq:params}
+\begin{gathered}
+r = k\ell, \quad R = 2^r, \quad p = 2r, \quad q = 32r, \quad H = 1024r^2, \quad \delta = 2^{-H}, \\
+B = 64 d q H = 2^{21} d r^3, \quad M = 2^{16} q H = 2^{31} r^3, \quad L = 8M, \quad s = 256 (2B)^{(k - 2)/2}.
+\end{gathered}
+\end{equation}
+In particular $r \ge 4$, $R \ge 16$, $T \le R$, and $L/B = 8192/d \le 8192$.
+
+For input $x \in \{-1, 1\}^n$, define vectors
+\[
+A(x) = (x_i)_{i \in I}, \qquad D(x) = \bigl(\chi_S(x) / s\bigr)_{S \subseteq J_0,\, |S| = k - 1}.
+\]
+Both vectors have dimension and Euclidean norm at most $R$ (since $|I| \le n < R$ and $\binom{|J_0|}{k-1} \le n^{k-1} < R$). For a transcript filtration $\cF$, write $a = \E[A(x) \mid \cF]$, $b = \E[D(x) \mid \cF]$,
+\[
+U = \E[A(x) D(x)^\top \mid \cF] = C_0 + a b^\top, \qquad C_0 = \E[(A(x) - a)(D(x) - b)^\top \mid \cF],
+\]
+and write $u, v, V, C_1$ for Bob's input $y$ in the same order. Matrix norms without a subscript denote Frobenius norms; $\|\cdot\|_\op$ denotes operator norm. Letting $\eta$ be the $|I| \times \binom{|J_0|}{k-1}$ sign matrix with entries $\eta_{\{i\} \cup S}$, define the Frobenius isometry $J_\eta(F) = \eta \odot F$ and
+\[
+K(x, y) = \langle A(x) D(x)^\top,\, J_\eta(A(y) D(y)^\top) \rangle.
+\]
+Then the restricted signed sum equals $s^2 \E[C(x, y) K(x, y)]$, and $|K| \le R^4$. Every transcript atom in all refinements below is a product rectangle with independent uniform marginal laws on Alice's and Bob's sides, so
+\begin{equation}\label{eq:Z-mart}
+Z = \E[K \mid \cF] = \langle U, J_\eta(V) \rangle
+\end{equation}
+is a real martingale starting at $Z_0 = 0$. While $a, b, u, v, U, V$ are martingales, the centered cross-covariances $C_0, C_1$ generally have drift.
+
+\section{Rectangle Estimates and the Clipped Convex Potential}\label{sec:potential}
+
+Throughout, logarithms for information are natural logarithms. Let $J = -\ln \Prob(\text{atom}) = J_A + J_B$ be the transcript information (sum of the two marginal informations). We estimate moments on any atom with $J \le 4B$.
+
+\subsection{Projection and conditional mean bounds}
+
+\begin{lemma}[Hypercontractivity, subspace projection, and slice entropy]\label{lem:rect}
+Let $f$ be a homogeneous degree-$j$ multilinear polynomial on uniform signs $\{-1, 1\}^n$. For every integer $m \ge 1$,
+\begin{equation}\label{eq:hyper}
+\|f\|_{2m}^2 \le (2m - 1)^j\, \E[f^2].
+\end{equation}
+Consequently, on any transcript atom with $J \le 4B$ \textup{(}taking conditional expectations on that atom\textup{)},
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for every orthogonal projection $P$ of rank at most $B$ on the space of $D$,
+\begin{equation}\label{eq:proj}
+\E[\|P D\|^2] \le B, \qquad \text{and in particular } \|b\|^2 \le B;
+\end{equation}
+\item setting $f_{\mathrm{sl}} = \E[A \mid x_{J_0}, \cF]$,
+\begin{equation}\label{eq:slice}
+\|a\|^2 \le \E[\|f_{\mathrm{sl}}\|^2] \le 2J \le 8B.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\eqref{eq:hyper}, note that $\binom{2m}{2i} / \binom{m}{i} = \prod_{h=0}^{i-1} \frac{2m - 2h - 1}{2h + 1} \le (2m - 1)^i$ (since $(2m - 1)(2h + 1) - (2m - 2h - 1) = 4mh \ge 0$). Hence $\E_\epsilon (c + \epsilon e)^{2m} \le (c^2 + (2m - 1) e^2)^m$ termwise; isolating the last variable, applying Minkowski's inequality in $L_m$, and inducting on $n$ proves~\eqref{eq:hyper}.
+
+For~(i), assume $\rk(P) \ge 1$. A maximal $1/2$-separated subset $\mathcal{N}$ of the unit sphere of $\operatorname{range}(P)$ packs disjoint radius-$1/4$ balls inside a radius-$5/4$ ball, so $|\mathcal{N}| \le 5^B$, and $\|P D\| \le 2 \max_{\theta \in \mathcal{N}} |\langle \theta, D \rangle|$. For each $\theta \in \mathcal{N}$, $\langle \theta, D \rangle$ is homogeneous of degree $k - 1$ with unconditioned second moment $1/s^2$. Conditioning on an atom of marginal probability $\ge e^{-J} \ge e^{-4B}$ multiplies any $2B$-th moment by at most $e^{4B}$. Applying~\eqref{eq:hyper} with $m = B$ gives
+\[
+\bigl(\E[\|P D\|^{2B}]\bigr)^{1/(2B)} \le 2 e^2 \sqrt{5}\, (2B)^{(k - 1)/2} / s = \frac{2 e^2 \sqrt{10}}{256} \sqrt{B} \le \sqrt{B},
+\]
+and Jensen's inequality yields $\E[\|P D\|^2] \le B$. Projecting along $b$ gives $\|b\|^2 \le B$.
+
+For~(ii), fix $x_{J_0}$ and let $\alpha(x_{J_0})$ be the relative size of the slice in $\{-1, 1\}^I$ with mean $w = f_{\mathrm{sl}}(x_{J_0})$. By Jensen's inequality and $\cosh t \le e^{t^2/2}$, $\exp(\|w\|^2) \le \E_{\text{slice}}[\exp(\langle w, A \rangle)] \le \alpha^{-1} \E_{\text{unif}}[\exp(\langle w, A \rangle)] \le \alpha^{-1} \exp(\|w\|^2/2)$, so $\|w\|^2 \le 2 \ln(1/\alpha)$. Averaging under Alice's conditional law on the atom (whose marginal on $x_{J_0}$ has density $\alpha / \bar{\alpha}$ relative to uniform, where $\bar{\alpha} = e^{-J_A}$) gives $\E[\ln(1/\alpha)] = J_A - \E[\ln(\alpha/\bar{\alpha})] \le J_A \le J$ by convexity of $t \ln t$, proving~\eqref{eq:slice}.
+\end{proof}
+
+\subsection{Clipped convex potential and unconditional drift absorption}
+
+For any matrix $C_0$ of the shape of $A D^\top$, define the operator-norm-clipped convex potential
+\begin{equation}\label{eq:phi}
+\Phi(C_0) = \max_{\|G\|_\op \le L} \bigl\{ 2\langle G, C_0 \rangle - \|G\|^2 \bigr\}.
+\end{equation}
+The maximizer $G_0$ exists by compactness, is unique by strict concavity, and equals $C_0$ whenever $\|C_0\|_\op \le L$. For any child matrix $C'_0$, the Bregman remainder
+\[
+\cD = \Phi(C'_0) - \Phi(C_0) - 2\langle G_0, C'_0 - C_0 \rangle
+\]
+is nonnegative (by testing $G_0$ in $\Phi(C'_0)$) and equals $\|C'_0 - C_0\|^2$ whenever both $\|C_0\|_\op \le L$ and $\|C'_0\|_\op \le L$.
+
+\begin{lemma}[Potential bound and drift absorption]\label{lem:potential}
+On any atom with $J \le 4B$,
+\begin{equation}\label{eq:phi-bound}
+0 \le \Phi(C_0) \le 14 L B.
+\end{equation}
+Defining the combined potential across both players
+\begin{equation}\label{eq:F-pot}
+F = \frac{\Phi(C_0) + \Phi(C_1)}{L} + 2\|a\|^2 + 2\|b\|^2 + 2\|u\|^2 + 2\|v\|^2,
+\end{equation}
+we have $0 \le F \le 64 B$ on every atom with $J \le 4B$. Moreover, whenever one player refines the atom by any finite subtree of her own messages, writing $m = a' - a$ and $w = b' - b$ \textup{(}or $u' - u, v' - v$\textup{)},
+\begin{equation}\label{eq:F-drift}
+\E[\Delta C_0 \mid \cF] = -\E[m w^\top \mid \cF], \qquad
+\E[\Delta F \mid \cF] \ge \E\bigl[\|m\|^2 + \|w\|^2 + \cD / L \mid \cF\bigr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Testing $G = 0$ gives $\Phi(C_0) \ge 0$. Let $P$ project onto the top $B$ eigenvectors of $\Cov(D)$ (or onto the whole space if smaller). Because $\operatorname{Tr}(P \Cov(D) P) \le \E[\|P D\|^2] \le B$ by~\eqref{eq:proj}, the remaining eigenvalues satisfy $\|(I - P) \Cov(D) (I - P)\|_\op \le 1$. Since $D$ depends only on $x_{J_0}$, $C_0 = \E[(f_{\mathrm{sl}} - a)(D - b)^\top]$. For any $\|G\|_\op \le L$, Cauchy--Schwarz, \eqref{eq:proj}, and~\eqref{eq:slice} give
+\[
+|\langle G, C_0 P \rangle| = |\E[\langle G^\top (f_{\mathrm{sl}} - a),\, P(D - b) \rangle]| \le L \sqrt{8B \cdot B} \le 3 L B.
+\]
+Testing each row of $C_0(I - P)$ against a unit vector and applying Cauchy--Schwarz with $\|(I - P)\Cov(D)(I - P)\|_\op \le 1$ yields $\|C_0(I - P)\|^2 \le \E[\|f_{\mathrm{sl}} - a\|^2] \le 8B$. Splitting $G = GP + G(I - P)$, dropping $-\|GP\|^2$, and completing the square on $G(I - P)$ gives $\Phi(C_0) \le 6LB + 8B \le 14LB$. Combining with~\eqref{eq:proj} and~\eqref{eq:slice} on both sides gives $F \le 2(14B + 16B + 2B) = 64B$.
+
+For~\eqref{eq:F-drift}, since $U' = C'_0 + a' b'^\top$ has conditional expectation $U = C_0 + a b^\top$ and $\E[m] = \E[w] = 0$, we obtain $\E[\Delta C_0 \mid \cF] = -\E[m w^\top \mid \cF]$. Because $\|G_0\|_\op \le L$, we have $2|\langle G_0, m w^\top \rangle| / L \le 2\|m\|\|w\| \le \|m\|^2 + \|w\|^2$. Meanwhile $\E[\Delta(2\|a\|^2 + 2\|b\|^2) \mid \cF] = 2\E[\|m\|^2 + \|w\|^2 \mid \cF]$. Adding the two changes yields~\eqref{eq:F-drift} without any cleanliness assumption on intermediate nodes.
+\end{proof}
+
+\section{Slot Refinement, Cleanliness, and Early Stopping}\label{sec:refine}
+
+For analysis only, we refine the $2d$ alternating slots into a rectangle-split tree whose output agrees with $C$ outside a tiny exceptional event.
+
+\begin{definition}[Cleanliness]\label{def:clean}
+A player's side of a transcript atom is \emph{linearly clean} if for every event $E$ on that side of conditional probability $\rho \in [\delta, 1/2]$, the conditional mean of $(A - a, D - b)$ on $E$ has squared Euclidean norm at most $M$. It is \emph{clean} if it is linearly clean and satisfies, for every unit Frobenius matrix $G$,
+\begin{equation}\label{eq:clean-var}
+\Var\langle G, (A - a)(D - b)^\top \rangle \le 16 L^2.
+\end{equation}
+\end{definition}
+
+The root is clean: by~\eqref{eq:hyper} with $m = H$, the conditional mean of $(A, D)$ on any event of mass $\rho \ge \delta = 2^{-H}$ has squared norm at most $2(2H - 1) + 2(2H - 1)^{k-1}/s^2 \le 4H + 4H \le M$ (since $2B > 2H$), and $\langle G, A D^\top \rangle$ is a linear combination of distinct orthonormal characters scaled by $1/s$, so its variance is $1/s^2 \le 16L^2$.
+
+At any linearly clean node, let $Y = \langle \theta, (A - a, D - b) \rangle$ for any unit vector $\theta$ in the combined space. Note $\E[Y] = 0$ and $|Y| \le 4R$. We claim
+\begin{equation}\label{eq:clean-tail}
+\Prob(|Y| > \sqrt{M}) \le 2\delta, \qquad \|Y^2\|_j \le 2M \quad (1 \le j \le 2p).
+\end{equation}
+Indeed, if $\rho = \Prob(Y > \sqrt{M}) \in [\delta, 1/2]$, linear cleanliness fails on $\{Y > \sqrt{M}\}$; if $\rho \in (1/2, 1 - \delta]$, the complement has mass $1 - \rho \in [\delta, 1/2)$ and mean magnitude $\frac{\rho}{1 - \rho} \E[Y \mid Y > \sqrt{M}] > \sqrt{M}$, again a contradiction; and $\rho > 1 - \delta$ is impossible since $0 = \E[Y] > (1 - \delta)\sqrt{M} - 4R\delta > 0$. Thus $\Prob(Y > \sqrt{M}) < \delta$ and symmetrically $\Prob(Y < -\sqrt{M}) < \delta$. Integrating over $|Y| \le \sqrt{M}$ and $|Y| > \sqrt{M}$ gives $\E[|Y|^{2j}] \le M^j + 2\delta (4R)^{2j} \le 2 M^j \le (2M)^j$, using the parameter inequalities
+\begin{equation}\label{eq:tiny}
+2\delta (4R)^{4p} \le 1, \qquad 2^{12} R^{20} \sqrt{\delta} \le 1, \qquad 2^8 R^6 2^{-q} \le 1,
+\end{equation}
+which follow directly from~\eqref{eq:params} and $r \ge 4$. Moreover, on \emph{any} child event $E'$ of conditional probability at least $\sqrt{\delta}$, the conditional second moment about the parent mean is at most $M + 2\sqrt{\delta}(4R)^2 \le 2M$. Consequently, at a linearly clean node and on every child event of mass $\ge \sqrt{\delta}$, the combined covariance has operator norm at most $2M$ (hence $\|C'_0\|_\op \le 2M < L$ is strictly inside the unclipped ball) and the squared mean shift satisfies $\|m\|^2 + \|w\|^2 \le 2M$.
+
+\emph{Merging rule.} Whenever a message has at most $R^8$ possible bins, merge every bin of conditional probability strictly below $\sqrt{\delta}$ into the most probable bin (whose probability is at least $R^{-8} > \sqrt{\delta}$). Every reported bin therefore has conditional probability at least $\sqrt{\delta}$, and the conditional probability of misreporting is at most $\varepsilon = R^8 \sqrt{\delta}$. The simulated protocol follows the reported bit whenever a scheduled bit is sent, preserving rectangle structure.
+
+\emph{Slot refinement algorithm.} Start each active slot with both sides clean. Immediately stop all further refinement and output a fixed sign whenever $J \ge 3B$ (tested after every message). Otherwise, in an Alice slot:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Send one merged message reporting the scheduled original bit (or wait) together with the rounded bin $\lfloor R \langle A D^\top, J_\eta(V) \rangle \rfloor$ using Bob's current mean matrix $V$. Since $|\langle A D^\top, J_\eta(V) \rangle| \le R^4$, there are at most $2(2R^5 + 2) \le R^8$ bins.
+\item While Alice's side is unclean: if linear cleanliness fails, report membership in a witnessing event $E$ of mass $\rho \in [\delta, 1/2]$ as an unmerged binary message and loop.
+\item If Alice's side is linearly clean but~\eqref{eq:clean-var} fails for a unit Frobenius matrix $G$, report the merged integer floor $\lfloor Y_0 \rfloor$ of $Y_0 = \langle G, (A - a)(D - b)^\top \rangle$ (at most $8R^2 + 2 \le R^8$ bins since $|Y_0| \le 4R^2$) and loop.
+\end{enumerate}
+Bob's slots are symmetric. Because every non-trivial split strictly decreases the cardinality of Alice's input set on every branch, the cleanup loop always terminates finitely.
+
+\begin{lemma}[Cleanup energy gain and early-stopping probability]\label{lem:stop}
+Every linear cleanup of event mass $\rho$ satisfies $\E[\Delta F \mid \cF] \ge M\rho$, and every centered cleanup satisfies
+\begin{equation}\label{eq:centered-gain}
+\E[\Delta F \mid \cF] \ge L.
+\end{equation}
+Every node in the refined tree \textup{(}good or stopped\textup{)} satisfies $J \le 4B$. Furthermore, setting $W = B + J$ with final value $W_f$,
+\begin{equation}\label{eq:stop-prob}
+\|W_f\|_q \le 2B, \qquad \Prob(\mathrm{stop}) \le 2^{-q},
+\end{equation}
+and the terminal value $Z_f$ of~\eqref{eq:Z-mart} satisfies
+\begin{equation}\label{eq:output-err}
+|\E[C K]| \le \E[|Z_f|] + 2 R^4 (2^{-q} + 2d \varepsilon) \le \E[|Z_f|] + 1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Linear cleanup gives $\E[\Delta F \mid \cF] \ge \rho (\|m\|^2 + \|w\|^2) \ge M\rho$ by~\eqref{eq:F-drift}. For a centered cleanup, every reported bin has conditional mass $\ge \sqrt{\delta}$, so both $C_0$ and $C'_0$ lie strictly inside the unclipped ball ($\cD = \|\Delta C_0\|^2$) and $\|m\|^2 + \|w\|^2 \le 2M$ (hence $\|m\|^2 \|w\|^2 \le M^2$). Predicting $Y_0$ by its bin integer gives conditional squared residual at most $1 + (8R^2)^2 \varepsilon \le 2$ by~\eqref{eq:tiny}. Since $\E[Y_0 \mid \text{bin}] - \E[Y_0] = \langle G, \Delta C_0 + m w^\top \rangle$, the law of total variance gives
+\[
+16 L^2 < \Var(Y_0) \le 2 + 2\E[\|\Delta C_0\|^2] + 2M^2.
+\]
+As $L = 8M$, $16L^2 - 2M^2 - 2 \ge 2L^2$, so $\E[\cD] = \E[\|\Delta C_0\|^2] \ge L^2$, yielding~\eqref{eq:centered-gain} via~\eqref{eq:F-drift} (and also ensuring no centered cleanup split is trivial).
+
+Every message branch in the tree has conditional probability at least $\delta = 2^{-H}$, so every information increment satisfies $0 \le j \le H \ln 2 < H$. Since stopping occurs upon $J \ge 3B$, every node in the tree satisfies $J \le 3B + H \le 4B$. Because $(1 + H/B)^{q-1} \le e < 3$, the mean value theorem gives $(W + j)^q - W^q \le 3q W^{q-1} j$. A linear cleanup of mass $\rho \in [\delta, 1/2]$ has expected information $-\rho \ln \rho - (1 - \rho) \ln(1 - \rho) \le \rho(H + 1)$ (since $-(1-\rho)\ln(1-\rho) \le \rho$), while a centered cleanup has expected information $\le H$. Because $3q(H+1)/M \le 2^{-10}$ and $3qH/L \le 2^{-10}$, both cleanups obey
+\[
+\E[\Delta(W^q) \mid \cF] \le 2^{-10} W^{q-1} \E[\Delta F \mid \cF].
+\]
+Each of the at most $2d$ scheduled messages adds at most $3qH W_f^{q-1}$ to $\Delta(W^q)$ and has $\E[\Delta F \mid \cF] \ge 0$ by~\eqref{eq:F-drift}. Summing over all messages, applying pathwise summation by parts $\sum W_{\text{before}}^{q-1} \Delta F \le W_f^{q-1} F_f \le 64 B W_f^{q-1}$ (using $F \ge 0$ and monotone $W$), and noting $B^q \le B W_f^{q-1}$ and $6dqH + 64B/1024 < B$ yields $\E[W_f^q] \le 2B \E[W_f^{q-1}]$. H\"older's inequality gives $\|W_f\|_q \le 2B$, and Markov's inequality on $\{J_f \ge 3B\} = \{W_f \ge 4B\}$ yields $\Prob(\mathrm{stop}) \le 2^{-q}$. Finally, the refined output $C'$ equals $C$ unless a stop occurs or one of the at most $2d$ scheduled messages is misreported; since $|\E[C' K]| = |\E[C' Z_f]| \le \E[|Z_f|]$ and $|K| \le R^4$, \eqref{eq:tiny} implies~\eqref{eq:output-err}.
+\end{proof}
+
+From now on, sample the filtration at slot endpoints $t = 0, 1, \dots, T$, with $\Delta$ denoting whole-slot increments. Call an endpoint $t$ \emph{good} if no stop has occurred through $t$ (so both sides are clean and unclipped at $t - 1$ and $t$). Applying~\eqref{eq:F-drift} over each slot, retaining $\cD_t \ge 0$ only on good endpoints, and telescoping $F_T \le 64B$ gives
+\begin{equation}\label{eq:C-energy}
+\E\sum_{t:\ \mathrm{good}\ t} \bigl(\|\Delta C_{0, t}\|^2 + \|\Delta C_{1, t}\|^2\bigr) \le 64 L B.
+\end{equation}
+For the raw matrices $U_t, V_t$, orthogonality of martingale increments gives $\E\sum_t (\|\Delta U_t\|^2 + \|\Delta V_t\|^2) = \E[\|U_T\|^2 + \|V_T\|^2]$. On good final endpoints, $\|U_T\|^2 \le 2\|C_{0, T}\|^2 + 2\|a_T\|^2\|b_T\|^2 \le 28LB + 16B^2$ (using~\eqref{eq:phi-bound}, \eqref{eq:proj}, \eqref{eq:slice}); on stopped endpoints (probability $\le 2^{-q}$), $\|U_T\|^2 \le R^4$. Adding both sides and using $L/B \le 8192$ gives
+\begin{equation}\label{eq:raw-energy}
+\E\sum_{t=1}^{T} \bigl(\|\Delta U_t\|^2 + \|\Delta V_t\|^2\bigr) \le 2^{21} B^2.
+\end{equation}
+
+\section{Dyadic Control of Signed Mean Martingales}\label{sec:dyadic}
+
+\subsection{Explicit Burkholder--Davis--Gundy moment inequalities}
+
+For any finite Euclidean martingale $N_t$ starting at $N_0 = 0$, set $N_* = \max_t \|N_t\|$ and $Q_N = \sum_t \|\Delta N_t\|^2$.
+
+\begin{lemma}\label{lem:bdg}
+For every integer $j \ge 2$,
+\begin{equation}\label{eq:bdg}
+\|Q_N\|_j \le 8j\, \|N_*^2\|_j, \qquad \text{and} \qquad \|N_*^2\|_j \le 16 j^2\, \|Q_N\|_j \quad \text{for scalar } N.
+\end{equation}
+Consequently, for every mean martingale $g \in \{a, b, u, v\}$ sampled on any deterministic coarser time grid containing $0$,
+\begin{equation}\label{eq:Qg}
+\|Q_g\|_j \le 64 j B \qquad (j \ge 2),
+\end{equation}
+and on any fixed time interval $(l, h]$ and any $\cF_l$-measurable unit vector $\theta$,
+\begin{equation}\label{eq:Qproj}
+\left\|\sum_{l < t \le h} \langle \theta, \Delta g_t \rangle^2\right\|_{2p \mid \cF_l} \le 128 p M.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For any $z > 1$, stopping $\|N_t\|$ upon first reaching $u > 0$ gives $u \Prob(N_* \ge u) \le \E[\|N_T\| \1_{N_* \ge u}]$; multiplying by $z u^{z - 2}$, integrating over $u > 0$, and applying H\"older yields Doob's inequality $\|N_*\|_z \le \frac{z}{z - 1} \|\|N_T\|\|_z$.
+
+Write $Q_t = \sum_{i \le t} h_i$ with $h_i = \|\Delta N_i\|^2$. Then $Q_T^j \le j \sum_t h_t Q_t^{j - 1}$. Whenever $h_t \le Q_t / j$, we have $Q_t^{j - 1} \le (1 - 1/j)^{-(j-1)} Q_{t-1}^{j-1} \le 3 Q_{t-1}^{j-1}$; conditional centering and summation by parts give $\E\sum_t h_t Q_{t-1}^{j-1} = \E\sum_t \Delta(\|N_t\|^2) Q_{t-1}^{j-1} \le \E[N_*^2 Q_T^{j-1}]$. On the remaining indices where $h_t > Q_t / j$, we have $Q_t < j h_t \le 4 j N_*^2$, so up to the last such index the sum of these $h_t$ is also at most $4j N_*^2$, contributing at most $j(4j)^j N_*^{2j}$. Putting $x = \|Q_N\|_j$ and $y = \|N_*^2\|_j$, H\"older gives $x^j \le 3j y x^{j-1} + j(4j)^j y^j$; assuming $x > 8jy$ gives $x^j < (3/8 + j/2^j) x^j \le (7/8) x^j$ for $j \ge 2$, a contradiction. For scalar $N$, second-order Taylor expansion of $t^{2j}$ along each increment kills the linear martingale term and yields $\E[N_T^{2j}] \le 2j^2 \E[N_*^{2j-2} Q_N]$; Doob's inequality at $z = 2j \ge 4$ costs $(2j/(2j-1))^{2j} \le 4$, and H\"older gives $\|N_*^2\|_j \le 8j^2 \|Q_N\|_j \le 16j^2 \|Q_N\|_j$.
+
+Because every node in the refined tree (good or stopped) satisfies $J \le 4B$ by Lemma~\ref{lem:stop}, Lemma~\ref{lem:rect} implies $\|g_t\|^2 \le 8B$ pointwise everywhere; thus $\|g_*^2\|_j \le 8B$, and the first bound in~\eqref{eq:bdg} gives~\eqref{eq:Qg}. For~\eqref{eq:Qproj}, if already stopped at time $l$ all future increments vanish; otherwise time $l$ is good, so the side of $g$ is clean at $l$. Let $N_t = \langle \theta, g_t - g_l \rangle$ ($l \le t \le h$). By conditional Jensen and~\eqref{eq:clean-tail} at $j = 2p$, $\|N_h^2\|_{2p \mid \cF_l} \le 2M$; Doob's inequality at $z = 4p$ multiplies $\|N_h^2\|_{2p}$ by at most $4$, and~\eqref{eq:bdg} at $j = 2p$ yields $\|Q_N\|_{2p \mid \cF_l} \le 8(2p) \cdot 4 \cdot 2M = 128 p M$.
+\end{proof}
+
+\subsection{Dyadic time-interval decomposition}
+
+Let $(g, h)$ be either $(a, u)$ or $(b, v)$, and let $D_0$ be any fixed diagonal sign matrix of the matching dimension. Define the scalar martingale $Y_t = \langle g_t, D_0 h_t \rangle$ (since only one side changes per slot, $\Delta Y_t = \langle \Delta g_t, D_0 h_{t-1} \rangle + \langle \Delta h_t, D_0 g_{t-1} \rangle$) and its square sum $Q_Y = \sum_{t=1}^T (\langle \Delta g_t, D_0 h_{t-1} \rangle^2 + \langle \Delta h_t, D_0 g_{t-1} \rangle^2)$.
+
+\begin{proposition}\label{prop:dyadic}
+With $P_0 = 2^{16} \ell^2 p^2 M B$,
+\begin{equation}\label{eq:dyadic}
+\|Q_Y\|_p \le P_0, \qquad \bigl\|\max_{0 \le t \le T} |Y_t|^2\bigr\|_p \le 16 p^2 P_0.
+\end{equation}
+Moreover, for any family of at most $R$ fixed diagonal sign matrices $\{D_i\}$ with corresponding processes $Y_i$,
+\begin{equation}\label{eq:dyadic-max}
+\bigl\|\max_i Q_{Y_i}\bigr\|_p \le 2 P_0, \qquad \bigl\|\max_{i,\, t} |Y_{i, t}|^2\bigr\|_p \le 32 p^2 P_0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Consider the complete binary subdivision of $\{1, \dots, T = 2^\ell\}$ across depths $0, \dots, \ell - 1$. For each $t \in \{1, \dots, T\}$, the left halves $(l_I, m_I]$ of internal dyadic intervals $I = (l_I, h'_I]$ whose right halves $(m_I, h'_I]$ contain $t$ form a disjoint partition of $\{1, \dots, t - 1\}$ into at most $\ell$ pieces (one per depth at which $t - 1$ lies to the right of the midpoint). Thus $g_{t-1} = \sum_{I : m_I < t \le h'_I} w_I$ with $w_I = g_{m_I} - g_{l_I}$. By Cauchy--Schwarz over the at most $\ell$ terms,
+\[
+\sum_{t=1}^{T} \langle \Delta h_t, D_0 g_{t-1} \rangle^2
+\le \ell \sum_{\text{depths}} \sum_{I \text{ at depth}} \|w_I\|^2 \sum_{m_I < t \le h'_I} \langle \Delta h_t, D_0 \theta_I \rangle^2,
+\]
+where $\theta_I = w_I / \|w_I\|$ (with zero $w_I$ contributing zero) is $\cF_{m_I}$-measurable. At each fixed depth, bound the inner sum by its maximum over the at most $T$ intervals at that depth. The remaining factor $\sum \|w_I\|^2$ is bounded by the square sum $Q_g$ on the deterministic coarse grid of half-interval endpoints, whose $L_{2p}$ norm is at most $128 p B$ by~\eqref{eq:Qg}. For the maximum over intervals, taking $2p$-th powers, summing over at most $T$ intervals, conditioning on $\cF_{m_I}$, and applying~\eqref{eq:Qproj} gives $L_{2p}$ norm at most $T^{1/(2p)} \cdot 128 p M \le 256 p M$ (since $T \le R = 2^r$ and $2p = 4r$, so $T^{1/(2p)} \le 2$). Applying Cauchy--Schwarz in $L_p$, multiplying by $\ell$, summing over $\ell$ depths, and adding the symmetric $(h, g)$ orientation gives $\|Q_Y\|_p \le 2 \ell^2 (128 p B)(256 p M) = P_0$. The second inequality in~\eqref{eq:dyadic} follows from~\eqref{eq:bdg}. Finally, taking the maximum over at most $R$ processes costs at most $R^{1/p} = 2^{r/(2r)} = \sqrt{2} \le 2$ in $L_p$, giving~\eqref{eq:dyadic-max}.
+\end{proof}
+
+\section{Reassembling the Quadratic Increment and Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1}}\label{sec:main-proof}
+
+For a Bob slot $t$, write $m = \Delta u_t$, $w = \Delta v_t$, and $E_t = J_\eta(\Delta V_t)$ (Alice's means $a_t = a_{t-1}$ and $b_t = b_{t-1}$ remain fixed). We first bound the contracted norms $E_t b_t$ and $E_t^\top a_t$ summed over all good Bob slots.
+
+\begin{lemma}[Contraction energy bound]\label{lem:contract}
+Summing over all good Bob slots $t$,
+\begin{equation}\label{eq:contract}
+\E \sum_{t\ \mathrm{good\ Bob}} \|E_t b_t\|^2 \le 2^{15} p^2 B P_0, \qquad
+\E \sum_{t\ \mathrm{good\ Bob}} \|E_t^\top a_t\|^2 \le 2^{15} p^2 B P_0,
+\end{equation}
+and the symmetric bounds hold over good Alice slots, giving total contraction energy at most $2^{17} p^2 B P_0$ across all four sums.
+\end{lemma}
+
+\begin{proof}
+Because $\Delta V_t = \Delta C_{1, t} + u_t w^\top + m v_{t-1}^\top$, letting $D_i$ denote the diagonal sign matrix given by row $i$ of $\eta$, we have $(E_t b_t)_i = (J_\eta(\Delta C_{1, t}) b_{t-1})_i + u_{t, i} \langle w, D_i b_{t-1} \rangle + m_i \langle v_{t-1}, D_i b_{t-1} \rangle$. Applying $(x + y + z)^2 \le 3(x^2 + y^2 + z^2)$ and summing over $i$ yields
+\[
+\|E_t b_t\|^2 \le 3 \left( \|b_{t-1}\|^2 \|\Delta C_{1, t}\|^2 + \sum_i u_{t, i}^2 \langle w, D_i b_{t-1} \rangle^2 + \sum_i m_i^2 \langle v_{t-1}, D_i b_{t-1} \rangle^2 \right).
+\]
+We bound the expectation of the sum of each of the three pieces:
+\begin{itemize}
+\item Using $\|b_{t-1}\|^2 \le B \le 8B$ and~\eqref{eq:C-energy}, the first sum is at most $8B \cdot 64 L B = 8 \cdot 64 \cdot 8 M B^2$ (allowing $\|a_{t-1}\|^2 \le 8B$ in the transpose orientation as well).
+\item Enlarge the nonnegative second sum to all Bob slots. Because $u_t$ is a martingale, $u_{t, i}^2 \le \E[u_{T, i}^2 \mid \cF_t]$ by conditional Jensen, while $\langle w, D_i b_{t-1} \rangle^2$ is $\cF_t$-measurable and nonnegative. By the tower property, setting $Y_i = \langle v, D_i b \rangle$ (at most $R$ rows),
+\[
+\E \sum_{t,\ i} u_{t, i}^2 \langle \Delta v_t, D_i b_{t-1} \rangle^2
+\le \E\bigl[\|u_T\|^2 \max_i Q_{Y_i}\bigr] \le 8B\, \|\max_i Q_{Y_i}\|_p \le 16 B P_0
+\]
+by~\eqref{eq:slice} and~\eqref{eq:dyadic-max}.
+\item For the third sum, Cauchy--Schwarz, \eqref{eq:Qg} at $j = 2$, and~\eqref{eq:dyadic-max} (with $p \ge 8 > 2$) give
+\[
+\E\bigl[Q_u \max_{i,\, t} |Y_{i, t}|^2\bigr] \le \|Q_u\|_2\, \|\max_{i,\, t} |Y_{i, t}|^2\|_p \le (128 B)(32 p^2 P_0).
+\]
+\end{itemize}
+Since $P_0 = 2^{16} \ell^2 p^2 M B \ge 2^{16} M B$, combining the three bounds multiplied by $3$ yields $3(8 \cdot 64 \cdot 8 / 2^{16} + 16 + 128 \cdot 32) p^2 B P_0 \le 2^{15} p^2 B P_0$. Using $\Delta V_t^\top = \Delta C_{1, t}^\top + v_t m^\top + w u_{t-1}^\top$ with the column sign matrices of $\eta$ and $(a, u)$ gives the identical bound for $\|E_t^\top a_t\|^2$, and swapping players covers Alice slots.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Consider any active Alice slot $t$ (no stop before $t$, so both sides are clean at time $t - 1$ and the preceding Bob slot $t - 1$ is good). If $t \ge 3$, Bob was silent during slot $t - 2$, so $V_{t-2} = V_{t-3}$ and $V_{t-1} = V_{t-3} + \Delta V_{t-1}$; at $t = 1$, $V_0 = 0$; and in an active Bob slot $t = 2$, $U_1 = 0 + \Delta U_1$. By conditional Jensen, $\E[(\Delta Z_t)^2 \mid \cF_{t-1}] \le \Var(\langle A D^\top, J_\eta(V_{t-1}) \rangle \mid \cF_{t-1})$, which splits with factor $2$ into the variance of the old projection $P_{\mathrm{old}} = \langle A D^\top, J_\eta(V_{t-3}) \rangle$ and the variance of $\langle A D^\top, E_{t-1} \rangle$ where $E_{t-1} = J_\eta(\Delta V_{t-1})$.
+
+For $P_{\mathrm{old}}$ (when $t \ge 3$), let $I_t$ be the indicator that slot $t$ is active, and let $\hat{p}$ be the representative of the bin of $P_{\mathrm{old}}$ reported by Alice in Step~(1) of slot $t - 2$. Then $\hat{p}$ is $\cF_{t-1}$-measurable, and $I_t \le I_{\text{sent at } t - 2}$ pointwise. Because at slot $t - 2$ the rounding error $|P_{\mathrm{old}} - \hat{p}|$ is at most $1/R$ outside merged bins of conditional probability at most $\varepsilon$ (where it is at most $2R^4$),
+\[
+\E\bigl[I_t \Var(P_{\mathrm{old}} \mid \cF_{t-1})\bigr]
+\le \E\bigl[I_{\text{sent at } t - 2} (P_{\mathrm{old}} - \hat{p})^2\bigr]
+\le R^{-2} + 4 R^8 \varepsilon \le 2 R^{-2},
+\]
+by~\eqref{eq:tiny}, with no conditioning on reporting success.
+
+For $E = E_{t-1}$, expanding $A D^\top = (A - a)(D - b)^\top + (A - a) b^\top + a(D - b)^\top + a b^\top$ around Alice's current means $a = a_{t-1}, b = b_{t-1}$ and applying Alice's cleanliness~\eqref{eq:clean-var} and~\eqref{eq:clean-tail} at time $t - 1$ gives
+\[
+\Var(\langle A D^\top, E \rangle \mid \cF_{t-1})
+\le 3\bigl(16 L^2 \|E\|^2 + 2M (\|E b_{t-1}\|^2 + \|E^\top a_{t-1}\|^2)\bigr).
+\]
+Since slot $t - 1$ is a good Bob slot and Alice's means did not change during slot $t - 1$, each intervening change is charged at most once. Summing over all $T$ slots (both players) by martingale orthogonality and inserting~\eqref{eq:raw-energy} and Lemma~\ref{lem:contract} gives
+\begin{equation}\label{eq:Z-var}
+\E[Z_T^2] \le 4T / R^2 + 96 L^2 \cdot 2^{21} B^2 + 12 M \cdot 2^{17} p^2 B P_0 \le 2^{42} p^4 \ell^2 M^2 B^2.
+\end{equation}
+Taking square roots, applying~\eqref{eq:output-err}, and multiplying by $4 s^2$ yields
+\[
+L_{1, k}(h) \le 4 s^2 \bigl(2^{21} p^2 \ell M B + 1\bigr) \le 2^{24} s^2 p^2 \ell M B.
+\]
+Substituting $s^2 = 2^{16}(2B)^{k-2}$, $B = 2^{21} d r^3$, $M = 2^{31} r^3$, $p^2 \ell \le 4 r^3$, and $r = k\ell$ gives $L_{1, k}(h) \le 2^{50 + 22k} (k \ell)^{3k + 3} d^{k - 1}$, completing the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Lower Bounds and One-Way Protocols}\label{sec:lower}
+
+\begin{proposition}[Sharp linear lower bound at level two and one-way bounds]\label{prop:lower}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For any odd integer $m \ge 1$ and $n \ge 2m$, there exists a deterministic $(2m + 1)$-bit protocol computing the product of two disjoint $m$-bit XOR majorities with $L_{1, 2}(h) = \bigl(m\, 2^{1-m} \binom{m-1}{(m-1)/2}\bigr)^2 \ge m/3$.
+\item If Alice sends at most $a_0$ bits \textup{(}at most $2^{a_0}$ messages\textup{)} and Bob outputs the sign, then for every $k \ge 1$,
+\[
+L_{1, k}(h) \le \bigl[e\bigl(1 + 2 a_0 (\ln 2)/k\bigr)\bigr]^{k/2}.
+\]
+For $n \ge a_0 \ge k$, the product of $k$ disjoint XOR majorities attains $L_{1, k}(h) \ge (a_0 / (9k))^{k/2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), Alice sends all $2m$ bits on two disjoint $m$-blocks and Bob outputs the product of the two XOR majorities. Each factor has mean $0$ and level-$1$ sum $\E[|S_m|] = m 2^{1-m} \binom{m-1}{(m-1)/2}$ (where $S_m$ sums $m$ uniform signs). Since $\E[S_m^2] = m$ and $\E[S_m^4] = 3m^2 - 2m$, H\"older gives $m^3 \le (\E[|S_m|])^2 (3m^2 - 2m) \le 3m^2 (\E[|S_m|])^2$, so $(\E[|S_m|])^2 \ge m/3$.
+
+For~(ii), fix signs $\eta_S$ and an Alice message cell of probability $\rho$. Averaging over Alice first, Bob's conditional signed contribution is bounded by the Euclidean norm of Alice's conditional level-$k$ mean vector (by Parseval and Cauchy--Schwarz on Bob's input), which by duality and~\eqref{eq:hyper} is at most $(2m - 1)^{k/2} \rho^{-1/(2m)}$ for any integer $m \ge 1$. Weighting by $\rho$, applying Jensen to the concave function $\rho \mapsto \rho^{1 - 1/(2m)}$ over at most $2^{a_0}$ cells gives $L_{1, k}(h) \le (2m - 1)^{k/2} 2^{a_0/(2m)}$; choosing $m = \max(1, \lceil a_0 (\ln 2)/k \rceil)$ yields the stated bound. Taking $k$ disjoint blocks of the largest odd length $b_0 \le a_0/k$ (so $b_0 \ge a_0/(3k)$) gives $L_{1, k}(h) \ge (b_0 / 3)^{k/2} \ge (a_0/(9k))^{k/2}$.
+\end{proof}
+
+\section{Proof of \texorpdfstring{Corollary~\ref{cor:forr}}{Corollary 2} via Gaussian Interpolation}\label{sec:forr}
+
+Let $N \ge 2^{40}$ be a power of two, $n = 2N$, $H_0$ the normalized $N \times N$ orthogonal Hadamard matrix (entries $\pm N^{-1/2}$), and $t = 1/(100 \ln N)$. In the $\Forr \circ \XOR$ promise problem~\cite{GSTW23}, on input $z = (u, v) \in \{-1, 1\}^{2N}$ with $\Forr(u, v) = N^{-1} \langle H_0 u, v \rangle$, the target output is $+1$ when $\Forr(u, v) \ge t/2$ and $-1$ when $\Forr(u, v) \le t/4$.
+
+Let $f$ be the multilinear extension of the XOR fiber $h$ of a $d$-bit randomized protocol solving this promise with worst-case error $\le 1/3$, so $f(w)$ is the expectation of $h$ under independent signs with means $w \in [-1, 1]^n$. Every random restriction of $h$ has level-$2$ weight at most $A_0 = 2^{103} d \ell^9$ by Theorem~\ref{thm:main} (fixing XOR coordinates by sampling Alice uniformly and setting Bob to match via shared randomness). Leaving each coordinate free with probability $1/2$ and otherwise fixing a sign of mean $2 w_i$ yields expected restriction $z \mapsto f(w + z/2)$; comparing quadratic coefficients and using convexity gives
+\begin{equation}\label{eq:hessian}
+\sum_{1 \le i < j \le n} |\partial_{ij} f(w)| \le 4 A_0 \qquad (\|w\|_\infty \le 1/2),
+\end{equation}
+while $|\partial_{ij} f(w)| \le 1$ everywhere on $[-1, 1]^n$ by the four-point difference formula.
+
+Let $g, h_0 \sim \mathcal{N}(0, I_N)$ be independent standard normal vectors, and for $\rho \in [0, 1]$ put $X = \sqrt{t}\, g$ and $Y = \sqrt{t}(\rho H_0 g + \sqrt{1 - \rho^2}\, h_0)$. Let $\sigma : \R \to [-1, 1]$ be the odd $C^2$ cutoff equal to the identity on $[-1/2, 1/2]$ with $\sigma'(1/2 + w) = 1 - 3w^2 + 2w^3$ on $w \in [0, 1]$ and $\sigma' = 0$ on $[3/2, \infty)$, so $0 \le \sigma' \le 1$. Put $F_0(\rho) = \E[f(\sigma(X), \sigma(Y))]$. For $0 < \rho < 1$, differentiating $\psi(X, Y) = f(\sigma(X), \sigma(Y))$ and integrating by parts against the Gaussian densities cancels the $\psi_{Y_j Y_j}$ terms via $H_0 H_0^\top = I_N$ and gives
+\begin{equation}\label{eq:gauss-deriv}
+F'_0(\rho) = t \sum_{i, j = 1}^{N} (H_0)_{ji}\, \E\bigl[\sigma'(X_i) \sigma'(Y_j)\, \partial_{i, N+j} f(\sigma(X), \sigma(Y))\bigr].
+\end{equation}
+Every coordinate of $X$ and $Y$ is $\mathcal{N}(0, t)$, so the excursion event $\mathcal{E} = \{\|X\|_\infty > 1/2 \text{ or } \|Y\|_\infty > 1/2\}$ has probability at most $4 N \exp(-1/(8t)) = 4 N^{-23/2}$. Bounding the sum in~\eqref{eq:gauss-deriv} by $4 A_0$ off $\mathcal{E}$ (via~\eqref{eq:hessian}) and by $N^2$ on $\mathcal{E}$ gives
+\begin{equation}\label{eq:F0-diff}
+|F_0(1) - F_0(0)| \le \frac{t}{\sqrt{N}} (4 A_0 + 4 N^{-19/2}) \le \frac{t(4 A_0 + 1)}{\sqrt{N}}.
+\end{equation}
+
+Rounding $(\sigma(X), \sigma(Y))$ to independent signs with those conditional means gives expectation $F_0(\rho)$:
+\begin{itemize}
+\item At $\rho = 0$, the rounded signs are uniform, so $\Forr(u, v)$ has mean $0$ and variance $1/N$, exceeding $t/4$ with probability at most $16 / (N t^2)$.
+\item At $\rho = 1$, off $\mathcal{E}$ and $\{\|g\|^2 < 3N/4\}$ (probability at most $32/N$ since $\Var(\|g\|^2) = 2N$), the conditional mean of $\Forr(u, v)$ is $t \|g\|^2 / N \ge 3t/4$. Writing each rounded vector as its mean plus independent centered noise of covariance $\le I_N$, the two linear noise terms and the bilinear noise term are pairwise uncorrelated, giving conditional variance $\le 3/N$. By Chebyshev, $\Forr(u, v) < t/2$ with total probability at most $4 N^{-23/2} + 32/N + 48/(N t^2)$.
+\end{itemize}
+Because $N \ge 2^{40}$ and $\ln(2^{40}) < 40$, both failure probabilities are strictly below $1/100$. On the positive and negative promises, worst-case error $\le 1/3$ gives $f \ge 1/3$ and $f \le -1/3$ respectively (and $|f| \le 1$ everywhere), so $F_0(1) - F_0(0) \ge 2/3 - 8/300 > 1/2$. Combining with~\eqref{eq:F0-diff} yields $4 A_0 + 1 > 50 \sqrt{N} \ln N$, hence $A_0 \ge \sqrt{N} \ln N$, proving~\eqref{eq:forr}. \qed
+
+\section{Exact Small-Budget Optima and Integer Verification}\label{sec:verify}
+
+Write $W(n, k, d)$ for the maximum of $L_{1, k}(h)$ over all deterministic $d$-bit protocols in the public-output convention. At $d \in \{0, 1\}$, $W(n, k, d) = 0$ for all $k \ge 1$. At $d = 2$, $W(n, k, 2) = 1$ for all $1 \le k \le n$ (by Parseval and Cauchy--Schwarz across Alice's first bit and Bob's two output functions, attained by one XOR parity). At $d = 3$ and $k = 1$, protocols whose first two bits are affine parities of the speaker's input achieve at most $1$ (each affine cell leaves at most two nonzero singleton means if one party sends both, or at most one on the silent side if each sends one), whereas an unrestricted $3$-bit protocol achieves $9/8$ at $n = 3$.
+
+Grouping inputs by their level-$k$ character tuples (types of equal multiplicity) yields an exact finite minimax recurrence for $W(n, k, d)$, evaluated in exact integer arithmetic by \texttt{verify\_xor\_fourier\_growth.py} (442 lines; Python~3 standard library only; zero floating-point literals, zero \texttt{float()} calls, zero true-division operators, zero \texttt{assert} statements; every failure raises \texttt{RuntimeError}; SHA-256 \texttt{06eea597\allowbreak d8227a32\allowbreak 2456c23e\allowbreak e4d51390\allowbreak a3a24719\allowbreak 9ff50548\allowbreak 79943318\allowbreak 6cfaeb9f}). Table~\ref{tab:small} reports the exact certified optima across depths $d = 0, \dots, 4$ (constant for larger $d$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact small-budget maxima $W(n, k, d)$ certified by the type-quotient recurrence in \texttt{verify\_xor\_fourier\_growth.py} (325,159 cached states across all sign orbits).}\label{tab:small}
+\begin{tabular}{@{}ccrrrrr@{}}
+\toprule
+$n$ & $k$ & $d = 0$ & $d = 1$ & $d = 2$ & $d = 3$ & $d = 4$ \\
+\midrule
+$2$ & $1, 2$ & $0$ & $0$ & $1$ & $1$ & $1$ \\
+$3$ & $1$    & $0$ & $0$ & $1$ & $9/8$ & $3/2$ \\
+$3$ & $2$    & $0$ & $0$ & $1$ & $3/2$ & $3/2$ \\
+$3$ & $3$    & $0$ & $0$ & $1$ & $1$ & $1$ \\
+$4$ & $2$    & $0$ & $0$ & $1$ & $3/2$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition to Table~\ref{tab:small} and explicit $3$-bit witnesses for $(3, 1)$, $(3, 2)$, and $(4, 2)$, the script verifies: (i) all $7$ shifted-ray polynomial inequalities governing~\eqref{eq:tiny}, \eqref{eq:centered-gain}, \eqref{eq:Z-var}, and the Forrelation cutoff; (ii) the binomial factor inequality underlying~\eqref{eq:hyper} directly on all $33{,}152$ pairs $1 \le m \le 256$, $0 \le i \le m$, and Gram certificates for the $2$- and $3$-term square bounds; (iii) exact clipped-potential drift, remainder, and total variance across all $18{,}150$ binary splits ($22{,}620$ clipped edges) on $3$ signs; (iv) all $8{,}190$ dyadic prefix partitions ($\ell = 1..12$) and $2{,}032$ adaptive signed trees ($489{,}248$ edges); (v) the two-majority bound across $256$ odd block lengths up to $511$; and (vi) all $65{,}536$ matrices at $n = 2$ (Parseval and Walsh inversion).
+
+Both replay commands were executed independently under a strict $235\text{ MB}$ virtual address-space cap:
+\begin{quote}
+\texttt{prlimit} \nolinkurl{--as=235000000:235000000} \texttt{python3 verify\_xor\_fourier\_growth.py}\\
+\texttt{prlimit} \nolinkurl{--as=235000000:235000000} \texttt{python3 -O verify\_xor\_fourier\_growth.py}
+\end{quote}
+Both runs exited $0$ with byte-identical standard output (18 lines, 1,425 bytes; SHA-256 \texttt{e7154b84\allowbreak 19e195dd\allowbreak 9714e5d7\allowbreak c4a51ac8\allowbreak 4d03bf0d\allowbreak a68e5410\allowbreak 62843bc7\allowbreak aedfab70}), taking $6.65\text{ s}$ ($31{,}972\text{ KiB}$ peak RSS) in normal mode and $5.86\text{ s}$ ($32{,}228\text{ KiB}$ peak RSS) under \texttt{-O}. The general dimension-independent analytic bounds in Sections~\ref{sec:potential}--\ref{sec:forr} are proved mathematically and are not formally verified by finite enumeration.
+
+\section*{Acknowledgments}
+The author thanks the open-source Python and TeX Live communities for maintaining the exact-arithmetic and typesetting tools used in this work.
+
+\begin{thebibliography}{99}
+
+\bibitem{GRT21}
+U.~Girish, R.~Raz, and A.~Tal,
+\emph{Quantum versus randomized communication complexity, with efficient players},
+Proc.\ 53rd Annual ACM SIGACT Symposium on Theory of Computing (STOC 2021), 1628--1641, arXiv:1911.02218.
+\url{https://arxiv.org/abs/1911.02218}
+
+\bibitem{GRZ21}
+U.~Girish, R.~Raz, and W.~Zhan,
+\emph{Lower bounds for XOR of Forrelations},
+arXiv preprint arXiv:2007.03631 (2020).
+\url{https://arxiv.org/abs/2007.03631}
+
+\bibitem{GSTW23}
+U.~Girish, M.~Sinha, A.~Tal, and K.~Wu,
+\emph{Fourier growth of communication protocols for XOR functions},
+Proc.\ 64th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2023), 1848--1860, arXiv:2307.13926.
+\url{https://arxiv.org/abs/2307.13926}
+
+\bibitem{GTW21}
+U.~Girish, A.~Tal, and K.~Wu,
+\emph{Fourier growth of parity decision trees},
+Proc.\ 36th Computational Complexity Conference (CCC 2021), LIPIcs 200, 39:1--39:36, arXiv:2103.11604.
+\url{https://arxiv.org/abs/2103.11604}
+
+\bibitem{GHD26}
+Y.~Dahiya, M.~G\"o\"os, N.~Harms, H.~Hatami, P.~Hatami, S.~Lovett, and W.~Yuan,
+\emph{Communication complexity of disambiguations of Gap Hamming Distance},
+arXiv preprint arXiv:2611.32837 (November 2026).
+\url{https://arxiv.org/abs/2611.32837}
+
+\bibitem{RQ26}
+S.~Garg, J.~Sundaresan, and S.~Velusamy,
+\emph{XOR-functions and beyond in the random query model},
+arXiv preprint arXiv:2611.04353 (November 2026).
+\url{https://arxiv.org/abs/2611.04353}
+
+\bibitem{Wu25}
+K.~Wu,
+\emph{Pseudorandomness and Complexity of Structured Boolean Functions},
+Ph.D.\ thesis, University of California, Berkeley, Technical Report UCB/EECS-2025-39 (2025).
+\url{https://www2.eecs.berkeley.edu/Pubs/TechRpts/2025/Archive/EECS-2025-39.pdf}
+
+\end{thebibliography}
+
+\end{document}
