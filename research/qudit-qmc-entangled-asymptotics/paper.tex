@@ -1,0 +1,741 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\degw}{deg}
+
+\hypersetup{
+  pdftitle={Path-Joined Invariant States and Short-Walk Partitions for SU(d) Quantum Max-Cut},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Quantum Max-Cut, SU(d) Heisenberg model, SWAP operator, approximation algorithms, short random walks, octopus inequality, commuting circuits}
+}
+
+\title[Path-Joined States and Short-Walk Partitions for SU(d) QMC]{Path-Joined Invariant States and Short-Walk Partitions for \texorpdfstring{$\mathrm{SU}(d)$}{SU(d)} Quantum Max-Cut}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 81P68; Secondary 68W25, 05C50, 20C30, 60J10}
+\keywords{Quantum Max-Cut, SU(d) Heisenberg model, SWAP operator, approximation algorithms, short random walks, octopus inequality, commuting circuits}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite algebraic identity, symmetric-group blossom form, cycle witness, interval-box certificate, metric enclosure, and walk power comparison is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_qudit\_qmc.py} ($289{,}898$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish improved polynomial-time approximation algorithms for $\mathrm{SU}(d)$ Quantum Max-Cut, the problem of maximizing the expectation of a nonnegative weighted sum of two-site antisymmetric projectors $(I - S_{ij})/2$ on $(\mathbb{C}^d)^{\otimes n}$. Two mechanisms drive the main advances. First, joining independent $\mathrm{SU}(d)$-invariant path blocks through the normalized nonunitary filter $(I - t S_{ac})(\rho_A \otimes \rho_D)(I - t S_{ac})/Z$ at $t = 1/2$, together with short-cycle subset-kernel witnesses and a high-edge rounding branch above threshold $(d+2)/(d+3)$, yields deterministic ratios $633/940 > 0.67340$, $6537/10315 > 0.63373$, and $472427/776490 > 0.60841$ for general weighted graphs at $d = 4, 5, 6$ (gains exceeding $0.01561$, $0.01484$, and $0.01266$ over prior guarantees) and deterministic explicit bipartite ratios $51/74 > 0.68918$, $61/95 > 0.64210$, and $19373/31590 > 0.61326$, as well as improvements for $7 \le d \le 50$. Second, combining short random-walk energy bounds from the Caputo--Liggett--Richthammer octopus inequality with deterministic height-sliced correlated ticket partitioning proves an asymptotic lower bound of $\frac{1}{2} + \Omega((\log\log d)/\log d)$ across general, triangle-free, and bipartite graphs, quadratically widening the surplus over the previous $\Omega((\log\log d/\log d)^2)$ bound; we also give a self-contained forward-backward Hilbert-martingale proof of the same asymptotic order. For qutrits ($d = 3$), dual-endpoint commuting transverse rotations and high-edge cuts yield $361/500 = 0.722$ deterministically on bipartite graphs, $33697/50000 = 0.67394$ on triangle-free graphs, and $33683/50000 = 0.67366$ on general graphs, alongside an exact limitation showing why the current affine comparison cannot reach $0.677$. All finite certificates are checked without floating-point arithmetic by \texttt{verify\_qudit\_qmc.py} ($289{,}898$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G = (V, E)$ be a finite simple undirected graph with nonnegative edge weights $w_{ij} \ge 0$, total weight $W = \sum_{ij \in E} w_{ij}$, and local Hilbert-space dimension $d \ge 3$. Combining parallel edges and discarding loops, zero-weight edges, and isolated vertices does not alter the problem. Writing $S_{ij}$ for the two-site tensor swap on $(\mathbb{C}^d)^{\otimes V}$, we study the $\mathrm{SU}(d)$-invariant Quantum Max-Cut Hamiltonian
+\begin{equation}\label{eq:ham}
+  h_{ij} := \frac{I - S_{ij}}{2}, \qquad
+  H := \sum_{ij \in E} w_{ij} h_{ij}, \qquad
+  O := \lambda_{\max}(H), \qquad
+  b := d - 1, \qquad
+  B := \frac{d-1}{2d}.
+\end{equation}
+An algorithm outputs a succinct classical description of a normalized quantum state (pure or mixed) whose pair energies $\Tr(\rho h_{ij})$ are all exactly computable in polynomial time. Weights are binary rationals for algorithmic complexity, while all operator inequalities hold for arbitrary real weights. If $W = 0$ any state is optimal. If $d \ge |V|$, a single Slater determinant on $|V|$ distinct basis letters achieves energy $W = O$. In the remaining regime $d < |V|$, polynomial dependence on $d$ is polynomial in the input size.
+
+The largest advances below come from two constructions: joining invariant path blocks by a normalized positive filter (Section~\ref{sec:paths}) paired with high-edge rounding (Section~\ref{sec:high}), and partitioning vertices using short random walks controlled by the interchange octopus inequality (Section~\ref{sec:walks}). Commuting rotations yield a deterministic bipartite breakthrough and smaller randomized gains on qutrits (Sections~\ref{sec:circuits} and~\ref{sec:qutrit}).
+
+\begin{theorem}[Finite-dimension approximation guarantees]\label{thm:finite}
+For every local dimension $d \ge 3$, there exist polynomial-time algorithms outputting a normalized state description whose energy divided by $O$ is at least the value in Table~\ref{tab:ratios}. The general and triangle-free entries at $d = 3$ hold in expectation over the algorithm's randomness; every other entry in Table~\ref{tab:ratios} is deterministic. Decimal entries in Table~\ref{tab:ratios} are exact certified rationals rounded down when truncated.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Certified approximation ratios for $\mathrm{SU}(d)$ Quantum Max-Cut compared with the general-graph baseline of Correia~\cite{Cor26a}. Every entry except general and triangle-free $d = 3$ is deterministic.}
+\label{tab:ratios}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$d$ & Prior general~\cite{Cor26a} & General & Triangle-free & Bipartite explicit state \\
+\midrule
+$3$ & $0.67355$ & $33683/50000 = 0.67366$ & $33697/50000 = 0.67394$ & $361/500 = 0.72200$ \\
+$4$ & $0.65779$ & $633/940 > 0.67340$ & $633/940 > 0.67340$ & $51/74 > 0.68918$ \\
+$5$ & $0.61889$ & $6537/10315 > 0.63373$ & $6537/10315 > 0.63373$ & $61/95 > 0.64210$ \\
+$6$ & $0.59575$ & $472427/776490 > 0.60841$ & $472427/776490 > 0.60841$ & $19373/31590 > 0.61326$ \\
+$7$ & Eq.~(35) & $0.58942$ & $0.58942$ & $0.59245$ \\
+$8$ & Eq.~(35) & $0.57664$ & $0.57664$ & $0.57801$ \\
+$9$ & Eq.~(35) & $0.56728$ & $0.56728$ & $0.56735$ \\
+$10$ & $0.55624$ & $0.56018$ & $0.56018$ & $0.56018$ \\
+$20$ & $0.53375$ & $0.53452$ & $0.53452$ & $0.53452$ \\
+$50$ & $0.52311$ & $0.52321$ & $0.52321$ & $0.52321$ \\
+$100$ & $0.52147$ & $0.52147$ & $0.52147$ & $0.52147$ \\
+$1000$ & $0.51762$ & $0.51762$ & $0.51762$ & $0.51762$ \\
+$10000$ & $0.51486$ & $0.51486$ & $0.51486$ & $0.51486$ \\
+$1000000$ & $0.50944$ & $0.50944$ & $0.50944$ & $0.50944$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $d = 4, 5, 6$, the deterministic general-graph gains over~\cite{Cor26a} exceed $0.01561$, $0.01484$, and $0.01266$, respectively. For qutrits ($d = 3$), the explicit deterministic bipartite bound reaches $361/500 = 0.722$ (an increase of $0.00771$ over the specialized baseline $5/7$ derived in Section~\ref{sec:lit}), whereas the randomized general ($0.67366$) and triangle-free ($0.67394$) gains are modest secondary results; Section~\ref{sec:qutrit_limit} proves an exact algebraic obstruction showing why affine comparison against our circuit lower bound cannot reach $0.677$. No separate triangle-free gain is claimed for $d \ge 4$.
+
+\begin{theorem}[Asymptotic large-dimension surplus]\label{thm:asymp}
+For every $d \ge 4$, taking the best candidate among the high-edge and path-joined rounding of Section~\ref{sec:high}, the metric partition of Section~\ref{sec:metric}, and the deterministic short-walk partition of Section~\ref{sec:walks} yields a deterministic polynomial-time approximation ratio of
+\begin{equation}\label{eq:asymp}
+  \alpha_d \ge \frac{1}{2} + \Omega\!\left(\frac{\log\log d}{\log d}\right) \qquad (d \to \infty)
+\end{equation}
+across general, triangle-free, and bipartite weighted graphs. In particular, this strictly improves the asymptotic surplus order $\Omega((\log\log d / \log d)^2)$ of~\cite{Cor26a} (whose scalar bound~\eqref{eq:metric_bound} is shown in Section~\ref{sec:walks} to have surplus $O((\log\log d / \log d)^2)$).
+\end{theorem}
+
+\begin{remark}[Scope, relaxation constraints, and state descriptions]\label{rem:scope}
+The lower bound~\eqref{eq:asymp} tends to $1/2$ as $d \to \infty$ and does not determine the optimal asymptotic algorithmic ratio; no uniform hardness bound below $1$ is proved here for unrestricted algorithms or commuting circuits. Every relaxation used in this paper imposes its valid spectral constraints (star bounds, small qutrit blossoms, two-step or $h$-step $\sqrt{e}$-walk cuts, and stationary random-walk bounds) explicitly; no claim is made that bare level-$2$ Gell-Mann moments imply every star inequality. Only the nonbipartite qutrit branches invoke a semidefinite constraint; every other dimension and the bipartite qutrit branch require only exact linear programming. Finally, the path-joined state of Section~\ref{sec:paths} is a deterministically described mixed density matrix obtained via normalized nonunitary positive filters (exact pair energies are computed recursively in polynomial time, without assuming physical postselection), while the commuting branch of Section~\ref{sec:circuits} has a polynomial gate list whose mutual commutation does not imply constant depth on hardware requiring disjoint simultaneous gates.
+\end{remark}
+
+\section{Conventions and literature comparison}\label{sec:lit}
+
+Adjoin $I/\sqrt{d}$ to a trace-orthonormal Hermitian basis $\{T_a\}_{a=1}^{d^2-1}$ of traceless $d \times d$ matrices ($\Tr(T_a T_b) = \delta_{ab}$). Because this forms an orthonormal complex basis for the Hilbert-Schmidt inner product, matrix-entry completeness and Hermiticity yield
+\begin{equation}\label{eq:swap_basis}
+  S = \frac{I}{d} + \sum_{a=1}^{d^2-1} T_a \otimes T_a, \qquad
+  \sum_{a=1}^{d^2-1} T_a^2 = \frac{d^2 - 1}{d} I, \qquad
+  h = B I - \frac{1}{2}\sum_{a=1}^{d^2-1} T_a \otimes T_a.
+\end{equation}
+The second identity follows by contracting inner indices. For generators normalized to $\Tr(T_a^2) = 2$ (such as Pauli or Gell-Mann matrices), the last coefficient becomes $-1/4$. The unnormalized trace of $h$ is $d(d-1)/2$, so its normalized trace is $B = (d-1)/(2d)$; $h$ has rank $1$ only when $d = 2$. Positive rescaling preserves approximation ratios, whereas additive shifts do not.
+
+A product state with one-site reduced densities $R, T$ satisfies $\Tr(S(R \otimes T)) = \Tr(RT) \ge 0$, establishing the single-edge upper barrier $1/2$ for every separable algorithm. Independent maximally mixed sites give energy $BW$ (worst-case ratio $B$). On the complete graph $K_n$, the content formula~\eqref{eq:content} gives $O = (\binom{n}{2} - c(\lambda))/2$ with $\lambda$ balanced across $d$ rows; moving a box from a longest row to a shortest row differing by at least two strictly lowers $c(\lambda)$, so $O/\binom{n}{2} \to B$ for fixed $d$ as $n \to \infty$.
+
+We compare Theorems~\ref{thm:finite} and~\ref{thm:asymp} against the strongest uniform guarantees available through 16 December 2026:
+\begin{itemize}
+  \item \emph{Product-state and rank-$1$ qudit literature:} Carlson, Jorquera, Kolla, Kordonowy, and Wayland~\cite{CJKKW23} study the same antisymmetric projector and obtain mixed-product insphere guarantees against $O$ including $0.372995$, $0.388478$, $0.406128$, and $0.450614$ for $d = 3, 4, 5, 10$, with asymptotic surplus $\sim 1/(2d^3)$ above $B$. (Their larger ratios against the best product state use a smaller denominator.) Jorquera, Kolla, Kordonowy, Sandhu, and Wayland~\cite{JKKSW24} analyze rank-$1$ maximally entangled qudit terms, whose ratios do not transfer to $h_{ij}$.
+  \item \emph{Swap hierarchies and exact families:} Qubit swap/Lasserre hierarchies were developed by Parekh and Thompson~\cite{PT21}, Bene Watts, Chowdhury, Epperly, Helton, and Klep~\cite{BCEHK23}, and Takahashi et al.~\cite{TRZKTP23}. Klep, \v{S}trekelj, and Vol\v{c}i\v{c}~\cite{KSV26} generalize the swap hierarchy to arbitrary $d$ (using $2(I - S) = 4h$, their Theorem~7.2 star value $2(n+d-2)$ for $n \ge d$ translates to $(n+d-2)/2$) and solve complete bipartite families for $d \le 3$.
+  \item \emph{December 2026 qudit preprints:} Three working papers by Eriksson~\cite{Eri26a,Eri26b,Eri26c} establish $17/27$ ($d = 3$) and $(d^3 - 1)/(2d(d^2 - d + 1))$ ($d \ge 4$) via Slater-block packings, improve to $0.671$ ($d = 3$) and $197/312$, $148/245$ ($d = 4, 5$) via hook-irrep duality and Gaussian rounding, and give $0.67079$ plus a local-block barrier against a specific star relaxation for qutrits. Correia~\cite{Cor26a} combines simple $2$-matchings, small entangled blocks, qutrit Gaussian rounding, and metric partitions to reach the baseline column of Table~\ref{tab:ratios} and asymptotic surplus $\Omega((\log\log d / \log d)^2)$. For qubits ($d = 2$), Correia~\cite{Cor26b} reaches $0.6305$ general, $0.6315$ triangle-free, and $0.8535$ deterministic bipartite, using a three-site signed alternating identity that vanishes for qubits ($d = 2$) but survives for qutrits ($d = 3$) and therefore does not import to $d \ge 3$.
+  \item \emph{Specialized bipartite comparison from~\cite{Cor26a}:} While~\cite{Cor26a} did not state a separate weighted bipartite theorem, specializing its method removes the nonbipartite matching scaling loss, yielding single-edge lower bound $B + C_0 z$ with global excess $z = 2O/W - 1 \ge 0$ and $C_0 = 2(1-B)\eta_0/b$, where $\eta_0 = 5/8$ for $d = 3$ and $\eta_0 = (d+1)/(d+3)$ for $d \ge 4$. Placing distinct basis letters on opposite sides gives $1/2$. Minimizing $2\max(1/2, B + C_0 z)/(1 + z)$ over $z \ge 0$ gives $5/7 \approx 0.71428$ for $d = 3$ and $B + C_0$ for $d \ge 4$, namely $113/168 \approx 0.67261$, $5/8 = 0.62500$, and $323/540 \approx 0.59814$ for $d = 4, 5, 6$. Table~\ref{tab:ratios} beats these specialized bipartite deductions by $+0.00771$, $+0.01657$, $+0.01710$, and $+0.01512$ for $d = 3, 4, 5, 6$.
+\end{itemize}
+
+\section{Symmetric-group representations and physical constraints}\label{sec:rep}
+
+For a quantum state $\rho$ on $(\mathbb{C}^d)^{\otimes V}$ and distinct vertices $i, j \in V$, write
+\begin{equation}\label{eq:vars}
+  p_{ij} := \Tr(\rho h_{ij}), \qquad
+  z_{ij} := 2p_{ij} - 1 = -\Tr(\rho S_{ij}), \qquad
+  y_{ij} := [z_{ij}]_+, \qquad
+  e_{ij} := 1 - p_{ij} = \frac{1 - z_{ij}}{2},
+\end{equation}
+with $e_{ii} := 0$. Every linear or convex inequality valid on pure states extends to mixed states by linearity.
+
+\subsection{Young orthogonal form and Schur--Weyl restriction}
+
+We briefly record the symmetric-group facts needed for exact rational certificates (see also~\cite{Jam78}). A standard Young tableau $T$ of shape $\lambda \vdash n$ assigns content $c_k(T) := \mathrm{col}(k) - \mathrm{row}(k)$ to entry $k \in \{1, \dots, n\}$. On the orthonormal basis indexed by standard tableaux of shape $\lambda$, the adjacent transposition $s_k = (k, k+1)$ acts with diagonal entry $u = 1/(c_{k+1} - c_k)$ and off-diagonal amplitude $\sqrt{1 - u^2}$ linking $T$ to the tableau with $k, k+1$ swapped (if the swap is invalid, $u = \pm 1$ and the off-diagonal vanishes). Each $2 \times 2$ block squares to $I$, distant generators commute, and for three consecutive entries with contents $x, y, z$, setting $a = 1/(y-x)$, $b' = 1/(z-y)$, $c = 1/(z-x)$ and $A, B', C$ for the corresponding square roots, the coefficients of the braid words $s_k s_{k+1} s_k$ and $s_{k+1} s_k s_{k+1}$ in orders $(xyz, yxz, xzy, zxy, yzx, zyx)$ are
+\[
+  (a^2 b' + A^2 c,\ aA(b'-c),\ a B' c,\ a B' C,\ b' A C,\ A B' C)
+\]
+and $(b'^2 a + B'^2 c,\ b' A c,\ b' B'(a - c),\ a B' C,\ b' A C,\ A B' C)$, which coincide by the identity $a b' = c(a + b')$. Equal contents require at least two intervening entries, so the Coxeter relations hold.
+
+The Jucys--Murphy elements $J_k := \sum_{i < k} (ik)$ are diagonal with eigenvalue $c_k$, proved by induction from $J_1 = 0$ via $J_{k+1} = s_k J_k s_k + s_k$ (using $u(c_k - c_{k+1}) + 1 = 0$). Consequently, the sum of all transpositions acts on shape $\lambda$ as the scalar
+\begin{equation}\label{eq:content}
+  c(\lambda) = \sum_{i} \left(\binom{\lambda_i}{2} - (i - 1)\lambda_i\right).
+\end{equation}
+Because addable corners have distinct contents, the content tuple identifies $T$, polynomial interpolation isolates each basis vector, and legal swaps connect all standard tableaux of shape $\lambda$. On the partition lattice, the box-adding operator $U$ and box-removing operator $D = U^*$ satisfy $DU - UD = I$ (every partition has one more addable than removable corner, and distinct common neighbors pair by union and intersection), so $\|U^n \varnothing\|^2 = n!$ equals the sum of squared tableau counts, proving completeness.
+
+On $(\mathbb{C}^d)^{\otimes n}$, precisely the shapes with height at most $d$ occur: a column-first tableau of height $d+1$ would antisymmetrize $d+1$ sites (impossible on $d$ basis letters), whereas for any shape with at most $d$ rows, assigning one distinct letter per row to the row-first tableau yields an equivariant surjection from the permutation module whose rescaled adjoint embeds the irreducible representation. Transposing $\lambda$ negates all contents and multiplying basis vectors by permutation parity negates off-diagonals, implementing the sign twist.
+
+\subsection{Stars, cliques, triangle inequalities, and Gram matrix}
+
+\begin{proposition}[Physical inequalities]\label{prop:phys}
+For every quantum state $\rho$ on $(\mathbb{C}^d)^{\otimes V}$ ($b = d - 1$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Star monogamy:} For every vertex $i \in V$,
+  \begin{equation}\label{eq:star}
+    0 \le y_{ij} \le 1, \qquad \sum_{j \ne i} y_{ij} \le b.
+  \end{equation}
+  More generally, for any nonnegative weights $w_{ij}$ on a star at $i$, $-\sum_j w_{ij} S_{ij}$ has operator norm at most the sum of the $b$ largest weights $w_{ij}$.
+  \item \emph{Clique bound:} For every subset $U \subseteq V$ of size $|U| = d + 1$, $y(E(U)) \le \binom{d}{2}$.
+  \item \emph{Metric walk bounds:} The function $(i, j) \mapsto \sqrt{e_{ij}}$ satisfies the triangle inequality on $V$. In particular, for all vertices (allowing repetitions),
+  \begin{equation}\label{eq:walk_ineq}
+    e_{ik} \le 2(e_{ij} + e_{jk}), \qquad
+    e_{v_0 v_h} \le h \sum_{\ell=1}^{h} e_{v_{\ell-1} v_\ell}.
+  \end{equation}
+  For distinct $i, j, k$, the first inequality reads $z_{ik} \ge 2 z_{ij} + 2 z_{jk} - 3$.
+  \item \emph{Normalized Gram matrix:} The matrix $G \in \mathbb{R}^{V \times V}$ with $G_{ii} = 1$ and
+  \begin{equation}\label{eq:gram}
+    G_{ij} = \frac{-d z_{ij} - 1}{d^2 - 1} \qquad (i \ne j)
+  \end{equation}
+  is positive semidefinite.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Label a star center with $m$ leaves last as entry $m+1$. On any tableau of height at most $d$, the smallest possible content of box $m+1$ is $-\min(m, b)$, attained at the bottom of the first column of a hook. Thus the maximum eigenvalue of $-\sum_{j=1}^m S_{ij} = -J_{m+1}$ is $\min(m, b)$, so the maximum star energy is $(m + \min(m, b))/2$. Applying this to the subset of pairs with $z_{ij} > 0$ gives~\eqref{eq:star}, and summing prefix differences after sorting nonnegative weights proves the weighted star bound.
+
+(ii) Retain only positive-excess pairs on $U$ ($|U| = d+1$) and let $h$ be the number of absent pairs. In shapes of height at most $d-1$, summing star bounds gives at most $(d+1)(d-2)/2 \le \binom{d}{2}$. The remaining height-$d$ shape on $d+1$ boxes is $(2, 1^{d-1})$, the sign twist of the sum-zero standard representation of $\mathfrak{S}_{d+1}$. There, the negative swap sum equals the number of retained pairs minus their graph Laplacian. If $h \ge d$, counting retained pairs gives $\binom{d+1}{2} - h \le \binom{d}{2}$. If $h < d$, each nontrivial connected component of the $h$-edge missing graph has at most $h+1$ vertices, so the complement Laplacian has operator norm at most $h+1$; subtracting from the complete Laplacian $(d+1)I$ on the sum-zero space gives $\binom{d+1}{2} - h - ((d+1) - (h+1)) = \binom{d}{2}$.
+
+(iii) Restrict to three vertices and apply the sign twist so that $e_{ij} = \Tr(\tilde{\rho}(I - (ij))/2)$. On the trivial block all $e_{ij} = 0$; on the sign block all $e_{ij} = 1$; on the standard block a vector $v$ contributes $|v_i - v_j|^2 / 2$. Applying Minkowski's inequality across the direct sum of irreducible components proves the triangle inequality for $\sqrt{e}$, and Cauchy--Schwarz yields~\eqref{eq:walk_ineq}.
+
+(iv) Form the Gram matrix of the Hilbert-Schmidt tuples $(T_a^{(i)} \sqrt{\rho})_{a=1}^{d^2-1}$ and divide by $(d^2 - 1)/d$. By~\eqref{eq:swap_basis}, the diagonal entries equal $1$ and off-diagonal entries equal $\frac{d}{d^2 - 1}\Tr(\rho \sum_a T_a^{(i)} T_a^{(j)}) = \frac{d}{d^2-1}(\Tr(\rho S_{ij}) - 1/d) = \frac{-d z_{ij} - 1}{d^2-1}$.
+\end{proof}
+
+\section{Simple \texorpdfstring{$2$-matching}{2-matching} extraction and small qutrit blossoms}\label{sec:2match}
+
+By Edmonds's capacitated matching polytope theorem (Schrijver~\cite[Ch.~33]{Sch03}; polynomial separation via Letchford and Theis~\cite{LT08}), a vector $v \in [0, 1]^E$ with $\sum_{e \ni i} v_e \le 2$ for all $i \in V$ belongs to the convex hull of simple $2$-matchings if and only if every $U \subseteq V$ ($k = |U|$) and $F \subseteq \delta(U)$ of odd size $f = |F|$ satisfy
+\begin{equation}\label{eq:blossom}
+  v(E(U)) + v(F) \le k + \frac{f - 1}{2}.
+\end{equation}
+On bipartite graphs, degree and unit-capacity bounds suffice by integral flow. Define the scaling factor
+\begin{equation}\label{eq:scale_s}
+  s := \begin{cases}
+    2/b & \text{if } G \text{ is bipartite}, \\
+    14/15 & \text{if } d = 3 \text{ (nonbipartite)}, \\
+    \dfrac{2(d+2)}{b(d+2) + 1} & \text{if } d \ge 4 \text{ (nonbipartite)}.
+  \end{cases}
+\end{equation}
+
+\begin{lemma}[Scaled $2$-matching dominance]\label{lem:2match}
+For every physical state $\rho$ on $(\mathbb{C}^d)^{\otimes V}$ and every graph $G$, the scaled vector $s y$ satisfies~\eqref{eq:blossom}. Consequently, a maximum-weight simple $2$-matching $P$ (computable in polynomial time) satisfies $w(P) \ge s \sum_{e \in E} w_e y_e$.
+\end{lemma}
+
+\begin{proof}
+The bipartite case follows directly from~\eqref{eq:star} and $s = 2/b$. Assume $G$ is nonbipartite.
+
+\emph{Case $d \ge 4$ ($b \ge 3$).} By~\eqref{eq:star}, $y(E(U)) + y(F) \le (bk + f)/2$. If $f \ge 3$, then $s(bk+f)/2 \le (bk+f)/b = k + f/b \le k + (f-1)/2$ since $b \ge 3$. Suppose now that $f = 1$. For $k \ge d+2$, $s(bk+1)/2 \le k$ reduces directly to $s \le 2k/(bk+1)$, which is nondecreasing in $k$ and holds with equality at $k = d+2$. For $k = 1$, $y(E(U)) + y(F) \le 1 = k$. For $2 \le k \le d-1$, $y(E(U)) + y(F) \le \binom{k}{2} + 1 \le bk/2$ (since $k \le b$), so multiplying by $s \le 2/b$ yields at most $k$. For $k = d$, the vertices of $U$ together with the exterior endpoint of $F$ form a set of size $d+1$, so Proposition~\ref{prop:phys}(ii) gives $y(E(U)) + y(F) \le \binom{d}{2} = bd/2$ and hence $s(bd/2) \le d = k$. For $k = d+1$, Proposition~\ref{prop:phys}(ii) gives $y(E(U)) \le \binom{d}{2}$ and $y(F) \le 1$, so $y(E(U)) + y(F) \le (b(d+1) - (b-2))/2 < b(d+1)/2$, and multiplying by $s < 2/b$ gives $< d+1 = k$.
+
+\emph{Case $d = 3$ ($b = 2$).} By~\eqref{eq:star}, $y(E(U)) + y(F) \le k + f/2$. Whenever $2k + f \ge 15$, multiplying by $s = 14/15$ gives $\frac{14}{15}(k + f/2) = k + \frac{f-1}{2} - \frac{2k + f - 15}{30} \le k + \frac{f-1}{2}$. For $2k + f \le 13$, we prove the \emph{unscaled} inequality $y(E(U)) + y(F) \le k + (f-1)/2$. Suppose a violation exists with minimum $k$. Retain only positive-excess internal edges $D \subseteq E(U)$. Every boundary pair in $F$ must have positive excess (otherwise $y(F) \le f-1$ and summing~\eqref{eq:star} over $U$ settles~\eqref{eq:blossom}), and no exterior vertex can be incident to more than two edges of $F$ for the same reason. Let $a_v, f_v$ be the internal and boundary degrees of $v \in U$. If $a_v + f_v < 2$, vertex $v$ provides a full unit of degree slack. If $a_v + f_v = 2$, moving $v$ outside $U$ (erasing its $f_v$ boundary edges and moving its $a_v$ internal edges to $F$) reduces $2k+f$ by $2f_v \ge 0$ (preserving parity and $\le 13$) while reducing $y(E(U))+y(F)$ by at most $f_v$ and decreasing $k + (f-1)/2$ by $f_v$, contradicting minimality of $k$. If $f_v = 2$, removing $v$ and its incidences drops both sides by at most $2$ and $2$ respectively (and preserves odd $f$ if $f \ge 3$, or reduces $f$ to $0$ after $a_v \ge 1$ slack). Larger $f_v$ was already excluded. Thus $a_v + f_v \ge 3$, $f_v \le 1$, $a_v \ge 2$, and $3 \le k \le 6$, involving at most $8$ vertices in total.
+
+It therefore suffices to verify the operator inequality
+\begin{equation}\label{eq:qutrit_blossom}
+  \left(k + \lfloor f/2 \rfloor\right) I + \sum_{ij \in D \cup F} S_{ij} \succeq 0
+\end{equation}
+on all reduced graphs. Enumerating nonisomorphic internal graphs up to $k = 6$ (counts $1, 2, 4, 11, 34, 156$), choosing $f$ degree-eligible boundary vertices, and partitioning them into singletons and pairs for exterior endpoints yields exactly $124$ reduced graphs. Irreducible representations of height at most $2$ are covered directly by summing capacity-$1$ stars over $U$ and charging at most $1$ per edge of $F$. On height-$3$ shapes, substituting $c(\lambda)$ minus omitted swaps settles all but $325$ matrix forms. For each of these $325$ forms, the verifier \texttt{verify\_qudit\_qmc.py} (\texttt{blossoms}) constructs exact rational Gram matrices in the orthogonalized tableau basis (propagating positive squared-norm ratios $(1-u)/(1+u)$ across adjacent exchanges), clears denominators, verifies symmetry, and executes exact fraction-free Bareiss/Schur elimination, checking exact divisibility and nonnegative pivots at every step. All $325$ forms pass, proving~\eqref{eq:qutrit_blossom} and completing the lemma.
+\end{proof}
+
+\section{Path-joined invariant blocks and short-cycle witnesses}\label{sec:paths}
+
+For $\mathrm{SU}(d)$-invariant states, define the normalized gain of pair $(i, j)$ by
+\begin{equation}\label{eq:gain}
+  g_{ij} := \frac{p_{ij} - B}{1 - B} = \frac{1 - d \Tr(\rho S_{ij})}{d + 1}.
+\end{equation}
+Our goal is to convert any simple $2$-matching $P$ (a vertex-disjoint union of paths and cycles) into an $\mathrm{SU}(d)$-invariant state with $g_{ij} \ge 0$ on every pair and average gain at least $\eta_d$ on the edges of $P$, where
+\begin{equation}\label{eq:eta_def}
+  \eta_3 = \frac{5}{8}, \quad
+  \eta_4 = \frac{3}{4}, \quad
+  \eta_5 = \frac{67}{84}, \quad
+  \eta_6 = \frac{54}{65}, \quad
+  \eta_7 = \frac{289}{341}, \quad
+  \eta_d = 1 - \frac{5}{3(d+4)} \quad (d \ge 8).
+\end{equation}
+Mixing over cyclic shifts makes the gain uniform along every cycle edge, accommodating arbitrary nonnegative edge weights. By Schur--Weyl duality, every pure vector in a permutation irreducible of height at most $d$ determines a unique $\mathrm{SU}(d)$-invariant density matrix upon Haar twirling (equivalently taking the maximally mixed state on the $\mathrm{SU}(d)$ multiplicity factor), with all single-site marginals equal to $I/d$ and zero gain between independent blocks. A block of $k \le d$ sites placed in the normalized alternating projector $\Pi_{\mathrm{alt}} / \binom{d}{k}$ achieves $g_{ij} = 1$ on every internal pair.
+
+\subsection{Nonunitary positive filter for joining two invariant blocks}
+
+\begin{lemma}[Invariant block join]\label{lem:join}
+Let $\rho_A$ and $\rho_D$ be independent $\mathrm{SU}(d)$-invariant states on disjoint vertex sets $A, D$ with distinguished endpoints $a \in A$ and $c \in D$. For $t \in \mathbb{R}$ with $Z := 1 + t^2 - 2t/d > 0$, the density matrix
+\begin{equation}\label{eq:filter}
+  \rho' := \frac{(I - t S_{ac})(\rho_A \otimes \rho_D)(I - t S_{ac})}{Z}
+\end{equation}
+is positive semidefinite, $\mathrm{SU}(d)$-invariant, and has trace $1$. Its exact pair gains $g'$ satisfy $g'_{ij} = g_{ij}$ for internal pairs disjoint from $\{a, c\}$, and for all $i \in A \setminus \{a\}$ and $j \in D \setminus \{c\}$,
+\begin{equation}\label{eq:join_gains}
+\begin{aligned}
+  g'_{ac} &= \frac{2t(1 - 1/d)}{Z}, &
+  g'_{ai} &= \frac{1 - 2t/d}{Z}\, g_{ai}, \\
+  g'_{ci} &= \frac{t^2 - 2t/d}{Z}\, g_{ai}, &
+  g'_{ij} &= \frac{2t}{d(d-1) Z}\, g_{ai} g_{cj},
+\end{aligned}
+\end{equation}
+with symmetric formulas for $g'_{cj}$ and $g'_{aj}$. For $d \ge 4$ and $t = 1/2$, every coefficient in~\eqref{eq:join_gains} is nonnegative; if $\rho_A, \rho_D$ have nonnegative gains and each endpoint $a, c$ is incident to at most one previous path edge, joining them increases the sum of path-edge gains (including the new link $ac$) by at least
+\begin{equation}\label{eq:delta_d}
+  \Delta_d := \frac{2(d - 2)}{5d - 4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Positivity and $\mathrm{SU}(d)$-invariance of~\eqref{eq:filter} are immediate since $S_{ac}$ is Hermitian and $\mathrm{SU}(d)$-invariant. Because $\Tr_A(\rho_A) = I/d$ on site $a$ and $\Tr_D(\rho_D) = I/d$ on site $c$, we have $\Tr(S_{ac}(\rho_A \otimes \rho_D)) = \Tr((I/d)^2) = 1/d$, and $S_{ac}^2 = I$ gives $\Tr(\rho') = (1 + t^2 - 2t/d)/Z = 1$.
+
+Expanding $\Tr(S_{pq}(I - t S_{ac})(\rho_A \otimes \rho_D)(I - t S_{ac}))$ for $p, q \in A \cup D$:
+\begin{itemize}
+  \item For $(p, q) = (a, c)$, $S_{ac}(I - t S_{ac})^2 = (1 + t^2)S_{ac} - 2t I$, whose expectation is $(1 + t^2)/d - 2t$, giving $g'_{ac} = (1 - d \langle S_{ac} \rangle')/(d+1) = 2t(1 - 1/d)/Z$.
+  \item For $(p, q) = (a, i)$ ($i \in A \setminus \{a\}$), we compute $\Tr(S_{ai} S_{ac} (\rho_A \otimes \rho_D)) = \Tr_A(S_{ai} (\rho_A \cdot (I/d))) = \langle S_{ai} \rangle / d$ by tracing out site $c$ first, and $\Tr(S_{ai} S_{ac} (\rho_A \otimes \rho_D) S_{ac}) = \Tr(S_{ci} (\rho_A \otimes \rho_D)) = 1/d$. Hence $\langle S_{ai} \rangle' = ((1 - 2t/d)\langle S_{ai} \rangle + t^2/d)/Z$, which gives $g'_{ai} = (1 - 2t/d)g_{ai}/Z$. Similarly, $\langle S_{ci} \rangle' = ((1 - 2t/d)/d + t^2 \langle S_{ai} \rangle)/Z$ yields $g'_{ci} = (t^2 - 2t/d)g_{ai}/Z$.
+  \item For $(p, q) = (i, j)$ ($i \in A \setminus \{a\}$, $j \in D \setminus \{c\}$), $S_{ij}$ commutes with $S_{ac}$, so $\langle S_{ij} \rangle' = ((1 + t^2)/d - 2t \langle S_{ac} S_{ij} \rangle)/Z$. Since any two-site $\mathrm{SU}(d)$-invariant marginal lies in $\operatorname{span}\{I, S\}$, completeness~\eqref{eq:swap_basis} implies $\Tr(\rho_A T_a^{(a)} T_b^{(i)}) = -\delta_{ab}\, g_{ai} / (d(d-1))$ (and likewise on $D$). Expanding $S_{ac}$ and $S_{ij}$ via~\eqref{eq:swap_basis} yields
+  \[
+    \langle S_{ac} S_{ij} \rangle = \frac{1}{d^2} + \frac{d^2 - 1}{d^2(d-1)^2} g_{ai} g_{cj} = \frac{1}{d^2} + \frac{d+1}{d^2(d-1)} g_{ai} g_{cj},
+  \]
+  which simplifies to $g'_{ij} = \frac{2t}{d(d-1)Z} g_{ai} g_{cj}$.
+  \item Pairs disjoint from $\{a, c\}$ commute with $S_{ac}$ and keep their expectations unchanged.
+\end{itemize}
+At $t = 1/2$ and $d \ge 4$, $t^2 - 2t/d = (d - 4)/(4d) \ge 0$, so every coefficient in~\eqref{eq:join_gains} is nonnegative. Since $g_{ai}, g_{cj} \le 1$, each of the at most two existing path edges incident to $a$ or $c$ loses at most $(1 - (1 - 2t/d)/Z) = t^2/Z$ in gain. Thus the net gain increase is at least $g'_{ac} - 2t^2/Z = (2t(1 - 1/d) - 2t^2)/Z = \frac{2(d-2)}{5d-4} = \Delta_d$.
+\end{proof}
+
+Iterating Lemma~\ref{lem:join} along a chain of blocks maintains exact rational pair gains in polynomial bit length: each join multiplies the child denominators by the fixed constant $d(d-1)Z$, so all pair energies are computable in polynomial time without ever forming an exponential statevector.
+
+\subsection{Short-cycle witnesses and all component lengths}
+
+For $m = d + r$ sites with $1 \le r \le m/2$, consider the real vector space $K_{m, r}$ of functions on $r$-subsets of $\{0, \dots, m-1\}$ whose sum over all $r$-supersets of every $(r-1)$-subset vanishes, endowed with the sign-twisted permutation action of $\mathfrak{S}_m$. On $s$-subsets, the unsigned add/delete maps satisfy $DU - UD = (m - 2s)I$, so $U$ is injective for $s < m/2$, $D$ is surjective onto $(r-1)$-subsets, and $\dim K_{m, r} = \binom{m}{r} - \binom{m}{r-1}$. By the reflection principle this equals the number of standard tableaux of two-row shape $(m-r, r)$. Products of $r$ disjoint pair differences span $K_{m, r}$ (independent by leading lexicographic bottom rows), and symmetrizing any $m - r + 1$ letters annihilates every such vector by the pigeonhole principle, excluding longer first rows; hence $K_{m, r}$ is irreducible of shape $(m-r, r)$, whose sign twist has height $m - r = d$ and embeds into $(\mathbb{C}^d)^{\otimes m}$ by Section~\ref{sec:rep}. For any real nonzero $v \in K_{m, r}$, the sign-twisted swap expectation gives exact gain
+\begin{equation}\label{eq:kernel_gain}
+  g_{ij} = 1 - \frac{d}{d + 1}\frac{\|v - (ij)v\|^2}{2\|v\|^2}.
+\end{equation}
+
+\begin{lemma}[Path and cycle states]\label{lem:cycles}
+For every $d \ge 3$ and every simple $2$-matching $P$, there is a polynomial-time computable $\mathrm{SU}(d)$-invariant state description with $g_{ij} \ge 0$ on all pairs and $g_e \ge \eta_d$ on every edge $e \in P$, where $\eta_d$ is given by~\eqref{eq:eta_def}. Consequently,
+\begin{equation}\label{eq:match_energy}
+  \Tr(\rho_{\mathrm{match}} H) \ge BW + (1 - B)\eta_d w(P) \ge BW + C \sum_{e \in E} w_e y_e,
+  \qquad C := (1 - B)\eta_d s.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Treat connected components of $P$ independently.
+
+\emph{Paths:} Uniformly shift consecutive blocks of $d$ vertices along the path (truncating the ends) and place each block in its alternating state. Every path edge crosses a block boundary with probability $1/d$, giving gain $1 - 1/d \ge \eta_d$ (for $d \ge 8$, $5d \ge 3(d+4)$).
+
+\emph{Cycles of length $k \le d$:} Place the whole cycle in the alternating projector, giving $g = 1$ on all pairs.
+
+\emph{Short cycles $k = d + r$ ($1 \le r \le 3$, $d \ge 4$):}
+\begin{itemize}
+  \item For $4 \le d \le 8$ and $1 \le r \le 3$, start from the pair-difference vector on pairs $(i, i + \lfloor m/2 \rfloor)$ ($0 \le i < r$) in $K_{m, r}$ and apply $(mI + \sum_{i \bmod m} (i, i+1))^j$ in the unsigned action with $j = 50$ (except $j = 2$ for $(d, r) = (4, 3)$). Because this operator commutes with the down map, it preserves $K_{m, r}$. The verifier \texttt{verify\_qudit\_qmc.py} (\texttt{cycle\_array}) certifies in exact integer arithmetic (arrays of at most $\binom{11}{3} = 165$ entries) that the norm is nonzero, all down sums vanish, and the shift-averaged gain~\eqref{eq:kernel_gain} satisfies $g \ge \eta_d$ at distance $1$ and $g \ge 0$ at every distance through $\lfloor m/2 \rfloor$.
+  \item For $d \ge 9$ and $1 \le r \le 3$, inside the $(m-1)$-dimensional real sum-zero subspace of $\mathbb{R}^m$, let $L$ be the orthonormal $r$-plane spanned by the first $r$ vectors of the normalized real Fourier modes $\sqrt{2/m}\cos(2\pi x/m)$, $\sqrt{2/m}\sin(2\pi x/m)$, and $\sqrt{2/m}\cos(4\pi x/m)$, and let $D = L^\perp$ have dimension $d - 1$. The unit top wedge $\bigwedge^{d-1} D$ embeds equivariantly into $(\mathbb{C}^d)^{\otimes m}$ by assigning letters $2, \dots, d$ antisymmetrically to the $d-1$ wedge slots and letter $1$ to the remaining sites. A reflection across $(e_i - e_j)^\perp$ acts with expectation $1 - \|\Pi_D(e_i - e_j)\|^2$ (rank-$1$ determinant), so after sign twist $g_{ij} = 1 - \frac{d}{d+1}\|\Pi_L(e_i - e_j)\|^2$. Averaging over cyclic shifts, each real Fourier mode contributes at most $4/m$ to the squared difference, so $\|\Pi_L(e_i - e_j)\|^2_{\mathrm{avg}} \le 4r/m \le 1$, proving $g \ge 0$ at all distances. Around distance $1$, the sum of squared differences equals the sum of cycle Laplacian eigenvalues $4\sum \sin^2(\pi \nu / m)$: at most $4\pi^2(1+1+4)/m^2 < 240/m^2$ for $r = 3$, and at most $40r/m^2$ for $r \in \{1, 2\}$. For $r = 3, m \ge 12$, $240/m^2 \le 5/3$; at $m = 12$ ($d = 9$) retaining $d/(d+1) = 9/10$ gives total cycle loss $\le (9/10)(5/3) = 3/2 < 20/13 = 5m/(3(d+4))$, while for $m \ge 13$, $240/m^2 \le 5m/(3(m+1))$ directly. For $r \in \{1, 2\}$, $m \ge 10$ gives $40r/m^2 \le 4/5 < 5m/(3(d+4))$. All energies lie in the cyclotomic field of order at most $(d+1)(d+2)(d+3)$ and can be evaluated and compared in polynomial bit length via Taylor enclosures and Machin's $\pi$ series.
+\end{itemize}
+
+\emph{Long cycles $k = qd + r \ge d + 4$ ($0 \le r < d$, $d \ge 4$):} Partition the cycle into $\ell = q + \mathbf{1}_{r > 0}$ consecutive alternating blocks of size at most $d$, join them in path order via Lemma~\ref{lem:join}, and ignore the closing edge (whose gain is nonnegative). Total gain loss across the $k$ edges is at most $\ell - (\ell - 1)\Delta_d$. For $d \ge 8$, $\Delta_d \ge 1/3$: if $r = 0$, loss $\le q \le 5qd/(3(d+4))$; if $q = 1, r \ge 4$, loss $\le 5/3 < 5(d+4)/(3(d+4))$; if $q \ge 2, r \ge 1$, the needed inequality $(2q+3)(d+4) \le 5(qd+1)$ holds at $q = 2$ since $3d \ge 23$ and strengthens with $q$. For $4 \le d \le 7$, the same inequality with exact $\Delta_d, \eta_d$ covers every residue class except $(q, r) = (2, 1)$ (for $d = 4, 5, 6, 7$) and $(d, q, r) = (6, 2, 2)$; in those five cases, replace $r$ of the two size-$d$ blocks by size-$(d+1)$ path blocks from~\eqref{eq:kernel_gain} using the integer vectors
+\[
+  (-1,-1,0,1,1), \quad (-2,-2,-1,1,2,2), \quad (-1,-1,-1,0,1,1,1), \quad (-1,-1,-1,-1,1,1,1,1)
+\]
+for $d = 4, 5, 6, 7$, respectively. The cycle loss becomes $2 - \Delta_d + rL$, where $L = \frac{d}{d+1}\sum_{i=1}^{d} (v_{i+1} - v_i)^2 / \|v\|^2$ omits the wrap edge. The verifier (\texttt{cycles}) certifies $g \ge 0$ on all pairs of these blocks, the loss inequality at the first two admissible quotients $q$ in every residue class, and the slope $1 - \Delta_d \le d(1 - \eta_d)$, establishing all $k \ge d+4$.
+
+\emph{Qutrit cycles ($d = 3$):} We retain the baseline witnesses from~\cite{Cor26a}: $(-1, -1, 1, 1)$ on $C_4$ (mean gain $5/8$, nonnegative chords), the symmetric zero-row-sum $5 \times 5$ array with upper triangle $(2, 0, -1, -1, -1, -1, 0, 1, 0, 1)$ on $C_5$ (mean gains $67/100$ and $13/100$), and for $k = 3q + r \ge 6$ either $q$ triples plus a remainder ($r \in \{0, 2\}$) or $q - 1$ triples plus the four-site path block $(-\sqrt{2}, -1, 1, \sqrt{2})$ (three-edge gain sum $(7 + 2\sqrt{2})/4 > 49/20$, nonnegativity verified by~\eqref{eq:kernel_gain}). Averaging over cyclic shifts completes the proof, and Lemma~\ref{lem:2match} yields~\eqref{eq:match_energy}.
+\end{proof}
+
+\section{High-edge rounding branch (\texorpdfstring{$d \ge 4$}{d >= 4} and \texorpdfstring{$d = 3$}{d = 3})}\label{sec:high}
+
+Set the threshold
+\begin{equation}\label{eq:threshold}
+  T := \begin{cases}
+    81/100 & \text{if } d = 3, \\
+    \dfrac{b + 3}{b + 4} & \text{if } d \ge 4.
+  \end{cases}
+\end{equation}
+Consider the linear program over all vertex pairs $(i, j)$ maximizing $\sum_{e \in E} w_e (1 + z_e)/2$ subject to: $-1 \le z_{ij} \le 1$, $0 \le y_{ij} \le 1$, $y_{ij} \ge z_{ij}$, star constraints~\eqref{eq:star}, $e_{ij} = (1 - z_{ij})/2$ ($i \ne j$), the two-step walk inequalities~\eqref{eq:walk_ineq}, and the scaled $2$-matching polytope constraint $s y|_E \in \text{\eqref{eq:blossom}}$ (separated in polynomial time via~\cite{LT08}, avoiding explicit clique enumeration when $d$ varies). For $d = 3$ we also impose $\sum_{e \in P_4} z_e \le 243/100$ on every simple three-edge path $P_4$; this is physically valid because on four qutrits, shapes of height at most $2$ satisfy $\sum_{P_4} z_e \le 2$ (covering $P_4$ by two capacity-$1$ stars), while on the height-$3$ shape $(2, 1, 1)$ the path Laplacian gives maximum $3 - (2 - \sqrt{2}) = 1 + \sqrt{2} < 243/100$ (also verified directly on the $81$-dimensional word space in \texttt{matrix\_checks}). Reducing $y_{ij}$ to $[z_{ij}]_+$ always preserves feasibility.
+
+Let $J := \{e \in E : z_e > T\}$ be the set of high-excess support edges in an optimal rational LP solution.
+
+\begin{lemma}[Structure of the high-edge graph $J$]\label{lem:high_graph}
+For $d \ge 4$, every connected component of $J$ containing a vertex of degree $b$ has exactly $d$ vertices, and every remaining component has maximum degree at most $\Delta := b - 1$. For $d = 3$, every connected component of $J$ has at most $3$ vertices.
+\end{lemma}
+
+\begin{proof}
+For $d \ge 4$, since $d T = (b+1)(b+3)/(b+4) > b$, the star bound~\eqref{eq:star} implies $\deg_J(v) \le b$ for every $v$. Suppose $v$ has $b$ neighbors in $J$ and some vertex $u$ at distance $2$ from $v$ in $J$ (with common neighbor $w$). By~\eqref{eq:walk_ineq}, $z_{vu} \ge 2z_{vw} + 2z_{wu} - 3 > 4T - 3 > 0$, so $y_{vu} > 4T - 3$. Summing $y_{vx}$ over the $b$ neighbors of $v$ plus $u$ gives strictly more than
+\[
+  b T + (4T - 3) = (b + 4)\frac{b + 3}{b + 4} - 3 = b,
+\]
+contradicting~\eqref{eq:star}. Thus the closed $J$-neighborhood of $v$ is an entire connected component of size $b + 1 = d$, and removing all such components leaves maximum degree at most $\Delta = b - 1$.
+
+For $d = 3$, since $3T = 243/100 > 2$, no vertex has degree $3$ in $J$ (by~\eqref{eq:star}) and no simple $3$-edge path lies in $J$ (by the $P_4$ inequality). Hence every connected component of $J$ has at most $3$ vertices.
+\end{proof}
+
+\begin{proposition}[High-edge state and $d \ge 4$ deterministic ratios]\label{prop:high}
+Alternating every component of $J$ of size at most $d$ and applying Lemma~\ref{lem:cycles} to a maximum-weight simple $2$-matching on the remaining maximum-degree-$\Delta$ subgraph yields a deterministic state $\rho_{\mathrm{high}}$ with energy at least $BW + D w(J)$, where
+\begin{equation}\label{eq:D_def}
+  D := (1 - B) \begin{cases}
+    1 & d = 3, \\
+    \eta_4 & d = 4, \\
+    2 \eta_d / (b - 1) & d \ge 5 \text{ bipartite}, \\
+    \dfrac{2d \eta_d}{(b - 1)d + 1} & d \ge 5 \text{ nonbipartite}.
+  \end{cases}
+\end{equation}
+For every $d \ge 4$, taking the better of $\rho_{\mathrm{match}}$ and $\rho_{\mathrm{high}}$ guarantees approximation ratio at least
+\begin{equation}\label{eq:A_d}
+  A_d := \frac{2(B + (1 - h) C T)}{1 + T}, \qquad
+  h := \frac{(1 - T)(B - C)}{(1 + T) D - (1 - T) C} \in (0, 1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $d = 3$ every component of $J$ has size at most $3 = d$ and alternates completely ($D = 1 - B$). For $d = 4$, $\Delta = b - 1 = 2$, so the residual subgraph of $J$ is already a simple $2$-matching ($D = (1-B)\eta_4$). For $d \ge 5$, on the residual subgraph $J'$ of maximum degree $\Delta = b - 1$, bipartite graphs allow scaling $2/\Delta$ into the $2$-matching polytope by flow. On nonbipartite graphs, we claim $\gamma := 2d/(\Delta d + 1)$ places the all-ones vector $\gamma \mathbf{1}_{J'}$ in~\eqref{eq:blossom}:
+\begin{itemize}
+  \item For $f \ge 3$, $\gamma(\Delta k + f)/2 \le (\Delta k + f)/\Delta = k + f/\Delta \le k + (f-1)/2$ since $\Delta \ge 3$.
+  \item For $f = 1$ and $k \ge d$, $\gamma(\Delta k + 1)/2 \le k$ holds since $\gamma \le 2k/(\Delta k + 1)$.
+  \item For $f = 1$ and $k \le d - 2$, $|E_{J'}(U)| + 1 \le \binom{k}{2} + 1 \le \Delta k / 2$ (checking $k = 1$ directly), so multiplying by $\gamma < 2/\Delta$ gives $< k$.
+  \item For $f = 1$ and $k = d - 1 = b$, $\Delta k = (b-1)b$ is even, and by integrality $|E_{J'}(U)| + 1 \le \lfloor (\Delta k + 1)/2 \rfloor = \Delta k / 2$, so $\gamma(|E_{J'}(U)| + 1) < k$.
+\end{itemize}
+Thus $w(P_{J'}) \ge \gamma w(J')$, proving~\eqref{eq:D_def}.
+
+For $d \ge 4$, $C < B$ holds at $d = 4$ by direct substitution ($C = 9/38 < 3/8 = B$) and for $d \ge 5$ because $2(d+1) < (d-1)^2$ implies $C \le (1-B) \cdot 2/b = (d+1)/(d(d-1)) < (d-1)/(2d) = B$. Also $D > C$ and $(1+T)D > (1-T)B$ (since $D \ge (1-B)\eta_d (2/b)$, $\eta_d \ge 3/4$, and $(1-T)/(1+T) = 1/(2b+7)$), confirming $h \in (0, 1)$. Keeping the better of $\rho_{\mathrm{match}}$ and $\rho_{\mathrm{high}}$ achieves at least $(1-h)(BW + C \sum w_e y_e) + h(BW + D w(J))$. On each edge $e$, the ratio of the per-edge bound to $(1 + z_e)/2$ is at least $2B$ for $z_e \in [-1, 0]$, and decreases on $[0, T]$ and on $(T, 1]$ because the intercept exceeds the slope in both intervals; the choice of $h$ equates the endpoint ratios at $z_e = T$ and $z_e = 1$ to $A_d$. Summing over $e \in E$ proves the ratio $A_d$ against the LP optimum (hence against $O$).
+\end{proof}
+
+Direct evaluation of~\eqref{eq:A_d} yields the exact deterministic rational guarantees in Table~\ref{tab:ratios} for $d = 4, 5, 6$:
+\begin{align*}
+  \text{General:}\qquad & A_4 = \frac{633}{940} > 0.67340, \qquad
+    A_5 = \frac{6537}{10315} > 0.63373, \qquad
+    A_6 = \frac{472427}{776490} > 0.60841; \\
+  \text{Bipartite:}\qquad & A_4^{\mathrm{bip}} = \frac{51}{74} > 0.68918, \qquad
+    A_5^{\mathrm{bip}} = \frac{61}{95} > 0.64210, \qquad
+    A_6^{\mathrm{bip}} = \frac{19373}{31590} > 0.61326,
+\end{align*}
+as well as $A_7 > 0.58942$ ($A_7^{\mathrm{bip}} > 0.59245$), $A_8 > 0.57664$ ($A_8^{\mathrm{bip}} > 0.57801$), and $A_9 > 0.56728$ ($A_9^{\mathrm{bip}} > 0.56735$).
+
+\section{Commuting quantum circuits and dual-endpoint proposals}\label{sec:circuits}
+
+\subsection{Exact pair energies for all-level commuting diagonal circuits}
+
+Fix an orthonormal frame $\{|i, a\rangle\}_{a=0}^{d-1}$ and normalized amplitudes $\alpha_i \in \mathbb{C}^d$ at each vertex $i \in V$, together with unit-modulus two-site phases $\lambda_{ij}(a, b) = \lambda_{ji}(b, a)$ (equal to $1$ on nonedges). The diagonal two-site gates in these local frames mutually commute on $(\mathbb{C}^d)^{\otimes V}$. Acting on $\bigotimes_i \sum_a \alpha_i(a)|i, a\rangle$ multiplies each frame basis word by the product of its site amplitudes and edge phases, preserving unit norm. Tracing out all vertices $k \ne i, j$ cancels all phases not incident to $\{i, j\}$ and yields the exact two-site reduced density matrix element
+\begin{equation}\label{eq:cartan}
+  R_{ab, cf} = \alpha_i(a)\alpha_j(b)\overline{\alpha_i(c)\alpha_j(f)}\,
+  \lambda_{ij}(a, b)\overline{\lambda_{ij}(c, f)}
+  \prod_{k \ne i, j} \sum_{x=0}^{d-1} |\alpha_k(x)|^2
+  \lambda_{ik}(a, x)\lambda_{jk}(b, x)\overline{\lambda_{ik}(c, x)\lambda_{jk}(f, x)},
+\end{equation}
+with pair energy $\frac{1}{2}\bigl(1 - \sum_{a,b,c,f} R_{ab, cf} \langle i, c | j, b \rangle \langle j, f | i, a \rangle\bigr)$, computable in $O(n d^5)$ operations per edge.
+
+\subsection{Dual-endpoint proposals and transverse two-level frames}
+
+For our quantitative qutrit guarantees, we specialize~\eqref{eq:cartan} to a two-dimensional active subspace at each vertex. Let $m_i := \sum_{ij \in E} y_{ij} \le b$, fix $\omega > 0$ with $\omega b < 1$, and set
+\begin{equation}\label{eq:dual_prop}
+  q_i(ij) := \omega y_{ij}\left(1 + \frac{b - m_i}{5b}\right), \qquad
+  q_{ij} := \min(q_i(ij), q_j(ij)), \qquad
+  \cos \phi_{ij} := 1 - q_{ij},
+\end{equation}
+with $\sin \phi_{ij} \ge 0$ (and $\phi_{ij} = 0$ on nonedges). Since $m(1 + (b - m)/(5b)) \le b$ on $[0, b]$, every star satisfies $\sum_j q_{ij} \le \omega b$, while $\omega y_{ij} \le q_{ij} \le \frac{6}{5}\omega y_{ij}$.
+
+Given an isometry $V_i : \mathbb{C}^2 \to \mathbb{C}^d$ with orthonormal columns $|a_i\rangle, |u_i\rangle$, define the commuting state
+\[
+  |\Psi\rangle := \left(\bigotimes_{i \in V} V_i\right) \prod_{ij \in E} \exp\!\left(\mathrm{i}\frac{\phi_{ij}}{2} X_i X_j\right) |0^n\rangle.
+\]
+For a fixed pair $(i, j)$, define
+\[
+  A_i := \prod_{k \ne i, j} \cos \phi_{ik}, \quad
+  D_\pm := \prod_{k \ne i, j} \cos(\phi_{ik} \pm \phi_{jk}), \quad
+  Z := \frac{D_- + D_+}{2}, \quad
+  Y := \frac{D_- - D_+}{2}, \quad
+  C_i := A_i \cos \phi_{ij},
+\]
+and $D_s := (A_i + A_j)\sin \phi_{ij}$. Conditioning all vertices $k \ne i, j$ in the $X$ basis on i.i.d.\ uniform signs $\epsilon_k \in \{\pm 1\}$ produces pre-gate Bloch vectors $(0, \sin U, \cos U)$ and $(0, \sin V, \cos V)$ with $U = \sum \epsilon_k \phi_{ik}$ and $V = \sum \epsilon_k \phi_{jk}$; averaging trigonometric addition formulas and conjugating by $\exp(\mathrm{i}\frac{\phi_{ij}}{2} X_i X_j)$ shows that the only nonzero nonidentity Pauli expectations in the two-qubit logical reduced state are
+\[
+  \langle ZI \rangle = C_i, \quad
+  \langle IZ \rangle = C_j, \quad
+  \langle ZZ \rangle = Z, \quad
+  \langle YY \rangle = Y, \quad
+  \langle YX \rangle = A_i \sin \phi_{ij}, \quad
+  \langle XY \rangle = A_j \sin \phi_{ij}.
+\]
+
+\begin{lemma}[Transverse frame energies and interference bounds]\label{lem:circuit_bounds}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Bipartite opposite frames:} Embedding $(|0\rangle, |1\rangle)$ on the left bipartition class and $(|1\rangle, \mathrm{i}|0\rangle)$ on the right in any $d \ge 3$ gives exact pair energy
+  \begin{equation}\label{eq:bip_energy}
+    4 p_{ij} = 1 + A_i A_j + D_s.
+  \end{equation}
+  \item \emph{Qutrit colored transverse frames:} Given colors $a_i \in \{0, 1, 2\}$, define $|u_i\rangle := \frac{e^{\mathrm{i}\lambda}}{\sqrt{2}} \sum_{a \ne a_i} |a\rangle$, $c := \cos(2\lambda)$, and $s_\lambda := \sin(2\lambda)$. Then the swap expectations for equal and distinct endpoint colors are
+  \begin{equation}\label{eq:qutrit_swap}
+    S_{=} = \frac{1 + Z + Y}{2}, \qquad
+    S_{\ne} = \frac{1 - Z}{4} + \frac{1 - C_i - C_j + Z}{16} - \frac{c Y + s_\lambda D_s}{4}.
+  \end{equation}
+  (In general dimension $d > 3$, taking $|u_i\rangle$ uniform on the $d-1$ remaining letters replaces the three terms of $S_{\ne}$ by $(1-Z)/(2(d-1))$, $(d-2)^2(1 - C_i - C_j + Z)/(4(d-1)^2)$, and $-(cY + s_\lambda D_s)/(2(d-1))$.)
+  \item \emph{Interference bounds:} Writing $y = [z_{ij}]_+$, $L := \omega(b - y)$, $a := 1 - L$, and $s_0 := \sqrt{(2 - \omega y)\omega y}$, we have $A_i, A_j \ge a$, $D_s \ge 2 a s_0$, $Z \ge A_i A_j$, $0 \le Y \le 2L$, and $0 \le 1 - Z \le 2L$. Whenever $L \le 1/10$,
+  \begin{equation}\label{eq:interf}
+    1 - C_i - C_j + Z \le \kappa L^2 + \frac{12}{5}\omega y,
+  \end{equation}
+  where $\kappa = 4$ on general graphs and $\kappa = 1$ on triangle-free graphs (where $Z = A_i A_j$ and $Y = 0$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) evaluates $\Tr(S(V_i \otimes V_j)\rho_{ij}^{\mathrm{log}}(V_i \otimes V_j)^*)$ with no common neighbors ($Z = A_i A_j$, $Y = 0$). For part~(ii), equal colors give the logical two-qubit swap $(I + XX + YY + ZZ)/2$, whose expectation is $(1 + Z + Y)/2$. For distinct colors, the $2 \times 2$ frame overlap matrix $(\langle V_i r | V_j s \rangle)$ has entries $(0, e^{\mathrm{i}\lambda}/\sqrt{2}, e^{-\mathrm{i}\lambda}/\sqrt{2}, 1/2)$; the diagonal logical states $|01\rangle, |10\rangle$ contribute $\frac{1}{2}$ each (summing to $(1 - Z)/4$), $|11\rangle$ contributes $\frac{1}{4}$ (giving $(1 - C_i - C_j + Z)/16$), and the $|00\rangle\langle 11|$ coherence yields $-(cY + s_\lambda D_s)/4$.
+
+For part~(iii), $A_i = \prod_{k \ne i,j}(1 - q_{ik}) \ge 1 - \sum_{k \ne i,j} q_{ik} \ge 1 - (\omega b - \omega y) = a$, and $\sin \phi_{ij} \ge s_0$ since $q_{ij} \ge \omega y$. Expanding $D_\pm$ in even powers of $\sin\phi_{ik}\sin\phi_{jk}$ shows $Z \ge A_i A_j$ and $Y \ge 0$; by Cauchy--Schwarz in the conditional representation, $Y \le \sqrt{(1 - A_i^2)(1 - A_j^2)} \le 2L$ and $1 - Z \le 1 - A_i A_j \le 2L$. Put $h_k := \sin\phi_{ik}\sin\phi_{jk}$; since $\sin^2\phi \le 2q$, Cauchy--Schwarz gives $\sum_k h_k \le 2L$. Dropping cosine factors in $Z - A_i A_j$ yields $Z - A_i A_j \le \sum_{\ell \ge 1} (2L)^{2\ell}/(2\ell)! \le 3L^2$ for $L \le 1/10$ (ratio after $\ell = 1$ at most $(1/5)^2/12$). Combining $(1 - A_i)(1 - A_j) \le L^2$, $Z - A_i A_j \le 3L^2$ (or $0$ if triangle-free), and $q_{ij}(A_i + A_j) \le \frac{12}{5}\omega y$ establishes~\eqref{eq:interf}.
+\end{proof}
+
+As an aside, \eqref{eq:bip_energy} alone with $\omega = 1/(2b^2)$ yields an explicit commuting-circuit guarantee strictly above $1/2$ on bipartite graphs in every dimension $d \ge 3$; our main table uses the stronger combined algorithms.
+
+\section{Qutrit hybrid, bit-model implementation, and affine limitation}\label{sec:qutrit}
+
+For $d = 3$, solve the relaxation over all pairs $(i, j)$ imposing Section~\ref{sec:high}'s linear constraints (including $\sum_{P_4} z_e \le 243/100$), all unscaled blossoms~\eqref{eq:blossom} with $2k + f \le 13$ (polynomially many since $k, f$ are bounded; larger scaled blossoms follow from~\eqref{eq:star}), and, for the nonbipartite classes only, the positive semidefinite Gram constraint $G \succeq 0$ from~\eqref{eq:gram}. The bipartite qutrit branch needs only linear programming. Denote the relaxation value by $S \ge O$.
+
+\subsection{Sector Gaussian coloring and certified qutrit ratios}
+
+In the general and triangle-free classes, sample two independent standard Gaussian projections of the unit Gram vectors and assign each vertex color $a_i \in \{0, 1, 2\}$ according to three equal $120^\circ$ sectors of $\mathbb{R}^2$. For two correlated bivariate Gaussians of correlation $\rho = G_{ij}$, Hermite expansion gives same-sector probability $\sum_{j \ge 0} a_j \rho^j$ with $a_j \ge 0$ and $\sum_{j \ge 0} a_j = 1$. Polar integration over $[-\pi/3, \pi/3]$ (with radial density $r e^{-r^2/2}$) gives $a_0 = 1/3$, $a_1 = 9/(8\pi)$, $a_2 = 9/(16\pi^2)$, and $a_3 = a_1/8$. Setting $t := (1 + 3z)/8 = -\rho \in [0, 1/2]$ for $z \ge -1/3$, tail truncation $(1 - \sum_{j=0}^3 a_j)t^4$ and outward Machin $\pi$ bounds (certified in \texttt{hermite}) give a lower bound on the distinct-color probability:
+\begin{equation}\label{eq:P_z}
+  P(z) := \frac{2}{3} + 0.358 t - 0.0571 t^2 + 0.04475 t^3 - 0.207 t^4,
+\end{equation}
+which is increasing on $[-1/3, 1]$ and satisfies $2/3 \le P(z) \le 1$.
+
+Because gate angles are independent of colors and $S_{=} \ge 1/2 \ge S_{\ne}$ (for $c, s_\lambda \ge 0$), substituting $P(z)$ into $1 - (1 - P)S_{=} - P S_{\ne}$ and applying Lemma~\ref{lem:circuit_bounds}(iii) yields the twice-energy circuit lower bound on $z \ge -1/3$:
+\begin{equation}\label{eq:F_z}
+  F(z) := P - \left(\frac{3P}{4} - \frac{1}{2}\right) 2L
+  - \frac{P}{16}\left(\frac{12}{5}\omega y + \kappa L^2\right)
+  - \left[\frac{1 - P}{2} - \frac{Pc}{4}\right]_+ 2L
+  + \frac{P}{2} s_\lambda a s_0,
+\end{equation}
+omitting the positive-part penalty on triangle-free graphs ($Y = 0$). For bipartite graphs, \eqref{eq:bip_energy} gives $F(z) := (1 + a^2 + 2a s_0)/2$ on all $z \in [-1, 1]$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact certified qutrit hybrid parameters for~\eqref{eq:qutrit_ineq}. Here $g, h$ are the convex comparison weights on the commuting circuit and high-edge state, and $1 - g - h$ weights the $2$-matching state.}
+\label{tab:qutrit}
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Class & $\omega$ & $(c, s_\lambda)$ & $g$ & $h$ & Certified $\alpha$ & Boxes \\
+\midrule
+General & $1/200$ & $(4/5, 3/5)$ & $0.16310$ & $0.00078$ & $33683/50000 = 0.67366$ & $1{,}740$ \\
+Triangle-free & $17/1000$ & $(0, 1)$ & $0.17615$ & $0.00134$ & $33697/50000 = 0.67394$ & $1{,}153$ \\
+Bipartite & $47/1000$ & opposite frames & $0.22719$ & $0.00504$ & $361/500 = 0.72200$ & $332$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With the exact parameters of Table~\ref{tab:qutrit}, the verifier (\texttt{boxes}) certifies via adaptive rational interval bisection (rounding square roots downward on a $10^{-12}$ grid, using monotonicity on each subinterval, with $1{,}740$, $1{,}153$, and $332$ accepted boxes) the pointwise inequality
+\begin{equation}\label{eq:qutrit_ineq}
+  (1 - g - h)\cdot 2(B + Cy) + 2h(B + D\mathbf{1}_{z > T}) + g F(z) \ge (\alpha + 10^{-5})(1 + z)
+\end{equation}
+across $z \in [-1/3, 1]$ (for $z < -1/3$ in nonbipartite classes, zero circuit energy and the matching intercept $2(1-g)B$ already beat $(\alpha + 10^{-5})(1+z)$; for bipartite $z < 0$, checking $z = 0$ suffices). Retaining the highest-energy candidate among the matching state, the high-edge state, and the commuting circuit dominates the convex mixture in expectation, with an explicit $10^{-5}$ margin for finite-precision implementation.
+
+\subsection{Polynomial-time bit-model implementation}
+
+To eliminate any exact-SDP or real-arithmetic assumption:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Rational feasible relaxation solution:} After eliminating affine equalities, $G = I$, $z = -1/3$, $y = 1/(10(n+1)^2)$ is an explicit interior point with inverse-polynomial slack on every nonvacuous constraint. Standard weak SDP ellipsoid optimization with exact rational symmetric-elimination separation yields an exactly feasible rational solution within $10^{-7} W$ of $S$ in polynomial bit length, making threshold comparisons $z_e > T$ unambiguous.
+  \item \emph{Coupled dyadic Gaussian coloring:} Factor $G$ by rational symmetric elimination (ignoring zero rows at zero pivots), truncate each of $2n$ standard normals at $20n$, discretize on a mesh $\le 10^{-14}/(n+1)^3$, and approximate factor entries within the same mesh. Taylor integration of $e^{-u^2/2}$ to order $2000n^2$ computes bin probabilities to total variation $\le 10^{-11}/n$. Exact algebraic sector comparisons couple the discrete coloring to exact Gaussians outside a boundary band of width $2 \cdot 10^{-10}$ (union bound over $3$ lines and both endpoints gives expected loss $< 10^{-7}$ per edge).
+  \item \emph{Rational gates and exact energy:} Write $r = \tan(\phi/4)$ and approximate $r$ within $10^{-10}/(|E|+1)$ via rational bisection from $\tan(\phi/2) = \sqrt{q/(2-q)}$; the stereographic pair $((1-r^2)/(1+r^2), 2r/(1+r^2))$ is $2$-Lipschitz and exactly unit-norm, so telescoping unitary products bounds every projector energy error by $4 \cdot 10^{-10}$. Every emitted state is strictly normalized with exactly computable energy (comparing qutrit candidates requires at most $\mathbb{Q}(\sqrt{2})$). Since $O \ge W/3$, all implementation losses sit well inside the $10^{-5}$ reserve in~\eqref{eq:qutrit_ineq}.
+\end{enumerate}
+
+\subsection{An exact limitation of the qutrit affine comparison}\label{sec:qutrit_limit}
+
+\begin{proposition}[Obstruction at $0.677$]\label{prop:limit}
+For either nonbipartite qutrit analysis, allow arbitrary convex mixture weights and any collection of commuting circuits bounded by~\eqref{eq:F_z} with $0 \le \omega \le 1/20$ and $0 \le c, s_\lambda \le 1$. With $C = 7/18$ and $T = 81/100$, the uniform pointwise inequality~\eqref{eq:qutrit_ineq} cannot certify ratio $0.677$.
+\end{proposition}
+
+\begin{proof}
+At $z = 0$ (which occurs on a single edge of a feasible physical state), \eqref{eq:F_z} is bounded above by $P(0) < 0.712$, while both the matching and high-edge terms in~\eqref{eq:qutrit_ineq} are at most $2B = 2/3$. At $z = 4/5 < T$, every penalty in~\eqref{eq:F_z} is nonnegative and $s_0 = \sqrt{(2 - \omega y)\omega y} \le \sqrt{2/25} < 2/7$, so $F(4/5) \le P(4/5)(1 + 1/7) = \frac{8}{7} P(4/5) < 0.94$, while the remaining terms are at most $2(B + \frac{4}{5} C) = 58/45$. Letting $g_{\mathrm{tot}}$ be the total circuit weight: if $g_{\mathrm{tot}} \le 11/50$, evaluating at $z = 0$ bounds the ratio by $(1 - g_{\mathrm{tot}})\frac{2}{3} + g_{\mathrm{tot}}(0.712) \le \frac{4229}{6250} < 0.677$; if $g_{\mathrm{tot}} > 11/50$, evaluating at $z = 4/5$ bounds the ratio by $((1 - g_{\mathrm{tot}})\frac{58}{45} + g_{\mathrm{tot}}(0.94)) / (9/5) < \frac{9091}{13500} < 0.677$.
+\end{proof}
+
+This obstruction applies solely to the pointwise affine inequality~\eqref{eq:qutrit_ineq} and does not limit adaptive graph-dependent rounding or stronger relaxations.
+
+\section{Metric partitions for intermediate dimensions}\label{sec:metric}
+
+In intermediate dimensions ($d \ge 10$), we retain the metric partition algorithm of~\cite{Cor26a} while substituting our improved matching coefficient $C = (1-B)\eta_d s$ from~\eqref{eq:match_energy}. Put $x := 1 - O/W$. For $d \ge 4$ and $N \in \{d, \dots, 2d\}$, define
+\[
+  R_N^2 := \frac{N - d + 1}{2N}, \qquad m_N := 1 - \frac{2d(N - d)}{N(N - 1)},
+\]
+and let $g_N : [0, \infty) \to [0, 1]$ be piecewise linear between consecutive reciprocal integers with $g_N(0) = 1$, $g_N(1/j) = \frac{j-1}{j} N^{-1/(j-1)}$ ($j \ge 2$), and $g_N(t) = 0$ ($t \ge 1$). Minimize the edge-weighted mean $a = \sum w_{ij} e_{ij} / W$ over the polynomial-size LP enforcing~\eqref{eq:star}, $0 \le e_{ij} \le 1$, $e_{ii} = 0$, $y_{ij} \ge 1 - 2e_{ij}$, and the all-length walk bounds~\eqref{eq:walk_ineq} via auxiliary variables $D^1 = e$, $D^h_{ij} \le D^{h-1}_{ik} + e_{kj}$, $e_{ij} \le h D^h_{ij}$ ($1 \le h \le n - 1$). Then $a \le x$. If $a = 0$, every support component has size at most $d$ by~\eqref{eq:star} and alternates completely. Otherwise, define the shortest-path metric with edge lengths $(e_{ij} + a)/(2\sqrt{a})$: by AM-GM and~\eqref{eq:walk_ineq}, $\ell_{ij} \ge \sqrt{e_{ij}}$, while the weighted mean edge length is at most $\sqrt{a}$.
+
+Every open ball of radius $R_N$ contains at most $N$ vertices (each noncentral member has $e < R_N^2$, hence $y > 1 - 2R_N^2 = b/N$). Sampling a uniform radius $r \in [0, R_N)$ and a uniform center permutation, assigning each vertex to its first covering center, splitting any cluster of size $s > d$ uniformly into parts of size $d$ and $s - d$, and alternating each part preserves any internal pair with conditional probability at least $m_N$ (since $2d(s-d)/(s(s-1))$ is nondecreasing on $d \le s \le 2d$). Writing $F(r) \in [2, 2N]$ for the number of centers covering at least one endpoint of a pair at distance $u$, integrating $F(r-u)/F(r)$ along chains spaced by $t = u/R_N$ and applying AM-GM along each chain gives retention at least $g_N(u/R_N)$. Because the nodes of $g_N$ lie on the convex decreasing curve $(1-t)\exp(-t\log N / (1-t))$, Jensen's inequality gives expected energy at least $BW + (1-B)m_N g_N(\sqrt{x}/R_N) W$. Derandomizing over the $O(n^2)$ radius intervals between pairwise distances and fixing the permutation and cluster splits sequentially by exact conditional expectation produces a deterministic state. Combining with~\eqref{eq:match_energy} guarantees
+\begin{equation}\label{eq:metric_bound}
+  M_d := \min_{0 \le x \le 1/2}
+  \frac{B + \max\bigl\{C(1 - 2x),\ (1 - B)\max_{d \le N \le 2d} m_N g_N(\sqrt{x}/R_N)\bigr\}}{1 - x}
+\end{equation}
+(for $x > 1/2$, $BW$ achieves ratio $\ge 2B$). Using exact rational dyadic root bisection and clamped quadratic minima (\texttt{metric\_test}, choosing $N = 4, 5, 6, 8, 9, 11, 13$ for $d = 4, \dots, 10$ and $N = 2d$ for $d \ge 20$), this certifies the $d \ge 10$ rows of Table~\ref{tab:ratios}, including $0.56018$ ($d = 10$), $0.53452$ ($d = 20$), and $0.52321$ ($d = 50$).
+
+\section{Short random walks, octopus inequality, and asymptotic breakthrough}\label{sec:walks}
+
+To break the $(\log\log d / \log d)^2$ asymptotic barrier of~\eqref{eq:metric_bound}, we replace shortest-path metric balls by short random walks controlled via the interchange octopus inequality, paired with a correlated ticket partition.
+
+\subsection{Stationary random-walk loss bound from the octopus inequality}
+
+Deleting isolated vertices, define the reversible random walk transition matrix $P_{ij} := w_{ij}/\degw_w(i)$ and stationary distribution $\pi_i := \degw_w(i)/(2W)$, and set $E_r := \sum_{i, j} \pi_i (P^r)_{ij} e_{ij}$. For any physical state, $E_1 = x = 1 - O/W$.
+
+\begin{lemma}[Octopus walk inequality]\label{lem:octopus}
+For every quantum state $\rho$ on $(\mathbb{C}^d)^{\otimes V}$ and every power of two $t = 2^q \ge 1$, the time-averaged walk kernel $Q := t^{-1}\sum_{r=0}^{t-1} P^r$ satisfies
+\begin{equation}\label{eq:walk_Q}
+  \sum_{i, k \in V} \pi_i Q_{ik} e_{ik} \le \frac{x}{4}\bigl((3 + 2\sqrt{2})(\sqrt{t} - 1)^2 + t - 1\bigr) \le (2t - 1)x.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Theorem~2.3 of Caputo, Liggett, and Richthammer~\cite{CLR10} (the octopus inequality for the interchange process), for any nonnegative star weights $c_j$ at center $i$, the regular representation of $\mathfrak{S}_n$ satisfies
+\begin{equation}\label{eq:octopus}
+  \sum_{\substack{j < k \\ j, k \ne i}} c_j c_k \bigl(I - (jk)\bigr)
+  \preceq \left(\sum_{j \ne i} c_j\right) \sum_{j \ne i} c_j \bigl(I - (ij)\bigr),
+\end{equation}
+which follows from their squared-gradient form using $(I - \tau)^2 = 2(I - \tau)$. For any unitary representation $R$ and vector $v$, substituting the coordinate functions of $f(\sigma) = R(\sigma)v$ into~\eqref{eq:octopus} and summing over real and imaginary parts transfers~\eqref{eq:octopus} to $R$. Applying this to the sign-twisted representation $R(\tau) = -S_\tau$, dividing by $2$, setting $c_j = (P^r)_{ij}$ for $j \ne i$, and restoring the omitted mass $c_i = (P^r)_{ii}$ (which adds $c_i \sum_j c_j e_{ij}$ to both sides) yields
+\[
+  \sum_{j, k} (P^r)_{ij} (P^r)_{ik} e_{jk} \le 2 \sum_j (P^r)_{ij} e_{ij}.
+\]
+Averaging over $\pi_i$ and using reversibility $\pi_i (P^r)_{ij} = \pi_j (P^r)_{ji}$ gives $E_{2r} \le 2 E_r$ (valid even with repeated vertices along paths), and hence $E_{2^j} \le 2^j x$ by induction.
+
+By Proposition~\ref{prop:phys}(iii) and Minkowski's inequality in $L^2(\pi)$, $\sqrt{E_{u+v}} \le \sqrt{E_u} + \sqrt{E_v}$. Writing $r \in \{0, \dots, t-1\}$ in binary as $r = \sum_{j=0}^{q-1} \beta_j 2^j$, the bits $\beta_j$ are independent uniform $\{0, 1\}$ random variables when $r$ is uniform on $\{0, \dots, t-1\}$. Therefore
+\[
+  \frac{1}{t}\sum_{r=0}^{t-1} E_r
+  \le x \, \mathbb{E}\!\left[\left(\sum_{j=0}^{q-1} \beta_j 2^{j/2}\right)^2\right]
+  = \frac{x}{4}\left(\left(\sum_{j=0}^{q-1} 2^{j/2}\right)^2 + \sum_{j=0}^{q-1} 2^j\right)
+  = \frac{x}{4}\bigl((3 + 2\sqrt{2})(\sqrt{t} - 1)^2 + t - 1\bigr).
+\]
+Since $3 + 2\sqrt{2} < 6$ and $(\sqrt{t} - 1)^2 \le t - 1$, this is at most $(2t - 1)x$.
+\end{proof}
+
+\subsection{Capped supports, correlated height-sliced tickets, and proof of \texorpdfstring{Theorem~\ref{thm:asymp}}{Theorem 2}}
+
+For a given power of two $t \ge 1$, minimize $a := \sum_{i, j} \pi_i P_{ij} e_{ij}$ over the polynomial-size LP enforcing~\eqref{eq:star}, $0 \le e_{ij} \le 1$, $e_{ii} = 0$, $y_{ij} \ge 1 - 2e_{ij}$, the two-step bound~\eqref{eq:walk_ineq}, and the single linear walk inequality $\sum_{i, k} \pi_i Q_{ik} e_{ik} \le (2t - 1)a$. By Lemma~\ref{lem:octopus}, $a \le x$.
+
+Set $\delta := 1/(3d)$ and define the capped destination weights
+\begin{equation}\label{eq:f_ik}
+  f_i(k) := (Q_{ik} + \delta)\mathbf{1}_{e_{ik} \le 1/3}.
+\end{equation}
+By~\eqref{eq:star} and symmetry of $e$, every row and every column of $f$ has support size at most $1 + 3b \le 3d$ (each $k \ne i$ with $e_{ik} \le 1/3$ has $y_{ik} \ge 1/3$). Moreover, every row sum satisfies $\delta \le \sum_k f_i(k) \le 1 + (3d)\delta = 2$.
+
+\begin{lemma}[Overlap lower bound and correlated ticket partition]\label{lem:tickets}
+If $a \le 1/(24t)$, then there is a deterministic polynomial-time algorithm outputting a state with energy per unit weight at least
+\begin{equation}\label{eq:walk_energy}
+  B + \frac{1 - B}{96 (1 + 3d)^{2/t}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let the random triple $(i, j, k)$ follow the law $\pi_i P_{ij} Q_{ik}$. By the LP constraint and $E_1 = a$, $\mathbb{E}[e_{ik} + e_{ij}] \le (2t - 1)a + a = 2ta$. By Markov's inequality, the event $A := \{e_{ik} + e_{ij} \le 1/6\}$ has probability $p := \Pr(A) \ge 1 - 12ta \ge 1/2$. On $A$, we have $e_{ik} \le 1/6 < 1/3$ and, by~\eqref{eq:walk_ineq}, $e_{jk} \le 2(e_{ij} + e_{ik}) \le 1/3$, so both $f_i(k) = Q_{ik} + \delta$ and $f_j(k) = Q_{jk} + \delta$ are active.
+
+Set $L := \log(1 + 3d)$ and $X := \bigl[\log\frac{Q_{ik} + \delta}{Q_{jk} + \delta}\bigr]_+$. By reversibility $\pi_i P_{ij} = \pi_j P_{ji}$ and $Q - PQ = (I - P^t)/t$, the mean signed log-ratio satisfies
+\[
+  \mathbb{E}\!\left[\log\frac{Q_{ik} + \delta}{Q_{jk} + \delta}\right]
+  = \sum_{i, k} \pi_i (Q - PQ)_{ik} \log\frac{Q_{ik} + \delta}{\delta}
+  \le \frac{1}{t}\sum_{i} \pi_i \log\frac{1 + \delta}{\delta} = \frac{L}{t}.
+\]
+For any $0 < u < v$, $u \log\frac{v + \delta}{u + \delta} \le u \log(v/u) \le v/e$ (since $-s \log s \le 1/e$ on $[0, 1]$), so the negative part has expectation at most $\sum_{i, j, k} \pi_i P_{ij} Q_{jk} / e = 1/e < 1/2$. Thus $\mathbb{E}[X] \le L/t + 1/2$. On $A$, $\min(f_i(k), f_j(k)) \ge Q_{ik} e^{-X}$; summing over all triples and applying conditional Jensen's inequality on $A$ (with $p \ge 1/2$ and $e < 3$) yields
+\begin{equation}\label{eq:overlap}
+  \sum_{i, j} \pi_i P_{ij} \sum_k \min(f_i(k), f_j(k))
+  \ge p \exp(-\mathbb{E}[X]/p)
+  \ge \frac{1}{2}\exp(-2L/t - 1)
+  \ge \frac{1}{6(1 + 3d)^{2/t}}.
+\end{equation}
+
+Now form a height-sliced ticket system: for each label $k$, partition the interval $(0, \max_i f_i(k)]$ at all distinct positive heights $f_i(k)$, creating at most $n^2$ tickets; each ticket $\tau$ has rate $r_\tau$ equal to its interval length and is eligible at every vertex $i$ whose height $f_i(k)$ covers $\tau$. Assign independent $\mathrm{Exp}(r_\tau)$ clocks to tickets and give each vertex $i$ the label $k$ of its earliest eligible ticket. For any edge $(i, j)$, the union of their eligible ticket rates is $\sum_k \max(f_i(k), f_j(k)) \le \sum_k f_i(k) + \sum_k f_j(k) \le 4$, and the intersection rate is $\sum_k \min(f_i(k), f_j(k))$, so $i$ and $j$ receive the same label with probability at least $\frac{1}{4}\sum_k \min(f_i(k), f_j(k))$. Every label class has size at most $3d$ (by the column support bound); uniformly injecting each class into $3d$ slots divided into three alternating groups of size $d$ keeps any two sites in the same alternating group with probability $(d-1)/(3d-1) \ge 1/4$. Combining this with~\eqref{eq:overlap} yields expected energy per unit weight at least $B + \frac{1-B}{4 \cdot 4 \cdot 6 (1+3d)^{2/t}} = B + \frac{1-B}{96(1+3d)^{2/t}}$.
+
+Because all ticket rates $r_\tau$ are rational and polynomially many, we derandomize exactly by exposing tickets one at a time in order, selecting at each step a ticket maximizing the conditional expected total weight of edges whose earliest union ticket is common (by memorylessness, each unresolved edge's conditional probability is its remaining intersection rate divided by its remaining union rate), and then fixing the three-group slot assignments deterministically by conditional expectation as in Section~\ref{sec:metric}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymp}]
+Set $m := \lceil \log_2(3d + 1) \rceil$. For each power of two $1 \le t \le 2m$, combining Lemma~\ref{lem:tickets} (when $a \le 1/(24t)$) with the maximally mixed baseline $BW$ (which attains ratio $B/(1 - x) \ge B \cdot 24t/(24t - 1)$ when $x \ge a > 1/(24t)$) guarantees the explicit rational approximation ratio
+\begin{equation}\label{eq:R_d}
+  R_d := \max_{\substack{1 \le t \le 2m \\ t = 2^q}} \min\left\{
+    B \frac{24t}{24t - 1}, \quad
+    B + \frac{1 - B}{96 \cdot 2^{\lceil 2m/t \rceil}}
+  \right\}.
+\end{equation}
+For sufficiently large $d$, let $t$ be the smallest power of two at least $4m / \log_2 m$, so $4m/\log_2 m \le t < 8m/\log_2 m \le 2m$. Then $\lceil 2m/t \rceil \le \frac{1}{2}\log_2 m + 1$, so $2^{\lceil 2m/t \rceil} \le 2\sqrt{m}$, and the second branch in~\eqref{eq:R_d} gains $\Omega(1/\sqrt{m}) \gg \frac{\log m}{m}$ above $B$. Meanwhile, the first branch gives $B + \frac{B}{24t - 1} \ge \frac{1}{2} - \frac{1}{2d} + \Omega\!\left(\frac{\log m}{m}\right) = \frac{1}{2} + \Omega\!\left(\frac{\log\log d}{\log d}\right)$. Taking the best of $A_d$, $M_d$, and $R_d$ proves Theorem~\ref{thm:asymp}.
+
+To verify that the baseline formula~\eqref{eq:metric_bound} itself cannot achieve this order, evaluate~\eqref{eq:metric_bound} at $x = (4\log\log d / \log d)^2$: for every $N \in [d, 2d]$, $u = \sqrt{x}/R_N \ge \sqrt{x}$ (since $R_N < 1$), and if $u < 1$ the left interpolation node is at least $u/2$, so $g_N(u) \le \exp(-u \log N / 2) \le (\log d)^{-2}$; since $C = O(1/d)$ and $1/(1-x) = 1 + O(x)$, the scalar bound~\eqref{eq:metric_bound} has surplus $O((\log\log d / \log d)^2)$.
+\end{proof}
+
+As a concrete finite benchmark checked in \texttt{walk\_bound}, \eqref{eq:R_d} already guarantees surplus $> 1/25000$ above $1/2$ at $d = 2^{1024}$ ($t = 512$), and strictly beats the asymptotic order of~\eqref{eq:metric_bound} for all sufficiently large $d$.
+
+\subsection{An independent forward-backward martingale proof of the asymptotic order}
+
+For completeness, the $\frac{1}{2} + \Omega(\frac{\log\log d}{\log d})$ order in Theorem~\ref{thm:asymp} also admits a completely self-contained proof that avoids citing the octopus inequality~\eqref{eq:octopus}, at the expense of a larger absolute constant ($492$ in place of $24$).
+
+\begin{proposition}[Self-contained walk bound via reversible Hilbert martingales]\label{prop:martingale}
+For every quantum state $\rho$ on $(\mathbb{C}^d)^{\otimes V}$ and every integer $r \ge 1$, the stationary random-walk loss satisfies $E_r \le 81 r x$, and hence $\sum_{i, k} \pi_i Q_{ik} e_{ik} \le \frac{81}{2}(t - 1)x$.
+\end{proposition}
+
+\begin{proof}
+Work on a purification $\psi$ under the sign-twisted permutation representation $R$. For a stationary length-$r$ walk $i_0, \dots, i_r$, set $U_k := (i_0 i_1)(i_1 i_2)\cdots(i_{k-1} i_k)$ (composing rightmost first, $U_0 = \mathrm{id}$) and $D := \max_{0 \le k \le r} \|(R(U_k) - I)\psi\|$. If $i_r \ne i_0$, let $l \le r$ be the \emph{first} time with $i_l = i_r$. Then $U_{l-1}$ fixes $i_r$ and maps $i_{l-1}$ to $i_0$, so $(i_0 i_r) = U_l U_{l-1}^{-1}$ (conjugating $(i_{l-1} i_l)$ by $U_{l-1}$). By unitarity and the triangle inequality,
+\[
+  4 e_{i_0 i_r} = \|(R((i_0 i_r)) - I)\psi\|^2 = \|(R(U_l) - R(U_{l-1}))\psi\|^2 \le (2D)^2 = 4D^2,
+\]
+which also holds trivially when $i_r = i_0$.
+
+Now consider any finite stationary reversible Markov chain $(X_j)$ with transition operator $K$ and Hilbert-valued function $F$, setting $a^2 := \mathbb{E}\|F(X_1) - F(X_0)\|^2$. The forward martingale $M_k := \sum_{j=1}^k (F(X_j) - K F(X_{j-1}))$ satisfies $\mathbb{E}\|M_r\|^2 \le r a^2$ by orthogonality and conditional least squares, and the same holds for the reverse martingale $N_k$ along $(X_r, \dots, X_0)$. For $M^* := \max_{k \le r} \|M_k\|$, stopping at the first crossing of $u > 0$ and applying conditional Jensen gives $u \Pr(M^* \ge u) \le \mathbb{E}[\|M_r\|\mathbf{1}_{M^* \ge u}]$; integrating $2u\,du$ and applying Cauchy--Schwarz yields $\|M^*\|_{L^2} \le 2\sqrt{r}\,a$ (and likewise for $N^*$). Subtracting reverse increments from forward increments gives the Lyons--Zheng decomposition
+\[
+  2(F(X_k) - F(X_0)) = M_k - (N_r - N_{r-k}) + (I - K)F(X_k) - (I - K)F(X_0).
+\]
+Since $\|(I - K)F(X_k)\|_{L^2} \le a$ by conditional Jensen, $\max_{0 \le k \le r}\|(I - K)F(X_k) - (I - K)F(X_0)\|$ has $L^2$ norm at most $(\sqrt{r+1} + 1)a$. Consequently, $\max_{k \le r} 2\|F(X_k) - F(X_0)\|$ has $L^2$ norm at most $(2\sqrt{r} + 4\sqrt{r} + \sqrt{r+1} + 1)a \le 9\sqrt{r}\,a$ for $r \ge 1$.
+
+Apply this to the augmented chain $X_k := (i_k, \sigma U_k)$ with $\sigma$ initially uniform on $\mathfrak{S}_n$ independent of the walk, and $F(i, \tau) := R(\tau)\psi$. Detailed balance holds because each step right-multiplies by an involution while the base walk is reversible. Here $a^2 = \mathbb{E}\|(R((i_0 i_1)) - I)\psi\|^2 = 4x$, so $E_r \le \mathbb{E}[D^2] \le \frac{81}{4} r a^2 = 81 r x$, and averaging over $r = 0, \dots, t-1$ gives $\frac{81}{2}(t-1)x$.
+\end{proof}
+
+Replacing $(2t - 1)a$ by $\frac{81}{2}(t - 1)a$ in Lemma~\ref{lem:tickets} gives $\mathbb{E}[e_{ik} + e_{ij}] \le 41 t a$, which ensures $p \ge 1/2$ whenever $a \le 1/(492 t)$ and proves the same asymptotic order $\frac{1}{2} + \Omega(\frac{\log\log d}{\log d})$ in~\eqref{eq:R_d}.
+
+\section{Reproducibility and standalone verification}\label{sec:verify}
+
+All finite algebraic identities, representation-theoretic spectra, blossom forms, cycle witnesses, interval-box certificates, metric enclosures, and walk power comparisons are independently verified without binary floating-point arithmetic by the bundled standard-library Python script \texttt{verify\_qudit\_qmc.py} (SHA-256 digest \texttt{dd1e8a6c72edb688\allowbreak 15dbc478a8222d77\allowbreak b0331cfa4d906459\allowbreak d5191ff78459702e}). On Linux with Python 3.10 or later, run
+\begin{center}
+  \texttt{python3 -I -B verify\_qudit\_qmc.py} \qquad and \qquad \texttt{python3 -I -B -O verify\_qudit\_qmc.py}
+\end{center}
+The script caps virtual address space at $235{,}000{,}000$ bytes immediately after importing \texttt{resource}, represents Gaussian integers as integer pairs and rational constants via exact \texttt{fractions.Fraction} strings, checks every assertion via explicit \texttt{require} calls raising \texttt{ArithmeticError} (unaffected by \texttt{-O}), and uses zero external data files or numerical eigenvalue routines. It executes fourteen verification routines grouped into four suites:
+\begin{itemize}
+  \item \texttt{matrix\_checks}: generator completeness~\eqref{eq:swap_basis} through $d = 6$, exact qutrit word-space spectra for $K_2, K_3, K_4, K_{1,2}, K_{1,3}, K_{1,4}, C_4, C_5$, and the $81$-dimensional $P_4$ inequality $\sum_{P_4} z_e \le 243/100$.
+  \item \texttt{cartan\_test}, \texttt{rotation\_test}, \texttt{bipartite\_test}: exact statevector checks of~\eqref{eq:cartan}, \eqref{eq:bip_energy}, and~\eqref{eq:qutrit_swap} with nontrivial frames and complex phases.
+  \item \texttt{local\_checks}, \texttt{walk\_checks}, \texttt{octopus\_test}, \texttt{filter\_test}: all $64$ retained-pair subsets on $4$ sites, path inequalities through $4$ steps, stationary walk inequalities at $t = 2, 4, 8$ on weighted small graphs, exact signed-tensor verification of~\eqref{eq:octopus} through $5$ sites with unequal star weights, and explicit alternating-ensemble verification of all four gain equations in~\eqref{eq:join_gains} at $d = 4, 5, 6$.
+  \item \texttt{blossoms}, \texttt{cycles}, \texttt{hermite}, \texttt{boxes}, \texttt{metric\_test}, \texttt{walk\_bound}: exact fraction-free Schur elimination on all $325$ height-$3$ qutrit blossom forms across $124$ reduced graphs, all short-cycle integer arrays and long-cycle residue inequalities, Machin $\pi$ and Hermite enclosures, all $3{,}225$ qutrit interval boxes plus the $0.677$ obstruction, exact metric certificates for Table~\ref{tab:ratios}, and exact integer power checks for~\eqref{eq:R_d}.
+\end{itemize}
+Independent replay on Linux (Python 3.14.4) passed all $289{,}898$ exact checks with $0$ failures in $6.02$\,s (normal, peak RSS $21{,}344$\,KiB) and $6.27$\,s (\texttt{-O}, peak RSS $21{,}088$\,KiB).
+
+Open problems left by this work include achieving a substantial improvement above $0.674$ for unrestricted and triangle-free qutrits, characterizing the unsupplemented level-$2$ star region in higher dimensions, exploiting simultaneous all-level phases in~\eqref{eq:cartan} beyond two-dimensional active subspaces, and determining the tight asymptotic algorithmic ratio as $d \to \infty$.
+
+\begin{thebibliography}{99}
+
+\bibitem{BCEHK23}
+A.~Bene Watts, A.~Chowdhury, A.~Epperly, J.~W.~Helton, and I.~Klep, \emph{Relaxations and exact solutions to Quantum Max Cut via the algebraic structure of swap operators}, \href{https://arxiv.org/abs/2307.15661}{arXiv:2307.15661} (2023).
+
+\bibitem{CLR10}
+P.~Caputo, T.~M.~Liggett, and T.~Richthammer, \emph{Proof of Aldous' spectral gap conjecture}, J. Amer. Math. Soc. \textbf{23} (2010), 831--851, \href{https://arxiv.org/abs/0906.1238}{arXiv:0906.1238}.
+
+\bibitem{CJKKW23}
+C.~Carlson, Z.~Jorquera, A.~Kolla, S.~Kordonowy, and S.~Wayland, \emph{Approximation algorithms for Quantum Max-$d$-Cut}, \href{https://arxiv.org/abs/2309.10957}{arXiv:2309.10957} (2023).
+
+\bibitem{Cor26a}
+T.~Correia, \emph{Weighted SWAP bounds and approximation algorithms for $\mathrm{SU}(d)$ Quantum Max-Cut}, Zenodo preprint (15 December 2026), \href{https://doi.org/10.5281/zenodo.25260472}{doi:10.5281/zenodo.25260472}.
+
+\bibitem{Cor26b}
+T.~Correia, \emph{Entangling rotations chosen by both endpoints: classical approximation ratios $0.6305$, $0.6315$, and $0.8535$ for qubit Quantum Max-Cut}, Zenodo preprint (16 December 2026), \href{https://doi.org/10.5281/zenodo.25266013}{doi:10.5281/zenodo.25266013}.
+
+\bibitem{Eri26a}
+L.~Eriksson, \emph{Breaking the $1/2$ barrier for Quantum Max-$d$-Cut for all $d \ge 3$ via Jucys--Murphy star monogamy and $\mathrm{SU}(d)$-invariant Slater-block packings}, AIRR working paper (December 2026), \href{https://airr.science/papers/ARR-2026-4367SFRYCS9TP9SF/}{ARR-2026-4367SFRYCS9TP9SF}.
+
+\bibitem{Eri26b}
+L.~Eriksson, \emph{Hook-irrep graph-Laplacian duality for Quantum Max-$d$-Cut}, AIRR working paper (December 2026), \href{https://airr.science/papers/ARR-2026-48JMDXQT4H8J0B0T/}{ARR-2026-48JMDXQT4H8J0B0T}.
+
+\bibitem{Eri26c}
+L.~Eriksson, \emph{Breaking $2/3$ for Quantum Max-3-Cut, exact $\mathrm{SU}(d)$ complete bipartite spectra, and the local-block barrier}, AIRR working paper (December 2026), \href{https://airr.science/papers/ARR-2026-2PCB4CCY8K9J0SAY/}{ARR-2026-2PCB4CCY8K9J0SAY}.
+
+\bibitem{Jam78}
+G.~James, \emph{The Representation Theory of the Symmetric Groups}, Lecture Notes in Mathematics \textbf{682}, Springer, 1978.
+
+\bibitem{JKKSW24}
+Z.~Jorquera, A.~Kolla, S.~Kordonowy, J.~S.~Sandhu, and S.~Wayland, \emph{Monogamy of entanglement bounds and improved approximation algorithms for qudit Hamiltonians}, \href{https://arxiv.org/abs/2410.15544}{arXiv:2410.15544} (2024).
+
+\bibitem{KSV26}
+I.~Klep, T.~\v{S}trekelj, and J.~Vol\v{c}i\v{c}, \emph{Quantum Max $d$-Cut via qudit swap operators}, Quantum \textbf{10} (2026), 2203, \href{https://arxiv.org/abs/2503.20942}{arXiv:2503.20942}.
+
+\bibitem{LT08}
+A.~N.~Letchford and D.~O.~Theis, \emph{Odd minimum cut sets and $b$-matchings revisited}, \href{https://arxiv.org/abs/math/0607088}{arXiv:math/0607088} (2006).
+
+\bibitem{PT21}
+O.~Parekh and K.~Thompson, \emph{Application of the level-$2$ quantum Lasserre hierarchy in quantum approximation algorithms}, in \emph{ICALP 2021}, \href{https://arxiv.org/abs/2105.05698}{arXiv:2105.05698}.
+
+\bibitem{Sch03}
+A.~Schrijver, \emph{Combinatorial Optimization: Polyhedra and Efficiency}, Springer, 2003, Ch.~33.
+
+\bibitem{TRZKTP23}
+J.~Takahashi, C.~Rayudu, C.~Zhou, R.~King, K.~Thompson, and O.~Parekh, \emph{An $\mathrm{SU}(2)$-symmetric semidefinite programming hierarchy for Quantum Max Cut}, \href{https://arxiv.org/abs/2307.15688}{arXiv:2307.15688} (2023).
+
+\end{thebibliography}
+
+\end{document}

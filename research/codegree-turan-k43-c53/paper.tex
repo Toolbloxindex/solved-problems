@@ -1,0 +1,339 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Seven-Vertex Codegree-Weighted Flag-Algebra Bounds for the Tetrahedron and Tight Five-Cycle},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={codegree Turan density, hypergraph Turan problem, tetrahedron, tight five-cycle, flag algebras, computer-assisted proof}
+}
+
+\title[Codegree Tur\'an bounds for \texorpdfstring{$K_4^{(3)}$}{K4(3)} and \texorpdfstring{$C_5^{(3)}$}{C5(3)}]{Seven-Vertex Codegree-Weighted Flag-Algebra Bounds for the Tetrahedron and Tight Five-Cycle}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C65; Secondary 05C35, 05D99, 90C22}
+\keywords{codegree Tur\'an density, hypergraph Tur\'an problem, tetrahedron, tight five-cycle, flag algebras, computer-assisted proof}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every Burnside count, host enumeration, integer Gram-factor product, exact rational host maximization, and full-permutation cross-check is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_codegree\_k43.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For any forbidden $3$-uniform hypergraph, the minimum-codegree Tur\'an density $\gamma$ is the asymptotic maximum normalized minimum pair degree $\delta_2/(n-2)$ over $n$-vertex $3$-graphs avoiding that forbidden hypergraph. Czygrinow and Nagle conjectured in 2001 that the tetrahedron satisfies $\gamma(K_4^{(3)}) = 1/2$, while the tight five-cycle satisfies $\gamma(C_5^{(3)}) \ge 1/3$ via a cyclic three-class construction; the strongest previously published upper bounds were $0.529$ and $0.3993$, respectively, due to Balogh, Clemen, and Lidick\'y. Combining ordinary odd-root seven-vertex flag-algebra squares ($k \in \{1, 3, 5\}$) with codegree-weighted even-root flag squares ($k \in \{2, 4\}$) and positive six-vertex marked pair weights, we construct exact integer certificates evaluated exhaustively across all $1{,}295{,}600$ unlabelled seven-vertex $K_4^{(3)}$-free $3$-graphs ($6{,}328{,}684{,}392$ labelled graphs) and all $497{,}783$ unlabelled seven-vertex $C_5^{(3)}$-free $3$-graphs ($2{,}342{,}442{,}087$ labelled graphs). We prove $\gamma(K_4^{(3)}) \le 4197828327025049 / 8178470552215120 < 0.513278$ and $\gamma(C_5^{(3)}) \le 674050423146576 / 1859625033914899 < 0.362466$, closing $54.21\%$ and $55.83\%$ of the remaining gaps to $1/2$ and $1/3$. Both certificates are checked end-to-end without floating-point arithmetic in $30{,}602{,}063$ exact verification checks with zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+A $3$-uniform hypergraph ($3$-graph) $H = (V, E)$ consists of a finite vertex set $V$ and a family $E \subseteq \binom{V}{3}$ of unordered triples. For an unordered pair $e \in \binom{V}{2}$, its \emph{codegree} is $d_2(e) = |\{w \in V \setminus e : e \cup \{w\} \in E\}|$, and the minimum codegree of $H$ is $\delta_2(H) = \min_{e \in \binom{V}{2}} d_2(e)$. A $3$-graph $H$ is \emph{$F$-free} if it contains no subgraph (not necessarily induced) isomorphic to $F$. Writing $a_n(F)$ for the maximum of $\delta_2(H)/(n-2)$ over $n$-vertex $F$-free $3$-graphs $H$, the \emph{minimum-codegree Tur\'an density} of $F$ is the limit
+\[
+  \gamma(F) \;=\; \lim_{n \to \infty} a_n(F),
+\]
+whose existence is proved in Lemma~\ref{lem:limit}.
+
+We focus on two central $3$-graphs: the \emph{tetrahedron} $K = K_4^{(3)}$, consisting of all four triples on four vertices, and the \emph{tight five-cycle} $C = C_5^{(3)}$, consisting of the five cyclic consecutive triples on five vertices. Czygrinow and Nagle~\cite{CzygrinowNagle2001} proved $\gamma(K) \ge 1/2$ via a random tournament construction (explicitly recorded in~\cite[Construction~1]{FalgasRavry2013}) and conjectured that $\gamma(K) = 1/2$. For $C$, partitioning vertices evenly into three cyclic classes with edges of class multiset $\{i, i, i+1\} \pmod 3$ gives $\gamma(C) \ge 1/3$, conjectured to be tight.
+
+On the upper side, averaging yields $\gamma(F) \le \pi(F)$, where $\pi(F)$ is the classical edge Tur\'an density (see Keevash~\cite{Keevash2011}). Using six-vertex flag algebras with marked pair inequalities, Balogh, Clemen, and Lidick\'y~\cite[Table~1, Sections~3.1 and~3.17]{BaloghClemenLidicky2022Survey} established the strongest previously published minimum-codegree upper bounds we located through 16 December 2026:
+\[
+  \gamma(K) \;\le\; 0.529, \qquad \gamma(C) \;\le\; 0.3993.
+\]
+We emphasize the distinction between $\gamma(F)$ and three other extensively studied density notions:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Classical Tur\'an density $\pi(F)$:} recent seven-vertex flag-algebra bounds for the tetrahedron reach $\pi(K) < 0.557789$~\cite{JeongEtAl2026}, $0.557522$~\cite{LidickyVolec2026}, and $0.557305$~\cite{Correia2026Turan}, all strictly above $0.529$.
+  \item \emph{Uniform Tur\'an density $\pi_{\therefore}(F)$:} requiring edge density at least $d$ on every linear-sized subset, recently settled at $\pi_{\therefore}(K) = 1/2$~\cite{Bucic2026,KielakEtAl2026}. Minimum codegree does not imply uniform density (for instance, taking all triples meeting a fixed half of the vertices yields minimum codegree $\approx n/2$ while leaving the complementary half independent).
+  \item \emph{Squared-codegree ($\ell_2$) density $\sigma(F)$:} Balogh, Clemen, and Lidick\'y~\cite{BaloghClemenLidicky2022JLMS} proved $\sigma(K) = 1/3$, implying only $\gamma(K) \le 1/\sqrt{3} \approx 0.5774$.
+\end{enumerate}
+For related exact codegree results, Falgas-Ravry, Marchant, Pikhurko, and Vaughan~\cite{FMPV2015} determined $\gamma(F_{3,2}) = 1/3$, Falgas-Ravry, Pikhurko, Vaughan, and Volec~\cite{FPVV2023} established $\gamma(K_4^{(3)-}) = 1/4$ for the broken tetrahedron, Lo and Zhao~\cite{LoZhao2018} gave asymptotic bounds for large cliques, and Piga, Sanhueza-Matamala, and Schacht~\cite{PigaSanhuezaSchacht2024} studied long tight cycles, leaving lengths $4, 5, 7$ open.
+
+\begin{theorem}[Seven-vertex codegree bounds for $K_4^{(3)}$ and $C_5^{(3)}$]\label{thm:main}
+The minimum-codegree Tur\'an densities of the tetrahedron $K = K_4^{(3)}$ and the tight five-cycle $C = C_5^{(3)}$ satisfy
+\begin{align}
+  \frac{1}{2} &\;\le\; \gamma\bigl(K_4^{(3)}\bigr) \;\le\; B_K \;=\; \frac{4197828327025049}{8178470552215120} \;=\; 0.5132779167\ldots \;<\; 0.513278, \label{eq:bk}\\
+  \frac{1}{3} &\;\le\; \gamma\bigl(C_5^{(3)}\bigr) \;\le\; B_C \;=\; \frac{674050423146576}{1859625033914899} \;=\; 0.3624657717\ldots \;<\; 0.362466. \label{eq:bc}
+\end{align}
+\end{theorem}
+
+As summarized in Table~\ref{tab:main}, \eqref{eq:bk} and~\eqref{eq:bc} close $54.21\%$ and $55.83\%$ of the remaining gaps from $0.529$ and $0.3993$ down to $1/2$ and $1/3$, respectively. Both upper bounds are proved by exact integer seven-vertex certificates combining ordinary odd-root flag squares ($k \in \{1, 3, 5\}$) with codegree-weighted even-root flag squares ($k \in \{2, 4\}$) and strictly positive six-vertex marked pair weights, evaluated exhaustively over all $1{,}295{,}600$ unlabelled $K_4^{(3)}$-free and $497{,}783$ unlabelled $C_5^{(3)}$-free seven-vertex $3$-graphs. Both equality conjectures remain open, and no matching primal order-seven obstruction is asserted.
+
+\begin{table}[ht]
+\centering
+\caption{Exact minimum-codegree bounds versus Balogh, Clemen, and Lidick\'y~\cite{BaloghClemenLidicky2022Survey}.}\label{tab:main}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Forbidden $3$-graph & Lower bound & Prior upper~\cite{BaloghClemenLidicky2022Survey} & New exact rational upper & Gap closed \\
+\midrule
+Tetrahedron $K_4^{(3)}$ & $1/2 = 0.500000$ & $0.5290$ & $\frac{4197828327025049}{8178470552215120} < 0.513278$ & $54.21\%$ \\
+Tight $5$-cycle $C_5^{(3)}$ & $1/3 \approx 0.333333$ & $0.3993$ & $\frac{674050423146576}{1859625033914899} < 0.362466$ & $55.83\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Existence of the limit and lower-bound constructions}\label{sec:prelim}
+
+\begin{lemma}[Existence of $\gamma(F)$]\label{lem:limit}
+For every $3$-graph $F$, the limit $\gamma(F) = \lim_{n \to \infty} a_n(F)$ exists.
+\end{lemma}
+
+\begin{proof}
+Recall the Azuma--Hoeffding lower tail: if a martingale ending at $Y$ after $s$ exposures has increments $X_r$ bounded in $[-1, 1]$, then convexity on $[-1, 1]$ and $\mathbb{E}[X_r \mid \mathcal{F}_{r-1}] = 0$ give $\mathbb{E}[e^{-u X_r} \mid \mathcal{F}_{r-1}] \le \cosh u \le e^{u^2/2}$ (since $(2j)! \ge 2^j j!$). Iterating and applying Markov's inequality at $u = t/s$ gives $\mathbb{P}(Y \le \mathbb{E}[Y] - t) \le \exp(-t^2/(2s))$ for all $t > 0$.
+
+Take an $F$-free $3$-graph $H$ on $n \ge m$ vertices attaining $\delta_2(H)/(n-2) = a_n(F)$, and sample an ordered $m$-tuple of distinct vertices uniformly at random. Fix two positions $p < q$ and condition on their vertices $u, v$. The number $Y$ of remaining $m - 2$ sampled vertices extending $\{u, v\}$ to an edge has mean at least $(m - 2) a_n(F)$. Exposing the $m - 2$ remaining positions sequentially, changing a single vertex choice couples by transposing that vertex with the alternative in the remaining random order, shifting the sampled set by at most one exchange and hence changing the conditional expectation of $Y$ by at most $1$. Taking $t = (m - 2)^{2/3}$ and applying a union bound over all $\binom{m}{2}$ position pairs yields failure probability at most $\binom{m}{2}\exp(-(m-2)^{1/3}/2) < 1$ for all sufficiently large $m$, uniformly in $n \ge m$. Since $F$-freeness is hereditary, some induced $m$-vertex subgraph satisfies $a_m(F) \ge a_n(F) - (m - 2)^{-1/3}$. Taking $\limsup_{n \to \infty}$ and then $\liminf_{m \to \infty}$ establishes convergence.
+\end{proof}
+
+\begin{lemma}[Lower bounds]\label{lem:lower}
+We have $\gamma(K_4^{(3)}) \ge 1/2$ and $\gamma(C_5^{(3)}) \ge 1/3$.
+\end{lemma}
+
+\begin{proof}
+For $K_4^{(3)}$, assign to each ordered pair $i < j$ in $\{1, \dots, n\}$ an independent fair bit $b_{ij} \in \{0, 1\}$, and include a triple $i < j < k$ as an edge if and only if $b_{ij} \neq b_{ik}$~\cite{CzygrinowNagle2001,FalgasRavry2013}. In any $4$-set $i < j < k < \ell$, two of the three bits $b_{ij}, b_{ik}, b_{i\ell}$ agree by pigeonhole, so the corresponding triple containing $i$ is absent; hence the $3$-graph is $K_4^{(3)}$-free. Fixing any pair $i < j$ and conditioning on $b_{ij}$, the event that $w \notin \{i, j\}$ extends $\{i, j\}$ tests $b_{wi} \neq b_{wj}$ when $w < i$ and $b_{ij} \neq b_{iw}$ when $w > i$. Because these remaining bits are disjoint across distinct $w$, the codegree $d_2(\{i, j\})$ follows $\mathrm{Bin}(n - 2, 1/2)$. By the martingale lower tail from Lemma~\ref{lem:limit} and a union bound over $\binom{n}{2}$ pairs, $\delta_2(H) \ge (n - 2)/2 - (n - 2)^{2/3}$ with probability tending to $1$, proving $\gamma(K_4^{(3)}) \ge 1/2$.
+
+For $C_5^{(3)}$, partition $\{1, \dots, n\}$ into three classes $V_0, V_1, V_2$ of sizes differing by at most $1$, and declare a triple to be an edge if its class multiset is $\{i, i, i+1\}$ modulo $3$ for some $i \in \mathbb{Z}_3$. Every unordered pair has a unique class for its third vertex, giving $\delta_2(H) \ge \lfloor n/3 \rfloor - 2$. If a tight five-cycle existed, the sum modulo $3$ of the class labels on each of its five cyclic triples would be $2i + (i + 1) \equiv 1 \pmod 3$, whereas summing over all five triples counts each of the five vertices three times and yields $0 \equiv 5 \pmod 3$, a contradiction. Thus $\gamma(C_5^{(3)}) \ge 1/3$.
+\end{proof}
+
+\section{Codegree-weighted seven-vertex flag-algebra inequality}\label{sec:flag-ineq}
+
+Fix $F \in \{K, C\}$ and call a $3$-graph \emph{admissible} if it is $F$-free. Number seven sampling slots $1, \dots, 7$. For an admissible seven-vertex host $J$, let $(X_1, \dots, X_7)$ be a uniformly random bijection from $\{1, \dots, 7\}$ to $V(J)$, and define the extension indicator
+\[
+  I \;=\; \mathbf{1}\bigl[\{X_1, X_2, X_7\} \in E(J)\bigr].
+\]
+For each root size $k \in \{1, 2, 3, 4, 5\}$, put $q = \lfloor (7 - k)/2 \rfloor$ and $m = k + q = \lfloor (7 + k)/2 \rfloor$. Assign slots $1, \dots, k$ as ordered roots, slots $k+1, \dots, m$ as the left arm (unordered), and slots $m+1, \dots, k + 2q$ as the right arm (unordered), forming two $k$-rooted flags $L_k, R_k$ on $m$ vertices. When $k \in \{1, 3, 5\}$ is odd, $k + 2q = 7$ exhausts all slots, and we let $G_k = S_k$ act on the roots. When $k \in \{2, 4\}$ is even, $k + 2q = 6$ leaves slot $7$ outside both flags, the first two roots mark the pair $e = \{1, 2\}$, and we let $G_k = S_2 \times S_{k-2}$ act on the roots while preserving $e$.
+
+\subsection{Certificate data and host coefficients}
+Fix scale $S = 10^7$ and integer common denominator $D = 25200\, S^2$. For each $k \in \{1, \dots, 5\}$ and each $G_k$-orbit of admissible $k$-vertex root types, select one displayed type $\tau$, and store signed integer row vectors $v_{\tau, f} \in \mathbb{Z}^{s_k}$ indexed by the admissible flags $f$ of type $\tau$ (setting $v_{\tau, f} = 0$ if the root type differs from $\tau$ or $f$ is unlisted). Define the unaveraged flag product
+\[
+  P_k(L_k, R_k) \;=\; \sum_{\tau} \frac{m_\tau}{S^2} \langle v_{\tau, L_k}, v_{\tau, R_k} \rangle,
+  \qquad m_\tau \;=\; \frac{|G_k|}{|\operatorname{Aut}_{G_k}(\tau)|}.
+\]
+In addition, for every admissible six-vertex graph $J_6$ on slots $1, \dots, 6$ with marked pair $e = \{1, 2\}$, store a strictly positive integer weight $w(J_6, e) > 0$, invariant under isomorphisms preserving $e$, and write $W = w/S^2$. Set
+\[
+  P \;=\; P_1 + P_3 + P_5,
+  \qquad
+  U \;=\; W + P_2 + P_4,
+\]
+and for each admissible seven-vertex host $J$ define the exact integers
+\begin{equation}\label{eq:aj-mj}
+  A_J \;=\; D\, \mathbb{E}_J[P + I U],
+  \qquad
+  M_J \;=\; D\, \mathbb{E}_J[U].
+\end{equation}
+We emphasize that $U$ is \emph{not} required to be nonnegative pointwise on every assignment (and indeed attains negative values in both certificates); only the host averages $M_J$ must be strictly positive.
+
+\begin{lemma}[Transfer to minimum codegree]\label{lem:transfer}
+Suppose that every admissible seven-vertex host $J$ satisfies $M_J > 0$, and let $B = \max_J (A_J / M_J) \in [0, 1]$. Then $\gamma(F) \le B$.
+\end{lemma}
+
+\begin{proof}
+Let $H$ be an $F$-free $3$-graph on $n \ge 7$ vertices with $t = \delta_2(H)/(n - 2)$. Sampling seven distinct ordered vertices uniformly without replacement from $H$ induces a distribution over admissible seven-vertex hosts $J$ in which, conditional on $J$, all $7!$ assignments are uniform. Hence
+\begin{equation}\label{eq:upper-step}
+  \mathbb{E}_{\mathrm{inj}}\bigl[P + (I - t) U\bigr]
+  \;=\; \mathbb{E}\left[\frac{A_J - t M_J}{D}\right]
+  \;\le\; (B - t)\, \mathbb{E}\left[\frac{M_J}{D}\right].
+\end{equation}
+We lower-bound the left-hand side of~\eqref{eq:upper-step} term by term with an explicit $O(1/n)$ error:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Odd-root ordinary squares ($k \in \{1, 3, 5\}$):} Choose $k$ distinct roots uniformly, then sample the two $q$-vertex arms independently without internal repetition from the $n - k$ vertices outside the roots. For each block $\tau$, conditional on the roots having type $\tau$, the expected inner product equals $\|\mathbb{E}[v_{\tau, L_k} \mid \text{roots}]\|_2^2 \ge 0$. The two arms collide with probability at most $q^2/(n - k)$, and conditional on disjointness the joint sample is uniform injective.
+  \item \emph{Even-root codegree-weighted squares ($k \in \{2, 4\}$):} Choose $k$ distinct roots uniformly, then sample the two $q$-vertex arms and a single vertex $X_7$ \emph{all three independently} from the $n - k$ vertices outside the roots. Conditional on the roots, at least $\delta_2(H) - (k - 2)$ vertices outside the roots extend $\{X_1, X_2\}$ to an edge, so
+  \[
+    \mathbb{P}(I = 1 \mid \text{roots}) - t
+    \;\ge\; \frac{\delta_2(H) - (k - 2)}{n - k} - \frac{\delta_2(H)}{n - 2}
+    \;\ge\; -\frac{k - 2}{n - k}.
+  \]
+  By conditional independence of $X_7$ and $(L_k, R_k)$ given the roots, the expected product factors as $(\mathbb{P}(I = 1 \mid \text{roots}) - t)$ times a nonnegative sum of squared norms bounded above by $L_k^* = \sum_\tau m_\tau \max_f \|v_{\tau, f}\|_2^2 / S^2$. Even when the first factor is slightly negative, the independent expectation is at least $-\frac{k-2}{n-k} L_k^*$. Any collision among the two arms and $X_7$ occurs with probability at most $(q^2 + 2q)/(n - k)$, and conditioning on all $7$ vertices being distinct yields the uniform injective law.
+  \item \emph{Positive marked six-vertex weight ($W$):} Conditioning on all six distinct slots $X_1, \dots, X_6$, at least $\delta_2(H) - 4$ of the remaining $n - 6$ vertices extend $\{X_1, X_2\}$ to an edge. Since $W > 0$ pointwise, $\mathbb{E}_{\mathrm{inj}}[(I - t) W] \ge -4 \max W / (n - 6)$.
+\end{enumerate}
+By Cauchy--Schwarz, $|P_k(L_k, R_k)| \le L_k^*$, and conditioning any random variable bounded in absolute value by $L$ on an event of failure probability $\varepsilon$ changes its expectation by at most $2L\varepsilon$. Summing all error terms yields $\mathbb{E}_{\mathrm{inj}}[P + (I - t)U] \ge -R/(n - 6)$, where
+\[
+  R \;=\; 4\max W + \sum_{k \in \{1, 3, 5\}} 2q^2 L_k^* + \sum_{k \in \{2, 4\}} (k - 2 + 2q^2 + 4q) L_k^*
+\]
+depends solely on the finite certificate. Substituting into~\eqref{eq:upper-step} and dividing by $\mathbb{E}[M_J / D] \ge (\min_J M_J)/D > 0$ gives
+\[
+  t \;\le\; B + \frac{D R}{(n - 6)\min_J M_J}.
+\]
+Letting $n \to \infty$ proves $\gamma(F) \le B$.
+\end{proof}
+
+\section{Exhaustive host enumeration and exact host evaluation}\label{sec:enum}
+
+Every admissible seven-vertex $3$-graph is enumerated from scratch by \texttt{verify\_codegree\_k43.py} without external graph catalogues, verified simultaneously by Burnside's lemma and exact labelled double counting.
+
+\begin{lemma}[Exact seven-vertex catalogues]\label{lem:counts}
+The numbers of labelled admissible $n$-vertex $3$-graphs, total fixed counts $\sum_{p \in S_n} |\operatorname{Fix}(p)|$, and unlabelled isomorphism classes for $F \in \{K_4^{(3)}, C_5^{(3)}\}$ and $n \in \{6, 7\}$ are given exactly by Table~\ref{tab:counts}.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\caption{Exact labelled, fixed-point, and unlabelled isomorphism class counts checked by Burnside's lemma.}\label{tab:counts}
+\small
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+Forbidden $F$ & Order $n$ & Labelled admissible & $\sum_{p \in S_n} |\operatorname{Fix}(p)|$ & Isomorphism classes \\
+\midrule
+$K_4^{(3)}$ & $6$ & $477{,}965$ & $694{,}080$ & $964$ \\
+$K_4^{(3)}$ & $7$ & $6{,}328{,}684{,}392$ & $6{,}529{,}824{,}000$ & $1{,}295{,}600$ \\
+$C_5^{(3)}$ & $6$ & $371{,}229$ & $601{,}200$ & $835$ \\
+$C_5^{(3)}$ & $7$ & $2{,}342{,}442{,}087$ & $2{,}508{,}826{,}320$ & $497{,}783$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Order the $35$ triples of $\{0, \dots, 6\}$ colexicographically (increasing lexicographic order of reversed triples), so the first $20$ bits encode the $6$-vertex deletion $b$ on $\{0, \dots, 5\}$ and the upper $15$ bits encode the link $h$ of vertex $6$. The forbidden masks consist of $\binom{7}{4} = 35$ tetrahedra for $K$ and $7 \cdot 6 \cdot 5 \cdot 4 \cdot 3 / 10 = 252$ cyclic five-cycles for $C$.
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Labelled counts:} Traverse admissible $6$-vertex masks $b$ recursively by adding edges in strictly increasing bit order while maintaining the $2^{15}$-bit integer of allowed links $h$ (clearing supersets of any link requirement triggered when the highest bit of its $6$-vertex footprint is added). Summing popcounts gives the exact labelled $7$-vertex count.
+  \item \emph{Burnside check:} For each non-identity cycle type in $S_n$ ($n \in \{6, 7\}$), \texttt{fixed\_nonidentity} forms the orbits of triples (at most $25$ orbits), projects every forbidden mask to an orbit clause, clears supersets inside a single exact bitset integer, and sums cycle-type multiplicities times fixed counts, verifying exact divisibility by $n!$ to match the class counts in Table~\ref{tab:counts}.
+  \item \emph{Canonical seven-vertex visitation:} First scan all $2^{20}$ six-vertex masks increasingly to list all $964$ (for $K$) or $835$ (for $C$) six-vertex representatives $b$, recording for every admissible six-vertex mask its orbit index and an explicit isomorphism back to $b$, together with $\operatorname{Aut}(b)$ acting on $15$-bit links. For each representative $b$, independently recompute its allowed links via intersecting $2^{15}$-bit periodic masks, then iterate over allowed links $h$ in increasing order. Define the canonical key of a $7$-vertex graph with one distinguished vertex $v$ as the pair (deletion class index of $J - v$, minimum transported link of $v$ under $\operatorname{Aut}$ of that representative). A candidate $(b, h)$ is emitted precisely when $h$ is the minimum of its $\operatorname{Aut}(b)$-orbit and no other deletion $v \in \{0, \dots, 5\}$ achieves a strictly smaller key; if $s$ vertices tie for the minimal key and $a$ automorphisms of $b$ fix $h$, then $|\operatorname{Aut}(J)| = a s$. Summing $7!/(as)$ over all emitted representatives matches both the incremental labelled count and the independent sum over six-vertex representatives, and the emitted count matches the Burnside class count identically.
+\end{enumerate}
+\end{proof}
+
+\subsection{Exact integer evaluation and full-permutation cross-checks}
+Averaging $P_k$ over root permutations in $G_k$ acting simultaneously on both arms preserves $A_J$ and $M_J$ (and preserves $I$ when $k$ is even), multiplying each displayed-type block by $m_\tau$ to yield the average $\bar{P}_k$ over relabellings to $\tau$. For odd $k \in \{1, 3, 5\}$, the numbers of unordered arm splits are $\binom{7}{k}\binom{7-k}{q}/2 = 70, 105, 21$, giving exact integer scaling factors $D/(70 S^2) = 360$, $D/(105 S^2) = 240$, and $D/(21 S^2) = 1200$ on the automorphism-averaged integer inner products.
+
+For the $U$-terms, there are $7\binom{6}{2} = 105$ choices of slot $7$ and marked pair $e$ in the complementary six vertices, with $D/(105 S^2) = 240$. Within each marked six-vertex graph $(J_6, e)$, there are $3$ splits for $k = 2$ ($240/3 = 80$) and $6$ choices for $k = 4$ ($240/6 = 40$). Folding these into one exact integer table indexed by marked six-vertex graphs,
+\[
+  Z(J_6, e) \;=\; 240\, w(J_6, e)
+  + 80 \sum_{\text{$3$ splits}} S^2 \bar{P}_2
+  + 40 \sum_{\text{$6$ choices}} S^2 \bar{P}_4,
+\]
+yields $M_J = \sum_{105} Z(J_6, e)$ and the $IU$-term of $A_J$ as the sum over those pairs with $I = 1$, evaluated via two $8$-bit and $7$-bit subset-sum lookup tables per six-vertex representative.
+
+To rule out any indexing, bit-transport, or symmetry-reduction error, the independent routine \texttt{direct} loops explicitly over all $7! = 5040$ vertex permutations on $20$ hosts per problem (including the catalogue endpoints, the maximizing host, the minimum-denominator host, and $16$ pseudorandomly chosen hosts, each randomly relabelled prior to evaluation), rebuilds every flag from raw edge sets, multiplies by $25200/5040 = 5$, and verifies bit-for-bit equality of all five components $(P_1, P_3, P_5, IU, U)$ against the fast evaluator.
+
+\section{Certificate statistics, proof of Theorem~\ref{thm:main}, and reproducibility}\label{sec:cert}
+
+Both exact integer certificates are stored as zlib-compressed Base64 integer streams (zero executable code) inside the standalone script \texttt{verify\_codegree\_k43.py}. Table~\ref{tab:blocks} lists the exact block counts, row counts, and Gram factor ranks $s_k$, and Table~\ref{tab:extrema} records the extremal host masks, exact unreduced numerators and denominators $(A_J, M_J)$, exhaustive minimum denominators $\min_J M_J$, and counts of negative combined coefficients $Z(J_6, e)$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact certificate block structure for $K_4^{(3)}$ ($35$ blocks, $15{,}954$ rows, $11{,}366$ marked $6$-vertex orbits) and $C_5^{(3)}$ ($39$ blocks, $14{,}060$ rows, $9{,}330$ marked orbits).}\label{tab:blocks}
+\small
+\begin{tabular}{@{}ccrrr@{\qquad}rrr@{}}
+\toprule
+Root size $k$ & Arm size $q$ & Blocks $b_K$ & Rows $r_K$ & Rank $s_K$ & Blocks $b_C$ & Rows $r_C$ & Rank $s_C$ \\
+\midrule
+$1$ & $3$ & $1$ & $7$ & $7$ & $1$ & $8$ & $8$ \\
+$2$ & $2$ & $1$ & $11$ & $8$ & $1$ & $12$ & $8$ \\
+$3$ & $2$ & $2$ & $427$ & $16$ & $2$ & $457$ & $16$ \\
+$4$ & $1$ & $8$ & $416$ & $8$ & $9$ & $450$ & $8$ \\
+$5$ & $1$ & $23$ & $15{,}093$ & $8$ & $26$ & $13{,}133$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exact extremal host statistics across all admissible seven-vertex isomorphism classes.}\label{tab:extrema}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$F$ & Extremal mask $J$ & Exact $A_J$ & Exact $M_J$ & $\min_{J'} M_{J'}$ & Neg.\ $Z$ \\
+\midrule
+$K_4^{(3)}$ & $34268600797$ & $335826266162003920$ & $654277644177209600$ & $284324145354850330$ & $445$ \\
+$C_5^{(3)}$ & $528482430$ & $161772101555178240$ & $446310008139575760$ & $138736939730661720$ & $2121$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bounds follow from Lemma~\ref{lem:lower}. For the upper bounds, exhaustive integer evaluation over all $1{,}295{,}600$ isomorphism classes of $K_4^{(3)}$-free seven-vertex $3$-graphs and all $497{,}783$ isomorphism classes of $C_5^{(3)}$-free seven-vertex $3$-graphs (verified complete by Lemma~\ref{lem:counts}) confirms $M_J > 0$ on every class (with minima listed in Table~\ref{tab:extrema}) and certifies by exact integer cross-multiplication $A_J M_{J^*} \le A_{J^*} M_J$ that the global maxima are attained at the extremal hosts in Table~\ref{tab:extrema}. Reducing those exact integer fractions yields
+\[
+  \frac{335826266162003920}{654277644177209600} \;=\; \frac{4197828327025049}{8178470552215120} \;=\; B_K,
+  \qquad
+  \frac{161772101555178240}{446310008139575760} \;=\; \frac{674050423146576}{1859625033914899} \;=\; B_C.
+\]
+Applying Lemma~\ref{lem:transfer} establishes $\gamma(K_4^{(3)}) \le B_K < 0.513278$ and $\gamma(C_5^{(3)}) \le B_C < 0.362466$.
+\end{proof}
+
+\subsection{Reproducibility and independent verification}
+All bounds, lower-bound finite checks, Burnside enumerations, catalogue double counts, host maximizations, and full-permutation cross-checks are verified end-to-end by the bundled standalone Python 3.10+ standard-library script \texttt{verify\_codegree\_k43.py}, with SHA-256 digest
+\begin{center}
+  \small\texttt{427f41de9d05369938db6128dc58ba9a4e016d31be6d549678c1ad108a2593e0},
+\end{center}
+which enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, contains zero floating-point operations or Python \texttt{assert} statements, and checks every requirement via an explicit \texttt{require} guard raising \texttt{ArithmeticError}. Running
+\begin{verbatim}
+python3 -I -B verify_codegree_k43.py
+python3 -I -B -O verify_codegree_k43.py
+\end{verbatim}
+completes in approximately $2$ minutes $15$ seconds per run with peak resident memory near $164\text{ MiB}$, executing $30{,}602{,}063$ exact checks with $0$ failures.
+
+\begin{thebibliography}{99}
+
+\bibitem{BaloghClemenLidicky2022JLMS}
+J.~Balogh, F.~C.~Clemen, and B.~Lidick\'y, \emph{Hypergraph Tur\'an problems in $\ell_2$-norm}, J. London Math. Soc. \textbf{106} (2022), 2379--2404.
+
+\bibitem{BaloghClemenLidicky2022Survey}
+J.~Balogh, F.~C.~Clemen, and B.~Lidick\'y, \emph{Hypergraph Tur\'an problems in the $\ell_2$-norm}, in \emph{Surveys in Combinatorics 2022}, London Math. Soc. Lecture Note Ser. \textbf{481}, Cambridge Univ. Press, 2022, pp.~21--63, arXiv:2108.10406.
+
+\bibitem{Bucic2026}
+M.~Buci\'c, \emph{Uniform Tur\'an density of the tetrahedron}, arXiv:2609.11802 (2026).
+
+\bibitem{Correia2026Turan}
+T.~Correia, \emph{An exact seven-vertex upper bound below $0.557305$ for Tur\'an's tetrahedron problem}, Zenodo record 25262954 (2026), \url{https://doi.org/10.5281/zenodo.25262954}.
+
+\bibitem{CzygrinowNagle2001}
+A.~Czygrinow and B.~Nagle, \emph{A note on codegree problems for hypergraphs}, Bull. Inst. Combin. Appl. \textbf{32} (2001), 63--69.
+
+\bibitem{FalgasRavry2013}
+V.~Falgas-Ravry, \emph{On the codegree density of $K_4^-$}, arXiv:1307.3395 (2013).
+
+\bibitem{FMPV2015}
+V.~Falgas-Ravry, E.~Marchant, O.~Pikhurko, and E.~R.~Vaughan, \emph{The codegree threshold for $3$-graphs with independent neighborhoods}, SIAM J. Discrete Math. \textbf{29} (2015), 1504--1539, arXiv:1307.0075.
+
+\bibitem{FPVV2023}
+V.~Falgas-Ravry, O.~Pikhurko, E.~R.~Vaughan, and J.~Volec, \emph{The codegree threshold of $K_4^-$}, J. London Math. Soc. \textbf{107} (2023), 1660--1691, arXiv:2112.09396.
+
+\bibitem{JeongEtAl2026}
+G.~Jeong, S.~Park, S.~Im, J.~Lee, and H.~Yang, \emph{A new upper bound for the Tur\'an density of the tetrahedron}, arXiv:2609.27495 (2026).
+
+\bibitem{Keevash2011}
+P.~Keevash, \emph{Hypergraph Tur\'an problems}, in \emph{Surveys in Combinatorics 2011}, London Math. Soc. Lecture Note Ser. \textbf{392}, Cambridge Univ. Press, 2011, pp.~83--139.
+
+\bibitem{KielakEtAl2026}
+B.~Kielak, D.~Kr\'al', A.~Lamaison, X.~Liu, Q.~Shu, and J.~Wu, \emph{The uniform Tur\'an density of the tetrahedron is $1/2$}, arXiv:2609.08336 (2026).
+
+\bibitem{LidickyVolec2026}
+B.~Lidick\'y and J.~Volec, \emph{Solving large SDPs from flag algebra problems}, arXiv:2610.33850 (2026).
+
+\bibitem{LoZhao2018}
+A.~Lo and Y.~Zhao, \emph{Codegree Tur\'an density of complete $r$-uniform hypergraphs}, SIAM J. Discrete Math. \textbf{32} (2018), 1154--1158, arXiv:1801.01393.
+
+\bibitem{PigaSanhuezaSchacht2024}
+S.~Piga, N.~Sanhueza-Matamala, and M.~Schacht, \emph{The codegree Tur\'an density of tight cycles}, arXiv:2408.02588 (2024).
+
+\end{thebibliography}
+
+\end{document}
