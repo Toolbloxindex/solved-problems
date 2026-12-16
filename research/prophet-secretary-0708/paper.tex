@@ -1,0 +1,400 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={A Certified 0.708 Competitive Ratio for the Prophet Secretary Problem via Coupled Arrival-Time Clocks},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={prophet secretary problem, prophet inequality, optimal stopping, random arrival order, online algorithms, exact rational verification}
+}
+
+\title[A Certified 0.708 Competitive Ratio for Prophet Secretary]{A Certified 0.708 Competitive Ratio for the Prophet Secretary Problem via Coupled Arrival-Time Clocks}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 60G40; Secondary 68W27, 90C39, 91B03}
+\keywords{prophet secretary problem, prophet inequality, optimal stopping, random arrival order, online algorithms, exact rational verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite envelope enclosure, longest-path potential recurrence, finite-instance upper-bound dynamic program, rational quadrature check, and small-instance cross-check is independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_prophet\_bounds.py} ($6{,}639{,}788$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that the universal competitive ratio $C_{\mathrm{PS}}$ of the Prophet Secretary problem satisfies $C_{\mathrm{PS}} \ge 177/250 = 0.708$: for every finite collection of independent nonnegative random variables $X_1, \dots, X_n$ with arbitrary known distributions (allowing atoms, ties, and non-vanishing winning probabilities) arriving in uniformly random order with identities revealed upon arrival, the optimal online stopping value is at least $(177/250)\,\mathbb{E}[\max_i X_i]$. This improves the strongest previously known general lower bound ($0.7000149$) by $0.0079851$, closing more than $35\%$ of the remaining gap to the upper bound $0.722637$. For finite supports, an explicit item-specific coupled arrival-time clock selects every item $i$ conditional on every supported value $v$ with probability exactly $(177/250)\,\Pr(i\text{ wins offline} \mid X_i = v)$, avoiding Poisson approximations. We bound the total clock length $T = \int_0^1 w(x)\,dx \le 1$ by combining an exact offline-win measure identity with a single-item schedule response bootstrap and a finite box cover ($312$ empty, $76$ direct, $71$ DAG-potential leaves) over concave aggregate curves. We also include independent zero-float certificates enclosing the recent $250{,}000$-competitor upper-bound instance in $(0.7226367132, 0.7226367133)$, the classical i.i.d.\ constant $\Gamma_*$ in $(0.74544033, 0.74544034)$, and the two-test blind optimum $B_*$ in $(0.675006, 0.675007)$. All numerical steps are verified without floating-point arithmetic by \texttt{verify\_prophet\_bounds.py} ($6{,}639{,}788$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the \emph{Prophet Secretary} problem~\cite{EHLM15}, $n \ge 1$ independent nonnegative random variables $X_1, \dots, X_n$ with known distributions arrive in a uniformly random permutation $\pi \in S_n$. Upon the arrival of item $i$, both its identity $i$ and realized value $X_i$ are observed, and an online gambler must irrevocably decide whether to accept $X_i$ (terminating the process) or reject it forever. Writing $R(X_1, \dots, X_n)$ for the optimal online expected reward, define the universal Prophet Secretary competitive ratio
+\[
+  C_{\mathrm{PS}} := \inf \left\{ \frac{R(X_1, \dots, X_n)}{\mathbb{E}[\max_{1 \le i \le n} X_i]} \right\},
+\]
+where the infimum ranges over all $n \ge 1$ and all independent nonnegative random variables $X_1, \dots, X_n$ with $0 < \mathbb{E}[\max_i X_i] < \infty$.
+
+\begin{theorem}[Universal $0.708$ lower bound for Prophet Secretary]\label{thm:main}
+For every $n \ge 1$ and all independent nonnegative random variables $X_1, \dots, X_n$ with $0 < \mathbb{E}[\max_i X_i] < \infty$, the optimal Prophet Secretary reward satisfies
+\begin{equation}\label{eq:main}
+  R(X_1, \dots, X_n) \ge \frac{177}{250}\,\mathbb{E}\!\left[\max_{1 \le i \le n} X_i\right],
+\end{equation}
+so $C_{\mathrm{PS}} \ge 177/250 = 0.708$. Moreover, when all laws have finite support, there exists a randomized random-order policy that selects each item $i$, conditional on every supported value $v$, with probability \emph{exactly} $(177/250)\,\Pr(i\text{ wins offline} \mid X_i = v)$ under fixed lower-index tie-breaking.
+\end{theorem}
+
+Theorem~\ref{thm:main} holds unconditionally for every finite $n$ with no restriction on point masses, ties, or maximum winning probabilities. Together with our independent zero-float enclosure of an existing finite upper-bound instance (Proposition~\ref{prop:companion}), this pins the universal Prophet Secretary constant to
+\[
+  0.708 \le C_{\mathrm{PS}} < 0.7226367133.
+\]
+
+\subsection{Literature context through 16 December 2026}
+
+Table~\ref{tab:lit} summarizes the state of the art in single-choice random-order and order-selection prophet inequalities through 16 December 2026:
+\begin{itemize}
+  \item \emph{Prophet Secretary lower bounds:} Esfandiari, Hajiaghayi, Liaghat, and Monemizadeh~\cite{EHLM15} introduced the problem and proved $1 - 1/e \approx 0.6321$, improved by Azar, Chiplunkar, and Kaplan~\cite{ACK18} ($1 - 1/e + 1/400$), Correa, Saona, and Ziliotto~\cite{CSZ21} ($0.669$ via blind quantile strategies, with numerical evaluation $0.66975$), Harb~\cite{Har25} ($0.6724$ blind), Chen, Huang, Li, and Tang~\cite{CHLT25} (SODA 2025, $0.688$ for general inputs; $0.694$ under a small-item hypothesis), Feng, Jin, Wu, and Xiang~\cite{FJWX26} ($0.6902$ using only the expected maximum), and Li~\cite{Li26a} (revised 13 December 2026, $140002980161419538579903 / (2 \cdot 10^{23}) > 0.7000149$). Theorem~\ref{thm:main} advances the general guarantee by $+0.0079851$ to $0.708$, closing $35.3\%$ of the remaining gap to $0.722637$.
+  \item \emph{Prophet Secretary upper bounds:} Correa, Saona, and Ziliotto~\cite{CSZ21} proved $\sqrt{3} - 1 \approx 0.73205$ (and a two-test blind ceiling reported as $0.675$), Bubna and Chiplunkar~\cite{BC23} proved $0.7254$, Giambartolomei, Mallmann-Trenn, and Saona~\cite{GMS24} proved $< 0.7235$, and a December 14, 2026 finite construction~\cite{EP26} achieved $< 0.722637$ (independently enclosed in Proposition~\ref{prop:companion}(i) below, with no novelty claim).
+  \item \emph{Free-order (order-selection) prophet inequality:} Following Beyhaghi et al.~\cite{BGLPS21} ($0.6543$), Peng and Tang~\cite{PT22} ($0.7251$), Bubna and Chiplunkar~\cite{BC23} ($0.7258$), and Peng and Tang~\cite{PT26} ($0.74500001$), recent December 2026 preprints~\cite{Li26b} claim sharp equality with the classical i.i.d.\ Hill--Kertz constant $\Gamma_* = 1/(1 + c_*)$~\cite{HK82,Ker86,CFHOV17}, where $\int_0^1 (c_* + y(1 - \log y))^{-1}\,dy = 1$. Proposition~\ref{prop:companion}(ii) certifies $0.74544033 < \Gamma_* < 0.74544034$ (clarifying that the oft-quoted figure $0.745133$ is numerically inaccurate) and gives a self-contained finite-law i.i.d.\ obstruction.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Exact benchmark summary for single-choice random-order and order-selection prophet inequalities through 16 December 2026.}
+\label{tab:lit}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Best lower bound & Best upper bound \\
+\midrule
+Prophet Secretary (general) & $\mathbf{177/250 = 0.708}$ (Theorem~\ref{thm:main}) & $< 0.7226367133$ (Prop.~\ref{prop:companion}, instance~\cite{EP26}) \\
+Prophet Secretary (prior general) & $> 0.7000149$ (Li~\cite{Li26a}) & $< 0.722637$~\cite{EP26} / $< 0.7235$~\cite{GMS24} \\
+Prophet Secretary (blind quantile) & $0.6724$ (Harb~\cite{Har25}) & $< 0.675007$ (Prop.~\ref{prop:companion}, two-test~\cite{CSZ21}) \\
+Free-order (static = adaptive) & $\Gamma_*$ claimed (Dec 2026~\cite{Li26b}) & $\Gamma_* \in (0.74544033, 0.74544034)$ (Prop.~\ref{prop:companion}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Independent exact enclosures of companion benchmarks]\label{prop:companion}
+Without floating-point arithmetic, \texttt{verify\_prophet\_bounds.py} independently certifies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The explicit finite $250{,}001$-item instance of~\cite{EP26} has exact random-order ratio strictly between $0.7226367132$ and $0.7226367133$, whence $C_{\mathrm{PS}} < 722637 / 10^6$.
+  \item The classical i.i.d.\ prophet constant $\Gamma_* = 1/(1 + c_*)$ lies strictly inside $(0.74544033,\ 0.74544034)$ and is an upper bound for both static and adaptive free-order stopping on finite laws.
+  \item The Correa--Saona--Ziliotto~\cite{CSZ21} two-test blind variational optimum $B_* = \sup_\alpha \min(P_\alpha, Q_\alpha)$ lies strictly inside $(0.675006,\ 0.675007)$ (showing the two-test expression exceeds $675/1000$ in the sixth decimal place while certifying the strict upper bound $675007/10^6$).
+\end{enumerate}
+\end{proposition}
+
+\section{Optimal recurrences and reduction to finite laws}\label{sec:finite}
+
+For any remaining subset $S \subseteq \{1, \dots, n\}$, write $T_i(y) := \mathbb{E}[\max(X_i, y)]$. By independence of unused items after any rejection and conditional uniformity of their remaining permutation, the optimal free-order value $V(S)$ and optimal Prophet Secretary value $R(S)$ satisfy $V(\varnothing) = R(\varnothing) = 0$ and
+\begin{equation}\label{eq:dp}
+  V(S) = \max_{i \in S} T_i\bigl(V(S \setminus \{i\})\bigr), \qquad
+  R(S) = \frac{1}{|S|} \sum_{i \in S} T_i\bigl(R(S \setminus \{i\})\bigr).
+\end{equation}
+In free order, fixing a maximizer $i^*(S)$ for each $S$ and following the unique rejection path yields a deterministic static permutation attaining $V(\{1, \dots, n\})$ on every instance, so adaptive and static free-order values coincide instance-wise.
+
+To reduce Theorem~\ref{thm:main} to finitely supported laws, define $X_i^{(m)} := 2^{-m}\lfloor 2^m \min(X_i, m)\rfloor$ for $m \ge 1$. The variables $X_1^{(m)}, \dots, X_n^{(m)}$ are independent, finitely supported, computable locally upon observing $X_i$, and increase almost surely to $X_i$. Applying the optimal random-order policy for $(X_1^{(m)}, \dots, X_n^{(m)})$ to $(X_1, \dots, X_n)$ yields reward at least $R(X_1^{(m)}, \dots, X_n^{(m)}) \ge \gamma\,\mathbb{E}[\max_i X_i^{(m)}]$ (with $\gamma = 177/250$). By monotone convergence, $\mathbb{E}[\max_i X_i^{(m)}] \uparrow \mathbb{E}[\max_i X_i]$, proving~\eqref{eq:main} for all general laws.
+
+\section{Offline-win measure identity and coupled arrival-time clocks}\label{sec:clock}
+
+Assume now that $X_1, \dots, X_n$ ($n \ge 1$) have finite support. Resolve ties in favor of the lower index $i$ (awarding the offline winner even if $\max_i X_i = 0$). For each $i \in \{1, \dots, n\}$, define
+\[
+  b_i(v) := \Pr(i\text{ wins offline} \mid X_i = v), \qquad
+  q_i(s) := \Pr\bigl(b_i(X_i) > s\bigr) \quad (0 \le s \le 1).
+\]
+Each $b_i$ is nondecreasing, each $q_i$ is a right-continuous nonincreasing step function with $q_i(1) = 0$, and $\sum_{i=1}^n \int_0^1 q_i(s)\,ds = \sum_{i=1}^n \mathbb{E}[b_i(X_i)] = 1$.
+
+\begin{lemma}[Exact offline-win measure identity]\label{lem:offline}
+For every continuous piecewise-linear function $H : [0, 1] \to \mathbb{R}$ with $H(0) = 0$,
+\begin{equation}\label{eq:offline}
+  \sum_{i=1}^n \int_0^1 \frac{H(s) - H\bigl((1 - q_i(s)) s\bigr)}{s}\,ds
+  = \int_0^1 \frac{H(y)}{y}\,dy.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Represent $X_i$ in nondecreasing quantile order on $a \in (0, 1)$ and let $b_i[a]$ be its offline winning probability at quantile $a$. Order all labeled support atoms $(i, v)$ from least to most desirable (increasing in $v$, and decreasing in $i$ on ties). Passing across an atom $(i, v)$ occupying quantile interval $(a_{\mathrm{left}}, a_{\mathrm{right}})$ increases the probability that the offline winner has been passed from $a_{\mathrm{left}} b_i(v)$ to $a_{\mathrm{right}} b_i(v)$ by independence. Hence the images of these intervals under $y = a b_i[a]$ partition $[0, 1]$ up to endpoints, meaning that the pushforward of $\sum_i b_i[a]\,da$ under $(i, a) \mapsto a b_i[a]$ is Lebesgue measure on $[0, 1]$. Since $H(y)/y$ is bounded (as $H$ is Lipschitz with $H(0) = 0$),
+\[
+  \int_0^1 \frac{H(y)}{y}\,dy = \sum_{i=1}^n \int_0^1 \frac{H(a b_i[a])}{a}\,da.
+\]
+For each $i$ and almost every $(a, s) \in (0, 1)^2$, the condition $s < b_i[a]$ is equivalent to $a > 1 - q_i(s)$. Integrating $H'(as)$ over this region by Fubini's theorem gives
+\[
+  \int_0^1 \frac{H(s) - H\bigl((1 - q_i(s)) s\bigr)}{s}\,ds
+  = \int_0^1 \int_{1 - q_i(s)}^1 H'(as)\,da\,ds
+  = \int_0^1 \int_0^{b_i[a]} H'(as)\,ds\,da
+  = \int_0^1 \frac{H(a b_i[a])}{a}\,da.
+\]
+Summing over $i = 1, \dots, n$ yields~\eqref{eq:offline}.
+\end{proof}
+
+\subsection{Coupled backward arrival-time clocks}
+
+Fix $\gamma := 177/250$ and $c := 1/\gamma - 1 = 73/177$. For any tuple of strictly increasing continuous schedules $x_i : [0, 1] \to [0, 1]$ with $x_i(0) = 0$, define the aggregate mass curve $G$, the time density $w$, and the required clock length $T$ by
+\begin{equation}\label{eq:GwT}
+  G(x) := \sum_{i=1}^n \int_0^1 q_i(s)\,\mathbf{1}_{\{x_i(s) \le x\}}\,ds, \qquad
+  w(x) := \frac{1}{c + G(x)}, \qquad
+  T := \int_0^1 w(x)\,dx.
+\end{equation}
+We seek a fixed point of the coupled integral-differential system
+\begin{equation}\label{eq:clock}
+  x_i'(s) = \exp\!\left(-\int_s^1 q_i(v)\,w\bigl(x_i(v)\bigr)\,dv\right), \qquad x_i(0) = 0 \qquad (i = 1, \dots, n).
+\end{equation}
+
+\begin{lemma}[Existence, concavity, and exact $\gamma$-proportionality]\label{lem:clock}
+System~\eqref{eq:clock} admits a $C^{1,1}$ solution $(x_1, \dots, x_n)$ whose aggregate curve $G$ is concave and nondecreasing with
+\begin{equation}\label{eq:G_shape}
+  G(0) = 0, \qquad G(1) = 1, \qquad x \le G(x) \le 1 \quad (x \in [0, 1]).
+\end{equation}
+Whenever $T \le 1$, there is an explicit random-order stopping policy selecting each item $i$, conditional on every supported value $v$, with probability exactly $\gamma b_i(v)$, and therefore attaining expected reward exactly $\gamma\,\mathbb{E}[\max_i X_i]$.
+\end{lemma}
+
+\begin{proof}
+Let $m := e^{-1/c} > 0$, and let $\mathcal{K} \subset C([0, 1])^n$ be the compact convex set (under uniform norm) of tuples $x = (x_1, \dots, x_n)$ satisfying $x_i(0) = 0$ and $m(s_2 - s_1) \le x_i(s_2) - x_i(s_1) \le s_2 - s_1$ for $0 \le s_1 \le s_2 \le 1$. Because $0 \le q_i \le 1$ and $0 < w \le 1/c$, the map $\mathcal{F}(x)_i(s) := \int_0^s \exp(-\int_r^1 q_i(v) w(x_i(v))\,dv)\,dr$ maps $\mathcal{K}$ into $\mathcal{K}$. Denote by $s_i(z) := \min(1, x_i^{-1}(z))$ the capped inverse of $x_i$, so $G(z) = \sum_{i=1}^n \int_0^{s_i(z)} q_i(s)\,ds$. If $\|x - \tilde{x}\|_\infty \le \epsilon$, then by the lower slope bound $m$ we have $\|\tilde{s}_i - s_i\|_\infty \le \epsilon/m$, so $\|\tilde{G} - G\|_\infty \le n\epsilon/m$ and each $G$ is $(n/m)$-Lipschitz. Since $w$ is $(1/c^2)$-Lipschitz in $G$, $\mathcal{F}$ is continuous on $\mathcal{K}$. Composing $\mathcal{F}$ with piecewise-linear interpolation on a uniform grid of spacing $1/N$, Brouwer's fixed-point theorem yields an approximate fixed point within distance $1/N$ of its $\mathcal{F}$-image; compactness and continuity produce a true solution of~\eqref{eq:clock} as $N \to \infty$.
+
+At a solution, $x_i'$ is nondecreasing and Lipschitz, so $x_i$ is convex and $C^{1,1}$, its capped inverse $s_i$ is concave and nondecreasing, and $u \mapsto \int_0^u q_i(s)\,ds$ is concave and nondecreasing (since $q_i \ge 0$ is nonincreasing). Summing over $i$ shows that $G$ is concave and nondecreasing with $G(0) = 0$ and $G(1) = \sum_i \int_0^1 q_i(s)\,ds = 1$ (since $x_i(1) \le 1$), giving~\eqref{eq:G_shape}.
+
+Suppose $T \le 1$. Assign items independent arrival times $\tau_i \sim \mathrm{Unif}[0, 1]$ (equivalently, attach the sorted order statistics of $n$ independent $\mathrm{Unif}[0, 1]$ draws to the uniformly random arrival permutation). Run $x$ backwards from $1$ to $0$ via the strictly decreasing time bijection $t(x) := \int_x^1 w(z)\,dz \in [0, T]$. When item $i$ arrives at time $\tau_i = t(x) \le T$, accept it if no prior item was accepted and $b_i(X_i) > s_i(x)$; ignore arrivals after time $T$.
+
+Set $u_i(x) := x_i'(s_i(x))$ for $x \in [0, x_i(1)]$ and $u_i(x) := 1$ for $x \in [x_i(1), 1]$. On $(0, x_i(1))$, $s_i'(x) = 1/u_i(x)$, so differentiating~\eqref{eq:clock} gives $u_i'(x) = u_i(x) \cdot q_i(s_i(x)) w(x) s_i'(x) = q_i(s_i(x)) w(x)$ almost everywhere; on $(x_i(1), 1)$ both sides vanish since $q_i(1) = 0$. Because $u_i(1) = 1$,
+\[
+  1 - u_i(x) = \int_x^1 q_i(s_i(z)) w(z)\,dz = \int_0^{t(x)} \Pr\bigl(b_i(X_i) > s_i(x(\tau))\bigr)\,d\tau
+\]
+is the exact probability that item $i$ qualifies before time $t(x)$. Hence $u_i(x)$ is the exact probability that item $i$ does not qualify in $[0, t(x)]$. Moreover,
+\[
+  \frac{d}{dx} \log \prod_{i=1}^n u_i(x) = \sum_{i=1}^n \frac{q_i(s_i(x)) w(x)}{u_i(x)} = w(x) \sum_{i=1}^n q_i(s_i(x)) s_i'(x) = w(x) G'(x) = \frac{d}{dx}\log\bigl(c + G(x)\bigr)
+\]
+almost everywhere, and at $x = 1$ both $\prod_i u_i(1)$ and $(c + G(1))/(c + 1)$ equal $1$; thus $\prod_{i=1}^n u_i(x) = (c + G(x))/(c + 1) = \gamma / w(x)$. Conditional on $X_i = v$, item $i$ qualifies at $\tau_i = t(x)$ if and only if $x < x_i(b_i(v))$, and no other item qualifies earlier with probability $\prod_{j \ne i} u_j(x) = \gamma / (w(x) u_i(x))$. Integrating over $d\tau_i = w(x)\,dx$ yields
+\[
+  \Pr(i\text{ selected} \mid X_i = v)
+  = \int_0^{x_i(b_i(v))} \frac{\gamma}{w(x) u_i(x)} w(x)\,dx
+  = \gamma \int_0^{x_i(b_i(v))} s_i'(x)\,dx
+  = \gamma b_i(v). \qedhere
+\]
+\end{proof}
+
+Note that the clock rule establishes existence of a policy achieving exact $\gamma$-proportionality on finite laws; for the expected-reward objective~\eqref{eq:main}, the deterministic dynamic program~\eqref{eq:dp} is optimal and therefore attains at least $(177/250)\,\mathbb{E}[\max_i X_i]$. It remains to prove $T \le 1$ for every concave aggregate curve $G$ satisfying~\eqref{eq:G_shape}.
+
+\section{Single-item schedule response and potential reduction}\label{sec:response}
+
+Suppose $L : [0, 1] \to (0, \infty)$ is nonincreasing and Lipschitz with $L \le w$, and $\ell, U : [0, 1] \to (0, \infty)$ are step functions with $\ell \le w \le U$. Put $W := \ell U$ and $A(x) := \int_0^x W(z)\,dz$. Dividing $(w - \ell)(w - U) \le 0$ by $w$ gives $w \le \ell + U - W/w = \ell + U - W(c + G)$. Integrating over $[0, 1]$ and applying $\int_0^1 W G = \sum_i \int_0^1 q_i(t)(A(1) - A(x_i(t)))\,dt = A(1) - \sum_i \int_0^1 q_i(t) A(x_i(t))\,dt$ yields
+\begin{equation}\label{eq:T_decomp}
+  T \le \int_0^1 \bigl(\ell + U - (1 + c) W\bigr)\,dx + \sum_{i=1}^n \int_0^1 q_i(t) A\bigl(x_i(t)\bigr)\,dt.
+\end{equation}
+
+Fix a single item's nonincreasing step function $q = q_i$. For each $s \in [0, 1]$, define the operator $\Phi_s(z)(t) := \int_0^t \exp(-\int_r^s q(v) L(z(v))\,dv)\,dr$ on $[0, s]$. Because $L$ is nonincreasing, $\Phi_s$ is order-preserving; iterating from $z^{(0)}(t) = t$ produces a decreasing sequence bounded below by $e^{-\|L\|_\infty} t$, converging by dominated convergence to the maximal fixed point $z_s \le \mathrm{id}$ of
+\begin{equation}\label{eq:zs}
+  z_s(t) = \int_0^t \exp\!\left(-\int_r^s q(v) L\bigl(z_s(v)\bigr)\,dv\right) dr \qquad (0 \le t \le s).
+\end{equation}
+Since $w \ge L$, $x_i$ is a subsolution of~\eqref{eq:zs} at $s = 1$, so $x_i \le z_1$. Likewise, for $s' > s$, $z_{s'}|_{[0, s]}$ is a subsolution at $s$, so $z_{s'}(t) \le z_s(t)$ for all $t \le s$.
+
+Define $J(s) := \int_0^s q(t) A(z_s(t))\,dt$. Then $J(0) = 0$ and, for $s' > s$, monotonicity $z_{s'} \le z_s$ and $A \le A(1)$ imply $J(s') - J(s) \le A(1)(s' - s)$, so $s \mapsto A(1) s - J(s)$ is nondecreasing. By Lebesgue's theorem for monotone functions, $J'$ exists and is integrable almost everywhere and
+\begin{equation}\label{eq:J_int}
+  \int_0^1 q(t) A\bigl(x_i(t)\bigr)\,dt \le J(1) \le \int_0^1 J'(s)\,ds.
+\end{equation}
+
+\begin{lemma}[Single-item response bootstrap]\label{lem:response}
+Set $R_X(y) := \int_y^X L(v)\,dv$,
+\begin{align*}
+  Y_k(X) &:= \int_0^X y^2\bigl(-L'(y)\bigr) R_X(y)^k\,dy \quad (k = 0, 1), \\
+  M_k(X) &:= \int_0^X R_X(y)^k\,dy, \qquad
+  F_k(X) := \int_0^X y W(y) R_X(y)^k\,dy.
+\end{align*}
+For almost every $s \in (0, 1)$ with $p := q(s) > 0$, writing $X := z_s(s)$ and $\rho := \frac{p}{X}(Y_0(X) + p Y_1(X))$, we have $\rho < 1$ and
+\begin{equation}\label{eq:response_bounds}
+  s \ge \sum_{k=0}^8 p^k M_k(X), \qquad
+  \frac{J'(s)}{p} \le A(X) - \frac{p L(X)}{1 - \rho} \sum_{k=0}^8 p^k F_k(X).
+\end{equation}
+If $q(s) = 0$, then $J'(s) \le 0$.
+\end{lemma}
+
+\begin{proof}
+Restrict to interior points $s \in (0, 1)$ where $J'(s)$ exists and is finite, $q$ is continuous at $s$, and $z_{s+h} \to z_s$ uniformly on $[0, s]$ as $h \downarrow 0$. The third property holds outside a null set because for each rational $t \in \mathbb{Q} \cap [0, 1]$, the monotone map $s \mapsto z_s(t)$ has at most countably many discontinuities, and pointwise convergence on a dense set implies uniform convergence by the uniform $1$-Lipschitz bound.
+
+If $p = q(s) = 0$, monotonicity of $z_{s+h} \le z_s$ and continuity of $q$ give $J'(s) \le 0$. Assume $p > 0$, and write $z := z_s$, $X := z(s)$, and $u(y) := z'(z^{-1}(y))$ on $[0, X]$. Differentiating~\eqref{eq:zs} gives $u(X) = 1$ and $u'(y) = q(z^{-1}(y)) L(y) \ge p L(y)$ a.e.\ (since $q$ is nonincreasing), whence
+\begin{equation}\label{eq:u_bound}
+  0 < u(y) \le 1 - p R_X(y), \qquad s = \int_0^X \frac{dy}{u(y)}.
+\end{equation}
+Fix any sequence $h_m \downarrow 0$ and define the Borel nonnegative function $D(t) := \liminf_{m \to \infty} (z_s(t) - z_{s+h_m}(t))/h_m$ on $[0, s]$. For $r \le s$,
+\[
+  d_h(r) := \int_s^{s+h} q(v) L\bigl(z_{s+h}(v)\bigr)\,dv + \int_r^s q(v)\bigl(L(z_{s+h}(v)) - L(z(v))\bigr)\,dv \ge 0
+\]
+satisfies $d_h \to 0$ uniformly and $z(t) - z_{s+h}(t) = \int_0^t z'(r)(1 - e^{-d_h(r)})\,dr$. Since $z^{-1}$ is Lipschitz, $L$ is differentiable at $z(v)$ for a.e.\ $v \in [0, s]$, where $\liminf_{m \to \infty} (L(z_{s+h_m}(v)) - L(z(v)))/h_m \ge (-L'(z(v))) D(v)$ (interpreting $0 \cdot \infty = 0$). Applying Fatou's lemma twice and Fubini's theorem on $0 \le r \le \min(t, v) \le s$ gives
+\begin{equation}\label{eq:D_int}
+  D(t) \ge p L(X) z(t) + \int_0^s \min\bigl(z(t), z(v)\bigr)\,q(v)\bigl(-L'(z(v))\bigr) D(v)\,dv.
+\end{equation}
+Since $\min(z(t), z(v)) \ge z(t) z(v) / X$, substituting any bound $D(v) \ge d\,z(v)$ into~\eqref{eq:D_int}, changing variable $y = z(v)$ ($dv = dy/u(y)$), and using $q(v) \ge p$ and $1/u(y) \ge 1 + p R_X(y)$ from~\eqref{eq:u_bound} yields
+\[
+  D(t) \ge z(t)\bigl(p L(X) + d \rho\bigr).
+\]
+Starting from $d_0 = 0$ yields $D(t) \ge p L(X) z(t) \sum_{j=0}^m \rho^j$ for every $m \ge 0$. On the other hand, applying Fatou's lemma to the nonnegative old-part loss in $(J(s + h_m) - J(s))/h_m$ (noting the finitely many corners of $A$ have null $z$-preimage) yields
+\begin{equation}\label{eq:J_prime}
+  J'(s) \le p A(X) - \int_0^s q(t) W\bigl(z(t)\bigr) D(t)\,dt.
+\end{equation}
+Because $s > 0$, $p > 0$, $L(X) > 0$, $W > 0$, and $z(t) > 0$ on $(0, s]$, we have $\int_0^s q(t) W(z(t)) z(t)\,dt > 0$. Since $J'(s)$ is finite, $\rho < 1$ is forced, and letting $m \to \infty$ gives $D(t) \ge \frac{p L(X)}{1 - \rho} z(t)$. Expanding $1/u(y) \ge (1 - p R_X(y))^{-1} \ge \sum_{k=0}^8 p^k R_X(y)^k$ in~\eqref{eq:u_bound} and~\eqref{eq:J_prime} (using $q(t) \ge p$ and $dt = dy/u(y)$) proves~\eqref{eq:response_bounds}.
+\end{proof}
+
+Now suppose that for a given envelope $(L, \ell, U)$ we exhibit a continuous piecewise-linear potential $H : [0, 1] \to \mathbb{R}$ with $H(0) = 0$ such that
+\begin{equation}\label{eq:H_test}
+  J'(s) \le \frac{H(s) - H\bigl((1 - p) s\bigr)}{s}
+\end{equation}
+whenever $(s, p, X)$ satisfies~\eqref{eq:response_bounds} (and $p = 0$ gives $0$ on the right-hand side). Summing~\eqref{eq:J_int} and~\eqref{eq:H_test} over $i = 1, \dots, n$ inside~\eqref{eq:T_decomp} and applying Lemma~\ref{lem:offline} collapses the $n$-item sum into a single dimension-free scalar certificate:
+\begin{equation}\label{eq:master_T}
+  T \le \int_0^1 \bigl(\ell + U - (1 + c) W\bigr)\,dx + \int_0^1 \frac{H(y)}{y}\,dy.
+\end{equation}
+
+\section{Exact integer box cover and DAG potential certificate}\label{sec:cert}
+
+We certify $T \le 1$ across all concave nondecreasing curves $G$ satisfying~\eqref{eq:G_shape} by partitioning the values $(G(1/10), G(3/10), G(6/10))$ into $9 \cdot 7 \cdot 4 = 252$ closed decimal boxes covering $[1/10, 1] \times [3/10, 1] \times [6/10, 1]$ (with exact boundary constraints $G(0) = 0, G(1) = 1$) and refining any box whose bound exceeds $1$.
+
+\subsection{Concave envelopes on a grid of mesh \texorpdfstring{$1/N$}{1/N}}
+
+For any box of closed value intervals $[l_r, u_r]$ at knots $a_r \in \{0, 1/10, 1/5, 3/10, 6/10, 1\}$ aligned to a grid $x_i = i/N$ ($10 \mid N$), concavity and monotonicity of $G$ imply for every pair of knots $a < b$ with intervals $[l, u]$ and $[v, w_0]$ that: (i) on $[a, b]$, $G$ lies above the chord through $(a, l)$ and $(b, v)$; (ii) on $[0, a]$, $G$ lies below the line through $(a, u)$ of slope $\max(0, (v - u)/(b - a))$; and (iii) on $[b, 1]$, $G$ lies below the line through $(b, w_0)$ of slope $\max(0, (w_0 - l)/(b - a))$. Taking the pointwise maximum $g_-$ of the lower chords (and $0$) and the pointwise minimum $g_+$ of the upper lines (and $1$) produces valid envelopes $g_- \le G \le g_+$. Because each interior knot pairs its left and right upper lines at the same upper endpoint $u_r$, $g_+$ is continuous, nondecreasing, and piecewise linear, so $L := 1/(c + g_+)$ is positive, Lipschitz, and nonincreasing. If $g_-(x_i) > g_+(x_i)$ at any grid point, the box is certified empty.
+
+With integer scale $S := 10^{12}$, \texttt{envelopes} evaluates all lines exactly over a common denominator and stores $L_i := \lfloor S L(x_i) \rfloor$ and $U_i := \lceil S / (c + g_-(x_i)) \rceil$. On each cell $[x_i, x_{i+1}]$, we take constant step values $\ell = L_{i+1}/S \le w(x) \le U_i/S = U$ and $W_i = L_{i+1} U_i / S^2$. If $\sum_{i=0}^{N-1} U_i < N S$, then $T \le \int_0^1 U < 1$ directly.
+
+\subsection{Outward moment enclosures and longest-path potential}
+
+Otherwise, on each cell $[x_i, x_{i+1}]$, \texttt{bound\_time} computes an upward-rounded upper bound for $A(x_{i+1}) \ge A(X)$, lower bound $L_{i+1}/S \le L(X)$, and downward-rounded lower bounds for $M_k(x_i), F_k(x_i), Y_0(x_i), Y_1(x_i)$ via the exact recurrences
+\[
+  M_k(X) = k \int_0^X L(r) M_{k-1}(r)\,dr, \qquad
+  F_k(X) = k \int_0^X L(r) F_{k-1}(r)\,dr, \qquad
+  Y_1(X) = \int_0^X L(r) Y_0(r)\,dr,
+\]
+using $x_i^2(L(x_i) - L(x_{i+1})) \ge x_i^2 \max(0, L_i - L_{i+1} - 1)/S$ (accounting for floor rounding on $L_{i+1}$) for $Y_0$, and dividing the old $Y_k(x_i)$ lower bounds by $x_{i+1}$ to lower-bound $Y_k(X)/X$.
+
+Partition $[0, 1]$ in $p$ using a symmetric grid of denominator $Q = 10{,}000$ concentrated near $0$ and $1$. For each lower grid endpoint $p_0$, Horner evaluation with downward rounding gives valid lower bounds $m_0$ for $\sum_{k=0}^8 p^k M_k(X)$, $r_0 < 1$ (checked explicitly) for $\rho$, and $\sum_{k=0}^8 p^k F_k(X)$ valid for all $p \ge p_0$. Storing the resulting upper bound on $J'(s)/p$ at index $\lfloor N m_0 \rfloor$ (breaking once $\lfloor N m_0 \rfloor > N$) and taking prefix maxima builds tables $B_{p_0, j}$ ($0 \le j \le N$) in units of $1/S$.
+
+Define integer node values $h_0 := 0$ and, for $j = 1, \dots, N$,
+\begin{equation}\label{eq:dag}
+  h_j := \max_{1 \le d \le j} \bigl\{ h_{j - d} + d\,B_{p_0(j, d),\, j} \bigr\},
+\end{equation}
+where $[p_0(j, d), p_1(j, d)]$ is the first probability-grid interval satisfying $d \le 2 + \lfloor (j + 1) p_1 \rfloor$, and let $H$ linearly interpolate $H(j/N) := h_j / (N S)$.
+
+\begin{lemma}[Soundness of the integer DAG potential]\label{lem:dag}
+The piecewise-linear potential $H$ defined by~\eqref{eq:dag} satisfies~\eqref{eq:H_test} for every real triple $(s, p, X)$ obeying~\eqref{eq:response_bounds}.
+\end{lemma}
+
+\begin{proof}
+Put $r := (1 - p) s$, draw $U \sim \mathrm{Unif}(0, 1)$, and set $J := \lfloor N s + U \rfloor$ and $K := \lfloor N r + U \rfloor$. Then $K \le J$, $\mathbb{E}[H(J/N)] = H(s)$, $\mathbb{E}[H(K/N)] = H(r)$, and $\mathbb{E}[J - K] = N(s - r) = N p s$. Let $d := J - K \ge 0$. If $d = 0$, then $H(J/N) - H(K/N) = 0 = (d/N)(J'(s)/p)$. If $d \ge 1$, then $J \ge \lfloor N s \rfloor \ge \lfloor N m_0 \rfloor$, $N s < J + 1$, and
+\[
+  d = \lfloor N s + U \rfloor - \lfloor N r + U \rfloor < (N s + U) - (N r + U - 1) = N p s + 1 < (J + 1) p + 1.
+\]
+Thus $d \le 1 + \lfloor (J + 1) p \rfloor$. Any probability interval strictly preceding $[p_0(J, d), p_1(J, d)]$ had $d > 2 + \lfloor (J + 1) p_{\mathrm{prev}} \rfloor \ge 1 + (J + 1) p_{\mathrm{prev}}$, forcing $p_0(J, d) \le p$. By prefix monotonicity of $B$, $B_{p_0(J, d), J}/S \ge J'(s)/p$, so~\eqref{eq:dag} gives $H(J/N) - H(K/N) \ge (d/N)(J'(s)/p)$. Taking expectations over $U$ and dividing by $s$ yields~\eqref{eq:H_test}.
+\end{proof}
+
+Finally, on $[0, 1/N]$, $H(y)/y$ is constant and integrates to $h_1/(N S)$; on each subsequent cell $[(j-1)/N, j/N]$ ($j \ge 2$), $H(y)/y = \alpha + \beta/y$ is either convex ($\beta \ge 0$) or concave ($\beta \le 0$), so its cell integral is bounded above by the maximum of its midpoint value $(h_{j-1} + h_j)/((2j-1)NS)$ and its trapezoidal average $(j h_{j-1} + (j-1) h_j)/(2 j(j-1)NS)$, both rounded upward in \texttt{bound\_time}.
+
+\subsection{Subdivision result}
+
+Routine \texttt{lower\_certificate} tests each initial box at $N = 1100$; any failing box is bisected into $8$ closed subboxes at $N = 1300$; any still-failing box is split across $16$ intervals of width $1/20$ covering $G(1/5) \in [1/5, 1]$ at $N = 2000$; and any remaining box is tested at $N = 3600$ (raising \texttt{ArithmeticError} if any box fails). The exact replay finds $312$ empty boxes, $76$ direct certificates, $71$ potential certificates, and $19$ refinements, with maximum potential clock bound
+\[
+  T \le \frac{1274056706697150694841636611}{1274400000000000000000000000} \approx 0.9997306236 < 1.
+\]
+Combined with Lemmas~\ref{lem:offline}, \ref{lem:clock}, \ref{lem:response}, and~\ref{lem:dag} and Section~\ref{sec:finite}, this completes the proof of Theorem~\ref{thm:main}.
+
+\section{Companion benchmark certificates}\label{sec:companion}
+
+For completeness and independent auditing, \texttt{verify\_prophet\_bounds.py} also certifies Proposition~\ref{prop:companion}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Finite Prophet Secretary upper bound:} Taking $n = 250{,}000$ identical competitors $Y$ (paying $n^2$ with probability $n^{-3}$ and $32$ intermediate levels $x_j/10^5$ with probability $r_j/(10^5 n)$ from~\cite[Table~3]{EP26}) plus one deterministic offer $a = 82221/10^5$, the exact recurrence~\eqref{eq:dp} reduces to $A_0 = 0$, $B_0 = a$, $A_k = P(A_{k-1})$, $B_k = (k P(B_{k-1}) + \max(a, A_k))/(k + 1)$ ($P(y) = \mathbb{E}[\max(y, Y)]$), and $\mathbb{E}[\max] = D = a + \sum (v - u)(1 - \Pr(Y < v)^n)$. Monotone outward integer rounding at precision $10^{-36}$ (cross-checked against exact unrounded \texttt{Fraction} DP at $n = 2, 5, 11, 23$) certifies $0.7226367132 < B_n / D < 0.7226367133 < 0.722637$.
+  \item \emph{Classical i.i.d.\ constant $\Gamma_*$:} Putting $f(y) := y(1 - \log y)$, $D(x) := c_* + f(x)$ ($\int_0^1 D(x)^{-1}\,dx = 1$), $A := (\int_0^1 D(x)^{-2}\,dx)^{-1}$, $v(x) := A \int_0^x D(y)^{-2}\,dy$, $g(v(x)) := A/D(x)$, and $\lambda(v(x)) := -\log x$, taking $n$ i.i.d.\ maxima of a $[0, 1]$ draw with CDF $\exp(-\lambda(u)/n)$ and a jackpot $n^2$ with probability $g(1)/n^3$ yields $a_n \to 1$ and $\mathbb{E}[\max] \to 1 + c_*$ (using $(x/D(x))' = (c_* + x)/D(x)^2$), persisting under $1/n$-grid discretization to finite laws. Substituting $y = b e^{-z}$ and applying outward-rounded Simpson quadrature on $24 \cdot 512$ panels (fourth-derivative bound $150$, explicit tail beyond $z = 24$) certifies $0.74544033 < \Gamma_* < 0.74544034$.
+  \item \emph{Blind two-test optimum $B_*$:} For any nonincreasing quantile profile $\alpha : [0, 1] \to [0, 1]$, put $P_\alpha := 1 - \int_0^1 \alpha(t)\,dt$ and $Q_\alpha := \int_0^1 \exp(\int_0^t \log \alpha(v)\,dv)\,dt$. Defining $\beta$ via $t = \int_{\beta(t)}^b (c_b + f(y))^{-1}\,dy$ with $b = 82067101/10^8$, $k = (c_b + f(b))^{-1}$, and applying AM--GM to $\alpha/\beta$ on $[0, t]$ yields $Q_\alpha + k P_\alpha \le Q_\beta + k P_\beta$ for all $\alpha$ (and mixtures thereof). Quadrature brackets $c_b \in (0.23293539, 0.23293540)$ and $0.675006 < B_* < 0.675007$.
+\end{enumerate}
+
+\section{Reproducibility and standalone verification}\label{sec:verify}
+
+All numerical certificates and finite-instance cross-checks are verified without floating-point literals, true integer divisions, or \texttt{assert} statements by the bundled standalone standard-library script \texttt{verify\_prophet\_bounds.py} (SHA-256 digest \texttt{d3dfe592382afc5f\allowbreak e50525cf5a8eda41\allowbreak ef48ccacd759ad93\allowbreak c05907ad84313851}). On Linux with Python 3.10 or later, run
+\begin{center}
+  \texttt{python3 -I -B verify\_prophet\_bounds.py}\\
+  \texttt{python3 -I -B -O verify\_prophet\_bounds.py}
+\end{center}
+The script enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup and checks every step via explicit \texttt{require} calls raising \texttt{ArithmeticError}. Independent replay on Linux (Python 3.14.4) passed all $6{,}639{,}788$ exact checks with $0$ failures in $33.54$\,s (normal, peak RSS $25{,}948$\,KiB) and $33.69$\,s (\texttt{-O}, peak RSS $25{,}540$\,KiB). In addition, independent Picard-iteration solvers of~\eqref{eq:clock} on diverse discrete instances with large atoms, ties, zeros, and rare jackpots directly confirmed Lemma~\ref{lem:offline}, exact $(177/250)\,b_i(v)$ selection probabilities, and $T \in [0.9437, 0.9647] < 1$.
+
+\begin{thebibliography}{99}
+
+\bibitem{ACK18}
+Y.~Azar, A.~Chiplunkar, and H.~Kaplan, \emph{Prophet secretary: surpassing the $1 - 1/e$ barrier}, in \emph{Proceedings of EC 2018}, 303--318, \href{https://arxiv.org/abs/1711.01834}{arXiv:1711.01834}.
+
+\bibitem{BGLPS21}
+H.~Beyhaghi, N.~Golrezaei, R.~Paes Leme, M.~P\'al, and B.~Sivan, \emph{Improved revenue bounds for posted-price and second-price mechanisms}, Oper. Res. \textbf{69} (2021), 1805--1822.
+
+\bibitem{BC23}
+A.~Bubna and A.~Chiplunkar, \emph{Apostrophe and order-selection prophet inequalities}, in \emph{Proceedings of EC 2023}, \href{https://arxiv.org/abs/2211.04145}{arXiv:2211.04145}.
+
+\bibitem{CHLT25}
+Y.~Chen, Z.~Huang, E.~Li, and Z.~G.~Tang, \emph{Prophet secretary beyond $0.688$}, in \emph{Proceedings of SODA 2025}, \href{https://arxiv.org/abs/2411.01191}{arXiv:2411.01191}.
+
+\bibitem{CFHOV17}
+J.~Correa, P.~Foncea, R.~Hoeksma, T.~Oosterwijk, and T.~Vredeveld, \emph{Posted price mechanisms for a random stream of customers}, in \emph{Proceedings of EC 2017}, 169--186.
+
+\bibitem{CSZ21}
+J.~Correa, R.~Saona, and B.~Ziliotto, \emph{Prophet secretary through blind strategies}, Math. Program. \textbf{190} (2021), 483--521.
+
+\bibitem{EHLM15}
+H.~Esfandiari, M.~Hajiaghayi, V.~Liaghat, and M.~Monemizadeh, \emph{Prophet secretary}, SIAM J. Discrete Math. \textbf{31} (2017), 1685--1701, \href{https://arxiv.org/abs/1507.01155}{arXiv:1507.01155}.
+
+\bibitem{FJWX26}
+Y.~Feng, B.~Jin, H.~Wu, and W.~Xiang, \emph{Prophet secretary with only the expected maximum}, \href{https://arxiv.org/abs/2610.24711}{arXiv:2610.24711} (October 2026).
+
+\bibitem{GMS24}
+G.~Giambartolomei, F.~Mallmann-Trenn, and R.~Saona, \emph{Prophet inequalities: separating random order from order selection}, \href{https://arxiv.org/abs/2304.04024}{arXiv:2304.04024} (v6, November 2024).
+
+\bibitem{Har25}
+E.~Harb, \emph{New prophet inequalities via Poissonization and sharding}, in \emph{Proceedings of SODA 2025}, \href{https://arxiv.org/abs/2307.00971}{arXiv:2307.00971}.
+
+\bibitem{HK82}
+T.~P.~Hill and R.~P.~Kertz, \emph{Comparisons of stop rule and supremum expectations of i.i.d.\ random variables}, Ann. Probab. \textbf{10} (1982), 336--345.
+
+\bibitem{Ker86}
+R.~P.~Kertz, \emph{Stop rule and supremum expectations of i.i.d.\ random variables: a complete comparison by conjugate duality}, J. Multivariate Anal. \textbf{19} (1986), 88--112.
+
+\bibitem{Li26a}
+D.~Li, \emph{Breaking $0.70$ in prophet secretary using only the mean: a simple two-stage running-max algorithm and precommitted limits}, \href{https://arxiv.org/abs/2611.40741}{arXiv:2611.40741v2} (13 December 2026).
+
+\bibitem{Li26b}
+D.~Li, \emph{Sharp free-order prophet inequality}, \href{https://arxiv.org/abs/2612.23684}{arXiv:2612.23684v1} (15 December 2026).
+
+\bibitem{PT22}
+B.~Peng and Z.~G.~Tang, \emph{Order selection prophet inequality: from threshold optimization to arrival time design}, in \emph{Proceedings of FOCS 2022}, 171--178, \href{https://arxiv.org/abs/2204.01425}{arXiv:2204.01425}.
+
+\bibitem{PT26}
+B.~Peng and Z.~G.~Tang, \emph{Allocation kernels for order selection prophet inequality}, \href{https://arxiv.org/abs/2610.34892}{arXiv:2610.34892} (October 2026).
+
+\bibitem{EP26}
+Evidence Press, \emph{Prophet secretary upper bound} (v0.1.0-candidate), Zenodo \href{https://doi.org/10.5281/zenodo.25213527}{10.5281/zenodo.25213527} (14 December 2026).
+
+\end{thebibliography}
+
+\end{document}

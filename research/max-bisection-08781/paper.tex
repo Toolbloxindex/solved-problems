@@ -1,0 +1,287 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\OPT}{OPT}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\He}{He}
+
+\hypersetup{
+  pdftitle={A Certified 0.8781 Approximation Algorithm for Weighted Max-Bisection via Zero-Sum Nonlinear Bias Interpolation},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Max-Bisection, semidefinite programming, global correlation rounding, Gaussian threshold rounding, Borell noise stability, exact rational verification}
+}
+
+\title[A Certified 0.8781 Approximation for Weighted Max-Bisection]{A Certified 0.8781 Approximation Algorithm for Weighted Max-Bisection via Zero-Sum Nonlinear Bias Interpolation}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 90C22, 05C70, 60G15}
+\keywords{Max-Bisection, semidefinite programming, global correlation rounding, Gaussian threshold rounding, Borell noise stability, exact rational verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite bivariate Gaussian box certificate, Hermite-series error radius, unscaled rational leaf replay, Goemans--Williamson critical-angle enclosure, independent Plackett quadrature cross-check, and common-linear-mean obstruction is independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_max\_bisection.py} ($165{,}381$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We present a randomized polynomial-time approximation algorithm for weighted Max-Bisection achieving expected cut weight at least $(8781/10000)\,\OPT = 0.8781\,\OPT$ on every finite undirected even-order graph with nonnegative edge weights. This improves the thirteen-year-old $0.8776$ guarantee of Austrin, Benabbas, and Georgiou (SODA 2013 / TALG 2016) by $+0.0005$, closing more than $51.69\%$ of the remaining gap to the Goemans--Williamson constant $\alpha_{\mathrm{GW}} \approx 0.8785672$ while respecting the Brakensiek--Huang--Potechin--Zwick (SODA 2026) decorrelated basic-SDP integrality gap below $0.87853$. The key mechanism is a single instance-wide interpolation parameter $\lambda \in [0, 1]$ mixing two asymmetric piecewise-linear bias maps $F(u) = \frac{399}{500} u + h(u)$ and $-F(-u)$ so that the rounded Gaussian means sum to zero identically. Using one common $\lambda$ across all vertices makes the disagreement probability concave in $\lambda$ for every negatively correlated pair, reducing that regime to endpoint verification, while positively correlated opposite-sign pairs are certified via log-concavity of $\exp(-a(z)^2/2)$ and quadratic Bernstein envelopes. We certify the pointwise edge factor $1756201/2000000 = 0.8781005$ over all feasible triples via $2{,}825$ negative and $17{,}373$ positive boxes independently replayed in unscaled exact rational arithmetic, give a self-contained polynomial-time rational Sherali--Adams/PSD conditioning and finite-random-bits implementation, and prove via a Borell semigroup argument that no common-linear-mean mixture can achieve $0.87385$. All numerical steps are verified without floats by \texttt{verify\_max\_bisection.py} ($165{,}381$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Given a finite undirected graph $G = (V, E)$ on an even number of vertices $n = |V|$ with nonnegative edge weights $w_e \ge 0$, the \emph{Max-Bisection} problem asks for a partition $V = S_+ \sqcup S_-$ with $|S_+| = |S_-| = n/2$ maximizing the total weight of crossing edges. Starting from Frieze and Jerrum~\cite{FJ97} ($0.6514$), Ye~\cite{Ye01} ($0.699$), Halperin and Zwick~\cite{HZ02} ($0.7016$), and Feige and Langberg~\cite{FL06} ($0.7027$), Raghavendra and Tan~\cite{RT12} introduced global correlation rounding on Sherali--Adams/Lasserre hierarchies to reach $0.85 - \delta$, and Austrin, Benabbas, and Georgiou~\cite{ABG16} (SODA 2013 / TALG 2016) established the benchmark approximation ratio $0.8776$ (with numerical claim $0.87765366$ and smoothed factor $0.87762$). Under the Unique Games Conjecture, no polynomial-time algorithm can beat the Goemans--Williamson Max-Cut constant $\alpha_{\mathrm{GW}} \approx 0.8785672$~\cite{GW95,KKMO07} (by taking two disjoint copies of a Max-Cut instance). Recently, Brakensiek, Huang, Potechin, and Zwick~\cite{BHPZ26} (SODA 2026) proved an unconditional integrality gap strictly below $0.87853$ for the decorrelated basic SDP with triangle constraints, ruling out $\alpha_{\mathrm{GW}}$ via basic-SDP correlation rounding alone.
+
+\begin{theorem}[Certified $0.8781$ approximation for weighted Max-Bisection]\label{thm:main}
+For every finite undirected even-order graph $G = (V, E)$ with nonnegative rational edge weights, there is a randomized polynomial-time algorithm outputting an exact bisection of expected cut weight at least
+\begin{equation}\label{eq:main}
+  \frac{8781}{10000}\,\OPT = 0.8781\,\OPT.
+\end{equation}
+The underlying rounding inequality holds with pointwise edge factor $A := 1756201/2000000 = 0.8781005$ for all nonnegative real edge weights (the remaining $5 \cdot 10^{-7}$ pays for relaxation accuracy, conditioning, smoothing, finite random bits, and deterministic balance repair), closing more than $51.69\%$ of the gap between $0.8776$ and $\alpha_{\mathrm{GW}}$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Approximation benchmarks for weighted Max-Bisection through 16 December 2026.}
+\label{tab:bench}
+\small
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Result & Ratio & Status \\
+\midrule
+Raghavendra--Tan~\cite{RT12} (SODA 2012) & $0.8500000$ & Global correlation rounding \\
+Austrin--Benabbas--Georgiou~\cite{ABG16} (SODA 2013 / TALG 2016) & $0.8776000$ & Prior general theorem \\
+Theorem~\ref{thm:main} (end-to-end bisection guarantee) & $\mathbf{0.8781000}$ & $+0.0005$ ($> 51.69\%$ of gap to $\alpha_{\mathrm{GW}}$) \\
+Edge Lemma~\ref{lem:edge} (pointwise rounding factor $A$) & $0.8781005$ & Certified upper check $< 0.878103$ \\
+Brakensiek--Huang--Potechin--Zwick~\cite{BHPZ26} (SODA 2026) & $< 0.8785300$ & Decorrelated basic-SDP integrality gap \\
+Goemans--Williamson~\cite{GW95,KKMO07} ($\alpha_{\mathrm{GW}}$) & $0.8785672$ & UGC upper bound (enclosed in Sec.~\ref{sec:arith}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:main} applies identically to general weighted, unweighted, regular, and triangle-free graphs; as in~\cite{RT12,ABG16}, the constant hierarchy depth yields a theoretical polynomial-time guarantee with an astronomical exponent ($k = 2 \cdot 10^{56} + 2$). Our method is specific to the zero-sum balance constraint of bisection and does not claim new bounds for general prescribed cardinality fractions $\rho \ne 1/2$.
+
+\section{Zero-sum nonlinear bias interpolation and the Edge Lemma}\label{sec:rule}
+
+For any pair of vertices with SDP biases $x, y \in [-1, 1]$ and raw second moment $v \in [-1, 1]$, write $s_x := \sqrt{1 - x^2}$ and $v = xy + t s_x s_y$ with normalized residual correlation $t \in [-1, 1]$ (setting $t = 0$ if $s_x s_y = 0$). Nonnegativity of the four local pair probabilities $(1 + ax + by + abv)/4$ ($a, b \in \{-1, 1\}$) is equivalent to the triangle constraints
+\begin{equation}\label{eq:tri}
+  -1 + |x + y| \le v \le 1 - |x - y|.
+\end{equation}
+
+Fix $c := 399/500 = 0.798$, and define the piecewise-linear boost $h : [-1, 1] \to [0, 1]$ by affine interpolation across the seven rational knots
+\begin{center}
+\small
+\begin{tabular}{@{}c|rrrrrrr@{}}
+  $u$ & $-1$ & $0.316$ & $0.550$ & $0.600$ & $0.650$ & $0.750$ & $1$ \\
+  \hline
+  $h(u)$ & $0$ & $0$ & $0.01940$ & $0.03300$ & $0.04731$ & $0.07640$ & $0.15160$
+\end{tabular}
+\end{center}
+Put $F(u) := c u + h(u)$ and, for $\lambda \in [0, 1]$, define the interpolated bias map
+\begin{equation}\label{eq:Rlam}
+  R_\lambda(u) := \lambda F(u) - (1 - \lambda) F(-u) = c u + \lambda h(u) - (1 - \lambda) h(-u).
+\end{equation}
+On $[0, 1]$, $h$ is nondecreasing, $h(u)/u$ is nondecreasing, and $0 \le h(u) \le (1 - c) u$ (verified at all knots in \texttt{verify\_max\_bisection.py}); on $[-1, 0]$, $h \equiv 0$. Thus $R_\lambda$ preserves sign, contracts magnitudes, and satisfies $|R_\lambda(u)| \le 0.9496 < 0.95$.
+
+Given any zero-sum bias vector $\sum_{i=1}^n x_i = 0$, set $H_+ := \sum_i h(x_i)$, $H_- := \sum_i h(-x_i)$, and choose the single instance-wide scalar
+\[
+  \lambda := \frac{H_-}{H_+ + H_-} \quad (\text{or } \lambda := 1/2 \text{ if } H_+ + H_- = 0).
+\]
+Then $\sum_{i=1}^n R_\lambda(x_i) = c \sum_i x_i + \lambda H_+ - (1 - \lambda) H_- = 0$ identically. Unlike the pair-matching boost transfer of~\cite[Section~5]{ABG16} (which allows distinct vertices to receive independent boost levels), using a \emph{single} graph-wide $\lambda$ preserves exact zero expected imbalance while coupling all vertices along a one-dimensional path.
+
+Let $\phi, \Phi$ denote the standard normal density and CDF, and put $a(r) := \Phi^{-1}((1 + r)/2)$. Drawing a centered standard Gaussian vector $(G_i)_{i \in V}$ with covariance matrix matching the residual correlations and setting $Y_i := +1$ if $G_i \le a(R_\lambda(x_i))$ and $-1$ otherwise gives $\mathbb{E}[Y_i] = R_\lambda(x_i)$ and $\mathbb{E}[\sum_i Y_i] = 0$. Write $P(r, s, t) := 2\Pr(Y_1 \ne Y_2)$ for twice the separation probability at rounded means $r, s$ and correlation $t$.
+
+\begin{lemma}[Simultaneous Edge Lemma]\label{lem:edge}
+For every feasible triple $(x, y, v)$ obeying~\eqref{eq:tri} and every $\lambda \in [0, 1]$,
+\begin{equation}\label{eq:edge}
+  P\bigl(R_\lambda(x), R_\lambda(y), t\bigr) \ge A(1 - v), \qquad A = \frac{1756201}{2000000} = 0.8781005.
+\end{equation}
+\end{lemma}
+
+Remarkably, any single fixed nonlinear function $g : [-1, 1] \to [-1, 1]$ summing to zero on every even zero-sum list is forced by $(x, y, -x-y, 0)$ to be additive and hence linear, and Section~\ref{sec:linear_obs} proves via Borell's inequality that no mixture of common linear mean rules can attain $0.87385$. Thus instance-dependent coupling of the map (via $\lambda$) is structurally essential.
+
+\section{Gaussian identities and proof of the Edge Lemma}\label{sec:gauss}
+
+Let $J_t(u, w)$ be the bivariate standard normal lower-tail probability at quantiles $\Phi^{-1}(u), \Phi^{-1}(w)$. Putting $a := a(r)$, $b := a(s)$, and $D := 1 - t^2$, standard conditioning, $a'(r) = (2\phi(a))^{-1}$, and Plackett's identity $\partial_t f_t = \partial_z \partial_w f_t$ give
+\begin{equation}\label{eq:gauss_id}
+\begin{aligned}
+  P &= 2 + r + s - 4 J_t\bigl((1+r)/2, (1+s)/2\bigr), &
+  P_r &= 1 - 2\Phi\bigl((b - ta)/\sqrt{D}\bigr), \\
+  P_{rr} &= \frac{t\,\phi((b - ta)/\sqrt{D})}{\sqrt{D}\,\phi(a)}, &
+  P_{rs} &= -\frac{\phi((b - ta)/\sqrt{D})}{\sqrt{D}\,\phi(b)}, \\
+  P_t &= -\frac{2}{\pi\sqrt{D}} \exp\!\left(-\frac{(a+b)^2}{4(1+t)} - \frac{(a-b)^2}{4(1-t)}\right).
+\end{aligned}
+\end{equation}
+In particular, $P$ is decreasing in $t$ and $1$-Lipschitz in each mean. Using the orthonormal probabilists' Hermite basis $\He_k/\sqrt{k!}$, the threshold indicator has coefficients $d_k(r) = -2\phi(a(r))\He_{k-1}(a(r))/\sqrt{k!}$ ($k \ge 1$), yielding
+\begin{equation}\label{eq:hermite}
+  P(r, s, t) = 1 - rs - \sum_{k=1}^\infty d_k(r) d_k(s) t^k, \qquad
+  \sum_{k=1}^\infty d_k(r)^2 = 1 - r^2,
+\end{equation}
+whence $|\Cov(Y_i, Y_j)| \le |t|$ and the tail beyond order $m$ is bounded in modulus by $|t|^{m+1}$.
+
+\subsection{Nonpositive correlation (\texorpdfstring{$t = -q \le 0$}{t = -q <= 0})}
+
+For $t = -q \le 0$, $r(\lambda) = R_\lambda(x)$ and $s(\lambda) = R_\lambda(y)$ are nondecreasing affine functions of $\lambda$, while $P_{rr} \le 0$, $P_{ss} \le 0$, and $P_{rs} \le 0$ by~\eqref{eq:gauss_id}. Hence $\frac{d^2}{d\lambda^2} P(R_\lambda(x), R_\lambda(y), -q) \le 0$: the minimum over $\lambda \in [0, 1]$ occurs at an endpoint $\lambda \in \{0, 1\}$. Joint sign reversal $(x, y, v, t) \mapsto (-x, -y, v, t)$ swaps $\lambda = 0$ and $\lambda = 1$, reducing the entire nonpositive regime to $(r, s) = (F(x), F(y))$.
+
+Routine \texttt{negative} partitions the $21$ ordered knot-interval pairs in $(x, y)$ and $q \in [0, 47/50] \cup [47/50, 1]$ ($42$ initial boxes) by binary subdivision. A box $[x, u] \times [y, v] \times [q_0, q_1]$ is discarded only if one of the necessary triangle inequalities $q^2(1 + x)(1 + y) \le (1 - x)(1 - y)$ or $q^2(1 - x)(1 - y) \le (1 + x)(1 + y)$ fails even at its most favorable corner. On every surviving box:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Writing $U := (a + b)^2/4$ and $V := (a - b)^2/4$, differentiating $\partial_q P(F(x), F(y), -q)$ yields $\partial_q^2 P = (\partial_q P)(q/(1 - q^2) - U/(1 - q)^2 + V/(1 + q)^2)$. Dropping the negative $U$-term and using $z e^{-z} \le e^{-1} < 0.37$ and $2/\pi < 0.637$ gives $\partial_q^2 P \le M := \frac{0.637}{\sqrt{1 - q_1^2}}(\frac{q_1}{1 - q_1^2} + 0.37)$. Since $F$ is affine on each knot interval and $P_{rr}, P_{ss} \le 0$, $P$ is separately concave in $x$ and $y$, so $P \ge \mathcal{I} P - E_q$ with $E_q := M(q_1 - q_0)^2/8$ ($\mathcal{I}$ denoting multilinear interpolation from the corners). In the tail $[47/50, 1]$, monotonicity allows fixing $q = 47/50$ in $P$ with $E_q = 0$.
+  \item For $s_x = \sqrt{1 - x^2}$, let $L_x$ be the secant through upper-rounded endpoint values $a_l, a_h$ on $[l, h]$; by Cauchy--Schwarz, $s_x - L_x \le e_x := \max\{0, (\sqrt{(h - l)^2 + (a_l - a_h)^2} - h a_l + l a_h)/(h - l)\}$. Setting $m_x := \max_{t \in [l, h]} s_t$ gives $s_x s_y \le L_x L_y + e_x m_y + e_y m_x$, so $1 - v \le \mathcal{I}[1 - xy + q L_x L_y + q_1(e_x m_y + e_y m_x)]$ (with $q = q_1 = 1$ in the tail). Also $1 - v \le 2 - \sigma(x + y)$ for $\sigma \in \{-1, 1\}$ by~\eqref{eq:tri}.
+  \item Finding a single $\eta \in [0, 1]$ satisfying $P_{\mathrm{lo}} - E_q \ge A((1 - \eta)\,\mathrm{cap} + \eta\,\mathrm{full})$ simultaneously at all corners certifies the entire box by multilinearity.
+\end{enumerate}
+Every accepted leaf is independently re-verified in unscaled \texttt{Fraction} arithmetic by \texttt{check\_negative} ($2{,}825$ accepted leaves, $344$ excluded, complete binary cover checked).
+
+\subsection{Nonnegative correlation (\texorpdfstring{$t \ge 0$}{t >= 0})}
+
+For $r = s$ and $t \ge 0$, integrating $-P_t$ from $t$ to $1$ yields $P(r, r, t) = \frac{2}{\pi} \int_t^1 \exp(-a(r)^2/(1 + u))(1 - u^2)^{-1/2}\,du$. Because $\exp(-a(r)^2/(1 + u))$ is nondecreasing in $u$, its conditional average on $[t, 1]$ is at least its full average $P(r, r, 0) = 1 - r^2$ on $[0, 1]$, whence $\sum_{k \ge 1} d_k(r)^2 t^k \le (1 - r^2)\frac{2}{\pi}\arcsin t$. Applying Cauchy--Schwarz in~\eqref{eq:hermite} and $\sqrt{(1 - r^2)(1 - s^2)} \le 1 - rs$ proves
+\begin{equation}\label{eq:pos_arcsin}
+  P(r, s, t) \ge (1 - rs)\left(1 - \frac{2}{\pi}\arcsin t\right) \qquad (0 \le t \le 1).
+\end{equation}
+For nondegenerate biases, \eqref{eq:tri} restricts $t \le T := \sqrt{\frac{(1 - \max(x, y))(1 + \min(x, y))}{(1 + \max(x, y))(1 - \min(x, y))}}$, where $1 - v = (1 - xy)(1 - \frac{2 T t}{1 + T^2})$. By concavity of $1 - \frac{2}{\pi}\arcsin t$, checking endpoints $t = 0, T$ (via $\frac{2}{\pi}\arcsin T \le \frac{2}{3}T$ on $[0, 1/2]$ and $\arccos T \ge \sqrt{2(1 - T)}$ on $[1/2, 1]$) yields
+\begin{equation}\label{eq:pos_092}
+  1 - \frac{2}{\pi}\arcsin t \ge 0.92\left(1 - \frac{2 T t}{1 + T^2}\right) \qquad (0 \le t \le T).
+\end{equation}
+When $xy \ge 0$, $1 - rs \ge 1 - xy$; when $xy < 0$ and $|xy| \le 3/25$, $(1 - rs)/(1 - xy) \ge (1 + 3 c^2/25)/(1 + 3/25)$, whose product with $0.92$ exceeds $0.8841 > A$. Thus~\eqref{eq:pos_arcsin}--\eqref{eq:pos_092} immediately settle all equal-sign cases and all opposite-sign cases with $|xy| \le 3/25$.
+
+In the remaining opposite-sign region, relabel magnitudes as $x \ge y \ge 0$ with $xy \ge 3/25$ (so $T = \sqrt{(1-x)(1-y)/((1+x)(1+y))} \le 1/2$). By sign reflection, the rounded magnitudes are $R = cx + \lambda h(x)$ and $B = cy + (1 - \lambda) h(y)$. Concavity of $RB$ in $\lambda$ and monotonicity of $h(z)/z$ give $RB \ge cx F(y)$, while $R + B \ge cx + F(y)$. Putting $E(z) := \exp(-a(z)^2/2)$, we have $E'(z) = -\sqrt{\pi/2}\,a(z) \le 0$ and $E''(z) = -\pi/(2E(z)) < 0$, so $\log E$ is decreasing and concave; majorization yields $E(R) E(B) \le E(cx) E(\min(cx, F(y))) =: E_*$. Since $a'(r) \ge \sqrt{\pi/2}$, we have $a(R) a(B) \ge (\pi/2) c^2 xy \ge xy$ (checked via $c^2 \pi_0 \ge 2$) and $xy T \le 1/4$, so integrating $-P_t(R, -B, z) \le 0.637 E_* (1 - \frac{4}{5} xyz)/\sqrt{1 - z^2}$ over $[0, t]$ and using $\arcsin t \le t + t^3/4$ on $[0, 1/2]$ and $t = uT$ ($u \in [0, 1]$) gives
+\[
+  P(R, -B, uT) - A(1 - v) \ge V(1 - u)^2 + (V + W - L) u(1 - u) + (W - D) u^2,
+\]
+where $V := 1 + cx F(y) - A(1 + xy)$, $W := 1 + cx F(y) - A(x + y)$, $L := 0.637 E_*(T + T^3/4)$, and $D := 0.637 E_*(T + T^3/4 - \frac{2}{5} xy T^2)$. Routine \texttt{positive} covers $[0, 1]^2$ with rectangles, certifying $V \ge 0$, $V + W \ge L$, and $W \ge D$ at all corners and intervening $y$-knots via unscaled rational replay \texttt{check\_positive} ($17{,}373$ accepted leaves, $37$ excluded/analytic), completing Lemma~\ref{lem:edge}.
+
+\section{Exact arithmetic budgets and common-linear-mean obstruction}\label{sec:arith}
+
+All calculations in \texttt{verify\_max\_bisection.py} use exact integers and \texttt{Fraction} arithmetic (domain scale $S = 10^6 \cdot 2^{30}$, high-precision scale $J = 10^{44}$, Hermite scale $Z = 10^{12}$). Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ with $40$-term alternating bounds certifies $\pi_0 \le \pi \le \pi_1$ and $K/J \le \sqrt{2/\pi} \le (K+1)/J$. On $[0, 2]$, $65$-term alternating series evaluate $2\Phi(z) - 1$ and $e^{-z^2/2}$ within $10{,}000/J$; \texttt{quantile} certifies $a(r) \in [z - 10^7/J, z + 10^7/J]$ without trusting Newton convergence. The three-term recurrence $b_{k+1} = \frac{a}{\sqrt{k+1}} b_k - \frac{k-1}{\sqrt{k(k+1)}} b_{k-1}$ propagates explicit integer error radii $R_k$ certified strictly below $J/Z$, and Horner evaluation of~\eqref{eq:hermite} at $q \le 47/50$ (order $m \le 340$ with $q^m \le 10^{-9}$) subtracts $\lceil S/10^8 \rceil$ to enclose $P$ from below within $2 \cdot 10^{-8}$.
+
+In addition, \texttt{sanity} certifies the exact Goemans--Williamson critical angle and constant enclosures
+\[
+  2.331122370414422 < \theta_* < 2.331122370414424, \qquad
+  0.878567205784850 < \alpha_{\mathrm{GW}} < 0.878567205784853,
+\]
+cross-checks $P$ against $64$-panel Plackett quadrature on multiple biased triples, and verifies at $x = y = 0.158, v = 2x - 1$ that our bias map achieves ratio strictly below $0.878103$.
+
+\subsection{Obstruction for common linear means}\label{sec:linear_obs}
+
+\begin{proposition}[Common-linear-mean barrier]\label{prop:linear}
+No mixture of local Gaussian rounding schemes (with finitely many copies of the residual Gaussian and private independent vertex coins) in which each component enforces conditional mean $\mathbb{E}[Y_i] = c' x_i$ with a common slope $c' \in [-1, 1]$ can guarantee a uniform per-configuration ratio of $0.87385$.
+\end{proposition}
+
+\begin{proof}
+For correlated standard Gaussian vectors $X, Y$ with cross-covariance $q I$ ($0 < q < 1$) and measurable $f, g : \mathbb{R}^d \to [0, 1]$, Ornstein--Uhlenbeck smoothing $f_t(x) = \mathbb{E}[f(e^{-t}x + \sqrt{1 - e^{-2t}}Z)]$ satisfies $\partial_t f_t = \Delta f_t - x \cdot \nabla f_t$. Integrating by parts gives
+\[
+  \frac{d}{dt}\mathbb{E}\bigl[J_q(f_t(X), g_t(Y))\bigr]
+  = -\mathbb{E}\bigl[J_{11}\|\nabla f_t\|^2 + 2q J_{12}\langle \nabla f_t, \nabla g_t\rangle + J_{22}\|\nabla g_t\|^2\bigr] \ge 0,
+\]
+since $J_{12} > 0$, $J_{11} = -q J_{12}\phi(b)/\phi(a)$, and $J_{22} = -q J_{12}\phi(a)/\phi(b)$ make the quadratic form a negative square. Taking $t \downarrow 0$ and $t \to \infty$ proves Borell's comparison $\mathbb{E}[f(X)g(Y)] \le J_q(\mathbb{E} f, \mathbb{E} g)$.
+
+At $x = y = 9/50, v = 2x - 1$ ($t = -q = -41/59$), negating $Y$ and applying Borell's comparison to both opposite-sign events shows the best ratio for slope $c'$ ($z = |c'|$) is at most $f(z) = P(zx, zx, -q)/(2(1 - x))$. By~\eqref{eq:gauss_id}, $f'(z) = -x(2\Phi(k a(zx)) - 1)/(1 - x)$ ($k = \sqrt{(1+q)/(1-q)} > 1$) is concave in $z$ and vanishes at $0$, so $u \mapsto f(\sqrt{u})$ is convex on $[0, 1]$ and lies below its chord $(1 - u) f(0) + u f(1)$. Putting $m := \mathbb{E}[(c')^2]$, \texttt{sanity} verifies $f(0) < 0.908$ and $f(1) < 0.86232$, giving ratio $< 0.87385$ whenever $m \ge 0.74769$. For $m < 0.74769$, the independent-residual configuration $x = a, y = -a, v = -a^2$ ($a = 999999/10^6$) has ratio $(1 + m a^2)/(1 + a^2) < 0.87385$.
+\end{proof}
+
+\section{Polynomial-time relaxation, conditioning, repair, and finite random bits}\label{sec:algo}
+
+Delete loops, merge parallel weights, return any bisection if total weight is zero, and otherwise normalize total weight to $1$. A uniform random bisection cuts each edge with probability $n/(2(n-1))$, so the normalized optimum $O$ satisfies $1/2 \le O \le 1$. Set $\delta := 10^{-8}$, $R := 2\delta^{-7}$, and $k := R + 2$; if $n < 4k$, solve exactly by brute force. Assume $n \ge 4k$.
+
+\subsection{Rational relaxation and deterministic conditioning}
+
+Introduce local probability distributions on $\{-1, +1\}^U$ for every $U \subseteq V$ of size $|U| \le k$ satisfying nonnegativity, normalization, marginal consistency, and for every signed history $H$ fixing at most $R$ vertices (with sum of fixed signs $b_H$ and free set $W = V \setminus U$, $Z = (1, (X_i)_{i \in W})^\top$),
+\begin{equation}\label{eq:sdp}
+  M_H := \mathbb{E}[I_H Z Z^\top] \succeq 0, \qquad M_H (b_H, \mathbf{1})^\top = 0,
+\end{equation}
+maximizing $D_\varnothing := \sum_{ij} w_{ij} \Pr[X_i \ne X_j]$. Any integral bisection is feasible, so the optimum is at least $O$.
+
+Let $u$ be the marginals of a uniform random bisection; every $\le k$-coordinate event has probability $\ge 4^{-k}$, and conditional on $H$ ($m = |W|$ free exchangeable signs with mean $\mu = -b_H/m$, $|\mu| \le 1/3$), $M_H(u) \succeq (4^{-k}/2) I$ on $(b_H, \mathbf{1})^\perp$. Testing grid targets $g \in \{0, \delta, \dots, 1\}$, whenever $g \le O - 2\delta$, the mixture $z_* = (1-\delta)z_{\mathrm{opt}} + \delta u$ has Slater margin $\gamma = \delta 4^{-k}/2$ for every linear and PSD constraint. Starting at $u$ in the equality subspace $\mathcal{A}$ (with rational orthogonal projector $\Pi$), extracting any violated inequality via symmetric Schur elimination (bounded norm $L = 4(n+1)^2$), rounding $a$ to mesh $\gamma/(4p)$ ($p = \sum_{i=0}^k 2^i \binom{n}{i}$), and updating $z \gets z + \frac{\gamma}{8 L^2}\Pi a'$ reduces $\|z - z_*\|^2$ by at least $\gamma^2/(16 L^2)$ per step, guaranteeing a feasible solution in polynomial time and polynomial bit length with $D_\varnothing \ge O - 3\delta$.
+
+Starting at $H = \varnothing$, write $\mu_i = \mathbb{E}_H[X_i]$, $C_{ij} = \mathbb{E}_H[X_i X_j] - \mu_i \mu_j$, $B_H = n^{-1}\sum_i \mu_i^2$, $U_H = n^{-2}\sum_{i, j} C_{ij}^2$, and $\Psi_H = D_H + \delta B_H$. While $U_H > \delta^6$, exposing a uniform random index $j$ preserves $D_H$ in expectation and increases $\mathbb{E}[B_{H'}]$ by at least $n^{-2}\sum_{i, j} C_{ij}^2 / C_{jj} \ge U_H > \delta^6$; choosing deterministically a positive-probability child maximizing $\Psi$ increases $\Psi$ by $> \delta^7$. Since $\Psi \in [0, 1 + \delta)$, termination occurs in fewer than $R$ steps with $U_H \le \delta^6$ and $D_H \ge O - 4\delta$.
+
+Multiplying every local sign independently by a Rademacher variable of mean $b := 1 - \delta$ yields valid zero-sum means $x_i = b \mu_i$, raw moments $v'_{ij} = b^2 v_{ij}$, objective $D' = b^2 D_H + (1 - b^2)/2 \ge O - 5\delta$, and positive-definite covariance $C' = b^2 C + (1 - b^2) I$ with diagonal entries $\ge 1 - b^2 \ge \delta$. The normalized correlation matrix $T_{ij} = C'_{ij}/\sqrt{C'_{ii} C'_{jj}}$ satisfies (by Cauchy--Schwarz and $n \ge 4k$)
+\begin{equation}\label{eq:corr}
+  \frac{1}{n^2}\sum_{i, j} |T_{ij}| \le \frac{1}{n} + \frac{1}{\delta n^2}\sum_{i, j} |C_{ij}| \le \frac{1}{n} + \delta^2 \le 2\delta^2.
+\end{equation}
+
+\subsection{Balance, deterministic repair, and finite random bits}
+
+Applying Section~\ref{sec:rule} with Gaussian covariance $T$ yields expected pre-repair cut weight $\ge A D'$ by Lemma~\ref{lem:edge}. For $M := \sum_i Y_i$, we have $\mathbb{E}[M] = 0$ and, by~\eqref{eq:hermite} and~\eqref{eq:corr}, $\mathbb{E}[M^2] \le \sum_{i, j} |T_{ij}| \le 2\delta^2 n^2$. Moving the $|M|/2$ vertices of smallest crossing weighted degree from the larger side (of size $N = (n + |M|)/2$, total crossing weight $W \le 1$) produces an exact bisection with repair loss at most $(|M|/(2N)) W \le |M|/n$, whose expectation is at most $\sqrt{2}\,\delta \le 2\delta$.
+
+To eliminate continuous randomness, factor $C' = L D L^\top$ rationally, approximate $P_{ij} = L_{ij}\sqrt{D_{jj}/C'_{ii}}$ and the thresholds $a(R_\lambda(x_i))$ to error $h/B$ and $h$ ($B := 10 n / \delta$, $h := \delta/(100 n^2)$) via Taylor-integrated normal CDF bisection, and sample each coordinate of $Z$ from a dyadic inverse-CDF mesh of width $h$ on $[-B, B]$ with CDF error $\epsilon := \delta/(10 n (2B/h + 1))$. By a coupling union bound, the discretized output disagrees with the ideal Gaussian rounding with probability at most $n(2B/h + 1)\epsilon + n/B^2 + 4 n^2 h < \delta$, losing at most $\delta$ in expected normalized cut weight. Combining all budgets gives
+\[
+  \mathbb{E}[\text{cut}] \ge A(O - 5\delta) - 2\delta - \delta \ge A O - 8\delta \ge (A - 16\delta) O > 0.8781\,O,
+\]
+using $O \ge 1/2$ and $A - 16\delta = 0.87810034 > 0.8781$ (checked in \texttt{sanity}). This completes Theorem~\ref{thm:main}.
+
+\section{Reproducibility and standalone verification}\label{sec:verify}
+
+All finite certificates, unscaled rational leaf replays, Goemans--Williamson angle enclosures, Plackett quadrature cross-checks, and linear-mean obstructions are verified without floating-point literals, true integer divisions, or \texttt{assert} statements by the bundled standalone standard-library script \texttt{verify\_max\_bisection.py} (SHA-256 digest \texttt{71f8cfc567d741f2\allowbreak 0965c0a8c85d3523\allowbreak 510f9d894dd6a432\allowbreak 2df1fc154225bcd7}). On Linux with Python 3.10 or later, run
+\begin{center}
+  \texttt{python3 -I -B verify\_max\_bisection.py}\\
+  \texttt{python3 -I -B -O verify\_max\_bisection.py}
+\end{center}
+The script enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup and checks every requirement via explicit \texttt{require} calls raising \texttt{ArithmeticError}. Independent replay on Linux (Python 3.14.4) passed all $165{,}381$ exact checks ($17{,}373$ positive and $2{,}825$ negative leaves) with $0$ failures in $3.72$\,s (normal, peak RSS $16{,}968$\,KiB) and $3.61$\,s (\texttt{-O}, peak RSS $16{,}964$\,KiB). An independent floating-point numerical stress test over $20{,}000$ random and boundary feasible triples $(x, y, v, \lambda)$ further confirmed Lemma~\ref{lem:edge} with minimum observed ratio $0.878102565$ at $(0.158, 0.158, -0.684)$.
+
+\begin{thebibliography}{99}
+
+\bibitem{ABG16}
+P.~Austrin, S.~Benabbas, and K.~Georgiou, \emph{Better balance by being biased: a $0.8776$-approximation for Max Bisection}, ACM Trans. Algorithms \textbf{13} (2016), no.~1, article~2 (SODA 2013), \href{https://arxiv.org/abs/1205.0458}{arXiv:1205.0458}.
+
+\bibitem{BHPZ26}
+J.~Brakensiek, N.~Huang, A.~Potechin, and U.~Zwick, \emph{On the integrality gap of Max-Bisection}, in \emph{Proceedings of SODA 2026}, \href{https://arxiv.org/abs/2512.04951}{arXiv:2512.04951}.
+
+\bibitem{FL06}
+U.~Feige and M.~Langberg, \emph{The $\mathrm{RPR}^2$ rounding technique for semidefinite programs}, J. Algorithms \textbf{60} (2006), 1--23.
+
+\bibitem{FJ97}
+A.~Frieze and M.~Jerrum, \emph{Improved approximation algorithms for MAX $k$-CUT and MAX BISECTION}, Algorithmica \textbf{18} (1997), 67--81.
+
+\bibitem{GW95}
+M.~X.~Goemans and D.~P.~Williamson, \emph{Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming}, J. ACM \textbf{42} (1995), 1115--1145.
+
+\bibitem{HZ02}
+E.~Halperin and U.~Zwick, \emph{A unified framework for obtaining improved approximation algorithms for maximum graph bisection problems}, Random Structures Algorithms \textbf{20} (2002), 382--402.
+
+\bibitem{KKMO07}
+S.~Khot, G.~Kindler, E.~Mossel, and R.~O'Donnell, \emph{Optimal inapproximability results for MAX-CUT and other 2-variable CSPs?}, SIAM J. Comput. \textbf{37} (2007), 319--357.
+
+\bibitem{RT12}
+P.~Raghavendra and N.~Tan, \emph{Approximating CSPs with global cardinality constraints using SDP hierarchies}, in \emph{Proceedings of SODA 2012}, 373--387, \href{https://arxiv.org/abs/1110.1064}{arXiv:1110.1064}.
+
+\bibitem{Ye01}
+Y.~Ye, \emph{A $.699$-approximation algorithm for Max-Bisection}, Math. Program. \textbf{90} (2001), 101--111.
+
+\end{thebibliography}
+
+\end{document}
