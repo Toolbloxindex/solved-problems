@@ -1,0 +1,448 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Structural Ceilings for Correlated-Score Online Matching and a 0.631896 Upper Bound for General-Bid AdWords},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online bipartite matching, free disposal, online correlated selection, online correlated exponential clocks, AdWords, competitive ratio}
+}
+
+\title[Online Allocation Ceilings and General-Bid AdWords]{Structural Ceilings for Correlated-Score Online Matching and a \texorpdfstring{$0.631896$}{0.631896} Upper Bound for General-Bid AdWords}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 68W20, 68W40, 90C27}
+\keywords{online bipartite matching, free disposal, online correlated selection, online correlated exponential clocks, AdWords, competitive ratio}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every directed fixed-point enclosure, exact rational integral bound, dynamic program, finite game replay, and AdWords potential verification is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_edge\_weighted\_matching.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Two November~2026 breakthroughs advanced edge-weighted online bipartite matching with free disposal beyond $0.55$: Farhadi and Hajiaghayi achieved $0.556195$ via multiway uniform sampled tournaments with private seeds, and Huang, Patton, Yang, and Zhao achieved $0.5562978\ldots$ via Online Correlated Exponential Clocks (OCEC). We prove exact zero-float structural ceilings showing that neither paradigm can approach $1 - 1/e \approx 0.632121$, regardless of private-state dimension or within-vertex temporal memory. Via a two-horizon discounted surrogate coverage inequality and a forced-alive exponential-lifetime pricing identity, we show on unit-weight upper-triangular graphs that every independent per-vertex score algorithm with diffuse marginals (including all OCEC generators) has competitive ratio strictly below $578437631/10^9 < 0.578438$, and every uniform $m$-candidate sampled tournament with equal singleton laws is strictly below $581/1000 = 0.581$ for all $m \ge 2$ (and strictly below $579017/10^6$ at $m = 1000$). We further prove that any Blanc--Charikar total-mass scalar online correlated selection conversion is strictly below $61531/100000 = 0.61531$, and establish two exact $1 - 1/e$ obstructions ruling out natural two-stage mixed-block and arbitrary-weight nested/splitting-support Yao adversaries. Finally, for general-bid AdWords, we refine Panigrahi and Zhang (October~2026) with a three-slope piecewise-linear potential, certifying a universal randomized upper bound strictly below $78987/125000 = 0.631896$ (over $2.64\times$ deeper below $1 - 1/e$ than $1/(4320 e)$) and an explicit finite witness at $N = 2{,}900{,}000$ advertisers strictly below $0.6319$. All $356{,}194$ finite checks pass without floating-point arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In \emph{edge-weighted online bipartite matching with free disposal} (Feldman, Korula, Mirrokni, Muthukrishnan, and P\'al~\cite{FKMMP2009}), offline vertices $L$ are known in advance and online vertices $R$ arrive one by one in an oblivious adversarial order, revealing nonnegative edge weights $w_{ij} \ge 0$ to $L$. Each arrival $j \in R$ is irrevocably matched to at most one offline vertex $i \in L$ (or discarded), and each offline vertex $i \in L$ retains only the heaviest edge ever matched to it, yielding total value $\sum_{i \in L} \max_{j \text{ matched to } i} w_{ij}$. A deterministic greedy rule achieves competitive ratio $1/2$~\cite{FKMMP2009}, whereas randomized algorithms progressed via Online Correlated Selection (OCS)~\cite{FHTZ2022} ($0.5086$), multiway semi-OCS~\cite{GHHNYZ2021} ($0.519$), and multiway OCS~\cite{BC2021} ($0.5368$). Two November~2026 advances pushed the frontier beyond $0.55$: Farhadi and Hajiaghayi~\cite{FH2026} obtained $0.556195$ via fixed-size uniform sampled tournaments with private seeds, and four days later Huang, Patton, Yang, and Zhao~\cite{HPYZ2026} introduced Online Correlated Exponential Clocks (OCEC), attaining the potential constant $\Gamma_* \in (0.55629786949622547654, 0.55629786949622547655)$ (independently bracketed to $20$ digits in our verifier). Meanwhile, the strongest known universal upper bound for unrestricted randomized algorithms remains the unweighted upper-triangular ceiling $1 - 1/e \approx 0.63212055$ of Karp, Vazirani, and Vazirani~\cite{KVV1990} (which is attained fractionally under free disposal).
+
+In the closely related \emph{general-bid online budgeted allocation (AdWords)} problem, each offline advertiser $i \in L$ has a budget $B_i$ and each accepted bid $w_{ij}$ collects payment capped by $i$'s remaining budget. Algorithmic guarantees progressed from $0.5016$~\cite{HZZ2020} to $0.504$~\cite{CHS2024} and $0.530$~\cite{HPYZ2026}. On the impossibility side, Panigrahi and Zhang~\cite{PZ2026} recently refuted the decade-old $1 - 1/e$ conjecture, proving an unconditional randomized upper bound $1 - 1/e - \varepsilon$ for an absolute constant $\varepsilon > 0$ (discussing $\varepsilon = 1/(4320e) \approx 0.00008516$ in their middle-phase estimate together with an unquantified finite-size term).
+
+We emphasize at the outset that the unrestricted edge-weighted free-disposal matching gap $[\Gamma_*, 1 - 1/e]$ remains open in this work. Our contribution is a unified suite of exact, zero-float certified structural impossibility ceilings and adversary obstructions across both problems, summarized in Table~\ref{tab:summary}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of exact zero-float certified bounds verified by \texttt{verify\_edge\_weighted\_matching.py}.}\label{tab:summary}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Result & Setting / algorithmic scope & Certified bound \\
+\midrule
+Theorem~\ref{thm:scores} & Independent diffuse scores (all OCEC~\cite{HPYZ2026}) & $< 578437631/10^9 < 0.578438$ \\
+Theorem~\ref{thm:tournaments} & Uniform $m$-tournaments, equal laws ($m \ge 2$) & $< 581/1000 = 0.581$ \\
+Theorem~\ref{thm:tournaments} & Same sampled tournament class at $m = 1000$ & $< 579017/10^6 = 0.579017$ \\
+Theorem~\ref{thm:mass} & Scalar OCS conversion $1 - \int_0^\infty e^{-x}f(x)\,dx$ & $< 61531/100000 = 0.61531$ \\
+Theorems~\ref{thm:twostage}--\ref{thm:splitting} & Mixed first block; nested/splitting supports & $\ge 1 - 1/e$ (exact barrier) \\
+Theorem~\ref{thm:adwords} & General-bid AdWords universal upper bound & $< 78987/125000 = 0.631896$ \\
+Theorem~\ref{thm:adwords} & Explicit finite AdWords witness ($N = 2{,}900{,}000$) & $< 6319/10000 = 0.6319$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statements of the main theorems}
+
+All ceilings in Theorems~\ref{thm:scores} and~\ref{thm:tournaments} hold already on the classical hidden-permutation unit-weight upper-triangular graph on $n$ offline labels: in each round the online request offers weight $1$ to every currently active label, and immediately after the algorithm's decision one uniformly random active label is permanently deleted (unknown in advance). Public data consists of the revealed input prefix and any public coins used to schedule samples as a function of input prefixes; private tapes are independent across offline labels and independent of public data; all decision rules are causal. In a given round, let $U_i$ denote the probability that label $i$ is selected conditional on the public data and $i$'s \emph{entire} private tape (integrating out all other labels' private tapes and any fresh round coins), with $U_i = 0$ if $i$ does not participate.
+
+\begin{theorem}[Ceiling for independent per-vertex diffuse scores]\label{thm:scores}
+Suppose in each round of the hidden-permutation unit-weight triangular instance the algorithm selects the active label with highest real score, where conditional on the public data each label's score sequence has atomless marginals and depends only on its own private tape (with arbitrary state-space dimension and arbitrary temporal memory; no negative association assumption is required). Suppose further that for every fixed $\delta > 0$, while at least $\delta n$ labels remain active, every one-round winning probability conditional on the public data is at most $\rho_n(\delta) \to 0$ uniformly. Then
+\[
+  \limsup_{n \to \infty} \frac{\mathbb{E}[\mathrm{ALG}]}{n} \;<\; \frac{578437631}{10^9} \;=\; 0.578437631.
+\]
+In particular, every Online Correlated Exponential Clock (OCEC) generator~\cite{HPYZ2026} with diffuse marginals satisfies this ceiling on unweighted triangular instances.
+\end{theorem}
+
+\begin{theorem}[Ceiling for uniform fixed-size sampled tournaments]\label{thm:tournaments}
+Suppose in each round of the hidden-permutation unit-weight triangular instance the algorithm independently samples a fixed number $m \ge 2$ of labels uniformly with replacement from the active set using public coins, and selects a winner from that multiset using the public data, the participants' private tapes (of arbitrary dimension and memory), and fresh independent round coins unavailable to later rounds. Suppose that for each fixed public schedule, whenever the $m$ sampled labels are distinct, their conditional winning probabilities $U_i$ have a common marginal law (which may vary across rounds). Then for every fixed $m \ge 2$,
+\[
+  \limsup_{n \to \infty} \frac{\mathbb{E}[\mathrm{ALG}]}{n} \;<\; \frac{581}{1000} \;=\; 0.581,
+\]
+and at $m = 1000$ the limit superior is strictly below $579017/10^6 = 0.579017$.
+\end{theorem}
+
+Notice that the equal-law hypothesis in Theorem~\ref{thm:tournaments} holds automatically for independent stationary scores with exact singleton calibration, including the ideal multiway tournament algorithm of Farhadi and Hajiaghayi~\cite{FH2026}. Together, Theorems~\ref{thm:scores} and~\ref{thm:tournaments} leave barely $0.022$ of headroom above $0.5563$ for either November~2026 paradigm, demonstrating that approaching $1 - 1/e$ requires cross-label winner feedback, concentrated marginals, or adaptive non-uniform sampling outside both hypotheses.
+
+Next we bound the scalar conversion of Blanc and Charikar~\cite{BC2021} for arbitrary all-history total-mass miss curves (extending their two-way barrier of $0.5239$ to unrestricted multiway scalar curves).
+
+\begin{theorem}[Ceiling for total-mass scalar OCS conversions]\label{thm:mass}
+Suppose a measurable function $f \colon [0, \infty) \to [0, 1]$ upper-bounds the probability that a fixed label is never selected in an online sequence of probability vectors whenever its cumulative mass equals $x$, universally over all finite ground sets, all fixed input sequences, and all labels (without requiring preservation of single-round marginals). Then
+\[
+  1 - \int_0^\infty e^{-x} f(x)\,dx \;<\; \frac{61531}{100000} \;=\; 0.61531.
+\]
+\end{theorem}
+
+On the adversary side for edge-weighted free disposal, Theorems~\ref{thm:twostage} and~\ref{thm:splitting} explain why two natural multi-scale Yao adversary families fail to break $1 - 1/e$.
+
+\begin{theorem}[Two-stage mixed-block Yao obstruction]\label{thm:twostage}
+Consider any finite-support input distribution for edge-weighted online bipartite matching with free disposal in which: (i) a known first block of arbitrary supports assigns each offline label $i$ a value $v_i \ge 0$ such that every positive edge incident to $i$ in the first block has weight $v_i$; and (ii) a second block selects a random subset of offline labels with a nondecreasing list of nonnegative row weights and reveals them in a uniformly random deletion order (each row offering its weight uniformly to all surviving members of the subset and zero elsewhere). Then there exists a deterministic online policy attaining expected value at least $(1 - 1/e)\,\mathbb{E}[\mathrm{OPT}]$.
+\end{theorem}
+
+\begin{theorem}[Arbitrary-weight shrinking or splitting supports]\label{thm:splitting}
+Suppose each positive online row $j$ offers a common weight $w_j > 0$ on its support $S_j \subseteq L$ (and zero outside $S_j$), with no monotonicity restriction on the weights $w_j$, such that for every $j < k$ either $S_k \cap S_j = \emptyset$ or $S_k \subseteq S_j$. Then the randomized \emph{least-retained} rule (which assigns each positive row to a label in $S_j$ of minimum currently retained weight, breaking ties uniformly with fresh coins) is at least $(1 - 1/e)$-competitive on every such fixed input.
+\end{theorem}
+
+Finally, for general-bid online budgeted allocation (AdWords), where two half-bids to the same offline advertiser sum to full budget $1$ rather than taking a maximum, we refine Panigrahi and Zhang~\cite{PZ2026} to an explicit zero-float certified universal upper bound.
+
+\begin{theorem}[Quantitative universal upper bound for general-bid AdWords]\label{thm:adwords}
+In online budgeted allocation with payments capped by remaining budgets, every randomized online algorithm has worst-case competitive ratio strictly below
+\[
+  \frac{78987}{125000} \;=\; 0.631896 \;<\; 1 - \frac{1}{e} - 0.00022455,
+\]
+using unit advertiser budgets and positive bids in $\{1/2, 69/100, 1\}$. Moreover, at $N = 2{,}900{,}000$ advertisers, an explicit finite distribution yields an expected competitive ratio strictly below $6319/10000 = 0.6319$ against every randomized algorithm.
+\end{theorem}
+
+The separation $(1 - 1/e) - 0.631896 > 0.00022455$ improves the middle-phase estimate $1/(4320e) \approx 0.00008516$ of~\cite{PZ2026} by more than a factor of $2.64$ and eliminates all unquantified asymptotic constants.
+
+\section{Ceilings for independent scores and sampled tournaments}\label{sec:scores}
+
+We prove Theorems~\ref{thm:scores} and~\ref{thm:tournaments} in five modular steps: opponent decoupling to a surrogate coverage product, two deterministic log-sum price inequalities, expected per-round price bounds, forced-alive discounted horizon integration, and exact fixed-point certificate verification.
+
+\subsection{Replacing correlated opponents by a surrogate coverage product}
+Fix a truncation parameter $\delta \in (0, 1)$ and discard all rounds with fewer than $\delta n$ active labels, sacrificing at most $\delta n$ total reward. For each label $i$, conditional on the public data and $i$'s entire private tape, define its \emph{surrogate coverage} across the retained rounds by
+\[
+  F_i \;:=\; 1 - \prod_{j} (1 - U_{ij}).
+\]
+We claim that the expected actual coverage averaged over all $n$ labels is at most $n^{-1}\sum_{i=1}^n \mathbb{E}[F_i] + o(1)$ as $n \to \infty$ (with fixed $\delta$).
+
+In Theorem~\ref{thm:tournaments}, the expected number of retained rounds containing a duplicate label is at most $n \binom{m}{2}/(\delta n) = O_{m, \delta}(1)$; mark all participants of those rounds. For any two distinct labels, the probability of both appearing in a given retained round is at most $m(m - 1)/(\delta n)^2$, so summing over all $\binom{n}{2}$ label pairs and $\binom{n}{2}$ round pairs shows that the expected number of pairs of labels meeting more than once is $O_{m, \delta}(1)$; mark both labels of every repeated pair. For every unmarked label $i$, conditional on the public schedule and $i$'s private tape, the opponent tapes and fresh round coins used in distinct rounds where $i$ participates are pairwise disjoint, so $i$'s win indicators across rounds are conditionally independent with probabilities $U_{ij}$, making its actual coverage probability equal $F_i$ identically. Marked labels contribute at most $O_{m, \delta}(1)/n = o(1)$ to the average.
+
+In Theorem~\ref{thm:scores}, condition on the public data in a single retained round. Let $S_i$ be label $i$'s score (with continuous marginal CDF $G_i$), $M = \max_i S_i$, $W = \arg\max_i S_i$, and $G(s) = \prod_i G_i(s)$. Because the private tapes are independent across labels, $M$ has continuous CDF $G$, so $G(M)$ is uniform on $[0, 1]$, and $U_i = \prod_{j \ne i} G_j(S_i)$. For any score $s$, writing $u = \prod_{j \ne i} G_j(s)$, the independent events $\{S_i > s\}$ and $\{\forall j \ne i,\, S_j \le s\}$ force $W = i$, giving
+\begin{equation}\label{eq:uw-gap}
+  0 \;\le\; u - G(s) \;=\; u\bigl(1 - G_i(s)\bigr) \;\le\; \mathbb{P}(W = i) \;\le\; \rho_n(\delta),
+\end{equation}
+and hence $G(M) \le U_W \le G(M) + \rho_n(\delta)$.
+
+Fix $\eta \in (0, 1)$ and $K \in \mathbb{N}$. Discarding wins occurring when $U_{ij} < \eta$ loses at most $n\eta$ expected wins across all $n$ rounds. Because $\sum_i \mathbb{E}[U_{ij}] = 1$ per round, the expected number of label-round pairs with $U_{ij} \ge \eta$ is at most $n/\eta$, so by Markov's inequality the fraction of labels experiencing more than $K$ such rounds is at most $1/(K\eta)$. For any remaining label $i$, condition on its private tape; there are $k \le K$ retained rounds $r$ with $U_{ir} \ge \eta$, in which $i$ posts fixed scores $s_r$. For each opponent $j \ne i$, let $q_{jr} = 1 - G_{jr}(s_r)$ be the probability that $j$ beats $s_r$ in round $r$ (zero if $j$ is inactive). Whenever $\rho_n < \eta/2$,~\eqref{eq:uw-gap} implies $G(s_r) \ge \eta/2$, so $q_{jr} G(s_r) \le \mathbb{P}(W_r = j) \le \rho_n$, whence $q_{jr} \le 2\rho_n/\eta$, and $\prod_j (1 - q_{jr}) = U_{ir} \ge \eta$ gives $\sum_j q_{jr} \le -\log\eta$.
+
+Now replace each opponent $j$'s comparison vector $(\mathbf{1}[S_{jr} > s_r])_{r=1}^k$ by independent Bernoulli($q_{jr}$) indicators, one opponent at a time. Fixing all other opponents, let $R_0 \subseteq \{1, \dots, k\}$ be the subset of rounds in which no other opponent beats $s_r$; label $i$ loses all $k$ rounds if and only if $j$ beats $s_r$ for every $r \in R_0$. If $|R_0| \le 1$, replacing $j$ preserves the marginal probability identically. If $|R_0| \ge 2$, the original all-loss probability is nonnegative while the independent replacement has probability $\prod_{r \in R_0} q_{jr} \le \sum_{1 \le r < s \le k} q_{jr} q_{js}$. Summing the increase in all-loss probability over all opponents $j$ yields
+\[
+  \mathbb{P}(\text{actual covered}) - \mathbb{P}(\text{independent covered})
+  \;\le\; \sum_{1 \le r < s \le k} \sum_j q_{jr} q_{js}
+  \;\le\; \binom{K}{2}\,\frac{2\rho_n}{\eta}\,(-\log\eta).
+\]
+Restoring the dropped rounds with $U_{ij} < \eta$ only increases $F_i$. Letting $n \to \infty$, then $K \to \infty$, then $\eta \downarrow 0$ proves the one-sided surrogate bound.
+
+\subsection{Two deterministic log-sum price inequalities}
+Set $f(L) = 1 - e^{-L}$ and $L(y) = -\log(1 - y)$ for $y \in [0, 1)$ (with limits at $y = 1$), so $F_i = f(\sum_j L(U_{ij}))$. For parameters $0 < b \le a \le 1$, define
+\[
+  B(a) \;=\; 1 - a + a \log a, \qquad
+  P_a(v) \;=\; \int_0^v \min(a, e^{-q})\,dq, \qquad
+  R_{a,b}(v) \;=\; \int_0^v \min\!\left(b,\, \frac{(a + b)e^{-q}}{1 + e^{-q}}\right) dq.
+\]
+Each of $P_a$ and $R_{a,b}$ vanishes at $0$ and has nonnegative nonincreasing derivative, so both are increasing, concave, and subadditive on $[0, \infty)$.
+
+\begin{lemma}[Single- and two-horizon price inequalities]\label{lem:price}
+For all $0 < b \le a \le 1$ and all $L, Q \in [0, \infty]$,
+\begin{align}
+  f(L) &\;\le\; B(a) + P_a(L), \label{eq:p1} \\
+  f(L) + f(L + Q) &\;\le\; B(a) + B(b) + P_a(L) + P_b(L) + R_{a,b}(Q). \label{eq:p2}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Inequality~\eqref{eq:p1} is immediate: $B(a) + P_a(L)$ equals the tangent line to $f$ at $L = -\log a$ for $L \le -\log a$ and coincides with $f(L)$ for $L \ge -\log a$.
+
+For~\eqref{eq:p2}, let $H(Q) = \sup_{L \ge 0} [2 - e^{-L}(1 + e^{-Q}) - B(a) - B(b) - P_a(L) - P_b(L)]$. Writing $u = e^{-L} \in (0, 1]$ and $x = e^{-Q} \in (0, 1]$, the derivative of the bracket with respect to $L$ is
+\[
+  g(u) \;=\; u(1 + x) - \min(a, u) - \min(b, u).
+\]
+For $u \le b$, $g(u) = u(x - 1) \le 0$; for $b \le u \le a$, $g(u) = ux - b$; and for $u \ge a$, $g(u) = u(1 + x) - a - b$. Since $u$ decreases as $L$ increases, $g$ changes sign at most once from positive to negative as $L$ grows:
+\begin{itemize}
+  \item If $x \ge b/a$, the global maximizer is $u^* = b/x \in [b, a]$, where $\partial_Q [2 - u(1 + x)]|_{u = u^*} = u^* x = b$.
+  \item If $x < b/a$, the global maximizer is $u^* = \min(1, (a + b)/(1 + x)) \in (a, 1]$, where $\partial_Q [2 - u(1 + x)]|_{u = u^*} = u^* x \le (a + b)x/(1 + x)$.
+\end{itemize}
+At $Q = 0$ ($x = 1$),~\eqref{eq:p1} gives $H(0) = 0$ (attained whenever $e^{-L} \le b$). By continuity and piecewise differentiability along the envelope $u^*(Q)$, $H'(Q) \le \min(b, (a+b)e^{-Q}/(1+e^{-Q}))$ almost everywhere, and integrating over $[0, Q]$ yields $H(Q) \le R_{a,b}(Q)$. Continuity extends~\eqref{eq:p1}--\eqref{eq:p2} to infinite log sums.
+\end{proof}
+
+By subadditivity of $P_a$ and $R_{a,b}$, Lemma~\ref{lem:price} decomposes surrogate coverage into a sum of per-round prices $\phi(U_{ij}) := P(L(U_{ij}))$ for $P \in \{P_a, R_{a,b}\}$. Put $\psi(y) = \phi(y)/y$ and $D(P) = \int_0^1 \psi(y)\,dy$. Direct differentiation gives $\phi'(y) = \min(a/(1-y), 1)$ for $P_a$ and $\phi'(y) = \min(b/(1-y), (a+b)/(2-y))$ for $R_{a,b}$; both derivatives are nondecreasing and bounded by $2$, so $\phi$ is convex with $\phi(0) = 0$ and $\psi$ extends continuously to $[0, 1]$ with $\psi(0) = \phi'(0+)$.
+
+\subsection{Expected price per round and forced-alive discounted horizons}
+
+\begin{lemma}[One-round expected price]\label{lem:round-price}
+Let $P \in \{P_a, R_{a,b}\}$ and $\phi(y) = P(L(y))$.
+\begin{enumerate}[label=(\roman*)]
+  \item Under Theorem~\ref{thm:scores}, in every retained round conditional on the public data, $\sum_i \mathbb{E}[\phi(U_i)] = D(P) + o(1)$ uniformly.
+  \item Under Theorem~\ref{thm:tournaments}, in every distinct-$m$ round conditional on the public schedule,
+  \begin{equation}\label{eq:dm}
+    \sum_{i=1}^m \mathbb{E}[\phi(U_i)] \;\le\; D_m(P) \;:=\; \frac{m}{m - 1} \int_0^1 y^{1/(m-1)} \psi(y)\,dy \;\le\; \frac{m}{m - 1}\,D(P),
+  \end{equation}
+  and for $P = P_a$,
+  \begin{equation}\label{eq:dma}
+    D_m(P_a) \;\le\; \min\!\left(1,\, D(P_a) + \frac{D(P_a) - a}{m - 1}\right).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), $\sum_i \mathbb{E}[\phi(U_i)] = \sum_i \mathbb{E}[U_i \psi(U_i)] = \mathbb{E}[\psi(U_W)]$. By~\eqref{eq:uw-gap}, $0 \le U_W - G(M) \le \rho_n(\delta) \to 0$, and $G(M) \sim \mathrm{Unif}[0, 1]$; uniform continuity of $\psi$ on $[0, 1]$ gives $\mathbb{E}[\psi(U_W)] = \int_0^1 \psi(y)\,dy + o(1) = D(P) + o(1)$.
+
+For~(ii), let $Y$ denote the common law of the independent variables $U_1, \dots, U_m$ on the $m$ distinct participants, with $m\,\mathbb{E}[Y] = 1$. For any $t \in [0, 1]$ set $p = \mathbb{P}(Y > t)$. Because at most one participant wins the round, $\sum_{i=1}^m \mathbf{1}[W = i,\, U_i > t] \le \mathbf{1}[\exists i : U_i > t]$. Taking expectations and subtracting $m t p$ from both sides yields
+\[
+  m\,\mathbb{E}[(Y - t)_+] \;\le\; 1 - (1 - p)^m - m t p \;\le\; 1 - m t + (m - 1) t^{m/(m-1)} \;=\; m\,\mathbb{E}[(V^{m-1} - t)_+],
+\]
+where $V \sim \mathrm{Unif}[0, 1]$ and the middle concave function of $p$ is maximized at $1 - p = t^{1/(m-1)}$. Because $\phi$ is convex with $\phi(0) = 0$ and $m\,\mathbb{E}[Y] = m\,\mathbb{E}[V^{m-1}] = 1$, approximating $\phi$ uniformly by nonnegative combinations of $y$ and $(y - t)_+$ yields $m\,\mathbb{E}[\phi(Y)] \le m\,\mathbb{E}[\phi(V^{m-1})] = D_m(P)$ after substituting $y = v^{m-1}$. Since $y^{1/(m-1)} \le 1$, we have $D_m(P) \le \frac{m}{m-1} D(P)$. For $P_a$, $\psi(y) \ge a$ everywhere and $\frac{m}{m-1}\int_0^1 y^{1/(m-1)}\,dy = 1$, so writing $\psi = a + (\psi - a)$ gives $D_m(P_a) \le a + \frac{m}{m-1}(D(P_a) - a) = D(P_a) + (D(P_a) - a)/(m - 1)$, while $\phi(y) \le y$ gives $D_m(P_a) \le 1$.
+\end{proof}
+
+To couple the single- and two-horizon inequalities without assuming independence across time within a private tape, assign each offline label an independent $\mathrm{Exp}(1)$ lifetime and issue one request immediately before each death to all surviving labels (giving a uniform deletion permutation). Pick a uniformly random tagged label and artificially keep it alive; let $A_n(t)$ be its expected surrogate coverage from other labels' deaths up to time $t$ (under truncation $\delta$). Because the tag's true lifetime $\tau \sim \mathrm{Exp}(1)$ is independent of this forced-alive experiment and the tag's own death round contributes at most $n^{-1}\sum_{s=1}^n 1/s = o(1)$, we have
+\[
+  \frac{\mathbb{E}[\mathrm{ALG}]}{n} \;\le\; \delta + J_n + o(1), \qquad J_n \;:=\; \int_0^\infty e^{-t} A_n(t)\,dt.
+\]
+Crucially, for any bounded interval $[l, r] \subseteq [0, \infty)$ and price $P$, the expected sum of the forced-alive tag's prices over $[l, r]$ is at most $(r - l)\kappa D(P) + o(1)$, where $\kappa = 1$ in Theorem~\ref{thm:scores} and $\kappa = m/(m - 1)$ in Theorem~\ref{thm:tournaments}: indeed, weighting every price paid by a still-alive label at another label's death at time $v \in [l, r]$ in the \emph{original} experiment by $e^v$ offsets the survival probability $e^{-v}$ and recovers the forced-alive expectation; summing over all tags, dividing by $n$, applying Lemma~\ref{lem:round-price} per round (including the dying label as an upper bound), and noting that the expected sum of $e^v$ over all $n$ deaths in $[l, r]$ equals $n \int_l^r e^v e^{-v}\,dv = n(r - l)$ yields the claim.
+
+Combining this with Lemma~\ref{lem:price} and setting $d = 1/4$ yields, for all $t \ge 0$ and $0 < b \le a \le 1$,
+\begin{align}
+  A_n(t) &\;\le\; \min\bigl\{1,\, t,\, B(a) + t\,\kappa D(P_a)\bigr\} + o(1), \label{eq:an1} \\
+  A_n(t) + A_n(t + d) &\;\le\; B(a) + B(b) + t\,\kappa\bigl(D(P_a) + D(P_b)\bigr) + d\,\kappa D(R_{a,b}) + o(1). \label{eq:an2}
+\end{align}
+Writing $H_n = \int_0^d e^{-t} A_n(t)\,dt$ and $I_n = \int_0^\infty e^{-t}(A_n(t) + A_n(t + d))\,dt$, a change of variables gives
+\begin{equation}\label{eq:jn-id}
+  J_n \;=\; \frac{H_n + e^{-d} I_n}{1 + e^{-d}}.
+\end{equation}
+
+\subsection{Exact series representations and certificate completion}
+Changing the order of integration in $D(P) = \int_0^1 \frac{dy}{y} \int_0^{-\log(1-y)} P'(q)\,dq$ (and setting $x = e^{-q}$) gives $D(P) = \int_0^1 P'(-\log x)[-\log(1 - x)]\,dx/x$. Expanding $-\log(1 - x)/x = \sum_{k \ge 1} x^{k-1}/k$ and $-\log(1 - x)/[x(1 + x)] = \sum_{k \ge 1} c_k x^{k-1}$ where $c_k = \sum_{j=1}^k (-1)^{k-j}/j$ yields the exact convergent series (with $z = b/a \in (0, 1]$)
+\begin{equation}\label{eq:series}
+  D(P_a) \;=\; a\zeta(2) - \sum_{k=1}^\infty \frac{a^{k+1}}{k^2(k+1)}, \qquad
+  D(R_{a,b}) \;=\; b\zeta(2) - a \sum_{k=1}^\infty \frac{c_k z^{k+1}}{k(k+1)}.
+\end{equation}
+Because $c_{2r-1} > 0 > c_{2r}$ with $c_{2r-1} + c_{2r} = 1/(2r) > 0$ and $z^{k+1}/[k(k+1)]$ decreases with $k$, truncating the second subtracted sum after any even index $2M$ leaves a nonnegative tail and therefore produces an exact \emph{upper} bound on $D(R_{a,b})$.
+
+\begin{proof}[Completion of Theorems~\ref{thm:scores} and~\ref{thm:tournaments}]
+The script \texttt{verify\_edge\_weighted\_matching.py} uses scale $S = 10^{20}$ with directed integer rounding to bracket $e^{-j/128}$ for $0 \le j \le 1920$ (starting from degrees $15$ and $16$ of the alternating Taylor polynomial for $e^{-1/128}$), upper-bounds $\zeta(2) \le \sum_{k=1}^{4096} 1/k^2 + 1/4096$, truncates both subtracted sums in~\eqref{eq:series} at $256$ terms, and evaluates~\eqref{eq:an1}--\eqref{eq:an2} across the $1024$ cells of length $1/128$ partitioning $[0, 8]$ (using the fact that $\int_c^{c+h} t e^{-t}\,dt / \int_c^{c+h} e^{-t}\,dt \le c + h/2$, so evaluating any valid affine upper bound at the cell midpoint bounds the cell integral). Bounding the tail of $I_n$ on $[8, \infty)$ by $2 e^{-8}$ and applying~\eqref{eq:jn-id} at $\kappa = 1$ certifies $J_n < 578437631/10^9$ (independent of $\delta$; letting $\delta \downarrow 0$ proves Theorem~\ref{thm:scores}).
+
+For Theorem~\ref{thm:tournaments}, since $B \ge 0$, scaling the $\kappa = 1$ bound by $\kappa = m/(m - 1)$ remains valid, yielding $(578437631/10^9)(241/240) < 581/1000$ for all $m \ge 241$ and $(578437631/10^9)(1000/999) < 579017/10^6$ at $m = 1000$. For each finite $2 \le m \le 240$, conditioning on the public exposure count $k$ of a good tag (whose law converges to the geometric mixture $\mathbb{P}(N = k) = m^k/(m + 1)^{k+1}$ as $n \to \infty$) and applying~\eqref{eq:p1} with the sharpened slope bound~\eqref{eq:dma} bounds the expected coverage given $k$ exposures by $C_k = \min\{1, k/m, \min_a [B(a) + (k/m)\overline{D}_m(P_a)]\}$. Lower-bounding $\sum_{k=0}^{6m-1} \mathbb{P}(N = k)(1 - C_k)$ in directed integer arithmetic confirms expected coverage strictly below $581/1000$ for every $m \in \{2, \dots, 240\}$.
+\end{proof}
+
+\section{Ceiling for total-mass scalar OCS conversions}\label{sec:mass}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mass}]
+Fix a large integer $N$ divisible by $\operatorname{lcm}(2, 3, 4, 5, 6) = 60$. To initialize a population of $N$ labels each with cumulative mass $t \ge 0$, pack $N$ copies of mass $t$ sequentially into $\lceil N t \rceil$ unit-mass probability vectors (splitting at bin boundaries and padding the final bin with a dummy label); any selection rule leaves at least a fraction $(1 - t)_+ - 1/N$ of the $N$ labels unselected.
+
+Given a current unselected fraction $p$, independently partition the $N$ labels uniformly at random into $N/d$ blocks of size $d \in \{2, 3, 4, 5, 6\}$ and issue one uniform probability vector (mass $1/d$ per member) on each block. Any block whose $d$ labels were already selected cannot add a new cover; coupling sampling without replacement to independent draws shows that the probability a random $d$-block is already completely covered is at least $(1 - p)^d - \binom{d}{2}/N$. Since each remaining block adds at most one cover, the expected unselected fraction after this round is at least
+\[
+  G_d(p) - \frac{\binom{d}{2}}{d N}, \qquad G_d(p) \;:=\; p - \frac{1 - (1 - p)^d}{d}.
+\]
+Because $G_d'(p) = 1 - (1 - p)^{d-1} \in [0, 1]$ is nondecreasing, $G_d$ is nondecreasing, convex, and $1$-Lipschitz on $[0, 1]$. By Jensen's inequality, iterating any fixed finite sequence of independent uniform $d$-partitions on the initial population and letting $N \to \infty$ proves $f(x) \ge g(x)$ pointwise, where $g$ satisfies the recursion
+\[
+  g(x) \;=\; \max\Bigl(\{(1 - x)_+\} \cup \bigl\{G_d\bigl(g(x - 1/d)\bigr) : d \in \{2, 3, 4, 5, 6\},\; x \ge 1/d\bigr\}\Bigr).
+\]
+Partition $[0, 2]$ into $1200$ subintervals of length $1/600$. Since every $1/d$ ($d \in \{2, \dots, 6\}$) is an integer multiple of $1/600$, the set of admissible partition sequences is constant on each open cell, so $g$ is convex and nonincreasing on each cell. Because the product of two nonnegative, convex, nonincreasing functions is convex (its linear interpolant dominates the product of their linear interpolants by nonnegativity of the product of endpoint differences), $x \mapsto e^{-x} g(x)$ is convex on every cell. Hence the midpoint Riemann sum on $[0, 2]$ lower-bounds $\int_0^\infty e^{-x} f(x)\,dx$. Evaluating the recursion with downward directed rounding at scale $S = 10^{20}$ in \texttt{mass\_only\_bound} certifies $1 - \int_0^\infty e^{-x} f(x)\,dx < 61531/100000$.
+\end{proof}
+
+\section{Obstructions to two-stage and nested-support Yao adversaries}\label{sec:yao}
+
+We now prove Theorems~\ref{thm:twostage} and~\ref{thm:splitting}, showing why natural multi-scale hidden-subset adversaries admit a $(1 - 1/e)$ best response under free disposal.
+
+\subsection{Random triangular suffixes with negatively correlated initial coverage}
+Consider $s \ge 1$ labels of which $u \in \{0, \dots, s\}$ are initially covered, facing $s$ unit-weight triangular rounds with uniformly random deletions. Let $D_s(u)$ denote $s$ minus the expected number of \emph{new} covers achieved by the greedy rule (which always covers an uncovered active label when available; by symmetry and pathwise simulation, this maximizes expected new covers at a single threshold).
+
+\begin{lemma}[Exponential deficit bound]\label{lem:deficit}
+For all $s \ge 1$ and $0 \le u \le s$, $D_s(u) \le s\exp(u/s - 1)$, and if $s \ge 3$ and $u < s$, then $D_s(u) \le s\exp(u/s - 1 - 1/(4s^2))$.
+\end{lemma}
+
+\begin{proof}
+We have $D_s(s) = s$; direct computation gives $D_1(0) = 0$, $D_2(0) = 1/2$, $D_2(1) = 1$, satisfying $D_s(u) \le s\exp(u/s - 1)$ since $e < 3$. For $s \ge 3$ and $u < s$, greedy covers one uncovered label before the first uniform deletion, leaving $U' = u + 1 - Z$ covered survivors where $Z \sim \mathrm{Bernoulli}((u + 1)/s)$, so $D_s(u) = \mathbb{E}[D_{s-1}(U')]$ and $\mathbb{E}[U'/(s - 1)] = (u + 1)/s$. By Hoeffding's lemma (a variable supported in an interval of length $h$ has variance at most $h^2/4$ under every exponential tilt, so its centered cumulant generating function at $1$ is at most $h^2/8$), taking $h = 1/(s - 1)$ and applying induction gives
+\[
+  D_s(u) \;\le\; (s - 1)\exp\!\left(\frac{u + 1}{s} - 1 + \frac{1}{8(s - 1)^2}\right)
+  \;=\; s\exp\!\left(\frac{u}{s} - 1 + \log\!\left(1 - \frac{1}{s}\right) + \frac{1}{s} + \frac{1}{8(s - 1)^2}\right).
+\]
+Using $\log(1 - 1/s) + 1/s \le -1/(2s^2) - 1/(3s^3)$, elementary arithmetic gives $1/(2s^2) + 1/(3s^3) - 1/[8(s-1)^2] \ge 1/(4s^2)$ for $s = 3$ (since $1/2 + 1/9 - 9/32 > 1/4$) and for all $s \ge 4$ (since $1/2 - 2/9 > 1/4$).
+\end{proof}
+
+\begin{lemma}[Negative-correlation suffix averaging]\label{lem:negcorr}
+Suppose a random subset of initially covered labels among $s \ge 1$ labels is independent of the deletion order and satisfies upper negative correlation:
+\begin{equation}\label{eq:unc}
+  \mathbb{P}(\text{all labels of }T\text{ initially covered}) \;\le\; \prod_{i \in T} p_i \qquad \text{for every } T \subseteq \{1, \dots, s\},
+\end{equation}
+where $p_i$ is the marginal coverage probability of label $i$. Let $U$ be the initial covered count and $p = s^{-1}\sum_{i=1}^s p_i < 1$. Then $\mathbb{E}[D_s(U)] \le s/[e(1 - p)]$.
+\end{lemma}
+
+\begin{proof}
+For $s = 1$, $p(1 - p) \le 1/4 < 1/e$. For $s = 2$,~\eqref{eq:unc} gives $\mathbb{E}[D_2(U)] \le 1/2 + p + p^2/2$, and $(1 - p)(1/2 + p + p^2/2) \le 16/27 < 2/e$ (attained at $p = 1/3$). For $s \ge 3$, expanding $e^{U/s} = \prod_{i=1}^s (1 + (e^{1/s} - 1)\mathbf{1}_i)$, applying~\eqref{eq:unc} termwise, and using $s(e^{1/s} - 1) \le 1 + 3/(5s)$ yields $M := \mathbb{E}[e^{U/s}] \le \exp(p + 3p/(5s))$. Writing $h = 1/(4s^2)$ and $r = e\,\mathbb{P}(U = s)/M \le e p^s$ (by~\eqref{eq:unc} and AM--GM), Lemma~\ref{lem:deficit} yields
+\[
+  \frac{e}{s}\,\mathbb{E}[D_s(U)] \;\le\; M\bigl[e^{-h}(1 - r) + r\bigr].
+\]
+If $p \ge 2/5$, then $3p/(5s) \le p^2/2$ and the bracket is at most $1$, so $\log M \le p + p^2/2 \le -\log(1 - p)$. If $p < 2/5$, then $r < 3(2/5)^3$ and $h \le 1/36$, so $\log[e^{-h}(1 - r) + r] \le -(1 - r)(h - h^2/2) < -9/(50s^2)$, while completing the square gives $3p/(5s) - p^2/2 \le 9/(50s^2)$, again giving $\log(\frac{e}{s}\mathbb{E}[D_s(U)]) \le p + p^2/2 \le -\log(1 - p)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:twostage}]
+Keep one heaviest assignment per offline label in a deterministic offline optimal matching for each realization. Averaging its first-block incidence vector over the distribution yields a feasible fractional matching $x$ on the known first block. Round $x$ randomly to an integral matching preserving all edge marginals and satisfying~\eqref{eq:unc} on offline degrees by repeatedly selecting an even cycle or maximal leaf-to-leaf path in the fractional subgraph and taking a zero-mean maximal step along alternating signs until at least one edge becomes integral (at every step, only path endpoints change offline fractional degree, and if both endpoints are offline they shift in opposite directions, making the product of fractional degrees across any offline subset concave in the step). Because every positive first-block edge incident to $i$ has the same weight $v_i$, at every threshold $w > 0$ the first-block coverage indicators are simply the offline matching indicators restricted to $\{i : v_i \ge w\}$, preserving~\eqref{eq:unc} with marginals $p_i$.
+
+In the second block, assign each positive row to a surviving label of least currently retained weight (breaking ties deterministically). Fix any threshold $w > 0$, condition on the suffix subset, row weight list, and the surviving set $S$ at the first row of weight $\ge w$; because suffix weights are nondecreasing, the policy covers an uncovered member of $S$ whenever possible on all subsequent rows, attaining the single-threshold optimal expectation on $S$. Let $T = \{i \in S : c_i > 0\}$ where $c_i = (1 - 1/[e(1 - p_i)])_+$. Prioritizing $T$ on all rounds pathwise dominates prioritizing $T$ only on rounds that delete members of $T$, so Lemma~\ref{lem:negcorr} on $T$ (of size $s = |T|$) and convexity of $p \mapsto 1/(1 - p)$ imply that the expected number of new covers at threshold $w$ is at least $s - s/[e(1 - s^{-1}\sum_{i \in T} p_i)] \ge \sum_{i \in S} c_i$. Letting $q_i \le \mathbb{P}(i \in S)$ be the suffix optimal coverage probability at threshold $w$ (so $p_i + q_i \le 1$), total expected coverage at threshold $w$ is at least
+\[
+  \sum_i (p_i + q_i c_i) \;\ge\; \sum_i \left(1 - \frac{1}{e}\right)(p_i + q_i),
+\]
+since $p_i + q_i c_i - (1 - 1/e)(p_i + q_i) \ge (p_i/e)(1 - q_i/(1 - p_i)) \ge 0$ for $p_i < 1$ (and trivially for $p_i = 1$). Integrating over $w > 0$ proves the expectation bound, and fixing a realization of the first-block rounding bits yields a deterministic online policy achieving at least $(1 - 1/e)\,\mathbb{E}[\mathrm{OPT}]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:splitting}]
+Fix any threshold $w > 0$ and record only the first arrival of weight $\ge w$ covering each label (recording a skip otherwise). Condition on the recorded history up to row $j$ (of weight $w_j \ge w$ and support $S_j$). By the shrinking/splitting hypothesis, any two labels in $S_j$ that are currently uncovered at threshold $w$ had identical membership in every earlier support $S_k$ ($k < j$). Interchanging those two labels preserves the entire past input, the law of the least-retained rule with uniform tie-breaking, and the conditioning event (since neither was recorded). Hence the next recorded choice is uniform among currently uncovered labels in $S_j$. The exact same interchange symmetry holds for unweighted Ranking~\cite{KVV1990} executed solely on rows of weight $\ge w$. By induction, the recorded threshold-$w$ coverage process has the exact same law as unweighted Ranking, which covers at least $(1 - 1/e)$ times the maximum threshold-$w$ matching size (standard primal-dual analysis: assigning label credit $g(y) = e^{y-1}$ and row credit $1 - g(y)$ yields $1 - g(z) + \int_0^z g(y)\,dy = 1 - 1/e$ on every edge). Integrating over $w > 0$ completes the proof.
+\end{proof}
+
+\section{Quantitative universal upper bound for general-bid AdWords}\label{sec:adwords}
+
+\begin{proof}[Proof of Theorem~\ref{thm:adwords}]
+Set the exact rational parameters
+\[
+  b \;=\; \frac{61}{100}, \qquad r \;=\; \frac{31}{100}, \qquad h \;=\; \frac{1}{2}, \qquad d \;=\; 58, \qquad R \;=\; b\left(1 - \frac{2}{d}\right) \;=\; \frac{1708}{2900},
+\]
+and let $N$ be any positive multiple of $5800$. All advertisers begin with unit budget $1$. Draw all random choices in advance to form three sequential blocks (refining the three-phase structure of Panigrahi and Zhang~\cite{PZ2026}):
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{First block:} Starting with $N$ active advertisers, issue $(1 - b)N$ requests each bidding $1 - r = 69/100$ on every active advertiser; after each request, delete one uniformly random active advertiser (unknown in advance).
+  \item \emph{Middle block:} Partition the $bN$ surviving advertisers into $bN/d$ groups of size $d = 58$, each split into two fixed halves of size $29$. For each group, issue three requests: the first bids $1$ on the group, the second bids $h = 1/2$ on the group, and the third bids $h = 1/2$ on one uniformly random half (chosen independently per group and revealed only upon arrival of the third request). After all groups finish, delete one independent uniform advertiser from each half of every group (independently of the chosen bidding halves).
+  \item \emph{Final block:} Starting with the $RN$ survivors, issue one bid-$1$ request on all active advertisers before each uniform deletion until no active advertisers remain.
+\end{enumerate}
+On every realization, assigning each request in Blocks~(1) and~(3) to the advertiser about to be deleted, and in each middle group assigning the two half-bids to the deleted advertiser in the bidding half (summing to budget $1$) and the full bid to the deleted advertiser in the opposite half, collects the maximum bid on every request, giving the deterministic offline value
+\[
+  \frac{\mathrm{OPT}}{N} \;=\; (1 - r)(1 - b) + \frac{2b}{d} + R \;=\; 1 - r(1 - b).
+\]
+
+Introduce the three-slope piecewise-linear potential $V \colon [0, 1] \to [0, \infty)$ with $V(0) = 0$ and slopes $z = 223/1000$ on $[0, r]$, $v = 365/1000$ on $[r, h]$, and $u = 37/100$ on $[h, 1]$, so $0 < z < v < u < R < b < 1$ and
+\[
+  V(r) \;=\; r z, \qquad V(h) \;=\; r z + (h - r)v, \qquad V(1) \;=\; r z + (h - r)v + h u.
+\]
+Track $\Phi = (\text{accumulated payments}) + N \cdot (\text{average } V(q_i) \text{ over active advertisers})$ (taking the average to be $0$ when empty). Uniform deletions preserve the average $V$ in conditional expectation (except at the final deletion, which can only decrease $\Phi$), and simultaneous deletion of one uniform member per half in Block~(2) removes every active advertiser with identical probability $2/d$ while leaving a deterministic survivor count $RN$, again preserving the average in conditional expectation.
+
+When the active fraction is $s$, assigning a request of bid $a$ to an advertiser with residual budget $q$ collects $p = \min(q, a)$ and changes $\Phi$ by $G(q, a, s) := p - [V(q) - V(q - p)]/s$ (discarding changes $\Phi$ by $0$).
+\begin{itemize}
+  \item In Block~(1), since $1 - r > r$, residual budgets remain in $\{0, r, 1\}$. The verifier checks at $s \in \{b, 1\}$ (hence for all $s \in [b, 1]$ by affinity in $1/s$) that $\max_{q \in \{0, r, 1\}} G(q, 1 - r, s) = G(1, 1 - r, s) = 1 - r - [h u + (h - r)v]/s \in [0, 1]$.
+  \item In Block~(2), the active fraction stays fixed at $s = b$. Set $W = G(1, 1, b)$, $L = G(1, h, b)$, and $M = G(h, h, b)$; exact verification confirms $0 < L \le M$ and $L + M = W$. Before Request~1 of a group, residual budgets lie in $\{0, r, 1\}$, and Request~1 leaves that set invariant while gaining at most $W$. Request~2 gains at most $L$ and creates at most one advertiser of residual budget $h = 1/2$ in the group (since $r < h$). Conditional on all prior choices, that advertiser (if it exists) lies in Request~3's random half with probability $1/2$, so Request~3's conditional expected gain is at most $(M + L)/2 = W/2$ (and at most $L \le W/2$ if none exists). Thus each group adds at most $W + L + W/2$ in conditional expectation.
+  \item In Block~(3), residual budgets lie in $\{0, r, h, 1\}$, and every bid-$1$ assignment empties the chosen advertiser's budget, changing $\Phi$ by a subset sum of the three layer terms $\ell(1 - c/s)$ for $(\ell, c) \in \mathcal{L} := \{(h, u), (h - r, v), (r, z)\}$, hence at most $F(s) := \sum_{(\ell, c) \in \mathcal{L}} \ell(1 - c/s)_+ \in [0, 1]$.
+\end{itemize}
+For any nondecreasing function taking values in $[0, 1]$, a right-endpoint Riemann sum on a grid of mesh $1/N$ exceeds its integral by at most $1/N$. Summing the initial potential $V(1)$ and all three blocks therefore gives
+\[
+  \frac{\mathbb{E}[\mathrm{ALG}]}{N} \;\le\; A + B + C + \frac{2}{N},
+\]
+where
+\begin{align*}
+  A &\;=\; V(1) + (1 - r)(1 - b) - \bigl(h u + (h - r)v\bigr)\log\!\left(\frac{1}{b}\right), \\
+  B &\;=\; \frac{b}{d}\left(\frac{3W}{2} + L\right), \qquad
+  C \;=\; \sum_{(\ell, c) \in \mathcal{L}} \ell\left(R - c - c\log\frac{R}{c}\right).
+\end{align*}
+Every logarithm enters with a negative coefficient; substituting the exact rational lower bound $\log x \ge 2\sum_{k=0}^{19} q^{2k+1}/(2k+1)$ for $q = (x - 1)/(x + 1)$ ($x \ge 1$) in \texttt{verify\_edge\_weighted\_matching.py} certifies
+\[
+  \frac{A + B + C}{1 - r(1 - b)} \;<\; \frac{78987}{125000} \;=\; 0.631896, \qquad
+  \frac{A + B + C + 2/2900000}{1 - r(1 - b)} \;<\; \frac{6319}{10000} \;=\; 0.6319.
+\]
+Averaging over internal algorithm randomness and applying Yao's minimax principle (since $\mathrm{OPT}/N$ is deterministic across realizations) completes the proof.
+\end{proof}
+
+\section{Independent verification and finite dynamic-program checks}\label{sec:repro}
+
+The standalone standard-library script \texttt{verify\_edge\_weighted\_matching.py}, with SHA-256 digest
+\begin{center}
+\small\texttt{49ad144ddf54b974debbbec3877d2736271dc3c649b4f6b87d708b4357a3cae4},
+\end{center}
+enforces \texttt{RLIMIT\_AS = 235,000,000} bytes immediately upon startup, contains zero floating-point constants or operations and zero \texttt{assert} statements (every check calls \texttt{require}, raising \texttt{ArithmeticError} on failure). In addition to certifying Theorems~\ref{thm:scores}--\ref{thm:mass} and~\ref{thm:adwords} and bracketing the HPYZ potential constant $\Gamma_*$ to $20$ decimal places, it executes exact finite sanity checks: (i) exact Bellman dynamic programming across all $3^n$ weight schedules over $\{1, 2, 4\}$ for $1 \le n \le 6$ confirming threshold-by-threshold optimality of the least-retained rule and Lemma~\ref{lem:deficit} through $s = 18$; (ii) exhaustive pathwise law equality between the least-retained rule and unweighted Ranking across all nested/splitting three-label support sequences (Theorem~\ref{thm:splitting}); and (iii) exact offline-vs-online best-response ratios across $196$ three-label mixed two-stage games (minimum exact ratio $143/162 > 0.8827$). Independent replay on 64-bit Linux (CPython~3.14.4) with hard external \texttt{prlimit {-}{-}as=235000000:235000000} passes identically in both ordinary and optimized modes:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Invocation & Wall time & Peak RSS & Verified checks & Failures \\
+\midrule
+\texttt{python3 -I -B verify\_edge\_weighted\_matching.py} & $4.00\text{ s}$ & $16{,}528\text{ KiB}$ & $356{,}194$ & $0$ \\
+\texttt{python3 -I -B -O verify\_edge\_weighted\_matching.py} & $4.17\text{ s}$ & $16{,}424\text{ KiB}$ & $356{,}194$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Outside the proof script, we also corroborated the integral series~\eqref{eq:series} against direct numerical quadrature to $< 10^{-10}$ accuracy and independently evaluated the exact AdWords ratio at $0.6318957707 < 0.631896$.
+
+\begin{thebibliography}{99}
+
+\bibitem{BC2021}
+G.~Blanc and M.~Charikar,
+\emph{Multiway online correlated selection},
+in \emph{Proc.\ 62nd IEEE Symp.\ Foundations of Computer Science (FOCS 2021)}, 2021, pp.~1277--1284, \href{https://arxiv.org/abs/2106.05579}{arXiv:2106.05579}.
+
+\bibitem{CHS2024}
+Z.~Chen, Z.~Huang, and E.~Sun,
+\emph{Stochastic online correlated selection},
+in \emph{Proc.\ 65th IEEE Symp.\ Foundations of Computer Science (FOCS 2024)}, 2024, \href{https://arxiv.org/abs/2408.12524}{arXiv:2408.12524}.
+
+\bibitem{FHTZ2022}
+M.~Fahrbach, Z.~Huang, R.~Tao, and M.~Zadimoghaddam,
+\emph{Edge-weighted online bipartite matching},
+J.~ACM \textbf{69} (2022), no.~6, Art.~45 (preliminary version in FOCS~2020), \href{https://arxiv.org/abs/2005.01929}{arXiv:2005.01929}.
+
+\bibitem{FH2026}
+A.~Farhadi and M.~Hajiaghayi,
+\emph{Online edge-weighted matching beyond $0.55$},
+preprint, 4 November 2026, \href{https://arxiv.org/abs/2611.06896}{arXiv:2611.06896}.
+
+\bibitem{FKMMP2009}
+J.~Feldman, N.~Korula, V.~Mirrokni, S.~Muthukrishnan, and M.~P\'al,
+\emph{Online ad assignment with free disposal},
+in \emph{Proc.\ 5th International Workshop on Internet and Network Economics (WINE 2009)}, LNCS~5929, Springer, 2009, pp.~374--385.
+
+\bibitem{GHHNYZ2021}
+R.~Gao, Z.~He, Z.~Huang, Z.~Nie, B.~Yuan, and Y.~Zhong,
+\emph{Improved online correlated selection},
+in \emph{Proc.\ 62nd IEEE Symp.\ Foundations of Computer Science (FOCS 2021)}, 2021, pp.~1265--1276, \href{https://arxiv.org/abs/2106.04224}{arXiv:2106.04224}.
+
+\bibitem{HPYZ2026}
+Z.~Huang, K.~Patton, P.~Yang, and J.~Zhao,
+\emph{Online correlated exponential clocks},
+preprint, 8 November 2026, \href{https://arxiv.org/abs/2611.11133}{arXiv:2611.11133}.
+
+\bibitem{HZZ2020}
+Z.~Huang, Q.~Zhang, and Y.~Zhang,
+\emph{AdWords in a panorama},
+in \emph{Proc.\ 61st IEEE Symp.\ Foundations of Computer Science (FOCS 2020)}, 2020, pp.~1416--1426, \href{https://arxiv.org/abs/2009.04114}{arXiv:2009.04114}.
+
+\bibitem{KVV1990}
+R.~M.~Karp, U.~V.~Vazirani, and V.~V.~Vazirani,
+\emph{An optimal algorithm for on-line bipartite matching},
+in \emph{Proc.\ 22nd Annual ACM Symp.\ Theory of Computing (STOC 1990)}, 1990, pp.~352--358.
+
+\bibitem{PZ2026}
+D.~Panigrahi and I.~Zhang,
+\emph{The competitive ratio of online budgeted allocation is strictly smaller than $1 - 1/e$},
+preprint, 30 October 2026, \href{https://arxiv.org/abs/2610.41136}{arXiv:2610.41136}.
+
+\end{thebibliography}
+
+\end{document}
