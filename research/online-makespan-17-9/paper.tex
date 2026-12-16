@@ -1,0 +1,422 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\OPT}{OPT}
+
+\hypersetup{
+  pdftitle={A Deterministic 17/9 Lower Bound for Online Makespan Scheduling},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={online scheduling, makespan minimization, identical machines, competitive ratio lower bound, offline bin packing, exact integer verification}
+}
+
+\title[A Deterministic 17/9 Lower Bound for Online Makespan Scheduling]{A Deterministic 17/9 Lower Bound for Online Makespan Scheduling}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 68W27; Secondary 90B35, 68W40}
+\keywords{online scheduling, makespan minimization, identical machines, competitive ratio lower bound, offline bin packing, exact integer verification}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite integer bin-packing certificate ($2{,}996$ exact packings across four generator blocks), the Frobenius machine-count recurrence, sample recurrence trajectories, and exhaustive small-machine state-space replays are independently verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_makespan.py} ($23{,}807{,}593$ exact checks, $0$ failures). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every deterministic online algorithm for makespan minimization on $m$ identical parallel machines has competitive ratio at least $17/9 = 1.8888\ldots$ for every $m \ge 231{,}532$, as well as for every positive integer linear combination of $\{4600, 5001, 5013, 8192\}$, including $m = 8192$. More explicitly, for every integer $N \ge 24$ and every such $m$, there exists a prescribed list of at most $(7N + 7)m + 1$ positive rational jobs such that every deterministic online algorithm attains makespan at least $(17/9 - 1/N^2)$ times the offline optimum on some nonempty prefix. This improves the previous strongest deterministic lower bound ($1.887111$ at $m = 8192$, Xiao and Tan, November 2026) by $16001/9000000 > 0.001777$ and upgrades a single-machine-count limit superior statement to an unconditional limit inferior bound $\liminf_{m \to \infty} D_m \ge 17/9$. The proof certifies one reusable regular phase pattern against a geometric history envelope covering arbitrarily many prior phases, drives the normalized minimum machine load past a double-root quadratic recurrence bottleneck at $y = 4/3$, and closes with four fixed suffix phases and one terminal job. All $2{,}996$ finite packing certificates and the Frobenius threshold are checked without floats by \texttt{verify\_makespan.py} ($23{,}807{,}593$ checks, $0$ failures).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the classical online makespan scheduling problem on $m$ identical parallel machines (list scheduling), a finite ordered list of positive jobs $p_1, p_2, \dots, p_L$ arrives one by one. An online algorithm knows $m$, sees each processing time $p_t > 0$ only upon arrival, and assigns job $t$ immediately and irrevocably to one of the $m$ machines, with no release dates, preemption, migration, predictions, or advance knowledge of the list length $L$. For any nonempty list $I$, write $\OPT(I)$ for the minimum offline makespan on $m$ identical machines, and let $D_m$ denote the infimum over all deterministic online algorithms of the supremum of online makespan divided by $\OPT(I)$ over all finite nonempty positive-work inputs $I$. (Allowing zero-length jobs does not change $D_m$, and allowing an arbitrary fixed additive constant also leaves the multiplicative ratio unchanged, as shown in Corollary~\ref{cor:asymptotic}.)
+
+Our main theorem establishes an exact rational lower bound of $17/9$ for all sufficiently large $m$ and for an explicit additive semigroup of machine counts containing $m = 8192$.
+
+\begin{theorem}[Finite and universal $17/9$ deterministic lower bound]\label{thm:main}
+Let $\mathcal{B} := \{4600, 5001, 5013, 8192\}$, and let $m$ be any positive integer expressible as a finite sum of elements of $\mathcal{B}$ (with repetitions allowed). For every integer $N \ge 24$, there exists a prescribed list of at most $(7N + 7)m + 1$ positive rational jobs such that every deterministic online algorithm on $m$ identical machines has a nonempty prefix $I'$ whose online makespan satisfies
+\begin{equation}\label{eq:main_finite}
+  \mathrm{ALG}(I') \;\ge\; \left(\frac{17}{9} - \frac{1}{N^2}\right) \OPT(I').
+\end{equation}
+Moreover, every integer $m \ge 231{,}532$ belongs to the additive semigroup generated by $\mathcal{B}$ (whereas $231{,}531$ does not), and in particular $m = 8192$ is covered.
+\end{theorem}
+
+\begin{corollary}[Asymptotic and additive-constant invariance]\label{cor:asymptotic}
+For every $m \in \mathbb{N}_{\ge 1}$ representable as a positive sum of elements of $\mathcal{B}$ (in particular $m = 8192$ and every $m \ge 231{,}532$), one has $D_m \ge 17/9$, and hence
+\begin{equation}\label{eq:liminf}
+  \liminf_{m \to \infty} D_m \;\ge\; \frac{17}{9} = 1.8888\ldots.
+\end{equation}
+Furthermore, no deterministic online algorithm on such $m$ machines can guarantee $\mathrm{ALG}(I) \le \rho\,\OPT(I) + \beta$ for all finite inputs $I$ with any constants $\rho < 17/9$ and $\beta \ge 0$.
+\end{corollary}
+
+\subsection{Literature context through 16 December 2026}\label{subsec:lit}
+
+Since Graham's classical list-scheduling bound $2 - 1/m$~\cite{Graham69}, narrowing the asymptotic competitive ratio for identical machines has been a central problem in online algorithms. We summarize the strongest general bounds confirmed through 16 December 2026, distinguishing carefully between single-machine-count lower bounds (which imply $\limsup_{m \to \infty} D_m$ bounds by copying blocks) and universal $\liminf_{m \to \infty} D_m$ bounds:
+\begin{itemize}
+  \item \emph{Deterministic upper bound:} Fleischer and Wahl~\cite{FW00} established the asymptotic guarantee $1 + \sqrt{(1 + \ln 2)/2} < 1.9201$. Combined with Corollary~\ref{cor:asymptotic}, the remaining large-$m$ deterministic gap is narrowed to at most $1 + \sqrt{(1 + \ln 2)/2} - 17/9 < 0.03121$.
+  \item \emph{Deterministic lower bound:} Rudin's 2001 thesis~\cite{Rudin01} (see also Rudin and Chandrasekaran~\cite{RC03} for $m = 4$) established $1.880$ on $3600$ machines. On 24 November 2026, Xiao and Tan~\cite{XT26} achieved $1.887111$ at $m = 8192$ using a $21$-phase construction (their supplement labels instance I42 with parameter $1.88711051$). Theorem~\ref{thm:main} surpasses the published headline $1.887111$ at $m = 8192$ by $16001/9000000 \approx 0.001778$ (and $1.88711051$ by $1600541/900000000$), surpasses Rudin's $1.880$ by $2/225 = 0.00888\ldots$, and upgrades the bound from multiples of a single machine count to every $m \ge 231{,}532$. For small $m$, Janke~\cite{Janke26} gave $14350/8283$ for $m = 4$, and Xiao and Tan~\cite{XT26} reported $1.749160$ and $1.774240$ for $m = 5$ and $m = 6$; our small-machine replays in Section~\ref{sec:repro} are verification tests only.
+  \item \emph{Randomized scheduling:} Albers~\cite{Albers02} proved an asymptotic upper bound of $1.916$ against an oblivious adversary (as well as barriers $1.919$ and $1.917$ for restricted deterministic analyses; see also Tan and Li~\cite{TL15}). Against an oblivious adversary, the classical lower bound $1/(1 - (1 - 1/m)^m) \to e/(e-1) \approx 1.581977$ of Chen, van Vliet, and Woeginger~\cite{CVW94} and Sgall~\cite{Sgall97} was recently improved by Lin~\cite{Lin26} (27 November 2026) to $R_m \ge e/(e-1) + 1/715$ for all $m \ge 10^8$, with limiting value approximately $1.5833766$.
+\end{itemize}
+
+\begin{remark}[Scope: deterministic versus oblivious randomized adversaries]
+In Theorem~\ref{thm:main}, the full prescribed job list depends only on $m$, its block decomposition over $\mathcal{B}$, and $N$, whereas the choice of stopping prefix $I'$ depends on the first repeated assignment made by the deterministic algorithm (which can be simulated in advance). For a randomized algorithm against an oblivious adversary, the stopping point cannot depend on the algorithm's private random bits, so Theorem~\ref{thm:main} does not imply a lower bound on $R_m$.
+\end{remark}
+
+\subsection{Overview of the new mechanism}
+
+Previous large-$m$ phase constructions optimized a fixed finite number of phases (e.g., $21$ phases in~\cite{XT26}), which limits how far the normalized minimum machine load $y = T/s$ can climb before hitting the bottleneck of the phase-growth recurrence. Our proof introduces three clean ingredients:
+\begin{enumerate}
+  \item \emph{A single reusable regular phase certificate:} We certify one $31$-point regular phase pattern $P_0$ at nominal state $(Y, A) = (7/5, 17/5)$ against a fixed geometric history envelope $E$ that covers all arbitrarily many earlier phases via $16$ exact scaled copies of $P_0$ plus a single geometric tail bundle per machine (Lemma~\ref{lem:history}). Because the nominal bin capacity satisfies $K_j \le A + 2 < 2A$, every offline bin holds at most one current-phase job, allowing the phase multiplier $a \ge A$ to vary freely with zero recomputation (Lemma~\ref{lem:move_min}).
+  \item \emph{Double-root recurrence analysis:} At target gap $G = 8/9$ (so $C = 1 + G = 17/9$), the normalized state recurrence satisfies the exact identity $(y' - y)(2G - y) = (y - 4/3)^2 + (G - \gamma)y$, which has a double root at $y = 4/3$ when $\gamma = G$. Backing off by $G - \gamma = 1/N^2$ pushes $y$ strictly across $4/3$ to $y \ge 7/5$ in at most $7N + 1$ regular phases (Lemma~\ref{lem:growth}).
+  \item \emph{Four-row suffix and multi-block Frobenius composition:} Once $y \ge 7/5$, one extra regular phase and four fixed suffix rows drive the normalized load to $u_4 + a_4 = 1600/483 = G \cdot (600/161)$, where a single terminal job of size $2a_4 = 600/161$ enforces ratio $1 + G = 17/9$ (Lemma~\ref{lem:single_block}). Because all four generator blocks in $\mathcal{B}$ share identical grids, multipliers, and phase counts, their jobs merge by size with a single shared terminal job (Lemma~\ref{lem:compose}), covering every $m \ge 231{,}532$ (Lemma~\ref{lem:frobenius}).
+\end{enumerate}
+
+\section{Phase-stopping reduction and normalized state}\label{sec:phase}
+
+Throughout the paper, set
+\begin{equation}\label{eq:params}
+  G := \frac{8}{9}, \qquad C := 1 + G = \frac{17}{9}, \qquad
+  \gamma := G - \frac{1}{N^2}, \qquad c := 1 + \gamma = \frac{17}{9} - \frac{1}{N^2},
+\end{equation}
+for any fixed integer $N \ge 24$. Since $N \ge 24$, we have $1/N^2 \le 1/576$, so $887/1000 < 511/576 \le \gamma < G < 1$ and $c < C < 2$.
+
+\begin{lemma}[One phase]\label{lem:one_phase}
+Suppose that before a phase of $m$ jobs, each of size at least $r > 0$, every online machine has load at least $T \ge 0$. Suppose further that after each job of size $p$ in this phase, there exists an offline packing of the entire prefix arrived so far (including all earlier phases) into $m$ bins of capacity at most
+\begin{equation}\label{eq:cap_req}
+  \frac{T + r + p}{c}.
+\end{equation}
+Then either some prefix within this phase achieves online makespan at least $c\,\OPT$, or every online machine has load at least $T + r$ at the end of the phase.
+\end{lemma}
+
+\begin{proof}
+If the deterministic online algorithm assigns some job of size $p$ in the phase to a machine that already received an earlier job (necessarily of size at least $r$) during this phase, then that machine's load immediately reaches at least $T + r + p$. Since the entire current prefix fits offline in $m$ bins of capacity at most $(T + r + p)/c$, we have $\OPT \le (T + r + p)/c$, yielding competitive ratio at least $c$ on this prefix. Otherwise, no machine receives two jobs in the phase; since there are $m$ jobs and $m$ machines, every machine receives exactly one job of size at least $r$ and finishes the phase with load at least $T + r$.
+\end{proof}
+
+The construction begins with an \emph{initial unit phase} consisting of $m$ unit jobs ($p_1 = \dots = p_m = 1$). Every prefix fits offline into $m$ bins of capacity $1$, so any repeated assignment yields online makespan at least $2 > c$. Thus, unless the algorithm already fails, every online machine finishes the unit phase with load at least $T = 1$, and the minimum job size of the unit phase is $s = 1$.
+
+For every subsequent phase, let $s > 0$ denote the minimum job size of the preceding phase and let $y := T/s$ denote the normalized guaranteed minimum machine load (initially $s = T = y = 1$). Express processing times within the new phase in units of $s$: the new phase has minimum job size $a > 0$ (in units of $s$, i.e., $r = as$ in original units), and each job in the phase has normalized size $p = a + d$ with $d \ge 0$. In units of $s$, the required offline bin capacity~\eqref{eq:cap_req} is
+\begin{equation}\label{eq:B_gamma}
+  B_\gamma(y, a, d) \;:=\; \frac{y + 2a + d}{1 + \gamma}
+  \;=\; a + \frac{y + (1 - \gamma)a + d}{1 + \gamma}.
+\end{equation}
+If the phase finishes without repetition, Lemma~\ref{lem:one_phase} updates the guaranteed lower bound and normalization to
+\begin{equation}\label{eq:state_update}
+  T' = T + as, \qquad s' = as, \qquad y' = \frac{T'}{s'} = 1 + \frac{y}{a}.
+\end{equation}
+Every phase presents its $m$ jobs in nondecreasing order of size. Within any run of equal-sized jobs of size $a + d$, checking an offline packing at the end of the run suffices for every earlier job in that run, because deleting later copies from the offline packing leaves a valid packing of the earlier prefix at the same capacity $B_\gamma(y, a, d)$. Notice also that the offline schedules at different stopping points need not be consistent with one another.
+
+\section{Finite packing certificate and exact verification}\label{sec:cert}
+
+For each block size $b \in \mathcal{B} = \{4600, 5001, 5013, 8192\}$, our certificate specifies five nonnegative integer multiplicity rows $P_0, P_1, P_2, P_3, P_4$ stored in \texttt{TABLES[b]} inside \texttt{verify\_makespan.py}. Given rational row parameters $(u, a, q)$ from Table~\ref{tab:rows}, define the grid width, offsets, job sizes, and nominal capacities by
+\begin{equation}\label{eq:grid}
+  D := \frac{u + (1 - G)a}{G}, \qquad
+  d_j := D \frac{j}{q}, \qquad
+  p_j := a + d_j, \qquad
+  K_j := \frac{u + 2a + d_j}{C} \qquad (0 \le j \le q).
+\end{equation}
+The choice of $D$ gives the endpoint identity $K_q = a + D = (u + a)/G$. For each $b \in \mathcal{B}$ and $0 \le i \le 4$, entry $j \in \{0, \dots, q_i\}$ of row $i$ specifies the nonnegative integer multiplicity of job size $p_j$, the entries sum to $b$, and entry $j = 0$ is strictly positive (so the minimum job size of row $i$ is literally $p_0 = a_i$). We write $P_i$ for the resulting $b$-element multiset (leaving $b$ implicit).
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational parameters for the reusable regular row ($i = 0$) and the four suffix rows ($i = 1, 2, 3, 4$), shared identically across all four generator blocks $b \in \mathcal{B}$.}
+\label{tab:rows}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Row $i$ & Nominal $u_i$ & Multiplier $a_i$ & Grid width $D_i$ & Resolution $q_i$ & Next state $1 + u_i/a_i$ \\
+\midrule
+$0$ & $7/5$ & $17/5$ & $2$ & $30$ & $24/17$ \\
+$1$ & $24/17$ & $56/17$ & $2$ & $60$ & $10/7$ \\
+$2$ & $10/7$ & $22/7$ & $2$ & $120$ & $16/11$ \\
+$3$ & $16/11$ & $1104/341$ & $696/341$ & $600$ & $100/69$ \\
+$4$ & $100/69$ & $300/161$ & $300/161$ & $600$ & $16/9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Set $A := 17/5$, $Y := 7/5$, and $H := 16$. Denote multiset union by $\uplus$ and write $P / z$ for scaling every element of a multiset $P$ by $1/z$ while preserving multiplicities. Define the geometric history envelope
+\begin{equation}\label{eq:envelope}
+  E \;:=\; \left(\biguplus_{h=1}^{H} P_0 / A^h\right) \;\uplus\;
+  \left\{ \frac{A + 2}{(A - 1)A^H} \text{ with multiplicity } b \right\}.
+\end{equation}
+Set $E_0 := E_1 := E$, and for $1 \le i \le 3$ define inductively
+\begin{equation}\label{eq:E_update}
+  E_{i+1} \;:=\; (E_i \uplus P_i) / a_i.
+\end{equation}
+The deliberate equality $E_0 = E_1 = E$ reflects the fact (proved in Section~\ref{sec:uniform}) that the same envelope $E$ bounds the history both before and after the final regular phase.
+
+\begin{lemma}[Finite packing certificate]\label{lem:cert}
+For every $b \in \mathcal{B} = \{4600, 5001, 5013, 8192\}$ and every row $i \in \{0, 1, 2, 3, 4\}$, and for every grid index $j \in \{0, \dots, q_i\}$ having positive multiplicity in $P_i$, the multiset consisting of $E_i$ together with all jobs of $P_i$ up through index $j$ admits an offline packing into $b$ bins of capacity $K_j$ from~\eqref{eq:grid}. Furthermore, the multiset $E_4 \uplus P_4$ together with one additional job of size $z := 2a_4 = 600/161$ admits an offline packing into $b$ bins of capacity $z$.
+\end{lemma}
+
+\begin{proof}
+All $2{,}996$ packing statements summarized in Table~\ref{tab:counts} are established constructively in exact integer arithmetic by \texttt{verify\_makespan.py}. For each block $b$ and row $i$, the routine \texttt{check\_prefixes} computes the least common multiple $L$ of all denominators appearing in $E_i$, $P_i$, the capacities $K_j$, and (for $i = 4$) the extra job $z$. Multiplying every job size and capacity by $L \in \mathbb{Z}_{\ge 1}$ preserves bin-packing feasibility identically in both directions. It verifies that all scaled integer sizes are strictly positive and sorted in nondecreasing order and that all multiplicities are positive integers.
+
+For each tested prefix, \texttt{pack} maintains the remaining runs of integer sizes and counts together with the remaining bin budget $\mathrm{free}$ (initialized to $b$) and remaining total volume. In each iteration, it greedily constructs a valid bin pattern by scanning runs in strictly decreasing index order (using binary search to skip runs strictly exceeding the residual capacity $\mathrm{room}$): whenever a run $j$ satisfies $w_j \le \mathrm{room}$, it places $t = \min(n_j, \lfloor \mathrm{room}/w_j \rfloor) \ge 1$ copies into the bin, decrements $\mathrm{room}$ by $t w_j \ge 0$, and caps $\mathrm{copies} \le \min(\mathrm{free}, \lfloor n_j / t \rfloor)$. It checks $\mathrm{copies} \ge 1$, nonempty selection, and $\mathrm{room} \ge 0$, constructs $\mathrm{copies}$ identical bins by subtracting $\mathrm{copies} \cdot t$ from each selected run (removing exhausted runs in strictly decreasing index order so lower indices are unaffected), decrements $\mathrm{free}$ by $\mathrm{copies}$, and updates the remaining volume. At termination it checks that no jobs remain, remaining volume is $0$, and $\mathrm{free} \ge 0$. Induction on the iterations certifies an explicit feasible assignment of all jobs into $b - \mathrm{free} \le b$ bins of capacity at most $K$. Because every check is purely constructive, no optimality assumption about the greedy heuristic is invoked.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Number of positive-multiplicity prefix packings tested per row and total exact packing certificates verified for each block $b \in \mathcal{B}$ in Lemma~\ref{lem:cert}.}
+\label{tab:counts}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Block $b$ & Row $0$ & Row $1$ & Row $2$ & Row $3$ & Row $4$ & Extra job & Total \\
+\midrule
+$4600$ & $26$ & $48$ & $94$ & $222$ & $323$ & $1$ & $714$ \\
+$5001$ & $26$ & $49$ & $92$ & $229$ & $330$ & $1$ & $727$ \\
+$5013$ & $26$ & $49$ & $93$ & $232$ & $333$ & $1$ & $734$ \\
+$8192$ & $26$ & $49$ & $97$ & $276$ & $372$ & $1$ & $821$ \\
+\midrule
+Total & $104$ & $195$ & $376$ & $959$ & $1358$ & $4$ & $2996$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Uniform history coverage and shifting the minimum}\label{sec:uniform}
+
+Fix a block size $b \in \mathcal{B}$. A \emph{regular phase} with multiplier $a \ge A = 17/5$ uses the integer multiplicities of row $0$ and presents normalized job sizes $a + d_j$ with $d_j = 2j/30$ ($0 \le j \le 30$). Relative to the nominal row $P_0$ (which has $a = A$), every job in a regular phase with multiplier $a$ shifts upward by the same nonnegative constant $a - A$.
+
+\begin{definition}[Multiset coverage]\label{def:cover}
+A finite multiset $U$ of positive rational job sizes is \emph{covered} by a finite multiset $V$ (written $U \preceq V$) if one can replace each element $v \in V$ by zero or more elements of $U$ whose sum is at most $v$, recovering $U$ exactly (with multiplicities).
+\end{definition}
+
+Coverage is transitive, preserved under multiset union ($U_1 \preceq V_1$ and $U_2 \preceq V_2$ imply $U_1 \uplus U_2 \preceq V_1 \uplus V_2$), and preserved under positive scaling ($U \preceq V$ implies $U/z \preceq V/z$ for all $z > 0$). Crucially, if $U \preceq V$ and $V$ packs into $b$ bins of capacity $K$, then $U$ also packs into $b$ bins of capacity $K$ without splitting any job: simply place each replacement group in the same bin as the element of $V$ that covers it.
+
+\begin{lemma}[Uniform history coverage]\label{lem:history}
+After the initial unit phase and any number ($\ge 0$) of regular phases with multipliers at least $A = 17/5$, the multiset of all jobs arrived to date, expressed in units of the most recent phase's minimum job size, is covered by $E$.
+\end{lemma}
+
+\begin{proof}
+Suppose $M \ge 1$ phases have completed: phase $M$ is the unit phase, and phases $M - 1, \dots, 1$ are regular phases, numbered backwards so that $h = 1$ is the most recent phase. Let $s_h$ be the minimum job size of phase $h$ in original units. Since every regular phase $r \in \{1, \dots, M-1\}$ has multiplier $a_r = s_r / s_{r+1} \ge A$, induction gives
+\begin{equation}\label{eq:geom_decay}
+  \frac{s_h}{s_1} \;\le\; A^{1-h} \qquad (1 \le h \le M).
+\end{equation}
+Label the $b$ positions in the sorted row $0$ by $k \in \{1, \dots, b\}$ (assigning distinct labels to repeated copies), and let $d(k) \in [0, 2]$ be the offset attached to label $k$. Assign the same labels $1, \dots, b$ arbitrarily to the $b$ unit jobs in phase $M$. For any phase $h \in \{1, \dots, M\}$ and label $k$:
+\begin{itemize}
+  \item If $h < M$ (regular phase with multiplier $a_h \ge A$), its job at label $k$ has original size $(a_h + d(k)) s_{h+1} = (1 + d(k)/a_h) s_h \le (1 + d(k)/A) s_h$.
+  \item If $h = M$ (unit phase), its job at label $k$ has original size $s_M \le (1 + d(k)/A) s_M$ because $d(k) \ge 0$.
+\end{itemize}
+Dividing by $s_1$ and applying~\eqref{eq:geom_decay}, every job at label $k$ from phase $h$ has normalized size at most
+\[
+  \left(1 + \frac{d(k)}{A}\right) A^{1-h} \;=\; \frac{A + d(k)}{A^h}.
+\]
+For each $h \le \min(M, H)$, we cover the job at label $k$ from phase $h$ by the corresponding element $(A + d(k))/A^h \in P_0 / A^h$ in~\eqref{eq:envelope} (replacing unused copies when $M < H$ by zero jobs). For each fixed label $k$, the sum of normalized sizes over all remaining older phases $h > H$ (if $M > H$) is bounded by the geometric tail
+\begin{equation}\label{eq:tail}
+  \sum_{h=H+1}^{M} \frac{A + d(k)}{A^h}
+  \;\le\; \sum_{h=H+1}^{\infty} \frac{A + 2}{A^h}
+  \;=\; \frac{A + 2}{(A - 1)A^H}.
+\end{equation}
+Thus all jobs at label $k$ from phases $h > H$ are covered jointly by one of the $b$ bundle elements $\frac{A+2}{(A-1)A^H}$ in~\eqref{eq:envelope}. Therefore the entire history is covered by $E$.
+\end{proof}
+
+\begin{lemma}[Moving the minimum]\label{lem:move_min}
+Suppose the current normalized state $y$ and multiplier $a$ satisfy
+\begin{equation}\label{eq:move_cond}
+  a \;\ge\; A, \qquad y + (1 - \gamma)a \;\ge\; 2G.
+\end{equation}
+After any history covered by $E$, a regular phase with multiplier $a$ satisfies the offline packing hypothesis~\eqref{eq:B_gamma} at every job in the phase.
+\end{lemma}
+
+\begin{proof}
+Let $d = d_j \in [0, 2]$ be the offset of any positive entry $j$ of row $0$. By the identity $Y + (1 - G)A = 7/5 + (1/9)(17/5) = 16/9 = 2G$, the nominal capacity tested in Lemma~\ref{lem:cert} for row $0$ is
+\[
+  K_j \;=\; \frac{Y + 2A + d}{1 + G} \;=\; A + \frac{2G + d}{1 + G} \;\le\; A + 2 \;=\; \frac{27}{5} \;<\; \frac{34}{5} \;=\; 2A.
+\]
+Because every current-phase job in $P_0$ has size at least $A$ and $K_j < 2A$, every bin in the nominal packing from Lemma~\ref{lem:cert} contains \emph{at most one} current-phase job. Replace $E$ by the actual arrived history using Lemma~\ref{lem:history} and Definition~\ref{def:cover}, which does not increase any bin load. Then increase each current-phase job from $A + d_r$ to $a + d_r$, adding $a - A \ge 0$ to each current-phase job. Since every bin contains at most one current-phase job, every bin load increases by at most $a - A$, yielding a valid offline packing of capacity at most
+\[
+  K_j + (a - A) \;=\; a + \frac{2G + d}{1 + G}
+  \;\le\; a + \frac{y + (1 - \gamma)a + d}{1 + \gamma}
+  \;=\; B_\gamma(y, a, d),
+\]
+where the inequality uses~\eqref{eq:move_cond}, $2G + d > 0$, and $0 < 1 + \gamma < 1 + G$. Deleting later copies within the final run covers all intermediate stops in that run.
+\end{proof}
+
+\section{Double-root phase recurrence and termination}\label{sec:recurrence}
+
+We now iterate regular phases to lift the normalized minimum load $y$ from $1$ to at least $Y = 7/5$, and then execute the four suffix rows and terminal job.
+
+\begin{lemma}[Phase growth across the $4/3$ bottleneck]\label{lem:growth}
+Start from $y = 1$ after the initial unit phase. While $y < Y = 7/5$, apply a regular phase with multiplier
+\begin{equation}\label{eq:recurrence}
+  a \;:=\; \max\left\{A,\; \frac{2G - y}{1 - \gamma}\right\}, \qquad
+  y' \;:=\; 1 + \frac{y}{a}.
+\end{equation}
+Unless a repeated assignment already forces competitive ratio at least $c = 17/9 - 1/N^2$, the state reaches $y \ge Y$ after at most $7N + 1$ regular phases.
+\end{lemma}
+
+\begin{proof}
+Since $1 - \gamma > 0$, the definition~\eqref{eq:recurrence} directly ensures~\eqref{eq:move_cond}, so Lemmas~\ref{lem:one_phase}, \ref{lem:history}, and~\ref{lem:move_min} validate each step.
+
+If the maximum in~\eqref{eq:recurrence} is attained by $a = A$, then $y \ge 2G - (1 - \gamma)A$. Since $N \ge 24$, we have $\gamma = 8/9 - 1/N^2 \ge 511/576 > 887/1000$, whence
+\[
+  y' \;=\; 1 + \frac{y}{A}
+  \;\ge\; 1 + \frac{2G - (1 - 887/1000)A}{A}
+  \;=\; \frac{215711}{153000} \;>\; \frac{7}{5} \;=\; Y.
+\]
+Hence the clipped branch $a = A$ immediately terminates the loop and occurs at most once.
+
+Whenever the unclipped branch $a = (2G - y)/(1 - \gamma) > A$ occurs, subtracting $y$ from $y' = 1 + y(1 - \gamma)/(2G - y)$ yields the exact algebraic identity
+\begin{equation}\label{eq:double_root}
+  y' - y \;=\; \frac{y^2 - (2G + \gamma)y + 2G}{2G - y}
+  \;=\; \frac{(y - 4/3)^2 + (G - \gamma)y}{2G - y},
+\end{equation}
+using $3G = 8/3$ and $2G = 16/9$. Because $y$ starts at $1$ and strictly increases while $y < Y = 7/5$, every unclipped starting state satisfies $1 \le y < 7/5$, so $0 < 17/45 < 2G - y \le 7/9 < 1$ and $(G - \gamma)y \ge 1/N^2$. Therefore~\eqref{eq:double_root} implies
+\begin{equation}\label{eq:step_lb}
+  y' - y \;\ge\; (y - 4/3)^2 + \frac{1}{N^2}.
+\end{equation}
+Partition $[1, 7/5)$ into the two sides $[1, 4/3)$ and $[4/3, 7/5)$, and subdivide each side into the $N$ strips
+\[
+  \frac{k}{N} \;\le\; |y - 4/3| \;<\; \frac{k + 1}{N} \qquad (0 \le k \le N - 1),
+\]
+which cover all of $[1, 7/5)$ since $|y - 4/3| \le 1/3 < 1$. On either side, each strip is an interval of length $1/N$, and by~\eqref{eq:step_lb} any two successive unclipped starting states in strip $k$ are separated by at least $(1 + k^2)/N^2$. Hence each strip on one side contains at most $1 + N/(1 + k^2)$ unclipped starting states. Summing over $0 \le k \le N - 1$ using the telescoping majorant
+\[
+  \sum_{k=0}^{N-1} \frac{1}{1 + k^2}
+  \;\le\; 1 + \frac{1}{2} + \sum_{k=2}^{\infty} \frac{1}{k(k - 1)}
+  \;=\; \frac{5}{2}
+\]
+gives at most $N + \frac{5}{2}N = \frac{7}{2}N$ unclipped steps per side, hence at most $7N$ unclipped steps in total. Adding at most one clipped step ($a = A$) yields at most $7N + 1$ iterations.
+\end{proof}
+
+\begin{remark}[Origin of $17/9$]
+At $\gamma = G = 8/9$, the numerator of~\eqref{eq:double_root} collapses to the pure square $(y - 4/3)^2$, so the limiting map $y \mapsto 1 + (1 - G)y/(2G - y)$ is increasing on $[1, 4/3]$ with a tangent fixed point at $y = 4/3$. Dropping $\gamma$ below $G$ by $1/N^2$ opens a corridor of width $O(1/N^2)$ past $y = 4/3$, explaining why $C = 1 + G = 17/9$ is the natural threshold of this recurrence.
+\end{remark}
+
+\begin{lemma}[Termination for a single block]\label{lem:single_block}
+For each $b \in \mathcal{B}$ and each integer $N \ge 24$, there is a prescribed list of at most $(7N + 7)b + 1$ positive rational jobs on $b$ machines such that every deterministic online algorithm attains competitive ratio at least $c = 17/9 - 1/N^2$ on some nonempty prefix.
+\end{lemma}
+
+\begin{proof}
+Execute the initial unit phase and the loop of Lemma~\ref{lem:growth} until either a repetition terminates the proof or $y \ge Y = 7/5$. Next, execute one additional regular phase with multiplier $a = A = 17/5$. Since $y \ge Y$ and $\gamma < G$, condition~\eqref{eq:move_cond} holds ($y + (1 - \gamma)A > Y + (1 - G)A = 2G$), so Lemma~\ref{lem:move_min} and Lemma~\ref{lem:one_phase} apply. Unless a repetition finishes the proof, the state now satisfies $y \ge 1 + Y/A = 24/17 = u_1$, and by Lemma~\ref{lem:history} the entire history to date is covered by $E = E_1$.
+
+Now execute suffix rows $i = 1, 2, 3, 4$ in order, using the exact multipliers $a_i$ and offsets $d_j$ of Table~\ref{tab:rows} and~\eqref{eq:grid} (so the jobs of row $i$ in current units form $P_i$). Maintain inductively at the start of row $i$ that $y \ge u_i$ and that the arrived history in current units is covered by $E_i$. For every positive entry $j$ of row $i$, Lemma~\ref{lem:cert} and Definition~\ref{def:cover} supply an offline packing into $b$ bins of capacity
+\[
+  K_j \;=\; \frac{u_i + 2a_i + d_j}{1 + G}
+  \;\le\; \frac{y + 2a_i + d_j}{1 + \gamma}
+  \;=\; B_\gamma(y, a_i, d_j),
+\]
+using $u_i \le y$ and $\gamma < G$. Hence Lemma~\ref{lem:one_phase} either forces ratio at least $c$ or finishes row $i$ with new state $y' = 1 + y/a_i \ge 1 + u_i/a_i$. For $i \in \{1, 2, 3\}$, Table~\ref{tab:rows} verifies $1 + u_i/a_i = u_{i+1}$, and scaling the union of the prior history and $P_i$ by $1/a_i$ shows that the updated history is covered by $(E_i \uplus P_i)/a_i = E_{i+1}$, advancing the induction.
+
+If row $4$ also completes without repetition, then in the units used at the \emph{start} of row $4$, every online machine has load at least $y + a_4 \ge u_4 + a_4$, and all arrived jobs to date are covered by $E_4 \uplus P_4$. Append one final job of size $z := 2a_4 = 600/161$ (in units of the start of row $4$). By the extra-job clause of Lemma~\ref{lem:cert} and coverage, the entire list including $z$ packs offline into $b$ bins of capacity $z$, so $\OPT = z$. Meanwhile, exact rational arithmetic gives
+\[
+  u_4 + a_4 \;=\; \frac{100}{69} + \frac{300}{161} \;=\; \frac{1600}{483}
+  \;=\; \frac{8}{9} \cdot \frac{600}{161} \;=\; G z.
+\]
+Hence whichever machine receives the terminal job $z$ reaches online load at least $u_4 + a_4 + z = (1 + G)z = C z > c\,\OPT$.
+
+Counting $1$ unit phase, at most $7N + 1$ regular loop phases, $1$ extra regular phase, and $4$ suffix phases gives at most $7N + 7$ phases of $b$ jobs plus $1$ terminal job, totaling at most $(7N + 7)b + 1$ positive rational jobs.
+\end{proof}
+
+\section{Block composition, Frobenius coverage, and proof of Theorem~\ref{thm:main}}\label{sec:compose}
+
+\begin{lemma}[Composition across blocks]\label{lem:compose}
+Let $m = b_1 + \dots + b_\ell$ with every $b_r \in \mathcal{B}$. For every $N \ge 24$, the construction of Lemma~\ref{lem:single_block} extends to $m$ machines with at most $(7N + 7)m + 1$ positive rational jobs (using a single terminal job).
+\end{lemma}
+
+\begin{proof}
+Fix $N \ge 24$. Crucially, the entire sequence of phase parameters in Lemma~\ref{lem:single_block} (the number of phases, the deterministic recurrence trajectory $y$ from~\eqref{eq:recurrence}, the phase multipliers $a$, the phase minima $s$, the size grids $a + d_j$, and the terminal job $z$) is completely identical across all four blocks in $\mathcal{B}$, because it depends only on $N$ and the shared parameters in Table~\ref{tab:rows}, not on actual online loads or block multiplicities.
+
+Construct the merged input on $m$ machines as follows: start with $m = \sum_{r=1}^{\ell} b_r$ unit jobs; in every subsequent phase, take the multiset union of the $\ell$ blocks' jobs for that phase (which has $m$ jobs total, all sharing the common minimum size $r_{\min} = as$) and present them in nondecreasing order of size (breaking ties in a fixed order); finally, append a \emph{single} terminal job of size $z$.
+
+We verify global offline feasibility at every stopping point:
+\begin{itemize}
+  \item In the unit phase, every prefix of at most $m$ unit jobs packs offline into $m$ bins of capacity $1$.
+  \item At any stop within a non-unit phase right after a job of normalized size $p = a + d_{j^*}$, inspect each block $r \in \{1, \dots, \ell\}$ separately. All earlier phases of block $r$ have arrived completely. Because the merged phase is sorted in nondecreasing order, the arrived jobs of block $r$ in the current phase form a prefix of block $r$'s sorted current phase with all sizes at most $p$. If block $r$ has already contributed to the current phase, let $p^{(r)} \le p$ be its last contributed size; Lemmas~\ref{lem:move_min} and~\ref{lem:single_block} pack block $r$'s arrived jobs into $b_r$ bins of capacity at most $B_\gamma(y, a, p^{(r)} - a) \le B_\gamma(y, a, p - a)$. If block $r$ has not yet contributed to the current phase, take block $r$'s packing for its first positive run (at minimum size $a \le p$, capacity at most $B_\gamma(y, a, 0) \le B_\gamma(y, a, p - a)$) and delete all current-phase jobs of block $r$ from it. Combining the $\ell$ block packings on disjoint sets of $b_1, \dots, b_\ell$ offline machines yields an offline schedule on $m$ machines of makespan at most $B_\gamma(y, a, p - a)$.
+  \item Upon arrival of the single terminal job $z$, use the extra-job packing of Lemma~\ref{lem:single_block} on $b_1$ offline machines for block $1$ (including $z$), and for each $r \ge 2$ take block $r$'s extra-job packing on $b_r$ offline machines and delete the extra copy of $z$. Placing all $\ell$ packings on disjoint offline machines achieves offline makespan $z$.
+\end{itemize}
+On the online side, Lemma~\ref{lem:one_phase} applies globally to all $m$ machines without imposing any block restriction on the online algorithm. Thus the deterministic algorithm either triggers ratio at least $c$ at a repeated assignment or reaches the terminal job $z$ with every machine loaded to at least $Gz$, forcing ratio at least $C > c$. The total job count is at most $(7N + 7)\sum_{r=1}^{\ell} b_r + 1 = (7N + 7)m + 1$.
+\end{proof}
+
+\begin{lemma}[Frobenius machine-count coverage]\label{lem:frobenius}
+Every integer $m \ge 231{,}532$ is a positive integer linear combination of $\mathcal{B} = \{4600, 5001, 5013, 8192\}$, while $231{,}531$ is not.
+\end{lemma}
+
+\begin{proof}
+Define $f(0) := 1$ and, for $i \ge 1$, $f(i) := \max(\{0\} \cup \{f(i - b) : b \in \mathcal{B},\, b \le i\})$. By induction on $i$, $f(i) = 1$ if and only if $i$ is a nonnegative integer linear combination of $\mathcal{B}$. The routine \texttt{verify\_coverage} in \texttt{verify\_makespan.py} computes $f(i)$ exactly for $0 \le i \le 236{,}131$ and verifies that $f(231{,}531) = 0$ and that $f(i) = 1$ for all $4600$ consecutive integers $231{,}532 \le i \le 236{,}131$. Adding multiples of $4600 \in \mathcal{B}$ covers every integer $m \ge 231{,}532$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:asymptotic}]
+Combining Lemmas~\ref{lem:single_block}, \ref{lem:compose}, and~\ref{lem:frobenius} immediately proves Theorem~\ref{thm:main}. For any covered $m$ and any deterministic online algorithm, applying~\eqref{eq:main_finite} for all $N \ge 24$ shows that the supremum of $\mathrm{ALG}(I)/\OPT(I)$ over finite nonempty positive rational inputs is at least $\sup_{N \ge 24}(17/9 - 1/N^2) = 17/9$. Taking the infimum over deterministic algorithms yields $D_m \ge 17/9$ and hence $\liminf_{m \to \infty} D_m \ge 17/9$.
+
+Finally, suppose an algorithm satisfied $\mathrm{ALG}(I) \le \rho\,\OPT(I) + \beta$ for all finite inputs $I$ with $\rho < 17/9$ and $\beta \ge 0$. Choose $N \ge 24$ so large that $c := 17/9 - 1/N^2 > \rho$. Let $I_0$ be the finite list from Theorem~\ref{thm:main} for this $N$, with minimum job size $p_{\min} > 0$, so every nonempty prefix has $\OPT \ge p_{\min}$. Scaling every job in $I_0$ by any rational factor $\lambda > \beta / ((c - \rho)p_{\min})$ preserves the proof of Theorem~\ref{thm:main} identically and yields a nonempty prefix $I'$ with $\mathrm{ALG}(I') \ge c\,\OPT(I') > \rho\,\OPT(I') + \beta$, a contradiction.
+\end{proof}
+
+\section{Reproducibility and exact verification}\label{sec:repro}
+
+The standalone verification script \texttt{verify\_makespan.py} (SHA-256 \texttt{d3c7b228\allowbreak 1e281f29\allowbreak e71c469c\allowbreak 94230fdd\allowbreak 9fd34776\allowbreak 904903e7\allowbreak 149bbf3a\allowbreak 0331f549}) uses only the Python~3.10+ standard library, enforces \texttt{RLIMIT\_AS} $= 235{,}000{,}000$ bytes at startup, contains zero floating-point literals or operations and zero \texttt{assert} statements (every check calls \texttt{require}, which increments the global counter and raises \texttt{ArithmeticError} even under \texttt{-O}), and embeds all four integer tables \texttt{TABLES[b]}. Running both
+\begin{verbatim}
+python3 -I -B verify_makespan.py
+python3 -I -B -O verify_makespan.py
+\end{verbatim}
+on Linux completes in approximately $14.5\,\mathrm{s}$ (peak RSS $17.1\,\mathrm{MiB}$), verifying all $2{,}996$ exact integer packings across the four generator blocks, the Frobenius coverage up to $236{,}131$, the exact rational identities of Lemma~\ref{lem:growth}, sample finite trajectories ($N = 24, 50, 100, 300$, reaching $Y = 7/5$ in $23, 53, 114, 355$ loop steps respectively; e.g., at $N = 100$ and $m = 8192$, $120$ phases plus one terminal job give a concrete list of $983{,}041$ jobs forcing ratio at least $169991/90000$), and exhaustive small-machine state-space replays for $m = 2$ (ratio $3/2$), $m = 3$ (ratio $5/3$), and the $m = 6$ illustrative instance of~\cite{XT26} (ratio $5/3$), totaling $23{,}807{,}593$ exact checks with $0$ failures. During independent adversarial auditing, selected boundary and extra-job instances across all four blocks were additionally cross-checked by a separate literal bin-by-bin First-Fit-Decreasing implementation verifying explicit multiset conservation on every bin.
+
+\begin{thebibliography}{99}
+
+\bibitem{Albers02}
+S.~Albers, \emph{On randomized online scheduling}, in Proceedings of the 34th Annual ACM Symposium on Theory of Computing (STOC 2002), ACM, New York, 2002, pp.~134--143.
+
+\bibitem{CVW94}
+B.~Chen, A.~van Vliet, and G.~J.~Woeginger, \emph{A lower bound for randomized on-line scheduling algorithms}, Information Processing Letters \textbf{51} (1994), no.~5, 219--222.
+
+\bibitem{FW00}
+R.~Fleischer and M.~Wahl, \emph{Online scheduling revisited}, Journal of Scheduling \textbf{3} (2000), no.~6, 343--353.
+
+\bibitem{Graham69}
+R.~L.~Graham, \emph{Bounds on multiprocessing timing anomalies}, SIAM Journal on Applied Mathematics \textbf{17} (1969), no.~2, 416--429.
+
+\bibitem{Janke26}
+M.~Janke, \emph{Lower bounds above $\sqrt{3}$ for online makespan minimization on four identical machines}, preprint, \href{https://arxiv.org/abs/2611.10440}{arXiv:2611.10440} (7 November 2026).
+
+\bibitem{Lin26}
+J.~Lin, \emph{An improved lower bound for randomized online scheduling}, preprint, \href{https://arxiv.org/abs/2611.38209}{arXiv:2611.38209} (27 November 2026).
+
+\bibitem{Rudin01}
+J.~F.~Rudin~III, \emph{Improved bounds for the online scheduling problem}, Ph.D.\ thesis, The University of Texas at Dallas, 2001.
+
+\bibitem{RC03}
+J.~F.~Rudin~III and R.~Chandrasekaran, \emph{Improved bounds for the online scheduling problem}, SIAM Journal on Computing \textbf{32} (2003), no.~3, 717--735.
+
+\bibitem{Sgall97}
+J.~Sgall, \emph{A lower bound for randomized on-line multiprocessor scheduling}, Information Processing Letters \textbf{63} (1997), no.~1, 51--55.
+
+\bibitem{TL15}
+Z.~Tan and Y.~Li, \emph{On the limit of the competitive ratio of online scheduling on identical machines}, Operations Research Letters \textbf{43} (2015), no.~6, 560--565.
+
+\bibitem{XT26}
+J.~Xiao and Z.~Tan, \emph{Improved lower bounds for online parallel machine scheduling}, preprint, \href{https://arxiv.org/abs/2611.32565}{arXiv:2611.32565} (24 November 2026).
+
+\end{thebibliography}
+
+\end{document}
