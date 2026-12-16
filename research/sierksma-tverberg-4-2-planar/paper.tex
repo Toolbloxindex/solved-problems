@@ -1,0 +1,428 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\Tv}{\mathrm{Tv}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\rk}{\operatorname{rank}}
+
+\hypersetup{
+  pdftitle={Four-Part Tverberg Partitions in the Plane and in Higher Dimensions},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Sierksma conjecture, Tverberg partitions, discrete geometry, moving viewpoint potential, finite field bilinear form, homology}
+}
+
+\title[Four-Part Tverberg Partitions in the Plane and Higher Dimensions]{Four-Part Tverberg Partitions in the Plane and in Higher Dimensions}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{52A35 (Primary); 05B35, 52C10, 15A63 (Secondary)}
+\keywords{Sierksma conjecture, Tverberg partitions, discrete geometry, moving-viewpoint potential, characteristic-two bilinear form, homology}
+
+\thanks{\textit{AI-assistance and verification disclosure:} The mathematical proofs and exact verification code in this preprint were developed with AI assistance and audited through independent cross-family adversarial review together with a standalone zero-float Python verification script. Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the content as published.}
+
+\begin{document}
+
+\begin{abstract}
+We prove two independent theorems on the number of unordered four-part Tverberg partitions of labelled point sets in Euclidean spaces. First, we resolve Sierksma's 1979 conjecture in the planar four-part case: every configuration of ten points in the plane admits at least thirty-six four-part Tverberg partitions, matching the sharp simplex-and-barycenter example. The proof tracks an eight-bit angular word as a viewpoint moves along each of the forty-five segments of a generic drawing; two twenty-four-entry integer potential tables yield an exact segment-cancellation identity whose local inequalities hold across all nine hundred and sixty binary word cases, and an integer floor-rounding step excludes every even total below thirty-six without external topological machinery. Second, for every dimension at least one, we construct an invariant symmetric bilinear form over the four-element field on the kernel of a square-zero translation operator and evaluate its rank algebraically on a tensor-product subspace via symplectic normal form and degree-by-degree elimination. This yields an unconditional lower bound with exponential base equal to the square root of eight in the dimension, strictly improving all prior explicit exponential bases for four-part Tverberg partitions. A standalone zero-float Python verifier independently replays the complete finite certificate, algebraic operator ranks, and explicit planar geometric controls in under one second.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Given a labelled configuration of $N = (r - 1)(d + 1) + 1$ points in $\R^d$ (with repeated points permitted), a \emph{Tverberg $r$-partition} is an unordered partition of the index set $\{0, 1, \dots, N - 1\}$ into $r$ nonempty parts whose convex hulls share a common point. Let $T$ denote the number of unordered Tverberg $r$-partitions of a given configuration, and let $\Tv_r(d)$ denote the minimum of $T$ over all configurations of $(r - 1)(d + 1) + 1$ points in $\R^d$. Sierksma's 1979 conjecture~\cite{Sierksma79} asserts that $\Tv_r(d) = ((r - 1)!)^d$.
+
+Until recently, the only confirmed nontrivial cases beyond $d = 1$ and $r = 2$ were $(r, d) = (3, 2)$ ($\Tv_3(2) = 4$, proved topologically by Hell~\cite{Hell08} and elementarily by Sober\'on~\cite{Soberon26a}) and the computer-assisted resolution of $(r, d) = (3, 3)$ ($\Tv_3(3) = 8$) reported by Na~\cite{Na26b}. In December 2026, Lopez and Sober\'on~\cite{LS26} established the asymptotic logarithmic rate $((r - 1)!)^d \exp(-C d r)$ for large $r$. Both the exact planar four-part case $(r, d) = (4, 2)$ and improved explicit exponential bases for fixed $r = 4$ in arbitrary dimension remained open. We establish two independent theorems addressing both questions.
+
+\begin{theorem}[Planar four-part Sierksma conjecture]\label{thm:planar}
+Every configuration of $10$ labelled points in $\R^2$ admits at least $36$ unordered four-part Tverberg partitions. Consequently,
+\begin{equation}\label{eq:tv42}
+\Tv_4(2) = 36.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[All-dimensional exponential lower bound for $r = 4$]\label{thm:highdim}
+Put $m = d + 1$ for any integer $d \ge 1$. For every configuration of $3m + 1$ labelled points in $\R^d$, the number $T$ of unordered four-part Tverberg partitions satisfies
+\begin{equation}\label{eq:highdim}
+6T \ge 2^{m + \lceil m/2 \rceil}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:base}
+\liminf_{d \to \infty} \Tv_4(d)^{1/d} \ge \sqrt{8}.
+\end{equation}
+\end{theorem}
+
+The two proofs are completely self-contained and use no external topological theorem. For Theorem~\ref{thm:planar}, moving a viewpoint along each of the $45$ segments of a generic $10$-point drawing changes an $8$-bit angular word; two explicit $24$-row integer potential tables satisfy an exact cancellation identity across points and segment crossings, reducing the sharp lower bound to an exhaustive check of $960$ binary word cases plus a one-line floor-rounding step. For Theorem~\ref{thm:highdim}, we construct a perturbation-invariant symmetric bilinear form over $\F_4$ on the kernel of a square-zero translation operator, evaluate it on the classical simplex-and-barycenter configuration, and compute the resulting homology rank exactly for every $m \ge 1$ by alternating-form reduction and degree-by-degree elimination in the exterior-like ring $\F_4[u_1, \dots, u_m]/(u_1^2, \dots, u_m^2)$.
+
+\begin{remark}[Sharp upper-bound configuration]\label{rem:sharp}
+For every $d \ge 1$ ($m = d + 1$), place $3$ copies at each of the $m$ vertices of a $d$-simplex and $1$ point at its barycenter. Let $q$ be a common point of a qualifying $4$-part partition, with barycentric coordinates $(\lambda_1, \dots, \lambda_m)$. If some $\lambda_j = 0$, then the barycenter (whose barycentric coordinates are all $1/m > 0$) must receive zero weight in its part; picking any index $i$ with $\lambda_i > 0$, each of the four parts must then contain a copy of vertex $i$, impossible since only three copies exist. Hence every $\lambda_j > 0$, so each of the three parts not containing the barycenter must contain a copy of every simplex vertex. This exhausts all $3m$ corner copies, forcing the barycenter to be a singleton. Ordering the three remaining parts yields $(3!)^m$ assignments, and forgetting part order gives $6^{m-1} = (3!)^d$ unordered partitions ($36$ at $d = 2$). The same argument applies even if disjoint faces need not cover all indices.
+\end{remark}
+
+\section{Local Angular Words and the Segment-Cancellation Identity}\label{sec:words}
+
+In Sections~\ref{sec:words}--\ref{sec:planar-proof}, we work with $10$ points in $\R^2$. Call a planar $10$-point drawing \emph{generic} if all $10$ points are distinct, no three are collinear, and no three lines determined by pairwise-disjoint pairs of points concur (even projectively, i.e., no three such lines are parallel). Section~\ref{sec:planar-proof} removes this hypothesis by perturbation and compactness.
+
+\subsection{Local triangle counts}
+
+In any qualifying $4$-part Tverberg partition of a generic $10$-point set, choose a common point $q$ and an inclusion-minimal support $S_1, S_2, S_3, S_4$ for $q$ within each part. Each $S_k$ is affinely independent (any nontrivial affine dependence permits shifting positive convex weights until one vanishes), so $|S_k| \le 3$. If some $|S_k| = 1$, say $S_1 = \{p\}$, then $q = p$; distinctness excludes any other singleton, and noncollinearity excludes any segment, forcing the remaining three supports to be triangles and yielding part sizes $(1, 3, 3, 3)$. Otherwise every $|S_k| \in \{2, 3\}$; since $2 + 3 + 3 + 3 = 11 > 10$, at least two supports are segments, while nonconcurrence of three disjoint-pair lines excludes three segments, yielding part sizes $(2, 2, 3, 3)$. In both cases the supports exhaust all $10$ indices, and $q$ is uniquely determined either as an input point or as the unique intersection of two disjoint segments.
+
+Call these two types of locations \emph{points} and \emph{crossings}. Deleting the input point at a point location, or deleting the four segment endpoints at a crossing, leaves $9$ or $6$ remaining points respectively, which must be partitioned into triangles containing the location. Writing $B$ for this local count of unordered triangle partitions,
+\begin{equation}\label{eq:total-count}
+T = \sum_{\text{points}} B + \sum_{\text{crossings}} B.
+\end{equation}
+
+At any location $q$, choose a reference ray from $q$ avoiding all lines through $q$ and the remaining points. Replace each remaining vector $v$ from $q$ by the unique ray on its line lying in the open counterclockwise half-turn $(0, \pi)$ from the reference ray, and record bit $1$ if $v$ points along this representative ray and bit $0$ if $v$ points opposite to it. Sort the bits in order of increasing angle in $(0, \pi)$ to obtain a binary word $w$ of length $9$ at a point or $6$ at a crossing. All representative rays are distinct by noncollinearity (at a point) and nonconcurrence of three disjoint-pair lines (at a crossing).
+
+Three positions $i_1 < i_2 < i_3$ form a triangle containing $q$ if and only if their bits are $101$ or $010$. Indeed, for three representative rays $u_1, u_2, u_3$ at strictly increasing angles in $(0, \pi)$, the middle ray lies in the positive cone of the outer two ($u_2 = \alpha u_1 + \gamma u_3$ with $\alpha, \gamma > 0$), so the unique linear relation among $u_1, u_2, u_3$ up to scale has alternating signs; therefore the original signed vectors admit a positive combination summing to $0$ precisely when their bits alternate ($101$ or $010$). Consequently $B = B(w)$ obeys the exact recursion
+\begin{equation}\label{eq:birch}
+B(\varnothing) = 1, \qquad
+B(w) = \sum_{\substack{1 < i < j \le |w|\\ w_1 = w_j \ne w_i}}
+B(w \text{ with positions } 1, i, j \text{ removed}),
+\end{equation}
+which counts each unordered partition once by selecting the triangle containing position $1$.
+
+\subsection{Telescoping potentials along the complete straight-line drawing}
+
+Write $\bar{s}$ for the bitwise complement of a binary word $s$, $s^R$ for its reversal, and juxtaposition for concatenation. Let $F : \{0, 1\}^8 \to \mathbb{Z}$ be any integer function satisfying $F(\bar{s}) = -F(s)$.
+
+At an input point with $9$-bit word $w$, define
+\begin{equation}\label{eq:point-gain}
+G_F(w) = \sum_{w = A t B'} F\bigl(s(A, t, B')\bigr), \qquad
+s(A, 1, B') = B' \bar{A}, \qquad s(A, 0, B') = \overline{B' \bar{A}},
+\end{equation}
+where the sum runs over the $9$ factorizations of $w$ isolating a single bit $t$.
+
+At a crossing of two disjoint segments, orient the first segment from $a$ to $b$ and orient the second from $d'$ to $c$ so that $c$ lies to the left of the directed segment $ab$. Using the ray toward $b$ as reference for the $6$ remaining points, split their $6$-bit word as $A B'$ at the ray toward $c$ (so $A$ precedes that ray). Define
+\begin{equation}\label{eq:crossing-gain}
+J_F(A, B') = F(A\, 01\, B') - F(A\, 10\, B'), \qquad
+G_F(A, B') = J_F(A, B') + J_F(B', \bar{A}).
+\end{equation}
+
+\begin{lemma}[Segment-cancellation identity]\label{lem:cancel}
+For every generic $10$-point drawing in $\R^2$ and every $F : \{0, 1\}^8 \to \mathbb{Z}$ satisfying $F(\bar{s}) = -F(s)$,
+\begin{equation}\label{eq:cancel}
+\sum_{\text{points}} G_F(w) + \sum_{\text{crossings}} G_F(A, B') = 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Orient each of the $\binom{10}{2} = 45$ segments temporarily, and move a viewpoint $q(t)$ along an oriented segment $a \to b$ using the forward ray $\overrightarrow{ab}$ as reference to record the $8$-bit angular word $w_{a \to b}(t)$ of the $8$ other points. Each other point stays strictly on its own side of the line $ab$, so no bit value changes along the open segment. The angular order of two representative rays changes only when $q(t)$ becomes collinear with two other points; if those two points lie on the same side of $ab$ their bits agree and the word is unchanged, whereas if they lie on opposite sides they define a proper crossing of $ab$, and by genericity only one crossing occurs at any point $q(t)$.
+
+Place $ab$ horizontally pointing right, so $c$ lies in the upper half-plane (bit $1$) and $d'$ in the lower half-plane (bit $0$). For a point $(u, v)$ viewed from $(t, 0)$, the counterclockwise angle $\theta(t)$ of its representative ray in $(0, \pi)$ has derivative $v / ((u - t)^2 + v^2)$: angles increase for upper points ($v > 0$, bit $1$) and decrease for lower points ($v < 0$, bit $0$). Hence immediately before the crossing the two adjacent bits are $10$ ($c$ precedes $d'$), and immediately after the crossing they become $01$ ($d'$ precedes $c$). The change in $F$ across the crossing along $ab$ is therefore $J_F(A, B')$. On the crossing segment $d' \to c$ with forward ray toward $c$, rotating the reference ray counterclockwise from $\overrightarrow{ab}$ to $\overrightarrow{d'c}$ moves the rays of $A$ past $\pi$ (complementing their bits to $\bar{A}$) while preserving $B'$, placing the line $ab$ (with $a$ on the left of $d'c$) between $B'$ and $\bar{A}$; hence the jump along $d' \to c$ is $J_F(B', \bar{A})$. Reversing the orientation of a segment complements every word and reverses time, replacing $F(s_{\mathrm{after}}) - F(s_{\mathrm{before}})$ by $F(\bar{s}_{\mathrm{before}}) - F(\bar{s}_{\mathrm{after}}) = F(s_{\mathrm{after}}) - F(s_{\mathrm{before}})$, so every crossing contributes $G_F(A, B')$ independently of temporary orientations.
+
+At an input point $a$ with $9$-bit word $w = A t B'$ isolating the bit $t$ of $b$, rotating the reference ray counterclockwise to the representative ray of $b$ sends the remaining $8$ bits to $B' \bar{A}$; when $t = 0$, the ray $\overrightarrow{ab}$ is opposite to that representative ray, so an additional half-turn complements all $8$ bits to $\overline{B' \bar{A}}$. Thus the initial value at $t \to 0^+$ on $a \to b$ is $F(s(A, t, B'))$. As $t \to 1^-$, the reference ray $\overrightarrow{ab}$ is opposite to the outgoing ray $\overrightarrow{ba}$ from $b$, so the terminal word on $a \to b$ is the bitwise complement of the outgoing word from $b$ toward $a$; by $F(\bar{s}) = -F(s)$, the terminal value is $-F(\text{outgoing from } b \text{ toward } a)$. Telescoping along $a \to b$ gives
+\[
+-F(\text{outgoing at } b \text{ toward } a) - F(\text{outgoing at } a \text{ toward } b) = \sum_{\text{crossings on } ab} \Delta F,
+\]
+so moving both endpoint terms to the right and summing over all $45$ segments yields~\eqref{eq:cancel}.
+\end{proof}
+
+\section{The Two Integer Potentials and Proof of \texorpdfstring{Theorem~\ref{thm:planar}}{Theorem 1}}\label{sec:planar-proof}
+
+Define two integer potentials $P, Q : \{0, 1\}^8 \to \mathbb{Z}$ from the $24$ seed rows in Table~\ref{tab:seeds} by enforcing the symmetry relations
+\begin{equation}\label{eq:sym}
+F(s^R) = F(\bar{s}) = -F(s), \qquad F(\overline{s^R}) = F(s) \qquad (F \in \{P, Q\}),
+\end{equation}
+and setting $P(s) = Q(s) = 0$ on all words not in the symmetry orbit of any seed row.
+
+\begin{table}[ht]
+\centering
+\caption{The $24$ seed entries defining the integer potentials $P$ and $Q$ on $\{0, 1\}^8$ under~\eqref{eq:sym} (all unassigned words take value $(0, 0)$).}\label{tab:seeds}
+\begin{tabular}{@{}lrr@{\qquad\qquad}lrr@{}}
+\toprule
+Word $s$ & $P(s)$ & $Q(s)$ & Word $s$ & $P(s)$ & $Q(s)$ \\
+\midrule
+\texttt{00001111} & $0$  & $-34$ & \texttt{00110011} & $0$ & $-34$ \\
+\texttt{00010111} & $0$  & $-34$ & \texttt{00110101} & $0$ & $-34$ \\
+\texttt{00011011} & $0$  & $-34$ & \texttt{00110110} & $0$ & $-34$ \\
+\texttt{00011100} & $0$  & $-51$ & \texttt{00111001} & $0$ & $-17$ \\
+\texttt{00011101} & $0$  & $-34$ & \texttt{00111010} & $0$ & $-51$ \\
+\texttt{00011110} & $0$  & $-34$ & \texttt{01001010} & $0$ & $5$   \\
+\texttt{00101010} & $0$  & $9$   & \texttt{01001101} & $0$ & $-34$ \\
+\texttt{00101011} & $0$  & $-34$ & \texttt{01001110} & $0$ & $-34$ \\
+\texttt{00101100} & $-4$ & $-25$ & \texttt{01010101} & $0$ & $-12$ \\
+\texttt{00101101} & $0$  & $-34$ & \texttt{01010110} & $0$ & $-9$  \\
+\texttt{00101110} & $0$  & $-34$ & \texttt{01011001} & $2$ & $-4$  \\
+\texttt{00110010} & $2$  & $2$   & \texttt{01101001} & $4$ & $14$  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At every location (a $9$-bit word $w$ with $\epsilon = 1$, or a $6$-bit word $w = A B'$ with cut $0 \le |A| \le 6$ and $\epsilon = 0$), set
+\begin{equation}\label{eq:xyz}
+X = B + G_P, \qquad Y = 9B + G_Q, \qquad Z = Y + 16\lfloor X / 12 \rfloor - 34\epsilon.
+\end{equation}
+
+\begin{lemma}[Exhaustive $960$-case local certificate]\label{lem:local}
+The symmetry closure of Table~\ref{tab:seeds} under~\eqref{eq:sym} is consistent \textup{(}$14$ nonzero entries for $P$, $82$ for $Q$\textup{)}. Across all $2^9 = 512$ point words $w \in \{0, 1\}^9$ and all $7 \cdot 2^6 = 448$ crossing words with cuts $(A, B')$, the local count $B(w)$ is even, $X \ge 0$, and $Z \ge 0$.
+\end{lemma}
+
+\begin{proof}
+The verification is a direct finite integer calculation over $960$ cases with no solver dependency, executed by \texttt{potentials}, \texttt{birch}, and \texttt{local\_check} in \texttt{verify\_tverberg\_sierksma.py} (Section~\ref{sec:verify}). Every orbit assignment agrees on overlaps, and the complete value-multiplicity distributions of $(B, X, Z)$ are:
+\begin{itemize}
+\item \emph{Points ($512$ words):}
+$B$ and $X$ both take values $(0, 360)$, $(6, 18)$, $(8, 18)$, $(12, 54)$, $(16, 18)$, $(20, 18)$, $(22, 2)$, $(24, 18)$, $(36, 6)$;
+$Z$ takes values $(0, 360)$, $(12, 18)$, $(14, 18)$, $(28, 18)$, $(32, 60)$, $(46, 18)$, $(68, 18)$, $(72, 2)$.
+\item \emph{Crossings ($448$ cut words):}
+$B$ takes values $(0, 336)$, $(2, 84)$, $(4, 28)$;
+$X$ takes values $(0, 372)$, $(2, 44)$, $(4, 8)$, $(6, 8)$, $(8, 12)$, $(12, 4)$;
+$Z$ takes values $(0, 388)$, $(1, 16)$, $(4, 8)$, $(6, 4)$, $(8, 4)$, $(12, 4)$, $(14, 8)$, $(19, 8)$, $(28, 4)$, $(32, 4)$.
+\end{itemize}
+As an illustration of the floor term in~\eqref{eq:xyz}, take $A = \texttt{00}$ and $B' = \texttt{1100}$ (so $B = 4$): the two jumps are $\texttt{00101100} \to \texttt{00011100}$ and $\texttt{11001011} \to \texttt{11000111}$, each changing $(P, Q)$ from $(-4, -25)$ to $(0, -51)$, giving $G_P = 8$, $G_Q = -52$, $X = 12$, $Y = -16$, and $Z = -16 + 16\lfloor 12/12 \rfloor = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:planar}]
+Assume first that the $10$-point drawing is generic. By~\eqref{eq:total-count} and Lemma~\ref{lem:cancel}, summing~\eqref{eq:xyz} over all $10$ input points ($\sum \epsilon = 10$) and all crossings ($\epsilon = 0$) gives $\sum X = T$ and $\sum Y = 9T$. Because every $X$ is a nonnegative integer by Lemma~\ref{lem:local}, superadditivity of the floor function ($\sum \lfloor X/12 \rfloor \le \lfloor (\sum X)/12 \rfloor$) and $Z \ge 0$ yield
+\begin{equation}\label{eq:round}
+340 \le 9T + 16 \sum \lfloor X / 12 \rfloor \le 9T + 16 \lfloor T / 12 \rfloor.
+\end{equation}
+Moreover $T = \sum B$ is even by Lemma~\ref{lem:local}. If $T < 36$, then $T \le 34$, so the right-hand side of~\eqref{eq:round} is at most $9 \cdot 34 + 16 \cdot 2 = 338 < 340$, a contradiction. Thus $T \ge 36$ for every generic configuration.
+
+To remove genericity, observe that each excluded condition (coincidence of two points, collinearity of three points, or projective concurrence of three lines through pairwise-disjoint pairs) is the vanishing of a nonzero polynomial in the $20$ coordinates: squared distances, $3 \times 3$ orientation determinants, and $3 \times 3$ determinants of triples of homogeneous line vectors (nontrivial because six points placed two per side on a triangle have nonconcurrent sidelines). By induction on the number of variables from the univariate root bound, a nonzero real polynomial cannot vanish on any nonempty open box, so generic configurations are dense in $(\R^2)^{10}$.
+
+Given an arbitrary labelled configuration $a \in (\R^2)^{10}$, choose a sequence of generic configurations $a^{(k)} \to a$. Each $a^{(k)}$ possesses at least $36$ distinct unordered $4$-part Tverberg partitions of $\{0, \dots, 9\}$. Since the set of $36$-element collections of partitions of $\{0, \dots, 9\}$ is finite, some fixed collection of $36$ distinct partitions qualifies along an infinite subsequence. For each such partition, the convex combination weights in its four parts lie in a compact product of simplices; passing to a convergent subsequence yields valid common-point convex combinations for $a$, and distinct partitions of the labelled index set remain distinct even when point coordinates coincide. Combined with Remark~\ref{rem:sharp}, this proves $\Tv_4(2) = 36$.
+\end{proof}
+
+\section{An Invariant Bilinear Form over \texorpdfstring{$\F_4$}{F4}}\label{sec:f4}
+
+We now work in arbitrary dimension $d \ge 1$ and set $m = d + 1$, $n = 3m = 3(d + 1)$. Let $K = \F_4 = \F_2[\omega]/(\omega^2 + \omega + 1)$, using its additive group $(K, +) \cong \F_2^2$ to index the four parts.
+
+Let $E$ be the real vector space of $m \times 4$ real matrices whose four columns (indexed by $c \in K$) sum to zero; then $\dim_\R E = 3m = n$. For each $t \in K$, let $\rho_t : E \to E$ act by translating column indices by $t$. Letting $e_c \in \R^4$ be the $c$-th standard basis vector and $v_c = e_c - \frac{1}{4}\mathbf{1}$, each input point $a_j \in \R^d$ ($0 \le j \le n$) defines $u_{j, c} = (1, a_j) \otimes v_c = \rho_c u_{j, 0} \in E$.
+
+For any labelling $(c_0, \dots, c_n) \in K^{n+1}$, we have $0 \in \conv\{u_{j, c_j} : 0 \le j \le n\}$ if and only if $(c_0, \dots, c_n)$ defines a qualifying four-part Tverberg partition of $\{a_0, \dots, a_n\}$. Indeed, $\sum_{j=0}^n \lambda_j u_{j, c_j} = 0$ with $\lambda_j \ge 0$, $\sum \lambda_j = 1$ holds if and only if the four column vectors $S_c = \sum_{j : c_j = c} \lambda_j (1, a_j)$ are all equal; since their first coordinates sum to $1$, each $S_c$ has first coordinate $1/4 > 0$, so rescaling by $4$ gives four nonempty convex combinations with a common point (and conversely, dividing four convex combinations by $4$ gives $\lambda_j$).
+
+A \emph{rooted word} is $c = (c_1, \dots, c_n) \in K^n$ with implicit root label $c_0 = 0$. Every unordered qualifying $4$-part partition corresponds to exactly $3! = 6$ rooted words (permuting $\{1, \omega, \omega^2\}$ among the three parts not containing index $0$). For any real array $u = (u_0, \dots, u_n) \in E^{n+1}$, define $h_u : K^n \to \{0, 1\} \subset K$ by $h_u(c) = 1$ if $0 \in \conv\{\rho_{c_j} u_j : 0 \le j \le n\}$ and $0$ otherwise. Call $u$ \emph{regular} if, for every choice of one translate per index, every $n$ selected vectors are linearly independent in $E$ and all $n + 1$ selected vectors are affinely independent in $E$. Regular arrays form an open dense subset of $E^{n+1}$ (each translation $\rho_c$ is invertible, so all finitely many determinant polynomials are nontrivial).
+
+\begin{lemma}[Parity replacement lemma]\label{lem:replace}
+Suppose $W : K^n \to K$ satisfies $\sum_{c_j \in K} W(c) = 0$ for every single coordinate $1 \le j \le n$ \textup{(}with the other coordinates fixed\textup{)} and
+\begin{equation}\label{eq:orbit-zero}
+\sum_{t \in K} W(c + t) = 0 \qquad \text{for all } c \in K^n,
+\end{equation}
+where $c + t$ translates all $n$ coordinates by $t$. Then the sum $\sum_{c \in K^n} h_u(c) W(c) \in K$ takes the same value for all regular arrays $u \in E^{n+1}$.
+\end{lemma}
+
+\begin{proof}
+First replace a single entry $u_i$ by $u'_i$, assuming that for every rooted word $c$ the combined list of $n + 2$ vectors (containing both $\rho_{c_i} u_i$ and $\rho_{c_i} u'_i$ alongside $\rho_{c_j} u_j$ for $j \ne i$) has every $n$ vectors linearly independent and every $n + 1$ vectors affinely independent. For each fixed $c$, the system $\sum_{r=0}^{n+1} \lambda_r v_r = 0$, $\sum_{r=0}^{n+1} \lambda_r = 1$ has rank $n + 1$, so its real solution set is an affine line $L \subset \R^{n+2}$. No point in $L \cap \Delta_{n+1}$ can have two zero coordinates (by linear independence of every $n$ vectors), and the direction vector of $L$ has no zero coordinate (by affine independence of every $n + 1$ vectors). Hence at any boundary point of $L \cap \Delta_{n+1}$ (which has a unique zero coordinate), moving along $L$ in one direction enters the interior of $\Delta_{n+1}$. Thus $L \cap \Delta_{n+1}$ is either empty or a nondegenerate closed segment with exactly two distinct endpoints, meaning an \emph{even} number of $(n+1)$-element sublists contain $0$ in their convex hull.
+
+Sum this mod-$2$ parity identity multiplied by $W(c)$ over all $c \in K^n$. Deleting the new copy of $i$ gives $\sum_c h_u(c) W(c)$, and deleting the old copy gives $\sum_c h_{u'}(c) W(c)$. For every unchanged nonroot index $j \in \{1, \dots, n\} \setminus \{i\}$, deleting index $j$ yields a $0$-containment indicator independent of $c_j$, so summing over $c_j \in K$ vanishes by the single-coordinate hypothesis. If $i \ne 0$, deleting the unchanged root index $0$ leaves a set of $n + 1$ vectors whose $0$-containment is invariant under simultaneous translation $c \mapsto c + t$ (since $\rho_t$ is linear and invertible), so grouping into translation orbits yields zero by~\eqref{eq:orbit-zero}. Working in characteristic $2$ therefore proves $\sum_c h_u(c) W(c) = \sum_c h_{u'}(c) W(c)$.
+
+To compare arbitrary regular arrays $u$ and $u'$, pick an auxiliary array $w$ and replace coordinates one at a time along $u \to w$ and $u' \to w$. At every intermediate step, the fixed vectors come from a subset of a regular array, so every required determinant condition is a nontrivial polynomial in $w$; hence a dense open set of auxiliary arrays $w$ validates all single-index replacements.
+\end{proof}
+
+Let $V_n$ be the $2^n$-dimensional $K$-vector space of multilinear polynomials in $c_1, \dots, c_n$ (degree at most $1$ in each variable, distinguished on $\{0, 1\}^n$ by interpolation). Let $\tau_t$ act on $V_n$ by $(\tau_t P)(c) = P(c + t)$, and define the linear operator
+\begin{equation}\label{eq:op-L}
+L = (\tau_\omega + I) + \omega(\tau_1 + I).
+\end{equation}
+Since $\tau_1, \tau_\omega$ commute, satisfy $\tau_1^2 = \tau_\omega^2 = I$, and $\operatorname{char}(K) = 2$, we have $L^2 = 0$.
+
+For any $P, R \in \ker L$, we claim $W(c) = P(c) R(c)$ satisfies Lemma~\ref{lem:replace}. In each single variable $c_j$, $W$ has degree at most $2$, and $\sum_{x \in K} x^k = 0$ for $k \in \{0, 1, 2\}$. Along any simultaneous translation orbit, $P \in \ker L$ implies
+\begin{equation}\label{eq:affine-orbit}
+P(c + t) = P(c) + t\bigl(P(c + 1) + P(c)\bigr) \qquad (t \in K):
+\end{equation}
+this is immediate for $t \in \{0, 1\}$, is $L P = 0$ at $t = \omega$, and follows at $t = 1 + \omega$ by applying the $t = \omega$ relation at $c + 1$. Thus $W(c + t) = P(c + t) R(c + t)$ has degree at most $2$ in $t \in K$, so~\eqref{eq:orbit-zero} holds.
+
+Consequently, the symmetric $K$-bilinear form
+\begin{equation}\label{eq:form}
+\cB_u(P, R) = \sum_{c \in K^n} h_u(c)\, P(c) R(c) \qquad (P, R \in \ker L)
+\end{equation}
+is independent of the regular array $u \in E^{n+1}$. Because each rooted word $c$ with $h_u(c) = 1$ contributes a rank-$1$ matrix to~\eqref{eq:form}, the rank of $\cB_u$ on any subspace of $\ker L$ is bounded above by $|\{c \in K^n : h_u(c) = 1\}|$. For an arbitrary (possibly degenerate) point configuration $a_0, \dots, a_n \in \R^d$, every word $c$ with $0 \notin \conv\{u_{j, c_j}\}$ stays outside a positive distance from $0$ and therefore continues to fail in a neighborhood of $u$ in $E^{n+1}$; choosing a regular array in that neighborhood proves that $6T \ge \rk(\cB_u|_W)$ for every subspace $W \subseteq \ker L$.
+
+\section{Exact Rank Computation and Proof of \texorpdfstring{Theorem~\ref{thm:highdim}}{Theorem 2}}\label{sec:rank-proof}
+
+Evaluate the invariant form~\eqref{eq:form} on the simplex-and-barycenter configuration of Remark~\ref{rem:sharp}, placing the barycenter at index $0$ and the $m$ vertex triples consecutively at indices $(1, 2, 3), \dots, (n - 2, n - 1, n)$. By Remark~\ref{rem:sharp}, the qualifying rooted words are precisely the $6^m$ words whose entries on each of the $m$ triples permute $\{1, \omega, \omega^2\}$. For each such word, the convex weights are unique and strictly positive (by affine independence of the $m$ simplex vertices), so any nontrivial affine dependence among the $n + 1$ vectors $\rho_{c_j} u_j$ would yield a second positive zero combination, a contradiction. Hence every qualifying word gives interior $0$-containment in an affinely independent simplex, so both successes and failures persist in a small neighborhood in $E^{n+1}$; a nearby regular array has the exact same set of $6^m$ qualifying rooted words.
+
+On a single triple of variables $(x, y, z)$, define four multilinear polynomials
+\[
+p_1 = x + z, \qquad p_2 = y + z, \qquad q_1 = y(x + z), \qquad q_2 = x(y + z),
+\]
+spanning a subspace $U \subset V_3$. Simultaneous translation acts by
+\begin{equation}\label{eq:triple-trans}
+\tau_t p_i = p_i, \qquad \tau_t q_i = q_i + t p_i \qquad (i \in \{1, 2\},\; t \in K).
+\end{equation}
+On any permutation $(x, y, z)$ of $(1, \omega, \omega^2)$, we have $x + y + z = 0$, so $v = (p_1, p_2, q_1, q_2)^\mathsf{T} = (y, x, y^2, x^2)^\mathsf{T}$. Summing $v v^\mathsf{T}$ over all $6$ permutations of $(1, \omega, \omega^2)$ yields the nondegenerate anti-diagonal Gram matrix
+\begin{equation}\label{eq:gram4}
+\sum_{(x, y, z) \text{ perm.\ } (1, \omega, \omega^2)} v v^\mathsf{T}
+= \begin{pmatrix}
+0 & 0 & 0 & 1 \\
+0 & 0 & 1 & 0 \\
+0 & 1 & 0 & 0 \\
+1 & 0 & 0 & 0
+\end{pmatrix}.
+\end{equation}
+Indeed, terms depending on a single variable cancel in pairs (in characteristic $2$), while for $i, j \in \{1, 2\}$, $\sum_{x \ne y \in K^\times} x^i y^j = (\sum x^i)(\sum y^j) - \sum x^{i+j} = \mathbf{1}_{i+j=3}$. In particular $p_1, p_2, q_1, q_2$ are linearly independent.
+
+Set $D = U^{\otimes m} \subset V_n$. Because the $6^m$ qualifying words factor as a Cartesian product across the $m$ triples, the restriction of~\eqref{eq:form} to $D$ is the $m$-fold tensor product of~\eqref{eq:gram4}, hence nondegenerate. Moreover, each $\tau_t$ preserves~\eqref{eq:gram4} (since $\langle q_1 + t p_1, q_2 + t p_2 \rangle = t \langle p_1, q_2 \rangle + t \langle q_1, p_2 \rangle = t + t = 0$, and all other inner products are visibly invariant); since $\tau_t^2 = I$, each $\tau_t$ is self-adjoint on $D$, and hence $L|_D$ is self-adjoint on $D$. Because $D$ is nondegenerate, $(\ker L|_D)^\perp = \operatorname{im} L|_D \subseteq \ker L|_D$ (using $L^2 = 0$), so the radical of $\cB|_{D \cap \ker L}$ is precisely $\operatorname{im} L|_D$. Consequently,
+\begin{equation}\label{eq:homology-rank}
+\rk\bigl(\cB|_{D \cap \ker L}\bigr) = \dim D - 2\,\rk(L|_D).
+\end{equation}
+By~\eqref{eq:triple-trans}, both pairs $(p_1, q_1)$ and $(p_2, q_2)$ transform identically to $(1, X)$ under $X \mapsto X + t$. Choosing either index $1$ or $2$ in each of the $m$ triples decomposes $D$ into $2^m$ translation-invariant summands, each isomorphic as a $K[\tau_1, \tau_\omega]$-module to $V_m$. Theorem~\ref{thm:highdim} therefore follows immediately from the next lemma.
+
+\begin{lemma}[Exact homology dimension on $V_m$]\label{lem:homology}
+For every integer $m \ge 1$, the operator $L$ of~\eqref{eq:op-L} acting on $V_m$ satisfies
+\begin{equation}\label{eq:homology-dim}
+\dim V_m - 2\,\rk(L|_{V_m}) = 2^{\lceil m/2 \rceil}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Identify $V_m$ linearly with the commutative $K$-algebra $A = K[u_1, \dots, u_m]/(u_1^2, \dots, u_m^2)$ by mapping $\prod_{i \in S} X_i$ to $\prod_{i \notin S} u_i$. Expanding $\prod_{i \in S} (X_i + t) = \sum_{T \subseteq S} t^{|S \setminus T|} \prod_{i \in T} X_i$ shows that $\tau_t$ corresponds to multiplication in $A$ by $\prod_{i=1}^m (1 + t u_i)$ (terms overlapping $S^c$ vanish because $u_i^2 = 0$). Hence $L = (\tau_\omega + I) + \omega(\tau_1 + I)$ acts on $A$ as multiplication by
+\[
+\ell = \sum_{j=2}^{m} (\omega^j + \omega)\, e_j(u),
+\]
+where $e_j(u)$ is the $j$-th elementary symmetric polynomial (the $j = 1$ coefficient vanishes as $\omega + \omega = 0$, and the $j = 2$ coefficient is $\omega^2 + \omega = 1$).
+
+In characteristic $2$, every element $f$ in the maximal ideal $\mathfrak{m} = (u_1, \dots, u_m) \subset A$ satisfies $f^2 = 0$. Therefore any substitution sending each $u_i$ into $\mathfrak{m}$ defines an algebra endomorphism of $A$, and it is an automorphism whenever its linear part is invertible (after inverting the linear part, the remainder is strictly upper-triangular by degree with $1$'s on the diagonal).
+
+The quadratic part $e_2(u) = \sum_{1 \le i < j \le m} u_i u_j$ defines an alternating bilinear form with matrix $J - I$ ($0$'s on the diagonal, $1$'s off it). A vector $v$ lies in $\ker(J - I)$ if and only if $v_i = \sum_{j=1}^m v_j$ for all $i$, so $\ker(J - I)$ has dimension $0$ when $m$ is even and $1$ when $m$ is odd. By standard alternating-form reduction (iteratively choosing two basis vectors pairing to $1$ and clearing their pairings against all remaining basis vectors), an invertible linear substitution transforms the quadratic part of $\ell$ into
+\[
+q = \sum_{i=1}^{h} a_i b_i, \qquad h = \lfloor m/2 \rfloor,
+\]
+with at most one unused variable (when $m$ is odd).
+
+We now eliminate all terms of degree $k = 3, 4, \dots, m$ inductively. Because at most one variable is unpaired, every squarefree monomial of degree $k \ge 3$ contains at least one paired variable $a_i$ or $b_i$. Write each degree-$k$ term still present as $\lambda a_i M$ (or $\lambda b_i M$) with $\deg M = k - 1 \ge 2$, choosing one paired variable per monomial, and perform the simultaneous automorphism $b_i \mapsto b_i + \sum \lambda M$ (respectively $a_i \mapsto a_i + \sum \lambda M'$). In $q$, the linear contributions reproduce and cancel every degree-$k$ term in characteristic $2$, while products of two shifts have degree $2k - 2 > k$ and substitutions inside terms of degree $\ge k$ change only degrees $\ge 2k - 2 > k$. After $k = m$, multiplication by $\ell$ is conjugate to multiplication by $q$.
+
+Let $\partial$ denote multiplication by $q$ on $A$, so $\dim A - 2\,\rk(\partial) = \dim(\ker \partial / \operatorname{im} \partial)$. On each $4$-dimensional pair factor $K[a_i, b_i]/(a_i^2, b_i^2)$, multiplication by $a_i b_i$ splits into the $2$-dimensional zero-operator summand $\operatorname{span}\{a_i, b_i\}$ and the $2$-dimensional contractible summand $\operatorname{span}\{1, a_i b_i\}$ ($1 \mapsto a_i b_i \mapsto 0$, with homotopy $s(a_i b_i) = 1$, $s(1) = 0$). On the tensor product of pair factors (and $K[c]/(c^2)$ with zero operator if $m$ is odd), $\partial$ is the sum of the factor operators. On any tensor summand containing at least one contractible factor, extending $s$ by the identity on the remaining factors gives $\partial s + s \partial = I$ (the operators on other factors commute with $s$ and appear twice, cancelling in characteristic $2$), so that summand has trivial homology. Only the tensor product of the zero-operator summands survives, giving dimension $2^h$ for even $m$ and $2^{h+1}$ for odd $m$, i.e., $2^{\lceil m/2 \rceil}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:highdim}]
+Combining~\eqref{eq:homology-rank}, the decomposition of $D$ into $2^m$ copies of $V_m$, and Lemma~\ref{lem:homology} gives $\rk(\cB|_{D \cap \ker L}) = 2^m \cdot 2^{\lceil m/2 \rceil} = 2^{m + \lceil m/2 \rceil}$, so $6T \ge 2^{m + \lceil m/2 \rceil}$ for every configuration of $3m + 1$ points in $\R^d$. Taking $d$-th roots with $m = d + 1$ gives~\eqref{eq:base}.
+\end{proof}
+
+\section{Literature Comparison and Scope as of 16 December 2026}\label{sec:prior}
+
+We record the exact relationship of Theorems~\ref{thm:planar} and~\ref{thm:highdim} to prior literature through 16 December 2026 (all pairs below are written $(r, d)$):
+
+\begin{itemize}
+\item \emph{Small exact cases of Sierksma's conjecture:} Sober\'on~\cite{Soberon26a} gave an elementary geometric proof of $(3, 2)$ ($\Tv_3(2) = 4$), and Na~\cite{Na26b} reported a computer-assisted proof (with Lean formalization) of $(3, 3)$ ($\Tv_3(3) = 8$) together with a companion scan of $14{,}309{,}547$ planar $10$-point order types~\cite{Na26a} exhibiting two realizations of the same order type with different four-part Tverberg counts ($50$ vs.\ $48$). Theorem~\ref{thm:planar} resolves $(4, 2)$ ($\Tv_4(2) = 36$); Lemma~\ref{lem:cancel} accommodates varying crossing orders along the complete straight-line drawing.
+\item \emph{Exponential rates at $r = 4$:} The classical Vu\v{c}i\'c--\v{Z}ivaljevi\'c / Hell bound~\cite{VZ93,Hell08} yields base $(4/3)^{3/2} \approx 1.5396$. The matching refinement in Blagojevi\'c and Blagojevi\'c~\cite[Theorem~1.9]{BB26a} uses $q \in \{2, 3, 4\}$ with reciprocal weights $((\alpha + 1)/q)^{X_M}$ ($X_M \le \lfloor(3m + 1)/2\rfloor$, $(\alpha + 1)/q \ge 2/3$), yielding exponential base at most $(3/2)^{3/2} \approx 1.8371$. In~\cite{LS26}, Lopez and Sober\'on proved $((r - 1)!)^d \exp(-C d r)$ for large $r$ using a sum of rank-one matrices (which motivated~\eqref{eq:form}); specialized to $r = 4$, their Proposition~2 gives $8^m / (6 \binom{3m}{m})$ with exponential base $32/27 \approx 1.1852$ (since $\binom{3m}{m}^{1/m} \to 27/4$). Even a direct shifted-path weight $W_s(c) = \prod_{i=1}^n (c_i + c_{i-1} + s_i)$ ($c_0 = 0$, $s \in K^n$, satisfying Lemma~\ref{lem:replace} and summing to $1$ on the simplex example for every shift $s$) gives $6T \ge (4/3)^{3m}$, i.e., base $64/27 \approx 2.3704$ (cf.\ Hell's path constraint in~\cite{BB26b}). Theorem~\ref{thm:highdim} achieves base $\sqrt{8} \approx 2.8284$, strictly improving all of these explicit rates at $r = 4$ (the conjectured base remains $6$).
+\item \emph{B\'ar\'any--Larman colorful Tverberg conjecture:} Sober\'on~\cite{Soberon26b} resolved the prime case of the B\'ar\'any--Larman conjecture, and Blagojevi\'c and Blagojevi\'c~\cite{BB26b} identify $(8, 3)$ as the first open colorful case. Neither Theorem~\ref{thm:planar} nor Theorem~\ref{thm:highdim} imposes rainbow color constraints.
+\end{itemize}
+
+\section{Exact Finite Verification and Geometric Controls}\label{sec:verify}
+
+The companion script \texttt{verify\_tverberg\_sierksma.py} (409 lines; Python~3 standard library only; zero floating-point literals, zero \texttt{float()} calls, zero true-division operators, zero \texttt{assert} statements; every predicate failure raises \texttt{RuntimeError}; SHA-256 \texttt{59d87ab7\allowbreak 9b81f897\allowbreak 148a9d8a\allowbreak f0777321\allowbreak 7893a0ea\allowbreak 53d1734c\allowbreak 43f34d04\allowbreak 7bce5e3a}) independently verifies: (i) symmetry consistency of Table~\ref{tab:seeds}, all $960$ local word cases of Lemma~\ref{lem:local}, and all $18$ excluded nonnegative even totals below $36$ in~\eqref{eq:round}; (ii) $\F_4$ arithmetic, all $256$ triple-translation identities~\eqref{eq:triple-trans}, all $256$ affine orbit-product sums, the rank-$4$ Gram matrix~\eqref{eq:gram4}, and exact ranks of $L$ on $V_m$ for $m = 1, \dots, 8$ ($0, 1, 2, 6, 12, 28, 56, 120$, matching Lemma~\ref{lem:homology}); and (iii) independent geometric verification of all $120$ orientations, all $3{,}150$ disjoint-pair line triples, all $630$ disjoint edge pairs, direct triangle-partition enumeration, per-segment cancellation on all $45$ segments, and entrywise equality of the $48 \times 48$ restricted invariant $\F_4$-matrix (rank $32$) across three explicit $10$-point configurations (a perturbed simplex cloud, Na's order-type witness~\cite[Proposition~5.1]{Na26a}, and a perturbed realization sharing all $120$ orientation signs with Na's configuration).
+
+Both replay commands were executed independently under a strict $235\text{ MB}$ virtual address-space cap:
+\begin{quote}
+\texttt{prlimit} \nolinkurl{--as=235000000:235000000} \texttt{python3 verify\_tverberg\_sierksma.py}\\
+\texttt{prlimit} \nolinkurl{--as=235000000:235000000} \texttt{python3 -O verify\_tverberg\_sierksma.py}
+\end{quote}
+Both commands exited $0$ with byte-identical standard output (16 lines, 1,014 bytes; SHA-256 \texttt{6be2f4de\allowbreak 3cbd6711\allowbreak b265c458\allowbreak d456f48d\allowbreak d5286df8\allowbreak ecc2c363\allowbreak 0b63ef5d\allowbreak 2a37fa9f}) in $0.18\text{ s}$ ($13{,}028\text{ KiB}$ peak RSS normal; $13{,}272\text{ KiB}$ peak RSS under \texttt{-O}). Table~\ref{tab:controls} records the three geometric test runs.
+
+\begin{table}[ht]
+\centering
+\caption{Independent exact geometric checks on three $10$-point planar configurations (all $45$ segments satisfy exact potential cancellation and all three produce identical rank-$32$ invariant $48 \times 48$ matrices over $\F_4$).}\label{tab:controls}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & $(1,3,3,3)$ count & Proper crossings & $(2,2,3,3)$ count & Total $T$ & $\sum \lfloor X/12 \rfloor$ \\
+\midrule
+Perturbed simplex cloud & $36$ & $122$ & $0$  & $36$ & $3$ \\
+Na witness~\cite[Prop.~5.1]{Na26a} & $6$ & $140$ & $44$ & $50$ & $0$ \\
+Na moved (same order type) & $6$ & $140$ & $42$ & $48$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgments}
+The author thanks the open-source Python and TeX Live communities for maintaining the exact-arithmetic and typesetting tools used in this work.
+
+\begin{thebibliography}{99}
+
+\bibitem{BB26a}
+M.~Blagojevi\'c and P.~V.~M. Blagojevi\'c,
+\emph{Counting Tverberg partitions via matching constraints},
+arXiv preprint arXiv:2610.32086v1 (23 October 2026).
+\url{https://arxiv.org/abs/2610.32086}
+
+\bibitem{BB26b}
+M.~Blagojevi\'c and P.~V.~M. Blagojevi\'c,
+\emph{Tverberg graphs beyond prime powers},
+arXiv preprint arXiv:2611.41670v2 (2 December 2026).
+\url{https://arxiv.org/abs/2611.41670}
+
+\bibitem{Hell08}
+S.~Hell,
+\emph{Tverberg's theorem with constraints},
+Journal of Combinatorial Theory, Series A \textbf{115} (2008), no.~8, 1402--1416.
+\url{https://doi.org/10.1016/j.jcta.2008.02.007}
+
+\bibitem{LS26}
+A.~Lopez and P.~Sober\'on,
+\emph{Asymptotically sharp bounds for the number of Tverberg partitions},
+arXiv preprint arXiv:2612.22686v1 (14 December 2026).
+\url{https://arxiv.org/abs/2612.22686}
+
+\bibitem{Na26a}
+S.~Na,
+\emph{Planar four-part Tverberg partitions and order types},
+Zenodo preprint (2026).
+\url{https://zenodo.org/records/22582215}
+
+\bibitem{Na26b}
+S.~Na,
+\emph{Sierksma's conjecture for nine points in $\R^3$},
+Zenodo preprint (7 October 2026).
+\url{https://zenodo.org/records/23200113}
+
+\bibitem{Sierksma79}
+G.~Sierksma,
+\emph{Convexity on unions of sets},
+Compositio Mathematica \textbf{42} (1980/81), no.~3, 391--400 (conjecture posed 1979).
+
+\bibitem{Soberon26a}
+P.~Sober\'on,
+\emph{An elementary proof of Sierksma's conjecture for seven points in the plane},
+arXiv preprint arXiv:2604.18485v1 (20 April 2026).
+\url{https://arxiv.org/abs/2604.18485}
+
+\bibitem{Soberon26b}
+P.~Sober\'on,
+\emph{Colorful Tverberg partitions for prime numbers of parts},
+arXiv preprint arXiv:2609.37876v1 (29 September 2026).
+\url{https://arxiv.org/abs/2609.37876}
+
+\bibitem{VZ93}
+A.~Vu\v{c}i\'c and R.~T. \v{Z}ivaljevi\'c,
+\emph{Note on a conjecture of Sierksma},
+Discrete \& Computational Geometry \textbf{9} (1993), no.~4, 339--349.
+\url{https://doi.org/10.1007/BF02189327}
+
+\end{thebibliography}
+
+\end{document}
