@@ -1,0 +1,366 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Improved Multi-User Uniquely Decodable Codes for the Binary Adder Channel},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={binary adder channel, uniquely decodable codes, zero-error multiple-access channel, co-Sidon families, Hadamard orthogonal codes}
+}
+
+\title[Multi-User Binary Adder Channel Codes]{Improved Multi-User Uniquely Decodable Codes for the Binary Adder Channel}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 94A40; Secondary 94B25, 05D05}
+\keywords{binary adder channel, uniquely decodable codes, zero-error capacity, multiple-access channel, Hadamard orthogonal matrices, nested weight restrictions}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every finite combinatorial exhaustion, generating-function count, dyadic logarithm bracket, and rational converse enclosure is independently checked without floating-point arithmetic or \texttt{assert} statements by the bundled standalone Python script \texttt{verify\_bac\_udcp.py} (SHA-256 \texttt{152b613344322ca4}\allowbreak\texttt{be9e0a5c9269e055}\allowbreak\texttt{f04305b4e100b2bd}\allowbreak\texttt{ce9398a9e047238d}; 553{,}369 checks, 0 failures under \texttt{RLIMIT\_AS=235MB} in both normal and \texttt{-O} modes). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish new zero-error sum-rate lower bounds for uniquely decodable codes on the multi-user binary adder channel for every user count $T \in \{3, 4, 5, 6, 7, 8\}$, improving the best previously published bounds of Balogh, Nguyen, \"Osterg\aa rd, White, and Wigal at every user count. For three users, parity-based directional tag routing paired with two-layer nested weight restrictions at length $180$ achieves $C_3 > 1.563536615838$ (a gain of over $0.023964$ bits per coordinate above $1.539572454928$, closing $8.8\%$ of the remaining gap to the entropy ceiling $3 - \frac{3}{4}\log_2 3 < 1.811278124460$); even a length-$12$ instance with $425{,}000$ exhaustively checked output tuples achieves $1.558091942973$. For four users, an exact local score-drop switching invariant at length $404$ gives $C_4 > 1.751420077286$. For five through eight users, an orthogonal four-column Hadamard modulo-$4$ tag-splitting lemma yields $C_5 > 1.897897517473$ (length $1200$), $C_6 > 2.017416717564$ (length $384$, $+0.012152$), and the general composition bound $C_{3+p+q+r} \ge R_6 + (C_p + C_q + C_r - 3)/4$, giving $C_7 > 2.096870492381$ and $C_8 > 2.176324267198$ at length $384$ using only classical six-bit seeds, and $C_7 > 2.09734628912$ ($+0.019866$) and $C_8 > 2.17727586069$ ($+0.008947$) via composition with a self-contained length-$150{,}552$ two-user construction. We also provide a self-contained zero-float audit of the two-user frontier $1.319718286257 < C_2 < 1.480063425539$ and an exact binary-hashing refinement of Wiman's unit-rate corner.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the $T$-user zero-error binary adder channel ($T$-BAC), $T$ independent senders choose codebooks $C_1, \dots, C_T \subseteq \{0, 1\}^n$ such that the componentwise integer sum map
+\[
+(x^{(1)}, \dots, x^{(T)}) \longmapsto x^{(1)} + \dots + x^{(T)} \in \{0, 1, \dots, T\}^n
+\]
+is injective on $C_1 \times \dots \times C_T$. Such a tuple $(C_1, \dots, C_T)$ is a \emph{uniquely decodable} $T$-user code of blocklength $n$ and sum-rate
+\[
+R(C_1, \dots, C_T) = \frac{1}{n} \log_2 \prod_{i=1}^T |C_i|.
+\]
+Let $C_T$ denote the supremum of $R(C_1, \dots, C_T)$ over all positive blocklengths $n$ and all nonempty uniquely decodable $T$-user codes. Throughout this paper $\log$ denotes $\log_2$, $\ln$ denotes the natural logarithm, and $h(p) = -p \log p - (1-p)\log(1-p)$ denotes binary entropy (with $0 \log 0 = 0$). All displayed strict lower bounds on our constructions are rounded down, whereas the comparison benchmarks from the prior literature are rounded up so that every stated gain is strictly certified.
+
+The $T$-BAC problem goes back to Lindstr\"om~\cite{Lindstrom1969} and Kasami and Lin~\cite{KasamiLin1976}, with major historical constructions due to Mattas and \"Osterg\aa rd~\cite{MattasOstergard2005}, Kiviluoto and \"Osterg\aa rd~\cite{KiviluotoOstergard2007}, and Khachatrian and Martirossian~\cite{KhachatrianMartirossian1987}. Recently, Balogh, Nguyen, \"Osterg\aa rd, White, and Wigal~\cite{Balogh2025} introduced a weight-separation complementation method that improved the best known lower bounds on $C_T$ across $2 \le T \le 8$. For two users, further 2026 progress lowered the universal converse below $3/2$ via Zhang~\cite{Zhang2026} ($\approx 1.4884$) and Yu~\cite{Yu2026} ($< 1.480063425539$), while Yu~\cite{Yu2026} ($> 1.318639029203$ at length $672$) and an unrefereed December 2026 public note in the Agentic Information Theory catalog~\cite{AIT2026} ($> 1.319718286257$ at length $150{,}552$) advanced the two-user lower bound.
+
+The main contribution of this paper is a family of explicit parity-routing, local score-switching, and orthogonal Hadamard tag-splitting constructions that substantially advance $C_T$ for every $T \in \{3, 4, 5, 6, 7, 8\}$.
+
+\begin{theorem}[Multi-user sum-rate lower bounds]\label{thm:main}
+The zero-error sum-rate capacities $C_T$ of the $T$-user binary adder channel satisfy the strict lower bounds in Table~\ref{tab:summary}. In particular:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For $T = 3$, an explicit length-$180$ code yields $C_3 \ge \frac{1}{180}\log(A B^2) > 1.563536615838$, where
+\begin{align*}
+A &= 16034975291280500050830381137251250,\\
+B &= 18108968539746398925781250,
+\end{align*}
+exceeding~\cite{Balogh2025} by more than $0.023964$ bits per coordinate. Even a length-$12$ instance with $170 \cdot 50^2 = 425{,}000$ exhaustively checked output sums achieves $C_3 > 1.558091942973$.
+\item For $T = 4$ and $T = 5$, explicit codes of lengths $404$ and $1200$ yield $C_4 > 1.751420077286$ and $C_5 > 1.897897517473$.
+\item For $T = 6$, an explicit length-$384$ Hadamard-tagged code achieves $R_6 > 2.017416717564$ ($+0.012152$ over~\cite{Balogh2025}). Moreover, for all positive integers $p, q, r \ge 1$ (with $C_1 = 1$),
+\begin{equation}\label{eq:comp}
+C_{3+p+q+r} \ge R_6 + \frac{C_p + C_q + C_r - 3}{4}.
+\end{equation}
+\item Instantiating~\eqref{eq:comp} with the classical length-$6$ pair of Mattas and \"Osterg\aa rd~\cite{MattasOstergard2005} ($|C_1||C_2| = 240$) gives length-$384$ codes with $C_7 > 2.096870492381$ ($+0.019390$), $C_8 > 2.176324267198$ ($+0.007996$), and $C_9 > 2.255778042015$. Instantiating~\eqref{eq:comp} with the self-contained length-$150{,}552$ two-user interval pair proved in Section~\ref{sec:two-user} gives length-$2{,}408{,}832$ codes with $C_7 > 2.09734628912$ ($+0.019866$), $C_8 > 2.17727586069$ ($+0.008947$), and $C_9 > 2.25720543225$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Certified $T$-user binary adder channel sum-rate lower bounds compared with Balogh et al.~\cite{Balogh2025}. Prior rates are rounded up; new rates and gains are rounded down.}\label{tab:summary}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Users $T$ & Prior bound~\cite{Balogh2025} ($<$) & Length $n$ & New bound ($>$) & Certified gain ($>$) & Method \\
+\midrule
+$3$ & $1.539572454928$ & $180$ & $1.563536615838$ & $+0.023964$ & Parity routing + nested Lemma~\ref{lem:nested} \\
+$4$ & $1.750590009961$ & $404$ & $1.751420077286$ & $+0.000830$ & Exact score-drop switching ($s+2t$) \\
+$5$ & $1.897008675112$ & $1200$ & $1.897897517473$ & $+0.000888$ & Hadamard tag set $V \cup O$ \\
+$6$ & $2.005264438716$ & $384$ & $2.017416717564$ & $+0.012152$ & Hadamard tag pair $\{6,14\} \times O$ \\
+$7$ & $2.077479836224$ & $384$ & $2.096870492381$ & $+0.019390$ & Theorem~\ref{thm:comp} + $240$-pair~\cite{MattasOstergard2005} \\
+$7$ & $2.077479836224$ & $2{,}408{,}832$ & $2.09734628912$ & $+0.019866$ & Theorem~\ref{thm:comp} + length-$150{,}552$ pair \\
+$8$ & $2.168328140324$ & $384$ & $2.176324267198$ & $+0.007996$ & Theorem~\ref{thm:comp} + two $240$-pairs~\cite{MattasOstergard2005} \\
+$8$ & $2.168328140324$ & $2{,}408{,}832$ & $2.17727586069$ & $+0.008947$ & Theorem~\ref{thm:comp} + two long pairs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We make no priority claim for $T \ge 9$, where our $T = 9$ values are recorded solely as immediate consequences of~\eqref{eq:comp}. By concatenating all $T$ cyclic permutations of the $T$ codebooks (decoding blockwise), every $T$-user code of sum-rate $R$ yields an equal-rate $T$-user code with individual rate $R/T$ at blocklength $Tn$; conversely, equal individual rates $r$ have sum-rate $Tr$, so the symmetric capacity satisfies $C_{\mathrm{sym}, T} = C_T / T$. In particular, Theorem~\ref{thm:main}(i) gives $C_{\mathrm{sym}, 3} > 0.521178871946$ at length $540$.
+
+For two users, we did not improve either endpoint of the strongest located interval $1.319718286257 < C_2 < 1.480063425539$. For completeness and reproducibility, Section~\ref{sec:two-user} proves and verifies in exact rational arithmetic both the length-$150{,}552$ lower bound from~\cite{AIT2026}, an exact binary-hashing refinement of Wiman's~\cite{Wiman2017} unit-rate corner ($R_2 > 0.256399614088$ as $R_1 \to 1$), the three-user entropy ceiling $C_3 \le 3 - \frac{3}{4}\log 3 < 1.811278124460$, and a polynomial-residual zero-float enclosure of Yu's~\cite{Yu2026} two-user converse.
+
+\section{Nested weight restrictions and active-position counting}\label{sec:nested}
+
+Binary vectors of length $d$ are indexed by integers $0 \le x < 2^d$ with the least significant bit first. Concatenating codes on disjoint coordinate blocks preserves unique decodability by blockwise decoding, and complementing every codeword of one constituent preserves unique decodability because its difference set is symmetric; hence every finite code gives an asymptotic lower bound on $C_T$ by repetition. For integers $j \ge 0$ and $k \ge 1$, define the generating polynomial
+\begin{equation}\label{eq:Pjk}
+P_{j,k}(z) = \lfloor j/k \rfloor + z^{j \bmod k}.
+\end{equation}
+For $g \ge k \ge 1$, denote the central binomial weight window by
+\[
+W(g, k) = \sum_{i = a}^{a+k-1} \binom{g}{i}, \qquad a = \lfloor (g - k + 1)/2 \rfloor.
+\]
+In particular, for $g = 6$ and $k = 3$ we keep weights $2, 3, 4$, with shifted weight polynomial $D(z) = 15 + 20z + 15z^2$.
+
+Suppose a tag word chosen by a first sender and recoverable from the channel output specifies disjoint sets of active positions for one or more \emph{directions}. In a given direction, the channel reveals $b_i + x_i$ at every position $i$ (after removing known tag offsets), where $b$ belongs to another sender (who does not know the tag), while the first sender chooses $x_i \in \{0, 1\}$ on active positions and sets $x_i = 0$ on inactive positions.
+
+\begin{lemma}[Two-layer nested weight decoding]\label{lem:nested}
+Partition the positions of one direction into $m$ ordered groups of size $g$. Suppose group $i$ contains $j_i$ active positions for a fixed tag, and the other sender uses codewords $b$ whose weight in every group lies in a fixed window of $k$ consecutive integers and whose total weight lies in a fixed window of $K$ consecutive integers (both independent of the tag). Then the first sender can transmit
+\begin{equation}\label{eq:nested-count}
+\sum_{s \ge 0} \bigl(1 + \lfloor s/K \rfloor\bigr)\, [z^s] \prod_{i=1}^m P_{j_i, k}(z)
+\end{equation}
+distinct choices of $x$ in this direction, all uniquely decodable together with $b$. Counts multiply over disjoint directions for a fixed tag.
+\end{lemma}
+
+\begin{proof}
+In each group $i$, the first sender sets $x = 1$ on a prefix of length $\ell_i \in \{0, \dots, j_i\}$ of the active positions in their natural order. Writing $j_i = a_i k + r_i$ with $0 \le r_i < k$, consider the $a_i + 1$ candidate options for $\ell_i$: the $a_i$ singleton intervals $[0,0], [k,k], \dots, [(a_i - 1)k, (a_i - 1)k]$ (each of length $0$) and the top interval $[a_i k, j_i]$ (of length $r_i$). Their lengths have generating polynomial $P_{j_i, k}(z)$ (with coincident exponents counting distinct options), and any two distinct options are separated by integer distance at least $k$.
+
+Given a chosen tuple of options $(I_1, \dots, I_m)$ with $I_i = [L_i, U_i]$ and total length $s = \sum_{i=1}^m (U_i - L_i)$, form the deterministic monotone path in $\prod_{i=1}^m I_i$ starting at $(L_1, \dots, L_m)$ and incrementing coordinates one unit at a time in group order $i = 1, \dots, m$ until reaching $(U_1, \dots, U_m)$. At step $q \in \{0, 1, \dots, s\}$, the total level $\sum_{i=1}^m \ell_i$ equals $q + \sum_{i=1}^m L_i$. The first sender restricts $q$ to the $1 + \lfloor s/K \rfloor$ multiples $0, K, \dots, K\lfloor s/K \rfloor$, yielding exactly~\eqref{eq:nested-count} choices.
+
+To verify unique decodability for a fixed tag, suppose $(x, b)$ and $(x', b')$ produce the same sums $b_i + x_i = b'_i + x'_i$ at every position. Summing over group $i$ gives $\ell_i + w_i = \ell'_i + w'_i$, where $w_i, w'_i$ are the group weights of $b, b'$. Since $|w_i - w'_i| \le k - 1$, we obtain $|\ell_i - \ell'_i| \le k - 1$, forcing both messages to choose the same option $I_i$ in every group $i = 1, \dots, m$. Summing over all $m$ groups gives $(q + \sum L_i) + W = (q' + \sum L_i) + W'$, where $|W - W'| \le K - 1$. Hence $|q - q'| \le K - 1$, which forces $q = q'$ because both are multiples of $K$. Thus $\ell_i = \ell'_i$ for every $i$, uniquely determining $x$ and hence $b = (b + x) - x$. Distinct directions act on disjoint sets of active positions and therefore decode independently.
+\end{proof}
+
+When only a single group ($m = 1$) with weight window $k$ is used (omitting the second layer), taking prefix lengths $0, k, \dots, k\lfloor j/k \rfloor$ yields $1 + \lfloor j/k \rfloor$ choices.
+
+\section{Three-user parity routing}\label{sec:three}
+
+\begin{theorem}\label{thm:t3}
+There is an explicit length-$180$ uniquely decodable three-user binary adder code with codebook sizes $|C_1| = A$ and $|C_2| = |C_3| = B$ as in Theorem~\ref{thm:main}\textup{(i)}, achieving
+\[
+C_3 \ge \frac{\log(A B^2)}{180} > 1.563536615838.
+\]
+\end{theorem}
+
+\begin{proof}
+Use $90$ pairs of coordinates (blocklength $180$). In each pair $i \in \{1, \dots, 90\}$, let the three senders transmit
+\[
+(x_i, x_i \oplus t_i), \qquad (b_i, b_i), \qquad (c_i, 1 - c_i),
+\]
+where $\oplus$ denotes binary XOR, User~$1$ chooses both $x_i \in \{0, 1\}$ and tag $t_i \in \{0, 1\}$, User~$2$ chooses $b_i \in \{0, 1\}$, and User~$3$ chooses $c_i \in \{0, 1\}$. Note that User~$1$'s transmitted pair $(x_i, x_i \oplus t_i)$ uniquely determines both $x_i$ and $t_i = x_i \oplus (x_i \oplus t_i)$. Let $(u_i, v_i)$ be the received integer sum pair:
+\[
+u_i = x_i + b_i + c_i, \qquad v_i = (x_i \oplus t_i) + b_i + (1 - c_i).
+\]
+Using the identity $x_i \oplus t_i = x_i + t_i - 2 x_i t_i$, we have $u_i + v_i - 1 = 2 b_i + 2(1 - t_i)x_i + t_i$ and $u_i - v_i + 1 + t_i = 2 c_i + 2 t_i x_i$. Consequently, the receiver recovers $t_i$ and two decoupled sums:
+\begin{equation}\label{eq:parity-dec}
+t_i = (u_i + v_i - 1) \bmod 2, \qquad
+\frac{u_i + v_i - 1 - t_i}{2} = b_i + (1 - t_i) x_i, \qquad
+\frac{u_i - v_i + 1 + t_i}{2} = c_i + t_i x_i.
+\end{equation}
+Thus every position $i \in \{1, \dots, 90\}$ is active in Direction~$0$ (adding $x_i$ to $b_i$) when $t_i = 0$ and active in Direction~$1$ (adding $x_i$ to $c_i$) when $t_i = 1$, partitioning $\{1, \dots, 90\}$ into two disjoint active sets.
+
+Partition the $90$ pairs into $m = 15$ ordered groups of $g = 6$ pairs. Users~$2$ and~$3$ each use the fixed codebook of all vectors in $\{0, 1\}^{90}$ whose weight in every group lies in $\{2, 3, 4\}$ ($k = 3$) and whose total weight lies in the most populous window of $K = 5$ consecutive total weights (namely weights $43$ through $47$, the five central coefficients of $D(z)^{15}$). Direct integer polynomial expansion gives $|C_2| = |C_3| = B$.
+
+For each fixed tag $t \in \{0, 1\}^{90}$, if group $i$ has $j_i$ entries with $t = 0$ and $6 - j_i$ entries with $t = 1$, Lemma~\ref{lem:nested} applies independently to Direction~$0$ and Direction~$1$ with $(m, g, k, K) = (15, 6, 3, 5)$, ensuring unique decodability of $(t, x, b, c)$. Summing the product of directional counts over all $2^{90}$ tags yields
+\[
+F(z, w) = \sum_{j=0}^6 \binom{6}{j} P_{j,3}(z) P_{6-j,3}(w), \qquad
+|C_1| = \sum_{s, r \ge 0} (1 + \lfloor s/5 \rfloor)(1 + \lfloor r/5 \rfloor) [z^s w^r] F(z, w)^{15} = A.
+\]
+Exact integer evaluation and dyadic logarithm bracketing in \texttt{verify\_bac\_udcp.py} certify $1.563536615838 < \frac{1}{180}\log(A B^2) < 1.563536615839$.
+\end{proof}
+
+\begin{remark}[Exhaustively checked miniature instance]\label{rem:short-t3}
+Using only a single group of six pairs ($n = 12$) with weights $\{2, 3, 4\}$ for $b$ and $c$ gives $|C_2| = |C_3| = 50$ and $|C_1| = \sum_{j=0}^6 \binom{6}{j}(1 + \lfloor j/3 \rfloor)(1 + \lfloor (6-j)/3 \rfloor) = 170$. The verifier exhaustively checks all $170 \cdot 50^2 = 425{,}000$ message triples and confirms $425{,}000$ distinct channel outputs, already achieving $C_3 \ge \frac{1}{12}\log(425{,}000) > 1.558091942973$. A two-group length-$8$ instance with $g = k = K = 2$ is also exhaustively verified to test cross-group paths directly.
+\end{remark}
+
+\section{Four-user local score-drop switching}\label{sec:four}
+
+\begin{theorem}\label{thm:t4}
+There is an explicit length-$404$ uniquely decodable four-user binary adder code achieving $C_4 > 1.751420077286$.
+\end{theorem}
+
+\begin{proof}
+Start from the four-bit uniquely decodable seed of~\cite{Balogh2025}:
+\[
+A_0 = \{0, 7, 8, 14\}, \quad B_0 = \{4, 5, 10, 11\}, \quad C_0 = \{2, 6, 9, 13\}, \quad E_0 = \{3, 12\}.
+\]
+Partition $A_0$ into marked symbols $L = \{0, 14\}$ and shared symbols $S = \{7, 8\}$; complementing $L$ produces switched symbols $H = \{15 - u : u \in L\} = \{1, 15\}$, disjoint from $A_0$. Define balanced binary scores $s(b) = b \bmod 2$ on $B_0$ and $t(c) = \lfloor c/8 \rfloor$ on $C_0$ (each takes values $0$ and $1$ twice), and set $r(b, c) = s(b) + 2t(c)$.
+
+Exhaustive enumeration of all $6 \cdot 4 \cdot 4 \cdot 2 = 192$ tuples in $(L \cup S \cup H) \times B_0 \times C_0 \times E_0$ (verified in \texttt{verify\_bac\_udcp.py}) shows that every local output collision between distinct tuples $(x, b, c, e)$ and $(x', b', c', e')$ satisfies $x, x' \notin S$, opposite switch statuses $(x \in H) \neq (x' \in H)$, and the exact score-drop invariant
+\begin{equation}\label{eq:t4-drop}
+r(b, c) - r(b', c') = \mathbf{1}_{x' \in H} - \mathbf{1}_{x \in H}.
+\end{equation}
+Explicitly, there are exactly $37$ ordered forward-switch collisions ($x \in L, x' \in H$): $16$ with $(x, x', \Delta s, \Delta t) = (0, 1, 1, 0)$, $2$ with $(0, 1, -1, 1)$, $16$ with $(14, 15, 1, 0)$, $2$ with $(14, 15, -1, 1)$, and $1$ with $(14, 1, -1, 1)$ (namely $(4, 9, 3)$ against $(11, 6, 12)$).
+
+Now take $n = 101$ four-bit blocks (blocklength $404$). User~$1$ chooses any base word in $A_0^n$ and switches a prefix of its marked positions of length $\ell \in \{0, 44, 88\}$ (multiples of $44$). Since $L, S, H$ are pairwise disjoint, the transmitted word uniquely determines the base word, the mark mask, and $\ell$; thus $|C_1| = 2^n \sum_{j=0}^n \binom{n}{j}(1 + \lfloor j/44 \rfloor)$. Users~$2$ and~$3$ restrict their total binary scores $\sum s(b_i)$ and $\sum t(c_i)$ to central windows of $k = 18$ and $l = 14$ consecutive values respectively, giving $|C_2| = 2^n W(n, 18)$ and $|C_3| = 2^n W(n, 14)$. User~$4$ uses $E_0^n$ unrestricted ($|C_4| = 2^n$).
+
+In any collision between two $4$-tuples, equation~\eqref{eq:t4-drop} forces identical mark masks across all $n$ blocks. Assuming without loss of generality $\ell \le \ell'$, blocks outside the $\ell' - \ell$ switched difference positions have identical switch status and hence identical local tuples (since both $A_0$ and $15 - A_0$ form valid seeds), contributing $0$ to the score difference, while each of the $\ell' - \ell$ switched difference positions contributes $+1$ to $r(b_i, c_i) - r(b'_i, c'_i)$. Summing over all $n$ blocks yields
+\[
+\ell' - \ell = \sum_{i=1}^n (s(b_i) - s(b'_i)) + 2\sum_{i=1}^n (t(c_i) - t(c'_i)) \le 17 + 2 \cdot 13 = 43 < 44.
+\]
+Hence $\ell' = \ell$, so every block has equal switch status and unique seed decoding recovers all four messages. Exact evaluation of $\frac{1}{404}\log(|C_1||C_2||C_3||C_4|)$ certifies $C_4 > 1.751420077286$.
+\end{proof}
+
+\section{Orthogonal Hadamard tag splitting for \texorpdfstring{$T \ge 5$}{T >= 5} users}\label{sec:hadamard}
+
+For a four-bit vector $v \in \{0, 1\}^4$, write $h_v = \mathbf{1} - 2v \in \{-1, 1\}^4$. Let $V = (v_0, v_1, v_2, v_3) = (0, 5, 3, 6)$ in LSB-first binary notation; the matrix $H = [h_{v_0}, h_{v_1}, h_{v_2}, h_{v_3}]$ has columns
+\[
+(1, 1, 1, 1)^\top, \quad (-1, 1, -1, 1)^\top, \quad (-1, -1, 1, 1)^\top, \quad (1, -1, -1, 1)^\top
+\]
+and satisfies $H^\top H = 4 I_4$. A permanent user assigned to direction $v \in V$ transmits $v + h_v b \in \{v, 15 - v\} \subseteq \{0, 1\}^4$ for a binary message bit $b \in \{0, 1\}$. Arbitrarily many permanent users may share the same direction.
+
+\begin{lemma}[Hadamard modulo-$4$ tag recovery]\label{lem:hadamard}
+Let a set of tag senders choose binary vectors $(u_i)_i \in \prod_i \mathcal{U}_i \subseteq (\{0, 1\}^4)^r$ such that the map
+\[
+(u_i)_i \longmapsto H^\top \sum_i u_i \pmod 4
+\]
+is injective on $\prod_i \mathcal{U}_i$. Allow a tag sender who selects $u_1 = v \in V$ to transmit $v + h_v x \in \{0, 1\}^4$ for a binary bit $x \in \{0, 1\}$. Together with any number of permanent users on the four directions in $V$, the four-bit integer channel sum uniquely determines all tags $(u_i)_i$ and, for each direction $v \in V$, the exact integer sum of all binary bits carried on direction $v$ (including any such $x$).
+\end{lemma}
+
+\begin{proof}
+Subtracting the known base vector $v$ of each permanent user from the received integer vector leaves $W = \sum_i u_i + H z$, where $z \in \mathbb{Z}_{\ge 0}^4$ is the vector of directional bit sums. Multiplying by $H^\top$ gives $H^\top W = H^\top \sum_i u_i + 4 z$. Reducing modulo $4$ uniquely recovers $(u_i)_i$ by injectivity; subtracting $H^\top \sum_i u_i$ and dividing by $4$ recovers $z$.
+\end{proof}
+
+Let $O \subseteq \{0, 1\}^4$ denote the eight odd-weight four-bit vectors.
+
+\begin{proposition}\label{prop:tagsets}
+Both of the following tag families satisfy the modulo-$4$ injectivity hypothesis of Lemma~\ref{lem:hadamard}:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item One tag sender with $\mathcal{U}_1 = V \cup O$ ($12$ tags).
+\item Two tag senders with $\mathcal{U}_1 = \{6, 14\}$ and $\mathcal{U}_2 = O$ ($16$ pairs).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If two binary vectors $u, u' \in \{0, 1\}^4$ satisfy $H^\top(u - u') \equiv 0 \pmod 4$, then $u - u' = H k$ for some $k \in \mathbb{Z}^4$, so $\|u - u'\|_2^2 = 4\|k\|_2^2 \le 4$. Thus distinct vectors with the same projection modulo $4$ must be complementary endpoints $\{v, 15 - v\}$ for some $v \in V$, all of which have even Hamming weight. Hence all $8$ vectors in $O$ have distinct projections modulo $4$, and $V$ contributes one representative per even complementary pair, proving~(a). For~(b), the first coordinate of $H^\top(u_1 + u_2)$ is $\mathrm{wt}(u_1) + \mathrm{wt}(u_2)$; since $\mathrm{wt}(u_2)$ is odd while $\mathrm{wt}(6) = 2$ and $\mathrm{wt}(14) = 3$, its parity distinguishes $u_1 = 6$ from $u_1 = 14$, after which subtracting $H^\top u_1 \pmod 4$ uniquely determines $u_2 \in O$.
+\end{proof}
+
+\begin{theorem}[Five-user bound]\label{thm:t5}
+There is an explicit length-$1200$ uniquely decodable five-user binary adder code achieving $C_5 > 1.897897517473$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:hadamard} and Proposition~\ref{prop:tagsets}(a) over $n = 300$ four-bit blocks ($1200$ coordinates). User~$1$ selects a tag sequence in $(V \cup O)^n$; choosing $v \in V$ activates that direction and allows sending $v + h_v x \in \{v, 15 - v\}$, while $u \in O$ activates no direction. Since $V$, $15 - V = \{9, 10, 12, 15\}$, and $O$ are pairwise disjoint, User~$1$'s transmitted blocks uniquely determine both its tags and its bits $x$. On each of the four directions independently, User~$1$ sends a prefix of ones among its $j_r$ activated positions of length a multiple of $k = 21$ ($f(j_r) = 1 + \lfloor j_r/21 \rfloor$ choices), while the four permanent users each use $W(300, 21)$ words from the central $21$-weight window. Lemma~\ref{lem:hadamard} and the one-group case of Lemma~\ref{lem:nested} guarantee unique decoding. Counting over tag types $(j_0, j_1, j_2, j_3, j_4)$ with $j_0$ odd tags gives total message product
+\[
+W(300, 21)^4 \sum_{j_0 + j_1 + j_2 + j_3 + j_4 = 300} \frac{300!\, 8^{j_0}}{j_0!\, j_1!\, j_2!\, j_3!\, j_4!} \prod_{r=1}^4 f(j_r).
+\]
+Exact binomial-convolution evaluation certifies $C_5 > 1.897897517473$.
+\end{proof}
+
+\begin{theorem}[Six-user bound and general Hadamard composition]\label{thm:comp}
+There is an explicit length-$384$ six-user code achieving $R_6 > 2.017416717564$. Moreover, for all positive integers $p, q, r \ge 1$,
+\[
+C_{3+p+q+r} \ge R_6 + \frac{C_p + C_q + C_r - 3}{4}.
+\]
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:hadamard} and Proposition~\ref{prop:tagsets}(b) over $96$ four-bit blocks ($384$ coordinates). Tag Sender~$1$ chooses from $\{6, 14\}$; only tag $6 = v_3 \in V$ activates direction $v_3$ (transmitting $6$ for $x = 0$ and $9 = 15 - 6$ for $x = 1$; note $\{6, 9, 14\}$ are distinct). Tag Sender~$2$ sends all $8^{96}$ sequences in $O^{96}$. On direction $v_3$, Tag Sender~$1$ and Permanent User~$3$ apply Lemma~\ref{lem:nested} with $(m, g, k, K) = (16, 6, 3, 5)$ (independent of Tag Sender~$2$), yielding exact sizes
+\begin{align*}
+U &= \sum_{s \ge 0} (1 + \lfloor s/5 \rfloor)[z^s] \biggl(\sum_{j=0}^6 \binom{6}{j} P_{j,3}(z)\biggr)^{16} = 733354657310951688130736041030798,\\
+V_* &= \max_\ell \sum_{i = \ell}^{\ell + 4} [z^i] D(z)^{16} = 882550586025962829589843750.
+\end{align*}
+Placing one unrestricted binary permanent user ($2^{96}$ words) on each of the three remaining directions $v_0, v_1, v_2$ yields a six-user code of length $384$ and rate
+\[
+R_6 = \frac{\log(U V_* 8^{96} 2^{288})}{384} > 2.017416717564.
+\]
+More generally, take any $p$-, $q$-, and $r$-user binary adder codes of rates $R^{(p)}, R^{(q)}, R^{(r)}$ and repeat the $96$-block Hadamard frame and the three constituent codes to a common block count $N$ (physical length $4N$). Assign the $p$, $q$, and $r$ users as permanent senders on directions $v_0, v_1, v_2$ respectively. By Lemma~\ref{lem:hadamard}, the receiver recovers both tags, the direction-$v_3$ sum (decoded via Lemma~\ref{lem:nested}), and the exact integer sums on directions $v_0, v_1, v_2$ without interference, decoding all $3 + p + q + r$ users. Replacing the three unrestricted users (contributing $3/4$ to $R_6$) yields sum-rate $R_6 + (R^{(p)} + R^{(q)} + R^{(r)} - 3)/4$. Passing to suprema establishes~\eqref{eq:comp}.
+\end{proof}
+
+Replacing $\ell \in \{1, 2, 3\}$ of the unrestricted users in Theorem~\ref{thm:comp} by $16$ copies of the six-bit $240$-pair of~\cite{MattasOstergard2005} gives length-$384$ products $U V_* 8^{96} 2^{96(3-\ell)} 240^{16\ell}$ certifying $C_7 > 2.096870492381$, $C_8 > 2.176324267198$, and $C_9 > 2.255778042015$. Replacing them by the length-$150{,}552$ pair of Section~\ref{sec:two-user} at length $4\,\mathrm{lcm}(96, 150552) = 2{,}408{,}832$ yields $C_7 > 2.09734628912$, $C_8 > 2.17727586069$, and $C_9 > 2.25720543225$.
+
+\section{Self-contained zero-float audit of the two-user and converse frontiers}\label{sec:two-user}
+
+To make all comparisons and the long compositions in Theorem~\ref{thm:main}(iv) completely self-contained, \texttt{verify\_bac\_udcp.py} independently verifies all seven benchmark rows of~\cite{Balogh2025} (noting that Table~1 of~\cite{Balogh2025} prints $384$ for $T = 8$ whereas Section~3.7 specifies $69$ copies of length~$6$, giving $414$ and matching the stated rate $2.168328140$), Yu's weighted length-$672$ construction ($> 1.318639029203$~\cite{Yu2026}), and the following three results.
+
+\subsection{Reproduction of the length-\texorpdfstring{$150{,}552$}{150,552} two-user interval construction}
+Starting from the $15 \times 16$ six-bit seed $(A, B)$ of~\cite{MattasOstergard2005,Balogh2025}, mark $E = A \setminus (63 - A) = \{10, 17, 32\}$ and define the score $s(b) = \mathrm{wt}(b \gg 2) - 1$ on $B$ (score polynomial $7 + 2z + 7z^2$). Exhaustive enumeration checks that every collision between $A \cup (63 - E)$ and $B$ preserves the mark mask and changes $s(b)$ by exactly $2$ on a forward switch, occurring precisely on the seven ordered pairs $(29,8), (30,16), (31,32), (45,9), (47,33), (54,18), (55,34)$. Grouping $41$ seed blocks with a $14$-coefficient window $v$ of $(7 + 2z + 7z^2)^{41}$ gives parity-preserving half-score difference $z - z' = x' - x$ with $|x - x'| < 7$; combining $9$ groups (length $2214$) with a $10$-value window per parity pattern and adaptive branching on exceptional mark counts $j \in \{8, \dots, 13\}$ (interval separation $7$ inside groups, step $10$ across groups with remainder allowance) gives exact histogram polynomials $H$ and $Q$ achieving rate $> 1.319714978164$. Finally, $68$ copies (length $150{,}552$) with outer step $53$ and two-sided $150$-bit dyadic rounding of $H^{68}$ and $Q^{68}$ certify
+\[
+1.319718286257 < R_{\mathrm{Dec}} < 1.319718286258,
+\]
+with individual rates $0.655003198199 < R_1 < 0.655003198200$ and $0.664715088057 < R_2 < 0.664715088058$, confirming the construction of~\cite{AIT2026}.
+
+\subsection{Asymmetric corner refinement}
+Let $W$ be an integer matrix with $d$ columns partitioning $\{0, 1\}^d$ into fibers of sizes $m_s$ with $M = \max_s m_s$. For any probability vector $p$ on the fiber indices with $a = \sum_s p_s \log m_s$, taking $N$ blocks of a type approximating $p$, applying a deterministic binary linear hash of $\lceil \log \prod_s m_s^{N p_s^{(N)}} \rceil + 1$ bits that preserves at least $3/4$ of first-user words, and selecting the largest hash class inside $N$ copies of a size-$M$ fiber for the second user achieves the limiting rate pair $((H(p) + a)/d, (\log M - a)/d)$ by modulo-$2$ hash recovery and fiber subtraction. Applying this to Wiman's $d = 20$ pair-sum matrix~\cite{Wiman2017} ($M = 252$, $p_s = m_s / 2^{20}$) gives exact rational bounds
+\[
+0.256399614088 < \frac{1}{20}\biggl(\log 252 - \frac{1}{2^{20}}\sum_{j=0}^{10} \binom{10}{j} 2^{10-j} \sum_{r=0}^j \binom{j}{r} \log \binom{j}{r}\biggr) < 0.256399614089
+\]
+for the limiting second rate as $R_1 \to 1$.
+
+\subsection{Zero-float converse enclosures}
+For three users, the entropy of the sum of three independent Bernoulli bits increases whenever two probabilities move toward their mean (since up to scale the four probabilities are $1, a+b+c, ab+ac+bc, abc$, giving $p_1^2 \ge p_0 p_2$ and $p_2^2 \ge p_1 p_3$); at equal parameter $p$, the entropy $3h(p) - 3p(1-p)\log 3$ is concave ($1/(p(1-p)) \ge 4 > 2\ln 3$) and maximized at $p = 1/2$, proving $C_3 \le 3 - \frac{3}{4}\log 3 < 1.811278124460$~\cite{Balogh2025}.
+
+For two users, older bounds below $3/2$~\cite{OrdentlichShayevitz2016,Austrin2018,OrdentlichPolyanskiyShayevitz2020,YuAnantharamChen2024} applied in the extreme regime $R_1 \to 1$, whereas Zhang~\cite{Zhang2026} and Yu~\cite{Yu2026} broke $3/2$ universally via coordinate projections. Defining $J(q) = 2h((1 - \sqrt{1 - 2q})/2) - q = \frac{3}{2} + \frac{u}{2} - \frac{1}{\ln 2}\sum_{i \ge 1} \frac{u^i}{i(2i-1)}$ ($u = 1 - 2q$), $G(v) = 1 - J(v) - \log v$, $c = \log 3 - J(1/3)$, $\Psi(r) = \int_{1/3}^r \frac{J'(v)}{G(v)}\,dv$, and $a = 1 - \exp(\Psi(r_*))/(1 + c)$ at $r_* = 23750713/50000000$, backwards induction along the concave trajectory $U(s) = s + (1-s)J(q(s))$ gives $C_2 \le h(a) - h(2a)/2 + a + (1-a)J(r_*)$. Substituting $u = 1 - 2v$ rewrites $\Psi(r_*) = \int_{u_0}^{u_1} N(u)/D(u)\,du$ with $D(u) = G(v)\ln 2 \ge \frac{\ln 2}{2} > 1/3$, where degree-$80$ series truncations $Y, g$ and a degree-$60$ trial quotient $V$ satisfy $\sup |N/D - V| \le 3(\|Y - gV\|_1 + 2\epsilon(1 + \|V\|_1)) < 10^{-19}$ ($\epsilon = 10^{-30}$). Exact integration and Taylor bounds for $\exp$ and $\ln$ certify $0.0475931786634 < a < 0.0475931786635$ and
+\[
+C_2 < 1.480063425539.
+\]
+
+\section{Reproducibility and verification}\label{sec:verify}
+
+The standalone Python script \texttt{verify\_bac\_udcp.py} (SHA-256 \texttt{152b6133}\allowbreak\texttt{44322ca4}\allowbreak\texttt{be9e0a5c}\allowbreak\texttt{9269e055}\allowbreak\texttt{f04305b4}\allowbreak\texttt{e100b2bd}\allowbreak\texttt{ce9398a9}\allowbreak\texttt{e047238d}) uses exclusively integer and \texttt{fractions.Fraction} arithmetic (zero floating-point constants or operations, zero \texttt{assert} statements) and enforces \texttt{RLIMIT\_AS = 235{,}000{,}000} bytes internally. Running
+\begin{center}
+\texttt{prlimit {-}{-}as=235000000:235000000 python3 -I -B verify\_bac\_udcp.py}
+\end{center}
+(and identically with \texttt{-O}) executes $553{,}369$ exact checks with $0$ failures in $3.83\text{ s}$ ($3.88\text{ s}$ under \texttt{-O}), peak RSS $59.1\text{ MiB}$, covering all historical seed exhaustions, all local parity/switching/Hadamard identities, the full $425{,}000$-output length-$12$ exhaustion, all generating-function counts, dyadic $60$-bit logarithm brackets, and the exact polynomial-residual converse enclosure. Independently, $1{,}900$ randomized end-to-end encode-and-decode trials across the explicit length-$180$ ($T=3$), length-$404$ ($T=4$), length-$1200$ ($T=5$), and length-$384$ ($T=7$) constructions recovered every transmitted bit with zero errors.
+
+\begin{thebibliography}{99}
+
+\bibitem{AIT2026}
+Agentic Information Theory Collaboration, \emph{Zero-error binary adder multiple-access channel public research log and 11 December 2026 interval construction}, \url{https://github.com/gokhanmergen/agentic-information-theory} (2026).
+
+\bibitem{Austrin2018}
+P.~Austrin, P.~Kaski, M.~Koivisto, and J.~Nederlof, \emph{Sharper upper bounds for unbalanced uniquely decodable code pairs}, IEEE Trans.\ Inform.\ Theory \textbf{64} (2018), no.~2, 1368--1373, arXiv:1605.00462.
+
+\bibitem{Balogh2025}
+J.~Balogh, T.~Nguyen, P.~R.~J.~\"Osterg\aa rd, E.~P.~White, and M.~Wigal, \emph{Improving uniquely decodable codes in binary adder channels}, arXiv:2312.11723v2 (November 2025).
+
+\bibitem{KasamiLin1976}
+T.~Kasami and S.~Lin, \emph{Coding for a multiple-access channel}, IEEE Trans.\ Inform.\ Theory \textbf{22} (1976), no.~2, 129--137.
+
+\bibitem{KhachatrianMartirossian1987}
+G.~H.~Khachatrian and S.~S.~Martirossian, \emph{Code construction for the $T$-user noiseless adder channel}, IEEE Trans.\ Inform.\ Theory \textbf{33} (1987), no.~4, 590--592.
+
+\bibitem{KiviluotoOstergard2007}
+L.~Kiviluoto and P.~R.~J.~\"Osterg\aa rd, \emph{New uniquely decodable codes for the $T$-user binary adder channel with $3 \le T \le 5$}, IEEE Trans.\ Inform.\ Theory \textbf{53} (2007), no.~3, 1219--1220.
+
+\bibitem{Lindstrom1969}
+B.~Lindstr\"om, \emph{Determination of two vectors from the sum}, J.\ Combin.\ Theory \textbf{6} (1969), 402--407.
+
+\bibitem{MattasOstergard2005}
+M.~Mattas and P.~R.~J.~\"Osterg\aa rd, \emph{A new bound for the zero-error capacity region of the two-user binary adder channel}, IEEE Trans.\ Inform.\ Theory \textbf{51} (2005), no.~9, 3289--3291.
+
+\bibitem{OrdentlichPolyanskiyShayevitz2020}
+O.~Ordentlich, Y.~Polyanskiy, and O.~Shayevitz, \emph{A note on the probability of rectangles for correlated binary strings}, IEEE Trans.\ Inform.\ Theory \textbf{66} (2020), no.~12, 7878--7886, arXiv:1909.01221.
+
+\bibitem{OrdentlichShayevitz2016}
+O.~Ordentlich and O.~Shayevitz, \emph{An upper bound on the sizes of multiset-union-free families}, SIAM J.\ Discrete Math.\ \textbf{30} (2016), no.~2, 1032--1045, arXiv:1412.8415.
+
+\bibitem{Wiman2017}
+M.~Wiman, \emph{Uniquely decodable code pairs for the binary adder channel}, Master's thesis, KTH Royal Institute of Technology (2017).
+
+\bibitem{Yu2026}
+L.~Yu, \emph{A continuous projection converse and a weighted construction for uniquely decodable code pairs}, arXiv:2609.33625v1 (September 2026).
+
+\bibitem{YuAnantharamChen2024}
+L.~Yu, V.~Anantharam, and J.~Chen, \emph{Graphs of joint types, noninteractive simulation, and stronger hypercontractivity}, arXiv:2102.00668v5 (January 2024).
+
+\bibitem{Zhang2026}
+R.~Zhang, \emph{Improved upper bound for Lindstr\"om's unique-sum problem}, arXiv:2608.05762v1 (August 2026).
+
+\end{thebibliography}
+
+\end{document}
