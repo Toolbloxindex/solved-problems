@@ -1,0 +1,609 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Signed Pseudoforest Generating Functions and Unshifted Magic Positivity for Three-Parameter Parking-Function Polytopes},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Ehrhart theory, parking-function polytopes, magic positivity, real-rootedness, pseudoforests, generalized permutohedra}
+}
+
+\title[Magic Positivity for Three-Parameter Parking-Function Polytopes]{Signed Pseudoforest Generating Functions and Unshifted Magic Positivity for Three-Parameter Parking-Function Polytopes}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 52B20; Secondary 05A15, 05C05, 52B05}
+\keywords{Ehrhart theory, parking-function polytopes, magic positivity, real-rootedness, pseudoforests, generalized permutohedra}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite rational bootstrap step, certificate, monomial check, and Sturm test is verified in exact integer and rational arithmetic without floating-point operations by the bundled standalone Python script \texttt{verify\_parking3.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We study the Ehrhart theory and magic positivity of the three-parameter generalized parking-function polytope $X_n(a, b, \dots, b, c) \subset \mathbb{R}^n$ ($n \ge 3$, $a, b \ge 1$, $c \ge 0$), where the full-support weight $w_n = c - b$ in the coordinate-simplex decomposition may be negative. Retaining the tree-component count in the labelled pseudoforest expansion yields a closed-form generating function for the magic transform $M_n(y; a, b, c) = (1 - y)^n E_n(y / (1 - y))$ valid throughout the signed range $0 \le c < b$. Via reverse Lagrange extraction, a ten-step rational forest-ratio bootstrap, exact degree-three Laurent certificates, Abel summation over ten convex blocks, and two Vandermonde factorizations at $r = 0$, we prove an unshifted full-support strengthening for all $n \ge 4$: every monomial $x^j z^k c^p$ with $j + k + p \le i$ appears in $[y^i] M_n(y; 1 + x, 1 + z, c)$ with a strictly positive coefficient, proving strict magic positivity for all real $a, b \ge 1, c \ge 0$. In dimension $n = 3$ we establish the complete classification, including the sharp boundary criterion $18(a - 1) + 16(b - 1) \ge 2$ at $c = 0$ and $6 M_3(y; 1, 1, 0) = 6 - 2y + y^2$. For integral parameters in every magic-positive range, we deduce strict ordinary Ehrhart positivity and strictly negative real-rootedness, ultra-log-concavity, and unimodality of $h^*(z)$, with all finite certificates verified in exact rational arithmetic by \texttt{verify\_parking3.py}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For an integer vector $\mathbf{b} = (b_1, \dots, b_n)$ with $b_1 \ge 1$ and $b_j \ge 0$ for $2 \le j \le n$, define the prefix sums $S_0 = 0$ and $S_j = \sum_{\ell = 1}^j b_\ell$ ($1 \le j \le n$). The \emph{generalized $\mathbf{b}$-parking-function polytope} $X_n(\mathbf{b}) \subset \mathbb{R}^n$ is the convex hull of all positive integer vectors $\beta = (\beta_1, \dots, \beta_n) \in \mathbb{Z}_{\ge 1}^n$ whose nondecreasing rearrangement $\beta'_1 \le \dots \le \beta'_n$ satisfies $\beta'_j \le S_j$ for all $j \in [n]$ (allowing ties $S_{j-1} = S_j$ when some $b_j = 0$). In this paper we study the three-parameter family
+\[
+  X = X_n(a, \underbrace{b, \dots, b}_{n - 2}, c),
+  \qquad E_n(t) = \#(t X \cap \mathbb{Z}^n),
+  \qquad M_n(y; a, b, c) = (1 - y)^n E_n\!\left(\frac{y}{1 - y}\right),
+\]
+where $n \ge 3$, $a, b \ge 1$, $c \ge 0$, and initially $t \in \mathbb{Z}_{\ge 0}$. The points $\mathbf{1}$ and $\mathbf{1} + e_j$ ($j \in [n]$) belong to $X$ since $a, b \ge 1$ and $S_n \ge 2$, so $\dim X = n$. We write $\mu_i = [y^i] M_n(y; a, b, c)$ for the coefficients of the \emph{magic transform} $M_n$ (equivalently $E_n(t) = \sum_{i = 0}^n \mu_i t^i (1 + t)^{n - i}$); real parameter assertions below refer to evaluation of the polynomials $\mu_i(a, b, c)$. The polynomial $E_n$ is \emph{magic positive} if $\mu_i \ge 0$ for all $0 \le i \le n$, and \emph{strictly magic positive} if $\mu_i > 0$ for all $0 \le i \le n$.
+
+Magic positivity of generalized parking-function polytopes was investigated systematically by Hill, Luo, Trinh, and Vindas-Mel\'endez \cite{HLTV26}, who proved the two-parameter case $c = b$ via pseudoforest generating functions and conjectured magic positivity for all positive vectors $\mathbf{b}$ (Conjecture~8.1 of \cite{HLTV26}; see also Liu and Thawinrak \cite{LT25} for the classical case). Recent work has clarified both boundaries of this conjecture: Edwin Chan \cite{Cha26} disproved the unrestricted conjecture at $n = 14$ (exhibiting both negative $\mu_2$ and negative ordinary Ehrhart coefficient $[t^2] E_{14}$ for vectors with nonconstant interiors), and Scott Schubr \cite{Sch26} classified positive vectors through $n \le 13$ while proving in Corollary~1.5 that $M_n(y; a, b, \dots, b, b + d)$ has nonnegative coefficients in $(a - 1, b - 1, d)$ for $d \ge 0$, covering the entire unsigned regime $c \ge b$ (see also Abdelli \cite{Abd26} for $n \le 6$, Podoliako \cite{Pod26} for large dilations, and nonnegative-weight matroid/preorder-filter criteria in Li \cite{Li26}, Thawinrak \cite{Tha26}, and Liu, Liu, Yan, and Zhang \cite{LLYZ26}).
+
+In the coordinate-simplex Minkowski decomposition of Section~\ref{sec:slices}, the three-parameter polytope $X_n(a, b, \dots, b, c)$ has weights $w_1 = a - 1$, $w_2 = b$, $w_3 = \dots = w_{n-1} = 0$, and full-support weight $w_n = c - b$. Whenever $0 \le c < b$, the weight $w_n$ is \emph{strictly negative}, placing $X_n(a, b, \dots, b, c)$ outside every nonnegative-weight framework (and substituting $d = c - b$ into the shifted expansion of \cite{Sch26} introduces alternating signs). Our main theorem establishes an explicit signed pseudoforest generating function retaining the last weight $w_n = c - b$, proves strict unshifted full-support magic positivity throughout the entire signed range $0 \le c < b$ as well as $c \ge b$ for every $n \ge 4$, gives the sharp classification in dimension $n = 3$, and deduces strict Ehrhart positivity and real-rootedness of $h^*(z)$.
+
+\begin{theorem}\label{thm:main}
+Let $n \ge 3$ and write $A_m(y; w) = \frac{1}{m!} \prod_{j = 1}^m (j(1 - y) + w y)$ with $A_0(y; w) = 1$.
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \emph{Signed pseudoforest generating function.} As a polynomial identity in $(y, a, b, c)$,
+  \begin{equation}\label{eq:magic-gf}
+  \begin{aligned}
+    M_n(y; a, b, c)
+    &= n! [Z^n] \sqrt{1 - b y Z}\,\exp\!\left((n b + a - 1 - \tfrac{b}{2}) y Z + \frac{b}{4} y(1 - y) Z^2\right)\\
+    &\qquad \cdot \sum_{m = 0}^n \frac{A_m(y; c - b)}{m!} Z^m \left(1 - \frac{b y Z}{2}\right)^m,
+  \end{aligned}
+  \end{equation}
+  where $[Z^n]$ acts on the entire product and all formal roots and exponentials have constant term $1$. Equivalently, $E_n(t) = (1 + t)^n M_n(t / (1 + t); a, b, c) = \sum_{i = 0}^n \mu_i t^i (1 + t)^{n - i}$.
+
+  \item \emph{Unshifted full-support magic positivity ($n \ge 4$) and exact $n = 3$ classification.} For every $n \ge 4$ and all $0 \le p \le i \le n$,
+  \begin{equation}\label{eq:slice-pos}
+    [y^i \theta^p] M_n(y; 1, 1, \theta) > 0.
+  \end{equation}
+  More strongly, for every $n \ge 4$ and every $0 \le i \le n$, the polynomial $[y^i] M_n(y; 1 + x, 1 + z, c)$ has a strictly positive coefficient on \emph{every} monomial $x^j z^k c^p$ with $j + k + p \le i$, and zero on all monomials of higher degree. In particular, $M_n(y; a, b, c)$ is strictly magic positive for all real $a, b \ge 1$ and $c \ge 0$ whenever $n \ge 4$.
+
+  For $n = 3$, real $a, b, c \ge 1$ give strict magic positivity except at $(1, 1, 1)$, where $M_3(y; 1, 1, 1) = 1 + \frac{3}{2} y + \frac{3}{2} y^2$. Real $a \ge 2, b \ge 1, c \ge 0$ also give strict magic positivity. At $n = 3, c = 0$ with real $a, b \ge 1$, magic positivity holds if and only if $18(a - 1) + 16(b - 1) \ge 2$, with strict positivity if and only if the inequality is strict; in particular,
+  \begin{equation}\label{eq:n3-failure}
+    6 M_3(y; 1, 1, 0) = 6 - 2y + y^2.
+  \end{equation}
+
+  \item \emph{Ehrhart positivity and $h^*$-real-rootedness.} For all integral $(a, b, c)$ in every magic-positive range of part (2), all ordinary Ehrhart coefficients $[t^k] E_n(t)$ ($0 \le k \le n$) are strictly positive, and the numerator $h^*(z) = (1 - z)^{n + 1} \sum_{t \ge 0} E_n(t) z^t$ has only strictly negative real zeros. Consequently, the coefficients of $h^*(z)$ are ultra-log-concave of order $\deg h^*$, log-concave without internal zeros, and unimodal.
+\end{enumerate}
+\end{theorem}
+
+Sections~\ref{sec:estimates}--\ref{sec:dim3} specify the complete proof and every finite rational certificate executed by the bundled pure-integer/rational script \texttt{verify\_parking3.py}.
+
+\section{Lattice slices and the signed counting formula}\label{sec:slices}
+
+Throughout this section let $X = X_n(\mathbf{b})$ for an arbitrary allowed vector $\mathbf{b} = (b_1, \dots, b_n)$ ($b_1 \ge 1$, $b_j \ge 0$ for $j > 1$), with prefix sums $S_j = \sum_{\ell = 1}^j b_\ell$ and tail sums $\Sigma_k = S_n + S_{n - 1} + \dots + S_{n - k + 1}$.
+
+\begin{lemma}[Inequality description and slice polynomiality]\label{lem:slice-poly}
+The polytope $X_n(\mathbf{b})$ is defined by
+\begin{equation}\label{eq:h-desc}
+  x_j \ge 1 \quad (j \in [n]), \qquad
+  x(I) := \sum_{j \in I} x_j \le \Sigma_{|I|} \quad (\varnothing \ne I \subseteq [n]).
+\end{equation}
+The unit-scale lattice count $L_n(S_1, \dots, S_n) = \#(X_n(\mathbf{b}) \cap \mathbb{Z}^n)$ is given by a single polynomial of total degree at most $n$ in $(S_1, \dots, S_n)$, and $E_n(t) = L_n\bigl(1 + t(S_1 - 1), \dots, 1 + t(S_n - 1)\bigr)$ for all $t \ge 0$. In particular, $[t^k] E_n$ is homogeneous of degree $k$ in $(S_1 - 1, \dots, S_n - 1)$, and $\deg_{a, b, c} \mu_i \le i$.
+\end{lemma}
+
+\begin{proof}
+Necessity of \eqref{eq:h-desc} for every integer vector $\beta$ with $\beta'_j \le S_j$ is immediate by sorting. For sufficiency, shift by $-\mathbf{1}$ and maximize an arbitrary linear functional $\langle \eta, y \rangle$ subject to $y_j \ge 0$ and $y(I) \le \Sigma_{|I|} - |I|$. Setting coordinates with $\eta_j \le 0$ to $0$ and assigning the successive largest allowed values $S_n - 1, S_{n - 1} - 1, \dots$ to positive weights in decreasing order attains the upper bound obtained by summation by parts over nested prefix subsets, and shifting back by $+\mathbf{1}$ yields a $\mathbf{b}$-parking function. Equality of support functions establishes \eqref{eq:h-desc}, including when ties $S_{j - 1} = S_j$ occur.
+
+For the slice recurrence (cf.\ \cite[Theorem~4.1]{HLTV26}), fix an integer height $1 \le x_n = h \le S_n$. On the remaining $n - 1$ coordinates, the upper bound on any $k$-subset sum is $\min(\Sigma_k, \Sigma_{k + 1} - h)$. Let $\ell \in [n]$ be the unique index with $S_{\ell - 1} < h \le S_\ell$. Since $\Sigma_{k + 1} - \Sigma_k = S_{n - k}$, the slice is again a generalized parking-function polytope whose prefix list drops $S_1$ when $\ell = 1$, and otherwise replaces the adjacent pair $(S_{\ell - 1}, S_\ell)$ by $S_{\ell - 1} + S_\ell - h$. Hence $L_1(S_1) = S_1$ and
+\begin{equation}\label{eq:slice-rec}
+  L_n(S) = S_1 L_{n - 1}(S_2, \dots, S_n)
+  + \sum_{\ell = 2}^n \sum_{v = S_{\ell - 1}}^{S_\ell - 1} L_{n - 1}(S_1, \dots, S_{\ell - 2}, v, S_{\ell + 1}, \dots, S_n),
+\end{equation}
+with empty inner sums whenever $S_{\ell - 1} = S_\ell$. Since summing a polynomial of degree at most $j$ over consecutive integers yields a polynomial of degree at most $j + 1$, induction on $n$ shows that $L_n(S)$ is a single polynomial of total degree at most $n$. Subtracting $(t - 1)\mathbf{1}$ identifies $t X \cap \mathbb{Z}^n$ with the unit-scale lattice points for prefix list $(1 + t(S_j - 1))_{j = 1}^n$, which holds also at $t = 0$ ($L_n(1, \dots, 1) = 1$). Since $S_j - 1$ is homogeneous of degree $1$ in $(a - 1, b, c)$ and $\mu_i = \sum_{k = 0}^i (-1)^{i - k} \binom{n - k}{i - k} [t^k] E_n$, it follows that $\deg_{a, b, c} \mu_i \le i$.
+\end{proof}
+
+Now define the coordinate-simplex weights $w_1 = b_1 - 1$ and, for $2 \le k \le n$,
+\begin{equation}\label{eq:w-def}
+  w_k = \sum_{j = 0}^{k - 2} (-1)^j \binom{k - 2}{j} b_{k - j}.
+\end{equation}
+Binomial inversion gives $b_r = \sum_{k = 2}^r \binom{r - 2}{k - 2} w_k$ ($r \ge 2$), and summing twice yields
+\[
+  S_L - 1 = \sum_{k = 1}^L \binom{L - 1}{k - 1} w_k,
+  \qquad
+  \Sigma_{|I|} - |I| = \sum_{\substack{A \subseteq [n] \\ A \cap I \ne \varnothing}} w_{|A|}.
+\]
+Hence whenever $w_1, w_3, \dots, w_n \ge 0$ and $w_2 \ge 1$ are integers, $X - \mathbf{1}$ equals the Minkowski sum $\sum_{\varnothing \ne A \subseteq [n]} w_{|A|} \Delta_A^0$, where $\Delta_A^0 = \operatorname{conv}(\{0\} \cup \{e_j : j \in A\})$ (their support functions agree on every linear functional because each $\Delta_A^0$ selects either the first positively weighted coordinate in $A$ or $0$).
+
+\begin{proposition}[Merged full-support lattice-point formula]\label{prop:postnikov}
+For all $(b_1, \dots, b_n)$ and $t$ (viewed as polynomials in $w_1, \dots, w_n$ and $t$, hence valid also when $w_n < 0$ or $c = 0$),
+\begin{equation}\label{eq:postnikov}
+  E_n(t) = \sum_{\beta} \binom{t w_n + m}{m} \prod_{\varnothing \ne A \subsetneq [n]} \binom{t w_{|A|} + \beta_A - 1}{\beta_A},
+\end{equation}
+where the sum ranges over all integer tuples $(\beta_A)_{\varnothing \ne A \subsetneq [n]} \in \mathbb{Z}_{\ge 0}^{2^n - 2}$ satisfying the Hall-type union constraint $\sum_{A \in \mathcal{E}} \beta_A \le \bigl|\bigcup_{A \in \mathcal{E}} A\bigr|$ for every subfamily $\mathcal{E}$, and $m = n - \sum_A \beta_A \ge 0$.
+\end{proposition}
+
+\begin{proof}
+This is the merged full-support form of Postnikov \cite[Theorem~11.3]{Pos09} (cf.\ \cite[(7)]{HLTV26}, \cite[Corollary~7.6]{LT25}); we give a self-contained proof on the nonnegative integral cone $w_1, w_3, \dots, w_n \ge 0, w_2 \ge 1, t \ge 0$, and extend to all $(b_1, \dots, b_n)$ by Zariski density.
+
+Lift each summand $\Delta_A^0$ to the standard simplex on columns $\{0\} \cup A$ by adding a slack column $0$; projection discarding column $0$ has a unique integral inverse on the fixed-sum hyperplane. Form a bipartite graph between $M = 1 + \sum_{\varnothing \ne A \subseteq [n]} t w_{|A|}$ rows (taking $t w_{|A|}$ rows connected to $\{0\} \cup A$ for each $A$, plus one extra full row connected to all $q = n + 1$ columns) and the $q$ columns $\{0, \dots, n\}$. Write $N(B)$ for the neighborhood of a vertex subset $B$. By standard augmenting-path saturation, a nonnegative real matrix supported on allowed edges with prescribed nonnegative row and column margins of equal total exists if and only if every subset on one side has total demand at most the total supply of its neighbors.
+
+A lattice point of $t(X - \mathbf{1})$ corresponds to an integer column sum vector $x \in \mathbb{Z}_{\ge 0}^q$ of total $M - 1$ feasible with unit rows before adding the extra row. Adding the extra full row raises capacity on every nonempty column subset $B$ by $1$, and since $0 < |B|/q \le 1$, integrality implies that $x$ is feasible before adding the extra row if and only if $x + \frac{1}{q}\mathbf{1}$ is feasible with unit rows after adding it. Dually, an integer row vector $d \in \mathbb{Z}_{\ge 0}^M$ of total $q - 1 = n$ satisfies $d(B) \le |N(B)| - 1$ for every nonempty row set $B$ if and only if $d + \frac{1}{M}\mathbf{1}$ is feasible with unit columns.
+
+We establish a bijection between these two finite sets of integer vectors. Assign distinct powers of $2$ as edge costs and minimize total cost for either perturbed margin pair. Any optimal flow has acyclic positive support (otherwise alternating along a simple cycle lowers cost), is unique (the average of two optima would have acyclic support, where leaf elimination determines flows uniquely), and has connected support (any proper nonempty subset of the perturbed margins has nonintegral sum, whereas the opposite margins are integral); thus the support is a spanning tree $T$. With unit rows, each column $j$ has degree at least $x_j + 1$ and summing degrees forces $\deg_T(j) = x_j + 1$; symmetrically, with unit columns, $\deg_T(i) = d_i + 1$. Conversely, given any such optimal tree $T$, orienting every row's unit toward each column root and averaging over all $q$ column roots yields a strictly positive flow on $T$ with unit rows and column margins $\deg_T(j) - 1 + 1/q$, and interchanging rows and columns gives the dual margins. Optimality transfers between the two flows on $T$ because any cost-improving perturbation at one margin pair has zero margins and is nonnegative off $T$, so a sufficiently small multiple improves the other flow too. Hence $x \mapsto T \mapsto d$ is a bijection.
+
+Grouping the row counts $d_i$ by identical supports $A$ reduces the row inequalities $d(B) \le |N(B)| - 1$ precisely to $\sum_{A \in \mathcal{E}} \beta_A \le |\bigcup_{A \in \mathcal{E}} A|$ (since every row sees column $0$, and any $B$ containing a full row satisfies the bound automatically because $\sum d_i = n = |\{0, \dots, n\}| - 1$). Distributing each total $\beta_A$ across $t w_{|A|}$ identical rows by weak compositions gives $\binom{t w_{|A|} + \beta_A - 1}{\beta_A}$ (equal to $1$ if $\beta_A = 0$ and $0$ if $w_{|A|} = 0, \beta_A > 0$), while the $t w_n + 1$ full rows absorb $m = n - \sum_A \beta_A$, yielding $\binom{t w_n + m}{m}$ and proving \eqref{eq:postnikov} on the nonnegative cone.
+
+Finally, the map $(b_1, \dots, b_n) \mapsto (w_1, \dots, w_n)$ in \eqref{eq:w-def} is an invertible affine triangular change of variables, and the nonnegative cone $\{w_1, w_3, \dots, w_n \in \mathbb{Z}_{\ge 0}, w_2 \in \mathbb{Z}_{\ge 1}, t \in \mathbb{Z}_{\ge 0}\}$ is a product of infinite integer rays whose image has positive $b_j$. Because both sides of \eqref{eq:postnikov} are polynomials (by Lemma~\ref{lem:slice-poly} on the left), they agree identically everywhere, including at $c < b$ and $c = 0$.
+\end{proof}
+
+\section{Pseudoforests and two coefficient extractions}\label{sec:pseudoforests}
+
+Specialize Proposition~\ref{prop:postnikov} to $X_n(a, b, \dots, b, c)$, where $w_1 = a - 1$, $w_2 = b$, $w_n = c - b$, and $w_k = 0$ for $3 \le k \le n - 1$. Only loops ($|A| = 1$) and edges ($|A| = 2$) can carry positive $\beta_A$. The union constraint $\sum_{A \in \mathcal{E}} \beta_A \le |\bigcup_{A \in \mathcal{E}} A|$ holds if and only if the multigraph on $[n]$ with $\beta_A$ copies of each loop/edge $A$ is a \emph{pseudoforest} (every connected component has at most as many edges as vertices, counting multiplicity, including isolated vertices). In any pseudoforest on $n$ vertices, each tree component has deficit $1$ and each unicyclic component has deficit $0$, so $m = n - \sum_A \beta_A$ is precisely the number of tree components.
+
+Let $T(v) = v e^{T(v)}$ and $U(v) = T(v) - \frac{1}{2} T(v)^2$ be the exponential generating functions for rooted and unrooted labelled trees (indeed $v T' = T / (1 - T)$, so $v U' = T$ and $U(0) = 0$). By Lagrange inversion via the formal residue substitution $v = z e^{-z}$ (for which $dv/v = dz/z - dz$),
+\begin{equation}\label{eq:lagrange}
+  [v^N] \Phi(T(v)) = [z^N](1 - z) e^{N z} \Phi(z),
+  \qquad
+  [v^N] T(v)^\nu = \frac{\nu}{N}\,\frac{N^{N - \nu}}{(N - \nu)!} \quad (1 \le \nu \le N).
+\end{equation}
+In particular, $u_j := [v^j] U(v) = j^{j - 2} / j!$ for $j \ge 1$ ($u_1 = 1$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+Set $B = b t$, let $x$ mark labelled vertices, $v = B x$, and $q$ mark tree components. Each loop carries weight $(a - 1) t$, each simple edge carries weight $B$, and a doubled edge carries weight $\binom{B + 1}{2}$. In the variable $v$, the exponential generating functions for the four types of connected pseudoforest components, namely (i) unrooted trees, (ii) trees with a single loop, (iii) trees with one doubled edge (marking an edge gives $v U' - U = T^2 / 2$ and replaces $B^2$ by $\binom{B + 1}{2}$), and (iv) simple unicyclic graphs of cycle length $\ell \ge 3$ ($2 \ell$ dihedral presentations), are respectively
+\[
+  \frac{q}{B} U, \qquad
+  \frac{a - 1}{b} T, \qquad
+  \frac{B + 1}{4 B} T^2, \qquad
+  \sum_{\ell \ge 3} \frac{T^\ell}{2 \ell} = -\frac{1}{2}\log(1 - T) - \frac{T}{2} - \frac{T^2}{4}.
+\]
+Exponentiating their sum assembles labelled pseudoforests by the exponential formula. Extracting the coefficient of $q^m x^n / n!$, the total contribution of pseudoforests with exactly $m$ tree components (before multiplying by $\binom{(c - b) t + m}{m}$) is
+\[
+  n! B^{n - m} [v^n] \frac{U^m}{m!} \frac{\exp\bigl(((a - 1)/b - 1/2) T + T^2 / (4 B)\bigr)}{\sqrt{1 - T}}.
+\]
+Applying \eqref{eq:lagrange} replaces $T$ by $z$ and inserts $(1 - z) e^{n z}$. Substituting $t = y / (1 - y)$ and multiplying by $(1 - y)^n \binom{(c - b) t + m}{m}$ turns $(1 - y)^n B^{n - m} \binom{(c - b) t + m}{m}$ into $(b y)^{n - m} A_m(y; c - b)$ (with $A_m(y; w) = \frac{1}{m!} \prod_{j = 1}^m (j(1 - y) + w y)$). Finally, substituting $z = b y Z$ inside $[z^n]$ cancels $(b y)^{-m}$ against the factor $(b y)^m$ from $U(b y Z)^m = (b y Z)^m (1 - b y Z / 2)^m$, yielding \eqref{eq:magic-gf} as a rational-function identity between polynomials.
+\end{proof}
+
+\subsection*{Reverse extraction on the slice \texorpdfstring{$(a, b, c) = (1, 1, \theta)$}{(a, b, c) = (1, 1, theta)}}
+
+Set $(a, b, c) = (1, 1, \theta)$ and $r = n - i$ ($0 \le r \le n$). Substituting $y = s^{-1}$ and $Z = s z$ in \eqref{eq:magic-gf} converts $[y^i Z^n]$ into $[s^r z^n]$; factoring out $(1 - z) e^{n z}$ leaves
+\[
+  \frac{\exp(-z/2 - z^2/4 + s z^2/4)}{\sqrt{1 - z}}
+  \sum_{m \ge 0} \frac{(z - z^2/2)^m}{(m!)^2} \prod_{j = 1}^m (j s + \theta - 1 - j).
+\]
+Applying \eqref{eq:lagrange} in reverse with $z = T(u)$ and putting $s = v / u$ converts $[s^r u^{i + r}]$ into $[v^r u^i]$ (every sum is coefficientwise finite since $U(u) = O(u)$). Hereafter $T = T(u)$ and $U = U(u)$ have argument $u$. Define
+\begin{equation}\label{eq:Q-Cstar}
+  Q = \frac{T^2}{4 u}, \qquad
+  C_* = \frac{e^{-T/2 - T^2/4}}{\sqrt{1 - T}} = \sum_{i \ge 0} \gamma_i u^i.
+\end{equation}
+In the product $\prod_{j = 1}^m (j s + \theta - (j + 1))$, let $h$ count factors choosing $j s$, $p$ count factors choosing $\theta$, and $d$ count factors choosing $-(j + 1)$, so $m = h + p + d$. Define
+\begin{align}
+  c_{h, p, d} &= \frac{1}{(m!)^2} [Y^h Z^p X^d] \prod_{j = 1}^m (j Y + Z + (j + 1) X), \label{eq:chpd}\\
+  V_{h, p} &= u^{-h - p} \sum_{d \ge 0} (-1)^d c_{h, p, d}\, U^{h + p + d}, \label{eq:Vhp}\\
+  H_{r, p} &= u^p \sum_{h = 0}^r \frac{Q^{r - h}}{(r - h)!} V_{h, p}, \qquad F_{r, p} = C_* H_{r, p}. \label{eq:Hrp}
+\end{align}
+Because $\exp(v Q)$ supplies the remaining factor $v^{r - h}$, we obtain the exact slice extraction
+\begin{equation}\label{eq:slice-extract}
+  \frac{[y^i \theta^p] M_{i + r}(y; 1, 1, \theta)}{(i + r)!} = [u^i] F_{r, p}.
+\end{equation}
+To prove \eqref{eq:slice-pos}, we establish $[u^i] F_{r, p} > 0$ for all $i \ge p \ge 0$ and $r \ge 0$ with $i + r \ge 4$. For any formal power series $D(u)$, we write $D[k] = [u^k] D(u)$ (zero for $k < 0$).
+
+\section{Three coefficient estimates and the rational forest ladder}\label{sec:estimates}
+
+\begin{lemma}[Growth of the common factor $C_*$]\label{lem:Cstar}
+The coefficients $\gamma_i = C_*[i]$ are nonnegative, begin $1, 0, 0, 1/6, 5/8, 37/20, 367/72$, and satisfy $i \gamma_i > 2(i - 1) \gamma_{i - 1}$ (in particular $\gamma_i > \frac{3}{2} \gamma_{i - 1} > 0$) for all $i \ge 4$.
+\end{lemma}
+
+\begin{proof}
+Using $u T' = T / (1 - T)$, logarithmic differentiation gives
+\[
+  \frac{u C_*'}{C_*} = \frac{T^3}{2(1 - T)^2} = \sum_{j \ge 3} b'_j u^j,
+  \qquad b'_j = \frac{1}{2} \sum_{k = 0}^{j - 3} \frac{j^k}{k!},
+\]
+where the explicit formula for $b'_j$ follows from \eqref{eq:lagrange} applied to $T^3 / (2(1 - T)^2) = \frac{1}{2}\sum_{\nu \ge 3} (\nu - 2) T^\nu$. For $j \ge 4$, comparing term $k + 1$ of $b'_j$ against term $k$ of $b'_{j - 1}$ gives the ratio $\frac{j}{k + 1} (j / (j - 1))^k$, which is decreasing for $0 \le k \le j - 4$ (consecutive ratios are $\frac{k + 1}{k + 2} \frac{j}{j - 1} < 1$ when $k + 1 < j - 2$, or directly check $(k + 2)(j - 1) - (k + 1)j = j - 2 - k > 0$). Its minimum at $k = j - 4$ is
+\[
+  \frac{j}{j - 3} \left(1 + \frac{1}{j - 1}\right)^{j - 4}
+  \ge \frac{j}{j - 3}\left(1 + \frac{j - 4}{j - 1}\right)
+  = 2 + \frac{3 j - 6}{(j - 3)(j - 1)} > 2.
+\]
+Thus $b'_j > 2 b'_{j - 1}$ for all $j \ge 4$. From the recurrence $i \gamma_i = \sum_{j = 3}^i b'_j \gamma_{i - j}$, nonnegativity and the stated initial values follow immediately; dropping $j = 3$ and applying $b'_j > 2 b'_{j - 1}$ to $4 \le j \le i$ (strictly at $j = i$ since $\gamma_0 = 1$) gives $i \gamma_i > 2(i - 1) \gamma_{i - 1}$ for all $i \ge 4$, whence $\gamma_i > \frac{2(i - 1)}{i}\gamma_{i - 1} \ge \frac{3}{2}\gamma_{i - 1}$.
+\end{proof}
+
+\begin{lemma}[Weight ratio bound]\label{lem:weights}
+Let $\mathcal{H}_j = \sum_{\ell = 1}^j 1 / \ell$. For all $h, p, d \ge 0$ with $m = h + p + d$,
+\begin{equation}\label{eq:weight-ratio}
+  \frac{c_{h, p, d + 1}}{c_{h, p, d}}
+  \le \frac{1}{d + 1}\left(1 + \frac{\mathcal{H}_{m + 1}}{m + 1}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Each weighted word of length $m + 1$ with $d + 1$ letters $X$ contributing to $((m + 1)!)^2 c_{h, p, d + 1}$ arises in $d + 1$ ways by inserting a marked $X$ at position $j \in [m + 1]$ into a length-$m$ word contributing to $(m!)^2 c_{h, p, d}$. The inserted $X$ contributes $j + 1$, and each existing letter at old position $\ell \ge j$ shifts to $\ell + 1$, multiplying its weight by at most $(\ell + 1)/\ell$ (exactly $1$ for $Z$, $(\ell + 1)/\ell$ for $Y$, and $(\ell + 2)/(\ell + 1) < (\ell + 1)/\ell$ for $X$). Telescoping over $\ell = j, \dots, m$ bounds the total weight multiplier by $(j + 1) \cdot \frac{m + 1}{j} = (m + 1)(1 + 1/j)$. Summing over $j = 1, \dots, m + 1$, dividing by $d + 1$, and dividing by the normalization ratio $(m + 1)^2$ yields \eqref{eq:weight-ratio}.
+\end{proof}
+
+\begin{lemma}[Labelled forest ratios]\label{lem:forests}
+Let $g_m(N) = [u^N] U(u)^m$ ($0$ for $N < m$), and for $1 \le m < N$ set $\rho_m(N) = g_{m + 1}(N) / g_m(N)$.
+\begin{enumerate}[label=(\roman*), leftmargin=*]
+  \item For all $1 \le m < N$,
+  \begin{equation}\label{eq:rho-basic}
+    \rho_m(N) \le \frac{m + 1}{m} \cdot \frac{N - m}{N - (m + 1)/2} \le \frac{m + 1}{m},
+    \qquad \rho_m(m + 1) = \frac{2}{m},
+  \end{equation}
+  with the second inequality strict for every $m \ge 2$.
+  \item For $m \ge 3$, suppose $0 < 2 \lambda \le m + 1$ and $g_m(N) \ge \lambda g_m(N - 1)$ for all $N \ge m + 1$. Then for all $N > m$,
+  \begin{equation}\label{eq:rho-improved}
+    \rho_m(N) \le \frac{m + 1}{2 m}\left(1 + \frac{1}{\lambda}\right).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $f(N, m)$ count labelled forests on $[N]$ with $m$ unordered tree components; then $g_m(N) = m! f(N, m) / N!$, so $\rho_m(N) = (m + 1) f(N, m + 1) / f(N, m)$. Double-counting a forest $F$ with $m$ components and one marked edge against the resulting forest $F'$ with $m + 1$ components of sizes $s_1, \dots, s_{m + 1}$ gives
+\begin{equation}\label{eq:edge-del}
+  (N - m) f(N, m) = \sum_{F'} \sum_{1 \le i < j \le m + 1} s_i s_j.
+\end{equation}
+Since $\sum_{i < j} s_i s_j = \frac{1}{2}(N^2 - \sum s_i^2)$ and moving unit mass into a largest part strictly increases $\sum s_i^2$, the minimum over all positive compositions $(s_1, \dots, s_{m + 1})$ of $N$ is attained by $(1, \dots, 1, N - m)$, giving $\sum_{i < j} s_i s_j \ge \binom{m}{2} + m(N - m) = m(N - (m + 1)/2)$. Substituting into \eqref{eq:edge-del} proves \eqref{eq:rho-basic} (and at $N = m + 1$, every $F'$ has $(m + 1)$ isolated vertices, giving equality $\rho_m(m + 1) = 2 / m$).
+
+For (ii), if $N \le (3 m + 3)/2$, substituting the real endpoint $(3 m + 3)/2$ into the increasing first bound of \eqref{eq:rho-basic} gives $\rho_m(N) \le \frac{m + 1}{2 m}(1 + 2 / (m + 1)) \le \frac{m + 1}{2 m}(1 + 1/\lambda)$ since $2 \lambda \le m + 1$. Assume now $N > (3 m + 3)/2$ (hence $N \ge m + 2$). Let $k_1$ be the number of isolated vertices in $F'$; since $N > m + 1$, at least one component has size $\ge 2$, so $0 \le k_1 \le m$ and $N - 2 m + k_1 \ge 2$. At fixed $k_1$, maximizing $\sum s_i^2$ puts $k_1$ ones, $m - k_1$ twos, and one component of size $N - 2 m + k_1$, giving
+\begin{align*}
+  \sum_{i < j} s_i s_j
+  &\ge \frac{1}{2}\Bigl(N^2 - k_1 - 4(m - k_1) - (N - 2 m + k_1)^2\Bigr)\\
+  &= 2 m(N - m - 1) - \left(N - \frac{3 m + 3}{2}\right) k_1 + \frac{k_1(m - k_1)}{2}
+  \ge 2 m(N - m - 1) - \left(N - \frac{3 m + 3}{2}\right) k_1.
+\end{align*}
+Deleting a marked isolated vertex gives $\sum_{F'} k_1 = N f(N - 1, m)$. Summing the lower bound over $F'$, substituting into \eqref{eq:edge-del}, and normalizing by $m! / N!$ produces
+\[
+  \frac{2 m(N - m - 1)}{m + 1} \rho_m(N)
+  \le N - m + \left(N - \frac{3 m + 3}{2}\right) \frac{g_m(N - 1)}{g_m(N)}.
+\]
+Since $N > (3 m + 3)/2$, replacing $g_m(N - 1) / g_m(N)$ by $1 / \lambda$ is valid, and subtracting $(N - m - 1)(1 + 1 / \lambda)$ from the resulting right side leaves $1 - (m + 1)/(2 \lambda) \le 0$, proving \eqref{eq:rho-improved}.
+\end{proof}
+
+\begin{lemma}[Rational bootstrap ladder]\label{lem:ladder}
+Define
+\[
+  (\lambda_2, \dots, \lambda_{12})
+  = \bigl(1,\, \tfrac{4}{3},\, \tfrac{31}{20},\, \tfrac{17}{10},\, \tfrac{9}{5},\, \tfrac{19}{10},\, \tfrac{39}{20},\, 2,\, \tfrac{41}{20},\, \tfrac{21}{10},\, \tfrac{17}{8}\bigr)
+\]
+and $\lambda_m = 17/8$ for all $m \ge 12$. Then $2 \lambda_m \le m + 1$ and $g_m(N) \ge \lambda_m g_m(N - 1)$ for every $m \ge 2$ and every $N \ge m + 1$.
+\end{lemma}
+
+\begin{proof}
+The ratios $u_j / u_{j - 1} = (1 + 1/(j - 1))^{j - 3}$ are strictly increasing for $j \ge 2$: setting $x = j - 1 > 0$, we have
+\[
+  \frac{d}{dx}\bigl[(x - 2)\log(1 + 1/x)\bigr]
+  = \log(1 + 1/x) - \frac{x - 2}{x(x + 1)}
+  > \frac{2}{x(x + 1)} > 0,
+\]
+since $\log(1 + 1/x) > \frac{2}{2 x + 1} > \frac{1}{x + 1} = \frac{x}{x(x + 1)}$. Since $u_{11} / u_{10} = (11/10)^8 > 17/8$, every $0 < \lambda \le 17/8$ satisfies coefficientwise
+\[
+  (1 - \lambda u) U(u) \ge u - \sum_{j = 2}^{10} q_j(\lambda) u^j,
+  \qquad q_j(\lambda) = \max(0, \lambda u_{j - 1} - u_j).
+\]
+At $m = 2$, $\lambda_2 = 1$ gives $q_2(1) = 1/2$ and $q_j(1) = 0$ for $j \ge 3$; multiplying by $U$ and using $u_j \ge \frac{1}{2} u_{j - 1}$ proves $g_2(N) \ge g_2(N - 1)$. Inductively, if $g_{m - 1}(N) \ge \eta g_{m - 1}(N - 1)$ for all $N \ge m$, then $g_{m - 1}(N - j) \le \eta^{1 - j} g_{m - 1}(N - 1)$ for all $j \ge 2$ (including when the left side vanishes). Multiplying the series bound by $U^{m - 1}$ yields
+\[
+  g_m(N) - \lambda g_m(N - 1)
+  \ge g_{m - 1}(N - 1)\left(1 - \sum_{j = 2}^{10} q_j(\lambda) \eta^{1 - j}\right).
+\]
+The routine \texttt{forest\_checks} verifies in exact rational arithmetic that $\sum_{j = 2}^{10} q_j(\lambda_m) \lambda_{m - 1}^{1 - j}$ equals $1$ at $m = 3$ and is strictly less than $1$ for $m = 4, \dots, 12$ as well as for the constant continuation $(\lambda, \eta) = (17/8, 17/8)$. Since $2 \lambda_m \le m + 1$ holds throughout, the lemma follows.
+\end{proof}
+
+\section{Alternating sums and exact \texorpdfstring{$D = 3$}{D = 3} certificates}\label{sec:certs}
+
+For $k \ge 0$, set $N = k + h + p$ and write the alternating series \eqref{eq:Vhp} as
+\[
+  V_{h, p}[k] = \sum_{d = 0}^k (-1)^d T_d, \qquad T_d = c_{h, p, d}\, g_{h + p + d}(N).
+\]
+For every $2 \le d < k$, we have $m = h + p + d \ge 2$; combining \eqref{eq:weight-ratio}, \eqref{eq:rho-basic}, and decrease of $\mathcal{H}_j / j$ yields
+\begin{equation}\label{eq:tail-decay}
+  \frac{T_{d + 1}}{T_d}
+  < \frac{1}{d + 1}\left(1 + \frac{\mathcal{H}_{m + 1}}{m + 1}\right) \frac{m + 1}{m}
+  \le \frac{1}{3}\left(1 + \frac{\mathcal{H}_3}{3}\right)\frac{3}{2} = \frac{29}{36} < 1.
+\end{equation}
+Consequently, truncating $V_{h, p}$ after any odd index $D \ge 1$ yields a coefficientwise lower bound (by grouping consecutive omitted terms $(-1)^{2j}(T_{2j} - T_{2j + 1}) > 0$, plus any final positive term), and multiplying by $Q^a$ ($a \ge 0$) preserves this coefficientwise lower bound.
+
+Define $B_m$ to be the upper bound $(m + 1)/m$ of \eqref{eq:rho-basic} for $m = 1, 2$ and $\frac{m + 1}{2 m}(1 + 1/\lambda_m)$ of \eqref{eq:rho-improved} for $m \ge 3$. Whenever $h + p \ge 12$, the first two ratios (when present) satisfy
+\[
+  \frac{T_1}{T_0} \le \frac{13}{24}\cdot\frac{25}{17}\left(1 + \frac{\mathcal{H}_{13}}{13}\right) = \frac{29153365}{29405376} < 1,
+  \qquad
+  \frac{T_2}{T_1} \le \frac{1}{2}\cdot\frac{14}{26}\cdot\frac{25}{17}\left(1 + \frac{\mathcal{H}_{14}}{14}\right) < 1,
+\]
+forcing $V_{h, p}[k] > 0$ for all $k \ge 0$. Across the $77$ pairs $(h, p)$ with $1 \le m = h + p \le 11$, the routine \texttt{direct\_checks} verifies that exactly $53$ pairs satisfy both $B_m c_{h, p, 1} < c_{h, p, 0}$ and $B_{m + 1} c_{h, p, 2} < c_{h, p, 1}$, hence also have $V_{h, p}[k] > 0$ for all $k \ge 0$. The remaining $25$ pairs (including $(0, 0)$) partition cleanly into the $19$ residual pairs listed in Table~\ref{tab:thresholds} and the six boundary pairs
+\[
+  \mathcal{E} = \{(0, 0), (1, 0), (2, 0), (3, 0), (0, 1), (1, 1)\}.
+\]
+
+\subsection*{Exact \texorpdfstring{$D = 3$}{D = 3} certificates for residual pairs and convex blocks}
+
+For $0 \le j \le s$, define the partial block sums
+\[
+  W_{s, p, j} = \sum_{a = 0}^j \frac{Q^a}{a!} V_{s - a, p},
+\]
+so $W_{s, p, 0} = V_{s, p}$ and $H_{s, p} = u^p W_{s, p, s}$. Fix $s + p \ge 1$, set $N = k + s + p$, and put $m = s - a + p + d$. Direct expansion gives
+\begin{equation}\label{eq:W-exact}
+  W_{s, p, j}[k] = \sum_{a = 0}^j \sum_{d = 0}^k \frac{(-1)^d c_{s - a, p, d}}{a!} [u^N]\!\left(\frac{T^2}{4}\right)^a U^m.
+\end{equation}
+Replacing the upper limit $k$ on $d$ by $D = 3$ produces a valid lower bound for all $k \ge 0$ by \eqref{eq:tail-decay} (terms with $d > k$ vanish since $2 a + m > N$). Normalizing by $[u^N] T = N u_N > 0$ and setting $x = 1 / N$, Lagrange inversion \eqref{eq:lagrange} yields the exact polynomial identity
+\[
+  \frac{[u^N] T^\nu}{[u^N] T} = L_\nu(x) := \nu \prod_{\ell = 1}^{\nu - 1} (1 - \ell x) \qquad (\nu \ge 1),
+\]
+which vanishes automatically for $N < \nu$. Expanding $U^m = T^m(1 - T/2)^m$ produces the normalized rational lower polynomial
+\begin{equation}\label{eq:P-poly}
+  P(x) = \sum_{a = 0}^j \sum_{d = 0}^3 \frac{(-1)^d c_{s - a, p, d}}{a!\, 4^a} \sum_{\ell = 0}^m \binom{m}{\ell} \left(-\frac{1}{2}\right)^\ell L_{2 a + m + \ell}(x).
+\end{equation}
+Factoring out the lowest power of $x$ gives $P(x) = x^e \sum_{\ell \ge 0} q_\ell x^\ell$ with $q_0 \ne 0$. Checking the single rational inequality
+\begin{equation}\label{eq:N0-test}
+  q_0 > \sum_{\ell \ge 1,\, q_\ell < 0} (-q_\ell) N_0^{-\ell}
+\end{equation}
+proves $W_{s, p, j}[N - s - p] > 0$ simultaneously for \emph{all} $N \ge N_0$; every finite index $s + p \le N < N_0$ is then evaluated directly via \eqref{eq:W-exact} without truncation. For reproducibility, the integer numerators $D(h, p, d) = (m!)^2 c_{h, p, d}$ satisfy $D(0, 0, 0) = 1$ and $D(h, p, d) = m D(h - 1, p, d) + D(h, p - 1, d) + (m + 1) D(h, p, d - 1)$ (zero on negative indices). Table~\ref{tab:thresholds} lists all $31$ certified series ($19$ residual pairs, $10$ blocks, and $2$ boundary series) checked by \texttt{verify\_parking3.py}, which also confirms \eqref{eq:P-poly} against direct truncated series convolutions through $N = 25$.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $D = 3$ certificate thresholds $N_0$ verified by \texttt{verify\_parking3.py}. All coefficients for $N \ge s + p$ are strictly positive except the three displayed initial prefixes (at $k = 0, 1, \dots$).}
+\label{tab:thresholds}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Family & Series & Thresholds $N_0$ \\
+\midrule
+19 residual $V_{s, p}$ & $p = 2,\; s = 0, 1, 2, 3$ & $8, 9, 11, 12$ \\
+ & $p = 3,\; s = 0$ & $9$ \\
+ & $p = 1,\; s = 2, 3, 4, 5, 6, 7$ & $10, 11, 13, 14, 16, 18$ \\
+ & $p = 0,\; s = 4, 5, 6, 7, 8, 9, 10, 11$ & $12, 13, 15, 17, 19, 21, 23, 25$ \\
+\midrule
+10 convex blocks & $W_{3, 0, 3}$;\; $W_{4, 0, j}$ ($j = 4, 3, 2, 1, 0$) & $6$;\; $7, 10, 11, 11, 12$ \\
+ & $W_{1, 1, 1} = u^{-1} H_{1, 1}$;\; $W_{2, 1, j}$ ($j = 2, 1, 0$) & $7$;\; $7, 9, 10$ \\
+\midrule
+2 boundary series & $H_{1, 0}$, $H_{2, 0}$ & $10, 7$ \\
+\midrule
+Nonpositive prefixes & \multicolumn{2}{l}{$V_{0, 2}: (1/4, 0)$;\quad $H_{1, 0}: (1, -1, 1/36, -13/288)$;\quad $H_{2, 0}: (1/2, -1/18)$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Combining coefficients for \texorpdfstring{$i + r \ge 4$}{i + r >= 4}}\label{sec:combine}
+
+We now deduce $F_{r, p}[i] > 0$ for all $i \ge p \ge 0$ and $r \ge 0$ with $i + r \ge 4$, except the two $r = 0$ cases $(r, p) \in \{(0, 0), (0, 1)\}$ treated in Section~\ref{sec:r0}.
+
+\emph{Case $p \ge 2$.} Every $V_{h, p}$ ($h \ge 0$) has nonnegative coefficients, and strictly positive coefficients in every degree $k \ge 0$ except $V_{0, 2}[1] = 0$. In $H_{r, p} = u^p \sum_{h = 0}^r \frac{Q^{r - h}}{(r - h)!} V_{h, p}$, the single summand $h = r$ gives $H_{r, p}[i] \ge V_{r, p}[i - p] > 0$ for all $i \ge p$ except $(r, p, i) = (0, 2, 3)$, which is excluded by $i + r \ge 4$. Since $\gamma_0 = 1$ and $\gamma_k \ge 0$, $F_{r, p}[i] = (C_* H_{r, p})[i] > 0$.
+
+\emph{Cases $p \in \{0, 1\}$ with $r \ge 1$.} Set $s = 4$ when $p = 0$ and $s = 2$ when $p = 1$. For any $r \ge s$, define weakly decreasing weights $w_j = \binom{r - s + j}{j}^{-1}$ ($0 \le j \le s$) and $w_{s + 1} = 0$. Since $w_a / (a! (r - s)!) = 1 / (r - s + a)!$, Abel summation yields
+\begin{equation}\label{eq:abel}
+  u^{-p} H_{r, p}
+  = \frac{Q^{r - s}}{(r - s)!} \sum_{j = 0}^s (w_j - w_{j + 1}) W_{s, p, j}
+  + \sum_{h = s + 1}^r \frac{Q^{r - h}}{(r - h)!} V_{h, p}.
+\end{equation}
+Every block $W_{s, p, j}$ ($0 \le j \le s$) in Table~\ref{tab:thresholds} and every $V_{h, p}$ ($h > s$) is strictly positive in all degrees $\ge 0$, while $Q[0] = 0$ and $Q[k] > 0$ for all $k \ge 1$ (since $Q = T^2 / (4 u)$). For $r = s$ the first sum gives $H_{s, p}[i] > 0$ for all $i \ge p$; for $r > s$ the $h = r$ summand $V_{r, p}$ alone supplies strict positivity at every $i \ge p$. For the remaining low-$r$ pairs:
+\begin{itemize}
+  \item $(r, p) = (3, 0)$ and $(1, 1)$: directly certified by the blocks $W_{3, 0, 3} = H_{3, 0}$ and $W_{1, 1, 1} = u^{-1} H_{1, 1}$ in Table~\ref{tab:thresholds}, both strictly positive in every degree.
+  \item $(r, p) = (2, 0)$: Table~\ref{tab:thresholds} gives $H_{2, 0}[0] = 1/2$, $H_{2, 0}[1] = -1/18$, and $H_{2, 0}[k] > 0$ for all $k \ge 2$. Since $\gamma_0 = 1$ and $\gamma_1 = \gamma_2 = 0$, $F_{2, 0}[i] = H_{2, 0}[i] > 0$ for $i = 2, 3$; for $i \ge 4$, Lemma~\ref{lem:Cstar} gives $F_{2, 0}[i] \ge \frac{1}{2}\gamma_i - \frac{1}{18}\gamma_{i - 1} > (\frac{3}{4} - \frac{1}{18})\gamma_{i - 1} > 0$.
+  \item $(r, p) = (1, 0)$: Table~\ref{tab:thresholds} gives $H_{1, 0} = 1 - u + \frac{1}{36} u^2 - \frac{13}{288} u^3 + (\text{positive terms})$. Direct calculation gives $F_{1, 0}[3] = \gamma_3 - \frac{13}{288} = \frac{1}{6} - \frac{13}{288} = \frac{35}{288} > 0$. For $i \ge 4$, $F_{1, 0}[i] \ge \gamma_i - \gamma_{i - 1} - \frac{13}{288}\gamma_{i - 3}$; this lower bound equals $\frac{11}{24}, \frac{49}{40}, \frac{27991}{8640} > 0$ at $i = 4, 5, 6$, and for $i \ge 7$ Lemma~\ref{lem:Cstar} yields $\gamma_i > \frac{3}{2}\gamma_{i - 1}$ and $\gamma_{i - 3} < \frac{4}{9}\gamma_{i - 1}$, giving $F_{1, 0}[i] > (\frac{1}{2} - \frac{13}{288} \cdot \frac{4}{9})\gamma_{i - 1} = \frac{311}{648}\gamma_{i - 1} > 0$.
+\end{itemize}
+
+\section{The two remaining cases with \texorpdfstring{$r = 0$}{r = 0}}\label{sec:r0}
+
+Factor $C_* = C e^U$, where
+\begin{equation}\label{eq:C-G-def}
+  C = e^{-T} G(T), \qquad
+  G(w) = (1 - w)^{-1/2} \exp\!\left(-\frac{w}{2} + \frac{w^2}{4}\right) = \sum_{q \ge 0} g_q w^q.
+\end{equation}
+(Throughout this section $g_q$ without an argument denotes $[w^q] G(w)$, while $g_m(N)$ denotes $[u^N] U^m$.) Substituting \eqref{eq:Vhp}--\eqref{eq:Hrp} at $r = 0$ gives $F_{0, p} = C [\theta^p] K$, where by Chu-Vandermonde ($\sum_{m = 0}^k \binom{k}{m} \binom{-1 - \alpha}{m} = \binom{k - 1 - \alpha}{k} = (-1)^k \binom{\alpha}{k}$ at $\alpha = 1 - \theta$),
+\begin{equation}\label{eq:K-vandermonde}
+  K = e^U \sum_{m \ge 0} \binom{1 - \theta + m}{m} \frac{(-U)^m}{m!}
+  = \sum_{k \ge 0} \binom{1 - \theta}{k} \frac{(-U)^k}{k!}.
+\end{equation}
+
+\begin{lemma}[Nonnegativity of $C - (1 - u)$, cf.\ {\cite[Lemma~3.5]{LZ26}}]\label{lem:C-pos}
+We have $C = 1 - u + P$ with $P[k] = 0$ for $k \le 3$ and $P[k] > 0$ for all $k \ge 4$.
+\end{lemma}
+
+\begin{proof}
+Since $\log G(w) = \frac{1}{2} w^2 + \sum_{j \ge 3} \frac{w^j}{2 j}$, every $g_q \ge 0$, starting with $(g_0, \dots, g_4) = (1, 0, 1/2, 1/6, 1/4)$. Because $e^{-T} T^q = u T^{q - 1}$ for $q \ge 1$, \eqref{eq:lagrange} gives
+\begin{equation}\label{eq:eT-extract}
+  [u^k] e^{-T} = -\frac{(k - 1)^{k - 1}}{k!} \quad (k \ge 1,\; 0^0 = 1),
+  \qquad
+  [u^{k - 1}] T^{q - 1} = \frac{(q - 1)(k - 1)^{k - q - 1}}{(k - q)!} \quad (2 \le q \le k).
+\end{equation}
+Direct substitution gives $C[0] = 1$, $C[1] = -1$, $C[2] = C[3] = 0$; for $k \ge 4$, retaining only $q \in \{0, 2, 3, 4\}$ yields
+\[
+  C[k] \ge \frac{(k - 1)^{k - 5}}{k!} \cdot \frac{(k - 3)(k - 2)(k - 1)(7 k + 2)}{12} > 0. \qedhere
+\]
+\end{proof}
+
+\emph{Case $(r, p) = (0, 1)$.} Extracting the linear coefficient in $\theta$ from $\binom{1 - \theta}{k}$ ($k \ge 2$) gives $(-1)^{k - 1} (k - 2)! / k!$, whence
+\[
+  K_1 := [\theta] K = U - \sum_{a \ge 1} \frac{(a - 1)!}{((a + 1)!)^2} U^{a + 1}.
+\]
+For $i \ge 10$, expanding $U^2 = T^2 - T^3 + T^4/4$ via \eqref{eq:lagrange} gives $g_2(i) = (1 + 5/i - 6/i^2) u_i < \frac{3}{2} u_i$, and telescoping \eqref{eq:rho-basic} from $m = 2$ to $a$ gives $g_{a + 1}(i) < \frac{3}{4}(a + 1) u_i$ for all $1 \le a < i$. Dropping the subtracted positive terms from $K_1[i - 1]$ yields
+\[
+  K_1[i] - K_1[i - 1]
+  > u_i \left(1 - \frac{u_{i - 1}}{u_i} - \frac{3}{4} \sum_{a \ge 1} \frac{1}{a (a + 1)!}\right).
+\]
+Since $u_{i - 1}/u_i$ decreases for $i \ge 2$, $1 - u_{i - 1}/u_i \ge 1 - (9/10)^7 > 1/2$ for $i \ge 10$; meanwhile the sum is bounded above by its first five terms plus $\frac{8}{7} \cdot \frac{1}{6 \cdot 7!}$ (successive ratios $\le 1/8$ from $a = 6$), which is strictly less than $3/5$, so $1/2 - \frac{3}{4} \cdot \frac{3}{5} = 1/20 > 0$. The routine \texttt{zero\_r\_checks} verifies $K_1[i] > 0$ for $1 \le i \le 10$ and $K_1[i] - K_1[i - 1] > 0$ for $4 \le i \le 10$. Thus $K_1$ is nonnegative and, by Lemma~\ref{lem:C-pos}, $F_{0, 1}[i] = K_1[i] - K_1[i - 1] + (P K_1)[i] > 0$ for all $i \ge 4$.
+
+\emph{Case $(r, p) = (0, 0)$.} At $\theta = 0$, \eqref{eq:K-vandermonde} reduces to $K|_{\theta = 0} = 1 - U$, so $F_{0, 0} = e^{-T} \widetilde{G}(T)$ where $\widetilde{G}(w) = (1 - w + w^2/2) G(w) = \sum_{q \ge 0} \widetilde{g}_q w^q$. Differentiating \eqref{eq:C-G-def} gives $(1 - w) G' = (w - w^2/2) G$, hence
+\[
+  q g_q = (q - 1) g_{q - 1} + g_{q - 2} - \frac{1}{2} g_{q - 3} \qquad (q \ge 3).
+\]
+From $(g_4, g_5, g_6) = (1/4, 11/60, 13/72)$, one checks $\frac{1}{2} g_{q - 1} \le g_q \le g_{q - 1}$ for $q = 5, 6$; inductively, for $q \ge 7$ we have $0 \le g_{q - 2} - \frac{1}{2} g_{q - 3} \le \frac{1}{2} g_{q - 2} \le g_{q - 1}$, giving $(q - 1) g_{q - 1} \le q g_q \le q g_{q - 1}$, so $\frac{1}{2} g_{q - 1} \le g_q \le g_{q - 1}$ persists for all $q \ge 5$. Hence $\widetilde{g}_q = g_q - g_{q - 1} + \frac{1}{2} g_{q - 2} \ge \frac{1}{2} g_{q - 1} - g_{q - 1} + \frac{1}{2} g_{q - 1} = 0$ for all $q \ge 6$, while $(\widetilde{g}_0, \dots, \widetilde{g}_5) = (1, -1, 1, -1/3, 1/3, 1/60)$. Direct computation gives $F_{0, 0}[4] = -27/24 + 3/2 - 2/3 + 1/3 = 1/24 > 0$. For $i = m + 5 \ge 5$, retaining $q \le 5$ in \eqref{eq:eT-extract} bounds $F_{0, 0}[i]$ below by $(i - 1)^{i - 6} / i!$ times
+\[
+  -(i - 1)^5 + \sum_{q = 2}^5 \widetilde{g}_q (q - 1) i^{\underline{q}} (i - 1)^{5 - q}
+  = \frac{2}{5} m^5 + \frac{20}{3} m^4 + \frac{128}{3} m^3 + \frac{391}{3} m^2 + \frac{2834}{15} m + 104 > 0,
+\]
+where $i^{\underline{q}} = i(i - 1)\cdots(i - q + 1)$ (both lower polynomials in this section are verified symbolically in \texttt{lower\_polynomial}). This completes the proof of \eqref{eq:slice-pos}.
+
+\section{Dimension three, parameter lifting, and \texorpdfstring{$h^*$}{h*}-real-rootedness}\label{sec:dim3}
+
+\emph{Dimension $n = 3$.} Put $x = a - 1$ and $z = b - 1$. Expanding \eqref{eq:magic-gf} at $n = 3$ yields $6 \mu_0 = 6$ and
+\begin{equation}\label{eq:n3-exact}
+\begin{aligned}
+  6 \mu_1 &= 18 x + 16 z + 11 c - 2,\\
+  6 \mu_2 &= 18 x^2 + 36 x z + 27 x c + 15 z^2 + 24 z c - 2 z + 6 c^2 + 2 c + 1,\\
+  6 \mu_3 &= 6 x^3 + 18 x^2(z + c) + 18 x z^2 + 36 x z c + 9 x c^2 + 9 x c + 5 z^3 + 12 z^2 c + 6 z c^2 + z + c^3 - c.
+\end{aligned}
+\end{equation}
+The routine \texttt{cubic\_checks} confirms \eqref{eq:n3-exact} against \eqref{eq:magic-gf} on the full $4^3$ interpolation grid $\{0, 1, 2, 3\}^3$ (conclusive since each coordinate has degree $\le 3$) and verifies both shifts:
+\begin{itemize}
+  \item Setting $c = 1 + w$, every coefficient in $(x, z, w)$ up to total degree $i$ in $6 \mu_i$ is strictly positive, except the missing constant term of $6 \mu_3$ (which nevertheless contains strictly positive linear terms in $x, z, w$). Thus real $a, b, c \ge 1$ give strict magic positivity except at $(1, 1, 1)$, where $M_3(y; 1, 1, 1) = 1 + \frac{3}{2} y + \frac{3}{2} y^2$.
+  \item Setting $x = 1 + v$ (i.e.\ $a \ge 2$), every monomial in $(v, z, c)$ of total degree $\le i$ in $6 \mu_i$ has a strictly positive coefficient, giving strict magic positivity for all real $a \ge 2, b \ge 1, c \ge 0$.
+  \item Setting $c = 0$ with $x, z \ge 0$: $6 \mu_2 = 18 x^2 + 36 x z + 15 z^2 - 2 z + 1 > 0$ everywhere (since $15 z^2 - 2 z + 1 = 15(z - 1/15)^2 + 14/15 > 0$), $6 \mu_3 = 6 x^3 + 18 x^2 z + 18 x z^2 + 5 z^3 + z > 0$ whenever $(x, z) \ne (0, 0)$, and $6 \mu_1 = 18 x + 16 z - 2$, which yields the exact criterion $18(a - 1) + 16(b - 1) \ge 2$ and \eqref{eq:n3-failure} (while $6 M_3(y; 1, 2, 0) = 6 + 14 y + 14 y^2 + 6 y^3$ shows $a \ge 2$ is sufficient but not necessary).
+\end{itemize}
+
+\emph{Lifting from $(1, 1, \theta)$ to $(1 + x, 1 + z, c)$ for $n \ge 4$.} First set $a = 1$: since $S_j - 1 = (j - 1) b$ for $j < n$ and $S_n - 1 = (n - 2) b + c$, Lemma~\ref{lem:slice-poly} gives the scaling identity $E_n(t; 1, b, c) = E_n(b t; 1, 1, c / b)$ for $b \ne 0$. Writing $d_{i, p} = [y^i \theta^p] M_n(y; 1, 1, \theta)$ and re-expanding $(1 - y)^n E_n(b y / (1 - y); 1, 1, c / b)$ gives
+\begin{equation}\label{eq:scaling-b}
+  M_n(y; 1, b, c) = \sum_{i = 0}^n \sum_{p = 0}^i d_{i, p}\, b^{i - p} c^p y^i (1 + (b - 1) y)^{n - i}.
+\end{equation}
+For $n \ge 4$, \eqref{eq:slice-pos} gives $d_{i, p} > 0$ for all $0 \le p \le i \le n$. Substituting $b = 1 + z$, every term on the right of \eqref{eq:scaling-b} is nonnegative in $(y, z, c)$, and in degree $y^i$ the terms with index $i$ alone expand as $d_{i, p}(1 + z)^{i - p} c^p$, supplying a strictly positive coefficient on every monomial $z^k c^p$ with $k + p \le i$.
+
+Next, differentiate \eqref{eq:magic-gf} with respect to $a$. Differentiation inserts the factor $y Z$, and observing $n b + a - 1 - b/2 = (n - 1) b + (a + b) - 1 - b/2$ while noting that the $m = n$ summand has degree $Z^n$ and drops out of $[Z^{n - 1}]$, we obtain for all $n \ge 4$
+\begin{equation}\label{eq:deriv-a}
+  \partial_a M_n(y; a, b, c) = n y M_{n - 1}(y; a + b, b, c).
+\end{equation}
+Integrating \eqref{eq:deriv-a} from $a = 1$ to $a = 1 + x$ at $b = 1 + z$ gives
+\[
+  M_n(y; 1 + x, 1 + z, c) = M_n(y; 1, 1 + z, c) + n y \int_0^x M_{n - 1}(y; 2 + v + z, 1 + z, c)\, dv.
+\]
+We induct on $n \ge 4$: for $n = 4$, the shifted $n = 3$ expansion of \eqref{eq:n3-exact} at $x' = 1 + (v + z)$ has strictly positive coefficients on every monomial $(v + z)^j z^k c^p$ of total degree $\le i - 1$ in $[y^{i - 1}]$, hence supplies a strictly positive coefficient on every monomial $v^j z^k c^p$ with $j + k + p \le i - 1$; for $n > 4$, the induction hypothesis for $n - 1$ at first shifted variable $1 + v + z$ gives the exact same full positive support in $(v, z, c)$ through degree $i - 1$. Integrating over $v \in [0, x]$ produces a strictly positive coefficient on every monomial $x^j z^k c^p$ with $j \ge 1$ and $j + k + p \le i$, while \eqref{eq:scaling-b} supplies all monomials with $j = 0$ and $k + p \le i$. By Lemma~\ref{lem:slice-poly}, no terms of degree $> i$ exist. This proves Theorem~\ref{thm:main}(2).
+
+\emph{Proof of Theorem~\ref{thm:main}(3).} For any magic-positive parameters, $\mu_0 = 1$ and $\mu_i \ge 0$, so
+\[
+  [t^k] E_n(t) = \sum_{i = 0}^k \binom{n - i}{k - i} \mu_i \ge \binom{n}{k} > 0 \qquad (0 \le k \le n).
+\]
+For $h^*(z) = (1 - z)^{n + 1} \sum_{m \ge 0} E_n(m) z^m$, the real-rootedness implication follows from Br\"and\'en \cite[Theorem~4.2]{Bra06} (cf.\ Ferroni and Higashitani \cite[Theorem~4.19]{FH24}); we include a short self-contained sector proof. Define the basis polynomials $D_{n, i}(z) = (1 - z)^{n + 1} \sum_{m \ge 0} m^i (m + 1)^{n - i} z^m$ ($0 \le i \le n$), with $D_{0, 0} = 1$. For $n \ge 1$, $D_{n, n}(z) = z D_{n, 0}(z)$ and $D_{n, i}(z) - D_{n, i + 1}(z) = (1 - z) D_{n - 1, i}(z)$; summing over $0 \le i < n$ gives $D_{n, 0} = \sum_{j = 0}^{n - 1} D_{n - 1, j}$, and summing initial segments yields
+\[
+  D_{n, i}(z) = z \sum_{j < i} D_{n - 1, j}(z) + \sum_{j = i}^{n - 1} D_{n - 1, j}(z) \qquad (0 \le i \le n).
+\]
+By induction on $n$, every $D_{n, i}(z)$ has nonnegative coefficients, and for every $z$ in the open upper half-plane with $\phi = \arg z \in (0, \pi)$, the values $D_{n, 0}(z), \dots, D_{n, n}(z)$ are nonzero with continuous arguments $\alpha_0 \le \alpha_1 \le \dots \le \alpha_n = \alpha_0 + \phi$ spanning an angle of width $\phi < \pi$. Indeed, given $\alpha_0 \le \dots \le \alpha_{n - 1} \le \alpha_0 + \phi$ for $n - 1$, form the $2 n$-term list $(D_{n - 1, 0}(z), \dots, D_{n - 1, n - 1}(z), z D_{n - 1, 0}(z), \dots, z D_{n - 1, n - 1}(z))$, whose arguments are nondecreasing with step-from-$j$-to-$(j + n)$ equal to $\phi$; each $D_{n, i}(z)$ is the sum of a contiguous window of $n$ terms spanning an interval of width at most $\phi < \pi$, hence is nonzero with argument inside that open-chord sector, and sliding the window one step right drops its smallest-argument term and appends its largest-argument term, weakly increasing the argument of the sum while rotating the last window $D_{n, n} = z D_{n, 0}$ by exactly $\phi$.
+
+Since $h^*(z) = \sum_{i = 0}^n \mu_i D_{n, i}(z)$ is a nonzero nonnegative combination of complex numbers lying in a closed sector of width $\phi < \pi$, $h^*(z) \ne 0$ whenever $\operatorname{Im} z > 0$. By real coefficients, $h^*(z) \ne 0$ for $\operatorname{Im} z < 0$; since all coefficients of $h^*(z)$ are nonnegative and $h^*(0) = 1$, $h^*(z) > 0$ on $[0, \infty)$. Thus all roots of $h^*(z)$ are strictly negative reals. Factoring $h^*(z) = \prod_{j = 1}^{\deg h^*} (1 + \lambda_j z)$ with $\lambda_j > 0$ excludes internal zeros, and Newton's inequalities yield ultra-log-concavity of order $\deg h^*$, ordinary log-concavity, and unimodality. This completes the proof of Theorem~\ref{thm:main}. \qed
+
+\section{Reproducible verification and boundary counterexamples}\label{sec:verify}
+
+The bundled Python~3 standard-library script \texttt{verify\_parking3.py} (using only \texttt{fractions}, \texttt{functools}, \texttt{itertools}, and \texttt{math}, with zero floating-point literals or conversions, zero true-division operators, and zero \texttt{assert} statements) checks every finite step of Sections~\ref{sec:estimates}--\ref{sec:dim3} and runs independent cross-checks in exact rational arithmetic. Replaying under a $235\,\mathrm{MB}$ address-space cap in normal and optimized (\texttt{-O}) modes:
+\begin{verbatim}
+prlimit --as=235000000:235000000 python3 verify_parking3.py
+prlimit --as=235000000:235000000 python3 -O verify_parking3.py
+\end{verbatim}
+exits with status $0$ in both modes ($4.61\,\mathrm{s}$, $23.7\,\mathrm{MiB}$ RSS normal; $4.29\,\mathrm{s}$, $23.8\,\mathrm{MiB}$ RSS with \texttt{-O}) with byte-identical standard output:
+\begin{quote}\small\ttfamily
+\begin{tabular}{@{}ll@{}}
+verify\_parking3.py & d3156ef8ceb6dea524b3514bbca9fe0b97037372b8c7462a54c6c19f5fcdb7e2 \\
+standard output & da1496797278367c3067c99d558d4e2a7d199c145065fc8f33fb07c20645a530
+\end{tabular}
+\end{quote}
+
+Table~\ref{tab:verify-summary} summarizes both the proof-critical finite checks and the independent cross-checks executed by \texttt{verify\_parking3.py}. In addition, \texttt{verify\_parking3.py} independently reproduces both dimension-$14$ counterexamples outside our three-parameter family from Edwin Chan \cite[Table~1]{Cha26} (taking $n = 14$ with all entries $1$ except $b_6 = b_{10} = L$, expanded from \eqref{eq:postnikov} via the hockey-stick identity): at $L = 287$, $\mu_2 = -8337823 / 11025 < 0$, and at $L = 318$, $[t^2] E_{14} = -777669659 / 3880800 < 0$, illustrating why constant interior entries are essential.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact checks performed by \texttt{verify\_parking3.py}.}
+\label{tab:verify-summary}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{@{}lp{0.62\linewidth}@{}}
+\toprule
+Verification module & Certified scope \\
+\midrule
+Rational forest ladder (Lemma~\ref{lem:ladder}) & 10 bootstrap steps ($m = 3, \dots, 12$) and constant continuation $(17/8, 17/8)$ \\
+Direct pairs \& partition (Section~\ref{sec:certs}) & $h + p \ge 12$ ratios, 53 direct pairs, exact partition into 19 residual and 6 boundary pairs \\
+$D = 3$ certificates (Table~\ref{tab:thresholds}) & 19 residual $V_{s, p}$, 10 blocks $W_{s, p, j}$, 2 boundary series $H_{1, 0}, H_{2, 0}$; direct convolution check through $N = 25$ \\
+$r = 0$ \& $n = 3$ checks (Sections~\ref{sec:r0}--\ref{sec:dim3}) & $K_1[1 \dots 10]$, both Vandermonde lower polynomials, both cubic shifts on $\{0, 1, 2, 3\}^3$ \\
+Independent cross-checks & $\theta$-grids ($n \le 10$), 736 slice-interpolated positive monomials ($n = 4 \dots 7$), 83 counts on 18 polytopes, 85 Sturm tests ($n \le 20$) \\
+Outside-family boundary check & Both $n = 14$ counterexamples ($L = 287$ and $L = 318$) reproduced from \eqref{eq:postnikov} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Abd26}
+K.~Abdelli,
+\emph{Magic positivity and real-rootedness of generalized $b$-parking-function polytopes in dimensions $n \le 6$},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.25154714}.
+
+\bibitem{Bra06}
+P.~Br\"and\'en,
+\emph{On linear transformations preserving the P\'olya frequency property},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{358} (2006), no.~8, 3697--3716, \url{https://arxiv.org/abs/math/0403364}.
+
+\bibitem{Cha26}
+E.~Chan,
+\emph{Counterexamples to magic positivity and Ehrhart positivity of generalized parking-function polytopes},
+aiXiv preprint (2026), \url{https://aixiv.online/abs/2611.03093}.
+
+\bibitem{FH24}
+L.~Ferroni and A.~Higashitani,
+\emph{Examples and counterexamples in Ehrhart theory},
+preprint (2024), \url{https://arxiv.org/abs/2307.10852}.
+
+\bibitem{HLTV26}
+C.~Hill, A.~Luo, V.~Trinh, and A.~R.~Vindas-Mel\'endez,
+\emph{Lattice slices, Ehrhart polynomials, and magic positivity of generalized parking-function polytopes},
+preprint (2026), \url{https://arxiv.org/abs/2607.15503}.
+
+\bibitem{Li26}
+S.~Li,
+\emph{Magic positivity of Snapper polynomials for matroids},
+preprint (2026), \url{https://arxiv.org/abs/2609.24917}.
+
+\bibitem{LLYZ26}
+F.~Liu, X.-B.~Liu, X.~Yan, and C.~Zhang,
+\emph{A matroid approach to the magic positivity of generalized permutohedra},
+preprint (2026), \url{https://arxiv.org/abs/2612.20745}.
+
+\bibitem{LT25}
+F.~Liu and W.~Thawinrak,
+\emph{Parking function polytopes},
+preprint (2025), \url{https://arxiv.org/abs/2512.14199}.
+
+\bibitem{LZ26}
+F.~Liu and Z.~Zhang,
+\emph{Magic positivity for the Ehrhart polynomials of partial permutohedra},
+preprint (2026), \url{https://arxiv.org/abs/2607.03854}.
+
+\bibitem{Pod26}
+V.~Podoliako,
+\emph{Generalized parking-function polytopes beyond dimension $14$: positivity fails fast, real-rootedness seems to survive},
+Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.24944967}.
+
+\bibitem{Pos09}
+A.~Postnikov,
+\emph{Permutohedra, associahedra, and beyond},
+Int.\ Math.\ Res.\ Not.\ IMRN (2009), no.~6, 1026--1106, \url{https://arxiv.org/abs/math/0507163}.
+
+\bibitem{Sch26}
+S.~Schubr,
+\emph{Magic positivity of generalized parking-function polytopes: the first failing dimension and a coordinate-simplex criterion},
+Zenodo preprint, ed.~3 (12 December 2026), \url{https://doi.org/10.5281/zenodo.25136128}.
+
+\bibitem{Tha26}
+W.~Thawinrak,
+\emph{Preorder-filter polytopes: lattice-point enumeration, magic positivity, and beyond},
+preprint (2026), \url{https://arxiv.org/abs/2612.13314}.
+
+\end{thebibliography}
+
+\end{document}
