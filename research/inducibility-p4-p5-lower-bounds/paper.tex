@@ -1,0 +1,493 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Improved Lower Bounds, Extension Rigidity, and an Order-Eight Obstruction for Path Inducibility},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={graph inducibility, four-vertex path, five-vertex path, iterated blow-up, flag algebras, Johnson graph}
+}
+
+\title[Path inducibility: lower bounds, rigidity, and obstructions]{Improved Lower Bounds, Extension Rigidity, and an Order-Eight Obstruction for Path Inducibility}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{16 December 2026}
+
+\subjclass[2020]{Primary 05C35; Secondary 05C38, 05C60, 90C22}
+\keywords{graph inducibility, four-vertex path, five-vertex path, iterated blow-up, flag algebras, Johnson graph}
+
+\thanks{\textit{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite combinatorial count, rational substitution bound, exhaustive extension scan, and exact integer flag-algebra certificate is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_inducibility\_p4.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+The four-vertex path is the sole four-vertex graph whose asymptotic inducibility $I(P_4)$ remains undetermined since the problem was introduced by Pippenger and Golumbic in 1975. We establish an exact rational lower bound $I(P_4) \ge 25190456036574818404698 / 124998361255281426918637 \approx 0.2015262903$ via an iterated weighted blow-up of a 44-vertex template, exceeding Kielak's prior benchmark $6600/32767 \approx 0.2014221625$ by more than $1.041 \times 10^{-4}$; both a two-weight specialization with ratio $29{:}22$ and a non-iterated step graphon with empty diagonal blocks already surpass the prior record by more than $10^{-4}$. For five-vertex patterns, a short hand count in the iterated Johnson graph $J(6,3)$ yields $I(P_5) = I(\mathrm{house}) \ge 720/7619 \approx 0.0945005906$, improving Even-Zohar and Linial's bound $1968/20995 \approx 0.0937366040$ by $6432/8418995 > 7.63 \times 10^{-4}$. To explain why local modifications of Kielak's 32-vertex graph stall, we exhaustively scan all $2^{32}$ single-vertex extensions and prove that every extension lies in at most $1100$ induced four-vertex paths, with equality attained solely by the $64$ clone neighbourhoods. Finally, we exhibit an exact order-eight flag-algebra upper certificate at $5117/25000 = 0.20468$ together with an exact feasible probability law on the $6178$ eight-vertex complement orbits at $4087/20000 = 0.20435$ satisfying all order-eight flag squares, one-root stationarity identities, conditional edge-flip inequalities, and edge-weighted semidefinite constraints, proving that this order-eight relaxation cannot reach published nine-vertex upper bounds.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For finite simple graphs $F$ and $G$ with $|V(G)| \ge |V(F)|$, let $\#F(G)$ denote the number of induced subgraphs of $G$ isomorphic to $F$, and write $p(F,G) = \#F(G)/\binom{|V(G)|}{|V(F)|}$ for the induced density of $F$ in $G$. The \emph{inducibility} of $F$, introduced by Pippenger and Golumbic~\cite{PippengerGolumbic1975}, is the asymptotic maximum density
+\[
+  I(F) = \lim_{n \to \infty} \max_{|V(G)| = n} p(F,G).
+\]
+Averaging over induced subgraphs of size $m$ shows that $\max_{|V(G)|=n} p(F,G)$ is nonincreasing in $n$, so the limit exists. Complementation preserves induced subgraph counts and gives $I(F) = I(\overline{F})$.
+
+Among the $11$ unlabelled four-vertex graphs, the exact inducibility is known for ten of them (see Hirst~\cite{Hirst2014}, Even-Zohar and Linial~\cite{EvenZoharLinial2015}, and Bodn\'ar et al.~\cite{BodnarEtAl2026}), leaving only the self-complementary four-vertex path $P_4$. Following the iterated blow-up framework of Pippenger and Golumbic~\cite{PippengerGolumbic1975}, Even-Zohar and Linial~\cite{EvenZoharLinial2015} raised the lower bound to $1173/5824 \approx 0.20140797$ via an XOR product, and Kielak~\cite{Kielak2023} improved it to $6600/32767 \approx 0.20142216$ using a 32-vertex balanced iterated blow-up containing $8800$ induced copies of $P_4$. On the upper side, Vaughan obtained $0.204513$ at order eight (recorded in~\cite{EvenZoharLinial2015}), Lidick\'y and Volec~\cite{LidickyVolec2026} recently reported $0.20332375$ from a nine-vertex flag-algebra computation on $137352$ complement classes (whose archived rounded file yields $0.20332378508\ldots$), and Uyar~\cite{Uyar2026} reported integer replays at $0.20332375024$ (nine vertices) and $0.20332375014$ (ten vertices) together with an order-eight hybrid obstruction.
+
+For five-vertex graphs, the inducibility of $P_5$ and its complement, the house graph, has also remained open; the strongest prior lower bound we located is $1968/20995 \approx 0.09373660$ due to Even-Zohar and Linial~\cite{EvenZoharLinial2015} via an 18-vertex XOR graph, alongside an unrounded seven-vertex numerical upper estimate of $0.095475179$ in~\cite[Table~2]{EvenZoharLinial2015} (for other five-vertex classifications and recent progress, see Pikhurko, Slia\v{c}an, and Tyros~\cite{PikhurkoSliacanTyros2019}, Bodn\'ar and Pikhurko~\cite{BodnarPikhurko2025}, and Even-Zohar and Feinstein~\cite{EvenZoharFeinstein2026}).
+
+In this paper we establish five exact, completely self-contained results verified entirely in integer and rational arithmetic. All decimal figures below are explanatory truncations of the exact fractions.
+
+\begin{theorem}[Lower bound for $I(P_4)$]\label{thm:p4-lower}
+Iterated weighted substitution on the $44$-vertex template $H_{44}$ defined in Section~\ref{sec:template} establishes
+\begin{equation}\label{eq:p4-main}
+  I(P_4) \;\ge\; L \;=\; \frac{25190456036574818404698}{124998361255281426918637}
+  \;=\; 0.2015262902937495\ldots,
+\end{equation}
+exceeding Kielak's lower bound $6600/32767 = 0.2014221625415815\ldots$ by
+\[
+  L - \frac{6600}{32767} \;=\; \frac{426488665589657003735166}{4095821303251806515842978579}
+  \;=\; 0.0001041277521680\ldots \;>\; 10^{-4}.
+\]
+Furthermore, two simpler specializations on the same template already clear $6600/32767 + 10^{-4}$:
+\begin{enumerate}[label=(\alph*)]
+  \item assigning weight $29$ to the $20$ vertices of class $A$ and weight $22$ to the $24$ vertices of class $B$ gives the iterated bound $75931267536/376784782283 = 0.20152424171216\ldots$;
+  \item using the six-weight partition summing to $10^6$ without iteration (empty diagonal blocks) gives the fixed step-graphon bound $12595228018287409202349/62500000000000000000000 = 0.20152364829259\ldots$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Lower bound for $I(P_5)$ and $I(\mathrm{house})$]\label{thm:p5-lower}
+Balanced iterated substitution on the $20$-vertex Johnson graph $J(6,3)$ yields
+\begin{equation}\label{eq:p5-main}
+  I(P_5) \;=\; I(\mathrm{house}) \;\ge\; \frac{720}{7619} \;=\; 0.0945005906286914\ldots,
+\end{equation}
+exceeding the Even-Zohar and Linial bound $1968/20995 = 0.0937366039533222\ldots$ by
+\[
+  \frac{720}{7619} - \frac{1968}{20995} \;=\; \frac{6432}{8418995} \;=\; 0.0007639866753692\ldots \;>\; 7.63 \times 10^{-4}.
+\]
+\end{theorem}
+
+\begin{theorem}[Single-vertex extension rigidity of Kielak's graph]\label{thm:kielak-rigidity}
+Let $K_{32}$ be the $32$-vertex graph of Kielak~\cite{Kielak2023} defined in Section~\ref{sec:rigidity}. Across all $2^{32} = 4294967296$ possible neighbourhoods $U \subseteq V(K_{32})$ of an added vertex $v^*$, the number of induced $P_4$ copies containing $v^*$ is at most $1100$, and equality holds for precisely $64$ neighbourhoods, namely the two clone neighbourhoods (adjacent or non-adjacent to $u$) of each $u \in V(K_{32})$. Consequently, adjoining a single new part of arbitrary mass $x \in (0,1)$ to $K_{32}$ while keeping the $32$ original parts equally weighted of mass $(1-x)/32$ strictly reduces the iterated $P_4$ density below $6600/32767$.
+\end{theorem}
+
+\begin{theorem}[Order-eight exact upper certificate]\label{thm:order8-upper}
+The exact integer order-eight flag-algebra certificate with one-root stationarity multipliers and total edge-flip penalty specified in Section~\ref{sec:flags} proves $I(P_4) \le 5117/25000 = 0.20468$, with maximum host coefficient $1637410960490295553/8000000000000000000 = 0.2046763700612869\ldots$.
+\end{theorem}
+
+\begin{theorem}[Order-eight flag-algebra obstruction]\label{thm:order8-obstruction}
+There exists an explicit positive integer probability law $\nu$ on the $6178$ complement orbits of eight-vertex graphs achieving induced $P_4$ density
+\[
+  \mathbb{E}_\nu[p(P_4, H)] \;=\; \frac{4087}{20000} \;=\; 0.20435
+\]
+that simultaneously satisfies:
+\begin{enumerate}[label=(\roman*)]
+  \item all $86$ complement-symmetrized order-eight flag-algebra positive semidefinite moment constraints (covering $123448$ ordered flag-pair orbits across root sizes $t \in \{0,2,4,6\}$);
+  \item all $46$ exact one-root five-vertex vertex-stationarity equations $\mathbb{E}_\nu[H_b - (4087/20000) T_b] = 0$;
+  \item all $572$ strict conditional single-edge flip inequalities $\mathbb{E}_\nu[D_j] > 0$ on six-vertex two-marked flags; and
+  \item all $33$ conditional edge-flip-weighted positive semidefinite moment matrices (sizes $16 \times 16$ for $32$ four-root patterns and $20 \times 20$ for the two-root pattern).
+\end{enumerate}
+Hence no upper bound strictly smaller than $4087/20000 = 0.20435$ can be deduced solely from this order-eight relaxation, regardless of solver precision.
+\end{theorem}
+
+Theorem~\ref{thm:order8-upper} is strictly weaker than Vaughan's $0.204513$ and the nine- and ten-vertex bounds of Lidick\'y--Volec~\cite{LidickyVolec2026} and Uyar~\cite{Uyar2026}, and is included solely as a verified companion to the matching primal obstruction in Theorem~\ref{thm:order8-obstruction}, pinning the exact value of the full order-eight relaxation with vertex stationarity and edge-flip positivity inside $[0.20435, 0.20468]$. Table~\ref{tab:summary} summarizes our quantitative results against prior benchmarks.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of exact bounds, extension rigidity, and order-eight obstruction.}\label{tab:summary}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Prior benchmark & New exact rational value & Decimal value \\
+\midrule
+$I(P_4)$ lower (iterated, $44$v) & $6600/32767 \approx 0.20142216$~\cite{Kielak2023} & $\frac{25190456036574818404698}{124998361255281426918637}$ & $0.2015262903$ \\
+$I(P_4)$ lower (two-weight $29{:}22$) & $6600/32767 \approx 0.20142216$~\cite{Kielak2023} & $75931267536/376784782283$ & $0.2015242417$ \\
+$I(P_4)$ lower (non-iterated) & $6600/32767 \approx 0.20142216$~\cite{Kielak2023} & $\frac{12595228018287409202349}{62500000000000000000000}$ & $0.2015236483$ \\
+$I(P_5) = I(\mathrm{house})$ lower & $1968/20995 \approx 0.09373660$~\cite{EvenZoharLinial2015} & $720/7619$ & $0.0945005906$ \\
+$K_{32}$ $1$-vertex extension max & (open locally) & $1100$ ($64$ clone maximizers) & exact ($2^{32}$ scan) \\
+Order-$8$ relaxation interval & $0.204513$ (Vaughan~\cite{EvenZoharLinial2015}) & $[4087/20000,\, 5117/25000]$ & $[0.20435, 0.20468]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Primeness and weighted iterated substitution}\label{sec:substitution}
+
+A vertex subset $M \subseteq V(F)$ is a \emph{module} of a graph $F$ if every vertex $x \in V(F) \setminus M$ is either adjacent to all vertices of $M$ or adjacent to none of them. A graph $F$ is \emph{prime} if it has no nontrivial module, meaning no module $M$ with $2 \le |M| \le |V(F)| - 1$.
+
+\begin{lemma}[Primeness of paths]\label{lem:prime}
+For every integer $k \ge 4$, both the path $P_k$ and its complement $\overline{P_k}$ are prime.
+\end{lemma}
+
+\begin{proof}
+Since complementation preserves modules, it suffices to consider $P_k$. Let $M \subsetneq V(P_k)$ be a module with $|M| \ge 2$. Because $P_k$ is connected, some vertex $x \in V(P_k) \setminus M$ has a neighbour in $M$, and hence is adjacent to every vertex of $M$. Since every vertex of $P_k$ has degree at most $2$, we must have $|M| = 2$ and $M$ consists of the two neighbours of $x$ along the path. As $k \ge 4$, at least one vertex $u \in M$ has a second neighbour $y \notin \{x\} \cup M$. Then $y$ is adjacent to $u$ and non-adjacent to the other vertex of $M$, contradicting that $M$ is a module.
+\end{proof}
+
+\begin{lemma}[Weighted iterated substitution]\label{lem:sub}
+Let $F$ be a prime graph on $k \ge 4$ vertices with at least one edge, and let $B$ be a graph on $m \ge 2$ vertices equipped with positive integer weights $w = (w_1, \dots, w_m)$ of total weight $W = \sum_{i=1}^m w_i$. Define
+\[
+  S_F(B, w) \;=\; \sum_{\substack{A \subseteq V(B) \\ B[A] \cong F}} \prod_{i \in A} w_i,
+  \qquad
+  R_k(w) \;=\; \sum_{i=1}^m \left(\frac{w_i}{W}\right)^k.
+\]
+Then the fixed step graphon with empty diagonal blocks achieves induced $F$-density $k!\, S_F(B,w)/W^k$, and the iterated weighted blow-up of $B$ establishes
+\begin{equation}\label{eq:iterated-rate}
+  I(F) \;\ge\; D_F(B, w) \;=\; \frac{k!\, S_F(B, w)}{W^k - \sum_{i=1}^m w_i^k}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Consider first any finite lexicographic substitution $G = B[G_1, \dots, G_m]$, obtained by replacing each vertex $i \in V(B)$ by a graph $G_i$ and making the parts $V(G_i)$ and $V(G_j)$ complete if $ij \in E(B)$ and anticomplete if $ij \notin E(B)$. If $Q \subseteq V(G)$ induces a copy of $F$, then for every $i$ the intersection $Q \cap V(G_i)$ is a module of $G[Q] \cong F$. Because $F$ is prime, either $Q \subseteq V(G_i)$ for a single part $i$, or $|Q \cap V(G_i)| \le 1$ for every $i$ (in which case the $k$ occupied parts induce a copy of $F$ in $B$). Hence
+\begin{equation}\label{eq:finite-sub}
+  \#F\bigl(B[G_1, \dots, G_m]\bigr) \;=\; \sum_{i=1}^m \#F(G_i) + S_F\bigl(B, (|V(G_i)|)_{i=1}^m\bigr).
+\end{equation}
+
+For the iterated construction, assign independently to each vertex $v \in \{1, \dots, n\}$ an infinite sequence $(X_v^{(1)}, X_v^{(2)}, \dots)$ of i.i.d.\ letters in $\{1, \dots, m\}$ with distribution $\mathbb{P}(X_v^{(t)} = i) = w_i/W$. For distinct vertices $u, v$, place an edge between $u$ and $v$ if and only if $X_u^{(t)} X_v^{(t)} \in E(B)$ at the smallest index $t \ge 1$ where $X_u^{(t)} \neq X_v^{(t)}$. Because $m \ge 2$ and all $w_i > 0$, we have $\sum_{i=1}^m (w_i/W)^2 < 1$, so every pair separates with probability $1$.
+
+Take a fixed $k$-tuple of distinct vertices. By the same primeness decomposition applied to their first coordinates $(X_{v_1}^{(1)}, \dots, X_{v_k}^{(1)})$, the induced subgraph on these $k$ vertices is isomorphic to $F$ if and only if either all $k$ first coordinates are pairwise distinct and their unordered set induces $F$ in $B$ (probability $k!\, S_F(B,w)/W^k$), or all $k$ first coordinates are equal (probability $R_k(w) < 1$) and the subsequent coordinates induce $F$ (conditional probability $d$). Thus the expected induced $F$-density $d$ of this random $n$-vertex graph satisfies $d = k!\, S_F(B,w)/W^k + R_k(w)\, d$, giving $d = D_F(B,w)$. If instead all pairs sharing the same first coordinate are made non-adjacent (empty diagonal blocks), then since $F$ has at least one edge no copy can lie inside a single part, yielding expected density $k!\, S_F(B,w)/W^k$. By linearity of expectation, for every $n \ge k$ there exists a finite simple graph $G_n$ on $n$ vertices with $p(F, G_n) \ge d$, proving~\eqref{eq:iterated-rate}.
+\end{proof}
+
+\section{The 44-vertex template and proof of Theorem~\ref{thm:p4-lower}}\label{sec:template}
+
+We now construct the $44$-vertex template $H_{44}$. All indices begin at $0$. Partition the $44$ vertices into ten pairs $A_{i,b} = 2i + b$ ($0 \le i < 10$, $b \in \{0,1\}$) forming class $A$ (vertices $0$ through $19$) and six four-vertex groups $B_{j,x} = 20 + 4j + x$ ($0 \le j < 6$, $0 \le x < 4$) forming class $B$ (vertices $20$ through $43$). Let $X \in \{0,1\}^{10 \times 10}$, $Y \in \{0,1\}^{10 \times 6}$, and $Z \in \{0,1\}^{6 \times 6}$ be the three binary matrices displayed in Table~\ref{tab:xyz}.
+
+\begin{table}[ht]
+\centering
+\caption{Binary adjacency blocks $X \in \{0,1\}^{10\times 10}$, $Y \in \{0,1\}^{10\times 6}$, and $Z \in \{0,1\}^{6\times 6}$ defining $H_{44}$.}\label{tab:xyz}
+\small
+\begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{\qquad}c@{}}
+\toprule
+Row $i$ & $X_{i,\cdot}$ ($10$ cols) & $Y_{i,\cdot}$ ($6$ cols) & $Z_{i,\cdot}$ ($6$ cols, $i < 6$) \\
+\midrule
+$0$ & \texttt{0111101010} & \texttt{010110} & \texttt{001100} \\
+$1$ & \texttt{1011100101} & \texttt{101010} & \texttt{000110} \\
+$2$ & \texttt{1101110010} & \texttt{110100} & \texttt{100010} \\
+$3$ & \texttt{1110101001} & \texttt{011010} & \texttt{110000} \\
+$4$ & \texttt{1111010100} & \texttt{101100} & \texttt{011000} \\
+$5$ & \texttt{0010100110} & \texttt{011001} & \texttt{000000} \\
+$6$ & \texttt{1001000011} & \texttt{001101} & \\
+$7$ & \texttt{0100110001} & \texttt{000111} & \\
+$8$ & \texttt{1010011000} & \texttt{100011} & \\
+$9$ & \texttt{0101001100} & \texttt{110001} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Denoting addition modulo $2$ by $\oplus$, the adjacency indicators of distinct vertices in $H_{44}$ are defined by:
+\begin{itemize}
+  \item $A_{i,b}$ and $A_{j,c}$ are adjacent iff $X_{i,j} \oplus b \oplus c = 1$ (including $i = j$, where $X_{i,i} = 0$ makes each pair $\{A_{i,0}, A_{i,1}\}$ an edge);
+  \item $A_{i,b}$ and $B_{j,x}$ are adjacent iff $Y_{i,j} = 1$;
+  \item for $i \neq j$, $B_{i,x}$ and $B_{j,y}$ are adjacent iff $Z_{i,j} \oplus \lfloor x/2 \rfloor \oplus \lfloor y/2 \rfloor = 1$;
+  \item within each four-vertex group $B_{j,\cdot}$, the internal edges are $\{0,1\}$, $\{0,2\}$, and $\{1,3\}$, inducing the path $2\text{--}0\text{--}1\text{--}3$.
+\end{itemize}
+Because $X$ and $Z$ are symmetric with zero diagonal, $H_{44}$ is a well-defined simple graph with $478$ edges.
+
+\begin{proof}[Proof of Theorem~\ref{thm:p4-lower}]
+A four-vertex graph is isomorphic to $P_4$ if and only if its sorted degree sequence is $(1,1,2,2)$, since any disconnected graph without isolates on four vertices is $2K_2$ with degree sequence $(1,1,1,1)$. Exhaustive enumeration of all $\binom{44}{4} = 135751$ unordered quartets of $H_{44}$ in \texttt{verify\_inducibility\_p4.py} finds precisely $31446$ induced copies of $P_4$. Classifying them by the number $h \in \{0,1,2,3,4\}$ of vertices in class $A$ gives
+\[
+  (N_0, N_1, N_2, N_3, N_4) \;=\; (2286,\; 10560,\; 10080,\; 7440,\; 1080),
+  \qquad \sum_{h=0}^4 N_h = 31446.
+\]
+
+For part~(a), set $w_u = 29$ for $u \in A$ ($20$ vertices) and $w_u = 22$ for $u \in B$ ($24$ vertices), so $W = 20 \cdot 29 + 24 \cdot 22 = 1108$ and
+\[
+  S_{P_4}(H_{44}, w) \;=\; \sum_{h=0}^4 N_h 29^h 22^{4-h} \;=\; 12655211256.
+\]
+By Lemmas~\ref{lem:prime} and~\ref{lem:sub},
+\[
+  D_{P_4}(H_{44}, w)
+  \;=\; \frac{24 \cdot 12655211256}{1108^4 - 20 \cdot 29^4 - 24 \cdot 22^4}
+  \;=\; \frac{75931267536}{376784782283}
+  \;>\; \frac{6600}{32767} + \frac{1}{10000}.
+\]
+
+For the main bound~\eqref{eq:p4-main} and part~(b), assign the six-value integer weight vector $w^*$ of sum $W^* = 10^6$ defined by:
+\begin{itemize}
+  \item $w^*_u = 26162$ for $0 \le u \le 9$ and $w^*_u = 26164$ for $10 \le u \le 19$;
+  \item $(w^*_{20+4j}, w^*_{21+4j}, w^*_{22+4j}, w^*_{23+4j}) = (19955, 19955, 19773, 19773)$ for $0 \le j \le 4$;
+  \item $(w^*_{40}, w^*_{41}, w^*_{42}, w^*_{43}) = (20319, 20319, 19411, 19411)$.
+\end{itemize}
+As an independent verification of $S_{P_4}(H_{44}, w^*)$, every induced $P_4$ has a unique middle edge $ij$ ($i < j$). Writing $L(i,j) = N(i) \setminus (N(j) \cup \{j\})$ and $R(i,j) = N(j) \setminus (N(i) \cup \{i\})$, the two endpoint sets are disjoint, and the weighted sum of all $P_4$ copies with middle edge $ij$ equals
+\[
+  w^*_i w^*_j \sum_{\substack{u \in L(i,j),\, v \in R(i,j) \\ uv \notin E(H_{44})}} w^*_u w^*_v.
+\]
+Grouping the $478$ edges of $H_{44}$ by the unordered pair of middle-edge weights produces Table~\ref{tab:middle-edge}, matching the quartet enumeration identically and giving
+\[
+  S_{P_4}(H_{44}, w^*) \;=\; 8396818678858272801566,
+  \qquad
+  \sum_{u=0}^{43} (w^*_u)^4 \;=\; 13109957748584650904.
+\]
+Applying Lemma~\ref{lem:sub} with empty diagonal blocks gives part~(b):
+\[
+  \frac{24\, S_{P_4}(H_{44}, w^*)}{10^{24}}
+  \;=\; \frac{12595228018287409202349}{62500000000000000000000}
+  \;>\; \frac{6600}{32767} + \frac{1}{10000}.
+\]
+Applying~\eqref{eq:iterated-rate} gives the iterated bound~\eqref{eq:p4-main}:
+\[
+  D_{P_4}(H_{44}, w^*)
+  \;=\; \frac{24\, S_{P_4}(H_{44}, w^*)}{10^{24} - \sum_{u=0}^{43} (w^*_u)^4}
+  \;=\; \frac{25190456036574818404698}{124998361255281426918637},
+\]
+whose difference from $6600/32767$ reduces exactly to
+\[
+  D_{P_4}(H_{44}, w^*) - \frac{6600}{32767}
+  \;=\; \frac{426488665589657003735166}{4095821303251806515842978579}
+  \;>\; 1.04127 \times 10^{-4}. \qedhere
+\]
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact middle-edge breakdown of $S_{P_4}(H_{44}, w^*)$ across the $478$ edges of $H_{44}$.}\label{tab:middle-edge}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Middle-edge weight pair & Edges & Induced $P_4$ copies & Weighted sum \\
+\midrule
+$(19411, 19955)$ & $20$ & $1500$ & $312776998658133782500$ \\
+$(19411, 20319)$ & $2$ & $120$ & $18760738268103249600$ \\
+$(19411, 26164)$ & $20$ & $1200$ & $312865785842843451680$ \\
+$(19773, 19773)$ & $20$ & $1520$ & $318573965780685037800$ \\
+$(19773, 19955)$ & $50$ & $3600$ & $729878891594787698400$ \\
+$(19773, 20319)$ & $20$ & $1500$ & $323507437563067844580$ \\
+$(19773, 26162)$ & $60$ & $3600$ & $959056553865067791120$ \\
+$(19773, 26164)$ & $40$ & $2400$ & $632153041540045871040$ \\
+$(19955, 19955)$ & $25$ & $1485$ & $318504153317472325125$ \\
+$(19955, 26162)$ & $60$ & $3600$ & $957731814779044307600$ \\
+$(19955, 26164)$ & $40$ & $2400$ & $645862163993820904000$ \\
+$(20319, 20319)$ & $1$ & $1$ & $155560911725827881$ \\
+$(20319, 26164)$ & $20$ & $1200$ & $326119653913550895840$ \\
+$(26162, 26162)$ & $25$ & $1530$ & $547213766348869410560$ \\
+$(26162, 26164)$ & $50$ & $4260$ & $1446367737145893611520$ \\
+$(26164, 26164)$ & $25$ & $1530$ & $547290415335160792320$ \\
+\midrule
+Total & $478$ & $31446$ & $8396818678858272801566$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hand count in \texorpdfstring{$J(6,3)$}{J(6,3)} and proof of Theorem~\ref{thm:p5-lower}}\label{sec:p5}
+
+\begin{proof}[Proof of Theorem~\ref{thm:p5-lower}]
+Let $J(6,3)$ be the Johnson graph whose $20$ vertices are the $3$-element subsets of $\{1,2,3,4,5,6\}$, with two triples adjacent when their intersection has size $2$. We count ordered induced copies $(v_1, v_2, v_3, v_4, v_5)$ of $P_5$ directly using the $S_6$ symmetry of $J(6,3)$.
+
+There are $20$ choices for $v_1$ and $3 \cdot 3 = 9$ choices for its neighbour $v_2$. By $S_6$-transitivity on adjacent triples, fix $v_1 = \{1,2,3\}$ and $v_2 = \{1,2,4\}$. The third vertex $v_3$ must intersect $v_2$ in two symbols and $v_1$ in at most one symbol, so $v_3$ must contain $4$, exactly one symbol from $\{1,2\}$, and one symbol from $\{5,6\}$. These $2 \cdot 2 = 4$ choices are equivalent under the stabilizer of $(v_1, v_2)$ in $S_6$, so fix $v_3 = \{1,4,5\}$.
+
+Now $v_4$ must meet $v_3 = \{1,4,5\}$ in two symbols while meeting each of $\{1,2,3\}$ and $\{1,2,4\}$ in at most one symbol. Listing all $3$-subsets of $\{1,\dots,6\}$ meeting $\{1,4,5\}$ in two symbols gives nine candidates, of which exactly three avoid size-$2$ intersections with $v_1$ and $v_2$: namely $\{1,5,6\}$, $\{3,4,5\}$, and $\{4,5,6\}$. For each valid $v_4$, the fifth vertex $v_5$ must meet $v_4$ in two symbols and meet each of $v_1, v_2, v_3$ in at most one symbol:
+\begin{itemize}
+  \item if $v_4 = \{1,5,6\}$, then $v_5 \in \{\{2,5,6\},\, \{3,5,6\}\}$ ($2$ choices);
+  \item if $v_4 = \{3,4,5\}$, then $v_5 \in \{\{3,4,6\},\, \{3,5,6\}\}$ ($2$ choices);
+  \item if $v_4 = \{4,5,6\}$, then $v_5 \in \{\{2,5,6\},\, \{3,4,6\},\, \{3,5,6\}\}$ ($3$ choices).
+\end{itemize}
+Summing $2 + 2 + 3 = 7$ continuations and dividing by $2$ for path reversal gives precisely
+\[
+  \#P_5\bigl(J(6,3)\bigr) \;=\; \frac{20 \cdot 9 \cdot 4 \cdot 7}{2} \;=\; 2520.
+\]
+Since $P_5$ is prime by Lemma~\ref{lem:prime}, applying Lemma~\ref{lem:sub} with uniform unit weights on $J(6,3)$ yields
+\[
+  I(P_5) \;\ge\; \frac{5!\, \cdot 2520}{20^5 - 20} \;=\; \frac{302400}{3199980} \;=\; \frac{720}{7619}.
+\]
+Since the house graph is the complement $\overline{P_5}$, we have $I(\mathrm{house}) = I(P_5) \ge 720/7619$. Direct subtraction from Even-Zohar and Linial's bound $1968/20995$ (recomputed in the verifier from the $1476$ induced houses in the $(3,3,2)$ odd-Hamming XOR graph, alongside the bull reference $813/11111 = 3/41$ on $(3,3)$) gives $720/7619 - 1968/20995 = 6432/8418995 > 0.00076398$.
+\end{proof}
+
+\section{Extension rigidity of Kielak's 32-vertex graph}\label{sec:rigidity}
+
+Identify the two $16$-vertex layers of Kielak's graph $K_{32}$~\cite{Kielak2023} with $\{0, \dots, 15\}$ under bitwise XOR $\oplus$, writing vertices as $(0, x)$ and $(1, y)$ for $x, y \in \{0, \dots, 15\}$. Within each layer, distinct vertices $x, x'$ are adjacent if and only if the Hamming weight of $x \oplus x'$ belongs to $\{1,2\}$. Between layers, $(0, x)$ and $(1, y)$ are adjacent if and only if
+\[
+  f(x) \oplus y \in \{0, 1, 5, 7, 8, 11\},
+\]
+where $f : \mathbb{F}_2^4 \to \mathbb{F}_2^4$ is the $\mathbb{F}_2$-linear map determined by $(f(1), f(2), f(4), f(8)) = (1, 10, 7, 14)$. Direct quartet enumeration confirms $\#P_4(K_{32}) = 8800$, with every vertex lying in exactly $4 \cdot 8800 / 32 = 1100$ induced copies of $P_4$, and Lemma~\ref{lem:sub} yields $24 \cdot 8800 / (32^4 - 32) = 6600/32767$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:kielak-rigidity}]
+For any neighbourhood $U \subseteq V(K_{32})$ of a new vertex $v^*$, let $f_U$ be the number of triples $T = \{i, j, k\} \subset V(K_{32})$ such that $T \cup \{v^*\}$ induces $P_4$. Each triple $T$ together with each $3$-bit restriction $b \in \{0,1\}^3$ of $U$ to $T$ either induces $P_4$ or does not, so $f_U$ is an exact sum of $3$-variable indicator functions over the $\binom{32}{3} = 4960$ triples.
+
+Split $U$ into its $16$-bit first-layer word $u \in \{0, \dots, 65535\}$ and second-layer word $v \in \{0, \dots, 65535\}$. Every triple $T$ falls into one of four classes: purely in layer $0$, purely in layer $1$, two vertices in layer $0$ and one in layer $1$, or two vertices in layer $1$ and one in layer $0$. Thus $f_U$ decomposes identically as
+\[
+  f_U \;=\; P_0(u) + P_1(v) + \sum_{j=0}^{15} C_{0,j,v_j}(u) + \sum_{i=0}^{15} C_{1,i,u_i}(v),
+\]
+where $P_t$ sums the pure triples on layer $t$ and $C_{t,r,b}$ sums the mixed triples with two vertices in layer $t$ and lone vertex $r$ in the opposite layer carrying required bit $b \in \{0,1\}$.
+
+The verifier checks explicitly that the three explicit permutations stored in \texttt{gens} are graph automorphisms of $K_{32}$ preserving both layers. The subgroup they generate partitions all $65536$ first-layer words $u$ into $574$ orbits whose sizes sum to $65536$. Because every generator preserves layers and acts as an automorphism of $K_{32}$, the multiset $\{f_{(u,v)} : 0 \le v < 65536\}$ depends only on the orbit of $u$.
+
+For each of the $574$ orbit representatives $u$, the verifier evaluates $f_{(u,v)}$ simultaneously across all $65536$ values of $v$ in eight chunks of $8192$ packed $16$-bit integer lanes. Because $0 \le f_{(u,v)} \le \binom{32}{3} = 4960 < 2^{15}$, adding $32768 - t$ to every lane cannot overflow into adjacent lanes for $t \in \{1100, 1101\}$, and bit $15$ of lane $v$ is set if and only if $f_{(u,v)} \ge t$. Across all $574$ orbits (weighted by orbit size), the scan certifies $0$ neighbourhoods with $f_U \ge 1101$ and precisely $64$ neighbourhoods with $f_U = 1100$. On the other hand, for each $w \in V(K_{32})$ and $z \in \{0,1\}$, cloning $w$ with mutual edge $z$ produces a distinct neighbourhood $U_{w,z}$ (verified directly to give $64$ distinct sets) whose induced $P_4$ count with $v^*$ equals the rooted count $1100$ of $w$, because by Lemma~\ref{lem:prime} no induced $P_4$ can contain both $w$ and its clone $v^*$. Hence the $64$ clone neighbourhoods are the unique maximizers.
+
+Finally, assign mass $x \in (0,1)$ to a new part with neighbourhood $U$ and mass $(1-x)/32$ to each of the $32$ vertices of $K_{32}$. Putting $K = 6600/32767$, the numerator $24\, S_{P_4}$ plus $K$ times the diagonal term equals
+\[
+  24 \cdot 8800 \left(\frac{1-x}{32}\right)^4
+  + 24\, f_U\, x \left(\frac{1-x}{32}\right)^3
+  + K \left(32 \left(\frac{1-x}{32}\right)^4 + x^4\right)
+  \;\le\; K (1-x)^4 + 4x(1-x)^3 \cdot \frac{6600}{32^3} + K x^4.
+\]
+Since $6600 / 32^3 = 6600 / 32768 < 6600 / 32767 = K$ and $x \in (0,1)$, the binomial expansion $(1-x)^4 + 4x(1-x)^3 + x^4 < ((1-x) + x)^4 = 1$ forces this sum to be strictly less than $K$. Dividing by $1 - 32((1-x)/32)^4 - x^4 > 0$ shows that the iterated density is strictly less than $K$.
+\end{proof}
+
+\section{Order-eight flag-algebra framework, upper bound, and obstruction}\label{sec:flags}
+
+We now present the exact order-eight flag-algebra relaxation underlying Theorems~\ref{thm:order8-upper} and~\ref{thm:order8-obstruction}. All host graphs, root types, flags, and orbit sizes are enumerated from scratch in \texttt{verify\_inducibility\_p4.py} and cross-checked against Burnside's lemma.
+
+\subsection{Host enumeration and complement symmetrization}
+Index unordered pairs $ij$ ($0 \le i < j < m$) by $\binom{j}{2} + i$, encoding a labelled graph by its bitmask. Enumerating unlabelled graphs iteratively from $m = 1$ to $m = 8$ by appending a minimum-degree vertex and canonicalizing via degree-partition refinement yields $12346$ unlabelled $8$-vertex graphs, checked at every step $2 \le m \le 8$ against both ordinary Burnside enumeration and the labelled mass identity $\sum_G m!/|\mathrm{Aut}(G)| = 2^{\binom{m}{2}}$. Pairing each graph with its complement yields exactly $6178$ complement orbits (including $10$ self-complementary classes), verified by the twisted Burnside formula counting permutations whose unordered-pair cycles all have even length.
+
+Let $(G_n)_{n \ge 8}$ be a sequence of $n$-vertex graphs maximizing $p(P_4, G_n)$, with $p_n = p(P_4, G_n) \to I(P_4)$. Passing to a convergent subsequence of the induced $8$-vertex subgraph distributions, symmetrized under uniform random vertex ordering and an independent fair complementation choice, yields a limit probability measure $\mu$ on the $6178$ complement orbits satisfying $\mathbb{E}_\mu[c(H)] = I(P_4)$, where $c(H) = \#P_4(H)/70$.
+
+\subsection{Necessary identities and inequalities on extremal limits}
+
+\begin{proposition}[Order-eight extremal constraints]\label{prop:constraints}
+Every symmetrized limit law $\mu$ of $P_4$-maximizing graphs satisfies the following conditions:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{One-root vertex stationarity:} Classify $5$-vertex graphs with one marked vertex up to isomorphism and complementation into $46$ classes. For an $8$-vertex host $H$, let $T_b(H)$ count pairs $(S, i)$ with $S \in \binom{V(H)}{5}$ and $i \in S$ such that $(H[S], i)$ lies in class $b$ (so $\sum_b T_b(H) = 280$), and let $H_b(H)$ count those pairs for which $\{i\} \cup (V(H) \setminus S)$ induces $P_4$. Then
+  \begin{equation}\label{eq:stationarity}
+    \mathbb{E}_\mu\bigl[H_b(H) - I(P_4)\, T_b(H)\bigr] \;=\; 0 \qquad (0 \le b < 46).
+  \end{equation}
+  \item \emph{Conditional single-edge flip inequalities:} Classify $6$-vertex graphs with one marked unordered pair up to isomorphism and complementation into $572$ classes. For a quartet $Q$ containing an unordered pair $e$, set $\delta_e(Q) = \mathbf{1}[H[Q] \cong P_4] - \mathbf{1}[(H \mathbin{\triangle} \{e\})[Q] \cong P_4]$. Let $D_j(H)$ sum $\delta_e(e \cup (V(H) \setminus S))$ over all pairs $(S, e)$ with $S \in \binom{V(H)}{6}$, $e \in \binom{S}{2}$ of class $j$ (so there are $420$ terms per host). Then
+  \begin{equation}\label{eq:edge-flip}
+    \mathbb{E}_\mu[D_j(H)] \;\ge\; 0 \qquad (0 \le j < 572).
+  \end{equation}
+  \item \emph{Order-eight flag-algebra squares:} For each even root size $t \in \{0,2,4,6\}$, let $r = (8-t)/2$. Across the $86$ complement-equivalence classes of $t$-vertex root types ($1, 1, 6, 78$ blocks of arm flag dimensions $11, 120, 272, 64$, respectively, totalling $123448$ ordered flag-pair orbits), let $M_b(H)$ be the group-averaged flag-product matrix summed over all $\binom{8}{t}\binom{8-t}{r}/2$ splits of $H$ (respectively $35, 280, 210, 28$ splits). Then
+  \begin{equation}\label{eq:flag-psd}
+    \mathbb{E}_\mu[M_b(H)] \;\succeq\; 0 \qquad (0 \le b < 86).
+  \end{equation}
+  \item \emph{Edge-flip-weighted flag squares:} For roots containing the marked pair $e$ of sizes $t = 4$ ($32$ labelled non-edge root patterns, arm dimension $16$) and $t = 2$ ($1$ non-edge root pattern, two-vertex arm dimension $20$), the $33$ conditional moment matrices $E_\ell(\mu)$ weighted by $\delta_e$ (recovered linearly from the $572$ expectations $\mathbb{E}_\mu[D_j]$) satisfy $E_\ell(\mu) \succeq 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), in any finite maximizer $G_n$, let $d_i$ count induced $P_4$ copies through $i$ and $d_{ij}$ count those through both $i$ and $j$. Replacing $i$ by a clone of $j$ (with either adjacency between them) changes $\#P_4$ by $d_j - d_{ij} - d_i$, since primeness (Lemma~\ref{lem:prime}) forbids any copy from using both clones. Maximality in both directions forces $|d_i - d_j| \le d_{ij} \le \binom{n-2}{2}$, so every vertex density $d_i / \binom{n-1}{3}$ lies within $3/(n-1)$ of $p_n$. Conditioning a uniformly sampled completing triple outside $i$ to avoid the $4$ remaining vertices of $S$ alters its $P_4$ probability by at most $12/(n-1)$, yielding~\eqref{eq:stationarity} as $n \to \infty$.
+
+For~(2), flipping a single pair $e$ in $G_n$ alters only quartets containing $e$, so $\sum_{\{u,v\} \subset V(G_n)\setminus e} \delta_e(e \cup \{u,v\}) \ge 0$ by maximality. Conditioning a random completing pair outside $e$ to avoid the $4$ extra vertices of $S$ changes the average of the $[-1,1]$-valued variable $\delta_e$ by at most $16/(n-2)$, proving~\eqref{eq:edge-flip}.
+
+For~(3) and~(4), sampling two independent $r$-vertex arms from outside a fixed root tuple gives a positive semidefinite expectation of the outer product of flag indicators (and, in~(4), multiplied by the nonnegative conditional expectation of $\delta_e$). Excluding collisions among the sampled arms and completing pairs changes bounded test expectations by $O(1/n)$, and averaging over the root-stabilizer and complement group preserves positive semidefiniteness (cf.\ Razborov~\cite{Razborov2007}).
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:order8-upper}}
+\begin{proof}
+Set $U = 5117/25000$ and $s = 10^{10}$. The verifier unpacks $46$ signed integers $\beta_b$ and $86$ integer rectangular matrices $V_b$ ($149917$ integers in total) from the embedded stream \texttt{FACTORS}, and checks $\min_b \beta_b > -s$. For every $8$-vertex complement orbit $H$, form
+\[
+  C_U(H) \;=\; c(H)
+  + \frac{1}{280s} \sum_{b=0}^{45} \beta_b \bigl(H_b(H) - U\, T_b(H)\bigr)
+  + \frac{1}{420 \cdot 10^5} \sum_{j=0}^{571} D_j(H)
+  + \sum_{b=0}^{85} \left\langle \frac{V_b V_b^{\mathsf T}}{s^2},\, M_b(H) \right\rangle.
+\]
+All Gram products $V_b V_b^{\mathsf T}$ are computed in exact integer arithmetic (so every block is positive semidefinite by construction), and every host score is evaluated over the exact integer common denominator $2 \cdot 8!\, s^2$. Exhaustive evaluation over all $6178$ orbits certifies
+\[
+  \max_H C_U(H) \;=\; \frac{1637410960490295553}{8000000000000000000} \;<\; U.
+\]
+Let $B = \mathbb{E}_\mu[\sum_{b=0}^{45} \beta_b T_b(H)/(280s)]$. Because $\sum_{b=0}^{45} T_b(H) = 280$ identically and $\min_b \beta_b > -s$, we have $1 + B > 0$. Taking expectations under $\mu$ and applying Proposition~\ref{prop:constraints}(1)--(3) gives
+\[
+  U \;\ge\; \mathbb{E}_\mu[C_U(H)] \;\ge\; I(P_4) + (I(P_4) - U)\, B,
+\]
+whence $(I(P_4) - U)(1 + B) \le 0$ and therefore $I(P_4) \le U = 5117/25000$.
+\end{proof}
+
+\subsection{Exact integer Schur-complement positivity and proof of Theorem~\ref{thm:order8-obstruction}}
+
+To certify positive semidefiniteness of every primal moment matrix in Theorem~\ref{thm:order8-obstruction} without floating-point eigenvalues, we use the following exact integer criterion.
+
+\begin{lemma}[Integer Schur-complement positivity]\label{lem:schur}
+Let $A$ be a symmetric $n \times n$ integer matrix and $s_0 \ge 1$ an integer. Set $A^{(0)} = \lfloor A / s_0 \rfloor - n I_n$ (entrywise floor). Suppose that for $k = 0, \dots, n-1$, the remaining $(n-k) \times (n-k)$ symmetric integer matrix $A^{(k)}$ has strictly positive leading pivot $d_k = A^{(k)}_{1,1} > 0$, and with $m = n - k - 1$, off-diagonal column $u_k$, and trailing $m \times m$ block $C_k$, we define $A^{(k+1)}$ by
+\[
+  A^{(k+1)} \;=\; C_k - \bigl\lfloor u_k u_k^{\mathsf T} / d_k \bigr\rfloor - m I_m.
+\]
+Then $A$ is strictly positive definite.
+\end{lemma}
+
+\begin{proof}
+For any symmetric real matrix $E$ of order $m$ whose entries satisfy $|E_{ij}| \le 1$, every vector $x \in \mathbb{R}^m$ obeys $|x^{\mathsf T} E x| \le (\sum_{i=1}^m |x_i|)^2 \le m \|x\|_2^2$, hence $E \succeq -m I_m$. Since entrywise floor division satisfies $0 \le (A_{ij}/s_0) - \lfloor A_{ij}/s_0 \rfloor < 1$, we have $A / s_0 \succeq A^{(0)}$. Likewise, at step $k$, the exact Schur complement $S_k = C_k - d_k^{-1} u_k u_k^{\mathsf T}$ satisfies $S_k - (C_k - \lfloor u_k u_k^{\mathsf T}/d_k \rfloor) = \lfloor u_k u_k^{\mathsf T}/d_k \rfloor - d_k^{-1} u_k u_k^{\mathsf T} \in (-1, 0]^{m \times m}$, so $S_k \succeq A^{(k+1)}$. By backward induction from $k = n-1$ to $k = 0$, $A^{(k+1)} \succ 0$ and $d_k > 0$ imply $S_k \succ 0$ and therefore $A^{(k)} \succ 0$. Hence $A / s_0 \succeq A^{(0)} \succ 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order8-obstruction}]
+Set $p_* = 4087/20000$. The verifier unpacks $6178$ strictly positive integer weights $m_H > 0$ (one per $8$-vertex complement orbit) from the stream \texttt{DISTRIBUTION}, defining the probability law $\nu(H) = m_H / \sum_{H'} m_{H'}$ (symmetrized uniformly within each orbit). Exact integer summation over all $6178$ orbits verifies:
+\begin{enumerate}[label=(\roman*)]
+  \item $\sum_H m_H\, \#P_4(H) / (70 \sum_H m_H) = 4087/20000 = p_*$;
+  \item $\sum_H m_H (20000 H_b(H) - 4087 T_b(H)) = 0$ for all $0 \le b < 46$;
+  \item $\sum_H m_H D_j(H) > 0$ for all $0 \le j < 572$;
+  \item all $33$ edge-flip-weighted moment matrices ($32$ matrices of size $16 \times 16$ and one of size $20 \times 20$) pass Lemma~\ref{lem:schur} with trivial kernel and are therefore strictly positive definite;
+  \item all $86$ order-eight flag moment matrices pass exact kernel verification and Lemma~\ref{lem:schur} on the complementary principal submatrix: the $84$ blocks with $t \in \{4,6\}$ are strictly positive definite, while the $t = 0$ block ($11 \times 11$) has exact null vector $20000 \mathbf{1}_{P_4} - 4087$ and the $t = 2$ block ($120 \times 120$) has the two forced exact null vectors $20000 \mathbf{1}_{P_4} - 4087$ formed by pairing the three arm vertices with either root. Eliminating one pivot coordinate per null vector via exact integer row operations reduces semidefiniteness of the full symmetric matrix to positive definiteness of the remaining principal submatrix, certified by Lemma~\ref{lem:schur}.
+\end{enumerate}
+Because $\nu$ satisfies every constraint of Proposition~\ref{prop:constraints}(1)--(4) at expectation $p_* = 4087/20000$, any valid upper bound derived solely from this relaxation must be at least $4087/20000$.
+\end{proof}
+
+\section{Reproducibility and independent verification}\label{sec:repro}
+
+All five theorems are verified end-to-end by the bundled standalone standard-library Python script \texttt{verify\_inducibility\_p4.py}, with SHA-256 digest
+\begin{center}
+  \small\texttt{5ace73135dfc11592a281db419a0418fa3454e1d59c09da4e69bb41ac882d7a9},
+\end{center}
+which uses Python 3.10+ standard-library modules only, sets \texttt{RLIMIT\_AS} to $235{,}000{,}000$ bytes at startup, contains zero floating-point operations, and checks every requirement via an explicit \texttt{require} guard raising \texttt{ArithmeticError} even under \texttt{-O}. Running
+\begin{verbatim}
+python3 -I -B verify_inducibility_p4.py
+python3 -I -B -O verify_inducibility_p4.py
+\end{verbatim}
+completes in approximately $31$ seconds with peak resident memory near $75\text{ MiB}$, executing $64{,}643$ exact checks with $0$ failures. In addition to checking Theorems~\ref{thm:p4-lower}--\ref{thm:order8-obstruction}, the script performs redundant cross-checks including finite unequal-part substitution identities in $H_{44}$, nested finite iterations of $P_4$ and $P_5$, independent middle-edge and quartet enumerations, Burnside and labelled-mass tests at every order $2 \le m \le 8$, and ordered-arm, quartet-first, finite-cloning, and finite-edge-flip checks on twelve reproducibly selected eight-vertex hosts.
+
+\begin{thebibliography}{99}
+
+\bibitem{BodnarPikhurko2025}
+M.~Bodn\'ar and O.~Pikhurko, \emph{Some exact inducibility-type results for graphs via flag algebras}, arXiv:2507.01596 (2025).
+
+\bibitem{BodnarEtAl2026}
+M.~Bodn\'ar et al., \emph{The inducibility of $6$-vertex graphs}, arXiv:2606.00290 (2026).
+
+\bibitem{EvenZoharFeinstein2026}
+C.~Even-Zohar and O.~Feinstein, \emph{Improved constructions for Ramsey multiplicities}, arXiv:2612.16697 (2026).
+
+\bibitem{EvenZoharLinial2015}
+C.~Even-Zohar and N.~Linial, \emph{A note on the inducibility of $4$-vertex graphs}, Graphs Combin. \textbf{31} (2015), 1367--1380.
+
+\bibitem{Hirst2014}
+J.~Hirst, \emph{The inducibility of graphs on four vertices}, J. Graph Theory \textbf{75} (2014), 231--243.
+
+\bibitem{Kielak2023}
+B.~Kielak, \emph{Generalizations of Tur\'an-type problems}, Ph.D.\ thesis, Jagiellonian University, Krak\'ow, 2023.
+
+\bibitem{LidickyVolec2026}
+B.~Lidick\'y and J.~Volec, \emph{Solving large SDPs from flag algebra problems}, arXiv:2610.33850 (2026).
+
+\bibitem{PikhurkoSliacanTyros2019}
+O.~Pikhurko, J.~Slia\v{c}an, and K.~Tyros, \emph{Strong forms of stability from flag algebra calculations}, J. Combin. Theory Ser. B \textbf{135} (2019), 129--178.
+
+\bibitem{PippengerGolumbic1975}
+N.~Pippenger and M.~C.~Golumbic, \emph{The inducibility of graphs}, J. Combin. Theory Ser. B \textbf{19} (1975), 189--203.
+
+\bibitem{Razborov2007}
+A.~A.~Razborov, \emph{Flag algebras}, J. Symbolic Logic \textbf{72} (2007), 1239--1282.
+
+\bibitem{Uyar2026}
+A.~Uyar, \emph{Eight classical graph conjectures in Lean 4}, preprint and verification archive, \url{https://aliuyar.dev/math/graph-conjectures-lean-partial-results/} (2026).
+
+\end{thebibliography}
+
+\end{document}
