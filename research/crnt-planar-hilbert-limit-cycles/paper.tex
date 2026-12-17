@@ -1,0 +1,640 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\divop}{\operatorname{div}}
+\newcommand{\midop}{\operatorname{mid}}
+
+\hypersetup{
+  pdftitle={Certified Limit Cycles in Planar Chemical Reaction Networks: Four-Cycle Three-Reaction Systems, Five-Cycle Deficiency-One Quadrangles, and Trimolecular Algebraic and Non-Algebraic Oscillations},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={chemical reaction network theory, limit cycles, Hilbert number, deficiency one, weakly reversible networks, algebraic limit cycles, interval arithmetic}
+}
+
+\title[Certified Limit Cycles in Planar Chemical Reaction Networks]{Certified Limit Cycles in Planar Chemical Reaction Networks: Three-Reaction Systems, Deficiency-One Quadrangles, and Trimolecular Oscillations}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{17 December 2026}
+
+\subjclass[2020]{Primary 34C07, 92C45; Secondary 34C23, 37G15, 65G40}
+\keywords{chemical reaction network theory, mass-action kinetics, limit cycles, Hilbert sixteenth problem, deficiency one, weakly reversible networks, algebraic limit cycles, interval arithmetic}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, interval-certificate design, independent cross-family adversarial auditing, exposition, and verification scripting. Every dyadic outward-rounded interval contraction, finite rational witness, focal-quantity check, complete-graph rate realization, uniform annulus bound, and exact quadratic polynomial identity is certified without floating-point arithmetic, raw-integer true divisions, or \texttt{assert} statements by the bundled standalone Python script \texttt{verify\_crnt\_hilbert\_4cycles.py} (SHA-256 \texttt{e11ea900f313451e}\allowbreak\texttt{1a1f1915686743a2}\allowbreak\texttt{559331d9192bb2ac}\allowbreak\texttt{8b13bd84f0adfa2f}; byte-identical stdout digest \texttt{66f6f773a033e578}\allowbreak\texttt{f1cc09f3d56b100e}\allowbreak\texttt{9ba7a6ab90a8c394}\allowbreak\texttt{6dd323603ac25acf} under \texttt{prlimit\ -{-}as=235000000:235000000} in both normal and \texttt{-O} modes). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We prove three certified existence theorems on limit cycles in planar mass-action and generalized mass-action chemical reaction networks, plus a local obstruction for quadratic two-focus unfoldings. First, we prove the four-limit-cycle conjecture of Boros and Hofbauer for their three-reaction planar deficiency-one family: exact outward-rounded dyadic interval Krawczyk contraction certifies an isolated, regular order-four weak focus with negative fourth focal quantity, and an explicit rational witness admits a unique asymptotically stable positive equilibrium surrounded by four nested hyperbolic limit cycles (alternating repelling, attracting, repelling, and attracting from inside out). In two wider subfamilies of the same three-reaction system we certify five and six nested hyperbolic limit cycles, together with five-reaction nonnegative integer lifts. Second, we prove that there exist a rank-two, deficiency-one directed four-cycle on four nonnegative integer complexes and strictly positive rational rates whose mass-action system admits at least five nested limit cycles around its unique positive equilibrium: four small hyperbolic cycles certified locally and a fifth outer limit cycle certified by a global convex trapping region and analytic isolation; we also certify an integer quadrangle with four small cycles around a stable equilibrium and a real-exponent quadrangle with five small hyperbolic cycles. Third, in the chemical Hilbert-number hierarchy of Craciun and Erban, we establish the first positive lower bound of one algebraic limit cycle in weakly reversible trimolecular networks via an explicit attracting ellipse realized on the complete reversible graph on all ten complexes of molecularity at most three, and give an independent complete-graph reversible certification of ten hyperbolic limit cycles in a trimolecular network.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+All limit cycles counted in this paper lie in the open positive quadrant $\R_{>0}^2 = \{(x, y) : x > 0,\, y > 0\}$. A \emph{limit cycle} is an isolated periodic orbit of a planar autonomous vector field. All lower bounds below are existence results; we do not exclude additional cycles outside the certified regions.
+
+A planar mass-action chemical reaction network on two species $X, Y$ consists of finitely many reactions $i \to j$ with source complex $i = (i_1, i_2) \in \Z_{\ge 0}^2$, product complex $j = (j_1, j_2) \in \Z_{\ge 0}^2$ ($j \ne i$), and rate constant $k > 0$, contributing $k x^{i_1} y^{i_2}(j - i)$ to $(\dot{x}, \dot{y})$. Following Craciun and Erban~\cite[Definitions~1--5]{CE2025}, let $S_n$ denote the class of planar mass-action networks (and their associated ODEs) whose source complexes all satisfy $i_1 + i_2 \le n$; let $M_n \subset S_n$ denote the subset of $n$-molecular networks in which both source and product complexes satisfy $i_1 + i_2 \le n$ and $j_1 + j_2 \le n$; and let $W_n \subset M_n$ denote the subset of weakly reversible $n$-molecular networks, meaning every reaction edge lies on a directed cycle of the Euclidean embedded reaction graph. By~\cite[Lemmas~3--4 and~9]{CE2025}, $W_n \subset M_n \subset S_n$, and denoting by $S(n), M(n), W(n)$ the maximum numbers of limit cycles in $S_n, M_n, W_n$ (and by $S^a(n), M^a(n), W^a(n)$ the corresponding maxima restricted to algebraic limit cycles, namely closed ovals of invariant real algebraic curves $h(x,y) = 0$), one has
+\[
+  W(n) \le M(n) \le S(n) \le H(n), \qquad W^a(n) \le M^a(n) \le S^a(n) \le H^a(n),
+\]
+where $H(n)$ and $H^a(n)$ are the classical and algebraic Hilbert numbers for degree-$n$ planar polynomial vector fields. In~\cite[Table~2]{CE2025}, the weakly reversible trimolecular algebraic number was left at the trivial bound $W^a(3) \ge 0$ (whereas $M^a(3) \ge 1$ and $W^a(2) = 0$).
+
+In the complementary deficiency-one setting, Boros and Hofbauer~\cite[Section~5.1, eqs.~(15)--(16)]{BH2021} studied generalized three-reaction planar systems (allowing arbitrary real vertices in $\R^2$, where shifting all vertices by a common vector multiplies the vector field by a positive monomial on $\R_{>0}^2$ and preserves oriented orbits and return maps) and conjectured the existence of parameters producing a unique asymptotically stable positive equilibrium surrounded by four nested limit cycles.
+
+We prove three certified existence theorems and one local quadratic obstruction.
+
+\begin{theorem}[Boros--Hofbauer three-reaction conjecture and higher-order unfoldings]\label{thm:bh}
+The four-limit-cycle conjecture of~\cite[Section~5.1]{BH2021} holds. Specifically, in the three-reaction specialization~\eqref{eq:three-rxn} with $(c, p) = (0, -1)$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item On the trace-zero surface, there exists a unique simultaneous zero $(a^*, b^*, d^*)$ of the first three focal quantities inside the $\ell_\infty$-box of radius $2^{-156}$ centered at the certified $62$-digit point of Section~\ref{sec:contraction}, lying strictly inside the domain $a > 0$, $b > -1$, $d > 1$, $1 + bd > 0$, with nonsingular $3 \times 3$ Jacobian and strictly negative fourth focal quantity.
+  \item There exist explicit rational parameters in the scaled equations~\eqref{eq:three-rxn} for which $(1, 1)$ is the unique positive equilibrium, is locally asymptotically stable, and is surrounded by four nested hyperbolic limit cycles in $\R_{>0}^2$, successively repelling, attracting, repelling, and attracting from the inside out.
+  \item In the four-parameter subfamily with free $c$ (case~\textup{B5}) and the five-parameter family with free $(c, p)$ (case~\textup{B6}) of~\eqref{eq:three-rxn}, there exist regular weak foci of orders five and six with negative leading focal quantities, together with explicit rational witnesses admitting five and six nested hyperbolic limit cycles in $\R_{>0}^2$, respectively. Every rational witness in cases~\textup{B4}, \textup{B5}, and~\textup{B6} lifts to a five-reaction mass-action network on nonnegative integer complexes with positive rational rates.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Directed quadrangles of rank two and deficiency one]\label{thm:quad}
+There exist a directed four-cycle on four nonnegative integer complexes of stoichiometric rank two and deficiency one and strictly positive rational rate constants whose mass-action system admits at least five nested limit cycles surrounding its unique positive equilibrium in $\R_{>0}^2$: four small hyperbolic limit cycles certified locally together with a fifth outer limit cycle certified by a global convex trapping region and analytic isolation (case~\textup{Q3}). In addition, there exist:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item a rank-two, deficiency-one directed four-cycle on nonnegative integer complexes with positive rational rates admitting four small hyperbolic limit cycles around a unique asymptotically stable positive equilibrium (case~\textup{Q2}); and
+  \item a rank-two, deficiency-one directed four-cycle with real stoichiometric exponents admitting five small hyperbolic limit cycles unfolded from a regular order-five weak focus (case~\textup{Q2R}).
+\end{enumerate}
+The integer complexes constructed in cases~\textup{Q2} and~\textup{Q3} have large molecularity (exponents divisible by $2^{6000}$).
+\end{theorem}
+
+\begin{theorem}[Trimolecular chemical Hilbert numbers]\label{thm:trimol}
+In the notation of~\cite[Definitions~1--5]{CE2025},
+\begin{equation}\label{eq:trimol-bounds}
+  W^a(3) \ge 1, \qquad W(3) \ge 10, \qquad M(3) \ge 10, \qquad S(3) \ge 10.
+\end{equation}
+Both constructions are realized on the complete reversible directed graph on all ten integer complexes of molecularity at most three with strictly positive rational rate constants:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item An explicit trimolecular reversible network admits an invariant attracting hyperbolic ellipse in $\R_{>0}^2$, establishing $W^a(3) \ge 1$.
+  \item An explicit trimolecular reversible network (case~\textup{C}) admits ten hyperbolic limit cycles in $\R_{>0}^2$, arranged as six nested cycles around one positive equilibrium and four nested cycles around a second positive equilibrium, establishing $W(3) \ge 10$, $M(3) \ge 10$, and $S(3) \ge 10$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Provenance, attribution, and scope]\label{rem:provenance}
+The ten-cycle trimolecular bound $W(3) \ge 10$ was reported earlier by Be\v{s}evi\'c~\cite[Table~2 and Section~3]{Besevic2026}, whose rounded rate table and focus locations supplied initial search seeds for our cubic system. Case~\textup{C} in Theorem~\ref{thm:trimol}\textup{(ii)} specifies a distinct vector field by exact affine-coordinate coefficients, a new rational perturbation, self-contained outward-rounded focal and finite-radius certificates, and a complete-graph reversible realization; its validity is independent of~\cite{Besevic2026}, and we make no priority claim on the ten-cycle count. Likewise, the quadratic planar index obstruction in Section~\ref{sec:quadratic} adapts an argument of Goel~\cite[Sections~3.1 and~4]{Goel2026}; we do not settle $S(2) \ge 4$, and we prove in Proposition~\ref{prop:quad-obstruction} a local obstruction excluding an open neighborhood of any quadratic system having both an order-three weak focus and a second equilibrium with nonreal eigenvalues from the two-focus kinetic-chart strategy.
+\end{remark}
+
+All decimal strings printed in Section~\ref{sec:contraction} denote exact rational numbers. To avoid printing multi-thousand-digit fractions inline, Section~\ref{sec:witnesses} specifies every rational witness by a deterministic finite integer-rounding recipe; running \texttt{verify\_crnt\_hilbert\_4cycles.py -{-}rates} prints every parameter and rate in exact hexadecimal numerator/denominator form.
+
+\section{Complete-graph reversible realization and the algebraic ellipse}\label{sec:ellipse}
+
+Let $\mathcal{T} := \{(i, j) \in \Z_{\ge 0}^2 : i + j \le 3\}$ be the set of all ten trimolecular complexes. To each complex $(i, j) \in \mathcal{T}$ associate the three-coordinate vector $s = (i, j, 3 - i - j)$, whose entries sum to $3$. For any planar cubic vector field $F = (P, Q)$ with monomial coefficients $(P_{ij}, Q_{ij})$ at $x^i y^j$, put
+\[
+  v(i, j) := (P_{ij},\, Q_{ij},\, -P_{ij} - Q_{ij}) \in \R^3.
+\]
+Note that every reaction $(i, j) \to (i', j')$ with $(i', j') \in \mathcal{T}$ has displacement vector $s' - s$ whose three entries sum to $0$, and that the sum of $s'$ over all ten complexes in $\mathcal{T}$ equals $(10, 10, 10)$.
+
+\begin{lemma}[Complete reversible trimolecular realization]\label{lem:complete-rev}
+Fix $\delta = 1/10000$. Suppose a cubic polynomial vector field $F = (P, Q)$ with rational coefficients satisfies $v_k(i, j) > 30\delta$ for every complex $(i, j) \in \mathcal{T}$ and every coordinate $k \in \{1, 2, 3\}$ with $s_k = 0$. Then $F$ is realized as the mass-action ODE of the complete reversible directed graph on $\mathcal{T}$ with $90$ strictly positive rational rate constants. In particular, $F \in W_3 \subset M_3 \subset S_3$.
+\end{lemma}
+
+\begin{proof}
+At each source complex $(i, j) \in \mathcal{T}$ with $s = (i, j, 3 - i - j)$ and $v = v(i, j)$, define
+\[
+  w_k := v_k - \delta(10 - 10 s_k) \quad (k = 1, 2, 3), \qquad \lambda := 1 + \sum_{k=1}^3 |w_k|.
+\]
+Note that $\sum_{k=1}^3 w_k = \sum_{k=1}^3 v_k - \delta(30 - 10 \cdot 3) = 0$. Assign base rate $\delta > 0$ to each of the nine reactions $(i, j) \to (i', j')$ with $(i', j') \ne (i, j)$, and for each corner complex $3 e_k \in \{(3, 0), (0, 3), (0, 0)\}$ distinct from $(i, j)$ add the increment $(w_k + \lambda s_k)/3$.
+
+Every corner increment is strictly positive: if $s_k \ge 1$, then $\lambda s_k \ge \lambda > |w_k|$ so $w_k + \lambda s_k > 0$; if $s_k = 0$, then $w_k = v_k - 10\delta > 20\delta > 0$ by hypothesis (checked for every one of the ten sources individually). Including the formal zero-displacement self-arrow when $s = 3e_k$ leaves the drift unchanged; the nine base rates contribute $\delta((10, 10, 10) - 10s)$ to the drift, while the three corner terms sum to
+\[
+  \sum_{k=1}^3 \frac{w_k + \lambda s_k}{3}\,(3 e_k - s)
+  = w + \lambda s - \frac{\sum_{k=1}^3 w_k + \lambda \sum_{k=1}^3 s_k}{3}\, s
+  = w + \lambda s - \lambda s = w.
+\]
+Hence the total drift at source $(i, j)$ equals $\delta(10 - 10s) + w = v(i, j)$, whose first two components are $(P_{ij}, Q_{ij})$. Because all $90$ directed edges of the complete graph on $\mathcal{T}$ carry strictly positive rational rates, the network is strictly reversible (hence weakly reversible) and lies in $W_3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:trimol}\textup{(i)}]
+Define the rational polynomials and vector fields
+\begin{align*}
+  \mathcal{E}(x, y) &:= (x - y)^2 + (y - 1)^2 - \frac{1}{10000}, \\
+  q_{\mathrm{el}}(x, y) &:= -3 + x + 3y + 2x^2 - 3xy + y^2, \\
+  U(x, y) &:= (5 - 9x + 2y,\; 1 + 4x - y), \\
+  F(x, y) &:= \mathcal{E}(x, y)\, U(x, y) + q_{\mathrm{el}}(x, y)\, (1 + x - 2y,\; x - y).
+\end{align*}
+Direct expansion gives the boundary coefficient lists $F_1(0, y)$ and $F_2(x, 0)$ (in ascending degree $0, 1, 2, 3$) as
+\[
+  \left(2 - \frac{5}{10000},\; 1 - \frac{2}{10000},\; 1,\; 2\right), \qquad
+  \left(1 - \frac{1}{10000},\; 1 - \frac{4}{10000},\; 2,\; 6\right),
+\]
+and the cubic part of $-(F_1 + F_2)$ as $x^3 + x^2 y + x y^2 + y^3$. Every entry at $s_k = 0$ is at least $1 - 5/10000 > 30/10000 = 30\delta$, so Lemma~\ref{lem:complete-rev} realizes $F$ as a $90$-rate complete reversible network in $W_3$ (also checked across all $90$ rates and all $10$ drifts by \texttt{network} in \texttt{verify\_crnt\_hilbert\_4cycles.py}).
+
+Let $J(v_1, v_2) := (-v_2, v_1)$. Since $\nabla \mathcal{E} = (2(x - y),\, 2(2y - x - 1))$, we have $J \nabla \mathcal{E} / 2 = (1 + x - 2y,\, x - y)$, so the tangential term is orthogonal to $\nabla \mathcal{E}$ and
+\[
+  \dot{\mathcal{E}} = F \cdot \nabla \mathcal{E} = \mathcal{E}\,(U \cdot \nabla \mathcal{E}).
+\]
+Thus the closed ellipse $\Gamma := \{\mathcal{E} = 0\}$ is invariant. On the closed elliptical disk $\Omega_{\mathrm{el}} := \{\mathcal{E} \le 0\}$, we have $|y - 1| \le 1/100$ and $|x - y| \le 1/100$, hence $(x, y) \in [0.98, 1.02] \times [0.99, 1.01] \subset \R_{>0}^2$. Exact outward-rounded interval evaluation on this rectangle (implemented in \texttt{ellipse}) certifies $q_{\mathrm{el}} > 0$ and
+\[
+  q_{\mathrm{el}}^2 \divop(U / q_{\mathrm{el}}) = q_{\mathrm{el}} \divop U - U \cdot \nabla q_{\mathrm{el}}
+  = -10\,q_{\mathrm{el}} - U_1(1 + 4x - 3y) - U_2(3 - 3x + 2y) < 0
+\]
+throughout $[0.98, 1.02] \times [0.99, 1.01]$. Because $q_{\mathrm{el}} > 0$ and $\nabla \mathcal{E} \ne 0$ on $\Gamma$, the curve $\Gamma$ contains no equilibrium and is therefore a regular periodic orbit in $\R_{>0}^2$.
+
+In the transverse coordinate $\mathcal{E}$, integrating $\dot{\mathcal{E}} / \mathcal{E} = U \cdot \nabla \mathcal{E}$ over one period and taking the limit $\mathcal{E} \to 0$ shows that the Floquet multiplier of $\Gamma$ equals $\exp\bigl(\oint_\Gamma (U \cdot \nabla \mathcal{E})\,dt\bigr)$. Along $\Gamma$, the speed is $|F| = q_{\mathrm{el}} |\nabla \mathcal{E}| / 2$, so $dt = 2\,ds / (q_{\mathrm{el}} |\nabla \mathcal{E}|)$, where $ds$ is arc length and $\nu = \nabla \mathcal{E} / |\nabla \mathcal{E}|$ is the outward unit normal. By the divergence theorem,
+\[
+  \oint_\Gamma (U \cdot \nabla \mathcal{E})\,dt
+  = 2 \oint_\Gamma \frac{U}{q_{\mathrm{el}}} \cdot \nu\,ds
+  = 2 \iint_{\Omega_{\mathrm{el}}} \divop\!\left(\frac{U}{q_{\mathrm{el}}}\right) dx\,dy < 0.
+\]
+Hence $\Gamma$ is a strictly attracting hyperbolic algebraic limit cycle in $W_3$, proving $W^a(3) \ge 1$.
+\end{proof}
+
+\section{Focal quantities and the polynomial energy construction}\label{sec:focal}
+
+We use one uniform local normalization across all local certificates. Translate an equilibrium to the origin in local coordinates $(\xi, \eta)$, and write its Jacobian matrix as
+\[
+  \begin{pmatrix} A + t/2 & B \\ C & -A + t/2 \end{pmatrix}, \qquad D := -A^2 - BC > 0,
+\]
+where $t$ is the trace. Under the linear shear $u := \xi$, $v := A\xi + B\eta$ (requiring $B \ne 0$), the ODE takes the form
+\begin{equation}\label{eq:shear-field}
+  (\dot{u}, \dot{v}) = (v, -Du) + \frac{t}{2}(u, v) + \sum_{\ell \ge 2} F_\ell(u, v),
+\end{equation}
+where each homogeneous degree-$\ell$ term $F_\ell$ is obtained from the degree-$\ell$ nonlinear pair $(P_\ell, Q_\ell)$ in $(\xi, \eta)$ by substituting $\eta = (v - Au)/B$ into $(P_\ell,\, A P_\ell + B Q_\ell)$.
+
+Fix an integer target order $m \ge 1$, put $n := 2m + 2$, set $E := D u^2 + v^2$, and construct a polynomial energy $V := \sum_{r=2}^n H_r$ with $H_2 := E$ and each $H_r$ homogeneous of degree $r$ in $(u, v)$. In constructing $H_r$ we set aside the scalar linear term $\frac{t}{2}(u, v)$ while retaining the exact $t$-dependence of $A, B, C, D$, and $F_\ell$. For $r = 3, \ldots, n$, form the degree-$r$ homogeneous polynomial
+\[
+  Z_r := \sum_{\substack{j + \ell - 1 = r \\ j, \ell \ge 2}} \nabla H_j \cdot F_\ell.
+\]
+Write $[P]_j$ for the coefficient of $u^{r - j} v^j$ in a degree-$r$ homogeneous polynomial $P(u, v)$. When $r = 2k$ is even ($k = 2, \ldots, m + 1$), define the $(k - 1)$-st \emph{focal quantity}
+\begin{equation}\label{eq:focal-def}
+  b_{k-1} := \sum_{j=0}^k [Z_{2k}]_{2j}\, \frac{\binom{2j}{j}\binom{2k - 2j}{k - j}}{4^k \binom{k}{j} D^{k - j}}.
+\end{equation}
+Parametrizing the ellipse $E = 1$ by $u = \cos\theta / \sqrt{D}$, $v = -\sin\theta$, odd powers of $\sin\theta$ or $\cos\theta$ average to zero over $[0, 2\pi]$, while integration by parts yields $\frac{1}{2\pi}\int_0^{2\pi} \sin^{2j}\theta \cos^{2k-2j}\theta\,d\theta = \frac{(2j)!(2k-2j)!}{4^k j!(k-j)!k!}$, so $b_{k-1}$ is precisely the linear-flow average of $Z_{2k}$ on $E = 1$.
+
+Set $\widetilde{Z}_r := Z_r - b_{k-1} E^k$ when $r = 2k$ is even, and $\widetilde{Z}_r := Z_r$ when $r$ is odd. We solve the homological equation $(v \partial_u - D u \partial_v) H_r = -\widetilde{Z}_r$. Writing $h_j := [H_r]_j$ (with $h_{-1} = h_{r+1} = 0$), comparing coefficients of $u^{r - j} v^j$ yields the exact linear recurrence
+\begin{equation}\label{eq:homol-rec}
+  D(j + 1) h_{j+1} = [\widetilde{Z}_r]_j + (r - j + 1) h_{j-1} \qquad (0 \le j \le r).
+\end{equation}
+We determine $h_1, h_3, \ldots$ by ascending even $j < r$. When $r$ is odd, we determine $h_{r-1}, \ldots, h_0$ by descending odd $j$ from $r$ down to $1$. When $r$ is even, we fix $h_0 = 0$ and determine $h_2, \ldots, h_r$ by ascending odd $j < r$; the final equation at $j = r$ then holds automatically because the remaining monomial $v^r$ has nonzero average on $E = 1$, whereas both $\widetilde{Z}_r$ and $(v\partial_u - D u \partial_v) H_r$ have zero average.
+
+Collecting homogeneous degrees and using Euler's identity $\nabla H_r \cdot (u, v) = r H_r$ yields the exact derivative identity
+\begin{equation}\label{eq:Vdot-exact}
+  \dot{V} = t E + \sum_{j=1}^m b_j E^{j+1} + \frac{t}{2}\sum_{r=3}^n r H_r
+  + \sum_{\substack{2 \le j \le n,\; \ell \ge 2 \\ j + \ell - 1 > n}} \nabla H_j \cdot F_\ell.
+\end{equation}
+All operations in~\eqref{eq:focal-def}--\eqref{eq:homol-rec} are purely rational and are implemented by the routine \texttt{focal} in the bundled verifier \texttt{verify\_crnt\_hilbert\_4cycles.py}.
+
+\begin{remark}[Relation to weak focus order and regular unfoldings]\label{rem:focus-order}
+On the trace-zero surface $t = 0$, suppose $b_1 = \cdots = b_{k-1} = 0$. On the positive half-axis $v = 0, u > 0$, parametrize orbits by $s := \sqrt{V}$. By the linear flow and variation of constants, one full turn takes time $2\pi/\sqrt{D} + O(s)$ with $E = s^2 + O(s^3)$ uniformly along the orbit, so~\eqref{eq:Vdot-exact} gives $\Delta V = (2\pi/\sqrt{D}) b_k s^{2k+2} + O(s^{2k+3})$, and dividing by $\sqrt{V_{\mathrm{final}}} + \sqrt{V_{\mathrm{init}}} = 2s + O(s^2)$ yields the return-map displacement $(\pi/\sqrt{D}) b_k s^{2k+1} + O(s^{2k+2})$. Hence vanishing and sign of the first nonzero $b_k$ coincide with the classical Lyapunov quantities up to a positive factor. At a simultaneous zero where $DG$ is nonsingular (Section~\ref{sec:contraction}), restricting successive return coefficients to the zero loci of earlier ones expresses the differential of the return coefficients in the $(b_1, \ldots, b_{m-1})$ coordinates as a triangular matrix with strictly positive diagonal, so nonsingularity of $DG$ certifies a regular generalized Hopf unfolding of codimension $m$. Note that our limit-cycle existence proofs in Section~\ref{sec:annuli} rely directly on~\eqref{eq:Vdot-exact} at finite $\varepsilon$, not on abstract unfolding theorems.
+\end{remark}
+
+\section{Parametrized reaction families}\label{sec:families}
+
+\subsection{Three generalized reactions: cases B4, B5, and B6}\label{sec:fam-B}
+Set $f := x^a y^b$ and $g := x^c y^p$, and consider the scaled system
+\begin{equation}\label{eq:three-rxn}
+  \dot{x} = g - f, \qquad \dot{y} = K\bigl(-(d - 1) - g + d f\bigr), \qquad K := \frac{a - c + t}{db - p}.
+\end{equation}
+Case~\textup{B4} fixes $c = 0$, $p = -1$ with parameters $(a, b, d)$ (matching~\cite[Section~5.1, eqs.~(15)--(16)]{BH2021} verbatim); case~\textup{B5} fixes $p = -1$ with parameters $(a, b, d, c)$; case~\textup{B6} leaves all five exponents $(a, b, d, c, p)$ free. At the positive equilibrium $(1, 1)$, the Jacobian has trace $t$, entries
+\[
+  A = c - a - \frac{t}{2}, \qquad B = p - b, \qquad C = K(da - c),
+\]
+and determinant $K(d - 1)(bc - ap)$ (which reduces to $K(d - 1)a$ with $K = a / (1 + bd)$ at $t = 0$ in~\textup{B4}). At all certified parameters we check $a \in (0, 2)$, $b \in (0, 1)$, $d \in (2, 4)$, $c \in (-1, 1)$, $p \in (-2, 0)$, and $K > 0$; in~\textup{B4} this lies strictly inside the Boros--Hofbauer domain $a > 0$, $b > -1$, $d > 1$, $1 + bd > 0$. At any positive equilibrium of~\eqref{eq:three-rxn}, $\dot{x} = 0$ and $\dot{y} = 0$ imply $f = g = 1$ (since $d > 1$), and $\det\binom{a\;\; b}{c\;\; p} = ap - bc \ne 0$ forces uniqueness of $(1, 1)$.
+
+As an algebraic cross-check on normalization at $t = 0$ in~\textup{B4}, applying~\eqref{eq:focal-def}--\eqref{eq:homol-rec} with $D = a^2(d - 1)/(1 + bd)$ gives
+\[
+  b_1 = \frac{2 a^2 d + a(1 + bd) - (1 + bd)^2}{8 a (d - 1)(1 + bd)},
+\]
+whose numerator matches the $L_1 = 0$ equation of~\cite[Section~5.1]{BH2021} identically. (The machine-checked certificate evaluates $b_1, \ldots, b_m$ directly from~\eqref{eq:focal-def} without using this closed form.)
+
+In the physical coordinates of~\cite[eq.~(15)]{BH2021}, sources $(0, 0)$, $(c, p)$, $(a, b)$ with reaction vectors $(0, -1)$, $(1, -1)$, $(-1, d)$ and rates $d - 1$, $K^{-c}$, $K^{-a}$ have equilibrium $(K, 1)$; rescaling $(Kx, y)$ and multiplying the field by $K$ yields~\eqref{eq:three-rxn}. Translating all complexes by $(3, 4)$ makes all entries nonnegative for every certified witness.
+
+\emph{Five-reaction integer lift.} For any rational witness of order $m$ in cases~\textup{B4}, \textup{B5}, or~\textup{B6}, let $M_{\mathrm{lift}} := 2^{512 m + 320}$, which clears every denominator of $(a, b, c, p)$. Substituting $x = X^{M_{\mathrm{lift}}}$, $y = Y^{M_{\mathrm{lift}}}$ and multiplying the transformed vector field $(\dot{X}, \dot{Y})$ by the positive monomial $M_{\mathrm{lift}} X^{3 M_{\mathrm{lift}}} Y^{3 M_{\mathrm{lift}}}$ preserves all limit cycles and their hyperbolicity. Expanding each of the three terms $(i, j, \Phi_x, \Phi_y) \in \{(0, 0, 0, -K(d-1)),\, (c, p, 1, -K),\, (a, b, -1, Kd)\}$ produces five mass-action reactions: for $\Phi_x \ne 0$, source $((2 + i)M_{\mathrm{lift}} + 1,\, (3 + j)M_{\mathrm{lift}})$ with vector $(\sgn \Phi_x, 0)$ and rate $|\Phi_x|$; for $\Phi_y \ne 0$, source $((3 + i)M_{\mathrm{lift}},\, (2 + j)M_{\mathrm{lift}} + 1)$ with vector $(0, \sgn \Phi_y)$ and rate $|\Phi_y|$. Every source and product is a positive integer pair and every rate is strictly positive rational, verified by \texttt{three\_reactions}.
+
+\subsection{Directed quadrangles: cases Q2, Q3, and Q2R}\label{sec:fam-Q}
+Fix $N := 2^{6000}$, and set $p_{\mathrm{q}} = 2, 3, 2$ for cases~\textup{Q2}, \textup{Q3}, \textup{Q2R}, respectively. The free parameters are $(a, b, u_0)$ with $q_{\mathrm{q}} = 1$ in~\textup{Q2}, \textup{Q3}, and $(a, b, u_0, q_{\mathrm{q}})$ in~\textup{Q2R}. Put $\sigma := 7/4$ for~\textup{Q3} and $\sigma := 1$ otherwise, and define
+\begin{gather*}
+  c := a u_0, \qquad r := 1 + b u_0, \qquad l := 1/u_0, \qquad
+  \alpha := (0, c, 1, r), \qquad \beta := (q_{\mathrm{q}}, 0, p_{\mathrm{q}}, 5), \\
+  \Delta := (5 - p_{\mathrm{q}})(1 - c) - p_{\mathrm{q}}(r - 1), \qquad \Psi := 5 - q_{\mathrm{q}} + q_{\mathrm{q}} l, \\
+  g := \frac{(5 - p_{\mathrm{q}})(r - cl) - \Psi(r - 1)}{\Delta}, \qquad
+  h_{\mathrm{q}} := \frac{(1 - c)\Psi - p_{\mathrm{q}}(r - cl)}{\Delta}, \qquad \phi := (l, g, h_{\mathrm{q}}, 1), \\
+  \zeta := (lc,\, g(1 - c),\, h_{\mathrm{q}}(r - 1),\, -r), \qquad
+  \omega := (-q_{\mathrm{q}} l,\, p_{\mathrm{q}} g,\, (5 - p_{\mathrm{q}}) h_{\mathrm{q}},\, q_{\mathrm{q}} - 5), \qquad
+  K := \frac{t / \sigma - \alpha \cdot \zeta}{\beta \cdot \omega}.
+\end{gather*}
+Consider the directed four-cycle $S_1 \to S_2 \to S_3 \to S_4 \to S_1$ on complexes
+\begin{equation}\label{eq:quad-complexes}
+  S_i := \bigl(N(1 + \alpha_i),\, \beta_i\bigr), \qquad k_i := \phi_i (K N^2)^{\beta_i} \qquad (i = 1, 2, 3, 4).
+\end{equation}
+Because $\sum_{i=1}^4 \zeta_i = \sum_{i=1}^4 \omega_i = 0$ identically, $(X, Y) = (1, 1/(K N^2))$ is a positive equilibrium. The determinant of the edge vectors $S_3 - S_2$ and $S_4 - S_3$ equals $N\Delta \ne 0$, so the network has stoichiometric rank~$2$, one linkage class, and deficiency $4 - 1 - 2 = 1$.
+
+In shifted coordinates $\xi := N(X - 1)$, $\eta := K N^2 Y - 1$, multiplying the mass-action vector field by the positive factor $\sigma / (N^2 X^N)$ yields
+\begin{equation}\label{eq:quad-field}
+  (\dot{\xi}, \dot{\eta}) = \sum_{i=1}^4 (\sigma \zeta_i,\, \sigma K \omega_i)\,(1 + \xi / N)^{N \alpha_i} (1 + \eta)^{\beta_i},
+\end{equation}
+whose Jacobian at $(\xi, \eta) = (0, 0)$ has trace $t$. The Taylor coefficients of $(1 + \xi / N)^{N \alpha_i}$ obey the exact recurrence $c_{j+1} = c_j (\alpha_i - j / N)/(j + 1)$ ($c_0 = 1$), retaining the exact finite-$N$ factor $1/N$ with outward rounding throughout (no $N \to \infty$ limit is ever taken). Because all witness denominators divide $2^{512 m + 320}$ with $m \le 5$ and $2(512 \cdot 5 + 320) = 5760 < 6000$, all $N \alpha_i$ are exact nonnegative integers in~\textup{Q2} and~\textup{Q3} (and all four complexes and rates are nonnegative integer and positive rational, verified by \texttt{check\_cycle}, which also verifies the tail-sign inequalities $l > 1$, $c < 0$, $r > 1$ across all three cases; those tail signs are used in the global argument only for~\textup{Q3}).
+
+\subsection{Two cubic foci: case C}\label{sec:fam-C}
+In affine coordinates $(z_1, z_2)$ with parameters $(a, b, c, e, f, g, j, k)$, traces $(t, T)$, and fixed exact constants $(d_0, h_0, i_0) := (-382000, 3953162, -921601) / 10^6$, define
+\begin{equation}\label{eq:cubic-field}
+\begin{aligned}
+  P(z_1, z_2) &:= t z_1 - z_2 + a z_1^2 + b z_1 z_2 + c z_2^2 - (a + t) z_1^3 + d_0 z_1^2 z_2 + e z_1 z_2^2 + f z_2^3, \\
+  Q(z_1, z_2) &:= z_1 + g z_1^2 + h_0 z_1 z_2 + i_0 z_2^2 - (1 + g) z_1^3 + (T + a + 2t - h_0) z_1^2 z_2 + j z_1 z_2^2 + k z_2^3.
+\end{aligned}
+\end{equation}
+Direct substitution confirms that $(0, 0)$ and $(1, 0)$ are equilibria with traces $t$ and $T$, targeted at weak-focus orders $6$ and $4$ respectively. Pass to physical concentrations $(x, y)$ by the invertible affine map
+\begin{equation}\label{eq:cubic-affine}
+  \begin{pmatrix} x \\ y \end{pmatrix}
+  = \begin{pmatrix} 103/64 \\ 245/128 \end{pmatrix}
+  + M_{\mathrm{aff}} \begin{pmatrix} z_1 \\ z_2 \end{pmatrix}, \qquad
+  M_{\mathrm{aff}} := \begin{pmatrix} 65/128 & -379943/10^6 \\ -89/128 & 237897/10^6 \end{pmatrix}.
+\end{equation}
+Here $\det M_{\mathrm{aff}} \approx -0.143 < 0$, so $M_{\mathrm{aff}}$ reverses orientation; because periodic orbits and their Floquet multipliers are invariant under invertible affine maps (orientation reversal leaves the return map unchanged up to conjugacy), all limit cycles and their hyperbolicity transfer identically to the chemical vector field $M_{\mathrm{aff}} (P, Q)^{\mathsf T} \circ M_{\mathrm{aff}}^{-1}$. The two equilibria map to $(103/64, 245/128)$ and $(271/128, 39/32)$ inside $\R_{>0}^2$. Exact rational expansion in \texttt{make\_cubic} confirms that every boundary condition of Lemma~\ref{lem:complete-rev} holds strictly at the rational witness of Section~\ref{sec:witnesses}, realizing case~\textup{C} on the $90$-rate complete reversible graph on $\mathcal{T}$.
+
+\section{Certified isolation of the multiple weak foci}\label{sec:contraction}
+
+For each family, let $G(x)$ denote the vector of trace-zero focal quantities $(b_1, \ldots, b_{m-1})$ (in case~\textup{C}, concatenating the five quantities at $(0, 0)$ and three quantities at $(1, 0)$ with $t = T = 0$). Table~\ref{tab:centers} lists the exact rational box centers $s$ (each printed decimal is an exact rational with denominator $10^{62}$), all evaluated on $\ell_\infty$-boxes $B_\infty(s, r_0)$ of common radius $r_0 := 2^{-156}$. Note that in~\textup{B4}, the certified coordinate $d^* \approx 3.2886104$ matches the numerical approximation $d \approx 3.28862$ reported in~\cite[Section~5.1]{BH2021} to five significant figures.
+
+\begin{table}[ht]
+\centering
+\caption{Exact $62$-decimal rational box centers $s$ (radius $r_0 = 2^{-156}$) in the parameter order of Section~\ref{sec:families}.}\label{tab:centers}
+\scriptsize
+\begin{tabular}{@{}l l@{}}
+\toprule
+Case & Center coordinates $s$ \\
+\midrule
+B4 & $1.01282199868031460006820826889905182097435200661308142280729503$ \\
+   & $0.65462562110423821072725903343591570969214056566749319120807794$ \\
+   & $3.28861043930993578772416135623261176831914178873737322986139013$ \\
+\midrule
+B5 & $0.98468649124784709270468217838372056391293134694986045930944230$ \\
+   & $0.61711903687784365211714795694234133405725141068341157334797783$ \\
+   & $3.41491148606406498684914656572475679104691013502592426903972466$ \\
+   & $-0.02762816899644721137060303864880945944592739888292340366488530$ \\
+\midrule
+B6 & $0.97028425356720390091259029286651657944147023068271976048596232$ \\
+   & $0.69460029103040319356700010247298296465832377847883361301317688$ \\
+   & $2.80772616563368753999234661074160760766151146110754149392026149$ \\
+   & $-0.02401037116495054383942590654348084766193568373811068157508039$ \\
+   & $-0.68852084272755938911295534277742597547273873639032734267199794$ \\
+\midrule
+Q2 & $-0.29948220121972760623413957976890679604773670572614158172147271$ \\
+   & $3.44124403833144125391755338976033025909698058298018319298237905$ \\
+   & $0.05819924686722508206769046209384560531562815747317713393981142$ \\
+\midrule
+Q3 & $-0.05381390718649394280378955742055047085909746506055747842508636$ \\
+   & $1.86454973561074707152273095912856670297170102817261799809583317$ \\
+   & $0.02657977873616093328502185786341162465324647618537244784200714$ \\
+\midrule
+Q2R & $-0.33533106396424184070265920280737792612711650889271173861177457$ \\
+    & $3.76928283840648281057517612175636968701452403005631001611282516$ \\
+    & $0.04211299515947741961294506188736796243584438902310040153292703$ \\
+    & $0.82339513286812005170795503804575106201549413139280577046715296$ \\
+\midrule
+C & $1.22027510641966404253700910178609404256018798435328087472927528$ \\
+  & $2.76458477333263962788029355685102995548190923580146567454180980$ \\
+  & $-1.02616031392303516563140297381156190004514630528505072957819602$ \\
+  & $1.04577549738553360991195552313548119641613653252411229808695919$ \\
+  & $-0.31474412105706495425764511384145676692862300514704474474071108$ \\
+  & $-0.30763365593797964281646109164259355597937661038065120210766898$ \\
+  & $3.18731080903330623002146878420716789137141934544435971108982811$ \\
+  & $-0.89676331417254974389776293737708633711413946469363441476716014$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Outward-rounded dyadic interval arithmetic and automatic differentiation.} At bit precision $P$, an interval $(l, h) \in \Z^2$ represents $[l \cdot 2^{-P}, h \cdot 2^{-P}]$. Exact rationals are enclosed by integer floor and ceiling after scaling by $2^P$; addition and negation are exact; multiplication computes the exact minimum and maximum endpoint products with downward floor and upward ceiling shifts by $P$; reciprocal checks $l h > 0$ (strictly excluding zero) and takes $[\lfloor 2^{2P}/h \rfloor,\, \lceil 2^{2P}/l \rceil]$ (valid for both positive and negative intervals because $x \mapsto 1/x$ is strictly decreasing on each sign half-line); division by a positive integer $d$ takes $[\lfloor l/d \rfloor, \lceil h/d \rceil]$. First-order automatic differentiation appends one interval per parameter, propagating sums, products, and reciprocals via $d(1/v) = -dv/v^2$.
+
+At precision $P = 512$, the procedure \texttt{contraction} executes three steps for each case:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Enclose $B_\infty(s, r_0)$ and evaluate $G$ and its Jacobian enclosure $\mathcal{J} \supseteq DG(B_\infty(s, r_0))$ together with the leading focal enclosure $b_m(B_\infty(s, r_0))$ at zero trace.
+  \item Invert $\midop(\mathcal{J})$ by exact rational Gaussian elimination and round each entry to the nearest multiple of $2^{-256}$ (ties to even), forming the approximate inverse $R$.
+  \item Enclose $G(s)$ at precision $P = 512$ without derivatives, and certify strict upper bounds
+  \[
+    \rho_{\mathrm{K}} := \|I - R \mathcal{J}\|_\infty < \frac{1}{2}, \qquad
+    \delta_0 := \|R G(s)\|_\infty < \frac{r_0}{2}.
+  \]
+  Round the midpoint of $b_m(s)$ to the nearest multiple $\gamma := q_* / 2^{96}$, and certify across the \emph{entire} box $B_\infty(s, r_0)$ that $|b_m - \gamma| < 2^{-32}$ and $2^{-30} < |\gamma| < 1$. (The smallest $|\gamma|$ occurs in~\textup{Q3}, with $|\gamma| \approx 2^{-28.96}$, safely above $2^{-30}$.)
+\end{enumerate}
+
+Table~\ref{tab:contraction} records the certified upper-bound exponents for $\rho_{\mathrm{K}}$ and $\delta_0$ together with the exact signed integer $q_*$.
+
+\begin{table}[ht]
+\centering
+\caption{Certified Krawczyk contraction bounds ($\rho_{\mathrm{K}} < 2^{e_\rho}$, $\delta_0 < 2^{e_\delta}$) and exact leading-focal integers $q_*$ ($\gamma = q_*/2^{96}$).}\label{tab:contraction}
+\small
+\begin{tabular}{@{}l c c c r@{}}
+\toprule
+Case & $m$ & $e_\rho$ & $e_\delta$ & $q_*$ \\
+\midrule
+B4  & 4 & $-122$ & $-206$ & $-182632858495980967570806$ \\
+B5  & 5 & $-110$ & $-206$ & $-41200866067146408467610$ \\
+B6  & 6 & $-95$  & $-206$ & $-8363316160098773690308$ \\
+Q2  & 4 & $-107$ & $-206$ & $-92938271299113344569547$ \\
+Q3  & 4 & $-109$ & $-206$ & $152052059471025978264$ \\
+Q2R & 5 & $-101$ & $-207$ & $-1728404885668602906074$ \\
+C (at $(0,0)$) & 6 & $-108$ & $-199$ & $-125690706461809811423212394$ \\
+C (at $(1,0)$) & 4 & $-108$ & $-199$ & $304957755126413426381337040$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Existence, uniqueness, and regularity]\label{prop:krawczyk}
+In every case of Table~\ref{tab:contraction}, $G$ has a unique zero $x^*$ in the closed box $B_\infty(s, r_0)$, $DG(x^*)$ is nonsingular, and $b_m(x^*)$ has the exact sign of $q_*$ with $2^{-30} - 2^{-32} < |b_m(x^*)| < 1 + 2^{-32}$.
+\end{proposition}
+
+\begin{proof}
+Define $T(x) := x - R G(x)$ on $B_\infty(s, r_0)$. By the mean-value integral $T(x) - T(y) = \int_0^1 (I - R DG(y + \tau(x - y)))(x - y)\,d\tau$, the bound $\|I - R\mathcal{J}\|_\infty \le \rho_{\mathrm{K}} < 1/2$ makes $T$ a $\rho_{\mathrm{K}}$-contraction in $\|\cdot\|_\infty$. For every $x \in B_\infty(s, r_0)$,
+\[
+  \|T(x) - s\|_\infty \le \|T(x) - T(s)\|_\infty + \|T(s) - s\|_\infty
+  \le \rho_{\mathrm{K}} r_0 + \delta_0 < \frac{r_0}{2} + \frac{r_0}{2} = r_0,
+\]
+so $T$ maps $B_\infty(s, r_0)$ into its interior. By the Banach fixed-point theorem, $T$ has a unique fixed point $x^* \in B_\infty(s, r_0)$. Moreover, $\|(I - R DG(x)) v\|_\infty \le \rho_{\mathrm{K}} \|v\|_\infty < \|v\|_\infty$ for all nonzero $v$ and all $x \in B_\infty(s, r_0)$, so $R DG(x)$ (and hence both $R$ and $DG(x)$) is nonsingular throughout the box. Therefore $x^*$ is the unique zero of $G$ in $B_\infty(s, r_0)$. The box enclosure on $b_m$ gives the sign and magnitude bounds.
+\end{proof}
+
+Proposition~\ref{prop:krawczyk} proves Theorem~\ref{thm:bh}\textup{(i)} and the regular weak-focus assertions of Theorem~\ref{thm:bh}\textup{(iii)} and Theorem~\ref{thm:quad}\textup{(ii)}.
+
+\section{Finite rational witnesses and uniform field majorants}\label{sec:witnesses}
+
+Fix $\varepsilon := 2^{-256}$. For each focus of order $m$ with rounded leading focal quantity $\gamma = q_* / 2^{96}$, expand
+\begin{equation}\label{eq:target-poly}
+  \prod_{i=1}^m (\varrho - i) = \sum_{j=0}^m c_j \varrho^j, \qquad
+  d_j := \gamma c_j \varepsilon^{2(m - j)} \quad (0 \le j \le m).
+\end{equation}
+Set the trace $t = d_0$ (and $T = d_0^{(2)}$ for the second focus of case~\textup{C}), and let $d'$ be the vector of lower targets $(d_1, \ldots, d_{m-1})$ (concatenated over both foci in case~\textup{C}). Let $G_t(x)$ denote the lower focal vector evaluated at the \emph{actual} nonzero trace(s).
+
+\emph{Deterministic rational witness specification.} Initialize $x^{(0)} := s$ and put $P_f := 512 \max m + 320$. For $k = 0, 1, \ldots$, set $P := \min(512 + 192 k,\, P_f)$ and update every coordinate simultaneously at precision $P$ by
+\[
+  x_i \leftarrow 2^{-P} \operatorname{round}\!\left(2^P \bigl(x_i - \midop(R_{i,\cdot}(G_t(x) - d'))\bigr)\right),
+\]
+stopping immediately after the first step at $P = P_f$. No convergence theorem is invoked for this iteration; it merely outputs a concrete exact rational vector $x$ whose validity is checked directly in a single fresh outward-rounded interval evaluation at precision $P_f$ (procedure \texttt{witness}).
+
+Specifically, for every case and every focus, \texttt{witness} and \texttt{focal} certify all of the following strict bounds (where $\|P\|_1$ denotes the sum of absolute values of all coefficients of $P$, summed over both components for a vector polynomial):
+\begin{equation}\label{eq:witness-checks}
+\begin{gathered}
+  \|x - s\|_\infty < 2^{-156}, \qquad \frac{1}{4} < D < 4, \qquad |A| \le 2, \qquad 1 \le |B| \le 4, \\
+  |t| \le 2^{10} \varepsilon^{2m}, \qquad |b_j - d_j| < 2^{-80} \varepsilon^{2(m - j)} \quad (1 \le j \le m), \\
+  \|H_r\|_1 \le 2^{64} \quad (2 \le r \le n), \qquad \|F_\ell\|_1 \le 2^{10} \cdot 16^\ell \quad (2 \le \ell \le n - 1).
+\end{gathered}
+\end{equation}
+
+\begin{lemma}[Uniform majorant for all higher nonlinear terms]\label{lem:higher-F}
+For every rational witness in cases~\textup{B4}--\textup{B6}, \textup{Q2}, \textup{Q3}, \textup{Q2R}, and~\textup{C}, the bound $\|F_\ell\|_1 \le 2^{10} \cdot 16^\ell$ holds for every integer $\ell \ge 2$.
+\end{lemma}
+
+\begin{proof}
+In case~\textup{C}, $F_\ell \equiv 0$ for all $\ell \ge 4$. In~\eqref{eq:three-rxn} and~\eqref{eq:quad-field}, every factor $(1 + \xi)^e$ or $(1 + \xi / N)^{N e}$ has checked $|e| \le 2$, so the ratio of consecutive absolute Taylor coefficients is at most $(2 + i)/(i + 1) \le 2$, bounding the $i$-th coefficient by $2^i$. Every second-variable factor $(1 + \eta)^e$ has $|e| \le 5$, bounding its $j$-th coefficient by $5^j$. The shear $\eta = (v - Au)/B$ substitutes a linear form of $\ell_1$-norm $(1 + |A|)/|B| \le 3$, so each monomial product contributes at most $\sum_{j=0}^\ell 2^{\ell - j} (15)^j \le 2 \cdot 16^\ell$ to the degree-$\ell$ $\ell_1$-norm. There are at most four products with prefactor component magnitudes bounded by $4$ (checked explicitly for $K, Kd$ and $\sigma \zeta_i, \sigma K \omega_i$), and the shear $(P_\ell, A P_\ell + B Q_\ell)$ multiplies the vector $\ell_1$-norm by at most $1 + |A| + |B| \le 7$. Thus $\|F_\ell\|_1 \le 4 \cdot 4 \cdot 2 \cdot 7 \cdot 2 \cdot 16^\ell = 448 \cdot 16^\ell < 2^{10} \cdot 16^\ell$ for all $\ell \ge 2$.
+\end{proof}
+
+\section{Certified hyperbolic limit cycles in disjoint annuli}\label{sec:annuli}
+
+Fix any focus of order $m \in \{4, 5, 6\}$ at its certified rational witness from Section~\ref{sec:witnesses}. On the cylinder $\{(\varrho, \theta) : 1/4 \le \varrho \le 8,\; \theta \in \R / 2\pi\Z\}$, introduce scaled action-angle coordinates
+\[
+  u = \varepsilon \sqrt{\varrho / D}\,\cos\theta, \qquad v = -\varepsilon \sqrt{\varrho}\,\sin\theta,
+\]
+so that $E = D u^2 + v^2 = \varepsilon^2 \varrho$, and define
+\[
+  W(\varrho, \theta) := \frac{V}{\varepsilon^2}, \qquad
+  \mathcal{B}_0(\varrho, \theta) := \frac{\dot{V}}{\varepsilon^{2m + 2}}, \qquad
+  f(\varrho) := \gamma \varrho \prod_{i=1}^m (\varrho - i).
+\]
+For a smooth function $g(\varrho, \theta)$ on this cylinder, write $\|g\|_* := \max\bigl(\sup |g|,\, \sup |\partial_\varrho g|\bigr)$.
+
+\begin{lemma}[Uniform cylinder estimates]\label{lem:cyl-est}
+On $[1/4, 8] \times (\R / 2\pi\Z)$,
+\begin{equation}\label{eq:cyl-bounds}
+  \|W - \varrho\|_* < 2^{-160}, \qquad
+  \|\dot{\theta} - \sqrt{D}\|_* < 2^{-180}, \qquad
+  \|\mathcal{B}_0 - f\|_* < 2^{-52}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $D > 1/4$ and $\varrho \le 8$, we have $|u| \le \varepsilon \sqrt{32} < 8\varepsilon$ and $|v| \le \varepsilon \sqrt{8} < 8\varepsilon$. Differentiating any degree-$d$ homogeneous function of $(u, v)$ with respect to $\varrho$ multiplies it by $d / (2\varrho) \le 2d$ (since $\varrho \ge 1/4$).
+
+For $W - \varrho = \varepsilon^{-2}\sum_{r=3}^n H_r$, using $\|H_r\|_1 \le 2^{64}$ and $n \le 14$ gives
+\[
+  \|W - \varrho\|_* \le \varepsilon^{-2} \sum_{r=3}^{14} 2^{64} (8\varepsilon)^r (2r) < 2^{-160}.
+\]
+Differentiating $\tan\theta = -v / (\sqrt{D} u)$ along~\eqref{eq:shear-field}, the scalar trace term $\frac{t}{2}(u, v)$ cancels identically, leaving
+\[
+  \dot{\theta} - \sqrt{D} = \frac{\sqrt{D}}{E} \sum_{\ell \ge 2} \bigl(v F_{\ell, 1} - u F_{\ell, 2}\bigr).
+\]
+Using $\sqrt{D} < 2$, $E = \varepsilon^2 \varrho \ge \varepsilon^2 / 4$, and Lemma~\ref{lem:higher-F}, the $\ell$-th term (homogeneous of degree $\ell - 1$ after dividing by $E$) has $\|\cdot\|_*$-norm at most $8 \cdot 2^{10} 16^\ell (8\varepsilon)^{\ell + 1} (2\ell) / \varepsilon^2$. The ratio of term $\ell + 1$ to term $\ell$ is $16 \cdot (8\varepsilon) \cdot (\ell + 1)/\ell \le 192\varepsilon < 256\varepsilon$, so summing the geometric majorant gives
+\[
+  \|\dot{\theta} - \sqrt{D}\|_* \le \frac{8 \cdot 2^{10} \cdot 16^2 \cdot (8\varepsilon)^3 \cdot 4}{\varepsilon^2 (1 - 256\varepsilon)} < 2^{-180}.
+\]
+In particular, $\dot{\theta} > \sqrt{1/4} - 2^{-180} > 1/4$.
+
+For $\mathcal{B}_0 - f$, substitute~\eqref{eq:Vdot-exact}. First, by~\eqref{eq:witness-checks} and $t = d_0$, the main polynomial discrepancy $\sum_{j=1}^m (b_j - d_j)\varepsilon^{-2(m-j)} \varrho^{j+1}$ has $\|\cdot\|_*$-norm at most $2^{-80}\sum_{j=1}^m 8^{j+1} < 2^{-55}$ (for the derivative, $(j + 1)8^j \le 7 \cdot 8^j < 8^{j+1}$). Second, the trace correction $\frac{t}{2\varepsilon^{2m+2}}\sum_{r=3}^n r H_r$ has $\|\cdot\|_*$-norm at most
+\[
+  2^{10 + 64} \varepsilon^{-2} \sum_{r=3}^{14} r^2 (8\varepsilon)^r < 2^{-150}.
+\]
+Third, in the high-degree remainder of~\eqref{eq:Vdot-exact}, each term $\nabla H_j \cdot F_\ell$ of degree $d = j + \ell - 1 \ge n + 1$ has coefficient $\ell_1$-norm at most $n \cdot 2^{64} \cdot 2^{10} 16^\ell \le 14 \cdot 2^{74} 16^d$; since there are at most $n - 1 \le 13$ terms per degree $d$ and $13 \cdot 14 = 182 < 2^8$, the total degree-$d$ $\ell_1$-norm is at most $2^{82} 16^d$. Multiplying by $(8\varepsilon)^d \cdot 2d / \varepsilon^n = 2d \cdot 2^{82 + 7d} \varepsilon^{d - n}$ gives a series whose first term ($d = n + 1 \le 15$) is at most $30 \cdot 2^{-69}$ and whose term ratio is at most $256\varepsilon$, summing to less than $2^{-62}$. Adding $2^{-55} + 2^{-150} + 2^{-62} < 2^{-52}$ completes the proof (every rational inequality is checked by \texttt{analytic\_bounds}).
+\end{proof}
+
+\begin{proposition}[Disjoint hyperbolic cycles and stability]\label{prop:annuli}
+At every certified focus of order $m \in \{4, 5, 6\}$, each of the $m$ disjoint annuli
+\begin{equation}\label{eq:annuli}
+  i - \frac{1}{128} \le W(\varrho, \theta) \le i + \frac{1}{128} \qquad (i = 1, \ldots, m)
+\end{equation}
+contains a unique periodic orbit, which is a strictly hyperbolic limit cycle surrounding the equilibrium, with radial stability sign $\sgn(\gamma)(-1)^{m - i}$ (negative = attracting, positive = repelling). The equilibrium itself has trace sign $\sgn(\gamma)(-1)^m$, hence is locally asymptotically stable when $\sgn(\gamma)(-1)^m < 0$ and repelling when $\sgn(\gamma)(-1)^m > 0$.
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:cyl-bounds}, $\partial_\varrho W > 1 - 2^{-160} > 1/2$, so for each fixed $\theta$ the map $\varrho \mapsto W(\varrho, \theta)$ is a smooth bijection onto a range covering $[i - 1/128, i + 1/128]$. Inside the $i$-th annulus, $|\varrho - i| \le 1/128 + 2^{-160} < 1/64$, while on the two boundary curves $|\varrho - i| > 1/128 - 2^{-160} > 1/256$ with opposite signs.
+
+Factor $f(\varrho) = (\varrho - i) L_i(\varrho)$. On $|\varrho - i| \le 1/64$, every factor $|\varrho - k|$ ($k \ne i$, including $k = 0$) is at least $1 - 1/64 > 1/2$, so $|L_i(\varrho)| \ge |\gamma|\, 2^{-m} > 2^{-(30 + m)}$ and $|L_i'(\varrho) / L_i(\varrho)| \le \sum_{k \ne i} |\varrho - k|^{-1} \le 2m \le 12$. Hence on the boundaries $|f| > 2^{-(38 + m)} \ge 2^{-44} > 2^{-52}$, so $\mathcal{B}_0$ has strictly opposite signs on the two boundaries, matching $f$. Throughout the annulus, $f' = L_i\bigl(1 + (\varrho - i) L_i'/L_i\bigr)$ has the constant sign of $L_i$ (namely $\sgn(\gamma)(-1)^{m-i}$) with $|f'| \ge (1 - 2m/64)\, 2^{-(30 + m)}$, so $|\partial_\varrho \mathcal{B}_0| \ge (1 - 2m/64)\, 2^{-(30 + m)} - 2^{-52}$.
+
+Passing to $\theta$ as the independent variable (valid since $\dot{\theta} > 1/4$) gives the scalar periodic ODE
+\[
+  \frac{dW}{d\theta} = \varepsilon^{2m} \frac{\mathcal{B}_0(\varrho(W, \theta), \theta)}{\dot{\theta}(\varrho(W, \theta), \theta)}.
+\]
+By the quotient rule, the sign of $\partial_W (\mathcal{B}_0 / \dot{\theta}) = (\partial_\varrho W)^{-1} (\dot{\theta}\,\partial_\varrho \mathcal{B}_0 - \mathcal{B}_0\,\partial_\varrho \dot{\theta}) / \dot{\theta}^2$ coincides with $\sgn(\partial_\varrho \mathcal{B}_0) = \sgn(L_i)$ throughout the annulus because $|f| \le 8^7 < 2^{21}$, $|\mathcal{B}_0| < 2^{22}$, and \texttt{analytic\_bounds} certifies $|\partial_\varrho \mathcal{B}_0| \cdot (1/4) > 2^{22} \cdot 2^{-180} > |\mathcal{B}_0\,\partial_\varrho \dot{\theta}|$.
+
+When $L_i < 0$, the flow enters the annulus strictly on both boundaries, so the $2\pi$-return map $P_i : [i - 1/128, i + 1/128] \to (i - 1/128, i + 1/128)$ has a fixed point. By the scalar variational equation, $P_i'(W_0) = \exp\bigl(\varepsilon^{2m}\int_0^{2\pi} \partial_W(\mathcal{B}_0/\dot{\theta})\,d\theta\bigr) \in (0, 1)$ at every point of the interval, proving both uniqueness and strict attracting hyperbolicity. When $L_i > 0$, reversing time yields a unique repelling hyperbolic limit cycle. Each cycle wraps once around the equilibrium in $\theta$. Since $\dot{E} = t E + O(E^{3/2})$ near $E = 0$, the trace $t = d_0 = \gamma (-1)^m m! \varepsilon^{2m}$ has sign $\sgn(\gamma)(-1)^m$, determining equilibrium stability.
+\end{proof}
+
+In translated variables $(\xi, \eta)$, $|\xi| \le 8\varepsilon$ and $|\eta| \le (|v| + |A||u|)/|B| \le 24\varepsilon$, so all constructed cycles lie deep inside $\R_{>0}^2$ for~\eqref{eq:three-rxn} and~\eqref{eq:quad-field}, and in disjoint neighborhoods inside $\R_{>0}^2$ under~\eqref{eq:cubic-affine} (all entries of $M_{\mathrm{aff}}$ have modulus below $1$). This completes the proofs of Theorem~\ref{thm:bh}, Theorem~\ref{thm:trimol}\textup{(ii)}, and all local assertions of Theorem~\ref{thm:quad}.
+
+\section{The fifth limit cycle in the integer quadrangle Q3}\label{sec:q3-global}
+
+It remains to prove the existence of a fifth outer limit cycle surrounding the four local cycles in the nonnegative integer quadrangle~\textup{Q3}. Work in physical concentrations $(X, Y) \in \R_{>0}^2$ with the four complexes $S_i = (N(1 + \alpha_i), \beta_i)$ and positive rational rates $k_i$ from~\eqref{eq:quad-complexes} (where $q_{\mathrm{q}} = 1$, $p_{\mathrm{q}} = 3$, $l > 1$, $c < 0$, $r > 1$, and by Table~\ref{tab:contraction} $\gamma > 0$, so the fourth small cycle in Proposition~\ref{prop:annuli} is strictly repelling).
+
+\begin{lemma}[Uniqueness of the positive equilibrium]\label{lem:q3-unique}
+The mass-action system~\textup{Q3} has a unique equilibrium in $\R_{>0}^2$, namely $(1, 1/(K N^2))$.
+\end{lemma}
+
+\begin{proof}
+Let $\phi = (\phi_1, \ldots, \phi_4)$ be the flux vector at $(1, 1/(K N^2))$, and let $f = (f_1, \ldots, f_4) \in \R_{>0}^4$ be the flux vector at any positive equilibrium $(X, Y)$. Both $\phi$ and $f$ lie in the $2$-dimensional kernel of the $2 \times 4$ matrix of edge vectors $S_{i+1} - S_i$ (cyclic indices modulo $4$). That kernel is spanned by $(1, 1, 1, 1)$ (by telescoping) and $\phi$ (which is nonconstant since $\phi_1 = l > 1 = \phi_4$). Hence $f_i = s \phi_i + v$ for real constants $s, v$. Since $\log(f_i / \phi_i) = S_i \cdot (\log X,\, \log(K N^2 Y))$ is linear in $S_i$, taking the dot product with $\sum_{i=1}^4 \phi_i (S_{i+1} - S_i) = 0$ (summation by parts) gives
+\[
+  0 = \sum_{i=1}^4 (\phi_{i-1} - \phi_i) \log\!\left(s + \frac{v}{\phi_i}\right).
+\]
+If $v \ne 0$, then $\psi(\tau) := \log(s + v/\tau)$ is strictly monotone on $[\min_i \phi_i, \max_i \phi_i]$ (its argument is positive at both endpoints and monotone). Letting $\Psi_{\mathrm{prim}}$ be a primitive of $\psi$, strict monotonicity gives $(\tau' - \tau)\psi(\tau) \le \Psi_{\mathrm{prim}}(\tau') - \Psi_{\mathrm{prim}}(\tau)$ when $\psi$ is increasing (and reversed when decreasing), with strict inequality whenever $\tau' \ne \tau$. Summing over $(\tau, \tau') = (\phi_i, \phi_{i-1})$ yields a strictly nonzero cyclic sum (since $\phi$ is nonconstant), contradiction. Hence $v = 0$, so $f_i / \phi_i = s$ is constant; therefore $(\log X, \log(K N^2 Y))$ annihilates all edge differences $S_{i+1} - S_i$ (rank~$2$), forcing $X = 1$ and $Y = 1/(K N^2)$.
+\end{proof}
+
+\begin{lemma}[Convex compact trapping region]\label{lem:q3-trap}
+There exist constants $\Lambda > 1$, $X_0 > 0$, and $Y_0 > 0$ such that the compact convex set
+\[
+  \mathcal{K} := \bigl\{(X, Y) \in \R_{>0}^2 : X \ge X_0,\; Y \ge Y_0,\; \mathcal{U}(X, Y) \le \Lambda\bigr\},
+\]
+where $\mathcal{U}(X, Y) := X(\log X - 1) + Y(\log Y - 1)$, contains the unique equilibrium and all four local annuli of Proposition~\ref{prop:annuli} in its interior, and the mass-action vector field $F$ points strictly inward at every boundary point of $\mathcal{K}$.
+\end{lemma}
+
+\begin{proof}
+Set $\eta_i := S_i \cdot (\log X, \log Y)$ ($i = 1, 2, 3, 4$), $\eta_* := \max_i \eta_i$, $k_- := \min_i k_i > 0$, and $k_+ := \max_i k_i$. Because $\nabla \mathcal{U} = (\log X, \log Y)$, we have
+\[
+  \dot{\mathcal{U}} = \sum_{i=1}^4 k_i e^{\eta_i}(\eta_{i+1} - \eta_i).
+\]
+Dividing by $e^{\eta_*}$ and using $a e^{-a} \le 1$ for $a \ge 0$, every positive term satisfies $k_i e^{\eta_i - \eta_*}(\eta_{i+1} - \eta_i) \le k_i e^{\eta_i - \eta_*}(\eta_* - \eta_i) \le k_+$, so the sum of all positive terms is at most $4 k_+$. Consequently, whenever $\dot{\mathcal{U}} \ge 0$, every step satisfies
+\[
+  \eta_i - \eta_{i+1} \le \frac{4 k_+}{k_-} \exp(\eta_* - \eta_i)
+\]
+(trivial if $\eta_{i+1} \ge \eta_i$). Starting at an index achieving $\eta_*$ and stepping three times around the cycle shows $\eta_* - \min_i \eta_i \le R_3$, where $R_0 := 0$ and $R_{j+1} := R_j + (4 k_+ / k_-) \exp(R_j)$. Letting $J_0$ be the invertible $2 \times 2$ matrix with rows $S_3 - S_2$ and $S_4 - S_3$, every point with $\dot{\mathcal{U}} \ge 0$ lies in the bounded log-box $\max(|\log X|, |\log Y|) \le \|J_0^{-1}\|_\infty R_3$.
+
+Enlarge this log-box so that it also contains the equilibrium and all four local annuli in its interior, and choose $\Lambda > 1$ strictly exceeding the maximum of $\mathcal{U}$ on this enlarged box. Then $\dot{\mathcal{U}} < 0$ everywhere on the level curve $\mathcal{U} = \Lambda$. Because $s(\log s - 1) \ge -1$ and diverges as $s \to +\infty$, the sublevel set $\mathcal{U} \le \Lambda$ implies an explicit upper bound $X, Y \le C_{\max}$.
+
+Now divide $F$ by $X^N > 0$. For fixed $0 < Y \le C_{\max}$, the first component divided further by $N$ is
+\[
+  l c (K N^2 Y) + g(1 - c) X^{Nc} + h_{\mathrm{q}}(r - 1) X^N (K N^2 Y)^3 - r X^{Nr} (K N^2 Y)^5.
+\]
+Since $c < 0$, $g(1 - c) > 0$, and $r > 1$, as $X \to 0^+$ the second term diverges to $+\infty$ while the negative terms remain uniformly bounded for $0 < Y \le C_{\max}$. Choose $X_0 > 0$ below the equilibrium and all four annuli so that $\dot{X} > 0$ throughout $\{X = X_0,\; 0 < Y \le C_{\max}\}$. On $X_0 \le X \le C_{\max}$, as $Y \to 0^+$ the second component of $X^{-N} F$ converges uniformly to $3 g X^{Nc} > 0$, so choosing $Y_0 > 0$ below the equilibrium and all four annuli gives $\dot{Y} > 0$ throughout $\{X_0 \le X \le C_{\max},\; Y = Y_0\}$. Because $\mathcal{U}$ is convex, $\mathcal{K}$ is compact, convex, and strictly inward-pointing along every face and corner.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:quad}]
+Remove from $\mathcal{K}$ the open interior of the simple closed curve $\Gamma_{\mathrm{in}} := \{W = 4 + 1/128\}$ in the~\textup{Q3} coordinates of Section~\ref{sec:annuli}. Because $\gamma > 0$ in~\textup{Q3}, $L_4 > 0$ in Proposition~\ref{prop:annuli}, so $F$ points strictly outward from the inner disk across $\Gamma_{\mathrm{in}}$. Thus the closed compact annular region $\mathcal{A} := \mathcal{K} \setminus \operatorname{int}(\Gamma_{\mathrm{in}})$ is positively invariant (by a first-exit argument) and contains no equilibrium by Lemma~\ref{lem:q3-unique}.
+
+Start an orbit at a point $p_0 \in \Gamma_{\mathrm{in}}$. Its forward orbit stays in $\mathcal{A}$, is nonperiodic (by strict entry across $\Gamma_{\mathrm{in}}$), and has a nonempty compact invariant $\omega$-limit set $\Omega(p_0) \subset \mathcal{A}$ (invariance in both time directions follows from continuous dependence over finite time intervals). By compactness and Zorn's lemma on decreasing chains, $\Omega(p_0)$ contains a minimal nonempty compact invariant subset $M_0$, every point of which is recurrent (its own $\omega$-limit set equals $M_0$).
+
+Take any point $a \in M_0$ and a short straight transversal segment $\Sigma$ through $a$ with a flow box, oriented so orbits cross upward. By recurrence, the forward orbit of $a$ returns to $\Sigma$. If it were nonperiodic, its first return $b \ne a$ (assume $a < b$ after reflecting if needed) forms with the segment $[a, b] \subset \Sigma$ a Jordan curve; because all crossings of $(a, b)$ point into the side immediately entered after $b$, the orbit cannot re-enter the region bounded by the Jordan curve across $(a, b)$ or intersect its own arc, and the segment to the left of $a$ lies strictly on the opposite side (seen in the flow box), preventing any later return near $a$, contradicting recurrence. Hence $M_0$ is a regular periodic orbit lying strictly in the interior of $\mathcal{A}$.
+
+Near $M_0$, complexifying the polynomial ODE and applying uniformly convergent Picard iteration on finitely many short time disks plus the holomorphic implicit function theorem shows that the first-return map on a small transversal is real-analytic. If the displacement function vanished identically near $M_0$, a flow-box neighborhood of $M_0$ would consist entirely of periodic orbits, contradicting accumulation of the nonperiodic orbit of $p_0$ onto $M_0$. Hence the analytic displacement has an isolated zero, so $M_0$ is an isolated limit cycle (any simple closed orbit crosses a short transversal at most once).
+
+Finally, any regular periodic orbit $\gamma(s)$ ($s \in \R/\Z$) surrounds at least one equilibrium: the nonvanishing chord vector $\gamma(s + \tau) - \gamma(s)$ deforms continuously from $\dot{\gamma}(s)$ ($\tau \to 0^+$) to the half-period chord $\gamma(s + 1/2) - \gamma(s)$, which reverses sign after half a period and therefore has odd winding number, ruling out a nonvanishing vector field on its interior disk. By convexity of $\mathcal{K}$, the interior disk of $M_0$ lies in $\mathcal{K} \subset \R_{>0}^2$, so it must contain the unique equilibrium $(1, 1/(KN^2))$; since $M_0$ is disjoint from $\Gamma_{\mathrm{in}}$, $M_0$ encloses $\Gamma_{\mathrm{in}}$ and hence all four local hyperbolic cycles. (We claim hyperbolicity only for the four local cycles.)
+\end{proof}
+
+\section{A local planar index obstruction for quadratic two-focus strategies}\label{sec:quadratic}
+
+We conclude by recording a self-contained local obstruction explaining why two-focus quadratic systems with four cycles (such as Shi's and Chen--Wang's $(3, 1)$ configurations) and order-three weak foci accompanied by a second focus cannot be affinely mapped into the quadratic mass-action class $S_2$. The index lemma below adapts Goel~\cite[Sections~3.1 and~4]{Goel2026}.
+
+\begin{lemma}[Positive-quadrant winding obstruction]\label{lem:winding}
+Let $F = (P, Q)$ be a real quadratic planar vector field having exactly two finite real equilibria, both with strictly positive Jacobian determinant. Then no invertible affine change of coordinates and nonzero constant time rescaling places both equilibria in $\R_{>0}^2$ while satisfying the mass-action boundary conditions $P(0, y) \ge 0$ for $y \ge 0$ and $Q(x, 0) \ge 0$ for $x \ge 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose such a chart exists (affine charts and constant time scalings preserve the sign of the Jacobian determinant at every equilibrium). Take a large coordinate triangle $\Delta_R$ with vertices $(0, 0), (R, 0), (0, R)$ containing both equilibria strictly inside and avoiding all zeroes on $\partial \Delta_R$. Integrating the closed angular $1$-form $(P\,dQ - Q\,dP)/(P^2 + Q^2)$ around $\partial \Delta_R$ with small disks excised around the two equilibria (each contributing $+2\pi$ by homotopy to its positive-determinant linearization) shows that the counterclockwise argument change of $F$ around $\partial \Delta_R$ equals $4\pi$.
+
+On the bottom side $[0, R] \times \{0\}$, $Q \ge 0$, so a continuous branch of $\arg F$ stays in $[0, \pi]$; on the vertical side $\{0\} \times [0, R]$ traversed downward, $P \ge 0$, so the matching continuous branch stays in $[-\pi/2, \pi/2]$ (with the same value at $(0, 0)$ in $[0, \pi/2]$). Thus the net argument change along the two axis sides is at most $3\pi/2$. On the hypotenuse, $P + i Q$ is a nonvanishing complex polynomial of degree at most~$2$ in a real affine parameter; each nonconstant linear factor traces a straight segment avoiding $0$ (confined to an open half-plane), contributing strictly less than $\pi$ in absolute argument change, so the hypotenuse contributes strictly less than $2\pi$. The total argument change is strictly less than $3\pi/2 + 2\pi < 4\pi$, a contradiction.
+\end{proof}
+
+For the classical quadratic two-focus normal form $P = \lambda x - y - \tilde{A} x^2 + \tilde{c} xy + y^2$, $Q = x(1 + \tilde{d} x - M y)$, the equilibria $(0, 0)$ and $(0, 1)$ have determinants $1$ and $M - 1 > 0$. On the second nullcline $y = k_0 + h_0 x$ ($k_0 = 1/M$, $h_0 = \tilde{d}/M$), $P$ becomes $(- \tilde{A} + \tilde{c} h_0 + h_0^2) x^2 + (\lambda + (2k_0 - 1) h_0 + \tilde{c} k_0) x + k_0(k_0 - 1)$. For Shi's parameters ($\tilde{A} = 10, \tilde{d} = 1, 24 < M < 26, 4 < \tilde{c} < 5, |\lambda| < 10^{-3}$), the coefficients satisfy $k_0(k_0 - 1) < -1/30$, $|\text{linear}| < 1/5$, and quadratic $< -9$; for Chen--Wang ($\tilde{A} = 3, \tilde{d} = 2/9, M = 3, |\tilde{c} - 1| \le 1/10, |\lambda| \le 1/10$), they satisfy $-2/9$, $|\text{linear}| < 1/2$, and quadratic $< -2$. Both discriminants are strictly negative, so Lemma~\ref{lem:winding} immediately excludes both two-focus constructions from affine transfer into $S_2$.
+
+\begin{proposition}[Local obstruction for the order-three weak-focus strategy]\label{prop:quad-obstruction}
+Suppose a real quadratic vector field has a weak focus of order three and a second equilibrium with nonreal eigenvalues. Then in an open neighborhood of that field in quadratic coefficient space, no invertible affine chart with either time direction places both continued equilibria in $\R_{>0}^2$ with inward or tangent nonnegative coordinate axes.
+\end{proposition}
+
+\begin{proof}
+Translate the order-three weak focus to $(0, 0)$, reduce its trace-zero linear part to $(-y, x)$ by a real linear change of variables and positive time scaling, and rotate and uniformly scale to put the second equilibrium at $(0, 1)$. The two equilibrium conditions force the normal form
+\begin{equation}\label{eq:quad-nf}
+  \dot{x} = -y + \tilde{a} x^2 + \tilde{b} xy + y^2, \qquad
+  \dot{y} = x + \tilde{c} x^2 + \tilde{d} xy.
+\end{equation}
+The Jacobian at $(0, 1)$ has trace $\tilde{b}$ and determinant $-(1 + \tilde{d})$, so nonreal eigenvalues mean
+\begin{equation}\label{eq:quad-nonreal}
+  \tilde{d} < -1, \qquad \tilde{b}^2 < -4(1 + \tilde{d}).
+\end{equation}
+Constructing homogeneous energy polynomials $H_2 = x^2 + y^2$ and $H_r$ ($r = 3, \ldots, 6$) as in Section~\ref{sec:focal} (for linear part $(-y, x)$, leaving the even-degree residual $R_r := [Z_r]_r - h_{r-1}$ at $y^r$), an order-three weak focus satisfies $R_4 = R_6 = 0$. Exact polynomial interpolation verified by \texttt{quadratic\_test} on $\{0, 1, 2\}^4$ and $\{0,\ldots,8\} \times \{0,\ldots,4\}^2$ certifies the exact algebraic identities
+\[
+  3 R_4 = 2\bigl((\tilde{a} + 1)\tilde{b} - (2\tilde{a} + \tilde{d})\tilde{c}\bigr),
+\]
+and, upon substituting $\tilde{b} = \tilde{c}(2\tilde{a} + \tilde{d})/(\tilde{a} + 1)$ for $\tilde{a} \ne -1$,
+\begin{equation}\label{eq:quad-R6}
+  15(\tilde{a} + 1)^2 R_6 = 2\tilde{c}(2\tilde{a} + \tilde{d})(3\tilde{a} - \tilde{d} + 5)\bigl((\tilde{a} + 1)^2(\tilde{d} + 1) - \tilde{c}^2(2\tilde{a} + \tilde{d} + 1)\bigr).
+\end{equation}
+On the second nullcline $y = -(1 + \tilde{c} x)/\tilde{d}$, multiplying $\dot{x}$ by $\tilde{d}^2$ yields $(\tilde{a}\tilde{d}^2 - \tilde{b}\tilde{c}\tilde{d} + \tilde{c}^2) x^2 + (-\tilde{b}\tilde{d} + \tilde{c}\tilde{d} + 2\tilde{c}) x + (\tilde{d} + 1)$, whose discriminant is
+\begin{equation}\label{eq:quad-disc}
+  \Delta_{\mathrm{q}} := \tilde{d}^2 \bigl((\tilde{b} + \tilde{c})^2 - 4\tilde{a}(\tilde{d} + 1)\bigr).
+\end{equation}
+We verify $\Delta_{\mathrm{q}} < 0$ in every case:
+\begin{itemize}
+  \item If $\tilde{a} = -1$, then $R_4 = 0$ and $\tilde{d} < -1$ force $\tilde{c} = 0$, so $(\tilde{b} + \tilde{c})^2 - 4\tilde{a}(\tilde{d} + 1) = \tilde{b}^2 + 4(\tilde{d} + 1) < 0$ by~\eqref{eq:quad-nonreal}.
+  \item Otherwise $\tilde{b} = \tilde{c}(2\tilde{a} + \tilde{d})/(\tilde{a} + 1)$. If $\tilde{c} = 0$ then $\tilde{b} = 0$ and the system is time-reversible under $(x, y, t) \mapsto (-x, y, -t)$, giving a center at $(0, 0)$; if $2\tilde{a} + \tilde{d} = 0$ then $\tilde{b} = 0$ and the divergence vanishes identically, giving a Hamiltonian center. Both contradict an order-three weak focus.
+  \item If the last factor of~\eqref{eq:quad-R6} vanishes, then $\tilde{d} + 1 = \tilde{c}^2(2\tilde{a} + \tilde{d} + 1)/(\tilde{a} + 1)^2 < 0$, forcing $s_{\mathrm{q}} := 2\tilde{a} + \tilde{d} < -1$; hence $\tilde{b}^2 / (-( \tilde{d} + 1)) = -s_{\mathrm{q}}^2 / (s_{\mathrm{q}} + 1) \ge 4$ (since $(s_{\mathrm{q}} + 2)^2 \ge 0$), contradicting~\eqref{eq:quad-nonreal}.
+  \item Therefore $3\tilde{a} - \tilde{d} + 5 = 0$, so $\tilde{a} = (\tilde{d} - 5)/3$ and $\tilde{b} = 5\tilde{c}$. Substituting into~\eqref{eq:quad-disc} gives $(\tilde{b} + \tilde{c})^2 - 4\tilde{a}(\tilde{d} + 1) = \frac{4}{3}\bigl(27\tilde{c}^2 - (\tilde{d} - 5)(\tilde{d} + 1)\bigr)$. By~\eqref{eq:quad-nonreal}, $25\tilde{c}^2 = \tilde{b}^2 < 4(-1 - \tilde{d})$, so $27\tilde{c}^2 < \frac{108}{25}(-1 - \tilde{d}) < 6(-1 - \tilde{d}) < (5 - \tilde{d})(-1 - \tilde{d}) = (\tilde{d} - 5)(\tilde{d} + 1)$, proving $\Delta_{\mathrm{q}} < 0$.
+\end{itemize}
+
+Thus~\eqref{eq:quad-nf} has exactly the two finite real equilibria $(0, 0)$ and $(0, 1)$, both with positive Jacobian determinant, and $\tilde{a}\tilde{d}^2 - \tilde{b}\tilde{c}\tilde{d} + \tilde{c}^2 \ne 0$. Its top homogeneous parts $(\tilde{a} x^2 + \tilde{b} xy + y^2,\, x(\tilde{c} x + \tilde{d} y))$ share no common nonzero real zero direction (evaluating the first on $x = 0$ gives $y^2$, and on $\tilde{c} x + \tilde{d} y = 0$ gives $(\tilde{a}\tilde{d}^2 - \tilde{b}\tilde{c}\tilde{d} + \tilde{c}^2) x^2 / \tilde{d}^2 \ne 0$). By compactness on the unit circle, the quadratic part dominates lower-order terms uniformly outside a large disk for all sufficiently nearby quadratic fields; compactness away from small neighborhoods of $(0, 0)$ and $(0, 1)$ plus the implicit function theorem at the two simple equilibria ensures that every nearby quadratic field still has exactly two finite real equilibria, both with positive Jacobian determinant. Lemma~\ref{lem:winding} completes the proof.
+\end{proof}
+
+\section{Standalone exact-arithmetic verification}\label{sec:verification}
+
+The bundled standalone Python script \texttt{verify\_crnt\_hilbert\_4cycles.py} (SHA-256 \texttt{e11ea900}\allowbreak\texttt{f313451e}\allowbreak\texttt{1a1f1915}\allowbreak\texttt{686743a2}\allowbreak\texttt{559331d9}\allowbreak\texttt{192bb2ac}\allowbreak\texttt{8b13bd84}\allowbreak\texttt{f0adfa2f}) uses only the Python standard library (\texttt{fractions}, \texttt{hashlib}, \texttt{itertools}, \texttt{math}, and \texttt{sys}) with zero floating-point constants, zero raw-integer true divisions, zero \texttt{assert} statements, and zero external input files. Under isolated execution with a $235\text{ MB}$ address-space cap,
+\begin{quote}
+\small
+\texttt{prlimit -{-}as=235000000:235000000 python3 -I -B verify\_crnt\_hilbert\_4cycles.py}\\
+\texttt{prlimit -{-}as=235000000:235000000 python3 -I -B -O verify\_crnt\_hilbert\_4cycles.py}
+\end{quote}
+both modes exit with status $0$, zero bytes on stderr, and byte-identical $38$-line, $1{,}807$-byte stdout (SHA-256 \texttt{66f6f773}\allowbreak\texttt{a033e578}\allowbreak\texttt{f1cc09f3}\allowbreak\texttt{d56b100e}\allowbreak\texttt{9ba7a6ab}\allowbreak\texttt{90a8c394}\allowbreak\texttt{6dd32360}\allowbreak\texttt{3ac25acf}), certifying:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item The complete reversible $90$-rate trimolecular realization and rectangle divergence enclosure for the attracting ellipse ($W^a(3) \ge 1$).
+  \item Exact $512$-bit outward-rounded Krawczyk contractions (Table~\ref{tab:contraction}) and full-box leading-focal enclosures for all seven cases (\textup{B4}, \textup{B5}, \textup{B6}, \textup{Q2}, \textup{Q3}, \textup{Q2R}, \textup{C}).
+  \item Fresh high-precision ($P_f = 512\max m + 320$) interval verification of~\eqref{eq:witness-checks}, five-reaction integer lifts for \textup{B4}--\textup{B6}, exact integer-complex and rational-rate checks for \textup{Q2} and \textup{Q3}, and the complete $90$-rate reversible trimolecular realization for case~\textup{C}.
+  \item Exact rational verification of every uniform annulus majorant in Lemma~\ref{lem:cyl-est} and Proposition~\ref{prop:annuli} (with geometric ratio $256\varepsilon$) and exact interpolation of the quadratic identities~\eqref{eq:quad-R6}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Besevic2026}
+I.~Be\v{s}evi\'c,
+\emph{Ten certified limit cycles in a globally dissipative strictly reversible trimolecular mass-action CRN},
+Hexagon Mathematics preprint \texttt{2612.01130} (2026),
+\url{https://hexagonmath.org/pdf/2612.01130}.
+
+\bibitem{BH2021}
+B.~Boros and J.~Hofbauer,
+\emph{Oscillations in planar deficiency-one mass-action systems},
+arXiv:2103.00972v1 (1 March 2021).
+
+\bibitem{CE2025}
+G.~Craciun and R.~Erban,
+\emph{Planar chemical reaction systems with algebraic and non-algebraic limit cycles},
+arXiv:2406.05057v2 (20 April 2025).
+
+\bibitem{Goel2026}
+D.~Goel,
+\emph{Three or more positive limit cycles in a planar quadratic mass-action system surround the same equilibrium},
+Hexagon Mathematics preprint \texttt{2612.01344v1} (2026),
+\url{https://hexagonmath.org/pdf/2612.01344v1}.
+
+\end{thebibliography}
+
+\end{document}
