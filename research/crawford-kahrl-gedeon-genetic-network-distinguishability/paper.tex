@@ -1,0 +1,1082 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\lstdefinestyle{lean4}{
+  basicstyle=\ttfamily\scriptsize,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  literate=
+    {ℕ}{{$\mathbb{N}$}}1
+    {ℝ}{{$\mathbb{R}$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {∧}{{$\wedge$}}1
+    {∀}{{$\forall$}}1
+    {≠}{{$\ne$}}1
+    {→}{{$\to$}}1
+}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\tcG}{\widetilde{\mathcal{G}}}
+\newcommand{\tcU}{\widetilde{\mathcal{U}}}
+\newcommand{\Dnum}{\mathtt{D}}
+
+\hypersetup{
+  pdftitle={Quantitative Resolution of the Crawford-Kahrl-Nerem-Cummins-Gedeon Conjecture on Expected Distinguishability under Vertex Duplication},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={genetic regulatory networks, gene duplication, ancestral distinguishability, expected distinguishability, distinguishability deviation, random edge-labeled graphs, concentration inequalities, graph asymmetry}
+}
+
+\title[Quantitative resolution of Conjecture 4.15 under vertex duplication]{Quantitative Resolution of the Crawford-Kahrl--Nerem--Cummins--Gedeon Conjecture on Expected Distinguishability under Vertex Duplication}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{17 December 2026 (Version 2.1)}
+
+\subjclass[2020]{Primary 05C80; Secondary 92C42, 05C15}
+\keywords{genetic regulatory networks, gene duplication, ancestral distinguishability, expected distinguishability, distinguishability deviation, random edge-labeled graphs, concentration inequalities, graph asymmetry}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with counterexample discovery, proof exploration, Lean~4 formalization, exact-arithmetic verification scripting, and manuscript preparation. Every headline result of this paper is formally verified end to end in Lean~4.33.1 (10,160 library lines across 7 files plus a 232-line axiom audit script, 0 \texttt{sorry}, 0 warnings under \texttt{-DwarningAsError=true}, 44/44 declarations depending strictly on \texttt{[propext, Classical.choice, Quot.sound]}), alongside an independent exact-arithmetic Python verification suite. Independent human specialist peer review remains pending, and the author takes full responsibility for the mathematical content. \textit{Version~2.1 note:} Revises Version~2.0 (\href{https://doi.org/10.5281/zenodo.25066872}{DOI:~10.5281/\allowbreak zenodo.25066872}) and Version~1.0 (\href{https://doi.org/10.5281/zenodo.25058802}{DOI:~10.5281/\allowbreak zenodo.25058802}; concept \href{https://doi.org/10.5281/zenodo.25058801}{DOI:~10.5281/\allowbreak zenodo.25058801}) by placing this AI-assistance and verification disclosure prominently at the start of the Page~1 footnote and standardizing \texttt{amsart} typesetting; all mathematical results, proofs, and Lean~4 formalizations are unchanged.}
+
+\begin{document}
+
+\begin{abstract}
+Crawford-Kahrl, Nerem, Cummins, and Gedeon (2022) introduced ancestral distinguishability for edge-labeled biological networks evolving by vertex duplication and edge deletion, proved that distinguishability cannot increase along any duplication-deletion trajectory, and proposed negative distinguishability deviation as a signature of gene duplication. To place this signature on a rigorous mathematical footing, they posed Conjecture~4.15: as the vertex count $n$ tends to infinity, the fraction of $n$-vertex edge-labeled graphs whose expected distinguishability under empirical random edge relabeling increases on average after a single vertex duplication approaches~$1$. They established monotonicity only under a fixed relabeling distribution (Lemma~B.1), noting that duplication can shift empirical edge-label frequencies. We first show that this obstruction is severe: under graph-dependent empirical probabilities, duplicating one vertex strictly decreases expected distinguishability already on four vertices, decreases it from balanced binary frequencies on $K_6 \sqcup K_{1,45} \sqcup 30 K_2$, and produces both unbounded additive drops and multiplicative collapse to zero along $K_{2^r, r} \sqcup K_{1, r 2^r}$. We then resolve Conjecture~4.15 completely and quantitatively across all eight graph models (labeled and unlabeled, directed and undirected, loopless and looped) and every finite label alphabet of size $q \ge 2$. Combining pairwise edge-disjointness, a vertex-deletion alteration inequality, Hoeffding concentration, and a self-contained Burnside asymmetry bound, we prove that for all $n \ge 74$, a fraction $1 - O(n^2 e^{-c_q n})$ of all $n$-vertex graphs satisfy the stronger pointwise property that every single vertex duplication strictly increases expected distinguishability and strictly lowers distinguishability deviation. Every headline result is completely formalized end to end in Lean~4.33.1 (10,160 library lines, 44/44 standard-axiom declarations, zero \texttt{sorry}).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Gene duplication followed by loss or divergence of regulatory interactions is a primary engine of genome and network evolution~\cite{Ohno1970,Wagner2003}. In~\cite{CKNCG2022}, Crawford-Kahrl, Nerem, Cummins, and Gedeon formulated a combinatorial framework for detecting structural traces of duplication-deletion histories in present-day signed or edge-labeled biological networks. Given a finite label set $L$ of cardinality $q = |L| \ge 2$ (for instance $L = \{-1, +1\}$ representing inhibiting and activating interactions), two distinct vertices $u, v$ of an edge-labeled graph $G = (V, E, \ell)$ are \emph{distinguishable} if they share a common neighbor $k$ incident to $u$ and $v$ with different edge labels (in the directed setting, either a common out-neighbor or a common in-neighbor). The \emph{distinguishability} $\Dnum(G)$ is the maximum size of a pairwise distinguishable subset of $V$, equivalently the clique number of the auxiliary distinguishability graph $\cD(G)$.
+
+Under vertex duplication $G \mapsto D_d(G)$, a new vertex $d'$ inherits all incident edges and edge labels of $d$. Because $d$ and $d'$ share identical edge labels to every common neighbor, they can never be distinguishable in $D_d(G)$, and Crawford-Kahrl et al.~\cite[Theorem~4.9 and Corollary~4.12]{CKNCG2022} proved that vertex duplication and edge deletion cannot increase distinguishability:
+\begin{equation}
+\label{eq:cor412}
+\Dnum(D_d(G)) \le \Dnum(G) \qquad \text{for every } d \in V.
+\end{equation}
+To test whether empirical networks carry this imprint of duplication, the authors defined the \emph{expected distinguishability} $\langle \Dnum(G) \rangle$ by keeping the underlying topology $(V, E)$ fixed and resampling each edge label independently from the empirical label distribution $p_G(a) = |\{e \in E : \ell(e) = a\}| / |E|$ of $G$ (Definition~4.14, Eqs.~(4)--(6) of~\cite{CKNCG2022}), and defined the \emph{distinguishability deviation}
+\begin{equation}
+\label{eq:dist-dev}
+\Delta(G) := \Dnum(G) - \langle \Dnum(G) \rangle.
+\end{equation}
+Both simulated duplication-deletion networks and two experimentally derived biological networks, a \emph{Drosophila melanogaster} protein-protein interaction network~\cite{Vinayagam2014} and a human blood cell regulatory network~\cite{Collombet2017}, exhibited strongly negative distinguishability deviations ($-24.2 \pm 0.7$ and $-1.6 \pm 0.6$, respectively), whereas Erd\H{o}s--R\'enyi random graphs with matched size and label counts centered near zero~\cite[Section~2.2]{CKNCG2022}.
+
+Combining~\eqref{eq:cor412} with~\eqref{eq:dist-dev}, any vertex duplication $d \in V$ that increases expected distinguishability $\langle \Dnum(D_d(G)) \rangle > \langle \Dnum(G) \rangle$ necessarily decreases distinguishability deviation $\Delta(D_d(G)) < \Delta(G)$. This observation led Crawford-Kahrl, Nerem, Cummins, and Gedeon to formulate the following conjecture~\cite[Conjecture~4.15, Section~4.4, Eq.~(8), p.~9]{CKNCG2022}.
+
+\begin{quote}
+\textbf{Conjecture 4.15 (Crawford-Kahrl, Nerem, Cummins, and Gedeon~\cite{CKNCG2022}).}
+\emph{Let $\cG_n$ be the set of all graphs $G = (V, E, \ell)$ with $n$ vertices. Let $\cU_n \subseteq \cG_n$ be the set of those graphs for which}
+\begin{equation}
+\label{eq:conj415}
+\frac{1}{|V|} \sum_{d \in V} \langle \Dnum(D_d(G)) \rangle - \langle \Dnum(G) \rangle > 0;
+\end{equation}
+\emph{that is, the set of graphs for which the expected distinguishability increases under vertex duplication. Then the fraction of graphs with this property approaches $1$ for large graphs:}
+\begin{equation}
+\label{eq:conj415-limit}
+\lim_{n \to \infty} \frac{|\cU_n|}{|\cG_n|} = 1.
+\end{equation}
+\end{quote}
+
+In Supporting Information Appendix~B~\cite[Lemma~B.1]{CKNCG2022}, Crawford-Kahrl et al.\ proved a restricted version of monotonicity in which the random relabeling probability $p$ is held artificially fixed across both $G$ and $D_d(G)$. Under a fixed non-degenerate distribution $p$, every relabeling of $G$ extends to relabelings of $D_d(G)$ containing $G$ as a subgraph, so $\langle \Dnum(D_d(G)) \rangle_p \ge \langle \Dnum(G) \rangle_p$ holds universally (and strictly whenever $d$ has a neighbor). However, as the authors noted in Section~4.4 and Appendix~B, the genuine quantity $\langle \Dnum(D_d(G)) \rangle$ uses the updated empirical distribution $p_{D_d(G)}$, which shifts whenever the labels incident to $d$ do not match the global label proportions of $G$.
+
+\subsection{Statement of main results}
+
+Our first result demonstrates rigorously that the shift from $p_G$ to $p_{D_d(G)}$ is not a mere technical inconvenience: it breaks Lemma~B.1 completely, already on four-vertex graphs, from perfectly balanced binary label frequencies, and with arbitrarily large additive and multiplicative drops.
+
+\begin{theorem}[Failure of Variable-$p_G$ Monotonicity and Unbounded Collapse]
+\label{thm:counterexamples}
+Let $L = \{0, 1\}$. Under the graph-dependent empirical relabeling distribution $p_G$ of Definition~4.14 in~\cite{CKNCG2022}, the fixed-probability inequality $\langle \Dnum(D_d(G)) \rangle \ge \langle \Dnum(G) \rangle$ fails in all of the following strong senses:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item \emph{Minimal loopless and looped witnesses.} On the four-vertex paw graph $G_{\mathrm{paw}}$ (both undirected and directed) with three edges of label~$0$ and one edge of label~$1$, duplicating the degree-$1$ vertex~$0$ strictly decreases expected distinguishability from $215/128$ to $209/125$ (drop $-123/16000$). Among undirected looped graphs, a three-vertex graph already drops from $7/4$ to $1093/625$ (drop $-3/2500$).
+\item \emph{Balanced-probability witness.} On the undirected loopless graph $G = K_6 \sqcup K_{1, 45} \sqcup 30 K_2$ with $45$ edges of label~$0$ (on $K_{1, 45}$) and $45$ edges of label~$1$ (on $K_6 \sqcup 30 K_2$), we have $p_G = (1/2, 1/2)$, yet duplicating the star hub $h$ shifts $p_{D_h(G)} = (2/3, 1/3)$ and forces
+\[
+\langle \Dnum(G) \rangle \ge \frac{84{,}115}{16{,}384} \approx 5.133972
+\;>\;
+\frac{2{,}636{,}516}{531{,}441} \approx 4.961070
+\ge \langle \Dnum(D_h(G)) \rangle,
+\]
+a strict change of at most $-1{,}505{,}481{,}571 / 8{,}707{,}129{,}344 \approx -0.172902$ (a drop of at least $0.172902$).
+\item \emph{Unbounded additive drop and multiplicative collapse.} For every integer $r \ge 1$, let $k = 2^r$ and let $G_{k, r} = K_{k, r} \sqcup K_{1, kr}$ (undirected, or directed from the $k$-part to the $r$-part and outward from the star hub $h$), with label~$1$ on $K_{k, r}$ and label~$0$ on $K_{1, kr}$, so that $p_{G_{k, r}} = (1/2, 1/2)$. Then for every $r \ge 1$,
+\[
+\langle \Dnum(G_{2^r, r}) \rangle \ge (1 - e^{-1}) 2^r,
+\qquad
+\langle \Dnum(D_h(G_{2^r, r})) \rangle \le 2 \cdot 2^r e^{-r/72} + \max(r, 4).
+\]
+Consequently, as $r \to \infty$,
+\[
+\langle \Dnum(D_h(G_{2^r, r})) \rangle - \langle \Dnum(G_{2^r, r}) \rangle \longrightarrow -\infty
+\qquad\text{and}\qquad
+\frac{\langle \Dnum(D_h(G_{2^r, r})) \rangle}{\langle \Dnum(G_{2^r, r}) \rangle} \longrightarrow 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+Despite this unbounded failure of worst-case monotonicity, we prove that Conjecture~4.15 is true in a much stronger, pointwise, and quantitatively explicit form across every standard interpretation of the ensemble $\cG_n$: labeled or unlabeled, directed or undirected, loopless or looped, and for every finite alphabet size $q = |L| \ge 2$. Let $\cG_n$ denote any one of the four labeled graph ensembles on vertex set $[n] = \{1, \dots, n\}$, and let $\tcG_n = \cG_n / S_n$ denote the corresponding ensemble of unlabeled isomorphism classes, with $\tcU_n = \cU_n / S_n$ the subset of classes satisfying~\eqref{eq:conj415}. Define also the stricter pointwise subset
+\[
+\cU_n^{\mathrm{pt}} := \bigl\{ G \in \cG_n : \langle \Dnum(D_d(G)) \rangle > n \ge \langle \Dnum(G) \rangle \text{ for all } d \in V \bigr\} \subseteq \cU_n,
+\]
+and its unlabeled quotient $\tcU_n^{\mathrm{pt}} := \cU_n^{\mathrm{pt}} / S_n \subseteq \tcU_n$.
+
+\begin{theorem}[Quantitative Resolution of Conjecture~4.15 across All Eight Models]
+\label{thm:main}
+Fix any finite label set $L$ with $q = |L| \ge 2$, and set $p := q / (q + 1) \ge 2/3$. Consider any of the four graph models (undirected loopless, undirected looped, directed loopless, or directed looped). Define for $n \ge 2$ the explicit exponential tail functions
+\begin{align}
+B_{\mathrm{lab}}(n, q) &:= \binom{n}{2} e^{-\frac{1}{2} p^4 (n - 2)} + n e^{-\frac{1}{2} p^2 (n - 1)} + 2 q e^{-\frac{n(n - 1)}{64 (q + 1)^2}}, \label{eq:Blab} \\
+R_{\mathrm{aut}}(n, q) &:= 2 n^2 (q + 1)^{-(n - 2)/2}. \label{eq:Raut}
+\end{align}
+Then for every integer $n \ge 74$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item In the labeled ensemble $\cG_n$,
+\begin{equation}
+\label{eq:main-labeled}
+1 - \frac{|\cU_n|}{|\cG_n|}
+\;\le\;
+1 - \frac{|\cU_n^{\mathrm{pt}}|}{|\cG_n|}
+\;\le\;
+B_{\mathrm{lab}}(n, q).
+\end{equation}
+\item In the unlabeled isomorphism-class ensemble $\tcG_n$,
+\begin{equation}
+\label{eq:main-unlabeled}
+1 - \frac{|\tcU_n|}{|\tcG_n|}
+\;\le\;
+1 - \frac{|\tcU_n^{\mathrm{pt}}|}{|\tcG_n|}
+\;\le\;
+B_{\mathrm{lab}}(n, q) + R_{\mathrm{aut}}(n, q).
+\end{equation}
+\end{enumerate}
+In particular, $\lim_{n \to \infty} |\cU_n| / |\cG_n| = 1$ and $\lim_{n \to \infty} |\tcU_n| / |\tcG_n| = 1$ at an explicit exponential rate in all eight graph models, resolving Conjecture~4.15 of~\cite{CKNCG2022}.
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} with Corollary~4.12 of~\cite{CKNCG2022} immediately yields the biological implication sought in Section~4.4 of~\cite{CKNCG2022}, not only on average over $d \in V$, but simultaneously for every individual vertex duplication.
+
+\begin{corollary}[Pointwise Decrease of Distinguishability Deviation]
+\label{cor:deviation}
+Under the hypotheses of Theorem~\ref{thm:main}, for every $n \ge 74$, every graph $G \in \cU_n^{\mathrm{pt}}$ satisfies
+\[
+\Delta(D_d(G)) < \Delta(G) \qquad \text{for every } d \in V.
+\]
+Hence the fraction of $n$-vertex graphs (both labeled and unlabeled, in all four graph models) for which every single vertex duplication strictly decreases distinguishability deviation is at least $1 - B_{\mathrm{lab}}(n, q)$ in $\cG_n$ and at least $1 - B_{\mathrm{lab}}(n, q) - R_{\mathrm{aut}}(n, q)$ in $\tcG_n$.
+\end{corollary}
+
+Every headline result of this paper (Theorem~\ref{thm:counterexamples}(a)--(c), Theorem~\ref{thm:main}, Corollary~\ref{cor:deviation}, Corollary~4.12 of~\cite{CKNCG2022}, all supporting lemmas, and four concrete non-vacuity controls) is completely formalized end to end in Lean~4.33.1 (10,160 library lines across 7 files, 44/44 audited declarations depending strictly on standard axioms, zero \texttt{sorry}), as detailed in Section~\ref{sec:lean4}.
+
+\subsection{Overview of the proof}
+
+The proof circumvents the failure of coupling between $p_G$ and $p_{D_d(G)}$ entirely. Rather than trying to compare $\langle \Dnum(D_d(G)) \rangle$ and $\langle \Dnum(G) \rangle$ via a monotone coupling, we observe the elementary upper bound $\langle \Dnum(G) \rangle \le n$ and prove that for typical graphs $G$, the expected distinguishability of $D_d(G)$ lies strictly inside the open interval $(n, n+1]$ for \emph{every} vertex $d \in V$ simultaneously.
+
+The argument proceeds in four self-contained steps:
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Deterministic Typical-Graph Criterion (Section~\ref{sec:typical}).} For any pair $\{u, v\}$ of distinct vertices in $G' = D_d(G)$, the pairs of edges $\{(u, k), (v, k)\}$ running to external common out-neighbors $k \in C_{G'}(u, v)$ are pairwise edge-disjoint (Lemma~\ref{lem:disjoint}). Under random edge relabeling from $p_{G'}$, their label-collision events are mutually independent, bounding the indistinguishability probability of $\{u, v\}$ by $\gamma(G')^{|C_{G'}(u, v)|}$, where $\gamma(G') = \sum_{a \in L} p_{G'}(a)^2$. A deterministic vertex-deletion alteration inequality $\Dnum(H) \ge |V(H)| - |F(H)|$ (Lemma~\ref{lem:alteration}) then yields $\langle \Dnum(D_d(G)) \rangle \ge (n + 1) - \binom{n+1}{2} \gamma_0^{c_0}$, which strictly exceeds $n$ as soon as $\binom{n+1}{2} \gamma_0^{c_0} < 1$ (Proposition~\ref{prop:typical}).
+\item \emph{Hoeffding Concentration and Perturbation Stability (Section~\ref{sec:labeled}).} Under uniform sampling from $\cG_n$, edge slots are independent with presence probability $p = q/(q+1) \ge 2/3$. Hoeffding's inequality certifies with probability at least $1 - B_{\mathrm{lab}}(n, q)$ that all external common out-neighborhoods and non-loop out-degrees have size at least $c_0 = \lfloor \frac{1}{2} p^2 (n - 2) \rfloor$, and that all label frequencies stay within relative tolerance $1/8$ of $1/(q+1)$ (Lemma~\ref{lem:hoeffding}). Because duplicating any single vertex adds at most $2M/(n-1)$ edges out of $M$ slots (Lemma~\ref{lem:edge-inc}), the perturbed collision probability satisfies $\gamma(D_d(G)) \le 29/49 < 3/5$ uniformly over $d \in V$ for all $n \ge 49$ and $q \ge 2$ (Lemma~\ref{lem:gamma}). Exact nine-step induction verifies $\binom{n+1}{2}(3/5)^{c_0} < 1$ for all $n \ge 74$ (Lemma~\ref{lem:threshold}).
+\item \emph{Self-Contained Burnside Transfer and Asymmetry (Section~\ref{sec:unlabeled}).} To pass from labeled graphs $\cG_n$ to unlabeled isomorphism classes $\tcG_n = \cG_n / S_n$, we prove a three-line exact Burnside transfer inequality (Lemma~\ref{lem:burnside-transfer}) bounding the unlabeled failure fraction by the labeled failure fraction plus $\sum_{\pi \ne \mathrm{id}} |\Fix(\pi)| / |\cG_n|$. Counting moved edge slots yields a uniform orbit-deficit bound $M - c(\pi) \ge s(n - 2)/4$ for every permutation $\pi \in S_n$ moving $s \ge 2$ vertices across all four graph models (Lemma~\ref{lem:orbit-deficit}), giving the explicit asymmetry tail $R_{\mathrm{aut}}(n, q) = 2 n^2 (q + 1)^{-(n - 2)/2}$ for all $n \ge 16$ (Proposition~\ref{prop:asymmetry}).
+\item \emph{End-to-End Lean~4 Formalization and Exact Computational Verification (Section~\ref{sec:discussion}).} All headline theorems, supporting lemmas, and concrete controls are machine-checked end to end in Lean~4.33.1 (10,160 library lines, 44/44 standard-axiom declarations, zero \texttt{sorry}), alongside independent exact-rational and exact-integer checks of all small-order censuses, counterexamples, structural invariants, finite-$n$ threshold inequalities, Burnside orbit bounds for $n \le 7$, and random finite-$n$ pointwise certifications.
+\end{enumerate}
+
+\section{Preliminaries and Exact Graph Models}
+\label{sec:prelim}
+
+We adhere strictly to the definitions of Section~4 of Crawford-Kahrl, Nerem, Cummins, and Gedeon~\cite{CKNCG2022}. Fix a finite set of edge labels $L$ with $q := |L| \ge 2$. An \emph{edge-labeled graph} is a triple $G = (V, E, \ell)$ consisting of a finite vertex set $V$, an edge set $E$, and a labeling map $\ell : E \to L$. Following the convention adopted in Section~4.4 of~\cite{CKNCG2022} prior to Definition~4.14, we treat directed edges as ordered pairs $(u, v) \in V \times V$ and undirected edges as unordered pairs $\{u, v\}$ (with a self-loop at $u$ written $\{u, u\} = \{u\}$) so that every undirected edge receives a single independent label during random relabeling.
+
+\subsection{The eight graph models}
+
+For an integer $n \ge 2$, fix the labeled vertex set $V = [n] := \{1, \dots, n\}$. Each of the four labeled graph models is specified by its set $\cS$ of $M = |\cS|$ admissible \emph{edge slots}:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item \emph{Undirected loopless} ($\cG_n^{\mathrm{u}, 0}$): $\cS = \binom{[n]}{2}$, $M = \frac{n(n-1)}{2}$.
+\item \emph{Undirected looped} ($\cG_n^{\mathrm{u}, \circ}$): $\cS = \binom{[n]}{2} \cup \{\{i\} : i \in [n]\}$, $M = \frac{n(n+1)}{2}$.
+\item \emph{Directed loopless} ($\cG_n^{\mathrm{d}, 0}$): $\cS = \{(i, j) \in [n]^2 : i \ne j\}$, $M = n(n-1)$.
+\item \emph{Directed looped} ($\cG_n^{\mathrm{d}, \circ}$): $\cS = [n]^2$, $M = n^2$.
+\end{enumerate}
+A graph $G \in \cG_n$ is uniquely encoded by a map $\sigma_G : \cS \to L \cup \{\varnothing\}$, where $\sigma_G(e) = \varnothing$ means $e \notin E$ and $\sigma_G(e) = a \in L$ means $e \in E$ with $\ell(e) = a$. Hence $|\cG_n| = (q + 1)^M$, and under the uniform measure $\Unif(\cG_n)$ the slot variables $\{\sigma_G(e)\}_{e \in \cS}$ are independent and uniformly distributed on $L \cup \{\varnothing\}$. In particular, each edge slot is occupied with probability
+\[
+p := \frac{q}{q + 1} \ge \frac{2}{3},
+\]
+and carries any fixed label $a \in L$ with probability $1 / (q + 1)$.
+
+The symmetric group $S_n$ acts on $\cG_n$ by relabeling vertices: for $\pi \in S_n$, the graph $\pi \cdot G$ has edge $(\pi(u), \pi(v))$ (or $\{\pi(u), \pi(v)\}$) with label $a$ if and only if $G$ has edge $(u, v)$ (or $\{u, v\}$) with label $a$. The four corresponding \emph{unlabeled graph models} are the quotient sets $\tcG_n := \cG_n / S_n$ of label-preserving isomorphism classes. Together, the four labeled ensembles $\cG_n$ and four unlabeled ensembles $\tcG_n$ form the eight graph models of Theorem~\ref{thm:main}.
+
+\subsection{Vertex duplication and edge-count increment}
+
+Following Definition~4.6 of~\cite{CKNCG2022}, given $G = (V, E, \ell)$ and a vertex $d \in V$, the \emph{vertex duplication} $D_d(G) = (V', E', \ell')$ has vertex set $V' := V \cup \{d'\}$ (where $d' \notin V$ is a fresh vertex) and edges defined as follows:
+\begin{itemize}[leftmargin=1.8em]
+\item In the directed models, $(i, j) \in E'$ with $\ell'(i, j) = a$ if and only if either (1) $(i, j) \in E$ with $\ell(i, j) = a$; (2) $j = d'$ and $(i, d) \in E$ with $\ell(i, d) = a$; (3) $i = d'$ and $(d, j) \in E$ with $\ell(d, j) = a$; or (4) $i = j = d'$ and $(d, d) \in E$ with $\ell(d, d) = a$. Notice that a self-loop $(d, d) \in E$ generates three new directed edges: $(d, d')$, $(d', d)$, and $(d', d')$, all carrying label $\ell(d, d)$.
+\item In the undirected models (under the unordered-pair convention of Section~4.4 of~\cite{CKNCG2022}, equivalently taking symmetric pairs in Definition~4.6), $E'$ consists of all edges of $E$ with their original labels, one edge $\{u, d'\}$ of label $\ell(\{u, d\})$ for each non-loop edge $\{u, d\} \in E$ ($u \ne d$), and, if the self-loop $\{d\} \in E$ is present, two new edges $\{d, d'\}$ and $\{d'\}$ both of label $\ell(\{d\})$.
+\end{itemize}
+In all four models, $D_d(G)$ stays within the same graph class (loopless stays loopless; looped stays looped; undirected stays undirected; directed stays directed), and the number of added edges $\Delta_d(G) := |E'| - |E|$ satisfies a uniform linear-over-quadratic bound.
+
+\begin{lemma}[Uniform Edge-Increment Bound]
+\label{lem:edge-inc}
+For every integer $n \ge 2$, every graph $G \in \cG_n$ in any of the four models with $M$ edge slots, and every vertex $d \in V$,
+\begin{equation}
+\label{eq:edge-inc}
+0 \;\le\; \frac{\Delta_d(G)}{M} \;\le\; \frac{2}{n - 1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We check the maximum possible value $\Delta_d^{\max}$ of $\Delta_d(G)$ in each of the four models:
+\begin{itemize}[leftmargin=1.8em]
+\item Undirected loopless: $\Delta_d(G) \le n - 1$ and $M = n(n-1)/2$, so $\Delta_d(G)/M \le 2/n < 2/(n-1)$.
+\item Undirected looped: $\Delta_d(G) \le (n - 1) + 2 = n + 1$ and $M = n(n+1)/2$, so $\Delta_d(G)/M \le 2/n < 2/(n-1)$.
+\item Directed loopless: $\Delta_d(G) \le 2(n - 1)$ and $M = n(n - 1)$, so $\Delta_d(G)/M \le 2/n < 2/(n-1)$.
+\item Directed looped: $\Delta_d(G) \le 2(n - 1) + 3 = 2n + 1$ and $M = n^2$. Since $(2n + 1)(n - 1) = 2n^2 - n - 1 < 2n^2$ for all $n \ge 1$, we have $(2n + 1)/n^2 < 2/(n - 1)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Distinguishability, expected distinguishability, and disjoint unions}
+
+Following Definitions~4.7, 4.11, and~4.13 of~\cite{CKNCG2022}, two distinct vertices $u, v \in V$ of $G = (V, E, \ell)$ are \emph{distinguishable} if there exists a vertex $k \in V$ (possibly $k \in \{u, v\}$ if self-loops are present) such that either:
+\begin{itemize}[leftmargin=1.8em]
+\item in the undirected case, $\{u, k\}, \{v, k\} \in E$ and $\ell(\{u, k\}) \ne \ell(\{v, k\})$; or
+\item in the directed case, either $(u, k), (v, k) \in E$ with $\ell(u, k) \ne \ell(v, k)$, or $(k, u), (k, v) \in E$ with $\ell(k, u) \ne \ell(k, v)$.
+\end{itemize}
+A subset $U \subseteq V$ is \emph{distinguishable} if every pair of distinct vertices in $U$ is distinguishable. The \emph{distinguishability} $\Dnum(G)$ is the maximum cardinality of a distinguishable subset $U \subseteq V$, i.e., the clique number $\omega(\cD(G))$ of the undirected distinguishability graph $\cD(G)$ on $V$ whose edges are the distinguishable pairs. Since every singleton $\{v\} \subseteq V$ is vacuously distinguishable, every graph with $|V| \ge 1$ satisfies
+\begin{equation}
+\label{eq:D-range}
+1 \;\le\; \Dnum(G) \;\le\; |V|.
+\end{equation}
+Moreover, if $G = H_1 \sqcup H_2$ is a vertex-disjoint union of two edge-labeled graphs, no vertex of $H_1$ shares a neighbor with any vertex of $H_2$, so $\cD(H_1 \sqcup H_2) = \cD(H_1) \sqcup \cD(H_2)$ and therefore
+\begin{equation}
+\label{eq:disjoint-union}
+\Dnum(H_1 \sqcup H_2) = \max\bigl(\Dnum(H_1),\, \Dnum(H_2)\bigr).
+\end{equation}
+
+For any graph $G = (V, E, \ell)$ with $E \ne \emptyset$, its empirical edge-label distribution is
+\[
+p_G(a) := \frac{|\{e \in E : \ell(e) = a\}|}{|E|} \qquad (a \in L).
+\]
+Let $P_G$ denote the product probability measure on the set $L^E$ of all edge-label maps $\ell_r : E \to L$, given by $P_G(\ell_r) := \prod_{e \in E} p_G(\ell_r(e))$, and write $G_r := (V, E, \ell_r)$. By Definition~4.14 of~\cite{CKNCG2022}, the \emph{expected distinguishability} of $G$ is
+\begin{equation}
+\label{eq:expD}
+\langle \Dnum(G) \rangle := \sum_{\ell_r \in L^E} P_G(\ell_r)\, \Dnum(G_r).
+\end{equation}
+When $E = \emptyset$, there is a unique (empty) labeling map and $\Dnum(G) = 1$, so we set $\langle \Dnum(G) \rangle := 1$; duplicating any vertex of an edgeless graph produces an edgeless graph with $\langle \Dnum(D_d(G)) \rangle = 1$, so the edgeless graph has zero average change and does not belong to $\cU_n$. (Excluding edgeless graphs from $\cG_n$ changes $|\cG_n|$ by $1$ out of $(q+1)^M$ and does not affect any bound below.) Note finally that both $\Dnum(G)$ and $\langle \Dnum(G) \rangle$, as well as the vertex-averaged condition~\eqref{eq:conj415}, depend only on the isomorphism class of $G$, so $\cU_n$ and $\cU_n^{\mathrm{pt}}$ are $S_n$-invariant.
+
+\section{Small-Order Censuses and Counterexamples to Variable-\texorpdfstring{$p_G$}{p\_G} Monotonicity}
+\label{sec:counterexamples}
+
+Before proving Conjecture~4.15, we examine why the fixed-probability monotonicity of Lemma~B.1 in~\cite{CKNCG2022} cannot be directly upgraded to the graph-dependent distribution $p_G$.
+
+\subsection{Exact small-order censuses}
+
+For $q = 2$ and small orders $n \in \{2, 3, 4\}$, we enumerated every graph in $\cG_n$ and evaluated $\langle \Dnum(G) \rangle$ and $\langle \Dnum(D_d(G)) \rangle$ over exact rationals (\texttt{fractions.Fraction}), alongside both Corollary~4.12 and fixed-probability Lemma~B.1 (at $p = (1/2, 1/2)$). The results are summarized in Table~\ref{tab:census}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact-rational censuses for $q = 2$ across small orders and graph models. Here $|\cU_n|/|\cG_n|$ is the labeled fraction satisfying~\eqref{eq:conj415}, $|\cG_n \setminus \cU_n|$ is the failure count, $N_{\mathrm{neg}}^{(1)}$ is the number of labeled graphs with at least one vertex $d$ obeying $\langle \Dnum(D_d(G)) \rangle < \langle \Dnum(G) \rangle$, and $|\tcU_n|/|\tcG_n|$ is the corresponding unlabeled isomorphism-class fraction.}
+\label{tab:census}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model ($q = 2$) & $M$ & $|\cU_n| / |\cG_n|$ & $|\cG_n \setminus \cU_n|$ & $N_{\mathrm{neg}}^{(1)}$ & $|\tcU_n| / |\tcG_n|$ \\
+\midrule
+$n = 2$, undirected loopless & $1$ & $0 / 3$ & $3$ & $0$ & $0 / 3$ \\
+$n = 2$, undirected looped & $3$ & $12 / 27$ & $15$ & $0$ & $7 / 18$ \\
+$n = 2$, directed loopless & $2$ & $2 / 9$ & $7$ & $0$ & $1 / 6$ \\
+$n = 2$, directed looped & $4$ & $50 / 81$ & $31$ & $0$ & $26 / 45$ \\
+$n = 3$, undirected loopless & $3$ & $12 / 27$ & $15$ & $0$ & $3 / 10$ \\
+$n = 3$, undirected looped & $6$ & $602 / 729$ & $127$ & $36$ & $126 / 165$ \\
+$n = 3$, directed loopless & $6$ & $602 / 729$ & $127$ & $0$ & $107 / 138$ \\
+$n = 4$, undirected loopless & $6$ & $602 / 729$ & $127$ & $72$ & $45 / 66$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In every model in Table~\ref{tab:census}, a graph $G$ belongs to $\cU_n$ if and only if $G$ uses at least two distinct edge labels; the failing graphs are precisely the edgeless graph and the $2(2^M - 1)$ nonempty monochromatic graphs, totaling $2^{M+1} - 1$ (for instance, $15/27$ at $n = 3$ undirected loopless). Crucially, however, even at $n = 3$ (undirected looped, $36$ graphs) and $n = 4$ (undirected loopless, $72$ graphs), individual vertex duplications already violate monotonicity and strictly decrease $\langle \Dnum \rangle$.
+
+\subsection{Proof of Theorem~\ref{thm:counterexamples}}
+
+We now prove all three parts of Theorem~\ref{thm:counterexamples}. Figure~\ref{fig:schematics}(a) illustrates the minimal four-vertex mechanism of part~(a).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  vtx/.style={circle,draw=black,fill=white,inner sep=1.6pt,font=\footnotesize,minimum size=16pt},
+  e0/.style={line width=1.1pt,draw=blue!70!black},
+  e1/.style={line width=1.2pt,draw=red!75!black,dashed},
+  e0new/.style={line width=1.1pt,draw=blue!70!black,dotted},
+  >=Stealth
+]
+% Panel (a): Minimal paw counterexample
+\begin{scope}[xshift=0cm,yshift=0cm]
+  \node[font=\small\bfseries] at (2.45, 2.55) {(a) Minimal paw witness ($G_{\mathrm{paw}} \to D_0(G_{\mathrm{paw}})$)};
+  % G_paw
+  \node[vtx] (p0) at (0.0, 0.85) {$0$};
+  \node[vtx] (p3) at (1.05, 0.85) {$3$};
+  \node[vtx] (p1) at (1.85, 1.55) {$1$};
+  \node[vtx] (p2) at (1.85, 0.15) {$2$};
+  \draw[e0] (p0) -- node[above,font=\scriptsize,blue!70!black]{$0$} (p3);
+  \draw[e0] (p1) -- node[above left=-1pt,font=\scriptsize,blue!70!black]{$0$} (p3);
+  \draw[e0] (p1) -- node[right,font=\scriptsize,blue!70!black]{$0$} (p2);
+  \draw[e1] (p2) -- node[below left=-1pt,font=\scriptsize,red!75!black]{$1$} (p3);
+  \node[font=\scriptsize,align=center] at (1.0, -0.55) {$p_G = (\tfrac{3}{4},\tfrac{1}{4})$\\$\langle \Dnum(G)\rangle = \tfrac{215}{128}$};
+
+  % Arrow
+  \draw[->,thick] (2.25, 0.85) -- node[above,font=\scriptsize]{$D_0$} (2.85, 0.85);
+
+  % D_0(G_paw)
+  \node[vtx] (q0) at (3.35, 1.50) {$0$};
+  \node[vtx,fill=gray!18] (q0p) at (3.35, 0.20) {$0'$};
+  \node[vtx] (q3) at (4.45, 0.85) {$3$};
+  \node[vtx] (q1) at (5.25, 1.55) {$1$};
+  \node[vtx] (q2) at (5.25, 0.15) {$2$};
+  \draw[e0] (q0) -- node[above right=-1pt,font=\scriptsize,blue!70!black]{$0$} (q3);
+  \draw[e0new] (q0p) -- node[below right=-1pt,font=\scriptsize,blue!70!black]{$0$} (q3);
+  \draw[e0] (q1) -- node[above left=-1pt,font=\scriptsize,blue!70!black]{$0$} (q3);
+  \draw[e0] (q1) -- node[right,font=\scriptsize,blue!70!black]{$0$} (q2);
+  \draw[e1] (q2) -- node[below left=-1pt,font=\scriptsize,red!75!black]{$1$} (q3);
+  \node[font=\scriptsize,align=center] at (4.35, -0.55) {$p_{D_0} = (\tfrac{4}{5},\tfrac{1}{5})$\\$\langle \Dnum(D_0(G))\rangle = \tfrac{209}{125}$};
+\end{scope}
+
+% Panel (b): Pairwise edge-disjoint distinguishing pairs
+\begin{scope}[xshift=7.45cm,yshift=0cm]
+  \node[font=\small\bfseries] at (2.85, 2.55) {(b) Edge-disjoint distinguishing pairs in $G'$};
+  \node[vtx] (u) at (0.6, 1.65) {$u$};
+  \node[vtx] (v) at (0.6, 0.05) {$v$};
+  \node[vtx] (k1) at (3.4, 2.0) {$k_1$};
+  \node[vtx] (k2) at (3.4, 1.1) {$k_2$};
+  \node[font=\small] at (3.4, 0.45) {$\vdots$};
+  \node[vtx] (kc) at (3.4, -0.25) {$k_c$};
+  \draw[->,thick,blue!70!black] (u) -- (k1);
+  \draw[->,thick,blue!70!black] (v) -- (k1);
+  \draw[->,thick,teal!70!black] (u) -- (k2);
+  \draw[->,thick,teal!70!black] (v) -- (k2);
+  \draw[->,thick,purple!75!black] (u) -- (kc);
+  \draw[->,thick,purple!75!black] (v) -- (kc);
+  \draw[dashed,rounded corners,gray] (2.85, -0.7) rectangle (4.05, 2.38);
+  \node[font=\scriptsize,align=center,anchor=west] at (4.15, 0.85) {$k_j \in C_{G'}(u,v)$\\[2pt]$2c$ distinct edges\\[2pt]independent collisions\\[2pt]$\Prb(\text{indist.}) \le \gamma(G')^c$};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Minimal four-vertex paw graph $G_{\mathrm{paw}}$ where duplicating leaf~$0$ shifts $p_G = (3/4, 1/4)$ to $p_{D_0(G)} = (4/5, 1/5)$ and strictly lowers expected distinguishability from $215/128$ to $209/125$. Solid blue edges carry label~$0$, the dashed red edge carries label~$1$, and the dotted blue edge is created by duplication. (b) Mechanism of Lemma~\ref{lem:disjoint}: for any distinct $u, v \in V'$ and external common out-neighbors $k_1, \dots, k_c \in C_{G'}(u, v)$, the edge pairs $\{(u, k_j), (v, k_j)\}$ are pairwise edge-disjoint, making their label-collision events mutually independent.}
+\label{fig:schematics}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counterexamples}]
+\textbf{Part (a).} Consider the undirected loopless paw graph $G_{\mathrm{paw}}$ on $V = \{0, 1, 2, 3\}$ with edge set $E = \{\{0, 3\}, \{1, 2\}, \{1, 3\}, \{2, 3\}\}$ and labels $\ell(\{0, 3\}) = \ell(\{1, 2\}) = \ell(\{1, 3\}) = 0$, $\ell(\{2, 3\}) = 1$, so that $p_{G_{\mathrm{paw}}} = (3/4, 1/4)$. Duplicating vertex~$0$ adds the single edge $\{0', 3\}$ of label~$0$, shifting $p_{D_0(G_{\mathrm{paw}})} = (4/5, 1/5)$.
+
+We claim that for every binary relabeling $\ell_r : E \to \{0, 1\}$ of $G_{\mathrm{paw}}$ (and every binary relabeling $\ell'_s : E' \to \{0, 1\}$ of $D_0(G_{\mathrm{paw}})$), the distinguishability equals $1$ if $\ell_r$ is constant and equals $2$ otherwise. Indeed, since $G_{\mathrm{paw}}$ and $D_0(G_{\mathrm{paw}})$ are connected and have no isolated edges, whenever two distinct labels appear there exist two incident edges with different labels, whose non-shared endpoints are distinguishable, giving $\Dnum \ge 2$. Conversely, no distinguishable triple can exist with $|L| = 2$:
+\begin{itemize}[leftmargin=1.8em]
+\item Vertex~$3$ has no common neighbor with $0$ or $0'$, so any distinguishable triple containing $3$ must be $\{1, 2, 3\}$. Distinguishing all three pairs in $\{1, 2, 3\}$ requires the three triangle edges $\{1, 2\}, \{1, 3\}, \{2, 3\}$ to carry pairwise distinct labels, impossible when $|L| = 2$.
+\item Any distinguishable triple contained in $\{0, 0', 1, 2\}$ must contain at least one vertex $x \in \{0, 0'\}$. Because $x$ is adjacent only to~$3$, distinguishing $x$ from both remaining vertices $y, z$ of the triple forces $\ell'(\{y, 3\}) = \ell'(\{z, 3\}) \ne \ell'(\{x, 3\})$. If $\{y, z\} = \{1, 2\}$, then $y$ and $z$ are distinguishable only if they have another common neighbor besides~$3$, which they do not; if one of $y, z$ lies in $\{0, 0'\}$, then $y$ and $z$ again have only $3$ as a common neighbor and carry identical labels to~$3$, contradiction.
+\end{itemize}
+Therefore $\Dnum(G_r) = 2 - \mathbf{1}_{\ell_r \text{ constant}}$ on $G_{\mathrm{paw}}$ and $\Dnum(G'_s) = 2 - \mathbf{1}_{\ell'_s \text{ constant}}$ on $D_0(G_{\mathrm{paw}})$, whence
+\begin{align*}
+\langle \Dnum(G_{\mathrm{paw}}) \rangle &= 2 - \left(\frac{3}{4}\right)^4 - \left(\frac{1}{4}\right)^4 = 2 - \frac{41}{128} = \frac{215}{128}, \\
+\langle \Dnum(D_0(G_{\mathrm{paw}})) \rangle &= 2 - \left(\frac{4}{5}\right)^5 - \left(\frac{1}{5}\right)^5 = 2 - \frac{41}{125} = \frac{209}{125},
+\end{align*}
+giving a strict decrease of $\frac{209}{125} - \frac{215}{128} = -\frac{123}{16000} = -0.0076875$. For the directed paw graph with edges $(0, 3), (1, 3), (2, 3), (1, 2)$ and labels $(0, 0, 0, 1)$, vertex~$3$ shares no common out-neighbor or in-neighbor with $0, 0'$, or~$1$ (while if all edges into~$3$ share one label and $\ell(1, 2)$ differs, $k = 1$ distinguishes~$2$ and~$3$ as a common in-neighbor, ensuring $\Dnum \ge 2$), and any distinguishable pair inside $\{0, 0', 1, 2\}$ is distinguished solely via the common out-neighbor~$3$, so the exact same dichotomies and rational values $215/128 \to 209/125$ hold. For the three-vertex undirected looped witness $V = \{0, 1, 2\}$, $E = \{\{1\}, \{2\}, \{0, 2\}, \{1, 2\}\}$ with labels $(0, 0, 0, 1)$, duplicating~$0$ adds $\{0', 2\}$ with label~$0$; direct enumeration of all $2^4 = 16$ and $2^5 = 32$ binary relabelings (with weight-sum vectors $[1, 8, 14, 8, 1]$ and $[1, 10, 23, 23, 10, 1]$) yields $\langle \Dnum(G) \rangle = 7/4$ and $\langle \Dnum(D_0(G)) \rangle = 1093/625$, a drop of $-3/2500$.
+
+\medskip
+\noindent\textbf{Part (b).} Let $G := K_6 \sqcup K_{1, 45} \sqcup 30 K_2$ ($112$ vertices, $90$ edges) in the undirected loopless model, with label~$0$ on all $45$ edges of the star $K_{1, 45}$ and label~$1$ on all $15 + 30 = 45$ edges of $K_6 \sqcup 30 K_2$. Then $p_G = (1/2, 1/2)$. Duplicating the hub $h$ of $K_{1, 45}$ produces $D_h(G) = K_6 \sqcup K_{2, 45} \sqcup 30 K_2$, with $90$ edges of label~$0$ and $45$ edges of label~$1$, so $p_{D_h(G)} = (2/3, 1/3)$.
+
+Under any binary relabeling, every $K_2$ component satisfies $\Dnum(K_2) = 1$ (its two endpoints have no common neighbor). On $K_{2, 45}$ with bipartition $A = \{h, h'\}$ and $B$ ($|B| = 45$), no vertex of $A$ shares a common neighbor with any vertex of $B$. Inside $A$, any distinguishable subset has size at most $|A| = 2$; inside $B$, each vertex $b \in B$ has only two incident edges $\{b, h\}$ and $\{b, h'\}$, encoding a binary pair in $\{0, 1\}^2$, so by the pigeonhole principle at most $2^2 = 4$ vertices in $B$ can be pairwise distinguishable. Thus $\Dnum(K_{2, 45}) \le \max(2, 4) = 4$ for every binary relabeling. By the disjoint-union identity~\eqref{eq:disjoint-union},
+\[
+\Dnum(G_r) \ge \Dnum(K_6, \ell_r|_{K_6}), \qquad
+\Dnum(D_h(G)_s) \le \max\bigl(\Dnum(K_6, \ell'_s|_{K_6}),\, 4\bigr).
+\]
+Summing over all $2^{15} = 32{,}768$ binary relabelings of $K_6$ in exact rational arithmetic (verified by the companion script in Section~\ref{sec:discussion}) yields
+\[
+\E_{1/2}\bigl[\Dnum(K_6)\bigr] = \frac{84{,}115}{16{,}384} \approx 5.133972,
+\qquad
+\E_{1/3}\bigl[\max(\Dnum(K_6), 4)\bigr] = \frac{2{,}636{,}516}{531{,}441} \approx 4.961070,
+\]
+and hence
+\[
+\langle \Dnum(D_h(G)) \rangle - \langle \Dnum(G) \rangle
+\;\le\;
+\frac{2{,}636{,}516}{531{,}441} - \frac{84{,}115}{16{,}384}
+\;=\;
+-\frac{1{,}505{,}481{,}571}{8{,}707{,}129{,}344} \approx -0.172902 < 0.
+\]
+
+\medskip
+\noindent\textbf{Part (c).} Fix $r \ge 1$, set $k := 2^r$, and let $G_{k, r} = K_{k, r} \sqcup K_{1, kr}$ (undirected loopless; or directed loopless with all edges of $K_{k, r}$ oriented from the $k$-vertex part $A$ to the $r$-vertex part $B$ and all edges of $K_{1, kr}$ oriented outward from the hub $h$). Label all $kr$ edges of $K_{k, r}$ by~$1$ and all $kr$ edges of $K_{1, kr}$ by~$0$. Then $|E(G_{k, r})| = 2kr$ with $p_{G_{k, r}} = (1/2, 1/2)$, while duplicating the hub $h$ yields $D_h(G_{k, r}) = K_{k, r} \sqcup K_{2, kr}$ with $2kr$ edges of label~$0$ and $kr$ edges of label~$1$, so $p_{D_h(G_{k, r})} = (2/3, 1/3)$.
+
+Under any binary relabeling of $K_{k, r}$ (undirected or $A \to B$ directed), bipartiteness prevents any vertex of $A$ from sharing a common neighbor (or common predecessor/successor) with any vertex of $B$. Two vertices $a_1, a_2 \in A$ are distinguishable if and only if their label vectors $(\ell(a_1, b))_{b \in B}$ and $(\ell(a_2, b))_{b \in B}$ in $\{0, 1\}^r$ differ in at least one coordinate. Hence the maximum size $D_A$ of a distinguishable subset inside $A$ equals the exact number of distinct vectors in $\{0, 1\}^r$ appearing among the $k$ rows of the $k \times r$ label matrix. Meanwhile, any distinguishable subset inside $B$ has size at most $r$, and by the same pigeonhole argument as in part~(b), $\Dnum(K_{2, kr}) \le \max(2, 4) = 4$ under every relabeling. By~\eqref{eq:disjoint-union},
+\begin{equation}
+\label{eq:bipartite-sandwich}
+D_A \;\le\; \Dnum(G_{k, r}, \ell_r), \qquad
+\Dnum(D_h(G_{k, r}), \ell'_s) \;=\; \max\bigl(D_A,\, D_B,\, \Dnum(K_{2, kr})\bigr) \;\le\; D_A + \max(r, 4).
+\end{equation}
+Under i.i.d.\ $\mathrm{Bernoulli}(p)$ edge labels, the $k$ rows of the label matrix are independent draws from $\mathrm{Bernoulli}(p)^{\otimes r}$. A fixed binary vector $x \in \{0, 1\}^r$ of Hamming weight $j$ occurs in a given row with probability $w_j(p) := p^j (1 - p)^{r - j}$, so it appears in at least one of the $k$ rows with probability $1 - (1 - w_j(p))^k$. Summing over all $2^r$ vectors by linearity of expectation gives the exact closed-form identity
+\begin{equation}
+\label{eq:DA-closed}
+\E_p[D_A] \;=\; \sum_{j = 0}^r \binom{r}{j} \Bigl(1 - \bigl(1 - p^j (1 - p)^{r - j}\bigr)^k\Bigr).
+\end{equation}
+At $p = 1/2$, we have $w_j(1/2) = 2^{-r} = 1/k$ for every $j$, and since $(1 - 1/k)^k \le e^{-1}$ for all $k \ge 1$,
+\[
+\langle \Dnum(G_{2^r, r}) \rangle \;\ge\; \E_{1/2}[D_A] \;=\; 2^r \Bigl(1 - \bigl(1 - 2^{-r}\bigr)^{2^r}\Bigr) \;\ge\; (1 - e^{-1}) 2^r.
+\]
+At $p = 1/3$, split the sum~\eqref{eq:DA-closed} at the midpoint $j = \frac{5}{12} r$ between $\frac{1}{3} r$ and $\frac{1}{2} r$:
+\begin{itemize}[leftmargin=1.8em]
+\item For $j \le \frac{5}{12} r$, bound $1 - (1 - w_j(1/3))^k \le 1$. By Hoeffding's inequality~\cite{Hoeffding1963} applied to $\Bin(r, 1/2)$ with deviation $t = \frac{1}{12} r$,
+\[
+\sum_{j \le \frac{5}{12} r} \binom{r}{j}
+\;=\; 2^r\, \Prb\Bigl(\Bin(r, \tfrac{1}{2}) \le \tfrac{5}{12} r\Bigr)
+\;\le\; 2^r \exp\left(-2 r \left(\tfrac{1}{12}\right)^2\right)
+\;=\; 2^r e^{-r / 72}.
+\]
+\item For $j > \frac{5}{12} r$, apply Bernoulli's inequality $1 - (1 - w_j(1/3))^k \le k w_j(1/3) = 2^r (1/3)^j (2/3)^{r - j}$. By Hoeffding's inequality applied to $\Bin(r, 1/3)$ with deviation $t = \frac{1}{12} r$,
+\[
+\sum_{j > \frac{5}{12} r} \binom{r}{j} k w_j\left(\tfrac{1}{3}\right)
+\;=\; 2^r\, \Prb\Bigl(\Bin(r, \tfrac{1}{3}) > \tfrac{5}{12} r\Bigr)
+\;\le\; 2^r \exp\left(-2 r \left(\tfrac{1}{12}\right)^2\right)
+\;=\; 2^r e^{-r / 72}.
+\]
+\end{itemize}
+Combining both sums with~\eqref{eq:bipartite-sandwich} gives $\langle \Dnum(D_h(G_{2^r, r})) \rangle \le 2 \cdot 2^r e^{-r/72} + \max(r, 4)$. Dividing by $(1 - e^{-1}) 2^r$ sends the ratio to $0$ as $r \to \infty$, while the additive difference satisfies
+\[
+\langle \Dnum(D_h(G_{2^r, r})) \rangle - \langle \Dnum(G_{2^r, r}) \rangle
+\;\le\; -\bigl(1 - e^{-1} - 2 e^{-r/72}\bigr) 2^r + \max(r, 4)
+\;\xrightarrow{r \to \infty}\; -\infty. \qedhere
+\]
+\end{proof}
+
+Table~\ref{tab:bipartite} displays exact numerical evaluations of~\eqref{eq:DA-closed} for moderate values of $r$, showing that strict collapse already sets in at $r = 6$ ($k = 64$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational bounds from~\eqref{eq:bipartite-sandwich}--\eqref{eq:DA-closed} on the balanced bipartite collapse family $G_{2^r, r} = K_{2^r, r} \sqcup K_{1, r 2^r}$ (undirected and directed, $p_G = (1/2, 1/2) \to p_{D_h(G)} = (2/3, 1/3)$).}
+\label{tab:bipartite}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$r$ & $k = 2^r$ & Lower bound $\E_{1/2}[D_A]$ & Upper bound $\E_{1/3}[D_A] + \max(r, 4)$ & Certified drop $\le$ \\
+\midrule
+$6$ & $64$ & $40.641$ & $39.667$ & $-0.974$ \\
+$8$ & $256$ & $162.007$ & $134.897$ & $-27.111$ \\
+$10$ & $1{,}024$ & $647.475$ & $490.445$ & $-157.031$ \\
+$12$ & $4{,}096$ & $2{,}589.350$ & $1{,}835.365$ & $-753.985$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Deterministic Typical-Graph Criterion}
+\label{sec:typical}
+
+We now turn to the positive proof of Conjecture~4.15. Fix any of the four graph models (undirected/directed $\times$ loopless/looped) and any finite alphabet $L$ of size $q \ge 2$. For a graph $G = (V, E, \ell)$ and a vertex $v \in V$, define its \emph{non-loop out-neighborhood}
+\[
+N^+_{\mathrm{nl}}(v; G) :=
+\begin{cases}
+\{k \in V \setminus \{v\} : \{v, k\} \in E\} & \text{if } G \text{ is undirected}, \\
+\{k \in V \setminus \{v\} : (v, k) \in E\} & \text{if } G \text{ is directed}.
+\end{cases}
+\]
+For any two distinct vertices $u, v \in V$, define their \emph{external common out-neighborhood}
+\[
+C_G(u, v) := \bigl(N^+_{\mathrm{nl}}(u; G) \cap N^+_{\mathrm{nl}}(v; G)\bigr) \setminus \{u, v\}.
+\]
+(Since $u \notin N^+_{\mathrm{nl}}(u; G)$ and $v \notin N^+_{\mathrm{nl}}(v; G)$, the exclusion of $\{u, v\}$ is automatic, and we write it explicitly to emphasize that every $k \in C_G(u, v)$ is distinct from both $u$ and $v$.) For any graph $H = (V_H, E_H, \ell_H)$ with $E_H \ne \emptyset$, define its \emph{empirical label collision probability}
+\begin{equation}
+\label{eq:gamma-def}
+\gamma(H) := \sum_{a \in L} p_H(a)^2 \in \left[\frac{1}{q}, 1\right].
+\end{equation}
+
+\begin{lemma}[Common-Neighbor Preservation and Pairwise Edge-Disjointness]
+\label{lem:disjoint}
+Let $G = (V, E, \ell)$ be a graph in any of the four models, fix $d \in V$, and let $G' = D_d(G) = (V', E', \ell')$ with $V' = V \cup \{d'\}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item \emph{Common-neighbor preservation.} Every unordered pair $\{u, v\} \in \binom{V'}{2}$ satisfies:
+\begin{align*}
+C_{G'}(u, v) &\supseteq C_G(u, v) && \text{if } u, v \in V, \\
+C_{G'}(u, d') &\supseteq C_G(u, d) && \text{if } u \in V \setminus \{d\}, \\
+C_{G'}(d, d') &= N^+_{\mathrm{nl}}(d; G) && \text{if } \{u, v\} = \{d, d'\}.
+\end{align*}
+\item \emph{Pairwise edge-disjointness.} Fix any distinct pair $\{u, v\} \in \binom{V'}{2}$. For each $k \in C_{G'}(u, v)$, let $e_1(k)$ denote the edge from $u$ to $k$ (i.e., $(u, k)$ in the directed models and $\{u, k\}$ in the undirected models) and let $e_2(k)$ denote the edge from $v$ to $k$ (i.e., $(v, k)$ or $\{v, k\}$). Then all $2 |C_{G'}(u, v)|$ edges
+\[
+\bigl\{ e_1(k),\, e_2(k) : k \in C_{G'}(u, v) \bigr\} \subseteq E'
+\]
+are pairwise distinct elements of $E'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Part (a).} For $u, v \in V$ and any $k \in C_G(u, v)$, we have $k \in V \setminus \{u, v\}$ with edges from $u$ to $k$ and from $v$ to $k$ in $E$, which remain present in $E'$, so $k \in C_{G'}(u, v)$. (In fact, $C_{G'}(u, v)$ also gains $d'$ whenever $d \in C_G(u, v)$.)
+
+For $u \in V \setminus \{d\}$ and any $k \in C_G(u, d)$, we have $k \in V \setminus \{u, d\} \subseteq V' \setminus \{u, d'\}$. The edge from $u$ to $k$ lies in $E \subseteq E'$, and the edge from $d$ to $k$ in $E$ induces the edge from $d'$ to $k$ in $E'$ by Definition~4.6 of~\cite{CKNCG2022}. Thus $k \in C_{G'}(u, d')$.
+
+For $\{u, v\} = \{d, d'\}$, any $k \in N^+_{\mathrm{nl}}(d; G)$ lies in $V \setminus \{d\} = V' \setminus \{d, d'\}$ and has an edge from $d$ to $k$ in $E$, hence edges from both $d$ and $d'$ to $k$ in $E'$, giving $k \in C_{G'}(d, d')$. Conversely, any $k \in C_{G'}(d, d')$ satisfies $k \in V' \setminus \{d, d'\} = V \setminus \{d\}$ and has an edge from $d$ to $k$ in $E'$, which must already belong to $E$, so $k \in N^+_{\mathrm{nl}}(d; G)$. Notice that self-loops at $d$ or edges between $d$ and $d'$ never enter $C_{G'}(d, d')$.
+
+\medskip
+\noindent\textbf{Part (b).} Fix distinct $u, v \in V'$ (covering all three pair types above). First, for any fixed $k \in C_{G'}(u, v)$, we have $e_1(k) \ne e_2(k)$: in the directed models their tails $u \ne v$ differ, and in the undirected models $\{u, k\} = \{v, k\}$ with $k \notin \{u, v\}$ would force $u = v$, contradiction.
+
+Second, let $k_1, k_2 \in C_{G'}(u, v)$ with $k_1 \ne k_2$. We verify $\{e_1(k_1), e_2(k_1)\} \cap \{e_1(k_2), e_2(k_2)\} = \emptyset$. In the directed models, every edge in $\{e_1(k_1), e_2(k_1)\}$ has head $k_1$, whereas every edge in $\{e_1(k_2), e_2(k_2)\}$ has head $k_2 \ne k_1$. In the undirected models, suppose for contradiction that $\{x, k_1\} = \{y, k_2\}$ for some $x, y \in \{u, v\}$. Since $k_1 \ne k_2$, membership $k_1 \in \{y, k_2\}$ forces $k_1 = y \in \{u, v\}$, contradicting $k_1 \in C_{G'}(u, v) \subseteq V' \setminus \{u, v\}$. Thus all $2 |C_{G'}(u, v)|$ edges are pairwise distinct.
+\end{proof}
+
+Next we relate $\Dnum(H)$ to the number of indistinguishable vertex pairs via the probabilistic alteration method~\cite{AlonSpencer2016}.
+
+\begin{lemma}[Vertex-Deletion Alteration Inequality]
+\label{lem:alteration}
+For every edge-labeled graph $H = (V_H, E_H, \ell_H)$ with $|V_H| \ge 1$, let
+\[
+F(H) := \Bigl\{ \{u, v\} \in \binom{V_H}{2} : u \text{ and } v \text{ are indistinguishable in } H \Bigr\}
+\]
+denote its set of indistinguishable unordered vertex pairs. Then
+\begin{equation}
+\label{eq:alteration}
+\Dnum(H) \;\ge\; |V_H| - |F(H)|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $|F(H)| \ge |V_H|$, then $|V_H| - |F(H)| \le 0 < 1 \le \Dnum(H)$ by~\eqref{eq:D-range}. Otherwise $|F(H)| < |V_H|$. Form a subset $U \subseteq V_H$ by choosing one arbitrary endpoint from each pair $\{u, v\} \in F(H)$ and deleting all chosen vertices from $V_H$. At most $|F(H)|$ vertices are removed, so $|U| \ge |V_H| - |F(H)| \ge 1$. Moreover, every pair of distinct vertices remaining in $U$ is excluded from $F(H)$ and is therefore distinguishable in $H$. Hence $U$ is a distinguishable subset of $V_H$, yielding $\Dnum(H) \ge |U| \ge |V_H| - |F(H)|$.
+\end{proof}
+
+\begin{proposition}[Deterministic Typical-Graph Criterion]
+\label{prop:typical}
+Let $G = (V, E, \ell)$ be a graph on $n = |V| \ge 2$ vertices in any of the four models. Suppose there exist an integer $c_0 \ge 1$ and a real constant $\gamma_0 \in (0, 1)$ such that:
+\begin{enumerate}[label=\textup{(T\arabic*)},leftmargin=2.8em]
+\item $|C_G(u, v)| \ge c_0$ for all distinct $u, v \in V$;
+\item $|N^+_{\mathrm{nl}}(d; G)| \ge c_0$ for all $d \in V$; and
+\item $\gamma(D_d(G)) \le \gamma_0$ for all $d \in V$.
+\end{enumerate}
+Then for every vertex $d \in V$,
+\begin{equation}
+\label{eq:typical-lb}
+\langle \Dnum(D_d(G)) \rangle \;\ge\; (n + 1) - \binom{n + 1}{2} \gamma_0^{c_0}.
+\end{equation}
+Consequently, whenever $\binom{n + 1}{2} \gamma_0^{c_0} < 1$, every vertex $d \in V$ satisfies the strict pointwise inequality
+\[
+\langle \Dnum(D_d(G)) \rangle \;>\; n \;\ge\; \langle \Dnum(G) \rangle,
+\]
+and therefore $G \in \cU_n^{\mathrm{pt}} \subseteq \cU_n$.
+\end{proposition}
+
+\begin{proof}
+Fix any $d \in V$ and write $G' = D_d(G) = (V', E', \ell')$, where $|V'| = n + 1$. Note that $E' \ne \emptyset$ by~(T2) since $c_0 \ge 1$. Let $\ell'_s \sim P_{G'}$ be a random edge labeling of $G'$ whose values $\{\ell'_s(e)\}_{e \in E'}$ are independent draws from $p_{G'}$, and set $G'_s = (V', E', \ell'_s)$.
+
+Fix any unordered pair $\{u, v\} \in \binom{V'}{2}$. By Lemma~\ref{lem:disjoint}(a) together with~(T1) and~(T2), we have $|C_{G'}(u, v)| \ge c_0$. By Lemma~\ref{lem:disjoint}(b), the $2 |C_{G'}(u, v)|$ edges $\{e_1(k), e_2(k) : k \in C_{G'}(u, v)\}$ are pairwise distinct elements of $E'$, so their random labels under $P_{G'}$ are mutually independent. For each $k \in C_{G'}(u, v)$, the label-collision event
+\[
+A_k := \bigl\{ \ell'_s(e_1(k)) = \ell'_s(e_2(k)) \bigr\}
+\]
+has probability
+\[
+\Prb_{G'}(A_k) = \sum_{a \in L} p_{G'}(a)^2 = \gamma(G') \le \gamma_0,
+\]
+by~(T3). If $u$ and $v$ are indistinguishable in $G'_s$, then no $k \in C_{G'}(u, v)$ can distinguish them, so the intersection $\bigcap_{k \in C_{G'}(u, v)} A_k$ must hold. By mutual independence of the events $\{A_k\}_{k \in C_{G'}(u, v)}$,
+\begin{equation}
+\label{eq:pair-indist}
+\Prb_{G'}\bigl(\{u, v\} \in F(G'_s)\bigr)
+\;\le\; \prod_{k \in C_{G'}(u, v)} \Prb_{G'}(A_k)
+\;=\; \gamma(G')^{|C_{G'}(u, v)|}
+\;\le\; \gamma_0^{c_0}.
+\end{equation}
+Applying Lemma~\ref{lem:alteration} pointwise to $G'_s$, taking expectation under $P_{G'}$, and using linearity of expectation with~\eqref{eq:pair-indist}, we obtain
+\begin{align*}
+\langle \Dnum(G') \rangle
+\;=\; \E_{G'}[\Dnum(G'_s)]
+&\;\ge\; (n + 1) - \E_{G'}[|F(G'_s)|] \\
+&\;=\; (n + 1) - \sum_{\{u, v\} \in \binom{V'}{2}} \Prb_{G'}\bigl(\{u, v\} \in F(G'_s)\bigr)
+\;\ge\; (n + 1) - \binom{n + 1}{2} \gamma_0^{c_0},
+\end{align*}
+proving~\eqref{eq:typical-lb}. Finally, since $\Dnum(G_r) \le |V| = n$ for every relabeling $G_r$ of $G$ by~\eqref{eq:D-range}, we have $\langle \Dnum(G) \rangle \le n$. Thus $\binom{n + 1}{2} \gamma_0^{c_0} < 1$ implies $\langle \Dnum(D_d(G)) \rangle > n \ge \langle \Dnum(G) \rangle$ for every $d \in V$, placing $G \in \cU_n^{\mathrm{pt}}$.
+\end{proof}
+
+\begin{remark}
+The vertex-deletion inequality of Lemma~\ref{lem:alteration} is significantly sharper than the naive all-or-nothing bound $\Dnum(G'_s) \ge (n + 1) - n \cdot \mathbf{1}_{F(G'_s) \ne \emptyset}$, which would introduce an extra factor of $n$ in front of $\binom{n + 1}{2} \gamma_0^{c_0}$ and raise the explicit finite-$n$ threshold of Lemma~\ref{lem:threshold} from $n \ge 74$ to $n \ge 128$.
+\end{remark}
+
+\section{Exponential Concentration on Labeled Graph Ensembles}
+\label{sec:labeled}
+
+In this section we prove part~(a) of Theorem~\ref{thm:main}. Fix any of the four labeled graph models $\cG_n$ with $M$ edge slots ($M \ge n(n - 1)/2$), fix $q = |L| \ge 2$, and set $p := q / (q + 1) \ge 2/3$ and
+\begin{equation}
+\label{eq:c0-def}
+c_0(n, q) := \left\lfloor \frac{1}{2} p^2 (n - 2) \right\rfloor.
+\end{equation}
+Let $G \sim \Unif(\cG_n)$. For each label $a \in L$, write $N_a(G) := |\{e \in E(G) : \ell(e) = a\}|$. Define the three events
+\begin{align*}
+\cE_1 &:= \Bigl\{ |C_G(u, v)| \ge c_0(n, q) \text{ for all } \{u, v\} \in \binom{V}{2} \Bigr\}, \\
+\cE_2 &:= \Bigl\{ |N^+_{\mathrm{nl}}(d; G)| \ge c_0(n, q) \text{ for all } d \in V \Bigr\}, \\
+\cE_3 &:= \Bigl\{ \left| N_a(G) - \frac{M}{q + 1} \right| \le \frac{M}{8(q + 1)} \text{ for all } a \in L \Bigr\}.
+\end{align*}
+
+\begin{lemma}[Hoeffding Concentration for $\cE_1, \cE_2, \cE_3$]
+\label{lem:hoeffding}
+For every $n \ge 3$, every $q \ge 2$, and every one of the four labeled models $\cG_n$,
+\begin{equation}
+\label{eq:hoeffding-total}
+\Prb\bigl((\cE_1 \cap \cE_2 \cap \cE_3)^c\bigr)
+\;\le\; \binom{n}{2} e^{-\frac{1}{2} p^4 (n - 2)} + n e^{-\frac{1}{2} p^2 (n - 1)} + 2 q e^{-\frac{n(n - 1)}{64 (q + 1)^2}}
+\;=\; B_{\mathrm{lab}}(n, q).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We recall Hoeffding's inequality~\cite[Theorem~2]{Hoeffding1963}: if $X \sim \Bin(N, \theta)$ is a sum of $N$ independent $\mathrm{Bernoulli}(\theta)$ random variables, then for every $t \ge 0$,
+\[
+\Prb(X - N\theta \le -t) \le \exp\left(-\frac{2 t^2}{N}\right),
+\qquad
+\Prb(|X - N\theta| > t) \le 2 \exp\left(-\frac{2 t^2}{N}\right).
+\]
+We bound $\Prb(\cE_1^c)$, $\Prb(\cE_2^c)$, and $\Prb(\cE_3^c)$ in turn.
+
+\emph{Bound on $\cE_1^c$.} Fix any distinct pair $\{u, v\} \in \binom{V}{2}$. For each $k \in V \setminus \{u, v\}$, let $X_k := \mathbf{1}_{k \in C_G(u, v)}$. Each indicator $X_k$ depends solely on the pair of edge slots $\{e_1(k), e_2(k)\}$ running from $u$ and $v$ to $k$. By the exact same disjointness proof as Lemma~\ref{lem:disjoint}(b), the $2(n - 2)$ slots $\{e_1(k), e_2(k) : k \in V \setminus \{u, v\}\}$ are pairwise distinct in $\cS$ across all four models. Because distinct edge slots under $\Unif(\cG_n)$ are independent with occupation probability $p$, the $n - 2$ indicators $\{X_k\}_{k \in V \setminus \{u, v\}}$ are i.i.d.\ $\mathrm{Bernoulli}(p^2)$, so $|C_G(u, v)| \sim \Bin(n - 2, p^2)$ with mean $p^2 (n - 2)$. Since $c_0(n, q) \le \frac{1}{2} p^2 (n - 2)$, the event $\{|C_G(u, v)| < c_0(n, q)\}$ is contained in $\{|C_G(u, v)| - p^2 (n - 2) \le -\frac{1}{2} p^2 (n - 2)\}$. Applying Hoeffding's inequality with $N = n - 2$ and $t = \frac{1}{2} p^2 (n - 2)$ yields
+\[
+\Prb\bigl(|C_G(u, v)| < c_0(n, q)\bigr)
+\;\le\; \exp\left(-\frac{2 \cdot \frac{1}{4} p^4 (n - 2)^2}{n - 2}\right)
+\;=\; \exp\left(-\frac{1}{2} p^4 (n - 2)\right).
+\]
+A union bound over all $\binom{n}{2}$ pairs gives $\Prb(\cE_1^c) \le \binom{n}{2} e^{-\frac{1}{2} p^4 (n - 2)}$.
+
+\emph{Bound on $\cE_2^c$.} Fix any vertex $d \in V$. The $n - 1$ non-loop out-slots from $d$ to $V \setminus \{d\}$ are pairwise distinct in $\cS$, so $|N^+_{\mathrm{nl}}(d; G)| \sim \Bin(n - 1, p)$ with mean $p(n - 1)$. Since $p < 1$ and $n - 2 < n - 1$, we have $c_0(n, q) \le \frac{1}{2} p^2 (n - 2) < \frac{1}{2} p(n - 1)$, whence $\{|N^+_{\mathrm{nl}}(d; G)| < c_0(n, q)\} \subseteq \{|N^+_{\mathrm{nl}}(d; G)| - p(n - 1) \le -\frac{1}{2} p(n - 1)\}$. Hoeffding's inequality with $N = n - 1$ and $t = \frac{1}{2} p(n - 1)$ yields
+\[
+\Prb\bigl(|N^+_{\mathrm{nl}}(d; G)| < c_0(n, q)\bigr)
+\;\le\; \exp\left(-\frac{2 \cdot \frac{1}{4} p^2 (n - 1)^2}{n - 1}\right)
+\;=\; \exp\left(-\frac{1}{2} p^2 (n - 1)\right),
+\]
+and a union bound over all $n$ vertices gives $\Prb(\cE_2^c) \le n e^{-\frac{1}{2} p^2 (n - 1)}$.
+
+\emph{Bound on $\cE_3^c$.} Fix any label $a \in L$. Each of the $M$ independent edge slots in $\cS$ receives label $a$ with probability $1/(q + 1)$, so $N_a(G) \sim \Bin(M, \frac{1}{q + 1})$. Applying the two-sided Hoeffding inequality with $N = M$ and $t = \frac{M}{8(q + 1)}$ gives
+\[
+\Prb\left(\left| N_a(G) - \frac{M}{q + 1} \right| > \frac{M}{8(q + 1)}\right)
+\;\le\; 2 \exp\left(-\frac{2 M}{64 (q + 1)^2}\right)
+\;=\; 2 \exp\left(-\frac{M}{32 (q + 1)^2}\right).
+\]
+Since $M \ge n(n - 1)/2$ in all four graph models, we have $\frac{M}{32(q + 1)^2} \ge \frac{n(n - 1)}{64(q + 1)^2}$. A union bound over the $q$ labels yields $\Prb(\cE_3^c) \le 2 q e^{-\frac{n(n - 1)}{64(q + 1)^2}}$. Summing the three bounds gives~\eqref{eq:hoeffding-total}.
+\end{proof}
+
+\begin{lemma}[Uniform Collision Bound under Vertex Duplication]
+\label{lem:gamma}
+Let $q \ge 2$ and $n \ge 49$. For every graph $G \in \cE_3$ in any of the four models and every vertex $d \in V$,
+\begin{equation}
+\label{eq:gamma-ub}
+\gamma(D_d(G)) \;\le\; \frac{29}{49} \;<\; \frac{3}{5}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $G \in \cE_3$, every label $a \in L$ satisfies $\frac{7}{8} \frac{M}{q + 1} \le N_a(G) \le \frac{9}{8} \frac{M}{q + 1}$. Summing over all $q$ labels yields the total edge count
+\[
+|E(G)| \;=\; \sum_{a \in L} N_a(G) \;\ge\; \frac{7}{8} \frac{q M}{q + 1} \;>\; 0.
+\]
+Fix any $d \in V$ and write $G' = D_d(G)$ with $\Delta_d := |E(G')| - |E(G)|$. By Lemma~\ref{lem:edge-inc}, $0 \le \Delta_d \le 2 M / (n - 1)$. For each label $a \in L$, duplicating $d$ adds at most $\Delta_d$ edges of label $a$, while $|E(G')| = |E(G)| + \Delta_d \ge |E(G)|$. Therefore
+\begin{equation}
+\label{eq:pmax-bound}
+p_{G'}(a) \;=\; \frac{N_a(G')}{|E(G')|}
+\;\le\; \frac{N_a(G) + \Delta_d}{|E(G)|}
+\;\le\; \frac{\frac{9}{8} \frac{M}{q + 1} + \frac{2 M}{n - 1}}{\frac{7}{8} \frac{q M}{q + 1}}
+\;=\; \frac{9}{7 q} + \frac{16 (q + 1)}{7 q (n - 1)}.
+\end{equation}
+We now separate $q = 2$ and $q \ge 3$, using $n - 1 \ge 48$:
+\begin{itemize}[leftmargin=1.8em]
+\item If $q = 2$, then~\eqref{eq:pmax-bound} gives
+\[
+\max_{a \in L} p_{G'}(a) \;\le\; \frac{9}{14} + \frac{16 \cdot 3}{7 \cdot 2 \cdot 48} \;=\; \frac{9}{14} + \frac{1}{14} \;=\; \frac{5}{7}.
+\]
+Writing $p_{G'} = (x, 1 - x)$ with $x \in [2/7, 5/7]$, convexity of $x \mapsto x^2 + (1 - x)^2$ on $[2/7, 5/7]$ implies
+\[
+\gamma(G') \;=\; x^2 + (1 - x)^2 \;\le\; \left(\frac{5}{7}\right)^2 + \left(\frac{2}{7}\right)^2 \;=\; \frac{29}{49} \;<\; \frac{3}{5},
+\]
+since $29 \cdot 5 = 145 < 147 = 3 \cdot 49$.
+\item If $q \ge 3$, then $\frac{q + 1}{q} = 1 + \frac{1}{q} \le \frac{4}{3}$, so~\eqref{eq:pmax-bound} gives
+\[
+\max_{a \in L} p_{G'}(a) \;\le\; \frac{9}{21} + \frac{16 \cdot 4}{7 \cdot 3 \cdot 48} \;=\; \frac{3}{7} + \frac{4}{63} \;=\; \frac{31}{63}.
+\]
+Because $\sum_{a \in L} p_{G'}(a) = 1$, we obtain
+\[
+\gamma(G') \;=\; \sum_{a \in L} p_{G'}(a)^2 \;\le\; \Bigl(\max_{a \in L} p_{G'}(a)\Bigr) \sum_{a \in L} p_{G'}(a) \;\le\; \frac{31}{63} \;<\; \frac{29}{49} \;<\; \frac{3}{5},
+\]
+since $31 \cdot 49 = 1519 < 1827 = 29 \cdot 63$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Explicit Finite-$n$ Threshold]
+\label{lem:threshold}
+For every integer $q \ge 2$ and every integer $n \ge 74$,
+\begin{equation}
+\label{eq:threshold}
+\binom{n + 1}{2} \left(\frac{3}{5}\right)^{c_0(n, q)} \;<\; 1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $p = q/(q + 1) \ge 2/3$ for all $q \ge 2$, we have
+\[
+c_0(n, q) \;=\; \left\lfloor \frac{1}{2} p^2 (n - 2) \right\rfloor \;\ge\; \left\lfloor \frac{2}{9} (n - 2) \right\rfloor \;=:\; c_*(n).
+\]
+Setting $f(n) := \binom{n + 1}{2} (3/5)^{c_*(n)}$, it suffices to prove $f(n) < 1$ for every integer $n \ge 74$.
+
+\emph{Base block $74 \le n \le 82$.} For $n \in \{74, 75, 76, 77, 78\}$, we have $72 \le n - 2 \le 76$, so $c_*(n) = \lfloor \frac{2}{9}(n - 2) \rfloor = 16$. Since $\binom{n + 1}{2}$ increases with $n$,
+\[
+f(n) \;\le\; f(78) \;=\; \binom{79}{2} \left(\frac{3}{5}\right)^{16} \;=\; 3081 \cdot \frac{43{,}046{,}721}{152{,}587{,}890{,}625} \;=\; \frac{132{,}626{,}947{,}401}{152{,}587{,}890{,}625} \;<\; 1.
+\]
+For $n \in \{79, 80, 81, 82\}$, we have $77 \le n - 2 \le 80$, so $c_*(n) = 17$, and therefore
+\[
+f(n) \;\le\; f(82) \;=\; \binom{83}{2} \left(\frac{3}{5}\right)^{17} \;=\; \frac{3403}{3081} \cdot \frac{3}{5}\, f(78) \;=\; \frac{3403}{5135}\, f(78) \;<\; f(78) \;<\; 1.
+\]
+
+\emph{Nine-step induction $n \mapsto n + 9$.} For every $n \ge 74$, replacing $n$ by $n + 9$ increases $\frac{2}{9}(n - 2)$ by exactly $2$, so $c_*(n + 9) = c_*(n) + 2$. Moreover, $\frac{n + 10}{n + 1} < \frac{n + 9}{n} \le \frac{83}{74}$, whence
+\[
+\frac{f(n + 9)}{f(n)}
+\;=\; \frac{(n + 10)(n + 9)}{(n + 1) n} \left(\frac{3}{5}\right)^2
+\;<\; \left(\frac{83}{74} \cdot \frac{3}{5}\right)^2
+\;=\; \left(\frac{249}{370}\right)^2
+\;=\; \frac{62{,}001}{136{,}900} \;<\; 1.
+\]
+Since every integer $n \ge 74$ can be written as $n = n_0 + 9k$ with $n_0 \in \{74, \dots, 82\}$ and $k \ge 0$, it follows by induction on $k$ that $f(n) < 1$ for all $n \ge 74$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a) and Corollary~\ref{cor:deviation} (labeled case)]
+Let $q \ge 2$ and $n \ge 74$. For any graph $G \in \cE_1 \cap \cE_2 \cap \cE_3$, conditions~(T1) and~(T2) of Proposition~\ref{prop:typical} hold with $c_0 = c_0(n, q) \ge 16 \ge 1$, and Lemma~\ref{lem:gamma} guarantees condition~(T3) with $\gamma_0 = 3/5$ (since $n \ge 74 > 49$). By Lemma~\ref{lem:threshold}, $\binom{n + 1}{2} \gamma_0^{c_0} < 1$, so Proposition~\ref{prop:typical} implies $G \in \cU_n^{\mathrm{pt}} \subseteq \cU_n$. Hence $\cE_1 \cap \cE_2 \cap \cE_3 \subseteq \cU_n^{\mathrm{pt}}$, and Lemma~\ref{lem:hoeffding} yields
+\[
+1 - \frac{|\cU_n|}{|\cG_n|}
+\;\le\; 1 - \frac{|\cU_n^{\mathrm{pt}}|}{|\cG_n|}
+\;\le\; \Prb\bigl((\cE_1 \cap \cE_2 \cap \cE_3)^c\bigr)
+\;\le\; B_{\mathrm{lab}}(n, q),
+\]
+establishing~\eqref{eq:main-labeled}. For Corollary~\ref{cor:deviation}, every $G \in \cU_n^{\mathrm{pt}}$ and every $d \in V$ satisfy $\Dnum(D_d(G)) \le \Dnum(G)$ by Corollary~4.12 of~\cite{CKNCG2022} and $\langle \Dnum(D_d(G)) \rangle > \langle \Dnum(G) \rangle$ by definition of $\cU_n^{\mathrm{pt}}$, so $\Delta(D_d(G)) = \Dnum(D_d(G)) - \langle \Dnum(D_d(G)) \rangle < \Dnum(G) - \langle \Dnum(G) \rangle = \Delta(G)$.
+\end{proof}
+
+\section{Self-Contained Asymmetry and Unlabeled Graph Ensembles}
+\label{sec:unlabeled}
+
+To establish Conjecture~4.15 simultaneously for the four unlabeled ensembles $\tcG_n = \cG_n / S_n$ of isomorphism classes, we give a completely self-contained proof of both the transfer from $\cG_n$ to $\tcG_n$ and the classical Erd\H{o}s--R\'enyi asymmetry phenomenon~\cite{ErdosRenyi1963} generalized to all four edge-labeled graph models and every alphabet size $q \ge 2$.
+
+For each permutation $\pi \in S_n$, let $\Fix(\pi) := \{G \in \cG_n : \pi \cdot G = G\}$ be the set of labeled graphs fixed by $\pi$, and for each $G \in \cG_n$, let $\Aut(G) := \{\pi \in S_n : \pi \cdot G = G\}$ be its label-preserving automorphism group.
+
+\begin{lemma}[Exact Burnside Transfer Inequality]
+\label{lem:burnside-transfer}
+Let $\mathcal{W} \subseteq \cG_n$ be any $S_n$-invariant subset of labeled graphs, and let $\widetilde{\mathcal{W}} := \mathcal{W} / S_n \subseteq \tcG_n$ be the corresponding set of unlabeled isomorphism classes. Then
+\begin{equation}
+\label{eq:burnside-transfer}
+1 - \frac{|\widetilde{\mathcal{W}}|}{|\tcG_n|}
+\;\le\;
+\left(1 - \frac{|\mathcal{W}|}{|\cG_n|}\right) + \sum_{\pi \in S_n \setminus \{\mathrm{id}\}} \frac{|\Fix(\pi)|}{|\cG_n|}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By the orbit-stabilizer theorem, the $S_n$-orbit $[G] \in \tcG_n$ of any graph $G \in \cG_n$ has cardinality $|[G]| = n! / |\Aut(G)| \le n!$. Summing over all classes $[G] \in \tcG_n$ gives $|\tcG_n| \ge |\cG_n| / n!$. Furthermore, by Burnside's lemma,
+\[
+|\tcG_n| \;=\; \frac{1}{n!} \sum_{\pi \in S_n} |\Fix(\pi)| \;=\; \frac{|\cG_n|}{n!} + \frac{1}{n!} \sum_{\pi \in S_n \setminus \{\mathrm{id}\}} |\Fix(\pi)|,
+\]
+while $\sum_{[G] \in \tcG_n} \frac{1}{|\Aut(G)|} = \frac{1}{n!} \sum_{[G] \in \tcG_n} |[G]| = \frac{|\cG_n|}{n!}$.
+
+Now write $1 = \frac{1}{|\Aut(G)|} + \left(1 - \frac{1}{|\Aut(G)|}\right)$ for each isomorphism class $[G] \in \tcG_n \setminus \widetilde{\mathcal{W}}$. Because $1 - \frac{1}{|\Aut(G)|} \ge 0$ for every class $[G] \in \tcG_n$, summing over $\tcG_n \setminus \widetilde{\mathcal{W}}$ yields
+\begin{align*}
+|\tcG_n \setminus \widetilde{\mathcal{W}}|
+&\;=\; \sum_{[G] \notin \widetilde{\mathcal{W}}} \frac{1}{|\Aut(G)|} + \sum_{[G] \notin \widetilde{\mathcal{W}}} \left(1 - \frac{1}{|\Aut(G)|}\right) \\
+&\;\le\; \frac{|\cG_n \setminus \mathcal{W}|}{n!} + \sum_{[G] \in \tcG_n} \left(1 - \frac{1}{|\Aut(G)|}\right) \\
+&\;=\; \frac{|\cG_n \setminus \mathcal{W}|}{n!} + \left(|\tcG_n| - \frac{|\cG_n|}{n!}\right)
+\;=\; \frac{|\cG_n \setminus \mathcal{W}|}{n!} + \frac{1}{n!} \sum_{\pi \in S_n \setminus \{\mathrm{id}\}} |\Fix(\pi)|.
+\end{align*}
+Dividing both sides by $|\tcG_n| \ge |\cG_n| / n!$ gives~\eqref{eq:burnside-transfer}.
+\end{proof}
+
+Each permutation $\pi \in S_n$ acts on the $M$-element set $\cS$ of edge slots. A graph $G \in \cG_n$ is fixed by $\pi$ if and only if its encoding $\sigma_G : \cS \to L \cup \{\varnothing\}$ is constant on every $\pi$-orbit in $\cS$. Letting $c(\pi)$ denote the number of $\pi$-orbits on $\cS$, we have $|\Fix(\pi)| = (q + 1)^{c(\pi)}$ and therefore
+\begin{equation}
+\label{eq:fix-ratio}
+\frac{|\Fix(\pi)|}{|\cG_n|} \;=\; (q + 1)^{-(M - c(\pi))}.
+\end{equation}
+
+\begin{lemma}[Edge-Slot Orbit Deficit Bound]
+\label{lem:orbit-deficit}
+Let $n \ge 2$ and let $\pi \in S_n \setminus \{\mathrm{id}\}$ be any non-identity permutation moving exactly $s := |\{v \in [n] : \pi(v) \ne v\}| \ge 2$ vertices. In every one of the four graph models, the orbit deficit $M - c(\pi)$ satisfies
+\begin{equation}
+\label{eq:orbit-deficit}
+M - c(\pi) \;\ge\; \frac{s(n - 2)}{4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\cS$ as the disjoint union of its $\pi$-orbits $\cO_1, \dots, \cO_{c(\pi)}$, and let $\cS_{\mathrm{moved}}(\pi) := \{e \in \cS : \pi(e) \ne e\}$ be the union of all orbits of size at least~$2$. Because every integer $r \ge 2$ satisfies $r - 1 \ge r / 2$, we have
+\begin{equation}
+\label{eq:deficit-half-moved}
+M - c(\pi) \;=\; \sum_{j = 1}^{c(\pi)} (|\cO_j| - 1) \;=\; \sum_{|\cO_j| \ge 2} (|\cO_j| - 1) \;\ge\; \frac{1}{2} |\cS_{\mathrm{moved}}(\pi)|.
+\end{equation}
+Let $S := \{v \in [n] : \pi(v) \ne v\}$, so $|S| = s \in \{2, \dots, n\}$. We lower-bound $|\cS_{\mathrm{moved}}(\pi)|$ in the undirected and directed models separately:
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Undirected models (loopless or looped).} Every undirected non-loop slot $\{u, v\} \in \binom{[n]}{2}$ having at least one endpoint in $S$ is moved by $\pi$ unless $\{u, v\}$ forms a $2$-cycle of $\pi$ (i.e., $\pi(u) = v$ and $\pi(v) = u$). Let $t$ be the number of $2$-cycles in the cycle decomposition of $\pi$; since $2$-cycles are disjoint subsets of $S$, we have $t \le s/2$. The number of non-loop slots touching $S$ is $s(n - s) + \binom{s}{2}$, so
+\[
+|\cS_{\mathrm{moved}}(\pi)|
+\;\ge\; s(n - s) + \frac{s(s - 1)}{2} - t
+\;\ge\; s(n - s) + \frac{s(s - 1)}{2} - \frac{s}{2}
+\;=\; s\left(n - \frac{s}{2} - 1\right).
+\]
+Since $s \le n$, we have $n - \frac{s}{2} - 1 \ge \frac{n}{2} - 1 = \frac{n - 2}{2}$, whence $|\cS_{\mathrm{moved}}(\pi)| \ge \frac{s(n - 2)}{2}$. (In the looped model, moved self-loop slots can only increase $|\cS_{\mathrm{moved}}(\pi)|$.)
+\item \emph{Directed models (loopless or looped).} For every $u \in S$ and every $w \in [n] \setminus \{u\}$, the ordered non-loop slot $(u, w)$ satisfies $\pi((u, w)) = (\pi(u), \pi(w)) \ne (u, w)$ because $\pi(u) \ne u$. Hence
+\[
+|\cS_{\mathrm{moved}}(\pi)| \;\ge\; s(n - 1) \;>\; \frac{s(n - 2)}{2}.
+\]
+\end{itemize}
+Substituting $|\cS_{\mathrm{moved}}(\pi)| \ge \frac{s(n - 2)}{2}$ into~\eqref{eq:deficit-half-moved} proves~\eqref{eq:orbit-deficit} in all four models.
+\end{proof}
+
+\begin{proposition}[Explicit Asymmetry Bound for Edge-Labeled Graphs]
+\label{prop:asymmetry}
+For every $q \ge 2$, every $n \ge 16$, and every one of the four graph models,
+\begin{equation}
+\label{eq:asymmetry-sum}
+\Prb_{G \sim \Unif(\cG_n)}\bigl(|\Aut(G)| > 1\bigr)
+\;\le\; \sum_{\pi \in S_n \setminus \{\mathrm{id}\}} \frac{|\Fix(\pi)|}{|\cG_n|}
+\;\le\; 2 n^2 (q + 1)^{-(n - 2)/2}
+\;=\; R_{\mathrm{aut}}(n, q).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The first inequality is a union bound over $\pi \in S_n \setminus \{\mathrm{id}\}$: if $|\Aut(G)| > 1$, then $G \in \Fix(\pi)$ for some $\pi \ne \mathrm{id}$. For the second inequality, note that for each $s \in \{2, \dots, n\}$, the number of permutations in $S_n$ moving exactly $s$ vertices is at most $\binom{n}{s} s! = n(n - 1)\cdots(n - s + 1) \le n^s$. Setting $\rho_n := n (q + 1)^{-(n - 2)/4}$, equations~\eqref{eq:fix-ratio} and~\eqref{eq:orbit-deficit} give
+\[
+\sum_{\pi \in S_n \setminus \{\mathrm{id}\}} \frac{|\Fix(\pi)|}{|\cG_n|}
+\;\le\; \sum_{s = 2}^n n^s (q + 1)^{-s(n - 2)/4}
+\;=\; \sum_{s = 2}^n \rho_n^s.
+\]
+We verify $\rho_n \le 1/2$ for all $n \ge 16$ and $q \ge 2$. Since $\rho_n$ decreases with $q$, it suffices to check $q = 2$. At $n = 16$,
+\[
+\rho_{16}^4 \;=\; \frac{16^4}{3^{14}} \;=\; \frac{65{,}536}{4{,}782{,}969} \;<\; \frac{1}{16} \;=\; \left(\frac{1}{2}\right)^4,
+\]
+so $\rho_{16} < 1/2$. For every $n \ge 16$,
+\[
+\left(\frac{\rho_{n + 1}}{\rho_n}\right)^4 \;=\; \left(\frac{n + 1}{n}\right)^4 \cdot \frac{1}{3} \;\le\; \left(\frac{17}{16}\right)^4 \cdot \frac{1}{3} \;=\; \frac{83{,}521}{196{,}608} \;<\; 1,
+\]
+so $\rho_n$ is strictly decreasing for $n \ge 16$ and therefore $\rho_n < 1/2$ for all $n \ge 16$. Summing the geometric series yields
+\[
+\sum_{s = 2}^n \rho_n^s \;<\; \frac{\rho_n^2}{1 - \rho_n} \;\le\; 2 \rho_n^2 \;=\; 2 n^2 (q + 1)^{-(n - 2)/2} \;=\; R_{\mathrm{aut}}(n, q). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b) and Corollary~\ref{cor:deviation} (unlabeled case)]
+Apply Lemma~\ref{lem:burnside-transfer} to the $S_n$-invariant subset $\mathcal{W} = \cU_n^{\mathrm{pt}} \subseteq \cU_n$. For all $n \ge 74$ (which satisfies both $n \ge 74$ for Theorem~\ref{thm:main}(a) and $n \ge 16$ for Proposition~\ref{prop:asymmetry}), combining~\eqref{eq:main-labeled}, \eqref{eq:burnside-transfer}, and~\eqref{eq:asymmetry-sum} yields
+\[
+1 - \frac{|\tcU_n|}{|\tcG_n|}
+\;\le\; 1 - \frac{|\tcU_n^{\mathrm{pt}}|}{|\tcG_n|}
+\;\le\; \left(1 - \frac{|\cU_n^{\mathrm{pt}}|}{|\cG_n|}\right) + \sum_{\pi \in S_n \setminus \{\mathrm{id}\}} \frac{|\Fix(\pi)|}{|\cG_n|}
+\;\le\; B_{\mathrm{lab}}(n, q) + R_{\mathrm{aut}}(n, q),
+\]
+proving~\eqref{eq:main-unlabeled}. Since $p = q/(q + 1) \ge 2/3 > 0$ and $q + 1 \ge 3$, every term of $B_{\mathrm{lab}}(n, q)$ and $R_{\mathrm{aut}}(n, q)$ decays exponentially in $n$ as $n \to \infty$. Thus $\lim_{n \to \infty} |\tcU_n|/|\tcG_n| = 1$, and every class in $\tcU_n^{\mathrm{pt}}$ satisfies Corollary~\ref{cor:deviation}.
+\end{proof}
+
+Table~\ref{tab:tails} lists certified numerical values of the explicit error bounds in Theorem~\ref{thm:main} for $q \in \{2, 3, 5\}$. Already at $n = 85$ for $q = 2$, $B_{\mathrm{lab}}(85, 2) \approx 0.9830 < 1$ provides a nontrivial positive lower bound; by $n = 200$, fewer than $6.4 \times 10^{-5}$ of all graphs can fail the pointwise property, and by $n = 500$, the failure fraction drops below $5.5 \times 10^{-17}$. Moreover, $R_{\mathrm{aut}}(n, q)$ is orders of magnitude smaller than $B_{\mathrm{lab}}(n, q)$ throughout the certified range, so the labeled and unlabeled tail bounds agree to many significant digits.
+
+\begin{table}[ht]
+\centering
+\caption{Certified quantitative upper bounds $B_{\mathrm{lab}}(n, q)$, $R_{\mathrm{aut}}(n, q)$, and $B_{\mathrm{unlab}}(n, q) = B_{\mathrm{lab}}(n, q) + R_{\mathrm{aut}}(n, q)$ from Theorem~\ref{thm:main} (valid uniformly across all four graph models).}
+\label{tab:tails}
+\small
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+$q$ & $n$ & $B_{\mathrm{lab}}(n, q)$ & $R_{\mathrm{aut}}(n, q)$ & $B_{\mathrm{unlab}}(n, q)$ \\
+\midrule
+$2$ & $85$ & $9.830 \times 10^{-1}$ & $2.29 \times 10^{-16}$ & $9.830 \times 10^{-1}$ \\
+$2$ & $100$ & $3.098 \times 10^{-1}$ & $8.36 \times 10^{-20}$ & $3.098 \times 10^{-1}$ \\
+$2$ & $150$ & $5.012 \times 10^{-3}$ & $2.22 \times 10^{-31}$ & $5.012 \times 10^{-3}$ \\
+$2$ & $200$ & $6.397 \times 10^{-5}$ & $4.66 \times 10^{-43}$ & $6.397 \times 10^{-5}$ \\
+$2$ & $300$ & $7.406 \times 10^{-9}$ & $1.46 \times 10^{-66}$ & $7.406 \times 10^{-9}$ \\
+$2$ & $500$ & $5.435 \times 10^{-17}$ & $7.87 \times 10^{-114}$ & $5.435 \times 10^{-17}$ \\
+$2$ & $1{,}000$ & $7.781 \times 10^{-38}$ & $1.65 \times 10^{-232}$ & $7.781 \times 10^{-38}$ \\
+\midrule
+$3$ & $100$ & $1.295 \times 10^{-3}$ & $6.31 \times 10^{-26}$ & $1.295 \times 10^{-3}$ \\
+$3$ & $200$ & $4.954 \times 10^{-10}$ & $1.99 \times 10^{-55}$ & $4.954 \times 10^{-10}$ \\
+$3$ & $500$ & $7.587 \times 10^{-30}$ & $6.11 \times 10^{-145}$ & $7.587 \times 10^{-30}$ \\
+\midrule
+$5$ & $100$ & $1.361 \times 10^{-1}$ & $1.48 \times 10^{-34}$ & $1.361 \times 10^{-1}$ \\
+$5$ & $200$ & $3.147 \times 10^{-7}$ & $7.35 \times 10^{-73}$ & $3.147 \times 10^{-7}$ \\
+$5$ & $500$ & $1.022 \times 10^{-46}$ & $8.70 \times 10^{-189}$ & $1.022 \times 10^{-46}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Biological Discussion, Lean~4 Formalization, and Verification}
+\label{sec:discussion}
+
+\subsection{Implications for biological network evolution}
+
+Theorem~\ref{thm:main} and Corollary~\ref{cor:deviation} place Main Result~2 of Crawford-Kahrl, Nerem, Cummins, and Gedeon~\cite{CKNCG2022} on a complete mathematical foundation. In any of the eight standard ensembles of edge-labeled networks, an exponentially overwhelming fraction of large networks satisfy the strict pointwise inequality $\Delta(D_d(G)) < \Delta(G)$ for \emph{every} choice of duplicated gene $d \in V$. Thus, whenever a network starts near a typical configuration and undergoes vertex duplication, distinguishability remains bounded above by its ancestral value while expected distinguishability under empirical relabeling rises strictly above $n$, driving distinguishability deviation systematically downward.
+
+At the same time, Theorem~\ref{thm:counterexamples} clarifies a subtle structural boundary of this signature that is directly relevant to biological modeling. Real gene regulatory and protein-protein interaction networks are sparser than uniform graphs in $\cG_n$ and often display pronounced degree heterogeneity (hubs)~\cite{Vinayagam2014,Collombet2017}. Our balanced collapse family $G_{2^r, r} = K_{2^r, r} \sqcup K_{1, r 2^r}$ demonstrates that if a single high-degree hub carries a disproportionate share of one interaction sign (say purely repressing interactions) while the remainder of the network is enriched for the opposite sign, duplicating that hub can sharply skew the global empirical sign ratio $p_G$ and drive $\langle \Dnum \rangle$ downward by an arbitrarily large factor, even when $p_G$ begins at $(1/2, 1/2)$. Extending the quantitative framework of Proposition~\ref{prop:typical} to sparse edge-labeled Erd\H{o}s--R\'enyi ensembles~\cite{ErdosRenyi1959} with edge density $p_n = \omega(\sqrt{(\log n) / n})$ (where external common neighborhoods still grow as $\omega(\log n)$) is immediate from the same edge-disjointness and alteration inequalities, whereas determining exact monotonicity thresholds in bounded-average-degree or scale-free duplication-divergence models remains an attractive direction for future mathematical biology research.
+
+\subsection{End-to-end Lean~4.33.1 formalization}
+\label{sec:lean4}
+
+Every headline result and supporting lemma in this manuscript has been completely formalized end to end in Lean~4.33.1 (\texttt{leanprover/lean4:v4.33.1}, Mathlib4 revision \texttt{0df444a360eaa60ab8c11dca51a86af692955474}). The library comprises $10{,}160$ lines across $7$ Lean source files plus a $232$-line independent axiom audit script ($10{,}392$ total lines), compiles from scratch in $95.37\,\mathrm{s}$ ($2{,}244$ Lake jobs on 2 threads, plus $2.80\,\mathrm{s}$ for the audit script, totaling $98.18\,\mathrm{s}$) with zero \texttt{sorry}, zero warnings under \texttt{-DwarningAsError=true}, and zero forbidden tokens (\texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{@[extern}, \texttt{partial def}, or \texttt{set\_option}). All $44/44$ audited declarations depend strictly on the three standard Lean~4 kernel axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean4} summarizes the module inventory.
+
+\begin{table}[ht]
+\centering
+\caption{Module inventory of the Lean~4.33.1 formalization (\texttt{CrawfordKahrlGedeon}). Clean parallel 2-thread rebuild time is $95.37\,\mathrm{s}$ for the 7 library files plus $2.80\,\mathrm{s}$ for \texttt{scripts/audit\_axioms.lean} ($98.18\,\mathrm{s}$ total); all $44/44$ audited declarations depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:lean4}
+\scriptsize
+\begin{tabular}{@{}lrrp{6.4cm}@{}}
+\toprule
+File & LOC & Build & Mathematical Role \\
+\midrule
+\texttt{CrawfordKahrlGedeon/Basic.lean} & $889$ & $3.8\,\mathrm{s}$ & Unified 4-model \texttt{GraphModel}, \texttt{Slot}, \texttt{LGraph}, \texttt{dupVertex}, \texttt{Dnum}, \texttt{empDist}, \texttt{expectedD}, \texttt{distDev}, \texttt{inUn}, \texttt{inUnPt}, $S_n$ action, and CKNCG Corollary~4.12. \\
+\texttt{CrawfordKahrlGedeon/DisjointnessAndAlteration.lean} & $708$ & $3.4\,\mathrm{s}$ & Non-loop out-neighborhoods, Lemmas~\ref{lem:disjoint}--\ref{lem:alteration}, pair collision bound, and Proposition~\ref{prop:typical}. \\
+\texttt{CrawfordKahrlGedeon/Concentration.lean} & $1{,}391$ & $23\,\mathrm{s}$ & Finite Bernoulli-MGF Hoeffding bounds, Lemmas~\ref{lem:edge-inc}, \ref{lem:hoeffding}--\ref{lem:threshold} ($n \ge 74$), $B_{\mathrm{lab}}(n,q)$, and labeled bound. \\
+\texttt{CrawfordKahrlGedeon/Counterexamples.lean} & $5{,}300$ & $50\,\mathrm{s}$ & Theorem~\ref{thm:counterexamples}(a)--(c): 4-vertex paw, 3-vertex looped witness, balanced $K_6$ M\"obius inversion, and bipartite collapse family. \\
+\texttt{CrawfordKahrlGedeon/BurnsideAsymmetry.lean} & $1{,}119$ & $14\,\mathrm{s}$ & Lemmas~\ref{lem:burnside-transfer}--\ref{lem:orbit-deficit}, Proposition~\ref{prop:asymmetry} ($R_{\mathrm{aut}}$), Theorem~\ref{thm:main} (all 8 models), and Corollary~\ref{cor:deviation}. \\
+\texttt{CrawfordKahrlGedeon/NonVacuity.lean} & $747$ & $10\,\mathrm{s}$ & Concrete controls (CKNCG Fig.~1, $n \in \{2,3\}$ censuses, $n=74$ boundary, $r=6$ collapse) and combined theorem. \\
+\texttt{CrawfordKahrlGedeon.lean} & $6$ & $1.6\,\mathrm{s}$ & Root library aggregator importing all 6 submodules. \\
+\texttt{scripts/audit\_axioms.lean} & $232$ & $2.8\,\mathrm{s}$ & Independent \texttt{\#print axioms} audit on 44 declarations, 17 headline signature checks, and 4 control checks. \\
+\midrule
+\textbf{Total} & \textbf{10,392} & \textbf{98.18\,s} & $10{,}160$ library LOC $+$ $232$ audit LOC ($95.37\,\mathrm{s}$ clean build $+$ $2.80\,\mathrm{s}$ audit; $44/44$ standard axioms). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The verbatim Lean~4 statements of the five headline declarations (matching Theorem~\ref{thm:counterexamples}(a)--(c), Theorem~\ref{thm:main}, and Corollary~\ref{cor:deviation}) are as follows:
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=lean4]
+theorem theorem1a_minimal_witnesses :
+    expectedD pawUndir = 215 / 128 ∧ expectedD (dupVertex pawUndir 0) = 209 / 125 ∧
+    expectedD pawDir = 215 / 128 ∧ expectedD (dupVertex pawDir 0) = 209 / 125 ∧
+    expectedD looped3v = 7 / 4 ∧ expectedD (dupVertex looped3v 0) = 1093 / 625
+
+theorem theorem1b_balanced_witness :
+    empDist balancedG 0 = 1 / 2 ∧ empDist (dupVertex balancedG balancedHub) 0 = 2 / 3 ∧
+    (84115 : ℝ) / 16384 ≤ expectedD balancedG ∧
+    expectedD (dupVertex balancedG balancedHub) ≤ (2636516 : ℝ) / 531441
+
+theorem theorem1c_bipartite_limits :
+    Filter.Tendsto (fun r => expectedD (dupVertex (bipCollapseG r) (bipHub r)) -
+      expectedD (bipCollapseG r)) Filter.atTop Filter.atBot ∧
+    Filter.Tendsto (fun r => expectedD (dupVertex (bipCollapseG r) (bipHub r)) /
+      expectedD (bipCollapseG r)) Filter.atTop (nhds 0)
+
+theorem theorem2_quantitative_conjecture415 (m : GraphModel) (q : ℕ) (hq : 2 ≤ q) :
+    (∀ n ≥ 74, 1 - (labeledUnCard m n q : ℝ) / (Fintype.card (LGraph m n q) : ℝ) ≤ B_lab n q) ∧
+    (∀ n ≥ 74, 1 - (unlabeledUnCard m n q : ℝ) / (Fintype.card (UnlabeledGraph m n q) : ℝ) ≤
+      B_lab n q + R_aut n q) ∧
+    Filter.Tendsto (fun n => (labeledUnCard m n q : ℝ) / (Fintype.card (LGraph m n q) : ℝ))
+      Filter.atTop (nhds 1) ∧
+    Filter.Tendsto (fun n => (unlabeledUnCard m n q : ℝ) / (Fintype.card (UnlabeledGraph m n q) : ℝ))
+      Filter.atTop (nhds 1)
+
+theorem cor1_pointwise_deviation_decrease {m : GraphModel} {n q : ℕ}
+    (G : LGraph m n q) (hpt : inUnPt G) (d : Fin n) :
+    distDev (dupVertex G d) < distDev G
+\end{lstlisting}
+\end{minipage}
+
+\medskip
+The complete Lean~4 source archive and the 55-line human-readable statement check are publicly archived on GitHub:
+\begin{itemize}[leftmargin=1.8em]
+\item Lean~4 verification bundle: {\footnotesize\url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/crawford-kahrl-gedeon-genetic-network-distinguishability/verify/lean4}}
+\item 55-line Statement Check: {\footnotesize\url{https://github.com/Toolbloxindex/solved-problems/blob/main/research/crawford-kahrl-gedeon-genetic-network-distinguishability/verify/lean4/STATEMENT_CHECK.md}}
+\end{itemize}
+
+\subsection{Independent exact-arithmetic verification}
+
+Every computational claim, exact rational identity, small-order census, and finite-$n$ threshold inequality in this manuscript has been independently verified using the self-contained Python~3 standard-library script \texttt{verify/verify\_gedeon\_distinguishability.py}, which uses exact rational (\texttt{fractions.Fraction}) and exact integer arithmetic throughout:
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Primary source controls and small censuses:} reproduces Figure~1 of~\cite{CKNCG2022} verbatim ($\Dnum(G) = \Dnum(D_2(G)) = 2$), verifies Corollary~4.12 ($7{,}611 / 7{,}611$) and fixed-probability Lemma~B.1 ($7{,}611 / 7{,}611$) across all eight small-order ensembles in Table~\ref{tab:census}, and confirms the exact failure count $2^{M+1} - 1$ and unlabeled ratios $|\tcU_n| / |\tcG_n|$.
+\item \emph{Variable-$p_G$ counterexamples (Theorem~\ref{thm:counterexamples}):} confirms the undirected and directed four-vertex paw drops ($215/128 \to 209/125$), the three-vertex looped drop ($7/4 \to 1093/625$), the exact $32{,}768$-relabeling sum for $K_6 \sqcup K_{1,45} \sqcup 30 K_2$ ($84{,}115/16{,}384 > 2{,}636{,}516/531{,}441$), brute-force validation of the closed form~\eqref{eq:DA-closed} on $K_{4, 3}$ and $K_{3, 4}$ (both undirected and directed), and exact rational collapse on $G_{2^r, r}$ for $r \in \{6, 7, 8, 9, 10, 12\}$.
+\item \emph{Structural invariants (Lemmas~\ref{lem:disjoint} and~\ref{lem:alteration}):} verifies pairwise edge-disjointness ($12{,}312 / 12{,}312$ vertex pairs) and duplication common-neighbor inclusions ($12{,}312 / 12{,}312$) across all four graph models on $n = 18$ graphs over all $18$ vertices $d$, plus the alteration inequality $\Dnum(H) \ge |V_H| - |F(H)|$ across $400 / 400$ random graphs spanning all four models.
+\item \emph{Finite-$n$ thresholds and Burnside orbit deficits (Lemmas~\ref{lem:edge-inc}, \ref{lem:gamma}, \ref{lem:threshold}, and~\ref{lem:orbit-deficit}):} verifies $\Delta_d^{\max} / M \le 2 / (n - 1)$ across $n = 2, \dots, 500$ ($1{,}996 / 1{,}996$ exact rational checks), $\gamma(D_d(G)) \le 29/49 < 3/5$ ($42 / 42$), $\binom{n + 1}{2}(3/5)^{c_0(n, q)} < 1$ across $q \in \{2, 3, 4, 5, 10\}$ and $n = 74, \dots, 300$ ($1{,}135 / 1{,}135$), and exhaustively checks $M - c(\pi) \ge s(n - 2)/4$ over every non-identity permutation in $S_n$ for $n = 2, \dots, 7$ across all four models ($23{,}624 / 23{,}624$).
+\item \emph{Direct random finite-$n$ certification:} on $160$ uniformly sampled random graphs of order $n = 60$ with $q = 2$ ($40$ per graph model), evaluates the exact rational alteration upper bound $\sum_{\{u, v\} \in \binom{V'}{2}} \gamma(D_d(G))^{|C_{D_d(G)}(u, v)|} < 1$ directly from Proposition~\ref{prop:typical}, certifying pointwise $\langle \Dnum(D_d(G)) \rangle > 60 \ge \langle \Dnum(G) \rangle$ for all $9{,}600 / 9{,}600$ vertex duplications without a single failure.
+\end{enumerate}
+
+\section*{Data and Code Availability}
+No experimental datasets were generated or analyzed in this study. Both the complete Lean~4.33.1 formalization (\href{https://github.com/Toolbloxindex/solved-problems/tree/main/research/crawford-kahrl-gedeon-genetic-network-distinguishability/verify/lean4}{\texttt{verify/lean4}}, together with the 55-line \href{https://github.com/Toolbloxindex/solved-problems/blob/main/research/crawford-kahrl-gedeon-genetic-network-distinguishability/verify/lean4/STATEMENT_CHECK.md}{\texttt{STATEMENT\_CHECK.md}}) and the independent exact-arithmetic Python~3 verification script (\href{https://github.com/Toolbloxindex/solved-problems/tree/main/research/crawford-kahrl-gedeon-genetic-network-distinguishability/verify}{\texttt{verify/verify\_gedeon\_distinguishability.py}}) are publicly available alongside this manuscript.
+
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem{AlonSpencer2016}
+N.~Alon and J.~H.~Spencer,
+\emph{The Probabilistic Method}, 4th ed.,
+John Wiley \& Sons, Hoboken, NJ, 2016.
+
+\bibitem{Collombet2017}
+S.~Collombet, C.~van~Oevelen, J.~L.~Sardina~Ortega, W.~Abou-Jaoud\'e, B.~Di~Stefano, M.~Thomas-Chollier, T.~Graf, and D.~Thieffry,
+Logical modeling of lymphoid and myeloid cell specification and transdifferentiation,
+\emph{Proc.\ Natl.\ Acad.\ Sci.\ USA} \textbf{114} (2017), 5792--5799.
+
+\bibitem{CKNCG2022}
+P.~Crawford-Kahrl, R.~R.~Nerem, B.~Cummins, and T.~Gedeon,
+Genetic networks encode secrets of their past,
+\emph{J.\ Theor.\ Biol.} \textbf{541} (2022), 111092.
+DOI: \href{https://doi.org/10.1016/j.jtbi.2022.111092}{10.1016/j.jtbi.2022.111092};
+preprint \texttt{arXiv:2107.12352v1} (2021).
+
+\bibitem{ErdosRenyi1959}
+P.~Erd\H{o}s and A.~R\'enyi,
+On random graphs~I,
+\emph{Publ.\ Math.\ Debrecen} \textbf{6} (1959), 290--297.
+
+\bibitem{ErdosRenyi1963}
+P.~Erd\H{o}s and A.~R\'enyi,
+Asymmetric graphs,
+\emph{Acta Math.\ Acad.\ Sci.\ Hungar.} \textbf{14} (1963), 295--315.
+
+\bibitem{Hoeffding1963}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{J.\ Amer.\ Statist.\ Assoc.} \textbf{58} (1963), 13--30.
+
+\bibitem{Ohno1970}
+S.~Ohno,
+\emph{Evolution by Gene Duplication},
+Springer-Verlag, Berlin--Heidelberg, 1970.
+
+\bibitem{Vinayagam2014}
+A.~Vinayagam, J.~Zirin, C.~Roesel, Y.~Hu, B.~Yilmazel, A.~A.~Samsonova, R.~A.~Neum\"uller, S.~E.~Mohr, and N.~Perrimon,
+Integrating protein-protein interaction networks with phenotypes reveals signs of interactions,
+\emph{Nature Methods} \textbf{11} (2014), 94--99.
+
+\bibitem{Wagner2003}
+A.~Wagner,
+How the global structure of protein interaction networks evolves,
+\emph{Proc.\ R.\ Soc.\ Lond.\ B} \textbf{270} (2003), 457--466.
+
+\end{thebibliography}
+
+\end{document}
