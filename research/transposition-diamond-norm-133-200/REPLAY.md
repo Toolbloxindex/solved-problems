@@ -1,30 +1,42 @@
-# Deterministic Replay Record: `transposition-diamond-norm-133-200`
+# Standalone Exact-Arithmetic Replay: Transposition Diamond-Norm Bound v2.0 (0.6578)
 
-## Standalone Verification Commands
+## Script
+
+- **File:** `verify_transposition_alpha.py` (`619` lines, Python 3 standard library `fractions`, `functools`, `itertools`, `math` only)
+- **SHA-256:** `7496a284fa8a4d7f2a6029a6e30692e0efa1ab6ba071c89f38a7a68812e96bc3`
+- **AST Discipline:** `0` floating-point or complex literals, `0` raw-integer true divisions (`ast.Div`), `0` `assert` statements, `0` external files.
+
+## Commands
+
+Run from an isolated directory containing only `verify_transposition_alpha.py`:
 
 ```bash
-prlimit --as=235000000:235000000 python3 verify_transposition_diamond.py
-prlimit --as=235000000:235000000 python3 -O verify_transposition_diamond.py
+prlimit --as=235000000:235000000 python3 -I -B verify_transposition_alpha.py
+prlimit --as=235000000:235000000 python3 -I -B -O verify_transposition_alpha.py
 ```
 
-## Recorded Outputs and Digests
+## Expected Output
 
-- **Script:** `verify_transposition_diamond.py` (160 lines, Python 3 stdlib `fractions` and `math` only; 0 floats, 0 true-divisions, 0 `assert` statements)
-- **Script SHA-256:** `5fead0869630f60ef1634546e9f34d17935b6a2845621ede2ff848bfe80c2718`
-- **Normal mode (`python3`):** exit `0`, elapsed `0.03s`, peak RSS `12,204 KiB` (`11.9 MiB`)
-- **Optimized mode (`python3 -O`):** exit `0`, elapsed `0.04s`, peak RSS `12,168 KiB` (`11.9 MiB`)
-- **Byte-identical stdout SHA-256:** `a463620057ca42140eaf476b13a8731849872e95fb9fdeda1806f66296b09abd`
+Both normal and `-O` runs exit with status `0`, `0` bytes on stderr, and byte-identical `19`-line, `1,092`-byte stdout (`SHA-256 dddf2a5e72e334458345f1e66c88bde8a1d64b43d19a894d8d09f3c7afaa6caf`):
 
 ```text
-Exact arithmetic and geometric vector checks passed
-d=3 upper 7/11 coefficient minima in millionths [303]
-d=4 upper 1299/2000 coefficient minima in millionths [460]
-d=5 upper 131/200 coefficient minima in millionths [837]
-d=6 upper 329/500 coefficient minima in millionths [483]
-uniform upper 133/200 coefficient minima in millionths [334, 9]
-All certificates passed
+square test all upper 0.6578 PASS
+noncommuting and scalar identities PASS
+trace and residual identities PASS
+tensor index identities d=2 to 6 PASS
+d 3 upper 0.63275 intervals 15 depth 11 PASS
+d 4 upper 0.64568 intervals 17 depth 12 PASS
+d 5 upper 0.65122 intervals 103 depth 12 PASS
+d 6 upper 0.65402 intervals 53 depth 14 PASS
+scalar 3 upper 0.63664 PASS
+scalar 4 upper 0.64642 PASS
+scalar 5 upper 0.65164 PASS
+scalar 6 upper 0.65465 PASS
+scalar all upper 0.66196 PASS
+d 2 Fourier ratio in [0.500000000000000000000000000000, 0.500000000000000000000000000001] fixed witness SDP PASS
+d 3 Fourier ratio in [0.577350269189625764509148780501, 0.577350269189625764509148780502] fixed witness SDP PASS
+d 4 Fourier ratio in [0.603553390593273762200422181052, 0.603553390593273762200422181053] fixed witness SDP PASS
+d 5 Fourier ratio in [0.615536707435050680514058115207, 0.615536707435050680514058115208] fixed witness SDP PASS
+d 6 Fourier ratio in [0.622008467928146215587907723584, 0.622008467928146215587907723585] fixed witness SDP PASS
+PASS exact certificates. Analytic steps are in PROOF.md.
 ```
-
-## Supplementary Matrix Verification
-
-Independently of the scalar rational certificates, an external NumPy matrix test suite verified every operator-theoretic inequality in Sections 2-5 across `600` random and near-extremal common-marginal Hermitian matrices in dimensions `d = 3..6` (`280` in the refined `Q'` regime), `50` qubit matrices, and the `1/sqrt(2)` non-shared-marginal saturation witness, with `0` failures.
