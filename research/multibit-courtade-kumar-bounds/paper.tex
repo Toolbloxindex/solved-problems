@@ -1,0 +1,731 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Ent}{Ent}
+\DeclareMathOperator{\PrOp}{Pr}
+\DeclareMathOperator{\atanh}{atanh}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\1}{\mathbf{1}}
+
+\hypersetup{
+  pdftitle={Four-Bit Quantization at High Noise and Fixed-Size Quantization at Low Noise},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Courtade-Kumar conjecture, Boolean quantization, binary symmetric channel, level-one Fourier weight, entropy dissipation, Gaussian comparison, chi-squared information}
+}
+
+\title[Multibit Quantization at High and Low Noise]{Four-Bit Quantization at High Noise and Fixed-Size Quantization at Low Noise}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{17 December 2026}
+
+\subjclass[2020]{Primary 94A17; Secondary 42C10, 60E15, 68Q87}
+\keywords{Courtade-Kumar conjecture, multibit quantization, binary symmetric channel, level-one Fourier inequality, entropy dissipation, Gaussian comparison, chi-squared mutual information}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every finite trigonometric, interval-enclosure, Gaussian-integral, and scalar rational check is verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_multibit\_ck.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For a uniform binary input $X \in \{-1,1\}^n$, noisy channel output $Y$ obtained via independent flips of probability $p \in [0, 1/2]$ (correlation $\rho = 1 - 2p$), and any deterministic quantizer $Q$ with at most $2^k$ labels (allowing unequal masses and unused labels), we establish five theorems on the multibit Courtade--Kumar problem. First, using an exact integer-certified trigonometric majorant on 23 parameter boxes and a concentrated-moment rigidity bound, we prove the single-cell level-one Fourier inequality $W_1(\1_A) \le \frac{12}{5}a^2 + \frac{a}{10}$ ($a = \PrOp(A)$) with quantitative stability and equality only at codimension-four subcubes, giving $B(Q) \le 4$ for all 16-label quantizers. Second, we prove the sharp mutual information bound $I(Q(X);Y) \le k C(p)$ for $2 \le k \le 4$, all $n \ge k$, and $0 \le \rho \le 1/400$, with equality only for codimension-$k$ subcube tilings. Third, via clipped entropy dissipation, two-scale Fourier approximation, and a rare-slice lower bound, we prove $I(Q(X);Y) \le k C(p)$ for every fixed $k \ge 2$ and every $n \ge k$ on an explicit dimension-independent low-noise interval $0 \le p \le 2^{-4P}$. Fourth, we prove that no Gaussian partition into $32, 64$, or $128$ cells attains the level-one benchmark, implying any five-, six-, or seven-bit Boolean counterexample has a coordinate influence above $2^{-60}$. Fifth, we establish sharp chi-squared information bounds near both noise endpoints and prove via an exact radical series that the one-step scalar recursion overshoots already at density $1/4$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $X = (X_1, \dots, X_n)$ be uniformly distributed on $\{-1,1\}^n$, and let $Y \in \{-1,1\}^n$ be obtained from $X$ by independent coordinate flips with probability $p \in [0, 1/2]$. Set $\rho = 1 - 2p \in [0, 1]$ and write $C(p) = 1 - h_2(p)$ for the binary symmetric channel capacity in bits, where $h_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$. A \emph{subcube of codimension $j$} fixes $j$ coordinates to specified signs; in a partition of $\{-1,1\}^n$ into subcubes, the fixed coordinate sets are allowed to differ from cell to cell. For any deterministic quantizer $Q : \{-1,1\}^n \to \mathcal{U}$ with $|\mathcal{U}| \le 2^k$, write $A_u = Q^{-1}(u)$ and define its weighted squared centroid norm (the leading high-noise mutual information objective) by
+\begin{equation}\label{eq:BQ}
+  B(Q) = \sum_{u:\,\PrOp(A_u) > 0} \PrOp(A_u) \,\|\E[X \mid A_u]\|_2^2.
+\end{equation}
+Notice that $W_1(\1_A) = a^2 \|m\|_2^2$ where $a = \PrOp(A)$ and $m = \E[X \mid A]$, so $B(Q) = \sum_{u:\,a_u > 0} W_1(\1_{A_u})/a_u$. Throughout this work, all results allow unequal cell masses and unused labels.
+
+The multibit quantization problem asks whether the mutual information $I(Q(X);Y)$ is maximized at $k C(p)$ by a partition into $2^k$ subcubes of codimension $k$. Chandar and Tchamkerten~\cite{CT14} initiated the study of the quantization problem and its positive-rate asymptotics, and Huleihel and Ordentlich~\cite{HO17} settled the complementary regime $k = n - 1$. In late 2026, Chen et~al.~\cite{Chen26} and Mahdavifar and Beirami~\cite{MB26} resolved the one-bit ($k = 1$) Courtade--Kumar conjecture, with~\cite{MB26} also constructing counterexamples for all $k \ge 8$. Subsequently, S.~Dasari~\cite{Das26} constructed seven-bit ($k = 7$) counterexamples (including a balanced one) in November 2026. On the level-one Fourier side, see Yu~\cite{Yu25}, Fang and Huang~\cite{FH26} for density $1/8$, and Kias Henry~\cite{Hen26} for density $1/16$. In a December 14, 2026 note, G\"okhan Mergen~\cite{Mer26} proved the two-bit and three-bit high-noise mutual information bounds for $\rho \le 1/64$ and $\rho \le 1/4096$, respectively, with prior attributions including Fu, Wei, and Yeung and A.~Coll\'e~\cite{Col26} (who established the all-noise two-bit chi-squared bound), and raised a four-bit affine envelope as a further question.
+
+We build on the variable-threshold positive-part formulation of~\cite{Mer26} and the trigonometric majorant methodology of~\cite{FH26,Hen26}, without importing any prior optimality certificate or Fourier weight inequality as an input. Our slope $12/5$ leaves strict slack at density $1/8$, and our high-noise certificate conditions on a single large coordinate while controlling the remaining cosine products by weighted arithmetic means. Our low-noise proof is completely independent, combining clipped entropy dissipation, two-scale Fourier approximation, and a two-block rare-slice lower bound.
+
+\begin{theorem}[Affine level-one bound and quantitative stability]\label{thm:affine}
+For every nonempty set $A \subseteq \{-1,1\}^n$, put $a = \PrOp(A)$, $m = \E[X \mid A]$, and $v = \|m\|_2^2$. Then
+\begin{equation}\label{eq:affine}
+  W_1(\1_A) \le \frac{12}{5}a^2 + \frac{a}{10}.
+\end{equation}
+Equality holds if and only if $A$ is a codimension-four subcube. Moreover, if
+\begin{equation}\label{eq:gap}
+  \Delta := \frac{1}{10} - a\Bigl(v - \frac{12}{5}\Bigr) < \frac{1}{20000},
+\end{equation}
+then there exists a codimension-four subcube $B$ with $\PrOp(A \triangle B) \le 1/2000$. In particular, $B(Q) \le 4$ for every quantizer $Q$ with at most $16$ labels, with equality if and only if $Q$ partitions $\{-1,1\}^n$ into $16$ subcubes of codimension four.
+\end{theorem}
+
+\begin{theorem}[High-noise mutual information for $2 \le k \le 4$]\label{thm:high}
+For every $2 \le k \le 4$, every dimension $n \ge k$, every quantizer $Q$ with at most $2^k$ labels, and every $0 \le \rho \le 1/400$,
+\begin{equation}\label{eq:ck}
+  I(Q(X);Y) \le k C(p).
+\end{equation}
+For $\rho > 0$, equality holds if and only if $Q$ partitions $\{-1,1\}^n$ into $2^k$ subcubes of codimension $k$.
+\end{theorem}
+
+\begin{theorem}[Dimension-independent low-noise mutual information for all $k \ge 2$]\label{thm:low}
+For every fixed integer $k \ge 2$, every dimension $n \ge k$, every quantizer $Q$ with at most $2^k$ labels, and every $0 \le p \le 2^{-4P}$, where
+\begin{equation}\label{eq:tower}
+  R = 2^{32768 k}, \qquad N = 2^{8R^2}, \qquad P = 2^{8N^4},
+\end{equation}
+the inequality~\eqref{eq:ck} holds. For $0 < p \le 2^{-4P}$, equality holds if and only if $Q$ partitions $\{-1,1\}^n$ into $2^k$ subcubes of codimension $k$. At $p = 0$, every balanced partition attains equality; at $p = 1/2$, every quantizer attains equality.
+\end{theorem}
+
+\begin{theorem}[Gaussian obstruction and diffuse Boolean quantizers for $k = 5, 6, 7$]\label{thm:gauss}
+For a standard Gaussian vector in any finite dimension partitioned measurably into at most $2^k$ cells, define $B$ by the weighted squared centroid formula~\eqref{eq:BQ}. Then
+\begin{equation}\label{eq:gauss-cap}
+  B < b_k, \qquad b_5 = \frac{47}{10}, \quad b_6 = \frac{29}{5}, \quad b_7 = \frac{349}{50}.
+\end{equation}
+Consequently, for any Boolean quantizer $Q$ with at most $2^k$ labels ($k \in \{5, 6, 7\}$),
+\begin{equation}\label{eq:bool-diffuse}
+  \max_{1 \le j \le n} \PrOp\bigl(Q(X) \neq Q(X^{(j)})\bigr) \le 2^{-60}
+  \quad \Longrightarrow \quad B(Q) < b_k + \frac{1}{100} < k,
+\end{equation}
+where $X^{(j)}$ flips coordinate $j$ of $X$.
+\end{theorem}
+
+\begin{theorem}[Chi-squared information near both noise endpoints]\label{thm:chi2}
+Let $I_{\chi^2}(Q(X);Y)$ be the chi-squared mutual information between $Q(X)$ and $Y$. For $k \in \{3, 4\}$, every dimension $n \ge k$, every quantizer $Q$ with at most $2^k$ labels, and every $0 \le \rho \le 1/128$,
+\begin{equation}\label{eq:chi2}
+  1 + I_{\chi^2}(Q(X);Y) \le (1 + \rho^2)^k.
+\end{equation}
+Moreover, for every fixed integer $k \ge 3$, there exists $p_*(k) > 0$ independent of $n$ such that~\eqref{eq:chi2} holds for all $n \ge k$ and all $0 \le p \le p_*(k)$. For $0 < p < 1/2$ in these ranges, equality holds if and only if $Q$ partitions $\{-1,1\}^n$ into $2^k$ subcubes of codimension $k$.
+\end{theorem}
+
+In addition, Section~\ref{sec:recursion} analyzes the proposed one-step scalar recursion for $W_1$, obtaining an exact radical-series representation at all dyadic densities $2^{-k}$ and proving that it already strictly overshoots the true level-one maximum at density $1/4$ (and hence at every $2^{-k}$ for $k \ge 2$). We make no claim of a five-bit or six-bit counterexample or of an all-noise theorem for $k \in \{2, \dots, 6\}$.
+
+The bundled standalone Python verifier \texttt{verify\_multibit\_ck.py} (SHA-256 digest \texttt{7e92866e\allowbreak 79ec0893\allowbreak 44660562\allowbreak b7bf903f\allowbreak 658d28a9\allowbreak 0d7bb817\allowbreak ae8fb529\allowbreak 4bc4a548}) checks the entire finite certificate for Theorem~\ref{thm:affine}, all scalar and scale comparisons, and the Gaussian integral bounds in Theorem~\ref{thm:gauss} using exact integer and rational arithmetic only (importing solely \texttt{fractions}, \texttt{functools}, and \texttt{math}, with zero floating-point operations).
+
+\section{Elementary preliminaries}\label{sec:prelim}
+
+Until conversion to bits, we work in natural logarithms. Write $h(p) = -p\ln p - (1-p)\ln(1-p)$ with $0\ln 0 = 0$, and
+\[
+  c(r) = \ln 2 - h\Bigl(\frac{1-r}{2}\Bigr) = \sum_{j=1}^\infty \frac{r^{2j}}{2j(2j-1)}, \qquad |r| \le 1.
+\]
+This expansion follows from $c'(r) = \atanh r = \sum_{j \ge 1} r^{2j-1}/(2j-1)$ and endpoint continuity. Hence $r^2/2 \le c(r) \le r^2 \ln 2$, and $c(r) \le r^2/[2(1-r^2)]$ for $|r| < 1$. We use $1/2 < \ln 2 < 1$.
+
+Let $T_r$ be the Bonami--Beckner noise operator with correlation $r \in [0, 1]$, acting on Walsh characters $\chi_S(x) = \prod_{i \in S} x_i$ by $T_r \chi_S = r^{|S|} \chi_S$. Write $\widehat{f}(S) = \E[f\chi_S]$ and $W_j(f) = \sum_{|S|=j} \widehat{f}(S)^2$; thus $W_1(\1_A) = a^2 v$. Put $\phi(x) = x\ln x$ and $\Ent(g) = \E\phi(g) - \phi(\E g)$ for $g \ge 0$. By Bayes' rule, $\PrOp(Q(X) = u \mid Y) = (T_\rho \1_{A_u})(Y)$, so in nats
+\begin{equation}\label{eq:info-nats}
+  I(Q(X);Y) = \sum_u J_\rho(A_u), \qquad J_\rho(A) := \Ent(T_\rho \1_A).
+\end{equation}
+For a codimension-$j$ subcube $B$ of mass $b = 2^{-j}$, $T_\rho \1_B / b$ is a product of $j$ independent factors $1 \pm \rho X_i$, giving $J_\rho(B) = b j c(\rho)$.
+
+We record three standard bounds in self-contained form.
+
+\begin{lemma}[Sub-Gaussian moments and level-one tail]\label{lem:subgauss}
+For any Rademacher sum $Z = \sum_i z_i X_i$ of variance $w = \sum_i z_i^2$,
+\begin{equation}\label{eq:subgauss}
+  \E e^{tZ} \le e^{wt^2/2}, \qquad \E Z^4 \le 3w^2, \qquad \E Z^6 \le 15w^3.
+\end{equation}
+For every nonempty set $A \subseteq \{-1,1\}^n$ with $a = \PrOp(A)$ and $v = \|\E[X \mid A]\|_2^2$, we have $a \le e^{-v/2}$ and $a v^2 \le 3/2$. Furthermore, for any function $H : \{-1,1\}^n \to [-1,1]$ supported on a set of probability $d > 0$,
+\begin{equation}\label{eq:w1-tail}
+  W_1(H) \le 2 d^2 \ln(2/d).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $(2j)! \ge 2^j j!$, each factor $\cosh(t z_i)$ is dominated coefficientwise by $e^{t^2 z_i^2/2}$; multiplying over $i$ proves~\eqref{eq:subgauss}. Applying~\eqref{eq:subgauss} to $Z = m \cdot X$ (which has $\E[Z \mid A] = v$) via Jensen's inequality on $A$ at $t = 1$ gives $a e^v \le \E e^Z \le e^{v/2}$, so $a \le e^{-v/2}$. Similarly $a v^4 \le \E[Z_+^4] = \frac{1}{2}\E Z^4 \le \frac{3}{2}v^2$, giving $a v^2 \le 3/2$. For~\eqref{eq:w1-tail}, if $W_1(H) > 0$ let $Z$ be the unit-variance Rademacher sum aligned with the degree-one coefficients of $H$, so $\sqrt{W_1(H)} = \E[HZ] \le d\,\E[|Z| \mid \operatorname{supp}(H)]$. Since $\E e^{t|Z|} \le 2 e^{t^2/2}$, Jensen's inequality yields $\E[|Z| \mid \operatorname{supp}(H)] \le t^{-1}\ln(2/d) + t/2$; minimizing over $t > 0$ gives~\eqref{eq:w1-tail}.
+\end{proof}
+
+\begin{lemma}[Hypercontractivity and entropy contraction]\label{lem:hc-sdpi}
+For every real function $g$ on $\{-1,1\}^n$ and every integer $D \ge 0$, letting $\Pi_{\le D}$ denote orthogonal projection onto characters of degree at most $D$,
+\begin{equation}\label{eq:hc}
+  \|g\|_4^2 \le \sum_S 3^{|S|} \widehat{g}(S)^2, \qquad
+  \|\Pi_{\le D} g\|_2^2 \le 3^D \|g\|_{4/3}^2.
+\end{equation}
+Moreover, for every nonempty set $A \subseteq \{-1,1\}^n$ of probability $a$ and every $\rho \in [0, 1]$,
+\begin{equation}\label{eq:sdpi}
+  J_\rho(A) \le \rho^2 a \ln(1/a).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For the first bound in~\eqref{eq:hc}, write $g = g_0 + x_n g_1$. Averaging over $x_n$ and applying Cauchy--Schwarz yields $\|g\|_4^4 = \|g_0\|_4^4 + 6\E[g_0^2 g_1^2] + \|g_1\|_4^4 \le (\|g_0\|_4^2 + 3\|g_1\|_4^2)^2$; induction on $n$ completes the proof. Applying H\"older's inequality to $\|\Pi_{\le D} g\|_2^2 = \E[g\,\Pi_{\le D} g]$ and bounding $\|\Pi_{\le D} g\|_4 \le 3^{D/2}\|\Pi_{\le D} g\|_2$ gives the second bound.
+
+For~\eqref{eq:sdpi}, consider the input law $\mu$ uniform on $A$, whose relative entropy to the uniform measure $\pi$ is $\ln(1/a)$, while the noisy output law $T_\rho\mu$ has relative entropy $J_\rho(A)/a$ to $\pi$. Factoring both joint laws by coordinates expresses $D(\mu \| \pi) = \sum_{i=1}^n \E[c(\E_\mu[X_i \mid X_{<i}])]$ and $D(T_\rho\mu \| \pi) = \sum_{i=1}^n \E[c(\E[Y_i \mid Y_{<i}])]$. By noise independence, $X_i - X_{<i} - Y_{<i}$ is a Markov chain, so $\E[Y_i \mid Y_{<i}] = \rho\,\E[\E_\mu[X_i \mid X_{<i}] \mid Y_{<i}]$. Applying Jensen's inequality to the convex function $c$ and using $c(\rho r) \le \rho^2 c(r)$ from the power series of $c$ yields $D(T_\rho\mu \| \pi) \le \rho^2 D(\mu \| \pi)$; multiplying by $a$ gives~\eqref{eq:sdpi}.
+\end{proof}
+
+\section{Finite certificate for the affine level-one bound}\label{sec:affine}
+
+Put $s = 12/5$ throughout Sections~\ref{sec:affine} and~\ref{sec:high}. By reflecting coordinates, assume $m_i \ge 0$ for all $i$. For any Rademacher sum $S$ and any threshold $T \ge 0$, symmetry of $S$ gives
+\begin{equation}\label{eq:hinge}
+  2\E[\1_A(S - T)] \le 2\E[(S - T)_+] = \E[(|S| - T)_+],
+\end{equation}
+with exact slack $2\E[|S - T|\,\1_{A \triangle \{S > T\}}]$.
+
+\subsection{Parameter reduction and boxes}
+
+Set $r = \sqrt{v}$. If $r \le 154/100$, then $v < s$ and $\Delta > 1/10$. If $r \ge 16/5$, then Lemma~\ref{lem:subgauss} and monotonicity of $v e^{-v/2}$ give $a v \le (256/25)e^{-5} < 1/10 - 1/20000$, checked by the exponential series in \texttt{verify\_multibit\_ck.py}. On $154/100 \le r \le 16/5$ we distinguish three regimes:
+\begin{enumerate}
+  \item $154/100 \le r \le 181/100$ or $11/5 \le r \le 16/5$: put $x = 0$, $\sigma = r$, $Z = m \cdot X/r$, whose coefficients satisfy $w_i \le 1/r$.
+  \item $181/100 \le r \le 11/5$ and $\max_i m_i \le (42/100)r$: put $x = 0$, $\sigma = r$, $Z = m \cdot X/r$, with $w_i \le 42/100$.
+  \item $181/100 \le r \le 11/5$ and $x := m_1 > (42/100)r$: put $\sigma = \sqrt{v - x^2}$ and $Z = \sum_{i>1} (m_i/\sigma) X_i$. Then
+  \begin{equation}\label{eq:regime3}
+    \frac{3}{4} \le x \le 1, \qquad \frac{3}{2} \le \sigma \le 2,
+  \end{equation}
+  because $(42/100)(181/100) > 3/4$, $(181/100)^2 - 1 > 9/4$, and $(11/5)^2(1 - (42/100)^2) < 4$. The coefficients of $Z$ satisfy $w_i \le x/\sigma$.
+\end{enumerate}
+In regimes~(1) and~(2), let $\xi$ be a dummy independent Rademacher sign; in regime~(3), let $\xi = X_1$. In all three cases $Z = \sum w_i X_i$ is a unit-variance Rademacher sum independent of $\xi$ with $m \cdot X = x\xi + \sigma Z$, $\E[\1_A \xi] = ax$, and $\E[\1_A Z] = a\sigma$.
+
+Given a box $[a_0, a_1] \times [l, h]$ containing $(x, \sigma)$, set
+\[
+  A_0 = \frac{a_0 + a_1}{2}, \qquad H = \frac{l + h}{2}, \qquad T = \frac{a_0 a_1 + lh + s}{2},
+\]
+and let $S = A_0 \xi + H Z$. Because $2A_0 x - a_0 a_1 - x^2 = (x - a_0)(a_1 - x) \ge 0$ and similarly for $\sigma$, the left-hand side of~\eqref{eq:hinge} is at least $a(v - s)$. Moreover $T > A_0$ (since $s/2 > 1$). Conditioning on $\xi = \pm 1$ and using symmetry of $Z$ together with $-H|Z| \pm A_0 - T < 0$, the right-hand side of~\eqref{eq:hinge} equals $\E[F(|Z|)]$, where
+\begin{equation}\label{eq:Fhinge}
+  F(y) = \frac{1}{2}\bigl[(Hy + A_0 - T)_+ + (Hy - A_0 - T)_+\bigr], \qquad y \ge 0.
+\end{equation}
+
+\subsection{Weighted cosine majorants and integer verification}
+
+Let $w_*$ be $1/l$, $42/100$, or $a_1/l$ in regimes~(1)--(3), rounded up to the next multiple of $10^{-9}$. Put $\tau = 53/100$. In regime~(3) only, assume first that
+\begin{equation}\label{eq:nonconc}
+  \sum_{w_i > \tau} w_i^2 \le \frac{9}{10}.
+\end{equation}
+The table \texttt{ROWS} in \texttt{verify\_multibit\_ck.py} lists 11 intervals covering regimes~(1)--(2) (split cleanly at $181/100$ and $220/100$) and 12 rectangles tiling $[3/4, 1] \times [3/2, 2]$ for regime~(3). Each row specifies a box in thousandths, a coefficient $b > 0$ in units of $10^{-11}$, and finitely many triples $(20f, 100z, 10^{11}d)$ with $f > 0$, $z \ge 1$ ($z = 1$ in regimes~(1)--(2)), and signed integer $10^{11}d$. Define
+\[
+  M(y) = c_0 + b y^2 + \sum d\cos(fy), \qquad
+  V(w) = \sum |d|\,\lambda_z(w)\,|\cos(fw)|^{1/w^2},
+\]
+where $\lambda_z(w) = z^9$ for $w \le \tau$ and $\lambda_z(w) = 1/z$ for $w > \tau$.
+
+\begin{proposition}[Box certificate]\label{prop:boxes}
+For each of the $23$ rows in \texttt{ROWS}, the verifier constructs an explicit rational $c_0$ such that
+\begin{equation}\label{eq:cert}
+  M(y) \ge F(y) \quad (y \ge 0), \qquad
+  c_0 + b + V(w) \le \frac{1}{10} - \frac{1}{20000} \quad (0 < w \le w_*).
+\end{equation}
+Consequently, $\E[F(|Z|)] \le \frac{1}{10} - \frac{1}{20000}$ holds in regimes~\textup{(1)} and~\textup{(2)}, and in regime~\textup{(3)} whenever~\eqref{eq:nonconc} holds.
+\end{proposition}
+
+\begin{proof}
+Omitting zero weights, independence gives $\E[\cos(fZ)] = \prod_i \cos(fw_i)$. Under~\eqref{eq:nonconc} (or $z = 1$), the weighted geometric mean $\prod_i \lambda_z(w_i)^{w_i^2} = z^{9 - 10\sum_{w_i > \tau} w_i^2}$ is at least $1$. By weighted AM--GM with weights $w_i^2$,
+\[
+  \biggl|\prod_i \cos(fw_i)\biggr|
+  \le \prod_i \Bigl(\lambda_z(w_i)\,|\cos(fw_i)|^{1/w_i^2}\Bigr)^{w_i^2}
+  \le \sum_i w_i^2 \lambda_z(w_i)\,|\cos(fw_i)|^{1/w_i^2}.
+\]
+Summing with weights $|d|$ yields $\E[M(|Z|)] \le c_0 + b + \sup_{0 < w \le w_*} V(w)$, so~\eqref{eq:cert} implies $\E[F(|Z|)] \le 1/10 - 1/20000$.
+
+The exact integer verification of~\eqref{eq:cert} proceeds in four steps inside \texttt{verify\_multibit\_ck.py}:
+\begin{enumerate}
+  \item \emph{Tiling:} \texttt{coverage()} checks exact boundary-to-boundary tiling of $[1540, 3200]$ (splitting at $1810$ and $2200$) and of every vertical slice of $[750, 1000] \times [1500, 2000]$.
+  \item \emph{Spatial majorant $M(y) \ge F(y)$:} For $y \in [0, 8]$, $F$ is convex while $S(y) = b y^2 + \sum d\cos(fy)$ has $S''(y) \le B := 2b + \sum |d|f^2$. By the chord rule, $F(y) - S(y)$ on each mesh cell $[i/500, (i+1)/500]$ ($0 \le i < 4000$) is bounded above by the maximum of the endpoint values plus $B/(8 \cdot 500^2)$. For $y \ge 8$, the script verifies $8H \ge T + A_0$ (so $F(y) = Hy - T$) and $16b \ge H$ (so $Hy - b y^2$ is nonincreasing for $y \ge 8$), bounding $F(y) - M(y) \le 8H - T + \sum |d| - 64b - c_0$. Choosing $c_0$ as the maximum of the mesh bound and the tail bound certifies $M(y) \ge F(y)$ on $[0, \infty)$.
+  \item \emph{Frequency bound $c_0 + b + V(w) \le 1/10 - 1/20000$:} On an interval $[L, U] \subseteq [0, w_*]$, if $fU \le 3/2$ then $\cos t > 0$ on $[0, 3/2]$ (verified via $1 - t^2/2 + t^4/24 - t^6/720 > 0$) and $(\ln\cos t)/t^2 = -t^{-2}\int_0^t \tan u\,du$ is strictly decreasing by convexity of $\tan u$. Thus $|\cos(fw)|^{1/w^2}$ is maximized at $w = L$, with the $L = 0$ limit $e^{-f^2/2}$ bounded above by $(1 + f^2/(2n))^{-n}$ at $n = 2^{36}$. Otherwise $|\cos(fw)|$ is bounded above on $[L, U]$ by $\min\bigl(1, \max(|\cos(fL)|, |\cos(fU)|) + f^2(U - L)^2/8\bigr)$ via the chord rule, raised to exponent $1/U^2$. Splitting at $\tau$ and adaptively bisecting terminates cleanly in $505$ accepted intervals covering all $23$ rows.
+  \item \emph{Directed elementary enclosures:} All enclosures use integer scale $D = 10^{30}$. Cosines on $[0, 128]$ are evaluated at $t/128$ via a degree-$26$ interval Horner recursion with Taylor remainder $\pm 1/27!$, followed by seven interval angle doublings $u \mapsto 2u^2 - 1$. Fractional powers $y^{1/w^2}$ for $y \in [0, 1]$ take $24$ upward-rounded integer square roots followed by upward-rounded exponentiation to $\lfloor 2^{24}/w^2 \rfloor$.
+\end{enumerate}
+This completes the proof of Proposition~\ref{prop:boxes}.
+\end{proof}
+
+\subsection{The concentrated case and proof of Theorem~\ref{thm:affine}}
+
+It remains to analyze regime~(3) when~\eqref{eq:nonconc} fails: $\sum_{w_i > \tau} w_i^2 > 9/10$. Since $4\tau^2 > 1$ and $2(2/3)^2 < 9/10$ (as $w_i \le 1/\sigma \le 2/3$), exactly three coefficients of $Z$ exceed $\tau$, and $\sigma < 1/\tau = 100/53 < 19/10$. Together with $x = m_1 \ge m_i$, we have four original coefficients $h_1, \dots, h_4 \in [\tau\sigma, 1]$. Write
+\[
+  m \cdot X = \sum_{i=1}^4 h_i X_i + U, \quad
+  u := \E[U^2] \le \frac{\sigma^2}{10}, \quad
+  d := \sum_{i=1}^4 (1 - h_i)^2, \quad
+  t := \frac{v + s}{2},
+\]
+and set $\gamma := \sum_{i=1}^4 h_i - t = \frac{4}{5} - \frac{d + u}{2}$. Since $d \le 4(1 - \tau\sigma)^2$, the concave quadratic $\frac{4}{5} - 2(1 - \tau\sigma)^2 - \frac{\sigma^2}{20}$ is at least $3/5$ at both endpoints $\sigma \in \{3/2, 100/53\}$, giving $\gamma \ge 3/5$. Let $B = \{x : x_1 = x_2 = x_3 = x_4 = +1\}$. For every nonempty $J \subseteq \{1, 2, 3, 4\}$, when exactly the signs in $J$ are negative, the threshold for $U$ is
+\[
+  g_J := 2\sum_{j \in J} h_j - \gamma \ge 2|J|\tau\sigma - \frac{4}{5} + \frac{u}{2} > 0.
+\]
+When all four signs are positive, symmetry of $U$ gives $\E[(U + \gamma)_+] = \gamma + \E[(U - \gamma)_+]$, whence
+\[
+  2\E[(m \cdot X - t)_+] = \frac{1}{8}\biggl(\gamma + \E[(U - \gamma)_+] + \sum_{\varnothing \neq J \subseteq [4]} \E[(U - g_J)_+]\biggr).
+\]
+For any $g > 0$, symmetry and~\eqref{eq:subgauss} yield
+\[
+  \E[(U - g)_+] \le \min\Bigl(\frac{u}{8g},\, \frac{81 u^2}{512 g^3}\Bigr),
+\]
+using $\max_{y > 0}(y - g)_+/y^2 = 1/(4g)$ and $\max_{y > 0}(y - g)_+/y^4 = 27/(256 g^3)$. Applying the first bound at $\gamma \ge 3/5$ and the second to each $J \neq \varnothing$, on each of the three intervals $[L, H] \in \{[3/2, 8/5], [8/5, 17/10], [17/10, 19/10]\}$ with $V = H^2/10$, \texttt{verify\_multibit\_ck.py} verifies $V < 2\tau L - 4/5$ (ensuring $u \mapsto u/(b + u/2)^3$ increases on $[0, V]$) and
+\[
+  \frac{1}{8(3/5)} + \sum_{j=1}^4 \binom{4}{j} \frac{81 V}{512(2j\tau L - 4/5 + V/2)^3} < \frac{11}{25}.
+\]
+Thus $2\E[(m \cdot X - t)_+] \le \frac{1}{8}(\gamma + \frac{11}{25}u) = \frac{1}{10} - \frac{d}{16} - \frac{3u}{400}$. Incorporating the exact slack in~\eqref{eq:hinge} gives
+\begin{equation}\label{eq:conc-slack}
+  \Delta \ge \frac{d}{16} + \frac{3u}{400} + 2\E\bigl[|m \cdot X - t|\,\1_{A \triangle \{m \cdot X > t\}}\bigr].
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:affine}]
+Inequality~\eqref{eq:affine} follows immediately from Proposition~\ref{prop:boxes} and~\eqref{eq:conc-slack}. If $\Delta < 1/20000$, Proposition~\ref{prop:boxes} forces the concentrated case, and~\eqref{eq:conc-slack} gives $d < 1/1250$ and $u < 1/150$. Hence $\gamma > 3/4$, every $h_i > 9/10$, and every $g_J \ge 1$. On the event $\{|U| \le 1/2\}$, the set $\{m \cdot X > t\}$ coincides with $B$ with margin $|m \cdot X - t| \ge 1/4$. Combining~\eqref{eq:conc-slack} with Markov's inequality and~\eqref{eq:subgauss} yields
+\[
+  \PrOp(A \triangle B) \le 2\Delta + 2^6 \E[U^6] \le 2\Delta + 64 \cdot 15 u^3 < \frac{1}{2000}.
+\]
+At equality $\Delta = 0$,~\eqref{eq:conc-slack} forces $d = u = 0$ and $A = B$; conversely every codimension-four subcube satisfies $a = 1/16$ and $v = 4$, giving equality. Summing $a_u v_u \le \frac{12}{5}a_u + \frac{1}{10}$ over at most $16$ nonempty cells yields $B(Q) \le \frac{12}{5} + \frac{16}{10} = 4$, with equality if and only if all $16$ cells are codimension-four subcubes.
+\end{proof}
+
+\begin{remark}[Equivalent sign-sum inequality and lower-density corollaries]
+Theorem~\ref{thm:affine} is equivalent to the unrestricted Rademacher inequality
+\[
+  \E\Bigl[\bigl(|w \cdot X| - (\|w\|_2^2 + 12/5)/2\bigr)_+\Bigr] \le \frac{1}{10} \qquad \forall w \in \R^n,
+\]
+with equality if and only if $w$ has exactly four nonzero coordinates, each equal to $\pm 1$. Adjoining $4 - j$ fixed coordinates to a cell of density $2^{-j}$ ($j \in \{2, 3\}$) recovers the sharp single-cell level-one maxima at densities $1/4$ and $1/8$ as immediate corollaries.
+\end{remark}
+
+\section{High-noise mutual information for \texorpdfstring{$2 \le k \le 4$}{2 <= k <= 4}}\label{sec:high}
+
+We prove that for $0 < \rho \le 1/400$ and every cell $A \subseteq \{-1,1\}^n$ of mass $a$,
+\begin{equation}\label{eq:high-cell}
+  J_\rho(A) \le \Bigl(s a + \frac{1}{10}\Bigr)c(\rho),
+\end{equation}
+strictly unless $A$ is a codimension-four subcube. The case $a = 0$ is trivial. If $0 < a \le 1/100$, then~\eqref{eq:sdpi}, monotonicity of $a\ln(1/a)$ on $(0, 1/100]$, and $e^5 > 100$ give $J_\rho(A) \le \rho^2 \ln(100)/100 < \rho^2/20 \le \frac{1}{10}c(\rho) < (sa + \frac{1}{10})c(\rho)$.
+
+\subsection{Uniform fourth-moment remainder}
+
+Assume $a \ge 1/100$. Decompose $G := T_\rho \1_A - a = L + V$, where $L = \rho a\, m \cdot X$ and $V$ contains degrees at least two. By orthogonality, $\E G^2 \le \rho^2 a^2 v + \rho^4 a$ and $\|V\|_2 \le \rho^2 \sqrt{a}$; by~\eqref{eq:hc} and $3\rho^2 < 1$, $\|V\|_4 \le 3\rho^2 \sqrt{a}$. Combining~\eqref{eq:subgauss} with $a v^2 \le 3/2$ and $a^{-1/4} \le 4$ gives
+\[
+  \max(\|G\|_4, \|L\|_4)
+  \le \rho a^{3/4}\bigl(3^{1/4}(a v^2)^{1/4} + 3\rho a^{-1/4}\bigr)
+  \le \frac{8}{5}\rho a^{3/4},
+\]
+verified via $3^{1/4} < 4/3$, $(3/2)^{1/4} < 9/8$, and $\frac{4}{3}\cdot\frac{9}{8} + 12\rho < \frac{8}{5}$. Since $\E L^3 = 0$, factoring $G^3 - L^3 = V(G^2 + GL + L^2)$ and applying H\"older's inequality yields $|\E G^3| \le 3(8/5)^2 \rho^4 a^2$.
+
+For every $y > -1$, Taylor's theorem with integral remainder on $(1+y)\ln(1+y)$ gives
+\[
+  (1+y)\ln(1+y) - y - \frac{y^2}{2} + \frac{y^3}{6}
+  = y^4 \int_0^1 \frac{(1-t)t^2}{1 + ty}\,dt
+  \le y^4 \int_0^1 t^2\,dt = \frac{y^4}{3},
+\]
+because $1 + ty \ge 1 - t$; continuity extends this to $y = -1$. Applying this at $y = G/a$ and multiplying by $a$ yields
+\[
+  J_\rho(A) \le \frac{\rho^2 a v}{2} + \Bigl(\frac{1}{2} + \frac{1}{2}\Bigl(\frac{8}{5}\Bigr)^2 + \frac{1}{3}\Bigl(\frac{8}{5}\Bigr)^4\Bigr)\rho^4
+  < \frac{\rho^2 a v}{2} + 4\rho^4.
+\]
+Whenever $\Delta \ge 1/20000$, since $8\rho^2 \le 1/20000$ for $\rho \le 1/400$, we obtain $J_\rho(A) < \frac{\rho^2}{2}(sa + \frac{1}{10}) \le (sa + \frac{1}{10})c(\rho)$.
+
+\subsection{Local entropy comparison and proof of Theorem~\ref{thm:high}}
+
+Suppose now that $\Delta < 1/20000$. By Theorem~\ref{thm:affine}, there exists a codimension-four subcube $B$ (without loss of generality fixing the first four coordinates to $+1$) of mass $b = 1/16$ such that $\delta := \PrOp(A \triangle B) \le \delta_0 := 1/2000$. Put $e = \PrOp(A \setminus B)$ and $f = \PrOp(B \setminus A)$, so $e + f = \delta$ and $a - b = e - f$. If $\delta = 0$ then $A = B$ attains equality; assume $\delta > 0$. Set $P = T_\rho \1_A / a$ and $Q = T_\rho \1_B / b = \prod_{j=1}^4 (1 + \rho X_j)$. Then
+\[
+  J_\rho(A) = a\,\E[P\ln Q] + a\,\E[P\ln(P/Q)].
+\]
+Using $\ln(1 + \rho X_j) = c(\rho) - \rho\atanh(\rho) + X_j \atanh(\rho)$ and $\E[P X_j] = \rho m_j$, the first term equals $4a c(\rho) - \rho\atanh(\rho)\,a\sum_{j=1}^4 (1 - m_j)$. Since every point in $A \setminus B$ has $X_j = -1$ for at least one $j \le 4$, we have $a\sum_{j=1}^4 (1 - m_j) \ge 2e$. Observing that $4b = sb + \frac{1}{10}$, $\rho\atanh(\rho) \ge \rho^2$, and $\frac{1}{2}\rho^2 \le c(\rho) \le \frac{3}{4}\rho^2$ (as $2 \le 3(1-\rho^2)$), the excess of $a\,\E[P\ln Q]$ over $(sa + \frac{1}{10})c(\rho)$ is at most
+\[
+  \frac{8}{5}(e - f)c(\rho) - 2\rho^2 e \le -\frac{4}{5}\rho^2(e + f) = -\frac{4}{5}\rho^2\delta.
+\]
+For the second term, $\ln t \le t - 1$ gives $a\,\E[P\ln(P/Q)] \le a\,\E[(P - Q)^2 / Q]$. Put $D = \1_A - (a/b)\1_B$, which has mean zero and satisfies $P - Q = (T_\rho D)/a$. For $j \le 4$, $|\widehat{D}(\{j\})| \le \delta + |a - b| \le 2\delta$; for $j > 4$, $\widehat{D}(\{j\}) = \widehat{\1_A - \1_B}(\{j\})$. By~\eqref{eq:w1-tail},
+\[
+  W_1(D) \le \delta^2\bigl(16 + 2\ln(2/\delta)\bigr), \qquad
+  \E D^2 \le 2\delta + \frac{2\delta^2}{b} \le 3\delta.
+\]
+Since $Q \ge (1-\rho)^4$ and $\E[(T_\rho D)^2] \le \rho^2 W_1(D) + \rho^4 \E D^2$,
+\[
+  a\,\E[P\ln(P/Q)]
+  \le \rho^2 \delta\,\frac{\delta(16 + 2\ln(2/\delta)) + 3\rho^2}{a(1-\rho)^4}
+  < \frac{4}{5}\rho^2 \delta,
+\]
+using monotonicity of $\delta(16 + 2\ln(2/\delta))$ on $(0, \delta_0]$, $e^9 > 4000$, $a \ge b - \delta_0$, and the exact check $34\delta_0 + 3\rho^2 < \frac{4}{5}(b - \delta_0)(1-\rho)^4$. This establishes~\eqref{eq:high-cell}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:high}]
+Summing~\eqref{eq:high-cell} over at most $16$ cells yields Theorem~\ref{thm:high} for $k = 4$, with strict inequality if any label is unused or any cell is not a codimension-four subcube. For $k \in \{2, 3\}$, adjoin $4 - k$ independent input coordinates and output them verbatim alongside $Q(X)$; mutual information increases by $(4-k)C(p)$, and every padded cell is a codimension-four subcube if and only if the original cell is a codimension-$k$ subcube.
+\end{proof}
+
+\section{Exact radical series and obstruction for the one-step recursion}\label{sec:recursion}
+
+We briefly resolve the sharpness of the scalar one-step induction for $W_1$. Put $g_0 \equiv 0$ on $[0, 1]$ and iterate
+\[
+  g_{j+1}(x) = \sup_{0 \le u \le \min(x, 1-x)} \sqrt{u^2 + \Bigl(\frac{g_j(x-u) + g_j(x+u)}{2}\Bigr)^2}.
+\]
+By induction, $g_j$ is increasing in $j$ and bounded by $\sqrt{x(1-x)}$ (using the root-mean-square bound on $(g_j(x-u) + g_j(x+u))/2$), so $F_*(x) := \lim_{j \to \infty} g_j(x)^2$ is the least supersolution of the recursion.
+
+\begin{proposition}[Radical-series evaluation and strict overshoot at $1/4$]\label{prop:recursion}
+Define $b_0(0) = b_0(1) = 0$ and, for $j \ge 1$ and $0 \le m \le 2^j$,
+\[
+  b_j(m) = \max_{0 \le i, m-i \le 2^{j-1}} \sqrt{(m - 2i)^2 + \bigl(b_{j-1}(i) + b_{j-1}(m - i)\bigr)^2}.
+\]
+Then for every integer $k \ge 1$, putting $q_j = 4^{-j} b_j(2^{j-k})^2$ ($j \ge k$), we have $b_k(1) = \sqrt{k}$ and the nonnegative series representation
+\[
+  F_*(2^{-k}) = k 4^{-k} + \sum_{j > k} (q_j - q_{j-1}).
+\]
+Moreover, $F_*(1/2) = 1/4$, whereas $F_*(1/4) > 1/8$ and $F_*(2^{-k}) > k 4^{-k}$ for every integer $k \ge 2$.
+\end{proposition}
+
+\begin{proof}
+Expanding $g_j(x)$ over a depth-$j$ complete binary tree maximizes an objective over leaf densities in $[0, 1]^{2^j}$ of mean $x$. At each node, the objective is a Euclidean norm of a linear difference and a nonnegative convex average, hence convex in the leaf values. Whenever two leaves are fractional, perturbing them oppositely to an endpoint cannot decrease the objective; for integer sum $m = 2^j x$, all leaves may be taken in $\{0, 1\}$. Rescaling by $2^j$ gives $b_j(m) = 2^j g_j(m/2^j)$ and $b_k(1) = \sqrt{k}$, yielding the displayed series.
+
+For $k = 2$, $b_2(1) = \sqrt{2}$, $b_2(2) = 2$, $b_3(4) = 4$, and $b_4(1) = 2$. Choosing splits $(1, 2)$ for $b_3(3)$, $(3, 4)$ for $b_4(7)$, and $(1, 7)$ for $b_5(8)$ yields
+\[
+  b_3(3) \ge \sqrt{1 + (\sqrt{2} + 2)^2} > \frac{71}{20}, \qquad
+  b_4(7) \ge \sqrt{1 + (b_3(3) + 4)^2} > \frac{38}{5}, \qquad
+  b_5(8)^2 \ge 36 + (2 + b_4(7))^2 > 128,
+\]
+checked rationally in \texttt{verify\_multibit\_ck.py}. Thus $F_*(1/4) \ge q_5 = 4^{-5} b_5(8)^2 > 128/1024 = 1/8$. Repeatedly splitting $2^{-k}$ against $0$ propagates the strict excess to every $2^{-k}$ with $k \ge 2$.
+\end{proof}
+
+\section{Low noise: entropy dissipation and two-scale approximation}\label{sec:low-approx}
+
+In Sections~\ref{sec:low-approx} and~\ref{sec:low-rigidity}, put $s = -\ln(1 - 2p)$, $L = \ln(1/s)$, and $U_t = T_{e^{-t}}$. Define the entropy loss functional
+\[
+  \mathcal{L}_t(f) = \E\phi(f) - \E\phi(U_t f), \qquad 0 \le f \le 1.
+\]
+By convexity and the semigroup property, $\mathcal{L}_t(f)$ is nonnegative and nondecreasing in $t$. For a quantizer $Q$ with $M = 2^k$ labels ($b = 1/M$), write $f_u = \1_{A_u}$, $a_u = \E f_u$, and $H(a) = -\sum_u a_u \ln a_u$. By~\eqref{eq:info-nats}, $I(Q(X);Y) = H(a) - \sum_u \mathcal{L}_s(f_u)$ in nats.
+
+Assume $0 < p \le 2^{-4P}$ with~\eqref{eq:tower} and $I(Q(X);Y) \ge k(\ln 2 - h(p))$. We will force every cell to be a codimension-$k$ subcube. Then
+\begin{equation}\label{eq:loss-budget}
+  k\ln 2 - H(a) + \sum_u \mathcal{L}_s(f_u) \le k h(p), \qquad
+  h(p) \le \frac{s}{2}(L + 2) \le sL,
+\end{equation}
+using $p \le s/2$ and $h(p) \le p(1 + \ln(1/p))$. Since $\phi''(x) = 1/x \ge 1$ on $(0, 1]$, we have $k\ln 2 - H(a) \ge \frac{1}{2}\sum_u (a_u - b)^2$, so $|a_u - b| \le \sqrt{2ksL}$.
+
+Put $d_0 = R^2$, $d_1 = N^4$, $N_0 = N = 2^{8d_0}$, $N_1 = P = 2^{8d_1}$, and $\epsilon = N^{-3}$. The script \texttt{verify\_multibit\_ck.py} checks the uniform scale comparisons
+\begin{equation}\label{eq:scales}
+  R \ge 1000 k M, \quad N \ge R^{10}, \quad P \ge N^{1000}, \quad
+  L \ge P, \quad L^2 s^{\epsilon/2} \le L^{-10}.
+\end{equation}
+Here $s \le 4p$ gives $L \ge P$; since $L \ge P \ge N^{1000}$, we have $\epsilon = N^{-3} \ge L^{-1/8}$ uniformly for all $L \ge P$, whence $e^{\epsilon L/2} \ge (\frac{1}{2}L^{7/8})^{20}/20! \ge L^{12}$ as $L \ge 2^{1000}$. In particular $k, M, R \le L^{1/1000}$, $d_j \le L^{1/100}$, $3^{d_j} \le N_j^{1/4} \le L^{1/4}$, and $\sqrt{2ksL} < 1/R$, so every cell is nonempty.
+
+\subsection{Clipped entropy dissipation}
+
+Write $D_i g(x) = (g(x) - g(x^{(i)}))/2$, the orthogonal projection onto characters containing $i$. For $0 \le f \le 1$ not identically zero, $g = U_t f$ is strictly positive for $t > 0$, and differentiating the finite Fourier expansion gives
+\begin{equation}\label{eq:dissip}
+  \frac{d}{dt}\mathcal{L}_t(f) = \sum_{i=1}^n \E[D_i g\, D_i \ln g] =: \mathcal{D}(g).
+\end{equation}
+Each summand is nonnegative, $\sum_i \|D_i g\|_2^2 \le \mathcal{D}(g)$ since $0 < g \le 1$, and by the mean value theorem there exists $t \in (0, s]$ with $\mathcal{D}(g) \le \mathcal{L}_s(f)/s$. Convexity of $\phi(x) - x^2/2$ yields
+\begin{equation}\label{eq:l2-loss}
+  \|f\|_2^2 - \|g\|_2^2 \le 2\mathcal{L}_s(f),
+\end{equation}
+and for an indicator $f \in \{0, 1\}$, $-x\ln x \ge x(1-x)$ sharpens the right-hand side to $\mathcal{L}_s(f)$, while $\|f - g\|_2^2 \le \|f\|_2^2 - \|g\|_2^2$.
+
+For $0 < \eta < 1/2$, set $G = \min(1 - \eta, \max(\eta, g))$, $B_\eta = \{x : \eta < g(x) < 1 - \eta\}$, and $\beta = \PrOp(B_\eta)$. Call an edge $(x, x^{(i)})$ \emph{crossing} if one endpoint has $g \le \eta$ and the other has $g \ge 1 - \eta$. Let $C_i$ equal $D_i G$ on crossing edges and $0$ elsewhere, let $B_i = D_i G - C_i$, and put $c_i = \E|C_i|$.
+
+\begin{lemma}[Clipped gradient and semigroup increment]\label{lem:clip}
+With the notation above,
+\begin{equation}\label{eq:clip-bounds}
+  \sum_i c_i \le \frac{2\mathcal{D}(g)}{\ln((1-\eta)/\eta)}, \qquad
+  \sum_i \|B_i\|_2^2 \le \mathcal{D}(g), \qquad
+  \PrOp(B_i \neq 0) \le 2\beta.
+\end{equation}
+Moreover, for every $h_0 : \{-1,1\}^n \to [0, 1]$ and every $q > 0$,
+\begin{equation}\label{eq:semigroup-inc}
+  \bigl|\langle G, (I - U_q)h_0 \rangle\bigr|
+  \le \frac{q}{2}\sum_i c_i + 2\sqrt{2q\beta\,\mathcal{D}(g)},
+\end{equation}
+where $\mathcal{D}(g)$ may also be replaced by $\sum_i \|D_i g\|_2^2$.
+\end{lemma}
+
+\begin{proof}
+On crossing edges $|D_i \ln g| \ge \frac{1}{2}\ln((1-\eta)/\eta)$ and $|C_i| \le |D_i g|$; every non-crossing edge with $B_i \neq 0$ has at least one endpoint in $B_\eta$. This gives~\eqref{eq:clip-bounds}.
+
+For~\eqref{eq:semigroup-inc}, write $\langle G, (I - U_q)h_0 \rangle = \int_0^q \sum_i \langle D_i G, D_i U_z h_0 \rangle\,dz$ and split $D_i G = C_i + B_i$. Since $|D_i U_z h_0| \le 1/2$, the $C_i$ contribution is at most $\frac{q}{2}\sum_i c_i$. For the $B_i$ contribution, fix $x$ and let $W$ be noisy with correlation $r = e^{-z}$ given $x$. The variables $(x_i W_i - r)/\sqrt{1 - r^2}$ are orthonormal, and their inner products with $h_0(W)$ equal $\frac{\sqrt{1-r^2}}{r} D_i U_z h_0(x)$. Bessel's inequality and $0 \le h_0 \le 1$ give
+\[
+  \sum_{i=1}^n |D_i U_z h_0(x)|^2 \le \frac{e^{-2z}}{1 - e^{-2z}} \le \frac{1}{2z}.
+\]
+Because $B_i(x) \neq 0$ forces $x \in B_\eta$ or $x^{(i)} \in B_\eta$, doubling by coordinate reversal and applying Cauchy--Schwarz twice bounds $\sum_i \E|B_i\,D_i U_z h_0| \le 2\sqrt{\beta \sum_i \|B_i\|_2^2 / (2z)}$. Integrating over $z \in (0, q]$ proves~\eqref{eq:semigroup-inc}.
+\end{proof}
+
+\subsection{Two finite coordinate budgets}
+
+Apply~\eqref{eq:dissip} separately to each cell indicator $f = f_u$ to pick $t_u \in (0, s]$ with $\mathcal{D}(g_u) \le \mathcal{L}_s(f_u)/s \le kL$. Set $\eta = s^{1-\epsilon}$. From $\E[g(1-g)] \le \mathcal{L}_s(f) \le ksL$ and $g(1-g) \ge \eta/2$ on $B_\eta$,
+\begin{equation}\label{eq:cell-clip}
+  \beta \le 2k s^\epsilon L, \qquad
+  \|f - G\|_2 \le \sqrt{ksL} + \eta, \qquad
+  \ln\Bigl(\frac{1-\eta}{\eta}\Bigr) \ge (1 - 2\epsilon)L.
+\end{equation}
+Let $t_i = \E|D_i f|$. By~\eqref{eq:clip-bounds}, $t_i \le c_i + \sqrt{2\beta kL} + \|f - G\|_2$, and~\eqref{eq:loss-budget}--\eqref{eq:scales} give
+\begin{equation}\label{eq:ti-ci}
+  t_i \le c_i + L^{-8}, \qquad
+  \sum_u \sum_i c_i(f_u) \le k\,\frac{1 + 2/L}{1 - 2\epsilon} \le k(1 + 5\epsilon) \le 2k.
+\end{equation}
+
+\begin{lemma}[Fourier concentration onto a finite coordinate set]\label{lem:junta}
+For either $(d, J_0) = (d_0, N)$ or $(d, J_0) = (d_1, P)$, let $J$ consist of the $J_0$ coordinates with largest $c_i(f_u)$ \textup{(}or all coordinates if $n \le J_0$\textup{)}. Then
+\begin{equation}\label{eq:junta}
+  \|f - \E[f \mid X_J]\|_2^2 = \sum_{S \not\subseteq J} \widehat{f}(S)^2 \le \frac{8k}{d}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Applying~\eqref{eq:semigroup-inc} with $h_0 = f$ and $q = 1/d$, and replacing $G$ by $f$ at $L^2$ cost at most $\|f - G\|_2$, gives $\langle f, (I - U_q)f \rangle \le k/d + 4k L s^{\epsilon/2} + \sqrt{ksL} + \eta \le 2k/d$. Since $1 - e^{-|S|/d} > 1/2$ for $|S| > d$, the Fourier energy above degree $d$ is at most $4k/d$.
+
+For degrees at most $d$ missing from $J$, the energy of $G$ is at most $\sum_{i \notin J} \|\Pi_{\le d} D_i G\|_2^2$. By~\eqref{eq:hc}, $\|C_i\|_{4/3}^2 \le c_i^{3/2}$ (since $|C_i| \le 1$) with $c_i \le 2k/J_0$ for $i \notin J$, and $\|B_i\|_{4/3}^2 \le \sqrt{2\beta}\|B_i\|_2^2$ by H\"older's inequality, this sum is bounded by
+\[
+  2 \cdot 3^d \biggl(\frac{(2k)^{3/2}}{\sqrt{J_0}} + 2\sqrt{kL}\,s^{\epsilon/2} kL\biggr)
+  \le 2(2k)^{3/2} 2^{-2d} + L^{-8} \le \frac{k}{d} + L^{-8}.
+\]
+Replacing $G$ by $f$ in the squared norm of an orthogonal projection costs at most $2\|f - G\|_2 \le L^{-8}$, so the low-degree energy outside $J$ is at most $4k/d$. Summing proves~\eqref{eq:junta}.
+\end{proof}
+
+\subsection{Sharpness of the entropy chain and subcube proximity}
+
+Use the fine budget $(d_1, P)$ in Lemma~\ref{lem:junta}. For any single chosen cell $u$ and any specified coordinate $i$, enlarge $J_u$ to include $i$ (so $|J_u| \le P + 1$) and reveal $i$ first in $F_u = \E[f_u \mid X_{J_u}]$. Because $2\sinh(y/2) \ge y$ at $y = -\ln x$ gives $-x\ln x \le \sqrt{x(1-x)}$ on $[0, 1]$, Cauchy--Schwarz yields
+\[
+  \Ent(F_u) = a_u \ln(1/a_u) - \E[-F_u \ln F_u] \ge a_u \ln(1/a_u) - \sqrt{\E[F_u(1-F_u)]}
+  \ge a_u \ln(1/a_u) - \frac{\sqrt{8k}}{N^2}.
+\]
+Telescoping $\Ent(F_u)$ along successive coordinate reveals of $J_u$: at step $j$, two conditional means $u_0, v_0$ contribute $\frac{u_0+v_0}{2} c\bigl(\frac{u_0-v_0}{u_0+v_0}\bigr) \le (\ln 2)\frac{|u_0-v_0|}{2}$, whose expectation is at most $(\ln 2)t_j$. The first reveal $i$ contributes exactly $a_u c(m_i)$. Setting
+\begin{equation}\label{eq:Ei}
+  E_i := (\ln 2)t_i - a_u c(m_i) \ge (\ln 2)t_i(1 - |m_i|) \ge 0
+\end{equation}
+(using $t_i \ge a_u |m_i|$ and $c(x) \le x^2 \ln 2$), we obtain $\Ent(F_u) \le (\ln 2)\sum_{j \in J_u} t_j - E_i$. Summing over all $M$ cells (retaining $E_i$ on the single chosen cell and coordinate) and applying~\eqref{eq:loss-budget},~\eqref{eq:scales}, and~\eqref{eq:ti-ci} gives
+\begin{equation}\label{eq:Ei-bound}
+  E_i \le ksL + \frac{M\sqrt{8k}}{N^2} + 5k\epsilon + M(P+1)L^{-8} \le \frac{1}{4R^2 N}.
+\end{equation}
+
+Now take the coarse budget $(d_0, N)$ for a cell $A$ ($|J| \le N$) and retain $I = \{i \in J : t_i \ge 1/(RN)\}$. By~\eqref{eq:Ei} and~\eqref{eq:Ei-bound}, every $i \in I$ satisfies $1 - |m_i| \le 1/(4R\ln 2) < 1/(2R) < 1/R$. Discarding $j \in J \setminus I$ adds at most $N \cdot \frac{1}{2RN} = \frac{1}{2R}$ to the squared projection error (since $\sum_{S \ni j}\widehat{f}(S)^2 = \E[(D_j f)^2] = t_j/2$), so $\|f - \E[f \mid X_I]\|_2^2 \le 8k/R^2 + 1/(2R) \le 1/R$. Rounding $\E[f \mid X_I]$ to $\{0, 1\}$ gives a Boolean function $h$ on $X_I$ with $\PrOp(f \neq h) \le 2/R$ (as $\min(x, 1-x) \le 2x(1-x)$). If $|I| < k$, then $\E h$ is a multiple of $2b$, contradicting $|\E h - b| \le 2/R + 1/R < b$. Hence $|I| \ge k$. Fixing any $k$ coordinates in $I$ to their favored signs produces a codimension-$k$ subcube $B$ with $\PrOp(A \setminus B) \le k/(2R)$ and therefore
+\begin{equation}\label{eq:near-subcube}
+  \PrOp(A \triangle B) \le \frac{k + 1}{R}.
+\end{equation}
+
+\section{Low noise: rare-slice loss and proof of Theorem~\ref{thm:low}}\label{sec:low-rigidity}
+
+\subsection{Rare-slice entropy loss}
+
+\begin{lemma}[Rare-slice lower bound]\label{lem:rare}
+Set $K = 4k$, $q = 1/(256K)$, and $D = 1024K$. Let $w : \{-1,1\}^d \to [0, 1]$ and an indicator $f : \{-1,1\}^d \to \{0, 1\}$ satisfy $\|w - f\|_\infty \le kp$ and $0 < a := \E f \le 2^{-4D - 10}$. Then
+\begin{equation}\label{eq:rare}
+  \mathcal{L}_s(w) > K a s L.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that $\mathcal{L}_s(w) \le K a s L$. Since $a > 0$ and $kp < 1$, $w$ is not identically zero. Choose $t \in (0, s]$ by~\eqref{eq:dissip} for $w$, put $g = U_t w$, and clip with $\eta = s^{1/4}$ as in Lemma~\ref{lem:clip}. Then $\mathcal{D}(g) \le K a L$ and $\ln((1-\eta)/\eta) \ge L/5$, so $\sum_i c_i \le 10Ka$.
+
+Let $(X, Y)$ be a uniform input and its time-$t$ noisy output. By~\eqref{eq:l2-loss}, $\E[\operatorname{Var}(w(X) \mid Y)] = \|w\|_2^2 - \|g\|_2^2 \le 2 K a s L$. Whenever $y \in B_\eta$, every value $w(x)$ lies within $kp$ of $\{0, 1\}$, hence $|w(x) - g(y)| \ge \eta - kp \ge \eta/2$, giving $\beta \le 8 K a \sqrt{s}\,L$. Lemma~\ref{lem:clip} then yields
+\begin{equation}\label{eq:rare-up}
+  \langle G, (I - U_q)f \rangle \le 5 K a q + 8 K a L s^{1/4} \sqrt{q} < \frac{a}{4},
+\end{equation}
+since $5Kq = 5/256$, $K \le L^{1/100}$, and $s^{1/4} \le s^{\epsilon/2}$.
+
+For a lower bound, draw two conditionally independent inputs $X, X'$ given $Y$. Whenever $f(X) \neq f(X')$, we have $|w(X) - w(X')| \ge 1 - 2kp$; since $\E[(w(X) - w(X'))^2] = 2(\|w\|_2^2 - \|g\|_2^2)$ and $\PrOp(f(X) \neq f(X')) = 2(a - \langle f, U_{2t} f \rangle)$, we obtain
+\[
+  a - \langle f, U_t f \rangle \le a - \langle f, U_{2t} f \rangle \le \frac{2 K a s L}{(1 - 2kp)^2}.
+\]
+By~\eqref{eq:hc} and $qD = 4$,
+\[
+  \langle f, U_q f \rangle \le 3^D a^{3/2} + e^{-qD} a \le \Bigl(\frac{(3/4)^D}{32} + e^{-4}\Bigr)a \le \frac{a}{8}.
+\]
+Since $\|G - U_t f\|_\infty \le \eta + kp$, $\|(I - U_q)f\|_1 \le 2a$, and $\langle f, U_{t+q}f \rangle \le \langle f, U_q f \rangle$,
+\[
+  \langle G, (I - U_q)f \rangle
+  \ge a\biggl(1 - \frac{2KsL}{(1 - 2kp)^2} - \frac{1}{8} - 2(\eta + kp)\biggr) > \frac{a}{2},
+\]
+using $kp, \eta, KsL \le 1/100$. This contradicts~\eqref{eq:rare-up}, proving~\eqref{eq:rare}.
+\end{proof}
+
+\subsection{Two-block noise splitting and proof of Theorem~\ref{thm:low}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:low}]
+Fix a cell $A$ and the $k$ coordinates from~\eqref{eq:near-subcube} as the first block, with favored word $z_* \in \{-1, 1\}^k$. Write $f_z(y) = \1_A(z, y)$ for the slice at word $z$ on the remaining coordinates $y$, and put $a_z = \E_y[f_z(y)]$. For every $z \neq z_*$,~\eqref{eq:tower} and~\eqref{eq:near-subcube} yield $a_z \le M(k+1)/R \le 2^{-4D - 10}$.
+
+Factor $U_s = U_s^{(1)} U_s^{(2)}$ across the two blocks, and set $w_z(y) = (U_s^{(1)} \1_A)(z, y)$. Telescoping $\mathcal{L}_s(\1_A)$ splits the loss into the first-block loss plus $b\sum_z \mathcal{L}_s^{(2)}(w_z)$. For fixed $y$, let $r(y) = \sum_z f_z(y)$ and $r'(y) = \sum_{z \neq z_*} f_z(y)$. The first-block loss at $y$ equals $0$ when $r(y) = 0$, equals $b k h(p)$ when $r(y) = 1$, and is nonnegative when $r(y) \ge 2$ (where $r(y) - 2r'(y) \le 0$). Averaging over $y$ therefore gives first-block loss at least
+\[
+  b k h(p)\,\E_y[r(y) - 2r'(y)] = a k h(p) - 2 b k h(p) \sum_{z \neq z_*} a_z.
+\]
+For every $z$, $\|w_z - f_z\|_\infty \le 1 - (1-p)^k \le kp$. By Lemma~\ref{lem:rare}, every nonempty slice $z \neq z_*$ satisfies $b\,\mathcal{L}_s^{(2)}(w_z) > b K a_z s L \ge 4 b k h(p) a_z > 2 b k h(p) a_z$. All remaining terms are nonnegative, so $\mathcal{L}_s(\1_A) \ge a k h(p)$, strictly if $\PrOp(A \setminus B) > 0$. If $A \subseteq B$ and $f_{z_*}$ is nonconstant, then $w_{z_*} = (1-p)^k f_{z_*}$ is nonconstant and strict convexity of $\phi$ under the strictly positive kernel $U_s^{(2)}$ forces $\mathcal{L}_s^{(2)}(w_{z_*}) > 0$. Hence $\mathcal{L}_s(\1_A) \ge a k h(p)$ with equality if and only if $A = B$. Summing over all $u$ in~\eqref{eq:loss-budget} proves Theorem~\ref{thm:low} for $0 < p \le 2^{-4P}$. The endpoints $p = 0$ and $p = 1/2$ are immediate.
+\end{proof}
+
+\section{Gaussian obstruction and diffuse Boolean quantizers}\label{sec:gauss}
+
+For self-containment, we first recall and prove the non-strict smoothed Gaussian comparison of Mulgund~\cite{Mul26a} (see also~\cite{Mul26b}), using exponential tilts and the doubling argument for centered log-concave factors.
+
+\subsection{Smoothed Gaussian comparison}
+
+Let $\gamma$ be the standard normal measure on $\R$, with density $\varphi$ and distribution function $\Phi$. A nonnegative function $h$ is log-concave if $h((1-\theta)x + \theta y) \ge h(x)^{1-\theta} h(y)^\theta$ for $\theta \in (0, 1)$. By matching cumulative distribution functions of two positive log-concave sections $f, g$ of integrals $A, B$ via the increasing quantile transport $T$ with $T' = fB/(g(T)A)$ and using $(1-\theta) + \theta T' \ge (T')^\theta$, integrating out a variable preserves log-concavity.
+
+\begin{lemma}[Centered log-concave product inequality and smoothed comparison]\label{lem:mulgund}
+Let $V = (V_1, \dots, V_m)$ be a centered Gaussian vector with unit-variance marginals. For bounded log-concave functions $h_i \ge 0$ with $\int x h_i(x)\,d\gamma(x) = 0$, we have $\E[\prod_{i=1}^m h_i(V_i)] \ge \prod_{i=1}^m \E[h_i(V_i)]$. Consequently, for any unit vectors $u_1, \dots, u_m \in \R^d$ and augmented unit vectors $v_i = (\sqrt{1 - 1/m}\,u_i, 1/\sqrt{m}) \in \R^{d+1}$, a standard Gaussian vector $W$ in $\R^{d+1}$ satisfies
+\begin{equation}\label{eq:smoothed-comp}
+  \PrOp(v_i \cdot W \le t \text{ for all } i) \ge \Phi(t)^m \qquad \forall t \in \R.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+When every $h_i$ is even, conditioning on $V_1 = x$ expresses the conditional expectation of $\prod_{i \ge 2} h_i(V_i)$ as an even log-concave function of $x$; both factors decrease in $|x|$, so they have nonnegative covariance, and induction proves the even case.
+
+For centered $h_i$ normalized to $\int h_i\,d\gamma = 1$, define $(Dh)(u) = \int h((u+v)/\sqrt{2}) h((u-v)/\sqrt{2})\,d\gamma(v)$. Then $(Dh)\,d\gamma$ is the law of $(X + Y)/\sqrt{2}$ for i.i.d.\ draws from $h\,d\gamma$, preserving mass $1$, zero mean, and finite variance. Squaring $Z(h) = \E[\prod h_i(V_i)]$ using an independent copy $V'$ and rotating to $(V \pm V')/\sqrt{2}$ yields $Z(h)^2 \ge Z(Dh)$ by the even case conditional on the sum, hence $Z(h)^{2^r} \ge Z(D^r h)$. For nonsingular covariance, the joint density ratio to independent normals is bounded below on a compact box containing at least half the mass of every iterated marginal (by Chebyshev's inequality with constant variance), giving a positive lower bound independent of $r$ and forcing $Z(h) \ge 1$. Singular covariances follow by replacing $V$ with $\sqrt{1-\delta}\,V + \sqrt{\delta}\,G$ and taking $\delta \downarrow 0$ via dominated convergence, since discontinuities of $h_i$ occur only at the boundary of its support interval.
+
+For~\eqref{eq:smoothed-comp}, set $F(b) = \min_a \ln \int_{-\infty}^b e^{ax}\,d\gamma(x) = \min_a (\frac{a^2}{2} + \ln\Phi(b - a))$ for $b > 0$. Strict convexity and divergence as $|a| \to \infty$ give a unique minimizer $a(b) > 0$ satisfying $a(b) = \varphi(b - a(b))/\Phi(b - a(b))$ and $F'(b) = a(b)$. Moreover $F(b) \le 0$ (test $a = 0$) and $F(b) \le \ln(\varphi(0)eb) \to -\infty$ as $b \downarrow 0$ (test $a = 1/b$). Therefore $\Psi(y) = \sum_{i=1}^m F(t + v_i \cdot y) - \|y\|^2/2$ attains an interior maximum on $\{y : t + v_i \cdot y > 0\ \forall i\}$ satisfying $y = \sum_{i=1}^m a_i v_i$ with $b_i = t + v_i \cdot y$ and $a_i = a(b_i)$. Applying the centered product inequality to $h_i(x) = e^{a_i x}\1_{x \le b_i}$ and completing the square in the density of $W$ yields $\ln\PrOp(v_i \cdot W \le t\ \forall i) \ge \Psi(y)$. Testing $y_0 = (0, \dots, 0, \sqrt{m}\,r)$ with $r = \varphi(t)/\Phi(t)$ (where $t + r > 0$ and $a(t + r) = r$) gives $\Psi(y_0) = m\ln\Phi(t)$, proving~\eqref{eq:smoothed-comp}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:gauss}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gauss}]
+For any measurable partition into at most $m = 2^k$ cells with centroids $c_i$,
+\[
+  B = \E\bigl[2 c_{Q(X)} \cdot X - \|c_{Q(X)}\|_2^2\bigr]
+  \le \E\Bigl[\Bigl(\max_{1 \le i \le m} u_i \cdot X\Bigr)_+^2\Bigr],
+\]
+using $2rz - r^2 \le (z_+)^2$ for $r \ge 0$ and unit directions $u_i$ of nonzero centroids (padded by repetition to $m$ directions). For standard Gaussian $X$, let $W = (X, Z_0)$ with independent $Z_0 \sim \mathcal{N}(0, 1)$. Conditional Jensen's inequality on $Z_0$ and~\eqref{eq:smoothed-comp} yield
+\begin{equation}\label{eq:gauss-int}
+  B \le \frac{m}{m - 1}\int_0^\infty 2t\bigl(1 - \Phi(t)^m\bigr)\,dt.
+\end{equation}
+On $[0, 5]$, \texttt{verify\_multibit\_ck.py} partitions the integral into $1250$ subintervals of length $1/250$, bounds $1 - \Phi(t)^m$ at each left endpoint using interval Horner evaluations of the degree-$63$ and degree-$64$ Taylor polynomials for $e^{-t^2/2}$ (scaled by $10^{120}$, with $\varphi(0) = 1/\sqrt{2\pi}$ enclosed via Machin's identity $16\arctan(1/5) - 4\arctan(1/239)$), and integrates $2t$ exactly. On $[5, \infty)$, $1 - \Phi(t)^m \le m\varphi(t)/t$ bounds the tail by $2m\varphi(5)/5 < 2m/500000$ (since $e^{12} > 100000$). The resulting rational upper bounds lie strictly below $47/10$, $29/5$, and $349/50$ for $m = 32, 64, 128$, proving~\eqref{eq:gauss-cap}. (Separately, the verifier brackets the Gaussian single-halfspace benchmarks $4^k \varphi(\Phi^{-1}(1 - 2^{-k}))^2$ to $10^{-6}$ for $k = 1, \dots, 6$ as $0.636619$, $1.615711$, $2.712043$, $3.872013$, $5.072454$, $6.301028$, showing that single halfspaces exceeding $k$ at $k = 6$ remain compatible with~\eqref{eq:gauss-cap}.)
+
+For~\eqref{eq:bool-diffuse}, omit cells with $a_i < 2^{-24}$; by Lemma~\ref{lem:subgauss}, $a_i v_i \le 2a_i \ln(1/a_i)$, so their total score is at most $128 \cdot 48 \cdot 2^{-24}$. Each retained centroid $c_i$ satisfies $\|c_i\|_2^2 \le 48$. Antisymmetrizing under coordinate flip $j$ gives $|\E[X_j \1_{A_i}]| \le \frac{1}{2}\PrOp(Q(X) \neq Q(X^{(j)})) \le 2^{-61}$, so $r_j := \max_i |c_{ij}| \le 2^{-37}$ and $\sum_j r_j^2 \le 128 \cdot 48 < 2^{13}$.
+
+Let $s_i(x) = 2c_i \cdot x - \|c_i\|_2^2$ for retained cells, adjoin $s_0 \equiv 0$, and smooth their maximum by $H(x) = \lambda^{-1}\ln\sum_i e^{\lambda s_i(x)}$ with $\lambda = 2048$. Since there are at most $129 < e^8$ terms, $\max_i s_i(x) \le H(x) \le \max_i s_i(x) + 8/\lambda$. Under Gibbs weights proportional to $e^{\lambda s_i(x)}$, the fourth derivative $\partial_j^4 H(x)$ is $\lambda^3$ times the fourth cumulant of the slope $V_i = 2c_{ij}$; since $|V_i - \E V| \le 4r_j$, $|\partial_j^4 H(x)| \le 2^{10}\lambda^3 r_j^4$. Replacing coordinates $X_j$ one by one with independent standard Gaussians $G_j$ matches moments through order three and incurs total error at most $2^{10}\lambda^3 \sum_j r_j^4 \le 2^{10} 2048^3 \cdot 2^{13} 2^{-74}$. Applying~\eqref{eq:gauss-int} to $\E[\max_i s_i(G)]$ yields
+\[
+  B(Q) < b_k + 128 \cdot 48 \cdot 2^{-24} + \frac{8}{2048} + 2^{10} 2048^3 \cdot 2^{13} 2^{-74} < b_k + \frac{1}{100} < k,
+\]
+completing the proof of Theorem~\ref{thm:gauss}.
+\end{proof}
+
+\section{Chi-squared mutual information}\label{sec:chi2}
+
+By Bayes' rule and orthogonality, putting $x = \rho^2$,
+\begin{equation}\label{eq:chi2-fourier}
+  I_{\chi^2}(Q(X);Y) = \sum_{u:\,a_u > 0} \sum_{j \ge 1} x^j \frac{W_j(\1_{A_u})}{a_u}, \qquad
+  1 + I_{\chi^2}(Q(X);Y) = \sum_{u:\,a_u > 0} \frac{\langle \1_{A_u}, T_x \1_{A_u} \rangle}{a_u}.
+\end{equation}
+For a codimension-$k$ subcube $B$ of mass $b = 2^{-k}$, $\langle \1_B, T_x \1_B \rangle / b = ((1+x)/2)^k$, so $2^k$ such subcubes attain $(1 + x)^k$.
+
+\subsection{High-noise chi-squared proof (\texorpdfstring{$k = 3, 4$, $\rho \le 1/128$}{k = 3, 4, rho <= 1/128})}
+
+For $k = 4$, $b = 1/16$, $s = 12/5$, and $0 < x \le 1/128^2$, we prove the single-cell bound
+\begin{equation}\label{eq:chi2-cell}
+  \sum_{j \ge 1} x^j \frac{W_j(\1_A)}{a} \le \Bigl(s a + \frac{1}{10}\Bigr)x + b(6x^2 + 4x^3 + x^4),
+\end{equation}
+strictly unless $A$ is a codimension-four subcube. If $\Delta \ge 1/20000$, then $\sum_{j \ge 2} x^j W_j(\1_A)/a \le x^2$, and $(1 - 6b)x < 1/20000$ yields strict inequality.
+
+Otherwise Theorem~\ref{thm:affine} provides a codimension-four subcube $B$ with $\delta = \PrOp(A \triangle B) \le \delta_0 := 1/2000$. Assume $\delta > 0$, put $D = \1_A - \1_B$, and write $e = \PrOp(A \setminus B)$, $f = \PrOp(B \setminus A)$. Since $\sum_{j=1}^4 \widehat{D}(\{j\}) \le 4(a - b) - 2e$, expanding $W_1(\1_A) = W_1(\1_B + D)$ and applying~\eqref{eq:w1-tail} to $D$ gives
+\[
+  a\Delta \ge -(4 - s)b(a - b) + 4be + s(a - b)^2 - 2\delta^2 \ln(2/\delta)
+  \ge \Bigl(\frac{8}{5}b - 2\delta\ln(2/\delta)\Bigr)\delta.
+\]
+Because $t \mapsto 2t\ln(2/t)$ increases on $(0, \delta_0]$ and $e^9 > 4000 = 2/\delta_0$, we have $2\delta\ln(2/\delta) \le 18\delta_0$ for all $0 < \delta \le \delta_0$, and \texttt{verify\_multibit\_ck.py} checks $\frac{8}{5}b - 18\delta_0 \ge b + \delta_0 \ge a$, whence $\Delta \ge \delta$. Writing $V(F) = \sum_{j \ge 2} x^{j-2} W_j(F)$, the indicator $\1_B$ has $11$ nonzero Fourier coefficients of degree at least $2$, each equal to $b$, while $|\widehat{D}(S)| \le \delta$ and $\E D^2 = \delta$. Therefore
+\[
+  \frac{V(\1_A)}{a} - \frac{V(\1_B)}{b}
+  = \frac{V(\1_A) - V(\1_B)}{a} + \frac{V(\1_B)}{b}\frac{b - a}{a}
+  \le \frac{(22b + 1 + 11b)\delta}{a} < 51\delta,
+\]
+using $a \ge b - \delta_0$ and $33b + 1 < 51(b - \delta_0)$. Since $51x < 1$, multiplying by $x^2$ and combining with $-\Delta x \le -\delta x$ proves~\eqref{eq:chi2-cell} strictly for $\delta > 0$. Summing over at most $16$ cells proves~\eqref{eq:chi2} for $k = 4$; padding by one verbatim coordinate multiplies~\eqref{eq:chi2-fourier} by $1 + x$ and yields $k = 3$.
+
+\subsection{Low-noise chi-squared proof (every fixed \texorpdfstring{$k \ge 3$}{k >= 3})}
+
+\begin{proof}[Proof of the low-noise part of Theorem~\ref{thm:chi2}]
+Suppose for contradiction that there exist a fixed $k \ge 3$, a sequence $p \downarrow 0$ with $p > 0$, varying dimensions $n$, and quantizers $Q$ (not subcube tilings) achieving $1 + I_{\chi^2}(Q(X);Y) \ge (1 + \rho^2)^k$. Put $M = 2^k$, $b = 1/M$, $s = -\ln(\rho^2) \to 0$, $\omega = (1 - e^{-s})/2$, and $N_s(f) = \langle f, (I - U_s)f \rangle$. Since each summand in~\eqref{eq:chi2-fourier} is at most $1$ and $(1 + \rho^2)^k \to M$, all $M$ cells are eventually nonempty, and
+\begin{equation}\label{eq:chi2-budget}
+  \sum_A \frac{N_s(\1_A)}{a} \le M\bigl(1 - (1 - \omega)^k\bigr) \le \frac{Mks}{2}.
+\end{equation}
+For any $f : \{-1,1\}^n \to \{0, \pm 1\}$ supported on measure $d$,~\eqref{eq:hc} gives $\|\Pi_{\le l} f\|_2^2 \le 3^l d^{3/2}$ and hence
+\begin{equation}\label{eq:chi2-rare}
+  N_s(f) \ge (1 - e^{-sl})(d - 3^l d^{3/2}).
+\end{equation}
+Dividing~\eqref{eq:chi2-rare} by $sd$ at $l = Mk + 1$ shows that no cell mass can tend to $0$ along a subsequence; thus $\inf a > 0$ along the sequence.
+
+For each cell $f = \1_A$, put $g = U_{s/2} f$. Then $\E[g(1-g)] = N_s(f)$, $\|f - g\|_2^2 \le N_s(f)$, and $\sum_i \|D_i g\|_2^2 \le N_s(f)/s$ since $z e^{-z} \le 1 - e^{-z}$ for $z \ge 0$. Clip as in Lemma~\ref{lem:clip} with $\eta = \sqrt{s}$. Then $\beta \le 2N_s(f)/\sqrt{s} \to 0$ and $\|f - G\|_2 \to 0$. On crossing edges $|C_i| = (1 - 2\eta)/2 \le |D_i g|$, so $c_i \le \frac{2}{1 - 2\eta}\|D_i g\|_2^2$. By~\eqref{eq:chi2-budget},
+\begin{equation}\label{eq:chi2-ci}
+  \sum_A \frac{\sum_i c_i}{a} \le \frac{Mk}{1 - 2\eta}, \qquad
+  t_i \le c_i + o(1)
+\end{equation}
+uniformly in $i$. For any fixed integer $d \ge 1$, letting $J$ hold up to $2^{8d}$ largest $c_i$ per cell, Lemma~\ref{lem:clip} (with $\sum_i \|D_i g\|_2^2$) at $q = 1/d$ and~\eqref{eq:hc} give $\limsup \|f - \E[f \mid X_J]\|_2^2 \le \zeta_d := Mk/d + 2(Mk)^{3/2}(3/16)^d \to 0$ as $d \to \infty$.
+
+At each term of the sequence, select the cell-coordinate pair attaining $\max_{A,i} E_i(A)/a$ and include that single coordinate in that cell's $J$. Dividing the entropy-chain inequalities of Section~\ref{sec:low-approx} by $a$, summing over the $M$ cells, and applying~\eqref{eq:chi2-ci} (summing at most $M(2^{8d} + 1)$ uniform $o(1)$ errors) gives
+\[
+  \limsup \biggl(\sum_A \ln(1/a) + \max_{A,i} \frac{E_i(A)}{a}\biggr)
+  \le Mk\ln 2 + \sqrt{\zeta_d}\,\limsup \sum_A \frac{1}{a}.
+\]
+Letting $d \to \infty$, strict convexity of $\sum_A \ln(1/a) \ge M\ln M$ forces $a \to b$ for every cell and $\max_{A,i} E_i(A) \to 0$. Fixing $d$ with $\zeta_d < b/16$ and retaining $I = \{i \in J : t_i \ge b/(8 \cdot 2^{8d})\}$ forces $|I| \ge k$ eventually (as in Section~\ref{sec:low-approx}) and $1 - |m_i| \to 0$ uniformly on $I$. Thus each cell has distance $\delta = \PrOp(A \triangle B) \to 0$ to a codimension-$k$ subcube $B$.
+
+Finally, put $D = \1_A - \1_B$ and $c = (1 - \omega)^k$. Since $U_s \1_B = c$ on $B$ and $U_s \1_B \le \omega$ outside $B$, expanding $\langle \1_B + D, U_s(\1_B + D) \rangle - a c$ yields
+\[
+  \langle \1_A, U_s \1_A \rangle - ac
+  \le (1 - c + 2\omega)\delta - N_s(D)
+  \le \frac{(k+2)s}{2}\delta - N_s(D).
+\]
+By~\eqref{eq:chi2-rare} with $l = k + 2$, since $\delta \to 0$ and $(1 - e^{-s(k+2)})/s \to k + 2$, the right-hand side is strictly negative whenever $\delta > 0$ (and $0$ at $\delta = 0$). Dividing by $a$ and summing over all $M$ cells yields $\sum_A \langle \1_A, U_s \1_A \rangle / a < Mc = (1 + \rho^2)^k$ eventually, a contradiction.
+\end{proof}
+
+\section{Reproducibility and verification summary}\label{sec:repro}
+
+The standalone script \texttt{verify\_multibit\_ck.py} executes all finite checks for Theorem~\ref{thm:affine}, Proposition~\ref{prop:recursion}, Theorem~\ref{thm:gauss}, and the scalar and scale inequalities of Theorems~\ref{thm:high}, \ref{thm:low}, and~\ref{thm:chi2} using exact integer and rational arithmetic only, with zero floating-point literals, zero true-division operators, and zero \texttt{assert} statements. Replayed in isolation under a $235\,\mathrm{MB}$ virtual-memory limit (\texttt{prlimit -{-}as=235000000:235000000 python3 -I -B verify\_multibit\_ck.py} and with \texttt{-O}), both runs exit with status $0$ in approximately $2\,\mathrm{s}$ (peak RSS under $40\,\mathrm{MB}$) and produce identical $317$-byte output (SHA-256 \texttt{e9b860588d2b6c34\allowbreak d185bd9528c66d52\allowbreak 1cf0fc04c40fddae\allowbreak 9fa972f796362781}) certifying all $11$ intervals, $12$ rectangles, $505$ frequency intervals, and all Gaussian and scalar bounds.
+
+\begin{thebibliography}{99}
+
+\bibitem{CT14}
+V.~Chandar and A.~Tchamkerten,
+\emph{Most informative quantizers},
+preprint (2014), available at \url{https://perso.telecom-paristech.fr/tchamker/CTAT.pdf}.
+
+\bibitem{Chen26}
+Z.~Chen, A.~Gohari, A.~Javanmard, H.~Lin, V.~Mirrokni, C.~Nair, and D.~P.~Woodruff,
+\emph{A proof of the most informative Boolean function conjecture},
+arXiv:2609.24931 (2026).
+
+\bibitem{Col26}
+A.~Coll\'e,
+\emph{Open information hypercube frontiers},
+online note (2026), \url{https://mathematics.distributed.systems/problems/open-information-hypercube-frontiers.html}.
+
+\bibitem{Das26}
+S.~Dasari,
+\emph{Seven-bit counterexamples to the multibit Courtade--Kumar conjecture},
+Research Square preprint (November 2026), \href{https://doi.org/10.21203/rs.3.rs-11585538/v1}{doi:10.21203/rs.3.rs-11585538/v1}.
+
+\bibitem{FH26}
+Y.~Fang and H.~Huang,
+\emph{Average pairwise Hamming distance of a subset in a hypercube},
+arXiv:2610.40486 (2026).
+
+\bibitem{Hen26}
+K.~Henry,
+\emph{Level-one Fourier weight at density $1/16$},
+Zenodo preprint (2026), \href{https://doi.org/10.5281/zenodo.25112641}{doi:10.5281/zenodo.25112641}.
+
+\bibitem{HO17}
+W.~Huleihel and O.~Ordentlich,
+\emph{How to quantize $n$ outputs of a binary symmetric channel to $n-1$ bits?},
+arXiv:1701.03119 (2017).
+
+\bibitem{MB26}
+H.~Mahdavifar and A.~Beirami,
+\emph{The most informative bit and beyond: A proof of the Courtade--Kumar conjecture and multibit extensions},
+arXiv:2609.26444 (2026).
+
+\bibitem{Mer26}
+G.~Mergen,
+\emph{Multibit Courtade--Kumar conjecture at high noise via Fourier analysis},
+preprint (14 December 2026), \url{https://www.gokhanmergen.com/agentic-information-theory/papers/courtade-kumar-multibit-fourier.html}.
+
+\bibitem{Mul26a}
+A.~Mulgund,
+\emph{Stochastic domination of Gaussian maxima: A resolution of the weak simplex conjecture},
+arXiv:2607.14087 (2026).
+
+\bibitem{Mul26b}
+A.~Mulgund,
+\emph{Stochastic domination of Gaussian maxima by the regular simplex},
+arXiv:2609.28452 (2026).
+
+\bibitem{Yu25}
+L.~Yu,
+\emph{On average distance, level-1 Fourier weight, and Chang's lemma},
+arXiv:2504.02593 (2025).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,467 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{example}[lemma]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Area}{Area}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\1}{\mathbf{1}}
+
+\hypersetup{
+  pdftitle={Structural Linear and Global Stability of Complex-Balanced Equilibria in Generalized Mass-Action Systems},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={generalized mass-action systems, complex-balanced equilibria, chemical reaction network theory, P-matrices, D-stability, Hopf bifurcation, Bendixson-Dulac theorem}
+}
+
+\title[Stability of Complex-Balanced Equilibria in GMAS]{Structural Linear and Global Stability of Complex-Balanced Equilibria in Generalized Mass-Action Systems}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{17 December 2026}
+
+\subjclass[2020]{Primary 34D20, 92C42; Secondary 15B48, 37G15, 80A30}
+\keywords{generalized mass-action systems, complex-balanced equilibria, chemical reaction network theory, P-matrices, D-stability, Hopf bifurcation, Bendixson-Dulac theorem}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. All exact matrix identities, orthant sign-vector checks, symbolic polynomial factorizations, transversality derivatives, and algebraic Hopf Lyapunov coefficients are verified without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_gmas\_stability.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish four structural theorems resolving the linear stability frontier for rank-2 generalized mass-action systems (GMAS), the sign-symmetry barrier in rank-3 GMAS, and the gap between universal diagonal stability and global asymptotic stability in planar deficiency-zero GMAS. First, via a Carath\'eodory pairwise conic reduction theorem for $2 \times 2$ $P_0$-matrices, we obtain an exact, finite characterization of all-rates linear stability of complex-balanced equilibria (CBE) for every weakly reversible rank-2 GMAS of arbitrary species count and deficiency, eliminating sign-symmetry; an explicit four-complex deficiency-one saddle counterexample proves pairwise cycle checks are strictly necessary. Second, for rank-2 deficiency-zero networks we prove matrix-tree collapse and a comonotone cut-crossing identity across all directed cycles, and show via a 12-gon oriented-matroid arc proof that M\"uller and Regensburger's Proposition~14 on 3-complex planar networks is equivalent to orientation agreement plus species-wise comparable comonotonicity, yielding a strict four-level hierarchy. Third, an exact rank-3 Routh--Hurwitz feedback-cycle decomposition certifies all-rates stability without sign-symmetry in arbitrary dimension, while a 3-component deficiency-zero polynomial GMAS satisfying Proposition~14 on all 26 nonzero open orthants undergoes a supercritical Hopf bifurcation with exact first Lyapunov coefficient $-\sqrt{3}/7$, proving sign-symmetry cannot be dropped in rank~3. Fourth, monomial Dulac multipliers exclude periodic orbits for universally linearly stable planar S-systems, whereas a 3-complex deficiency-zero planar GMAS whose unique CBE is universally diagonally stable admits a hyperbolic unstable limit cycle via subcritical Hopf bifurcation with exact first Lyapunov coefficient $+\sqrt{2}/24$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In classical mass-action kinetics (MAK), every complex-balanced equilibrium (CBE) of a weakly reversible chemical reaction network is asymptotically stable within its stoichiometric compatibility class by the Horn--Jackson Lyapunov function. In generalized mass-action systems (GMAS), where kinetic-order complexes $\tilde{y}(i) \in \R^n$ may differ from stoichiometric complexes $y(i) \in \R^n$, complex-balanced equilibria can lose stability, undergo bifurcations, or coexist with limit cycles even at zero deficiency~\cite{BMR20,MR24}.
+
+Building directly on Boros, M\"uller, and Regensburger~\cite{BMR20} and M\"uller and Regensburger~\cite{MR24}, we establish four structural theorems resolving (i)~all-rates linear stability for arbitrary rank-2 GMAS, (ii)~graph-independent stability and the exact logical content of M\"uller and Regensburger's hyperplane-arrangement condition (Proposition~14 of~\cite{MR24}), (iii)~all-rates linear stability beyond sign-symmetry and the necessity of sign-symmetry in rank~3, and (iv)~the dichotomy between universal diagonal stability and global asymptotic stability in planar deficiency-zero GMAS.
+
+\subsection{Notation and preliminaries}
+
+Let $(G, y, \tilde{y})$ be a weakly reversible generalized chemical reaction network (GCRN) on $n$ species, with simple directed graph $G = (V, E)$, $|V| = m$, $\ell$ strongly connected components $G_\lambda = (V_\lambda, E_\lambda)$ ($\lambda = 1, \dots, \ell$), stoichiometric complex matrix $Y \in \R^{n \times V}$, and kinetic-order matrix $\tilde{Y} \in \R^{n \times V}$. Let $I_E, I_E^s \in \R^{V \times E}$ be the incidence and source matrices of $G$, and let $I_\Omega$ be the incidence matrix of the graph $(V, \Omega)$ that is complete within each connected component $V_\lambda$. Write $S = \im(Y I_E)$ with $s = \dim S$, $\tilde{S} = \im(\tilde{Y} I_E)$ with $\tilde{s} = \dim \tilde{S}$, $\delta = m - \ell - s$, and $\tilde{\delta} = m - \ell - \tilde{s}$.
+
+For rate constants $k \in \R_{>0}^E$, the Laplacian is $A_k = I_E \diag(k) (I_E^s)^T$ and the ODE on $\R_{>0}^n$ is $\dot{x} = Y A_k x^{\tilde{Y}}$, where $(x^{\tilde{Y}})_i = \prod_{j=1}^n x_j^{\tilde{y}_j(i)}$. A positive vector $x^* \in \R_{>0}^n$ is a CBE if $A_k (x^*)^{\tilde{Y}} = 0$, with Jacobian
+\[
+  J(x^*) = Y A_k \diag\bigl((x^*)^{\tilde{Y}}\bigr) \tilde{Y}^T \diag\bigl((x^*)^{-1}\bigr).
+\]
+Following~\cite{MR24}, for sign vectors $\sigma, \tau \in \{-, 0, +\}^d$, define the partial order $\sigma \le \tau$ componentwise via $0 < -$ and $0 < +$. For any subset $T \subseteq \{-, 0, +\}^d$, its \emph{total closure} is
+\[
+  T^l := \{\sigma \in \{-, 0, +\}^d \mid \sigma \le \tau \text{ or } \sigma \ge \tau \text{ for some nonzero } \tau \in T\}.
+\]
+For each nonzero $\sigma \in \{-, 0, +\}^n \setminus \{0\}$, the set $O = \sign^{-1}(\sigma) = \{x \in \R^n \mid \sign(x) = \sigma\}$ is the corresponding \emph{open \textup{(}in general, not full-dimensional\textup{)} orthant}, and $\overline{O}$ is its closure in $\R^n$. Thus $\R^n \setminus \{0\}$ is partitioned into $3^n - 1$ nonzero open orthants.
+
+Let $\mathcal{C}(G)$ denote the finite set of all elementary (simple) directed cycles of $G$. For each $C \in \mathcal{C}(G)$, let $\1_C \in \{0, 1\}^E$ be its edge indicator, $A_C := I_E \diag(\1_C) (I_E^s)^T$ its unit-weight Laplacian, and
+\[
+  M_C := Y A_C \tilde{Y}^T = \sum_{(u \to w) \in C} \bigl(y(w) - y(u)\bigr)\tilde{y}(u)^T \in \R^{n \times n}.
+\]
+A matrix $A \in \R^{n \times n}$ with $\im(A) \subseteq S$ is \emph{$D$-stable on $S$} if for every $h \in \R_{>0}^n$, all $s = \dim S$ eigenvalues of $(A\diag(h))|_S$ have strictly negative real part. A matrix $P \in \R^{n \times n}$ is a \emph{$P$-matrix} if all its principal minors are strictly positive, and a \emph{$P_0^+$-matrix of order $s$} if all principal minors of orders $1, \dots, s$ are nonnegative and, for each order $r \in \{1, \dots, s\}$, at least one $r \times r$ principal minor is strictly positive.
+
+\subsection{Main theorems}
+
+\begin{theorem}[Exact finite pairwise-cycle characterization for arbitrary rank-2 GMAS]\label{thm:rank2}
+Let $(G, y, \tilde{y})$ be any weakly reversible GCRN with $\dim S = 2$ \textup{(}arbitrary species count $n \ge 2$ and arbitrary deficiencies $\delta, \tilde{\delta} \ge 0$\textup{)}. For each $C \in \mathcal{C}(G)$ and each $1 \le i < j \le n$, put $P_C^{(ij)} := (-M_C)_{\{i,j\},\{i,j\}} \in \R^{2 \times 2}$, define the symmetric matrix $Q^{(ij)} \in \R^{\mathcal{C}(G) \times \mathcal{C}(G)}$ by
+\[
+  Q^{(ij)}_{C, C} = \det\bigl(P_C^{(ij)}\bigr), \qquad
+  Q^{(ij)}_{C, C'} = \frac{1}{2}\Bigl(\det\bigl(P_C^{(ij)} + P_{C'}^{(ij)}\bigr) - \det\bigl(P_C^{(ij)}\bigr) - \det\bigl(P_{C'}^{(ij)}\bigr)\Bigr) \quad (C \neq C'),
+\]
+and set $Q_{\mathrm{tot}} := \sum_{1 \le i < j \le n} Q^{(ij)}$. Then every positive CBE of $(G_k, y, \tilde{y})$ is linearly stable on $S$ for all $k \in \R_{>0}^E$ if and only if:
+\begin{enumerate}
+  \item $(-M_C)_{ii} \ge 0$ for all $C \in \mathcal{C}(G)$ and all $i \in \{1, \dots, n\}$, with strict inequality for at least one pair $(C, i)$;
+  \item for all $1 \le i < j \le n$ and all pairs $C, C' \in \mathcal{C}(G)$,
+  \[
+    Q^{(ij)}_{C, C} \ge 0 \qquad \text{and} \qquad
+    \Bigl(Q^{(ij)}_{C, C'} \ge 0 \quad \text{or} \quad \bigl(Q^{(ij)}_{C, C'}\bigr)^2 \le Q^{(ij)}_{C, C}\, Q^{(ij)}_{C', C'}\Bigr);
+  \]
+  \item $\ker(Q_{\mathrm{tot}}) \cap \R_{>0}^{\mathcal{C}(G)} = \varnothing$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:rank2} completely removes the sign-symmetry hypothesis of~\cite[Theorems~20 and~25]{MR24} in rank~2. Proposition~\ref{prop:delta1-sep} exhibits an explicit $4$-complex, $5$-reaction, $\delta = \tilde{\delta} = 1$ planar GMAS with two elementary cycles, each individually yielding a strict $P$-matrix, whose positive sum produces a saddle CBE ($\det(-J) = -32 < 0$), showing that the pairwise condition~(2) is strictly necessary beyond~\cite{BMR20}.
+
+\begin{theorem}[Rank-2 $\delta = 0$ collapse, comonotonicity, and exact characterization of Proposition~14]\label{thm:rank2-d0}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] Let $(G, y, \tilde{y})$ be weakly reversible with $\dim S = 2$ and $\delta = m - \ell - 2 = 0$ \textup{(}arbitrary $n \ge 2$\textup{)}, and let $\mathcal{E}$ be any auxiliary spanning forest of $G$ \textup{(}$|\mathcal{E}| = 2$\textup{)}. Then every positive CBE is linearly stable on $S$ for all $k \in \R_{>0}^E$ if and only if $\tilde{\delta} = 0$, $\det((Y I_{\mathcal{E}})_I)\det((\tilde{Y} I_{\mathcal{E}})_I) \ge 0$ for all $I \in \binom{[n]}{2}$ with at least one strict inequality, and $(-M_C)_{ii} \ge 0$ for all $C \in \mathcal{C}(G)$ and $i \in [n]$ with at least one strict inequality.
+  \item[\textup{(b)}] For any vertex set $V_\lambda$ \textup{(}$|V_\lambda| \ge 2$\textup{)} and $y_i, \tilde{y}_i : V_\lambda \to \R$, we have $(-M_C)_{ii} \ge 0$ for every directed cycle $C$ on $V_\lambda$ if and only if $y_i$ and $\tilde{y}_i$ are comonotone on $V_\lambda$, i.e., $(y_i(w) - y_i(u))(\tilde{y}_i(w) - \tilde{y}_i(u)) \ge 0$ for all $u, w \in V_\lambda$.
+  \item[\textup{(c)}] For a single-linkage-class $3$-complex planar network \textup{(}$m = 3, \ell = 1, S = \tilde{S} = \R^2$\textup{)}, M\"uller and Regensburger's Proposition~14 condition \textup{(}over all $8$ nonzero open orthants $O \subset \R^2$\textup{)},
+  \begin{equation}\label{eq:prop14}
+    \sign\bigl((\tilde{Y} I_\Omega)^T(O)\bigr) \subseteq \sign\bigl((Y I_\Omega)^T(\overline{O})\bigr)^l,
+  \end{equation}
+  holds if and only if $\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) > 0$ and $\sign(\tilde{y}_i^T I_\Omega) \in \{\sign(y_i^T I_\Omega)\}^l$ for $i = 1, 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Rank-3 sign-symmetry bypass and supercritical Hopf bifurcation inside Proposition~14]\label{thm:rank3}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] Let $A \in \R^{n \times n}$ \textup{(}$n \ge 3$\textup{)} satisfy $\im(A) \subseteq S$ with $\dim S = 3$, and assume $A$ is a $P_0^+$-matrix of order~$3$, with principal minors $M_i = a_{ii}$, $M_{ij} = \det(A_{\{i,j\}})$, and $M_{ijk} = \det(A_{\{i,j,k\}})$. For $h \in \R_{>0}^n$, the characteristic polynomial of $(-A)\diag(h)$ is $\mu^{n-3}(\mu^3 + c_1(h)\mu^2 + c_2(h)\mu + c_3(h))$, and the Routh--Hurwitz determinant $H_2(h) = c_1(h)c_2(h) - c_3(h)$ satisfies
+  \begin{equation}\label{eq:rh-decomp}
+    H_2(h) = \sum_{1 \le i \neq j \le n} M_i M_{ij} h_i^2 h_j
+    + \sum_{1 \le i < j < k \le n} \bigl(2 a_{ii} a_{jj} a_{kk} - a_{ij} a_{jk} a_{ki} - a_{ik} a_{kj} a_{ji}\bigr) h_i h_j h_k.
+  \end{equation}
+  Consequently, $-A$ is $D$-stable on $S$ whenever $\Gamma_{ijk}(A) := a_{ij}a_{jk}a_{ki} + a_{ik}a_{kj}a_{ji} - 2a_{ii}a_{jj}a_{kk} \le 0$ for all $i < j < k$ with at least one coefficient of $H_2(h)$ strictly positive, or more generally whenever there exist nonnegative splitting weights $\{\theta_{ij}^{(k)} : k \notin \{i, j\}\}$ summing to $1$ for each pair $i < j$ such that, for every triple $\{i, j, k\}$,
+  \begin{equation}\label{eq:amgm-split}
+    \begin{aligned}
+      M_{ijk} \le {} & M_i M_{jk} + M_j M_{ik} + M_k M_{ij}
+      + 2\sqrt{\theta_{ij}^{(k)}\theta_{jk}^{(i)} M_i M_k M_{ij} M_{jk}} \\
+      & + 2\sqrt{\theta_{ij}^{(k)}\theta_{ik}^{(j)} M_j M_k M_{ij} M_{ik}}
+      + 2\sqrt{\theta_{ik}^{(j)}\theta_{jk}^{(i)} M_i M_j M_{ik} M_{jk}},
+    \end{aligned}
+  \end{equation}
+  with strict inequality for at least one triple \textup{(}or, if equality holds for every triple, provided the AM--GM bounds in~\eqref{eq:amgm-split} are never simultaneously tight at any finite $h \in \R_{>0}^n$\textup{)}.
+  \item[\textup{(b)}] For every $\gamma > 0$, the $3$-component, $6$-complex, $\delta = \tilde{\delta} = 0$ weakly reversible GMAS
+  \begin{equation}\label{eq:hopf3d}
+    \dot{x}_1 = k_1 x_1 x_2^\gamma - k_2 x_1^2, \qquad
+    \dot{x}_2 = k_3 x_2 x_3^\gamma - k_4 x_2^2, \qquad
+    \dot{x}_3 = k_5 x_3 - k_6 x_1^\gamma x_3^2
+  \end{equation}
+  satisfies M\"uller and Regensburger's Proposition~14 on all $26$ nonzero open orthants of $\R^3$ \textup{(}so $-J(x^*)$ is a $P$-matrix and the positive equilibrium is unique for all $k \in \R_{>0}^6$\textup{)}, fails order-$2$ sign-symmetry for all $\gamma > 0$, is linearly stable for all $k \in \R_{>0}^6$ precisely when $0 < \gamma < 2$, and at $k = \1$ undergoes a supercritical Hopf bifurcation at $\gamma = 2$ with transversality $\frac{d}{d\gamma}\operatorname{Re}(\mu_\pm)|_{\gamma=2} = +1/2$ and exact first Lyapunov coefficient $\ell_1 = -\sqrt{3}/7 < 0$ \textup{(}and unstable eigenvalues $+1 \pm 2\sqrt{3}\,i$ at $\gamma = 4$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Global stability dichotomy in planar $\delta = \tilde{\delta} = 0$ GMAS]\label{thm:planar-global}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] For every $2$-component planar S-system \textup{(}$\ell = 2, m = 4, \delta = \tilde{\delta} = 0$\textup{)} whose unique positive CBE is linearly stable for all rate constants $k \in \R_{>0}^4$, an explicit monomial Bendixson--Dulac multiplier rules out all periodic orbits in $\R_{>0}^2$.
+  \item[\textup{(b)}] Consider the $3$-complex, $3$-reaction, $\delta = \tilde{\delta} = 0$ planar GMAS $0 \to X + 2Y \to 2X + Y \to 0$ with
+  \[
+    Y = \begin{pmatrix} 0 & 1 & 2 \\ 0 & 2 & 1 \end{pmatrix}, \qquad
+    \tilde{Y}(\varepsilon) = \begin{pmatrix} 1 & 3 - \varepsilon & 2 \\ 3 & 5 + \varepsilon & 1 \end{pmatrix}.
+  \]
+  For every $\varepsilon \in (0, 2)$ \textup{(}indeed $\varepsilon \in (0, 3)$, with strictly positive kinetic orders on $(0, 2)$\textup{)}, there exists a unique positive steady state $x^*$ \textup{(}a CBE\textup{)} whose negative Jacobian $-J(x^*)$ is a $P$-matrix, hence diagonally stable, for all $k \in \R_{>0}^3$. Yet at $k = (1, 1, 1)$ and $\varepsilon = 0$, the equilibrium $x^* = (1, 1)$ has eigenvalues $\lambda_\pm(0) = \pm 3\sqrt{2}\,i$, transversality $\frac{d}{d\varepsilon}\operatorname{Re}(\lambda_\pm)|_{\varepsilon=0} = -1 < 0$, and exact first Lyapunov coefficient $\ell_1(0) = +\sqrt{2}/24 > 0$. Consequently, for all sufficiently small $\varepsilon > 0$, a hyperbolic unstable limit cycle $\Gamma_\varepsilon \subset \R_{>0}^2$ encircles $x^*$, refuting global asymptotic stability.
+\end{enumerate}
+\end{theorem}
+
+All finite algebraic identities, exact minor factorizations, orthant inclusions, symbolic polynomial expansions, transversality derivatives, and exact $\Q(\zeta)$ and $\Q(\sqrt{2})$ Hopf Lyapunov coefficients are verified without floating-point arithmetic by the standalone script \texttt{verify\_gmas\_stability.py} (SHA-256 \texttt{e39aa019\allowbreak 1b59fb42\allowbreak 52c60758\allowbreak 47f70ef8\allowbreak e33c5218\allowbreak 137e5119\allowbreak 77d00720\allowbreak 08b49665}).
+
+\section{Cycle-flux parametrization and elementary identities}\label{sec:prelim}
+
+\begin{lemma}[Exact cycle-flux parametrization of all CBE Jacobians]\label{lem:cycle-flux}
+For any weakly reversible GCRN $(G, y, \tilde{y})$ \textup{(}with no deficiency assumption\textup{)}, the set of all Jacobian matrices realized at positive CBEs as $k$ ranges over $\R_{>0}^E$ and $x^*$ ranges over positive CBEs of $(G_k, y, \tilde{y})$ is
+\[
+  \mathcal{J}_{\mathrm{CBE}}(G, y, \tilde{y})
+  = \biggl\{\Bigl(\sum_{C \in \mathcal{C}(G)} \lambda_C M_C\Bigr)\diag(h) \;\Bigm|\; \lambda \in \R_{>0}^{\mathcal{C}(G)},\; h \in \R_{>0}^n\biggr\}.
+\]
+Consequently, every positive CBE of $(G_k, y, \tilde{y})$ is linearly stable on $S$ for all $k \in \R_{>0}^E$ if and only if $\mathcal{J}(\lambda) := \sum_{C \in \mathcal{C}(G)} \lambda_C M_C$ is $D$-stable on $S$ for every $\lambda \in \R_{>0}^{\mathcal{C}(G)}$.
+\end{lemma}
+
+\begin{proof}
+($\subseteq$) Given $k \in \R_{>0}^E$ and a positive CBE $x^*$ with $A_k (x^*)^{\tilde{Y}} = 0$, set $v_{i \to i'} := k_{i \to i'} (x^*)^{\tilde{y}(i)} > 0$. Then $I_E v = A_k (x^*)^{\tilde{Y}} = 0$ and $A_k \diag((x^*)^{\tilde{Y}}) = I_E \diag(v) (I_E^s)^T$. By weak reversibility, every edge lies in at least one elementary cycle, so $u := \sum_{C \in \mathcal{C}(G)} \1_C \in \ker(I_E) \cap \R_{>0}^E$. Choose $\varepsilon > 0$ small enough that $v' := v - \varepsilon u \in \ker(I_E) \cap \R_{>0}^E$. Iteratively subtracting $\min_{e \in C} v'_e \1_C$ along directed cycles in $\supp(v')$ writes $v' = \sum_C \mu_C \1_C$ with $\mu_C \ge 0$, whence $v = \sum_C \lambda_C \1_C$ with $\lambda_C := \mu_C + \varepsilon > 0$. Setting $h := (x^*)^{-1}$ gives $J(x^*) = \mathcal{J}(\lambda)\diag(h)$.
+
+($\supseteq$) Conversely, given $\lambda \in \R_{>0}^{\mathcal{C}(G)}$ and $h \in \R_{>0}^n$, set $x^* := h^{-1}$, $v := \sum_C \lambda_C \1_C \in \ker(I_E) \cap \R_{>0}^E$, and $k_{i \to i'} := v_{i \to i'} (x^*)^{-\tilde{y}(i)} > 0$. Then $A_k (x^*)^{\tilde{Y}} = I_E v = 0$, so $x^*$ is a positive CBE with $J(x^*) = \mathcal{J}(\lambda)\diag(h)$.
+\end{proof}
+
+\begin{lemma}[Symmetric-plus-area identity for elementary cycle diagonals]\label{lem:sym-area}
+For every elementary directed cycle $C = (v_1 \to v_2 \to \dots \to v_r \to v_1)$ \textup{(}indices modulo $r$\textup{)} and every species $i \in \{1, \dots, n\}$,
+\[
+  (-M_C)_{ii}
+  = \sum_{k=1}^r \bigl(y_i(v_k) - y_i(v_{k+1})\bigr)\tilde{y}_i(v_k)
+  = \frac{1}{2}\sum_{k=1}^r \bigl(y_i(v_{k+1}) - y_i(v_k)\bigr)\bigl(\tilde{y}_i(v_{k+1}) - \tilde{y}_i(v_k)\bigr) + \Area\bigl(P_i(C)\bigr),
+\]
+where $\Area(P_i(C)) := \frac{1}{2}\sum_{k=1}^r \bigl(y_i(v_k)\tilde{y}_i(v_{k+1}) - y_i(v_{k+1})\tilde{y}_i(v_k)\bigr)$ is the signed area of the closed polygon $P_i(C) = ((y_i(v_1), \tilde{y}_i(v_1)), \dots, (y_i(v_r), \tilde{y}_i(v_r)))$ in $\R^2$.
+\end{lemma}
+
+\begin{proof}
+Expanding the right-hand side, the $y_i(v_k)\tilde{y}_i(v_{k+1})$ terms cancel identically, the $-y_i(v_{k+1})\tilde{y}_i(v_k)$ terms combine with coefficient $-1$, and cyclic re-indexing $\sum y_i(v_{k+1})\tilde{y}_i(v_{k+1}) = \sum y_i(v_k)\tilde{y}_i(v_k)$ leaves $\sum_{k=1}^r (y_i(v_k) - y_i(v_{k+1}))\tilde{y}_i(v_k) = (-M_C)_{ii}$.
+\end{proof}
+
+\section{Exact pairwise-cycle characterization in rank 2}\label{sec:rank2}
+
+\begin{lemma}[Rank-2 $D$-stability without sign-symmetry]\label{lem:rank2-dstab}
+Let $A \in \R^{n \times n}$ \textup{(}$n \ge 2$\textup{)} satisfy $\im(A) \subseteq S$ where $\dim S = 2$. Then $A$ is $D$-stable on $S$ if and only if $-A$ is a $P_0^+$-matrix of order~$2$.
+\end{lemma}
+
+\begin{proof}
+For every $h \in \R_{>0}^n$, $\im(A\diag(h)) \subseteq S$, so $\rank(A\diag(h)) \le 2$ and
+\[
+  \det(\mu I_n - A\diag(h)) = \mu^{n-2}\bigl(\mu^2 + c_1(h)\mu + c_2(h)\bigr),
+\]
+where $c_1(h) = \sum_{i=1}^n (-A)_{ii} h_i$ and $c_2(h) = \sum_{1 \le i < j \le n} M_{\{i,j\}}(-A) h_i h_j$. By the 2D Routh--Hurwitz criterion, $A\diag(h)$ is Hurwitz stable on $S$ for all $h \in \R_{>0}^n$ (which forces $\rank(A) = 2$ and $\im(A) = S$) if and only if $c_1(h) > 0$ and $c_2(h) > 0$ for all $h \in \R_{>0}^n$. Since $c_1$ is linear and $c_2$ is multilinear with no $h_i^2$ terms, evaluating at $h_{i_0} = 1$ (resp.\ $h_{i_0} = h_{j_0} = 1$) with remaining coordinates $\varepsilon \downarrow 0$ shows that $c_1(h), c_2(h) > 0$ for all $h > 0$ if and only if all $1 \times 1$ and $2 \times 2$ principal minors of $-A$ are nonnegative with at least one strictly positive of each order.
+\end{proof}
+
+\begin{lemma}[Interior positivity of copositive quadratic forms]\label{lem:copos-int}
+Let $Q \in \R^{r \times r}$ be symmetric and copositive \textup{(}$\lambda^T Q \lambda \ge 0$ for all $\lambda \in \R_{\ge 0}^r$\textup{)}. Then $\lambda^T Q \lambda > 0$ for all $\lambda \in \R_{>0}^r$ if and only if $\ker(Q) \cap \R_{>0}^r = \varnothing$.
+\end{lemma}
+
+\begin{proof}
+If $Q\lambda^* = 0$ with $\lambda^* > 0$, then $(\lambda^*)^T Q \lambda^* = 0$. Conversely, if $(\lambda^*)^T Q \lambda^* = 0$ for some $\lambda^* \in \R_{>0}^r$, then $\lambda^*$ is an interior global minimizer of $\lambda \mapsto \lambda^T Q \lambda$ on the open orthant $\R_{>0}^r$, so its gradient $2 Q \lambda^*$ vanishes.
+\end{proof}
+
+\begin{lemma}[Pairwise-to-all conic reduction for $2 \times 2$ $P_0$-matrices]\label{lem:caratheodory}
+Let $P_1, \dots, P_r \in \R^{2 \times 2}$ satisfy $(P_k)_{11} \ge 0$, $(P_k)_{22} \ge 0$, and $\det(P_k) \ge 0$ for $k = 1, \dots, r$. The following are equivalent:
+\begin{enumerate}
+  \item $\det\bigl(\sum_{k=1}^r \lambda_k P_k\bigr) \ge 0$ for all $\lambda \in \R_{\ge 0}^r$;
+  \item $\det(s P_i + \tau P_j) \ge 0$ for all $1 \le i < j \le r$ and all $s, \tau \ge 0$;
+  \item for all $1 \le i < j \le r$, putting $\beta_{ij} := \det(P_i + P_j) - \det(P_i) - \det(P_j)$, either $\beta_{ij} \ge 0$ or $\beta_{ij}^2 \le 4\det(P_i)\det(P_j)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)~$\Rightarrow$~(2) is immediate, and (2)~$\Leftrightarrow$~(3) follows from $\det(s P_i + \tau P_j) = s^2 \det(P_i) + s\tau\beta_{ij} + \tau^2\det(P_j)$ with $\det(P_i), \det(P_j) \ge 0$.
+
+For (2)~$\Rightarrow$~(1), suppose for contradiction that $P^* := \sum_{k=1}^r \lambda_k P_k = \bigl(\begin{smallmatrix} A & B \\ C & D \end{smallmatrix}\bigr)$ has $\det(P^*) = AD - BC < 0$ for some $\lambda \in \R_{\ge 0}^r$. Then $A, D \ge 0$, so $BC > AD \ge 0$, and $B, C$ are nonzero of the same sign. Conjugating every $P_k$ by $\diag(1, -1)$ leaves diagonals, pairwise determinants, and $\det(P^*)$ unchanged while negating off-diagonals, so we may assume $B > 0$ and $C > 0$. Since $A/B < C/D$ (with $C/0 = +\infty$), choose $t > 0$ strictly between $A/B$ and $C/D$ and set $v = (1, -t)^T$. Then
+\[
+  w^* := P^* v = \begin{pmatrix} A - Bt \\ C - Dt \end{pmatrix} \in Q_2 := \{(x, y) \in \R^2 : x < 0,\; y > 0\}.
+\]
+Writing $w_k := P_k v \in \R^2$, we have $w^* = \sum_{k=1}^r \lambda_k w_k \in \cone\{w_1, \dots, w_r\} \subset \R^2$. By Carath\'eodory's conic theorem in $\R^2$ (a minimal-support positive representation $w^* = \sum_{k \in I} \mu_k w_k$ has $\{w_k : k \in I\}$ linearly independent, requiring no pointedness, hence $|I| \le 2$), there exist $i, j$ and $s, \tau \ge 0$ with $M := s P_i + \tau P_j = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr)$ satisfying $M v = w^* \in Q_2$. Then $a, d \ge 0$, $bt > a \ge 0$ (so $b > 0$), and $c > dt \ge 0$ (so $c > 0$). Multiplying yields $bct > adt$, hence $\det(M) = ad - bc < 0$, contradicting~(2).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank2}]
+By Lemmas~\ref{lem:cycle-flux} and~\ref{lem:rank2-dstab}, all-rates linear stability on $S$ holds if and only if $-\mathcal{J}(\lambda) = \sum_C \lambda_C(-M_C)$ is a $P_0^+$-matrix of order~2 for all $\lambda \in \R_{>0}^{\mathcal{C}(G)}$. Nonnegativity of all $1 \times 1$ minors $(-\mathcal{J}(\lambda))_{ii}$ with at least one positive at every $\lambda > 0$ is equivalent to Condition~(1). Under Condition~(1), every $P_C^{(ij)}$ has nonnegative diagonal; since $\det((-\mathcal{J}(\lambda))_{\{i,j\},\{i,j\}}) = \lambda^T Q^{(ij)} \lambda$, Lemma~\ref{lem:caratheodory} shows that all $Q^{(ij)}$ are copositive if and only if Condition~(2) holds. Under Condition~(2), $Q_{\mathrm{tot}} = \sum_{i<j} Q^{(ij)}$ is copositive, and at least one $2 \times 2$ principal minor of $-\mathcal{J}(\lambda)$ is positive at every $\lambda > 0$ if and only if $\lambda^T Q_{\mathrm{tot}} \lambda > 0$ for all $\lambda > 0$, which by Lemma~\ref{lem:copos-int} is equivalent to Condition~(3).
+\end{proof}
+
+\begin{remark}[Computational complexity and application to~\cite{MR24}]
+Condition~(1) checks $n|\mathcal{C}(G)|$ numbers, Condition~(2) checks $\binom{n}{2}\binom{|\mathcal{C}(G)|+1}{2}$ exact quadratic inequalities (in exact rational arithmetic whenever the kinetic orders are rational), and Condition~(3) is a single linear feasibility problem. Thus, unlike general copositivity (which is co-NP-complete), all-rates linear stability in rank~2 is decidable in polynomial time in $n$ and $|\mathcal{C}(G)|$ (noting that $|\mathcal{C}(G)|$ can grow exponentially in $m$ for dense graphs, while remaining small for sparse biochemical networks). For instance, \texttt{verify\_gmas\_stability.py} certifies Example~26 of~\cite{MR24} ($n = 4, s = 2$, two cycles) immediately via Theorem~\ref{thm:rank2} without requiring sign-symmetry.
+\end{remark}
+
+\begin{proposition}[Explicit $\delta = 1$ planar saddle separating single-cycle stability]\label{prop:delta1-sep}
+Consider the $4$-complex, $5$-reaction, single-linkage-class weakly reversible planar GMAS with edges $E = \{1 \to 2, 2 \to 3, 3 \to 1, 3 \to 4, 4 \to 2\}$ \textup{(}which has $\delta = \tilde{\delta} = 1$ and exactly two elementary cycles $C_1 = (1 \to 2 \to 3 \to 1)$ and $C_2 = (2 \to 3 \to 4 \to 2)$\textup{)} and
+\[
+  Y = \begin{pmatrix} 0 & 3 & 1 & 3 \\ 3 & 0 & 0 & 4 \end{pmatrix}, \qquad
+  \tilde{Y} = \begin{pmatrix} 1 & 4 & 3 & 0 \\ 3 & 0 & 0 & 1 \end{pmatrix}.
+\]
+Then $S = \tilde{S} = \R^2$ \textup{(}so $\sign(S) \cap \sign(\tilde{S}^\perp) = \{0\}$\textup{)}, and each elementary cycle individually yields a strict $P$-matrix \textup{(}hence diagonally and linearly stable\textup{)}:
+\[
+  -M_{C_1} = \begin{pmatrix} 8 & -9 \\ -6 & 9 \end{pmatrix} \;\; (\det = 18 > 0), \qquad
+  -M_{C_2} = \begin{pmatrix} 2 & 0 \\ -12 & 4 \end{pmatrix} \;\; (\det = 8 > 0).
+\]
+Yet $\beta_{12} = \det(-(M_{C_1} + M_{C_2})) - 18 - 8 = -58 < -24 = -2\sqrt{18 \cdot 8}$. Explicitly, at $k_{2 \to 3} = 2$ and $k_{1 \to 2} = k_{3 \to 1} = k_{3 \to 4} = k_{4 \to 2} = 1$, $x^* = (1, 1)$ is an exact positive CBE with $-J(1, 1) = -(M_{C_1} + M_{C_2}) = \bigl(\begin{smallmatrix} 10 & -9 \\ -18 & 13 \end{smallmatrix}\bigr)$ and $\det(-J(1, 1)) = -32 < 0$, so $x^*$ is an unstable saddle.
+\end{proposition}
+
+\begin{proof}
+Direct exact integer multiplication (verified in \texttt{verify\_gmas\_stability.py}, which also enumerates $\mathcal{C}(G)$ exhaustively to confirm $|\mathcal{C}(G)| = 2$). At the stated rates, $v = \1_{C_1} + \1_{C_2} = (1, 2, 1, 1, 1)^T \in \ker(I_E) \cap \R_{>0}^5$, so $A_k \1 = I_E v = 0$ and $-J(1, 1) = -(M_{C_1} + M_{C_2})$.
+\end{proof}
+
+\section{Rank-2 deficiency-zero collapse, comonotonicity, and Proposition~14}\label{sec:rank2-d0}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank2-d0}]
+\emph{Part~\textup{(a)}.} For any $\lambda \in \R_{>0}^{\mathcal{C}(G)}$ with flux $v = \sum_C \lambda_C \1_C \in \ker(I_E) \cap \R_{>0}^E$, M\"uller and Regensburger's Laplacian decomposition~\cite{MR24} gives $A_v := I_E \diag(v) (I_E^s)^T = -I_{\mathcal{E}} A_{v, \mathcal{E}} I_{\mathcal{E}}^T$ with $A_{v, \mathcal{E}} \in \R^{2 \times 2}$. Choosing one root vertex $r_\lambda \in V_\lambda$ per component and putting $R = \{r_1, \dots, r_\ell\}$, the reduced forest incidence matrix $(I_{\mathcal{E}})_{V \setminus R, \mathcal{E}}$ is $2 \times 2$ unimodular ($\det = \pm 1$). Hence by the directed matrix-tree theorem,
+\[
+  \det(A_{v, \mathcal{E}}) = \det\bigl((-A_v)_{V \setminus R, V \setminus R}\bigr)
+  = \prod_{\lambda=1}^\ell \sum_{T \in \mathcal{T}_{r_\lambda}(G_\lambda)} \prod_{e \in T} v_e > 0.
+\]
+Since $-\mathcal{J}(\lambda) = (Y I_{\mathcal{E}}) A_{v, \mathcal{E}} (\tilde{Y} I_{\mathcal{E}})^T$ with inner dimension $2$, every $2 \times 2$ principal minor factors as
+\[
+  \det\bigl((-\mathcal{J}(\lambda))_{I, I}\bigr)
+  = \det(A_{v, \mathcal{E}})\,\det\bigl((Y I_{\mathcal{E}})_I\bigr)\det\bigl((\tilde{Y} I_{\mathcal{E}})_I\bigr).
+\]
+Because $\det(A_{v, \mathcal{E}}) > 0$ for all $\lambda > 0$, nonnegativity and non-vanishing of the $2 \times 2$ principal minors are independent of $\lambda$ and equivalent to $\tilde{\delta} = 0$ and $\det((Y I_{\mathcal{E}})_I)\det((\tilde{Y} I_{\mathcal{E}})_I) \ge 0$ (not all zero). (By M\"uller et~al.~\cite{MFRCSD16}, constant sign of all maximal-minor products is equivalent to $\sign(S) \cap \sign(\tilde{S}^\perp) = \{0\}$, with positive overall sign fixed by $\det(-\mathcal{J}(\1)|_S) > 0$.) Lemmas~\ref{lem:cycle-flux} and~\ref{lem:rank2-dstab} complete part~(a).
+
+\emph{Part~\textup{(b)}.} ($\Rightarrow$) Evaluating $(-M_C)_{ii} \ge 0$ on every $2$-cycle $(u \rightleftarrows w)$ yields $(y_i(w) - y_i(u))(\tilde{y}_i(w) - \tilde{y}_i(u)) \ge 0$.
+
+($\Leftarrow$) If $y_i$ and $\tilde{y}_i$ are comonotone on $V_\lambda$, label $V_\lambda = \{1, \dots, m_\lambda\}$ by sorting first by $y_i$ and breaking ties by $\tilde{y}_i$; comonotonicity ensures $y_i(1) \le \dots \le y_i(m_\lambda)$ and $\tilde{y}_i(1) \le \dots \le \tilde{y}_i(m_\lambda)$. Write $\tilde{y}_i(u) = \tilde{y}_i(1) + \sum_{r=1}^{u-1} d_r$ with $d_r := \tilde{y}_i(r+1) - \tilde{y}_i(r) \ge 0$, and put $L_r = \{1, \dots, r\}$, $U_r = \{r+1, \dots, m_\lambda\}$. Because $\tilde{y}_i(1)\sum_{(u \to w) \in C}(y_i(u) - y_i(w)) = 0$ along any directed cycle $C$,
+\[
+  (-M_C)_{ii}
+  = \sum_{r=1}^{m_\lambda - 1} d_r \sum_{\substack{(u \to w) \in C \\ u \in U_r}} \bigl(y_i(u) - y_i(w)\bigr)
+  = \sum_{r=1}^{m_\lambda - 1} d_r \biggl(\sum_{\substack{(u \to w) \in C \\ u \in L_r,\, w \in U_r}} y_i(w)
+  - \sum_{\substack{(u \to w) \in C \\ u \in U_r,\, w \in L_r}} y_i(w)\biggr).
+\]
+In the second equality, edges with both endpoints in $U_r$ cancel: each vertex $u \in U_r$ visited by $C$ contributes $+y_i(u)$ from its outgoing edge and $-y_i(u)$ whenever its incoming edge also lies in $U_r$. Since $C$ is a cycle, the cut $(L_r, U_r)$ is crossed equally often in each direction; pairing each crossing $w \in U_r$ with a return $w' \in L_r$ gives $y_i(w) \ge y_i(r+1) \ge y_i(r) \ge y_i(w')$, hence $(-M_C)_{ii} \ge 0$.
+
+\emph{Part~\textup{(c)}.} Fix $I_\Omega = \bigl(\begin{smallmatrix} -1 & -1 & 0 \\ 1 & 0 & -1 \\ 0 & 1 & 1 \end{smallmatrix}\bigr)$ and $I_{\mathcal{E}} = \bigl(\begin{smallmatrix} -1 & 0 \\ 1 & -1 \\ 0 & 1 \end{smallmatrix}\bigr)$.
+
+($\Rightarrow$) Applying~\eqref{eq:prop14} to the 1D open orthants $O_1 = \sign^{-1}(+, 0)$ and $O_2 = \sign^{-1}(0, +)$ yields $\sign(\tilde{y}_i^T I_\Omega) \in \{\sign(y_i^T I_\Omega)\}^l$ directly, since $(Y I_\Omega)^T(\overline{O_i}) = \R_{\ge 0}(y_i^T I_\Omega)^T$. Moreover, Proposition~14 of~\cite{MR24} implies that $-Y A_{123} \tilde{Y}^T$ is a $P$-matrix, so $0 < \det(-Y A_{123} \tilde{Y}^T) = \det(Y I_{\mathcal{E}})\det(A_{123,\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}})$ with $\det(A_{123,\mathcal{E}}) = 1$.
+
+($\Leftarrow$) Put $M = (Y I_\Omega)^T \in \R^{3 \times 2}$ and $\tilde{M} = (\tilde{Y} I_\Omega)^T \in \R^{3 \times 2}$. Both have image equal to the plane $W = \{(u, v, v - u)^T : u, v \in \R\} \subset \R^3$. The three lines $u = 0$, $v = 0$, and $v = u$ partition $W \setminus \{0\}$ into $6$ open rays (even indices $0, 2, 4, 6, 8, 10$) and $6$ open sectors (odd indices $1, 3, 5, 7, 9, 11$) forming a cyclic $12$-gon $\mathcal{G}_{12}$ of nonzero sign vectors in $\sign(W) \setminus \{0\}$:
+\begin{gather*}
+  (+,0,-),\quad (+,+,-),\quad (+,+,0),\quad (+,+,+),\quad (0,+,+),\quad (-,+,+), \\
+  (-,0,+),\quad (-,-,+),\quad (-,-,0),\quad (-,-,-),\quad (0,-,-),\quad (+,-,-),
+\end{gather*}
+in which two nonzero sign vectors are comparable ($\le$ or $\ge$) if and only if they lie at cyclic distance at most $1$ in $\mathcal{G}_{12}$. On the four 1D orthants $(\pm, 0)$ and $(0, \pm)$,~\eqref{eq:prop14} holds by assumption and central symmetry.
+
+On any 2D open orthant $O$, after simultaneously negating rows of $Y$ and $\tilde{Y}$ (which preserves both hypotheses and~\eqref{eq:prop14}), assume $O = (+, +)$. Let $\tau_i = \sign(M e_i)$ and $\tilde{\tau}_i = \sign(\tilde{M} e_i)$ ($i = 1, 2$). Because $\rank M = \rank \tilde{M} = 2$ and $\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) > 0$, the pointed cones $M(\overline{O})$ and $\tilde{M}(\overline{O})$ sweep closed oriented arcs $[\tau_1, \tau_2]$ and $[\tilde{\tau}_1, \tilde{\tau}_2]$ in $\mathcal{G}_{12}$ in the \emph{same} cyclic direction (say counterclockwise), each subtending a Euclidean angle strictly less than $\pi$. Since any two rays $2k$ and $2k+6$ are antipodal (angle $\pi$), a closed arc of angle strictly less than $\pi$ starting at a ray meets at most $6$ cells (length $L \in \{1, \dots, 5\}$), and starting in an open sector meets at most $7$ cells (length $L \in \{0, \dots, 6\}$). Thus both arcs have lengths $L, \tilde{L} \in \{0, 1, 2, 3, 4, 5, 6\}$. By species-wise comparability, $\tilde{\tau}_1 \equiv \tau_1 + \delta_1$ and $\tilde{\tau}_2 \equiv \tau_2 + \delta_2 \pmod{12}$ with $\delta_1, \delta_2 \in \{-1, 0, +1\}$. Then $\tilde{L} \equiv L + \delta_2 - \delta_1 \pmod{12}$, where $L + \delta_2 - \delta_1 \in \{-2, -1, 0, \dots, 8\}$. Since none of $\{-2, -1, 7, 8\} \pmod{12} = \{10, 11, 7, 8\}$ lies in $\{0, \dots, 6\}$, wrap-around is impossible and $\tilde{L} = L + \delta_2 - \delta_1$ identically. Hence every vertex $\sigma$ of $[\tilde{\tau}_1, \tilde{\tau}_2]$ lies in $\{\tau_1 - 1\} \cup [\tau_1, \tau_2] \cup \{\tau_2 + 1\}$ and is therefore comparable to a nonzero element of $[\tau_1, \tau_2] = \sign(M(\overline{O})) \setminus \{0\}$, proving~\eqref{eq:prop14}.
+\end{proof}
+
+\subsection{Complete four-level stability hierarchy for \texorpdfstring{$3$}{3}-complex planar GMAS}
+
+For $m = 3$, $\ell = 1$, $S = \tilde{S} = \R^2$, Theorem~\ref{thm:rank2-d0} establishes strict inclusions among four universal stability classes:
+\begin{enumerate}
+  \item \emph{Universal equilibrium uniqueness} ($\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) \neq 0$) $\supsetneq$
+  \item \emph{All-rates linear stability for a fixed graph $G$} ($\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) > 0$, $(-M_C)_{ii} \ge 0$ for all $C \in \mathcal{C}(G)$, not all zero) $\supsetneq$
+  \item \emph{All-graphs linear stability} ($\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) > 0$, species-wise comonotonicity, and neither $3$-cycle annihilating both diagonals) $\supsetneq$
+  \item \emph{All-graphs diagonal stability / $P$-matrix / Proposition~14} ($\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) > 0$ and species-wise comparable comonotonicity).
+\end{enumerate}
+To verify the Level~3 characterization, observe that any weakly reversible graph $G$ on $\{1, 2, 3\}$ either is a single $3$-cycle or contains at least two $2$-cycles (say $e_1 = (1, 2)$ and $e_2 = (2, 3)$). If both $2$-cycles annihilated both diagonals, then $(Y I_{\mathcal{E}})_{ij}(\tilde{Y} I_{\mathcal{E}})_{ij} = 0$ for all $i, j \in \{1, 2\}$. Because $\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) > 0$, no row or column of either matrix can vanish; up to swapping species or $Y \leftrightarrow \tilde{Y}$, this forces $Y I_{\mathcal{E}} = \bigl(\begin{smallmatrix} 0 & a \\ b & 0 \end{smallmatrix}\bigr)$ and $\tilde{Y} I_{\mathcal{E}} = \bigl(\begin{smallmatrix} c & 0 \\ 0 & d \end{smallmatrix}\bigr)$. Comonotonicity on the third edge $e_1 + e_2$ forces $ac \ge 0$ and $bd \ge 0$, contradicting $\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) = -abcd > 0$. Thus no spanning union of $2$-cycles can annihilate both diagonals.
+
+Explicit rational witnesses verified in \texttt{verify\_gmas\_stability.py} (along with exact verification of Theorem~\ref{thm:rank2-d0}(c) across $760$ integer triangles with zero discrepancies):
+\begin{itemize}
+  \item \emph{Level~1 $\setminus$ Level~2:} $Y = \bigl(\begin{smallmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \end{smallmatrix}\bigr)$, $\tilde{Y} = \bigl(\begin{smallmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \end{smallmatrix}\bigr)$ ($\det(Y I_{\mathcal{E}})\det(\tilde{Y} I_{\mathcal{E}}) = -1 < 0$).
+  \item \emph{Level~2 $\setminus$ Level~3:} $Y = \bigl(\begin{smallmatrix} 0 & 1 & 2 \\ 0 & 2 & 1 \end{smallmatrix}\bigr)$, $\tilde{Y} = \bigl(\begin{smallmatrix} 1 & 2 & 2 \\ 3 & 6 & 1 \end{smallmatrix}\bigr)$ on $G = (1 \to 2 \to 3 \to 1)$ ($-M_{123} = \bigl(\begin{smallmatrix} 1 & -7 \\ 2 & 1 \end{smallmatrix}\bigr)$ with $\det = 15 > 0$, yet $(-M_{13})_{22} = -2 < 0$).
+  \item \emph{Level~3 $\setminus$ Level~4:} Example~18 of~\cite{MR24} at $(\alpha, \beta) = (1, 1/2)$, $Y = \bigl(\begin{smallmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \end{smallmatrix}\bigr)$, $\tilde{Y} = \bigl(\begin{smallmatrix} 1 & 1 & 0 \\ 0 & 1/2 & 1 \end{smallmatrix}\bigr)$ (linearly stable for all $k > 0$ on every weakly reversible graph on $\{1, 2, 3\}$, whose elementary cycles are the $5$ simple directed cycles, yet $-M_{123} = \bigl(\begin{smallmatrix} 0 & 1/2 \\ -1 & 1/2 \end{smallmatrix}\bigr)$ is not a $P$-matrix and fails~\eqref{eq:prop14} on $O = (+, 0)$).
+\end{itemize}
+
+\section{Rank-3 stability beyond sign-symmetry and Hopf inside Proposition~14}\label{sec:rank3}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank3}]
+\emph{Part~\textup{(a)}.} Expanding $c_1(h)c_2(h) = (\sum_i M_i h_i)(\sum_{p < q} M_{pq} h_p h_q)$, the coefficient of $h_i^2 h_j$ ($i \neq j$) in $H_2(h) = c_1(h)c_2(h) - c_3(h)$ is $M_i M_{ij}$ (since $c_3(h)$ is squarefree), while the coefficient of $h_i h_j h_k$ ($i < j < k$) is
+\[
+  M_i M_{jk} + M_j M_{ik} + M_k M_{ij} - M_{ijk}
+  = 2 a_{ii} a_{jj} a_{kk} - a_{ij} a_{jk} a_{ki} - a_{ik} a_{kj} a_{ji} = -\Gamma_{ijk}(A)
+\]
+by expanding the $3 \times 3$ determinant $M_{ijk}$ (also checked symbolically as a $9$-variable polynomial identity in \texttt{verify\_gmas\_stability.py}). Because $A$ is $P_0^+$ of order~3, $c_1(h), c_3(h) > 0$ for all $h \in \R_{>0}^n$, so by the 3D Routh--Hurwitz criterion $(-A)\diag(h)$ is Hurwitz stable on $S$ if and only if $H_2(h) > 0$. The 3-cycle feedback criterion follows immediately from nonnegativity of all coefficients of $H_2(h)$. For the splitting bound~\eqref{eq:amgm-split}, decompose $M_i M_{ij} h_i^2 h_j = \sum_{k \notin \{i, j\}} \theta_{ij}^{(k)} M_i M_{ij} h_i^2 h_j$ and apply AM--GM inside each triple $\{i, j, k\}$ to the three pairs
+\[
+  \theta_{ij}^{(k)} M_i M_{ij} h_i^2 h_j + \theta_{jk}^{(i)} M_k M_{jk} h_j h_k^2
+  \ge 2\sqrt{\theta_{ij}^{(k)}\theta_{jk}^{(i)} M_i M_k M_{ij} M_{jk}}\, h_i h_j h_k
+\]
+and its two cyclic permutations. (When $n = 3$ and all six lower principal minors $M_i, M_{ij}$ are strictly positive, $\theta_{ij}^{(k)} = 1$ and all three AM--GM bounds are simultaneously tight at $h_1 : h_2 : h_3 = \sqrt{M_2 M_3 M_{23}} : \sqrt{M_1 M_3 M_{13}} : \sqrt{M_1 M_2 M_{12}}$, recovering Cain's exact necessary and sufficient condition $M_{123} < (\sqrt{M_1 M_{23}} + \sqrt{M_2 M_{13}} + \sqrt{M_3 M_{12}})^2$~\cite{Cai80}.)
+
+\emph{Part~\textup{(b)}.} The network~\eqref{eq:hopf3d} corresponds to the three reversible pairs $0 \rightleftarrows X_1$, $0 \rightleftarrows X_2$, $0 \rightleftarrows X_3$ with kinetic-order complexes $\tilde{y}(1) = (1, \gamma, 0)^T$, $\tilde{y}(2) = (2, 0, 0)^T$, $\tilde{y}(3) = (0, 1, \gamma)^T$, $\tilde{y}(4) = (0, 2, 0)^T$, $\tilde{y}(5) = (0, 0, 1)^T$, and $\tilde{y}(6) = (\gamma, 0, 2)^T$. Here $Y I_\Omega = I_3$ and
+\[
+  M(\gamma) := (\tilde{Y} I_\Omega)^T = \begin{pmatrix} 1 & -\gamma & 0 \\ 0 & 1 & -\gamma \\ \gamma & 0 & 1 \end{pmatrix}.
+\]
+Its principal minors are $M_i = 1$, $M_{ij} = 1$, and $M_{123} = 1 + \gamma^3 > 0$, so $M(\gamma)$ is a $P$-matrix for every $\gamma > 0$. By Fiedler--Pt\'ak~\cite[Fact~10]{MR24}, for every nonzero open orthant $O = \sign^{-1}(\sigma) \subset \R^3$ and every $z \in O$, there exists $i \in \{1, 2, 3\}$ with $z_i (M(\gamma) z)_i > 0$. Setting $\tau_i = \sigma_i$ and $\tau_j = 0$ ($j \neq i$) yields a nonzero $\tau \in \sign(\overline{O}) = \sign((Y I_\Omega)^T(\overline{O}))$ with $\sign(M(\gamma)z) \ge \tau$. Hence Proposition~14 of~\cite{MR24} holds on all $26$ nonzero open orthants for every $\gamma > 0$, guaranteeing equilibrium uniqueness (\cite[Theorems~4 and~7]{MR24}) and that $-J(x^*) = \diag(\lambda_1, \lambda_2, \lambda_3) M(\gamma) \diag(h)$ is a $P$-matrix for all $k \in \R_{>0}^6$.
+
+However, $M(\gamma)[\{1,2\} \mid \{2,3\}] = \gamma^2 > 0$ while $M(\gamma)[\{2,3\} \mid \{1,2\}] = -\gamma < 0$, so order-$2$ sign-symmetry fails for every $\gamma > 0$ and~\cite[Theorem~15]{MR24} never applies. Because scaling rows and columns by positive diagonals preserves Cain's criterion, Part~(a) gives all-rates linear stability precisely for $1 + \gamma^3 < (1 + 1 + 1)^2 = 9 \iff 0 < \gamma < 2$.
+
+At $k = \1$, $x^* = (1, 1, 1)$ is the unique positive CBE with $J = -M(\gamma)$ and characteristic polynomial
+\[
+  \det(\mu I_3 + M(\gamma)) = (\mu + 1 + \gamma)\bigl(\mu^2 + (2 - \gamma)\mu + 1 - \gamma + \gamma^2\bigr),
+\]
+giving eigenvalues $\mu_1(\gamma) = -(1 + \gamma)$ and $\mu_\pm(\gamma) = (\frac{\gamma}{2} - 1) \pm i\frac{\sqrt{3}}{2}\gamma$. At $\gamma = 2$, $\mu_1 = -3$, $\mu_\pm = \pm i\sqrt{3}$, and transversality holds with $\frac{d}{d\gamma}\operatorname{Re}(\mu_\pm)|_{\gamma=2} = +1/2 > 0$. In log-coordinates $u_i = \ln x_i$ at $k = \1, \gamma = 2$, the ODE is $\dot{u}_1 = e^{2u_2} - e^{u_1}$, $\dot{u}_2 = e^{2u_3} - e^{u_2}$, $\dot{u}_3 = 1 - e^{2u_1 + u_3}$ (note $\R_{>0}^3$ is positively invariant). Putting $\zeta = (1 + i\sqrt{3})/2$ ($\zeta^2 = \zeta - 1$, $i\sqrt{3} = 2\zeta - 1$), the eigenvectors satisfying $J q = i\sqrt{3}\,q$, $J^T \bar{p} = i\sqrt{3}\,\bar{p}$, and $\langle p, q \rangle = p^H q = 1$ are $q = (1, \zeta, \zeta^2)^T$ and $p = \frac{1}{3}(1, \zeta, -\bar{\zeta})^T$. Evaluating Kuznetsov's 3D formula~\cite{Kuz04}
+\[
+  \ell_1 = \frac{1}{2\omega}\operatorname{Re}\Bigl(\langle p, C(q, q, \bar{q})\rangle - 2\langle p, B(q, J^{-1} B(q, \bar{q}))\rangle + \langle p, B(\bar{q}, (2i\omega I - J)^{-1} B(q, q))\rangle\Bigr)
+\]
+in exact $\Q(\zeta)$ arithmetic (verified in \texttt{verify\_gmas\_stability.py}) gives three terms with real parts $2$, $-4$, and $8/7$, summing to $-6/7$, whence $\ell_1 = \frac{-6/7}{2\sqrt{3}} = -\frac{\sqrt{3}}{7} < 0$. By the Poincar\'e--Andronov--Hopf theorem, a supercritical Hopf bifurcation at $\gamma = 2$ creates an orbitally asymptotically stable limit cycle in $\R_{>0}^3$ for $\gamma > 2$ near $2$, and at $\gamma = 4$ the unique $P$-matrix CBE has unstable eigenvalues $+1 \pm 2\sqrt{3}\,i$. Thus sign-symmetry in~\cite[Theorem~15]{MR24} cannot be dropped.
+\end{proof}
+
+\begin{example}[Non-sign-symmetric rank-3 conserved cascade in $\R^4$]\label{ex:cascade}
+Consider the $4$-species, $3$-component, $6$-complex ($\delta = \tilde{\delta} = 0$) reversible GMAS with stoichiometric reactions $0 \rightleftarrows X_1$, $0 \rightleftarrows X_2$, $X_4 \rightleftarrows X_3$ ($S = \ker(0,0,1,1)$, $\dim S = 3$) and kinetic-order differences $(1,1,0,0)^T$, $(-1,1,1,0)^T$, and $(0,-1,1,-1)^T$. For all $\lambda \in \R_{>0}^3$,
+\[
+  -\mathcal{J}(\lambda) = \begin{pmatrix}
+    \lambda_1 & \lambda_1 & 0 & 0 \\
+    -\lambda_2 & \lambda_2 & \lambda_2 & 0 \\
+    0 & -\lambda_3 & \lambda_3 & -\lambda_3 \\
+    0 & \lambda_3 & -\lambda_3 & \lambda_3
+  \end{pmatrix}.
+\]
+Sign-symmetry fails at order~1 since $(-\mathcal{J})_{12}(-\mathcal{J})_{21} = -\lambda_1\lambda_2 < 0$ and $(-\mathcal{J})_{23}(-\mathcal{J})_{32} = -\lambda_2\lambda_3 < 0$, so~\cite[Theorems~20 and~25]{MR24} do not apply. Yet $-\mathcal{J}(\lambda)$ is a $P_0^+$-matrix of order~3 with all $1$-minors positive, $2$-minors $\{2\lambda_1\lambda_2, \lambda_1\lambda_3, \lambda_1\lambda_3, 2\lambda_2\lambda_3, \lambda_2\lambda_3, 0\}$, $3$-minors $\{3\lambda_1\lambda_2\lambda_3, 2\lambda_1\lambda_2\lambda_3, 0, 0\}$, and $\Gamma_{ijk}(-\mathcal{J}(\lambda)) < 0$ for all four triples (verified in \texttt{verify\_gmas\_stability.py}). Theorem~\ref{thm:rank3}(a) certifies all-rates linear stability on $S$ for every $k \in \R_{>0}^6$.
+\end{example}
+
+\section{Global stability dichotomy in planar deficiency-zero GMAS}\label{sec:planar-global}
+
+\begin{proof}[Proof of Theorem~\ref{thm:planar-global}]
+\emph{Part~\textup{(a)}.} For a $2$-component planar S-system with $y(2) - y(1) = e_1$, $y(4) - y(3) = e_2$, $\tilde{y}(1) = (\alpha, \beta)$, $\tilde{y}(2) - \tilde{y}(1) = (a, b)$, $\tilde{y}(3) = (\gamma, \delta_0)$, and $\tilde{y}(4) - \tilde{y}(3) = (c, d)$, Theorem~\ref{thm:rank2-d0}(a) gives all-rates linear stability if and only if $a, d \ge 0$ (not both zero) and $ad - bc > 0$. Rescaling the positive axes to move the unique CBE $(x^*, y^*) \in \R_{>0}^2$ to $(1, 1)$ puts the ODE into the form
+\[
+  \dot{x} = \kappa_1 x^\alpha y^\beta (1 - x^a y^b), \qquad
+  \dot{y} = \kappa_2 x^\gamma y^{\delta_0}(1 - x^c y^d), \qquad \kappa_1, \kappa_2 > 0.
+\]
+Multiplying by the strictly positive $C^\infty$ Dulac function $B(x, y) := x^{-\alpha} y^{-\delta_0}$ on $\R_{>0}^2$ yields
+\[
+  \frac{\partial(B\dot{x})}{\partial x} + \frac{\partial(B\dot{y})}{\partial y}
+  = -\kappa_1 a x^{a-1} y^{b+\beta-\delta_0} - \kappa_2 d x^{c+\gamma-\alpha} y^{d-1} < 0
+\]
+everywhere on the simply connected domain $\R_{>0}^2$ (even if one of $a, d$ vanishes, since the other is strictly positive). By the Bendixson--Dulac theorem, no periodic orbit exists in $\R_{>0}^2$.
+
+\emph{Part~\textup{(b)}.} The network $0 \to X + 2Y \to 2X + Y \to 0$ with kinetic orders $\tilde{Y}(\varepsilon)$ governs the positively invariant ODE
+\[
+  \dot{x} = k_{12} x y^3 + k_{23} x^{3-\varepsilon} y^{5+\varepsilon} - 2 k_{31} x^2 y, \qquad
+  \dot{y} = 2 k_{12} x y^3 - k_{23} x^{3-\varepsilon} y^{5+\varepsilon} - k_{31} x^2 y.
+\]
+For every $\varepsilon \in (0, 3)$, $\det(Y I_{\mathcal{E}}) = -3$ and $\det(\tilde{Y}(\varepsilon) I_{\mathcal{E}}) = -6 + \varepsilon < 0$, so $\delta = \tilde{\delta} = 0$ and $S = \tilde{S} = \R^2$ (with strictly positive kinetic orders on $(0, 2)$). By~\cite[Theorem~3]{MR24} and $\delta = 0$, there exists a unique positive steady state $x^*$ (which is a CBE) for every $k \in \R_{>0}^3$. Direct multiplication gives
+\[
+  -M_{123}(\varepsilon) = -Y A_{123} \tilde{Y}(\varepsilon)^T
+  = \begin{pmatrix} \varepsilon & -6 - \varepsilon \\ 3 - \varepsilon & \varepsilon \end{pmatrix}, \qquad
+  \det\bigl(-M_{123}(\varepsilon)\bigr) = 18 - 3\varepsilon > 0.
+\]
+Hence $-J(x^*) = -M_{123}(\varepsilon)\diag((x^*)^{-1})$ is a $P$-matrix for every $k \in \R_{>0}^3$, so by Cross's theorem~\cite[Theorem~13]{MR24} the unique CBE $x^*$ is diagonally stable for all $k \in \R_{>0}^3$.
+
+At $k = (1, 1, 1)$ and every $\varepsilon \ge 0$, $x^* = (1, 1)$ is the unique CBE with $J(\varepsilon) = M_{123}(\varepsilon)$ and eigenvalues $\lambda_\pm(\varepsilon) = -\varepsilon \pm i\sqrt{18 - 3\varepsilon - \varepsilon^2}$. At $\varepsilon = 0$, $\lambda_\pm(0) = \pm i\omega$ with $\omega = 3\sqrt{2}$ and transversality $\frac{d}{d\varepsilon}\operatorname{Re}(\lambda_\pm)|_{\varepsilon=0} = -1 < 0$. Passing to log-coordinates $(u, w) = (\ln x, \ln y)$ at $k = (1, 1, 1), \varepsilon = 0$ gives
+\[
+  \dot{u} = f(u, w) := e^{3w} + e^{2u + 5w} - 2 e^{u+w}, \qquad
+  \dot{w} = g(u, w) := 2 e^{u+2w} - e^{3u+4w} - e^{2u}.
+\]
+The linear change of coordinates $(u, w) = (X, -Y/\sqrt{2})$ puts the linearization into canonical form $\dot{X} = -\omega Y + F(X, Y)$, $\dot{Y} = \omega X + G(X, Y)$, with $F(X, Y) = f(X, -Y/\sqrt{2})$ and $G(X, Y) = -\sqrt{2}\,g(X, -Y/\sqrt{2})$. Evaluating partial derivatives through order~3 at $(0, 0)$ in exact rational arithmetic (verified in \texttt{verify\_gmas\_stability.py}) gives
+\begin{align*}
+  F_{XXX} + F_{XYY} + G_{XXY} + G_{YYY} &= -26, \\
+  F_{XY}(F_{XX} + F_{YY}) - G_{XY}(G_{XX} + G_{YY}) - F_{XX}G_{XX} + F_{YY}G_{YY} &= 90\sqrt{2}.
+\end{align*}
+By the Guckenheimer--Holmes / Kuznetsov formula~\cite{GH83,Kuz04}, the first Lyapunov coefficient is
+\[
+  \ell_1(0) = \frac{-26}{16\omega} + \frac{90\sqrt{2}}{16\omega^2}
+  = \Bigl(-\frac{26}{96} + \frac{90}{288}\Bigr)\sqrt{2} = +\frac{\sqrt{2}}{24} > 0.
+\]
+In canonical polar coordinates $(X, Y) = (r\cos\theta, r\sin\theta)$, the radial normal form is $\dot{r} = -\varepsilon r + a r^3 + O(\varepsilon r^3 + r^5)$ with $a = \omega \ell_1(0) = (3\sqrt{2})(\sqrt{2}/24) = 1/4 > 0$. By the Poincar\'e--Andronov--Hopf bifurcation theorem, for all sufficiently small $\varepsilon > 0$ a unique hyperbolic unstable limit cycle $\Gamma_\varepsilon \subset \R_{>0}^2$ of canonical radius $r_\varepsilon = \sqrt{\varepsilon / (\omega \ell_1(0))} + O(\varepsilon) = 2\sqrt{\varepsilon} + O(\varepsilon)$ encircles $x^* = (1, 1)$. No trajectory starting on or outside $\Gamma_\varepsilon$ converges to $x^*$, refuting global asymptotic stability.
+\end{proof}
+
+\begin{remark}[Relation to Proposition~14 and the four-level hierarchy]
+The planar network of Theorem~\ref{thm:planar-global}(b) fails both comonotonicity and M\"uller--Regensburger's Proposition~14 (for species~2, $\sign(y_2^T I_\Omega) = (+, +, -)$ and $\sign(\tilde{y}_2(\varepsilon)^T I_\Omega) = (+, -, -)$ are incomparable), and at $\varepsilon = 1$ it coincides with the Level~2 $\setminus$ Level~3 witness of Section~\ref{sec:rank2-d0}. Whether Proposition~14 itself rules out periodic orbits in planar deficiency-zero GMAS remains an interesting open question.
+\end{remark}
+
+\section{Reproducibility and verification summary}\label{sec:repro}
+
+The standalone script \texttt{verify\_gmas\_stability.py} checks all seven verification suites (Lemma~\ref{lem:sym-area} and Theorem~\ref{thm:rank2-d0}(b) over $60$ directed $2$-, $3$-, and $4$-cycles including ties; Proposition~\ref{prop:delta1-sep} including exhaustive cycle enumeration; Theorem~\ref{thm:rank2} on~\cite[Example~26]{MR24}; Theorem~\ref{thm:rank2-d0}(c) on $760$ integer triangles plus the $4$-level witnesses; the symbolic $9$-variable identity of Theorem~\ref{thm:rank3}(a) and Example~\ref{ex:cascade}; Theorem~\ref{thm:rank3}(b) including direct characteristic polynomial factorization, transversality $+1/2$, all $26$ nonzero orthants, and exact $\Q(\zeta)$ computation of $\ell_1 = -\sqrt{3}/7$; and Theorem~\ref{thm:planar-global}(b) including transversality $-1$, Proposition~14 failure, $\ell_1(0) = +\sqrt{2}/24$, and $\omega \ell_1(0) = 1/4$) using pure Python \texttt{fractions} and \texttt{itertools} with zero floats, zero true-division operators, and zero \texttt{assert} statements. Replayed in isolation under a $235\,\mathrm{MB}$ virtual-memory limit (\texttt{prlimit -{-}as=235000000:235000000 python3 -I -B verify\_gmas\_stability.py} and with \texttt{-O}), both runs exit with status $0$ in under $0.3\,\mathrm{s}$ (peak RSS under $15\,\mathrm{MB}$) with identical stdout (SHA-256 \texttt{05d5b708\allowbreak a994dd3f\allowbreak 5fee5ab6\allowbreak 4e9920c0\allowbreak c48d704c\allowbreak c1f32a60\allowbreak 851d1701\allowbreak 2e92c236}).
+
+\begin{thebibliography}{99}
+
+\bibitem{BMR20}
+B.~Boros, S.~M\"uller, and G.~Regensburger,
+\emph{Complex-balanced equilibria of generalized mass-action systems: Necessary conditions for linear stability},
+Math.\ Biosci.\ Eng.\ \textbf{17} (2020), no.~1, 442--459.
+
+\bibitem{Cai80}
+B.~E.~Cain,
+\emph{Inertia theory},
+Linear Algebra Appl.\ \textbf{30} (1980), 211--240.
+
+\bibitem{GH83}
+J.~Guckenheimer and P.~Holmes,
+\emph{Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields},
+Applied Mathematical Sciences, vol.~42, Springer, New York, 1983.
+
+\bibitem{Kuz04}
+Y.~A.~Kuznetsov,
+\emph{Elements of Applied Bifurcation Theory},
+3rd ed., Applied Mathematical Sciences, vol.~112, Springer, New York, 2004.
+
+\bibitem{MFRCSD16}
+S.~M\"uller, E.~Feliu, G.~Regensburger, C.~Conradi, A.~Shiu, and A.~Dickenstein,
+\emph{Sign conditions for injectivity of generalized polynomial maps with applications to chemical reaction networks and real algebraic geometry},
+Found.\ Comput.\ Math.\ \textbf{16} (2016), no.~1, 69--97.
+
+\bibitem{MR24}
+S.~M\"uller and G.~Regensburger,
+\emph{Sufficient conditions for linear stability of complex-balanced equilibria in generalized mass-action systems},
+SIAM J.\ Appl.\ Dyn.\ Syst.\ \textbf{23} (2024), no.~1, 325--350 (arXiv:2212.11039).
+
+\end{thebibliography}
+
+\end{document}
