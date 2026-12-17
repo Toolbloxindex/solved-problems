@@ -1,0 +1,496 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\LP}{LP}
+\DeclareMathOperator{\cost}{cost}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+
+\hypersetup{
+  pdftitle={Sharp Second-Order Integrality-Gap Bounds for Metric Facility Location, Optimal Range Sampling, and Profile-Game Obstructions},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={uncapacitated facility location, integrality gap, approximation algorithms, dependent rounding, minimax games, Bernstein certificates}
+}
+
+\title[Sharp Second-Order Bounds for Metric Facility Location]{Sharp Second-Order Integrality-Gap Bounds for Metric Facility Location, Optimal Range Sampling, and Profile-Game Obstructions}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{17 December 2026}
+
+\subjclass[2020]{Primary 68W25, 90C27; Secondary 90C05, 68W40, 91A05}
+\keywords{uncapacitated facility location, integrality gap, approximation algorithms, dependent rounding, minimax games, Bernstein certificates}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent cross-family adversarial auditing, exposition, and exact verification scripting. Every Taylor threshold enclosure, $59$-leaf quadrivariate Bernstein comparison box check, continuous profile-game primal and dual Bernstein certificate, $420$-branch tree-metric greedy and dual-optimality check, $400{,}000{,}000$-facility symmetric binomial gap check, and deterministic rounding replay is certified in exact rational and integer arithmetic with zero floating-point constants, raw-integer true divisions, or \texttt{assert} statements by the bundled standalone Python script \texttt{verify\_ufl\_bounds.py} (SHA-256 \texttt{b0de80d1f2cad004\allowbreak 27267bd004631d21\allowbreak b72eb007f38f7829\allowbreak 76dae69782b18db3}; byte-identical stdout digest \texttt{f734b4c1048c24c8\allowbreak 174a8bb81bf46992\allowbreak ffcfe603cebc3ccd\allowbreak 57320f84a05c3e2b} under \texttt{prlimit -{-}as=235000000:235000000} in both normal and \texttt{-O} modes). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We determine sharp second-order finite-size bounds on the standard linear-programming integrality gap and deterministic polynomial-time approximability of metric uncapacitated facility location (UFL), collapsing the constant gap between recent asymptotic-threshold bounds of Hajiaghayi, Mahdian, and Mirrokni from over twenty-one million to under $2.44$ on general metrics and closing it exactly on two natural infinite metric classes. Let $\alpha = 1 + u \approx 1.4630555$ be the Guha-Khuller threshold solving $u = 2 e^{-1 - u}$. Introducing an overlap-crediting probability-range sampler with a matching first-order obstruction under individual marginal caps, we prove a deterministic polynomial-time approximation guarantee of $(\alpha - 0.18/(\sqrt{m} + 7))\operatorname{LP}$ for every $m \ge 1$ facilities, asymptotically $(\alpha - (c_1 + o(1))/\sqrt{m})\operatorname{LP}$ with $c_1 = u^2 \sqrt{2 + u}/(1 + u) > 0.23000$ (improving the prior upper coefficient by more than $69{,}000\times$). For bounded-distance-range metrics ($\max_i d(i, j) \le 3 \min_i d(i, j)$) and for instances admitting an optimal fractional solution with a single assignment distance per client (with arbitrary other distances), we determine the exact second-order expansion $\alpha - (c_0 + o(1))/\sqrt{m}$ with $c_0 = u \sqrt{\alpha} \in (0.56009, 0.56010)$, matching the sharp finite Guha-Khuller lower bound. Independently, we prove exact rational minimax certificates quantifying the loss in Shi Li's continuous profile game (with extra rows and cost scaling) and exhibit three explicit $420$-branch tree metrics establishing a strict $1.48608$ barrier even when every valid constant bifactor pair for the Jain-Mahdian-Markakis-Saberi-Vazirani greedy algorithm is permitted.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In metric uncapacitated facility location (UFL), we are given $m \ge 1$ facilities with nonnegative opening costs $f_i \ge 0$, $n \ge 1$ clients (allowing coincident locations), and a symmetric metric $d$ satisfying zero diagonal and the triangle inequality. The standard linear-programming relaxation minimizes $F + C$ over $0 \le x_{ij} \le y_i \le 1$ and $\sum_i x_{ij} = 1$, where
+\[
+  F := \sum_{i=1}^m f_i y_i, \qquad C_j := \sum_{i=1}^m x_{ij} d(i, j), \qquad C := \sum_{j=1}^n C_j,
+\]
+with optimum denoted $\LP$. For any nonempty open set $S$, put $D_j(S) := \min_{i \in S} d(i, j)$ and $\cost(S) := \sum_{i \in S} f_i + \sum_{j=1}^n D_j(S)$. Define the Guha--Khuller threshold $\alpha := 1 + u$, where $u > 0$ is the unique positive root of $u = 2 e^{-1 - u}$; exact Taylor enclosures certify
+\begin{equation}\label{eq:alpha-val}
+  1.46305551336 < \alpha < 1.46305551337.
+\end{equation}
+
+Building on the finite comparison theorem introduced in the OpenAI metric $k$-median preprint~\cite{OAI26}, Hajiaghayi, Mahdian, and Mirrokni~\cite{HMM26} recently showed that the standard UFL LP integrality gap $G(m)$ on instances with at most $m$ facilities obeys $\alpha - \Theta(1/\sqrt{m})$ and gave deterministic polynomial-time algorithms reaching this order, specifically proving $\alpha - 72/\sqrt{m} \le G(m) \le \alpha - 1/(300000\sqrt{m})$ for $m \ge 64$ (\cite[Theorem~1.3]{HMM26}, leaving a $2.16 \times 10^7$-fold ratio between lower and upper second-order constants).
+
+In this paper we introduce an overlap-crediting probability-range sampler (Section~\ref{sec:sampler}) that attains the exact optimal first-order miss-probability improvement under individual marginal caps, collapsing the general-metric second-order uncertainty ratio from $2.16 \times 10^7$ down to $2.435$ and determining the exact second-order constant $c_0 = u\sqrt{\alpha}$ on two natural infinite classes of metric instances. We also give exact rational minimax certificates for the continuous profile game of Li~\cite{Li13} and explicit tree-metric obstructions for arbitrary constant bifactor guarantees of the greedy algorithm of Jain, Mahdian, Markakis, Saberi, and Vazirani~\cite{JMMSV03}.
+
+\begin{theorem}[Quantitative finite-size bound for general metrics]\label{thm:general}
+There is a deterministic polynomial-time algorithm on rational metric UFL input with $m \ge 1$ facilities returning an integral solution $S$ satisfying
+\[
+  \cost(S) \le \left(\alpha - \frac{0.18}{\sqrt{m} + 7}\right) \LP,
+\]
+and asymptotically (uniformly in $n$ and the metric data)
+\[
+  \cost(S) \le \left(\alpha - \frac{c_1 + o(1)}{\sqrt{m}}\right) \LP,
+  \qquad c_1 := \frac{u^2 \sqrt{2 + u}}{1 + u} > 0.23000.
+\]
+Combining with Theorem~\ref{thm:bounded}, the general-metric integrality gap $G(m)$ satisfies $\alpha - (c_0 + o(1))/\sqrt{m} \le G(m) \le \alpha - (c_1 + o(1))/\sqrt{m}$ with $c_0 / c_1 < 2.44$ (and all gap bounds extend by continuity to real data).
+\end{theorem}
+
+\begin{theorem}[Exact second-order expansion for bounded-range metrics and equal-distance optima]\label{thm:bounded}
+Let $c_0 := u \sqrt{\alpha} \in (0.56009, 0.56010)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Let $G_3(m)$ be the supremum of integer optimum divided by positive $\LP$ over all $m$-facility metrics satisfying $\max_i d(i, j) \le 3 \min_i d(i, j)$ for every client $j$. Then
+  \[
+    G_3(m) = \alpha - \frac{c_0 + o(1)}{\sqrt{m}}.
+  \]
+  The upper bound is achieved by a deterministic polynomial-time algorithm, and the matching lower bound uses only distances in $\{1, 2, 3\}$ (with an explicit $m = 4 \times 10^8$ witness attaining gap in $(1.46302750, 1.46302751)$).
+  \item Suppose a feasible LP solution has the property that for every client $j$ there is a radius $r_j \ge 0$ such that $d(i, j) = r_j$ for every $i$ with $x_{ij} > 0$ (with arbitrary distances to facilities outside client $j$'s fractional support). Then a deterministic polynomial-time rounding algorithm given that rational solution returns a set $S$ with
+  \[
+    \cost(S) \le \left(\alpha - \frac{c_0 + o(1)}{\sqrt{m}}\right)(F + C).
+  \]
+  Consequently, the LP integrality gap over instances admitting such an optimum (even restricted to nearest-facility positive assignments, where no supplied LP solution is needed) has the same exact expansion $\alpha - (c_0 + o(1))/\sqrt{m}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Continuous profile-game values and universal JMS bifactor obstruction]\label{thm:profile}
+In the continuous profile game of Li~\cite{Li13} (Section~\ref{sec:profile}):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item With one extra row $(1.11, 1.78)$, the minimax value lies strictly in $(1.48790770, 1.48790771)$; with $(1.11, 1.7764)$, strictly in $(1.48751088, 1.48751089)$; and allowing cost-scaling augmentation $(f, c(q)) \mapsto (f + \log s,\, 1 + (c(q) - 1)/s)$ ($s \ge 1$) together with $(1.11, 1.7764)$ and $(1, 2)$ (or any coordinatewise dominated rows), strictly in $(1.48750168, 1.48750169)$.
+  \item Even if every valid constant bifactor pair $(f, c)$ bounding JMS Algorithm~2~\cite{JMMSV03} by $f F + c C$ across all metric instances (even only against integral optima) is allowed together with arbitrary cost scaling and mixing, the game value remains strictly greater than $1.48608$, certified by three explicit $420$-branch tree metrics.
+\end{enumerate}
+\end{theorem}
+
+\noindent\textbf{Attribution and scope.} No priority is claimed for the limiting threshold $\alpha$, the $\alpha - \Theta(1/\sqrt{m})$ gap order, the one-facility potential, the scalar parameters of the comparison inequality~\cite{OAI26,HMM26}, or the classical Guha--Khuller subset family~\cite{GK99,HMM26}. Sections~\ref{sec:base}--\ref{sec:comparison} rederive the needed one-facility potential rounding and comparison inequality self-containedly using an alternative $59$-leaf quadrivariate Bernstein certificate. The new contributions are the overlap-crediting probability-range sampler and matching obstruction (Section~\ref{sec:sampler}), the $> 69{,}000\times$ sharper general-metric constant and uniform all-$m$ deterministic bound (Section~\ref{sec:rounding}), the exact matching second-order expansion for bounded-range metrics and equal-distance LP optima (Sections~\ref{sec:lower} and~\ref{sec:equal-dist}), and the exact profile-game and JMS tree obstructions (Sections~\ref{sec:profile}--\ref{sec:jms}).
+
+\section{An optimal range sampler with matching first-order obstruction}\label{sec:sampler}
+
+Fix a flag $\rho \in \{0, 1\}$. For $\rho = 1$ let $0.43 \le t \le 0.5$ (augmenting an initial open set), and for $\rho = 0$ let $1 \le t \le 1.5$ (opening facilities from scratch). Given fractional openings $0 \le y_i \le 1$ ($1 \le i \le m$), define the marginal caps
+\[
+  p_i := \min\!\left\{1,\; \frac{t y_i}{1 - \rho y_i}\right\},
+\]
+taking $1$ whenever $1 - \rho y_i = 0$ and $y_i > 0$. For any subset $B \subseteq \{1, \dots, m\}$, set $\lambda(B) := \min\{1, \sum_{i \in B} y_i\}$.
+
+\begin{lemma}[Overlap-crediting probability-range sampler]\label{lem:sampler}
+There exists an efficiently samplable distribution over subsets $A \subseteq \{1, \dots, m\}$ with $\Prb(i \in A) \le p_i$ for every $i$, admitting exact rational conditional expectation on rational data, such that for every subset $B$ with $\lambda = \lambda(B)$,
+\begin{equation}\label{eq:miss}
+  \Prb(A \cap B = \varnothing) \le \exp(-t\lambda - b\lambda^2) \le 1 - (1 - E)\lambda,
+  \qquad E := e^{-t - b}.
+\end{equation}
+The following explicit bonuses $b$ are valid:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For $\rho = 1$ (sorted intervals), $b_s := \bigl(\frac{\sqrt{m}}{\sqrt{2}\, t} + \frac{2}{t^2}\bigr)^{-1}$.
+  \item For either $\rho \in \{0, 1\}$, any integer $H \ge 6$ with $J := \lceil \log_2 m \rceil$, $M := 1 + (H + 1) H J$, $R := \rho + \frac{t}{2}(1 - 4/H)$, and $D := \frac{t \sqrt{2 R}}{1 + 1/H}$ (probability-range sampling),
+  \[
+    b_h := \left(\frac{\sqrt{m}}{D} + \frac{2 M}{t^2}\right)^{-1}.
+  \]
+\end{enumerate}
+Setting $H = 6 + \lceil m^{1/6} \rceil$, $b = b_h$ for $\rho = 0$ and $b = \max(b_s, b_h)$ for $\rho = 1$, we have uniformly on the stated $t$-intervals
+\begin{equation}\label{eq:b-asymp}
+  \sqrt{m}\, b \longrightarrow t \sqrt{2\rho + t} \qquad (m \to \infty).
+\end{equation}
+For $\rho = 0$, if $\sum_i y_i \ge 1$ then $A \neq \varnothing$ almost surely.
+\end{lemma}
+
+\begin{proof}
+Always include facilities with $p_i = 1$, discard those with $p_i = 0$, and work on the remaining active indices. If $B$ contains a certain item ($p_i = 1$), \eqref{eq:miss} is immediate. Otherwise choose allocations $0 \le x_i \le y_i$ on active indices of $B$ summing to $\lambda$ (zero outside $B$); on active indices, $p_i = t y_i + \rho p_i y_i \ge t x_i + \rho p_i x_i$.
+
+All constructions partition items into independent groups and use the \emph{elementary interval operation}: lay consecutive intervals of given lengths along $[0, \infty)$, cut at integers, pad the final interval with empty space if needed, and draw one independent uniform point in each occupied unit interval, selecting the labels hit. By the union bound, each label is selected with probability at most its length. If a unit interval contains total disjoint length $z$ from $B$, its contribution to $-\log \Prb(A \cap B = \varnothing)$ is $-\log(1 - z) \ge z + z^2 / 2$ (integrating $(1 - u)^{-1} \ge 1 + u$).
+
+\emph{Master Cauchy--H\"older calculation.} Suppose independent \emph{ordinary} groups $g$ have total allocated $B$-mass $a_g$, lower probability bound $l_g > 0$, and draw count $K_g > 0$ satisfying $\sum_g K_g / l_g \le W$, and contribute excess beyond $t \sum_g a_g$ in $-\log \Prb(A \cap B = \varnothing)$ at least
+\[
+  R \sum_g l_g a_g + \frac{t^2}{2} \sum_g \frac{a_g^2}{K_g}.
+\]
+Setting $A_0 := \sum_g l_g a_g$, $B_0 := \sum_g a_g^2 / K_g$, and $S_0 := \sum_g a_g \le 1$, Cauchy--Schwarz gives $\sum_g \sqrt{K_g a_g} \le \sqrt{W A_0}$, H\"older on $a_g = (\sqrt{K_g a_g})^{2/3}(a_g^2 / K_g)^{1/3}$ gives $S_0^3 \le W A_0 B_0$, and AM--GM yields
+\begin{equation}\label{eq:master}
+  R A_0 + \frac{t^2}{2} B_0 \ge 2 \sqrt{\frac{R t^2}{2} A_0 B_0} \ge t \sqrt{\frac{2 R}{W}}\, S_0^{3/2} \ge t \sqrt{\frac{2 R}{W}}\, S_0^2.
+\end{equation}
+If the remaining (exceptional) groups contribute excess at least $e (\lambda - S_0)^2$, Cauchy--Schwarz combines $d = t\sqrt{2 R / W}$ and $e$ into $(1/d + 1/e)^{-1} \lambda^2$.
+
+\emph{Proof of~\textup{(i)} (sorted intervals for $\rho = 1$).} Order the active lengths $p_i$ nondecreasingly and apply the elementary interval operation, splitting $x_i$ proportionally when an item crosses an integer cut. Each unit interval is a group with $K_g = 1$, containing $B$-length at least $t a_g + l_g a_g$ where $l_g$ is the smallest original probability of any piece inside interval $g$. Exclude the first interval (which gives $e = t^2 / 2$). For every later interval $g \ge 2$, the full preceding interval $g - 1$ consists solely of pieces from items with original probability $p_i \le l_g$, so summing piece lengths $q_{i, g-1}$ divided by $p_i$ gives $\sum_i q_{i, g-1} / p_i \ge 1 / l_g$. Summing over distinct preceding intervals yields $\sum_{g \ge 2} 1/l_g \le \sum_i (\sum_{g'} q_{i, g'}) / p_i \le m$, so~\eqref{eq:master} holds with $R = 1, W = m$, giving $b_s$.
+
+\emph{Proof of~\textup{(ii)} (probability-range sampling).} Place all active items with $p_i < 1/m$ in one exceptional group, and partition $[1/m, 1)$ into half-open geometric ranges $[l, (1 + 1/H) l)$. Because $(1 + 1/H)^H \ge 2$, at most $H J$ ranges cover $[1/m, 1)$ (if $H > m$, place all items in a single exceptional group). Call a range \emph{exceptional} if its total probability $S < H$; applying the elementary operation to each exceptional group uses at most $1 + H \cdot H J \le M$ occupied unit intervals (concatenating all exceptional groups if no ordinary range exists so that for $\rho = 0$ with $\sum y_i \ge 1$ a full unit interval guarantees $A \neq \varnothing$), giving $e = t^2 / (2 M)$.
+
+In an \emph{ordinary} range of $N$ items with lower endpoint $l$ and $S \ge H$, set $k := \lfloor N l \rfloor \ge 1$. Draw a uniform $k$-subset without replacement, and independently apply the elementary operation to residual lengths $p_i - k/N \ge 0$, taking the union. The marginal probability is at most $p_i$ by union bound, and total draws equal $K = k + \lceil S - k \rceil = \lceil S \rceil \le (1 + 1/H) S \le (1 + 1/H)^2 N l$. Let $h$ be the number of active items of $B$ in this range. The uniform $k$-subset has miss probability $\prod_{r=0}^{k-1}(1 - h/(N - r))$, whose negative logarithm is at least
+\[
+  \sum_{r=0}^{k-1}\left(\frac{h}{N} + \frac{h r}{N^2} + \frac{h^2}{2 N^2}\right)
+  = \frac{k h}{N} + \frac{k}{2}\left(\frac{h}{N}\right)^2 + \frac{h k (k - 1)}{2 N^2}.
+\]
+The linear term $k h / N$ plus the residual unit-interval lengths $z_u$ sum to $\sum_{i \in B \cap g} p_i \ge t a_g + \rho l a_g$; Cauchy--Schwarz over all $K$ quadratic terms ($\frac{k}{2}(h/N)^2 + \sum_u z_u^2 / 2$) gives at least $t^2 a_g^2 / (2 K)$. Finally, $t a_g \le h (1 + 1/H) l$, $N l \ge H / (1 + 1/H)$, and $k(k - 1) > (N l)^2 - 3 N l$ yield
+\[
+  \frac{h k(k - 1)}{2 N^2}
+  \ge \frac{t l a_g}{2}\left(\frac{1}{1 + 1/H} - \frac{3}{H}\right)
+  \ge \frac{t}{2}\left(1 - \frac{4}{H}\right) l a_g.
+\]
+Hence~\eqref{eq:master} applies with $R = \rho + \frac{t}{2}(1 - 4/H)$ and $W = (1 + 1/H)^2 m$, giving $b_h$. Both $b_s, b_h \in (0, t^2/2]$, so $\frac{d^2}{dx^2} e^{-tx - b x^2} = [(t + 2bx)^2 - 2b] e^{-tx - bx^2} \ge 0$, proving the chord bound in~\eqref{eq:miss}. With $H = 6 + \lceil m^{1/6} \rceil$, $M = O(m^{1/3} \log(2m)) = o(\sqrt{m})$, giving~\eqref{eq:b-asymp}.
+\end{proof}
+
+\begin{proposition}[Matching first-order sampler obstruction]\label{prop:obstruction}
+Fix $t, \rho$ as in Lemma~\ref{lem:sampler}. Suppose that for every $y \in [0, 1]^m$ with $\sum_{i=1}^m y_i \ge 1$, there is a random subset $A$ with marginal caps $\Prb(i \in A) \le p_i$ guaranteeing $\Prb(A \cap B = \varnothing) \le e^{-t - b_m}$ for every $B$ with $\sum_{i \in B} y_i \ge 1$. Then
+\[
+  \limsup_{m \to \infty} \sqrt{m}\, b_m \le t \sqrt{2\rho + t}.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $y_i := 1/k$ for all $1 \le i \le m$, where $k$ is a nearest integer to $\sqrt{(2\rho + t) m}$. Averaging $\Prb(A \cap B = \varnothing)$ over all $k$-subsets $B$ depends only on $s = |A|$ and equals $Q_m(s) := \binom{m - s}{k} / \binom{m}{k}$ (zero if $m - s < k$). Its forward drops $\binom{m - s - 1}{k - 1}/\binom{m}{k}$ are nonnegative and nonincreasing, so piecewise linear interpolation of $Q_m$ is convex and decreasing. By Jensen's inequality and $\E|A| \le \sum p_i = m t / (k - \rho)$, the average miss probability is at least $Q_m(m t / (k - \rho))$. For $k = \Theta(\sqrt{m})$ and integral $s = O(\sqrt{m})$, expanding $\prod_{r=0}^{k-1}(1 - s/(m - r))$ gives
+\begin{equation}\label{eq:Qm-exp}
+  -\log Q_m(s) = \frac{s k}{m} + \frac{s k (k - 1) + s^2 k}{2 m^2} + O(m^{-1}),
+\end{equation}
+which persists under linear interpolation (since $\frac{d^2}{ds^2} \exp(-\text{quadratic}) = O(m^{-1})$). Evaluating at $s = m t / (k - \rho)$ gives
+\[
+  -\log Q_m\!\left(\frac{m t}{k - \rho}\right)
+  = t + \frac{t \rho + t^2 / 2}{k} + \frac{t k}{2 m} + O(m^{-1})
+  = t + \frac{t \sqrt{2\rho + t}}{\sqrt{m}} + O(m^{-1}).
+\]
+At least one $k$-subset $B$ has miss probability at least this average, proving the bound.
+\end{proof}
+
+\section{Deterministic rounding, star-cover LP approximation, and proof of Theorem~\ref{thm:general}}\label{sec:rounding}
+
+Write $\beta := 1 + 2/e$. Sections~\ref{sec:base}--\ref{sec:comparison} establish the following deterministic base rounding lemma (derived from the potential framework of~\cite{OAI26,HMM26} via our alternative Bernstein certificate).
+
+\begin{lemma}[Deterministic base rounding]\label{lem:base}
+Given any rational feasible LP solution $(x, y)$, rational opening prices $g_i \ge 0$, rational weight $w \in [0, 1]$, and rational $\eta > 0$, a deterministic algorithm of bit complexity polynomial in the joint input length (including $\eta$) computes a nonempty open set $S$ satisfying
+\[
+  \sum_{i \in S} g_i + w \sum_{j=1}^n D_j(S) \le \sum_{i=1}^m g_i y_i + w \beta C + \eta(F + C).
+\]
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general} and upper bound of Theorem~\ref{thm:bounded}\textup{(i)}]
+For flag $\rho = 1$, fix an initial set $S$ and augment with $A$ from Lemma~\ref{lem:sampler}. The expected opening cost of $S \cup A$ is at most $\sum_i p_i f_i + \sum_{i \in S} (1 - p_i) f_i$. For each client $j$ and $0 \le r < D_j(S)$, setting $B = \{i : d(i, j) \le r\}$ gives $\lambda(B) \ge \sum_{i \in B} x_{ij}$, so integrating $\Prb(D_j(S \cup A) > r)$ via~\eqref{eq:miss} yields, for any rational $w \in [E, 1]$,
+\begin{equation}\label{eq:exp-dist}
+  \E D_j(S \cup A) \le w D_j(S) + (1 - w) \sum_i x_{ij} \min(d(i, j), D_j(S)) \le w D_j(S) + (1 - w) C_j.
+\end{equation}
+Applying Lemma~\ref{lem:base} with $g_i := (1 - p_i) f_i$ and noting $p_i + (1 - p_i) y_i \le (1 + t) y_i$ (exact equality when $p_i < 1$, and $1 \le (1 + t) y_i$ when $p_i = 1$) gives total expected cost at most
+\begin{equation}\label{eq:flag1-cost}
+  (1 + t) F + \bigl(1 + 2 w / e\bigr) C + \eta(F + C).
+\end{equation}
+For flag $\rho = 0$ on bounded-range metrics ($\max_i d(i, j) \le 3 \min_i d(i, j) \le 3 C_j$), using $A$ alone (nonempty almost surely) in~\eqref{eq:exp-dist} with $D_j(S)$ replaced by $3 C_j$ gives total expected cost at most
+\begin{equation}\label{eq:flag0-cost}
+  t F + (1 + 2 E) C.
+\end{equation}
+
+\emph{Exact deterministic derandomization.} Given $S$ (if $\rho = 1$), each sequential choice in Lemma~\ref{lem:sampler} (next unit interval draw or next uniform-subset draw without replacement) admits exact rational conditional expectations: a subset $B$ already hit has miss probability $0$; otherwise each remaining unit interval contributes $1 - (\text{total } B\text{-length in it})$, and a remaining sequential draw of $k'$ items from $N'$ with $h'$ in $B$ contributes $\binom{N' - h'}{k'}/\binom{N'}{k'}$. Multiplying across independent groups evaluates every singleton opening probability and every client's exact expected distance~\eqref{eq:exp-dist} in rational numbers of polynomial bit length; greedily selecting a minimizing branch at each step produces $A$ deterministically achieving~\eqref{eq:flag1-cost} or~\eqref{eq:flag0-cost}.
+
+\emph{Balancing and rational computation without an LP oracle.} For either flag $\rho \in \{0, 1\}$, define $t_m$ uniquely by
+\begin{equation}\label{eq:balance}
+  \rho + t_m = 1 + 2 e^{-\rho - t_m - b(t_m, m)}, \qquad a_m := \rho + t_m.
+\end{equation}
+Existence and uniqueness follow because the left-minus-right difference has slope $\ge 1$, is negative at the lower endpoint ($2 e^{-1 - 0.43 - 0.43^2/2} > 0.43$), and is positive at $t = \alpha - \rho$. To avoid real-arithmetic oracles, set $\delta := 10^{-7}/m$. First compute a $(1 + \delta)$-optimal fractional LP solution deterministically via multiplicative-weights star cover: cover free zero-cost clients by singleton stars, set $h := \delta/4$ and $K := \lceil 8 n / \delta^2 \rceil$ on remaining clients (LP value $L > 0$), and repeatedly pick a star maximizing weight-sum divided by cost (found by sorting clients per facility in decreasing weight-to-distance order and scanning prefixes), multiplying covered weights by $1 - h$ until every client has $K$ covers. Standard potential tracking ($W \le n e^{-h Z / L}$) bounds the fractional cost ratio by $\frac{\log n}{h K} + \frac{-\log(1 - h)}{h} + \frac{1}{K} \le 1 + \delta$, and charging each step to a client of weight $\ge c_*(1 - h)^{K-1}/(n L)$ certifies polynomial termination. Next approximate $t_m$ within $\delta$ by rational bisection (using $b$'s Lipschitz bound $\le 1.5$ and outward alternating Taylor polynomials $T_k(x) = \sum_{j=0}^k (-x)^j / j!$), choose rational $w \in [E, \min(1, E + \delta)]$ and $\eta = \delta$, and (for $\rho = 1$) run both $b_s$ and $b_h$ samplers taking the cheaper output. This yields a deterministic cost at most $(a_m + 10^{-5}/m) \LP$ (and LP gap $\le a_m$ by letting $\delta \to 0$, extending to real data by rounding distances up to multiples of $1/N$, which preserves triangle inequalities and $\lceil 3 x \rceil \le 3 \lceil x \rceil$).
+
+Taking logs in~\eqref{eq:balance} gives $b(t_m, m) = (\alpha - a_m) + \log(u / (a_m - 1))$, so $a_m \to \alpha$ and by~\eqref{eq:b-asymp},
+\[
+  \sqrt{m}(\alpha - a_m) \longrightarrow \frac{u}{1 + u}(\alpha - \rho)\sqrt{\alpha + \rho},
+\]
+yielding $c_1 = u^2 \sqrt{2 + u}/(1 + u) > 0.23000$ for $\rho = 1$ and $c_0 = u \sqrt{\alpha} \in (0.56009, 0.56010)$ for $\rho = 0$. Finally, for $\rho = 1$, using $\log(1 + x) \le x$ and $t_m > 0.43$,
+\[
+  \alpha - a_m \ge \frac{t_m}{1 + t_m} b_s(t_m, m)
+  = \frac{\sqrt{2}\, t_m^2}{1 + t_m} \cdot \frac{1}{\sqrt{m} + 2\sqrt{2}/t_m}
+  > \frac{0.182}{\sqrt{m} + 7},
+\]
+and subtracting $10^{-5}/m \le 0.00008/(\sqrt{m} + 7)$ proves Theorem~\ref{thm:general} for every $m \ge 1$.
+\end{proof}
+
+\section{One-facility potential rounding and quadrivariate Bernstein certificate}\label{sec:base}
+
+We prove Lemma~\ref{lem:base} self-containedly (following the one-facility potential of~\cite{HMM26} and the comparison framework of~\cite{OAI26}, certified here by an alternative $59$-leaf quadrivariate Bernstein box check).
+
+\begin{proof}[Proof of Lemma~\ref{lem:base}]
+Put $M_0 := \max_{i, j} d(i, j)$. If $F + C = 0$ or $M_0 = 0$, opening a cheapest facility in each zero-distance client class achieves the bound directly. Assume $M_0 > 0, F + C > 0$. Maintain an open set $O$ (initially $\varnothing$), residual openings $z_i$ (initially $y_i$, zero on $O$), $U := \{i : z_i > 0\}$, $Y := \sum_i z_i$, and for each client $j$ a distance-sorted prefix of residual assignments $u_{ij} = z_i x_{ij}/y_i$ with $y^{(j)} := \sum_i u_{ij}$, $V_j := \sum_i u_{ij} d(i, j)$, and $b_j := \min(\{M_0\} \cup \{d(i, j) : i \in O\})$. Define
+\[
+  A(v) := 1 + 2 \int_0^1 (1 - e^{-v x})\,dx, \qquad
+  P(v) := \frac{A'(v)}{2} = \int_0^1 x e^{-v x}\,dx,
+\]
+so $A$ is concave, $A(0) = 1$, $A(1) = \beta$, $1/4 < P(v) \le 1/2$, and integrating by parts yields
+\begin{equation}\label{eq:AP-id}
+  (1 + v) A(v) + 2 v P(v) = 1 + 3 v.
+\end{equation}
+With tangent $a(v, y) := A(v) + 2 P(v)(y - v)$ and client potential $\phi_j(v) := a(v, y^{(j)}) V_j + (1 - y^{(j)}) b_j$, define the total potential $\sum_{i \in O} g_i + \sum_i g_i z_i + w \min_{0 \le v \le 1} \sum_j \phi_j(v)$, minimized at the weighted mean $v = \sum_j y^{(j)} V_j / \sum_j V_j$ (initially $w \beta C$).
+
+While $Y \ge 1$, compute the minimizing $v$ and a rational $0 < \widehat{P} \le P(v)$ within $\epsilon$ of $P(v)$. For each $i \in U$, choose $q_{hi} \in [0, 1]$ with $\sum_{h \in U} z_h q_{hi} = 1$ and $q_{ii} = 1$: if mass at distance $0$ from $i$ is $\ge 1$, fill in fixed order with $r_i = 0$; otherwise choose $r_i > 0$ normalizing $q_{hi} := \min(1, (1 - d(h, i)/r_i)_+ / \widehat{P})$ (piecewise affine in $1/r_i$). In both cases,
+\begin{equation}\label{eq:ball-rad}
+  r_i(1 - \widehat{P} q_{hi}) \le d(i, h) \quad (q_{hi} < 1), \qquad
+  d(i, h) \le r_i(1 - \widehat{P} q_{hi}) \quad (q_{hi} > 0).
+\end{equation}
+Open $h \in U$ with probability $z_h / Y$, replace $z_i \leftarrow z_i(1 - q_{hi})$, scale assignments proportionally, and allow each client to truncate its list to any prefix. The opening potential has unchanged expectation (mean decrease of $z_i$ equals $z_i / Y$).
+
+For a single client (suppressing $j$), write $a = a(v, y) = 1 + \mu + 2 P y$ ($\mu = A(v) - 1 - 2 v P \ge 0$), $\Delta_h = \sum_i u_i q_{hi}$, $U_h = \sum_i u_i d_i q_{hi}$, and $b_h = \min(b, d_h)$. Retaining the full list or truncating to $\{i : a d_i < d_h\}$ respectively yield
+\[
+  \phi_h - \phi \le \Delta_h b_h - a U_h - 2 P \Delta_h (V - U_h), \qquad
+  \phi_h \le d_h - \sum_i u_i (1 - q_{hi})(d_h - a d_i)_+.
+\]
+If $y = 0$ or $V = 0$, the weighted change $\sum_h z_h(\phi_h - \phi)$ is nonpositive. For $y > 0, V > 0$, define $\pi_i := u_i / y$, $r'_i := \E_t q_{ti}$, $(1 - y r'_i) s_i := \sum_h (z_h - u_h) q_{hi}^2$ ($s_i \in [0, 1]$), $D_i := y d_i / V$ ($\E_i D_i = 1$), $R_i := y r_i / V$, and $C'_i := 1 - P s_i$. Applying the first bound with weights $z_h - u_h$, the second with weights $u_h$, using~\eqref{eq:ball-rad} and $2 \Delta_h U_h \le \sum_i u_i q_{hi}^2 (V + y d_i)$, and replacing $\widehat{P}$ by $P$ at cost at most $2 \epsilon y V$ (since $(1 - r'_i) R_i \le D_i + 1$) gives
+\begin{equation}\label{eq:step-change}
+  \sum_h z_h (\phi_h - \phi) \le \bigl[1 + 3y - (1 + y) a - 2 P y\bigr] V + y V \mathcal{E} + 2 \epsilon y V,
+\end{equation}
+where
+\begin{equation}\label{eq:calE}
+  \mathcal{E} := \E_i\!\left[C'_i (1 - r'_i) R_i + r'_i\bigl\{\mu D_i + (2 - s_i) P y (D_i + 1)\bigr\}
+  - C'_i (D_i + 1) - \E_t (1 - q_{ti})(D_t - a D_i)_+\right].
+\end{equation}
+By Proposition~\ref{prop:comp} below, $y \mathcal{E} \le 2 P (y - v)^2$. By~\eqref{eq:AP-id}, the bracket in~\eqref{eq:step-change} equals $[3 - A(v) - (4 + 2 v) P](y - v) - 2 P (y - v)^2$, whose linear term sums to $0$ over all clients by the choice of $v$, so the expected total potential increases by at most $2 \epsilon n M_0$.
+
+To keep bit lengths polynomial and make choices deterministic, set $\epsilon := \min\{1/16,\, \eta(F + C)/(10 m n M_0)\}$, evaluate $A(v)$ and $P(v)$ within $\epsilon$ by integrated Taylor bounds, pick the branch $h \in U$ minimizing the approximate old-tangent potential (costing at most $6 \epsilon n M_0$), and round each residual opening $z_i$ down to a multiple of $1/L$ where $L$ is a multiple of all initial opening denominators with $L \ge m/\epsilon$ (costing at most $m M_0 / L$ per client). Each step removes the chosen facility, so at most $m$ iterations occur with fixed denominator bound $L$. Once $Y < 1$ ($O \neq \varnothing$ since initially $Y \ge 1$), opening one more $i$ with probability $z_i$ (or none with probability $1 - Y$) has expected cost at most the current potential; selecting the best outcome finishes Lemma~\ref{lem:base}.
+\end{proof}
+
+\section{The comparison inequality via a \texorpdfstring{$59$}{59}-leaf quadrivariate Bernstein certificate}\label{sec:comparison}
+
+\begin{proposition}[Comparison inequality]\label{prop:comp}
+For the data of~\eqref{eq:calE} (nonnegative $D_i, R_i$ with $\E_i D_i = 1$, $q_{ti}, s_i \in [0, 1]$, and $R_i(1 - P q_{ti}) \le D_i + D_t$ whenever $q_{ti} < 1$), we have $y \mathcal{E} \le 2 P (y - v)^2$.
+\end{proposition}
+
+\begin{proof}
+Hold $v \in [0, 1]$ fixed. Since $\mathcal{E}$ is nondecreasing in $y$ and affine in each $s_i$, it suffices to prove $\mathcal{E} \le 2 P w^2$ for $w := y - v \in [0, 1 - v]$ and types $s_i \in \{0, 1\}$ (giving $y \mathcal{E} \le 2 P w^2$ for $y \ge v$ and $\mathcal{E} \le 0$ at $y = v$, hence for $y < v$). Put $p := P(v)$, $\lambda_0 := \frac{1}{2} - \frac{v}{3}$, $\epsilon_0 := \lambda_0 p w^2$, $B := (2 - \lambda_0) p w^2$, $(d_0, d_1) := (13/25, 2/5)$, and $(H_0, H_1) := (2/5 - \frac{4}{5} v^2(1 - v)^2, 4/15)$ (so $0 \le H_s \le H_* := \max_s H_s \le \min_s d_s$). For each type $s \in \{0, 1\}$, set $c_s := 1 - s p$, $b_s := (2 - s) p y$, $k_s := (1 - s)\frac{5p}{20 - 11p}$, $\kappa_s(q) := \frac{p(1 - q)(q - s)}{1 - p q} \le k_s$ (checking $4 k_0 - p(1 + k_0)^2 = \frac{4 p^2(5 - 9p)}{(20 - 11p)^2} \ge 0$), $L_s(r) := (c_s - \mu - b_s) r + \epsilon_0$, $K_s(r) := c_s - k_s - b_s r + B$, and $G(r) := a(1 - r)$.
+
+We verify the four scalar inequalities for all $r \in [0, 1]$ and $s, j \in \{0, 1\}$:
+\begin{align}
+  K_s(r) &\ge d_s G(r), \label{eq:comp1} \\
+  K_s(r) L_s(r) + \bigl[(c_s H_s - b_s) r + B\bigr] G(r) &\ge 0, \label{eq:comp2} \\
+  K_s(r) + d_j\bigl(k_s - \kappa_s(r)\bigr) &\ge H_j, \label{eq:comp3} \\
+  (1 - p r) L_s(r) &\ge c_s p r(1 - r). \label{eq:comp4}
+\end{align}
+Subtracting $\epsilon_0 D_i + B$ from summand $i$ of~\eqref{eq:calE} yields $F_i$; we must show $\E_i F_i \le 0$. Fixing $i$ and writing $D = D_i, R = R_i, r = r'_i, s = s_i, Z = D_t, q = q_{ti}, \Delta(q) = k_s - \kappa_s(q) \ge 0$, applying $(1 - q) R \le (1 - q)(D + Z)/(1 - p q)$, $(Z - a D)_+ \ge Z - a D$, concavity of $(1 - q)/(1 - p q)$ in $q$ (Jensen), and~\eqref{eq:comp4} yields
+\begin{equation}\label{eq:Fi-upper}
+  F_i \le V_i(D) := D G(r) - K_s(r) - \E_t[\Delta(q) Z].
+\end{equation}
+By~\eqref{eq:comp1}, $F_i > 0$ forces $D > d_s$ and $0 < r < 1$. Setting $U := D + (b_s r - B - L_s(r) D)/(c_s r)$ gives $F_i = c_s[(1 - r) R + r U - D - 1] - \E_t(1 - q)(Z - a D)_+$. Since $c_s r - L_s(r) - b_s r + B = \mu r + B - \epsilon_0 \ge 0$, \eqref{eq:comp4} gives $U \le (D + 1)(1 - p)/(1 - p r)$, so $F_i > 0$ forces $R > U/(1 - p)$ and hence $(1 - q) R + q U \le R(1 - p q) \le D + Z$ whenever $q < 1$; only $q = 1$ can contribute positively, while $D > K_s(r)/G(r)$ together with~\eqref{eq:comp2} gives $U - D \le H_s$, whence $F_i \le \E_t(H_s - D_t)_+$ for every $i \in T := \{i : F_i > 0\}$.
+
+Define $W(x) := \E_t[\mathbf{1}_{t \in T} (H_{s_t} - x)_+]$. For $i \in T$, $W(D_i) = 0$. For $i \notin T$, $F_i \le -W(D_i)$ is immediate if $D_i \ge H_*$; otherwise the convex function $x \mapsto V_i(x) + W(x)$ on $[0, H_*]$ is nonpositive at $x = H_*$ by~\eqref{eq:comp1} and at $x = 0$ equals $\E_t[-K_s(q) - \Delta(q) D_t + \mathbf{1}_{t \in T} H_{s_t}] \le 0$ (by~\eqref{eq:comp1} off $T$ and $D_t > d_{s_t}$ with~\eqref{eq:comp3} on $T$). Hence $F_i \le -W(D_i)$ for all $i \notin T$, and averaging over $i$ (swapping $i$ and $t$) gives $\E_i F_i \le 0$.
+
+\emph{Exact quadrivariate Bernstein certification of~\eqref{eq:comp1}--\eqref{eq:comp4}.} Parametrize $(v, u', z, r) \in [0, 1]^4$ by $U_4(v) := \frac{1}{2} - \frac{v}{3} + \frac{v^2}{8} - \frac{v^3}{30} + \frac{v^4}{144} \in [P(v), 1/2]$, $p := \frac{1}{4} + (U_4(v) - \frac{1}{4}) z$, $w := (1 - v) u'$, $y := v + w$, $D_0 := 1 + v$, $E_0 := 20 - 11 p$, and $a := (1 + 3v - 2vp + 2pw D_0)/D_0$ (exact by~\eqref{eq:AP-id}). Clearing positive denominators ($D_0 E_0$ for~\eqref{eq:comp1}--\eqref{eq:comp2}, $E_0(1 - pr)$ for~\eqref{eq:comp3}, and $D_0$ on the two halves $r \mapsto (1 - v) r$ and $r \mapsto 1 - v + v r$ for~\eqref{eq:comp4}) yields six quadrivariate integer polynomials per type $s \in \{0, 1\}$. Transforming to the unnormalized multivariate Bernstein basis $h_i = \sum_{j=0}^i a_j \binom{d - j}{i - j}$ along each axis and applying exact integer dyadic subdivision $h'_i = 2^{d - i} \sum_{j=0}^i h_j \binom{d - j}{i - j}$ (function \texttt{comparison} in \texttt{verify\_ufl\_bounds.py}) certifies nonnegativity across $[0, 1]^4$ in $42$ leaves for $s = 0$ and $17$ leaves for $s = 1$ (Table~\ref{tab:comp}).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact quadrivariate Bernstein certificate axis sizes and leaf counts for~\eqref{eq:comp1}--\eqref{eq:comp4} (total $59$ leaves, max depth $< 28$).}\label{tab:comp}
+\small
+\begin{tabular}{@{}l c r r@{}}
+\toprule
+Inequality & Axis sizes $(v, u', z, r)$ & Leaves ($s = 0$) & Leaves ($s = 1$) \\
+\midrule
+\eqref{eq:comp1} & $(13, 3, 3, 2)$ & $1$ & $4$ \\
+\eqref{eq:comp2} & $(20, 5, 4, 3)$ & $20$ & $1$ \\
+\eqref{eq:comp3}, $j = 0$ & $(16, 3, 4, 3)$ & $10$ & $7$ \\
+\eqref{eq:comp3}, $j = 1$ & $(16, 3, 4, 3)$ & $1$ & $3$ \\
+\eqref{eq:comp4}, left $r \in [0, 1 - v]$ & $(14, 3, 3, 3)$ & $9$ & $1$ \\
+\eqref{eq:comp4}, right $r \in [1 - v, 1]$ & $(14, 3, 3, 3)$ & $1$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Matching \texorpdfstring{$\{1, 2, 3\}$}{\{1, 2, 3\}}-metric lower bound and equal-distance LP optima}\label{sec:lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}\textup{(i)} (lower bound)]
+Take $m$ facilities and $N := \binom{m}{k}$ clients indexed by all $k$-subsets ($1 \le k \le m$), with rational $t \in (0, 2)$ and opening cost $t N k / m$ per facility. Set same-side distinct distances to $2$, and cross distances to $1$ on incidence and $3$ otherwise (a valid $\{1, 2, 3\}$-metric satisfying $\max_i d(i, j) = 3 \min_i d(i, j)$). Opening every facility to $1/k$ and assigning $1/k$ on incidence achieves LP cost $N(1 + t)$, matched by the dual prices $1 + t$ per client and credit $t$ per incident pair (summing to $t \binom{m - 1}{k - 1} = t N k / m$ at every facility).
+
+Opening $s \ge 1$ facilities gives normalized cost per client $1 + t s k / m + 2 Q_m(s)$, which is discretely convex in $s$, so any interior minimum is certified by its two neighbors. At $m = 4 \times 10^8$, $k = 24{,}191$, $t = 0.46305551336$, and $s = 24{,}192$, exact rational verification in \texttt{verify\_ufl\_bounds.py} certifies
+\[
+  \frac{2 k Q_m(s)}{m - s} < \frac{t k}{m} < \frac{2 k Q_m(s)}{m - s + 1 - k}, \qquad
+  1.46302750 < \frac{1 + t s k / m + 2 Q_m(s)}{1 + t} < 1.46302751.
+\]
+Asymptotically, choose $k$ nearest to $\sqrt{\alpha m}$ and rational $t = u + O(1/m)$. Every minimizing $s$ has $x := s k / m$ uniformly bounded, and~\eqref{eq:Qm-exp} expresses the ratio uniformly as $f(x) - g(x)/\sqrt{m} + O(1/m)$ with
+\[
+  f(x) = \frac{1 + u x + 2 e^{-x}}{1 + u}, \qquad
+  g(x) = \frac{e^{-x}}{1 + u}\left(x \sqrt{\alpha} + \frac{x^2}{\sqrt{\alpha}}\right).
+\]
+Here $f$ is strictly convex with unique minimum $f(\alpha) = \alpha$ and $g(\alpha) = u\sqrt{\alpha} = c_0$. Completing the square on a compact neighborhood of $\alpha$ where $f'' \ge 2 c > 0$ and $|g'| \le C'$ gives $f(x) - g(x)/\sqrt{m} \ge \alpha - c_0/\sqrt{m} - O(1/m)$, matching $s = \operatorname{round}(\alpha m / k)$ and completing Theorem~\ref{thm:bounded}\textup{(i)}.
+\end{proof}
+
+\section{Equal-assignment-distance LP optima with arbitrary far distances}\label{sec:equal-dist}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}\textup{(ii)}]
+Put $S_j := \{i : x_{ij} > 0\}$, so $\sum_{i \in S_j} y_i \ge 1$ and $C_j = r_j$. Assume $m$ is sufficiently large, take flag-$0$ parameters $b = b_h$ and rational $t \ge 7/5$ within $10^{-7}/m$ of its root in~\eqref{eq:balance}, and set $L := 4 \lceil \log_2(2 m) \rceil$, $\tau := 1/(1000 L^3)$, and $\zeta := 1/L$. For each facility $i$ with $y_i > 0$, define $\ell_i \in [0, \infty]$ as the least $s \ge 0$ whose closed ball $B(i, 2 s)$ has opening mass at least $L$. Put $T_j := \{i \in S_j : \ell_i > r_j\}$ and $\lambda_j := \sum_{i \in T_j} x_{ij} \in [0, 1]$.
+
+Call the \emph{basic greedy scan} on a client list the procedure that iterates in increasing $r_j$, retains $k$ if $S_k$ is disjoint from all previously retained supports, and opens one facility in each retained $S_k$ independently according to $x_{ik}$. Every scanned client $j$ intersects some retained $S_k$ with $r_k \le r_j$, guaranteeing a fallback distance at most $r_j + 2 r_k$.
+
+\emph{First solution.} Scan only clients satisfying $\ell_i > (1 + \tau) r_j$ for all $i \in S_j$, letting $U$ be the union of retained supports. For each $i \in S_k$ ($k$ retained), add an independent opening trial of probability $\min(1, t y_i - x_{ik}) \ge 0$. On facilities outside $U$, run the probability-range sampler of Lemma~\ref{lem:sampler} ($\rho = 0$, retaining parameter $m$). Expected opening cost before repairs is at most $t F$, and any set of opening mass $a$ is missed with probability at most $e^{-t a}$. For every finite $\ell_i$ whose ball $B(i, 2 \ell_i)$ is missed, open a cheapest positive-mass facility in that ball (costing at most $F/L$ by averaging); total expected repair cost is at most $m e^{-t L} F / L \le m^{-3} F$.
+
+For any client $j$, a hit on $S_j$ gives distance $r_j$, while a fallback of at most $(3 + 2\tau) r_j$ always exists (and at most $3 r_j$ whenever $\lambda_j < 1$, via a repaired ball of radius $\le 2 r_j$). If $S_j$ intersects a retained $S_k$ with $r_j \ge (1 + \tau) r_k$, the fallback is at most $r_j(1 + 2/(1 + \tau))$, giving expected distance at most $r_j(1 + 2 e^{-t}/(1 + \tau)) \le r_j(1 + 2 e^{-t - b})$ once $b \le \log(1 + \tau)$. Otherwise every $i \in S_j \cap U$ lies in $T_j$ (since $\ell_i > (1 + \tau) r_k > r_j$), so $S_j \setminus U$ has mass at least $1 - \lambda_j$, giving miss probability at most $\exp(-t - b(1 - \lambda_j)^2)$ and expected cost at most
+\begin{equation}\label{eq:sol1}
+  r_j\bigl(1 + 2 e^{-t - b} + 4 b \lambda_j + 2\tau \lambda_j^3\bigr).
+\end{equation}
+
+\emph{Second solution.} Scan ALL clients; letting $v_i$ be facility $i$'s scan opening probability, add an independent trial of probability $y_i - v_i \ge 0$ (total opening cost $\le F$, miss linear term $\ge 1$, fallback $\le 3 r_j$). Independently, build a looped graph on positive-mass facilities joining $i, h$ if both lie in some $T_j$. Every closed neighborhood $N_i$ has opening mass $< L$: if $i \in T_j$ for some $j$, let $r^* := \max\{r_j : i \in T_j\} < \ell_i$; then $N_i \subseteq B(i, 2 r^*)$ has mass $< L$. Sample a random vertex order by repeatedly picking a remaining vertex with probability proportional to $y_i$, assign each vertex to the earliest element of its closed neighborhood, and inside each resulting group $g$ (mass $< L$) run the elementary interval operation with lengths $(t - 1) y_i$ (at most $L$ unit intervals since $t - 1 \le 1/2$). Putting $a_{jg} := \sum_{i \in T_j \cap g} x_{ij}$ and $z_j := \frac{(t - 1)^2}{2 L} \sum_g a_{jg}^2 \in [0, 1]$, conditional on the order the miss probability is at most $e^{-t - z_j}$, improving the $3 r_j$-fallback connection cost over $r_j(1 + 2 e^{-t})$ by at least $2 r_j e^{-t} (z_j / 2) = r_j e^{-t} z_j$. For any pair $i, h \in T_j$, the probability that they share a group is the mass of $N_i \cap N_h \supseteq T_j$ divided by that of $N_i \cup N_h$, at least $\lambda_j / (2 L)$, so $\E \sum_g a_{jg}^2 \ge \lambda_j^3 / (2 L)$. Since $t - 1 \ge 2/5$ and $e^{-t} > 1/5$, the expected client cost is at most
+\begin{equation}\label{eq:sol2}
+  r_j\left(1 + 2 e^{-t} - \frac{\lambda_j^3}{200 L^2}\right).
+\end{equation}
+
+\emph{Combination and derandomization.} Taking the cheaper of the two solutions is bounded by the $(1 - \zeta, \zeta)$ convex combination of~\eqref{eq:sol1} and~\eqref{eq:sol2}, whose excess over $1 + 2 e^{-t - b}$ is at most
+\[
+  \frac{2 b}{L} + 4 b \lambda_j - \frac{3 \lambda_j^3}{1000 L^3}
+  \le \frac{2 b}{L} + O(b^{3/2} L^{3/2}) = o(m^{-1/2})
+\]
+uniformly across all clients, while the opening factor is at most $t + m^{-3}$. Both solutions derandomize deterministically in polynomial time via exact rational conditional expectations (for the second solution, first maximizing $\sum_j r_j \sum_g a_{jg}^2$ over the ordering step-by-step using unchanged neighborhood-union ratios, then rounding each group draw). Finally, when positive assignments in an optimum are promised to go to nearest facilities, restricting the star-cover oracle of Section~\ref{sec:rounding} to nearest-facility pairs produces a $(1 + \delta)$-optimal equal-distance fractional solution without a supplied LP optimum.
+\end{proof}
+
+\section{Continuous profile-game certificates and cost-scaling obstruction}\label{sec:profile}
+
+Independent of Sections~\ref{sec:sampler}--\ref{sec:equal-dist}, consider the continuous profile game of Li~\cite[equations~(19)--(22)]{Li13}. A scaling action $\gamma \ge 1$ has opening payoff $\gamma$ and connection payoff against a nondecreasing normalized profile $h$ on $[0, 1]$ ($\int_0^1 h = 1$) equal to $\int_0^1 \gamma e^{-\gamma p} h(p)\,dp + e^{-\gamma}[\gamma + (3 - \gamma) h(1/\gamma)]$. Decomposing $h$ into a convex combination of single-jump profiles $h_q = \mathbf{1}_{[q, 1]}/(1 - q)$ ($0 \le q < 1$) gives the exact pure connection payoff
+\begin{equation}\label{eq:Li-payoff}
+  L(\gamma, q) := \frac{e^{-\gamma q} - e^{-\gamma} + (3 - \gamma) e^{-\gamma} \mathbf{1}_{\gamma q \le 1}}{1 - q} + \gamma e^{-\gamma}.
+\end{equation}
+The minimizing player mixes scaling actions $\gamma \ge 1$ with an extra row $(1.11, c)$ (and, in the augmented game, also $(1, 2)$ and arbitrary cost-scaling transformations $(f, c(q)) \mapsto (f + \log s,\, 1 + (c(q) - 1)/s)$ for $s \ge 1$, corresponding to classical greedy augmentation).
+
+\begin{proof}[Proof of Theorem~\ref{thm:profile}\textup{(i)}]
+For each game in Table~\ref{tab:profile}, we construct explicit rational primal and dual strategies using normalized Bernstein densities $\mathcal{B}(v)(z) = \sum_{i=0}^d v_i \binom{d}{i} z^i (1 - z)^{d - i}$ (degree~$8$ for the primal density $P(z)$ on $g(z) = a + (b - a) z$, plus an atom of mass $o$ at $a$ and remaining weight $\theta = 1 - o - \int_0^1 P$ on the extra row; degree~$14$ for the dual density $(1 - q(z)) D(z)$ on $q(z) = (1 - z)/a + z/b$, plus opening weight $p$ and flat weight $f = 1 - p - M$ on $q = 0$). All exact rational density coefficients appear verbatim in \texttt{verify\_ufl\_bounds.py} (\texttt{game()} and \texttt{augmented\_game()}).
+
+For the primal upper bound $U_*$, writing brackets for the atom plus integral, set $V = U_* - c\theta - [\gamma T_{20}(\gamma)]$, $Z = [T_{21}(\gamma)]$, $W(q) = [T_{20}(\gamma q)]$, and $J(z) = o(3 - a) T_{20}(a) + \int_0^z P(x)(3 - g(x)) T_{20}(g(x))\,dx$. By alternating Taylor bounds, $(1 - q) V + Z - W(q) - J(z)$ lower-bounds $(1 - q)(U_* - \text{payoff})$. It is strictly positive at $q = 0, 1/b$ ($z = 1$) and concave on $[0, 1/b]$ ($T_{20}'' = T_{18} \ge e^{-x}$); on $[1/b, 1/a]$ substituting $q = 1/g(z)$ and multiplying by $g(z)^{20}$ yields strictly positive unnormalized Bernstein coefficients on $[0, 1]$ with zero subdivision; and $q > 1/a$ is dominated by $q = 0$ since $\gamma e^{-\gamma p}$ decreases.
+
+For the dual lower bound $L_*$, putting $R(\gamma) := \int_{b(\gamma - a)/((b - a)\gamma)}^1 D(z)\,dz$ on $[a, b]$ ($A = \int_0^1 D$ on $[1, a]$, $0$ on $[b, 4]$), the expected payoff minus $L_*$ on $[1, 4]$ is bounded below by $p \gamma + f - L_* + \int_0^1 D(z) T_{25}(\gamma q(z))\,dz + T_{25}(\gamma)\{2 f + \gamma M - A + (3 - \gamma) R(\gamma)\}$. Clearing $\gamma^{15}$ on $[a, b]$ yields strictly positive Bernstein coefficients on all three intervals $[1, a], [a, b], [b, 4]$ with zero subdivision (and $4 p > L_*$ handles $\gamma > 4$).
+
+In the augmented game with cost scaling $s \ge 1$ and $(1, 2)$, the primal strategy applies $s_* := (1 - p)(c - 1)/p \in (1, 2)$ to $(1.11, 1.7764)$ (bounding $\log s_*$ above by its degree-$9$ alternating Taylor sum), while for the dual, every action $(f, g)$ transforms to $1 + p(f - 1) + p \log s + (g - 1 - p(f - 1))/s$. This exceeds $L_*$ at $s_*$ for $(1.11, 1.7764)$ (degree-$8$ lower sum), for all $f \ge 9/8$ since $\log s + (f - 1 - x)(1 - 1/s) \ge \log s - 1 + 1/s \ge 0$ ($x = (L_* - 1)/p < 9/8$), and for $1 \le f \le 9/8$ (and $(1, 2)$) via one additional zero-subdivision Bernstein check showing $g > L_* + 1/200$ combined with $p(e^{x - f} - 1 - (x - f)) \le p/112 < 1/200$ and $\log s + e^z / s \ge 1 + z$. (Separately, Li's printed parameters $(a, b, o, c) = (1.479311, 2.016569, 0.503357, 1.78)$ with constant density $0.560365(b - a)$ certify a strict value in $(1.48799258, 1.48799259)$.)
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational header parameters and certified minimax windows for the continuous profile games of Theorem~\ref{thm:profile}\textup{(i)}, verified via zero-subdivision Bernstein certificates.}\label{tab:profile}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Game variant & $a$ & $b$ & $o$ & $p$ & Certified window $(L_*, U_*)$ \\
+\midrule
+Extra row $(1.11, 1.78)$ & $1.477228949848$ & $2.020249704002$ & $0.501484614143$ & $0.435958650158$ & $(1.48790770,\; 1.48790771)$ \\
+Extra row $(1.11, 1.7764)$ & $1.478463995410$ & $2.018844872088$ & $0.502399477239$ & $0.433507071517$ & $(1.48751088,\; 1.48751089)$ \\
+Augmented + scaling & $1.478492825657$ & $2.018811988484$ & $0.498469924933$ & $0.433450259419$ & $(1.48750168,\; 1.48750169)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explicit tree-metric obstruction for arbitrary JMS bifactor guarantees}\label{sec:jms}
+
+\begin{proof}[Proof of Theorem~\ref{thm:profile}\textup{(ii)}]
+Recall JMS Algorithm~2~\cite{JMMSV03}: at dual time $v$, each unconnected client offers $(v - d(i, j))_+$ to closed facility $i$, while a connected client at distance $D_j$ offers $(D_j - d(i, j))_+$; whenever offers cover $f_i$, facility $i$ opens and clients with positive offers connect to it. Clearly any valid pair $(f, c)$ requires $f \ge 1$ (one facility of large cost and one client at distance~$1$).
+
+Construct three weighted metric trees (path-length metrics, stored verbatim in run-length form in \texttt{verify\_ufl\_bounds.py}, function \texttt{jms\_trees}), each with a central facility and $420$ branches. On branch $i$ ($1 \le i \le 420$), a client sits at distance $d_i$ from the center and a private facility sits a further distance $r_i$ beyond the client, with
+\[
+  d_i := \begin{cases} d_0, & 1 \le i \le k, \\ a_i - 2 d_0, & k < i \le 420, \end{cases}
+  \qquad r_i := \max(1,\, 2 d_0 + 1 - d_i),
+\]
+private opening cost $a_i - r_i$, and center opening cost
+\[
+  F := 1 + \max_{1 \le i \le 420}\left(\sum_{j < i} (r_j - d_j)_+ + \sum_{j \ge i} (a_i - d_j)_+\right).
+\]
+In all three trees, exact integer verification certifies $a_i > \max(d_i, r_i) > 0$ and the cross-branch separation $d_i + d_j + r_j > a_i$ for all $j \neq i$, ensuring no client ever makes a positive offer to another branch's private facility before connecting to its own at time $a_i$, while the total offer to the center stays at most $F - 1$ throughout. Hence JMS Algorithm~2 opens all $420$ private facilities and never opens the center, paying exactly $A = \sum_{i=1}^{420} a_i$.
+
+Opening only the center costs $F + C$ ($C = \sum_{i=1}^{420} d_i$), certified LP-optimal (and unique integral optimum) by the dual prices $d_i + \theta(a_i - d_i)$ with $\theta := F / (A - C) \in (0, 1)$, which meet $F$ with equality at the center and have strict slack at every private facility. Thus every valid JMS bifactor pair $(f, c)$ must satisfy $c \ge (A - f F) / C$ for all three trees (Table~\ref{tab:jms}). Under the Section~\ref{sec:profile} augmented dual ($p = 0.433450259419$), any cost-scaled action $(f + \log s,\, 1 + ((A - f F)/C - 1)/s)$ has expected payoff
+\[
+  p(f + \log s) + (1 - p)\left(1 + \frac{(A - f F)/C - 1}{s}\right),
+\]
+which is affine in $f$ for fixed $s \ge 1$ (and has strictly positive $f$-slope on Tree~3 since $p C > (1 - p) F$). Assigning Tree~1 to $f \in [1, 1.08]$, Tree~2 to $[1.08, 1.10]$, and Tree~3 to $[1.10, \infty)$, minimizing over $s \ge 1$ at the five finite endpoints ($s = \max\{1, (1 - p)((A - f F)/C - 1)/p\} \in [1, 2)$) and bounding $\log s$ below by its degree-$8$ alternating Taylor sum certifies expected payoff strictly greater than $1.48608$ at every endpoint, completing Theorem~\ref{thm:profile}\textup{(ii)}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Summary parameters of the three $420$-branch metric trees certifying Theorem~\ref{thm:profile}\textup{(ii)} (full branch-increment sequences verified in \texttt{verify\_ufl\_bounds.py}).}\label{tab:jms}
+\small
+\begin{tabular}{@{}l c c r r r c@{}}
+\toprule
+Tree & $k$ & $d_0$ & Center cost $F$ & Connection $C$ & Greedy cost $A$ & Assigned $f$-interval \\
+\midrule
+Tree 1 & $130$ & $101{,}482$ & $35{,}064{,}259$ & $42{,}000{,}199$ & $113{,}369{,}258$ & $[1,\; 1.08]$ \\
+Tree 2 & $127$ & $97{,}794$ & $33{,}134{,}899$ & $41{,}999{,}862$ & $111{,}278{,}265$ & $[1.08,\; 1.10]$ \\
+Tree 3 & $127$ & $96{,}118$ & $32{,}113{,}586$ & $42{,}000{,}027$ & $110{,}155{,}798$ & $[1.10,\; \infty)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Standalone exact-arithmetic verification}\label{sec:verify}
+
+The bundled standalone Python script \texttt{verify\_ufl\_bounds.py} ($1{,}064$ lines; Python~3 standard library \texttt{fractions}, \texttt{itertools}, \texttt{math} only; SHA-256 \texttt{b0de80d1\allowbreak f2cad004\allowbreak 27267bd0\allowbreak 04631d21\allowbreak b72eb007\allowbreak f38f7829\allowbreak 76dae697\allowbreak 82b18db3}) uses purely exact integer and rational arithmetic with zero floating-point constants, zero raw-integer true divisions, zero \texttt{assert} statements, and zero external input files. Under isolated execution with a $235\,\mathrm{MB}$ address-space cap,
+\begin{verbatim}
+    prlimit --as=235000000:235000000 python3 -I -B verify_ufl_bounds.py
+    prlimit --as=235000000:235000000 python3 -I -B -O verify_ufl_bounds.py
+\end{verbatim}
+both modes exit with status $0$, zero bytes on stderr, and byte-identical $35$-line, $1{,}419$-byte stdout (SHA-256 \texttt{f734b4c1\allowbreak 048c24c8\allowbreak 174a8bb8\allowbreak 1bf46992\allowbreak ffcfe603\allowbreak cebc3ccd\allowbreak 57320f84\allowbreak a05c3e2b}), certifying:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Exact Taylor enclosures of $\alpha, c_0, c_1$, the $59$-leaf quadrivariate Bernstein comparison certificate of Table~\ref{tab:comp}, and the exact halving identity through degree~$19$.
+  \item All zero-subdivision primal and dual Bernstein certificates for the continuous profile games of Table~\ref{tab:profile} and Li's printed parameters, plus all $420$-branch offer, cross-branch separation, dual-optimality, and $1.48608$ endpoint checks for the three JMS trees of Table~\ref{tab:jms}.
+  \item Exhaustive subset-metric LP/IP verification for $(m, k) \in \{(4, 2), (6, 3), (8, 4), (9, 2)\}$, the $m = 4 \times 10^8$ symmetric binomial gap in $(1.46302750, 1.46302751)$, $3{,}072$-subset sampler checks, deterministic execution tests, a $120$-order path test, and a $400$-facility ball-repair test.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{GK99}
+S.~Guha and S.~Khuller,
+\emph{Greedy strikes back: improved facility location algorithms},
+J.\ Algorithms \textbf{31} (1999), no.~1, 228--248.
+
+\bibitem{HMM26}
+M.~Hajiaghayi, M.~Mahdian, and V.~Mirrokni,
+\emph{Metric facility location at the approximation threshold},
+preprint (25 November 2026), \url{https://arxiv.org/abs/2611.35229}.
+
+\bibitem{JMMSV03}
+K.~Jain, M.~Mahdian, E.~Markakis, A.~Saberi, and V.~V.~Vazirani,
+\emph{Greedy facility location algorithms analyzed using dual fitting with factor-revealing LP},
+J.\ ACM \textbf{50} (2003), no.~6, 795--824, \url{https://arxiv.org/abs/cs/0207028}.
+
+\bibitem{Li13}
+S.~Li,
+\emph{A $1.488$ approximation algorithm for the uncapacitated facility location problem},
+Inform.\ and Comput.\ \textbf{222} (2013), 45--58.
+
+\bibitem{OAI26}
+OpenAI,
+\emph{The approximation threshold for metric $k$-median},
+preprint (24 September 2026), \url{https://github.com/openai/math/tree/main/preprints/The-Approximation-Threshold-for-Metric-k-Median-September-24-2026}.
+
+\end{thebibliography}
+
+\end{document}
