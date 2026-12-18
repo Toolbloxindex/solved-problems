@@ -1,0 +1,418 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\hypersetup{
+  pdftitle={Ryser's Conjecture for Five-Partite Hypergraphs with Matching Number Two},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Ryser's conjecture, five-partite hypergraphs, vertex cover number, matching number, projected matchings, exact query certificates}
+}
+
+\title[Ryser's Conjecture for $(r,\nu) = (5,2)$]{Ryser's Conjecture for Five-Partite Hypergraphs with Matching Number Two}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{18 December 2026}
+
+\subjclass[2020]{Primary 05C65; Secondary 05C70, 05D05}
+\keywords{Ryser's conjecture, $r$-partite hypergraphs, vertex cover number, matching number, projected matchings, computer-assisted proof}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, certificate search, independent adversarial auditing, exposition, and verification scripting. Every finite combinatorial enumeration, isomorphism check, and query-tree certificate is verified from scratch using exact integer, bitmask, and Boolean arithmetic (zero floating-point operations, zero external SAT or LP solvers) by two independent implementations bundled in \texttt{verify/} (\texttt{bash verify/replay.sh}, including an independent zero-shared-code C++17 re-verifier with explicit Kuhn maximum bipartite matching checks). Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Ryser's conjecture asserts that every $r$-partite, $r$-uniform hypergraph $H$ satisfies $\tau(H) \le (r-1)\nu(H)$, where $\tau(H)$ is the vertex cover number and $\nu(H)$ is the matching number. We resolve the five-partite, matching-number-two case $(r,\nu) = (5,2)$: every five-partite, five-uniform hypergraph $H$ with $\nu(H) \le 2$ satisfies $\tau(H) \le 8$, and this bound is sharp. The proof combines K\H{o}nig's matching theorem, Tuza's intersecting rank-five bound $\tau \le 4$ (re-verified directly inside the bundle), a finite-alphabet trace representation for unbounded vertex sets, and an exact non-circular sequence of projected-matching eliminations. In any hypothetical counterexample ($\tau(H) \ge 9$, $\nu(H) \le 2$), we first prove that every disjointness neighborhood $D(e)$ satisfies $4 \le p_I(D(e)) \le 5$ on every pair of parts $I$ (closing all $4{,}096$ local six-row leaves via $512$ symmetry representatives in $1{,}000{,}854$ queries). We then exhaustively enumerate all $34{,}658{,}543$ nine-row projected-matching labelings into $14{,}584$ non-isomorphic roots, eliminate ten-row pair projections in $5{,}077$ queries (proving $p_I(H) = 9$ for every pair $I$), close an exceptional eight-symbol triple projection in $765$ queries to isolate $310$ surviving bipartite nine-row patterns, and finally eliminate all $310$ patterns across nine self-bootstrapping rounds ($310 \to 120 \to 84 \to 54 \to 38 \to 20 \to 5 \to 3 \to 1 \to 0$) using $297{,}295$ certified single and disjoint-pair queries. Every stage is replayed from scratch without floats or external solvers in under two minutes, and the final nine-round elimination is cross-checked by an independent zero-shared-code C++17 verifier.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main result}\label{sec:intro}
+
+An \emph{$r$-partite, $r$-uniform hypergraph} $H$ consists of a family of edges (which we represent as $r$-tuples, called \emph{rows}) on a ground set partitioned into $r$ pairwise disjoint vertex classes $V_0, V_1, \dots, V_{r-1}$ (called \emph{parts} or \emph{columns}), with each edge selecting exactly one vertex from each part. A \emph{matching} in $H$ is a collection of pairwise vertex-disjoint edges, and the \emph{matching number} $\nu(H)$ is the maximum size of a matching. A \emph{vertex cover} (or \emph{transversal}) is a set of vertices meeting every edge of $H$, and the \emph{vertex cover number} $\tau(H)$ is the minimum size of a vertex cover.
+
+Formulated in Henderson's 1971 dissertation~\cite{Henderson1971} after H.~J.~Ryser, \emph{Ryser's conjecture} proposes the inequality
+\begin{equation}\label{eq:ryser}
+  \tau(H) \le (r-1)\nu(H)
+\end{equation}
+for every $r$-partite, $r$-uniform hypergraph $H$. For $r = 2$, \eqref{eq:ryser} is K\H{o}nig's theorem~\cite{Konig1931}. For $r = 3$, Aharoni~\cite{Aharoni2001} proved $\tau(H) \le 2\nu(H)$ for all $\nu(H)$ via topological methods. For $r \ge 4$, the general inequality~\eqref{eq:ryser} was recently disproved for sufficiently large prime orders by OpenAI~\cite{OpenAI2026}, making the exact boundary of small parameters $(r,\nu)$ where~\eqref{eq:ryser} holds a central question.
+
+In the small-parameter regime, classical intersecting bounds ($\nu = 1$) give $\tau(H) \le r-1$ for $r \le 5$~\cite{Gyarfas1977,Tuza1983}, and Haxell and Scott~\cite{HaxellScott2012} established general sub-trivial upper bounds for $r \in \{4,5\}$. Recently, major progress resolved three adjacent frontier cases: Patrick White~\cite{White2026} proved $(r,\nu) = (4,2)$ ($\tau \le 6$) by combining Gy\'arf\'as's intersecting bound, K\H{o}nig's theorem, and a projected-matching argument; and Ali Uyar established machine-checked Lean~4 proofs for $(r,\nu) = (4,3)$ ($\tau \le 9$)~\cite{Uyar43} and $(r,\nu) = (6,1)$ ($\tau \le 5$)~\cite{Uyar61}, while noting in~\cite{Uyar43} an explicit reduction and size bounds for $(r,\nu) = (5,2)$ without resolving it.
+
+The purpose of this paper is to settle the next open case $(r,\nu) = (5,2)$ completely.
+
+\begin{theorem}[Ryser's conjecture at $(r,\nu) = (5,2)$]\label{thm:main}
+Every five-partite, five-uniform hypergraph $H$ with $\nu(H) \le 2$ satisfies
+\begin{equation}\label{eq:main}
+  \tau(H) \le 8.
+\end{equation}
+Moreover, the bound $8$ is sharp: two vertex-disjoint copies of the dual affine plane $\mathrm{AG}(2,4)$ form a five-partite, five-uniform hypergraph with $32$ edges, $40$ vertices ($8$ per part), $\nu(H) = 2$, and $\tau(H) = 8$.
+\end{theorem}
+
+Building on the projected-matching and disjoint-pair forcing paradigm of White~\cite{White2026} and Uyar~\cite{Uyar43}, our proof establishes a completely self-contained, strictly non-circular elimination of every possible projected nine-matching on a pair of parts. In a hypothetical counterexample ($\tau(H) \ge 9$, $\nu(H) \le 2$), we prove the following intermediate structural milestones en route to contradiction:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Local six-row exclusion:} for every edge $e \in H$ and every two-element subset $I$ of parts, the disjointness neighborhood $D(e) = \{f \in H : f \cap e = \varnothing\}$ satisfies $4 \le p_I(D(e)) \le 5$, where $p_I(\cdot)$ denotes the matching number after projecting onto the parts in $I$ (Proposition~\ref{prop:local6}).
+  \item \emph{Tight pair projection:} for every two-element subset $I$ of parts, $p_I(H) = 9$; no ten-row projected matching can occur (Proposition~\ref{prop:tenrow}).
+  \item \emph{Exhaustive nine-row classification and final nine-round elimination:} out of $34{,}658{,}543$ canonical nine-row labelings ($14{,}584$ non-isomorphic roots), preliminary elimination and one exceptional eight-symbol triple projection leave $310$ bipartite nine-row patterns, each using at most $7$ distinct labels per remaining column (Proposition~\ref{prop:310}). Nine self-bootstrapping rounds of exact single and disjoint-pair queries then collapse these $310$ patterns to zero:
+  \[
+    310 \to 120 \to 84 \to 54 \to 38 \to 20 \to 5 \to 3 \to 1 \to 0
+  \]
+  (Proposition~\ref{prop:final9}), contradicting $p_I(H) \ge 9$ from K\H{o}nig's theorem.
+\end{enumerate}
+
+The entire proof is certified by exact integer, bitmask, and Boolean replay with zero floating-point operations and zero external SAT or linear-programming solvers. All prerequisites (from Tuza's intersecting bound $\tau \le 4$ and the full nine-row census through the final nine-round certificates) are replayed from scratch by \texttt{bash verify/replay.sh}, and all nine final rounds ($310 \to 0$, $297{,}295$ queries) are independently re-verified by a separate zero-shared-code C++17 implementation that cross-checks every augmenting-path rejection against explicit Kuhn maximum bipartite matching ($4{,}345/4{,}345$ confirmed with zero discrepancies).
+
+\section{Preliminaries, finite reduction, and exact query semantics}\label{sec:prelim}
+
+We identify each edge $e \in H$ with a $5$-tuple $(e_0, e_1, e_2, e_3, e_4) \in V_0 \times V_1 \times V_2 \times V_3 \times V_4$, where the parts $V_0, \dots, V_4$ are pairwise disjoint, and we also view $e$ as the $5$-element vertex set $\{e_0, e_1, e_2, e_3, e_4\}$. For a vertex set $S$, write $H - S = \{e \in H : e \cap S = \varnothing\}$. For an edge $e \in H$, its \emph{disjointness neighborhood} is $D(e) = H - e$. For a nonempty subset $I \subseteq \{0,1,2,3,4\}$, let $\pi_I(H)$ be the $|I|$-partite multihypergraph obtained by restricting each tuple to the coordinates in $I$, and define the \emph{projected matching number} $p_I(H) = \nu(\pi_I(H))$.
+
+\begin{lemma}[Finite reduction]\label{lem:finite}
+For every integer $k \ge 0$, if a five-partite, five-uniform hypergraph $H$ satisfies $\tau(H) > k$, then $H$ contains a finite subhypergraph $H_0 \subseteq H$ with $\tau(H_0) > k$.
+\end{lemma}
+
+\begin{proof}
+We induct on $k$. For $k = 0$, any single edge $e \in H$ forms a finite subhypergraph with $\tau(\{e\}) = 1 > 0$. For $k \ge 1$, pick any edge $e \in H$. For each vertex $v \in e$, we must have $\tau(H - \{v\}) > k - 1$, because any $(k-1)$-cover of $H - \{v\}$ together with $v$ would yield a $k$-cover of $H$. By the induction hypothesis, each $H - \{v\}$ contains a finite subhypergraph $H_v$ with $\tau(H_v) > k - 1$. Then $H_0 = \{e\} \cup \bigcup_{v \in e} H_v$ is finite, and any cover of $H_0$ must pick some $v \in e$ plus at least $k$ further vertices to cover $H_v$, giving $\tau(H_0) > k$.
+\end{proof}
+
+By Lemma~\ref{lem:finite}, it suffices to rule out a finite five-partite, five-uniform hypergraph $H$ satisfying $\nu(H) \le 2$ and $\tau(H) \ge 9$. Throughout Sections~\ref{sec:prelim}--\ref{sec:final9}, we assume for contradiction that such a finite hypergraph $H$ exists.
+
+\begin{lemma}[Intersecting neighborhoods and K\H{o}nig lift]\label{lem:basic}
+Suppose $H$ is a finite five-partite, five-uniform hypergraph with $\nu(H) \le 2$ and $\tau(H) \ge 9$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item For every two-element subset $I \subseteq \{0,1,2,3,4\}$, $p_I(H) \ge \tau(H) \ge 9$.
+  \item For every edge $e \in H$, the family $D(e)$ is intersecting ($\nu(D(e)) \le 1$) and satisfies $\tau(D(e)) = 4$ and $\tau(H) = 9$.
+  \item For every edge $e \in H$ and every two-element subset $I$, $p_I(D(e)) \ge 4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), $\pi_I(H)$ is a bipartite graph on the two parts indexed by $I$. By K\H{o}nig's theorem~\cite{Konig1931}, $\pi_I(H)$ has a vertex cover of size $p_I(H)$, which also covers $H$; hence $p_I(H) \ge \tau(H) \ge 9$.
+
+For (b), if $D(e)$ contained two disjoint edges $f_1, f_2$, then $\{e, f_1, f_2\}$ would be a $3$-matching in $H$, contradicting $\nu(H) \le 2$. Thus $\nu(D(e)) \le 1$. Any vertex cover $C$ of $D(e)$ satisfies $C \cup e$ covers $H$, so $|C| + 5 \ge \tau(H) \ge 9$, giving $\tau(D(e)) \ge 4$. On the other hand, by Tuza's intersecting rank-five theorem~\cite{Tuza1983} (re-verified independently in Section~\ref{sec:prereq} via \texttt{tuza.cert}), every intersecting five-partite, five-uniform hypergraph has cover number at most $4$. Therefore $\tau(D(e)) = 4$, and choosing a $4$-cover $C$ of $D(e)$ gives the $9$-cover $C \cup e$ of $H$, forcing $\tau(H) = 9$.
+
+For (c), applying K\H{o}nig's theorem to $\pi_I(D(e))$ yields $p_I(D(e)) \ge \tau(D(e)) = 4$.
+\end{proof}
+
+\subsection{Query rules and finite trace semantics}\label{subsec:rules}
+
+A \emph{board} is a finite collection $\mathcal{B} \subseteq H$ of edges assumed to be present in $H$, whose union of vertices is the set $U_{\mathrm{old}}$ of currently \emph{named} vertices. Given a board $\mathcal{B}$, any hypothetical counterexample $H \supseteq \mathcal{B}$ must obey three exact forcing rules:
+
+\begin{lemma}[Single, pair, and local forcing rules]\label{lem:rules}
+Let $\mathcal{B} \subseteq H$ be a board inside a finite counterexample $H$ ($\nu(H) \le 2$, $\tau(H) = 9$).
+\begin{enumerate}[label=\emph{Rule \arabic*.},leftmargin=*,align=left]
+  \item \emph{(Single query)} For every set $S \subseteq U_{\mathrm{old}}$ with $|S| \le 8$, there exists an edge $x \in H - S$. Moreover, $x$ must intersect $r_1 \cup r_2$ for every disjoint pair $\{r_1, r_2\} \subseteq \mathcal{B}$.
+  \item \emph{(Pair query)} For every set $Q \subseteq U_{\mathrm{old}}$ with $|Q| \le 4$, there exist two disjoint edges $x, y \in H - Q$. Moreover, each of $x, y$ satisfies Rule~1, and $x \cup y$ meets every edge $r \in \mathcal{B}$.
+  \item \emph{(Local query)} For every $e \in \mathcal{B}$ and every $T \subseteq U_{\mathrm{old}}$ with $|T| \le 3$, there exists an edge $x \in D(e) - T$ (this is Rule~1 with $S = e \cup T$, $|S| \le 8$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For Rule~1, since $\tau(H) = 9 > |S|$, $S$ cannot cover $H$, so some $x \in H - S$ exists; if $x$ were disjoint from both $r_1$ and $r_2$ for a disjoint pair $\{r_1, r_2\} \subseteq \mathcal{B}$, then $\{r_1, r_2, x\}$ would be a $3$-matching, contradicting $\nu(H) \le 2$.
+
+For Rule~2, if $H - Q$ contained no disjoint pair, then $H - Q$ would be intersecting and hence satisfy $\tau(H - Q) \le 4$ by Tuza's bound. Taking a $4$-cover $C$ of $H - Q$ would yield the cover $Q \cup C$ of $H$ of size at most $4 + 4 = 8$, contradicting $\tau(H) = 9$. Finally, if $x \cup y$ missed some $r \in \mathcal{B}$, then $\{r, x, y\}$ would be a $3$-matching.
+
+Rule~3 is a direct special case of Rule~1 since $|e \cup T| \le 5 + 3 = 8$.
+\end{proof}
+
+Similarly, in an \emph{intersecting} search targeting cover number $t$ ($\nu(F) = 1$, $\tau(F) \ge t$), every set $S \subseteq U_{\mathrm{old}}$ with $|S| \le t - 1$ admits a reply $x \in F - S$ that intersects every edge already on the board.
+
+To reason soundly over unbounded vertex alphabets without imposing any cap on $|V_p|$, we encode each candidate edge $x \in H$ by its \emph{trace} relative to the named set $U_{\mathrm{old}}$: in each coordinate $p \in \{0,1,2,3,4\}$, the trace records either the exact named vertex $x_p \in U_{\mathrm{old}} \cap V_p$ or a single column-specific \emph{outside placeholder} $\star_p$ representing an arbitrary vertex in $V_p \setminus U_{\mathrm{old}}$.
+
+\begin{lemma}[Soundness of trace expansion and refinement]\label{lem:trace}
+Let $\mathcal{F}$ be a finite set of traces relative to $U_{\mathrm{old}}$ containing the trace of every edge $z \in H$ compatible with a board $\mathcal{B}$.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{(Single-reply expansion)} Suppose an edge $x \in H$ has trace $t_x \in \mathcal{F}$ with outside coordinate set $O(x) = \{p : (t_x)_p = \star_p\}$. Assign each $p \in O(x)$ a distinct new vertex name $w_p \notin U_{\mathrm{old}}$, setting $U'_{\mathrm{old}} = U_{\mathrm{old}} \cup \{w_p : p \in O(x)\}$. For every $y \in \mathcal{F}$, expand $y$ into all $2^{|O(x) \cap O(y)|}$ child traces obtained by independently replacing each shared placeholder $\star_p$ ($p \in O(x) \cap O(y)$) either by $w_p$ or keeping $\star_p$. Then the resulting family $\mathcal{F}'$ (after retaining only traces compatible with $\mathcal{B} \cup \{x\}$) contains the trace of every edge $z \in H$ relative to $U'_{\mathrm{old}}$.
+  \item \emph{(Pair-reply expansion)} Suppose two disjoint edges $x, y \in H$ avoid a query $Q \subseteq U_{\mathrm{old}}$ ($|Q| \le 4$) and have traces $t_x, t_y \in \mathcal{F}$. Then $t_x$ and $t_y$ share no named vertex in $U_{\mathrm{old}}$. If we first add $x$ via (a), then because $x \cap y = \varnothing$, for every shared outside slot $p \in O(x) \cap O(y)$ the actual vertex $y_p$ is distinct from $x_p = w_p$, so $y$'s trace relative to $U'_{\mathrm{old}}$ is the \emph{unchanged} trace $t_y$ (keeping $\star_p$ at every $p \in O(x) \cap O(y)$). Adding $y$ via (a) from this trace then assigns $y$'s outside entries fresh names distinct from both $U_{\mathrm{old}}$ and $\{w_p\}$.
+  \item \emph{(Soundness of over-approximation and induction)} Deleting a trace $t$ only when no counterexample can extend $\mathcal{B} \cup \{x\}$ for any realization $x$ of $t$ preserves the invariant that $\mathcal{F}$ covers every actual edge of $H$. Retaining extra (spurious) traces can only enlarge the query tree and can never certify an invalid exclusion. By finite induction on tree height, a finite query tree whose every branch terminates with an empty reply set proves that no counterexample extends the root board.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), let $z \in H$ have trace $t_z \in \mathcal{F}$ relative to $U_{\mathrm{old}}$. For each $p \in O(x) \cap O(t_z)$, either $z_p = w_p$ or $z_p \in V_p \setminus U'_{\mathrm{old}}$; both possibilities appear among the $2^{|O(x) \cap O(t_z)|}$ child traces, while coordinates outside $O(x) \cap O(t_z)$ keep their exact relation to $U'_{\mathrm{old}}$.
+
+For (b), disjointness $x \cap y = \varnothing$ forbids both $x_p = y_p \in U_{\mathrm{old}}$ and $x_p = y_p \notin U_{\mathrm{old}}$. Hence after naming $x_p = w_p$ for $p \in O(x)$, we have $y_p \neq w_p$ for every $p \in O(x) \cap O(y)$, so the trace of $y$ relative to $U'_{\mathrm{old}}$ is literally identical to $t_y$. Applying (a) a second time to $y$ on $\mathcal{F}'$ preserves the invariant for $\mathcal{B} \cup \{x, y\}$.
+
+Statement (c) follows immediately because if every actual edge of $H$ has a trace in $\mathcal{F}$, then every actual reply to a valid single or pair query has its trace among the expanded branches; an empty reply list therefore yields a contradiction, and upward induction closes the root.
+\end{proof}
+
+\section{Prerequisite reductions: local six-row exclusion, census, and ten-row closure}\label{sec:prereq}
+
+We now document the strictly non-circular prerequisite chain replayed from scratch by \path{verify/codex_step3/replay.sh}. Every stage verifies fixed certificates and feeds only proved conclusions into subsequent stages.
+
+\subsection{Intersecting five-partite catalogs and Tuza's bound}\label{subsec:tuza}
+
+Given $n$ edges pairwise disjoint on two base columns $I = \{3,4\}$, we label the two base columns identically by $0, 1, \dots, n-1$. The remaining three columns $A, B, C$ (indices $0, 1, 2$) each define a set partition of $\{0,\dots,n-1\}$. Enumerating all set partitions of size $n$ in canonical first-occurrence order (numbered $0, 1, \dots, k-1$), sorting the three partitions lexicographically, requiring every pair of rows to agree in at least one of $A, B, C$, and quotienting by all $n!$ row permutations (with columns re-sorted) yields the complete orbit catalog of intersecting $n$-row projected matchings (\texttt{seeds.hpp}, \texttt{check.cpp}).
+
+\begin{proposition}[Intersecting five-partite catalog and Tuza's bound]\label{prop:tuza}
+For every finite intersecting five-partite, five-uniform hypergraph $F$:
+\begin{enumerate}[label=(\alph*)]
+  \item $\tau(F) \le 4$ (\texttt{tuza.cert}: all $64$ five-row intersecting roots close under queries of size at most $4$ in $72$ queries, height $3$).
+  \item If $\tau(F) = 4$, then $p_I(F) \le 6$ for every pair of parts $I$ (\texttt{five.cert}: all $550$ seven-row roots close under queries of size at most $3$ in $584$ queries, height $2$).
+  \item If $\tau(F) = 4$, then the isomorphism types of projected $n$-matchings in $F$ are restricted to at most $18$ of the $25$ four-row seeds (\texttt{probe4.txt}), $17$ of the $64$ five-row seeds (\texttt{probe5.txt}), and exactly $1$ of the $193$ six-row seeds, namely index $171$ (\texttt{probe6.txt}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), if $\tau(F) \ge 5$, K\H{o}nig's theorem supplies a projected five-matching on a pair of parts, which must belong to one of the $64$ five-row intersecting orbits; \texttt{tuza.cert} closes all $64$ using valid intersecting queries of size at most $4$. For (b), $\tau(F) = 4$ admits intersecting queries of size at most $3$; \texttt{five.cert} closes all $550$ seven-row orbits. For (c), \texttt{probe4.txt}, \texttt{probe5.txt}, and \texttt{probe6.txt} certify direct closures of $7$, $47$, and $192$ seeds respectively (leaving $18$, $17$, and $1$ unclosed seeds stored in \texttt{pool4.txt}, \texttt{pool5.txt}, \texttt{pool6.txt}, whose contiguous alphabets $0, \dots, k-1$ are checked directly by \texttt{inputs.py}). Only exclusions are used downstream.
+\end{proof}
+
+\subsection{Elimination of six projected rows inside a neighborhood}\label{subsec:local6}
+
+\begin{proposition}[Subcase 1A closure: $p_I(D(e)) \le 5$]\label{prop:local6}
+In any counterexample $H$ ($\nu(H) \le 2$, $\tau(H) = 9$), every edge $e \in H$ and every two-element subset $I$ of parts satisfy
+\[
+  4 \le p_I(D(e)) \le 5.
+\]
+Moreover, for each of the $17$ surviving five-row seeds $S$ of Proposition~\ref{prop:tuza}(c), of the $7{,}803$ single-row traces meeting $S$ inside $D(e)$ with at most one outside base relative to $S$, $3{,}947$ are impossible in $D(e)$ (\texttt{bad5.cert}) and $3{,}856$ remain (\texttt{good5}).
+\end{proposition}
+
+\begin{proof}
+Suppose $p_I(D(e)) \ge 6$ for some $e \in H$. By Proposition~\ref{prop:tuza}(b)--(c), $p_I(D(e)) = 6$ and the six projected rows in $D(e)$ are isomorphic to seed $171$. Running local intersecting $3$-queries inside $D(e)$ (\texttt{neighborhood.cpp}, \texttt{local6.cert}) expands seed $171$ into a complete tree of $5{,}783$ nodes and $4{,}096$ leaves. Explicit vertex bijections verified by \texttt{symmetry.py} map all $4{,}096$ leaves onto $512$ representatives ($0$ unmatched).
+
+For each of the $512$ representatives, we adjoin the pivot row $e$ using five fresh vertex names outside the local board (valid because $e$ is disjoint from every edge in $D(e)$). Then \texttt{recheck.cpp} checks \texttt{six.cert}: at each root, a single pair query $Q = \{A_0, B_0, C_0, C_1\}$ of size $4$ (Rule~2) followed by single queries of size at most $8$ (Rule~1) closes all $512$ roots in $1{,}000{,}854$ total queries ($512$ pair queries, maximum height $8$). Thus $p_I(D(e)) \le 5$.
+
+Finally, for any five-row matching $S \subseteq D(e)$, an additional edge $y \in D(e)$ cannot have both base vertices outside $S$, as that would form a six-row matching in $D(e)$. The remaining $7{,}803$ candidate traces meeting all five rows of $S$ are checked inside $D(e)$ by \texttt{neighborhood.cpp}: \texttt{bad5.cert} excludes $3{,}947$ in $12{,}329$ local $3$-queries, and \texttt{good5} records the exact complementary set of $3{,}856$ survivors.
+\end{proof}
+
+\subsection{Nine-row census, ten-row closure, and the \texorpdfstring{$310$}{310} bipartite patterns}\label{subsec:census}
+
+Fix a projected nine-matching $M = \{M_0, \dots, M_8\} \subseteq H$ on the base pair $I = \{3,4\}$, so $M_i$ has base entries $(i, i)$ in columns $3, 4$ and label triple $(a_{0,i}, a_{1,i}, a_{2,i})$ in columns $0, 1, 2$ (using positive labels $1, \dots, \mathrm{cnt}_p$). For any edge $x \in H$, let $S_x = \{i \in \{0,\dots,8\} : x \cap M_i = \varnothing\}$ be the indices of rows of $M$ missed by $x$, and let $B_x \subseteq \{0,\dots,8\}$ be the set of indices touched by $x$'s two base entries. Because $M_i \in D(x)$ for every $i \in S_x$ and $M$ is a matching on $I$, the subset $\{M_i : i \in S_x\}$ is an intersecting projected matching inside $D(x)$, so:
+\begin{itemize}
+  \item $|S_x| \le 5$ (by Proposition~\ref{prop:local6}),
+  \item $\{M_i : i \in S_x\}$ is pairwise intersecting (no disjoint pair in $S_x$), and
+  \item if $|S_x| \in \{4, 5\}$, then $\{M_i : i \in S_x\}$ is isomorphic to one of the $18$ four-row seeds in \texttt{pool4.txt} or $17$ five-row seeds in \texttt{pool5.txt}.
+\end{itemize}
+We call such a subset $S \subseteq \{0,\dots,8\}$ \emph{admissible}.
+
+\begin{proposition}[Nine-row census and tight pair projection $p_I(H) = 9$]\label{prop:tenrow}
+In any counterexample $H$:
+\begin{enumerate}[label=(\alph*)]
+  \item Every projected nine-matching $M$ is isomorphic (under row permutation, column permutation of $\{0,1,2\}$, and within-column renaming) to one of $14{,}584$ canonical patterns (\texttt{roots}), obtained exhaustively from $34{,}658{,}543$ encodings (\texttt{census.cpp}, \texttt{tally.sh}).
+  \item Every two-element subset $I$ of parts satisfies $p_I(H) = 9$ (\texttt{verify.cpp}, \texttt{proof1--3.cert}, \texttt{a10.cert}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), permute the three label columns into nonincreasing order of maximum symbol multiplicity, assign the first label column consecutive blocks of nonincreasing sizes, sort rows lexicographically by label triple, and assign first-occurrence names in the second and third label columns. Under all valid renamings of a nine-row pattern, the lexicographically smallest sorted sequence obeys this convention; any breach of first-occurrence order admits a lexicographically smaller renaming. \texttt{census.cpp} (across $9$ shards) enumerates all $34{,}658{,}543$ such encodings without a disjoint triple and filters out patterns where some $M_i$'s internal missed set $S_{M_i}$ is not admissible ($13{,}864{,}078$ survive), or where the set of label triples whose missed set becomes admissible upon deleting at most two base indices can already be covered on their old label entries by at most $8$ vertices ($1{,}104{,}726$ survive, since an $8$-cover of all realizable label triples covers $H$). Each survivor is checked by explicit isomorphism against \texttt{roots} ($14{,}584$ representatives across $14{,}482$ hash buckets of \texttt{shape.hpp}).
+
+For (b), maintain a universal list $\mathcal{L}$ of allowed nine-row patterns valid for \emph{every} projected nine-matching on \emph{any} pair of parts. Whenever an edge $x$ touches at most one index of $M$ on the bases ($|B_x| \le 1$), replacing that single index (or any one index if $B_x = \varnothing$) by $x$ produces a projected nine-matching, whose pattern must appear in $\mathcal{L}$. Likewise, any disjoint pair $\{x, y\}$ must satisfy $S_x \cap S_y = \varnothing$ (no $3$-matching), and inside $D(x)$ the projected matching $(\{M_i : i \in S_x \setminus B_y\}) \cup \{y\}$ must have size at most $5$ and pass the local tables \texttt{pool4.txt}/\texttt{pool5.txt} (and symmetrically with $x, y$ swapped). With these rules alone (no ten-row prohibition yet, avoiding any circularity), \texttt{verify.cpp} checks \texttt{proof1.cert}, \texttt{proof2.cert}, and \texttt{proof3.cert}, reducing the universal list $14{,}584 \to 946 \to 636 \to 542$.
+
+Now suppose $p_I(H) \ge 10$, and take a projected ten-matching $M \cup \{x_9\}$ on $I$. Then $M$ belongs to the $542$-element list and $x_9$ has both base entries outside $M$ ($B_{x_9} = \varnothing$). Generating all valid extensions $x_9$ across the $542$ patterns yields exactly $54$ ten-row configurations, which \texttt{reports.py} verifies fall into $10$ isomorphism orbits listed in \texttt{tenreps}. On a ten-row matching, any candidate touching at most two rows by base yields a projected nine-matching upon replacing two rows containing its base contacts (which must lie in the $542$-element list). Using single queries, \texttt{a10.cert} closes all $10$ orbits in $5{,}077$ queries (height $15$). Hence $p_I(H) = 9$ for every pair $I$.
+\end{proof}
+
+\begin{proposition}[Reduction to $310$ bipartite nine-row patterns]\label{prop:310}
+In any counterexample $H$, every projected nine-matching $M$ belongs (up to isomorphism) to the $310$ patterns in \texttt{remaining.list}. Every pattern in \texttt{remaining.list} has a bipartite internal disjointness graph, uses at most $7$ distinct symbols in each of the three label columns, and has $\{3,4\}$ as its unique nine-matching pair of columns.
+\end{proposition}
+
+\begin{proof}
+Because $p_I(H) = 9$ is now established by Proposition~\ref{prop:tenrow}(b), no candidate $x$ can have $B_x = \varnothing$, no sequence of board edges can create an augmenting path from an outside left base to an outside right base (which would yield a projected ten-matching on $I$), and whenever $|S_x| = 5$ and $y$ is disjoint from $x$, the local five-row extension table \texttt{good5} applies to $y$ inside $D(x)$ regardless of whether $y$ collides with $S_x$ on the bases. Activating these rules in \texttt{verify.cpp}, the six rounds \texttt{proof5.cert} through \texttt{proof11.cert} reduce the $542$ patterns through $467 \to 350 \to 336 \to 333 \to 332 \to 311$ (\texttt{final.list}).
+
+Among the $311$ patterns in \texttt{final.list}, exactly one has $8$ distinct symbols in a label column:
+\[
+  111,\ 111,\ 122,\ 123,\ 134,\ 245,\ 256,\ 267,\ 278.
+\]
+Deleting the first row leaves $8$ rows that are pairwise disjoint on the triple of parts $\{2, 3, 4\}$ (since column $2$ takes the $8$ distinct values $1,2,3,4,5,6,7,8$ on the last $8$ rows). Renaming and reordering the two remaining label columns gives the $8$ pairs
+\[
+  10,\ 11,\ 12,\ 13,\ 04,\ 05,\ 06,\ 06,
+\]
+as verified by \texttt{inputs.py}. Consider any edge $x \in H$ and the subset $K$ of these $8$ rows missed by $x$ ($k = |K|$). Since $K \subseteq D(x)$ is pairwise intersecting and pairwise disjoint on the three parts $\{2, 3, 4\}$, the pairs in columns $\{0, 1\}$ on $K$ must be pairwise intersecting edges of a bipartite graph, hence form a star (possibly with repeated leaves). If $k \ge 4$, let $c$ be the center vertex of this star (in one of columns $0, 1$). Since $\tau(D(x)) = 4$, for any choice of two leaf vertices $u, v$, the $3$-element set $\{c, u, v\}$ cannot cover $D(x)$, so there exists an edge $y \in D(x)$ avoiding $\{c, u, v\}$. Such an edge $y$ can meet at most $3$ rows of $K$ through its three base coordinates $\{2,3,4\}$, and hence must meet at least $k - 3$ rows of $K$ through its single remaining non-center label coordinate; therefore at least three distinct leaf values each occur with multiplicity at least $k - 3$ in $K$. Consequently $3(k - 3) \le k$, forcing $k \le 4$, and when $k = 4$ at least three distinct leaf values must occur.
+
+Encoding these exact star-multiplicity conditions on the $8$-row triple matching yields $11{,}748$ starting candidates, which \texttt{bridge.cpp} closes using single queries of size at most $8$ (and disjoint-triple exclusion, exploiting the symmetry of the last two identical index columns at the root) in $765$ queries (line~3 of \texttt{t8.cert}). Removing this one pattern leaves the $310$ patterns of \texttt{remaining.list}. Finally, \texttt{jointstats.py} and \texttt{projections.py} confirm that all $310$ have bipartite internal disjointness graphs (partitioned by the number of internal degree-$5$ rows as $(0:11,\ 1:14,\ 2:59,\ 3:54,\ 4:172)$), use at most $7$ distinct labels per column, and have $\{3,4\}$ as their unique nine-matching pair.
+\end{proof}
+
+Table~\ref{tab:prereq} summarizes the exact counts of every prerequisite verification stage replayed in \path{verify/codex_step3/replay.sh}.
+
+\begin{table}[ht]
+\centering
+\caption{Complete prerequisite elimination pipeline replayed from scratch before the final nine rounds.}\label{tab:prereq}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Stage / Certificate & Input objects & Survivors & Queries & Max height \\
+\midrule
+Tuza $(5,1)$ (\texttt{tuza.cert}) & $64$ five-row seeds & $0$ & $72$ & $3$ \\
+Seven-row intersecting (\texttt{five.cert}) & $550$ seven-row seeds & $0$ & $584$ & $2$ \\
+Local seed probes (\texttt{probe4/5/6.txt}) & $25 / 64 / 193$ seeds & $18 / 17 / 1$ & $1{,}950$ & $6$ \\
+Local six-row expansion (\texttt{local6.cert}) & $1$ seed (index $171$) & $4{,}096$ leaves ($512$ reps) & $5{,}783$ nodes & n/a \\
+Local five-row extensions (\texttt{bad5.cert}) & $7{,}803$ traces & $3{,}856$ (\texttt{good5}) & $12{,}329$ & n/a \\
+Six-row global closure (\texttt{six.cert}) & $512$ reps & $0$ & $1{,}000{,}854$ & $8$ \\
+Nine-row census (\texttt{census.cpp}) & $34{,}658{,}543$ encodings & $14{,}584$ (\texttt{roots}) & n/a & n/a \\
+Pre-ten-row rounds (\texttt{proof1--3.cert}) & $14{,}584$ patterns & $542$ patterns & $177{,}595$ & $15$ \\
+Ten-row closure (\texttt{a10.cert}) & $54$ exts ($10$ orbits) & $0$ & $5{,}077$ & $15$ \\
+Post-ten-row rounds (\texttt{proof5--11.cert}) & $542$ patterns & $311$ (\texttt{final.list}) & $68{,}459$ & $17$ \\
+Exceptional triple (\texttt{bridge.cpp}) & $1$ pattern ($11{,}748$ cands) & $0$ ($310$ left) & $765$ & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The final nine-round elimination (\texorpdfstring{$310 \to 0$}{310 to 0})}\label{sec:final9}
+
+To eliminate the remaining $310$ universal nine-row patterns in \texttt{remaining.list}, we upgrade the checker (\texttt{codex\_step3/domain.hpp} and \texttt{codex\_step3/check.cpp}) with full branching on \emph{real disjoint-pair replies} (Rule~2), local $D(x)$ queries embedded as single queries $x \cup T$ (Rule~3), exact two-row base-disjoint replacement checks, exact augmenting-path reachability, and nine self-bootstrapping universal-list rounds (\texttt{round1.cert} through \texttt{round9.cert}).
+
+\subsection{Candidate domain invariants and soundness}\label{subsec:invariants}
+
+At the start of round $k \in \{1, \dots, 9\}$, let $\mathcal{R}_k \subseteq \texttt{remaining.list}$ be the set of patterns still alive at the start of round $k$. All eliminations verified in round $k$ look up replacements strictly in $\mathcal{R}_k$ (the bucket table is built once from $\mathcal{R}_k$ before reading \texttt{round}$k$\texttt{.cert} and is never modified until round $k+1$), guaranteeing strict non-circularity across and within rounds.
+
+Fix a root pattern $M \in \mathcal{R}_k$ on base columns $\{3,4\}$ with label columns $\{0,1,2\}$. In \texttt{domain.hpp}, each vertex is represented by a single bit in a $64$-bit unsigned mask: label columns $p \in \{0,1,2\}$ occupy bits $10p + 1, \dots, 10p + \mathrm{cnt}_p$ with outside placeholder at bit $10p$; base columns $3, 4$ occupy bits $30, \dots, 38$ and $40, \dots, 48$ with outside placeholders at bits $39$ and $49$; fresh named vertices introduced during branching receive bits $50, 51, \dots, 63$ sequentially (with an assertion forbidding exhaustion; across all $310$ trees, peak allocation is $9$ fresh bits, reaching bit $58$ with $5$ bits of headroom).
+
+The initial candidate list $\mathcal{F}_0$ enumerates every trace $(i,j,k,l,r)$ with $0 \le i \le \mathrm{cnt}_0$, $0 \le j \le \mathrm{cnt}_1$, $0 \le k \le \mathrm{cnt}_2$, $0 \le l, r \le 9$, discarding only traces proved impossible:
+\begin{enumerate}[label=(I\arabic*)]
+  \item \emph{Base contact and one-row replacement:} If $l = r = 9$ ($B_x = \varnothing$), then $M \cup \{x\}$ is a ten-row projected matching, contradicting Proposition~\ref{prop:tenrow}(b). If $|B_x| = 1$, replacing that single row of $M$ by $x$ yields a projected nine-matching, which must match a pattern in $\mathcal{R}_k$. Note that every surviving trace has $|B_x| \ge 1$, so it contains at least one named base vertex in $\{0,\dots,8\}$; consequently, no two disjoint edges can ever share the same trace.
+  \item \emph{Admissibility and initial neighborhood compatibility:} The missed index set $S_x$ must be admissible. For every $u \in S_x$, we have $x \in D(M_u)$, so both $S_{M_u}$ and $x$ lie in $D(M_u)$; hence $x$ must pass the projected matching test \texttt{compatible}$(S_{M_u}, x)$ (ensuring $(S_{M_u} \setminus B_x) \cup \{x\}$ has size at most $5$ and belongs to \texttt{pool4}/\texttt{pool5}) and, when $|S_{M_u}| = 5$, the exact five-row extension test \texttt{localOk}$(S_{M_u}, x)$ against \texttt{good5}.
+\end{enumerate}
+
+When branching on a reply $x$ (or a disjoint pair $x, y$), the checker maintains the board $\mathcal{B} = M \cup \mathrm{path}$ and filters child traces $z$ (after full $2^{|O(x) \cap O(y)|}$ submask expansion by Lemma~\ref{lem:trace}(a)) using four further invariants:
+\begin{enumerate}[label=(I\arabic*),start=3]
+  \item \emph{Disjoint-pair legality:} Whenever $x$ and $z$ are disjoint ($x.\mathrm{tr} \cap z.\mathrm{tr} = \varnothing$), we require $S_x \cap S_z = \varnothing$, $x \cup z$ to meet every edge in $\mathrm{path}$ (Rule~1), and both directions of \texttt{compatible} and \texttt{localOk} between $S_x, z$ and $S_z, x$. Notice that in \texttt{local\_test.hpp}, relative to any five-row subset $S \subseteq \{0,\dots,8\}$, every base index in $\{0,\dots,9\} \setminus S$ maps to the outside base symbol $5$ (and every label not appearing on $S$ maps to $\max + 1$), so \texttt{localOk}$(S_x, z)$ applies soundly whether $z$ collides with $S_x$ on $0$, $1$, or $2$ bases (and since $(5,5)$ is absent from \texttt{good5}, two bases outside $S_x$ are automatically rejected).
+  \item \emph{Augmenting-path exclusion (\texttt{computePaths}):} Viewing each edge $u \in \mathrm{path}$ with base indices $(l_u, r_u) \in \{0,\dots,9\}^2$ as a directed arc $l_u \to r_u$ (where $9$ stands for the coalesced outside source on the left and the coalesced outside sink on the right), any simple directed path from left-$9$ to right-$9$ uses exactly one outside left vertex and one outside right vertex and alternates with the matched base edges $(i, i)$ of $M$ to produce a projected ten-matching on $\{3,4\}$, contradicting Proposition~\ref{prop:tenrow}(b). Nine relaxation passes compute the exact reachable sets \texttt{fromSource} and \texttt{toSink}, and any candidate $z$ with $l_z \in \texttt{fromSource}$ and $r_z \in \texttt{toSink}$ closes a source-to-sink path (whose shortest sub-walk is simple) and is impossible.
+  \item \emph{Two-row base-disjoint replacement (\texttt{legalSwap}):} Suppose two required edges $x, z$ are disjoint on the two base columns ($x.\mathrm{tr} \cap z.\mathrm{tr} \cap \mathrm{basebits} = \varnothing$). Since $x$ has already had every outside placeholder replaced by a concrete named bit $\ge 50$ before \texttt{validpath}$(z)$ is called (and in a pair query pre-check, $x$ and $y$ are disjoint, so stripping $x$'s outside placeholders via $v.\mathrm{tr} = x.\mathrm{tr} \cap U_{\mathrm{old}}$ ensures their outside vertices are treated as strictly distinct), $x$ and $z$ are guaranteed to use distinct actual base vertices in both columns $3$ and $4$. Let $b = |B_x \cup B_z|$. Removing the $b$ rows of $M$ touched by $B_x \cup B_z$ and inserting $\{x, z\}$ yields a projected matching on $\{3,4\}$ of size $9 - b + 2 = 11 - b$. If $b < 2$, this has size at least $10$, impossible; if $b = 2$, this is a projected nine-matching whose label pattern (with distinct outside labels coded by $0$ and $10$, disjoint from $\{1,\dots,7\}$, and equal outside labels coded identically by $0$) must belong to $\mathcal{R}_k$.
+  \item \emph{Conservative hash-collision retention and root base-swap symmetry:} Pattern lookup in $\mathcal{R}_k$ uses the relabeling-invariant $64$-bit hash \texttt{shape.hpp} followed by an exact isomorphism check (\texttt{Pattern::matches}). Whenever a hash bucket hits without an exact isomorphic representative, \texttt{present} increments the collision counter and \emph{retains} the candidate (\texttt{return true}), preserving one-sided soundness by Lemma~\ref{lem:trace}(c) (across all $310$ trees, $516$ such positive-hash cache misses occurred and all $516$ were conservatively retained). Finally, at the root ($h = 0$) of a single query $q$ whose base masks in columns $3$ and $4$ are identical, swapping parts $3$ and $4$ is an exact automorphism of $(M, q)$, so restricting to replies with $l \le r$ (using $9$ for outside) is sound; no symmetry quotient is ever applied at depth $h \ge 1$ or on pair queries.
+\end{enumerate}
+
+\subsection{Why polar queries and local forcing crack the last \texorpdfstring{$310$}{310} patterns}\label{subsec:polar}
+
+A major structural driver behind the short Step~3 certificates is the following polarity principle. Let $P \subseteq D(e)$ be a required family of edges inside a neighborhood $D(e)$, and let $P^*$ denote the set of edges meeting every member of $P$. If a $4$-vertex set $Q$ covers $P^*$, then every edge avoiding $Q$ must miss at least one edge of $P$. Applying Rule~2 to $Q$ forces two disjoint replies $x, y \in H - Q$, which must miss \emph{disjoint nonempty subsets} of $P$ (since no edge of $P$ can miss both $x$ and $y$ without creating a $3$-matching). Independently, \texttt{polar\_count.cpp} confirms that for every five-row seed $P$ among the $17$ types in \texttt{pool5.txt}, $\tau(P^*) = 4$, and in $15$ of the $17$ types a $4$-cover $Q$ of $P^*$ already lies entirely in the three label columns at depth~$0$.
+
+We emphasize that polarity and local heuristic scoring are used \emph{only to discover candidate query masks during search}; the certificate verifier validates every pair query solely by checking $|Q| \le 4$ and $Q \subseteq U_{\mathrm{old}}$ (Rule~2), and every single query solely by $|S| \le 8$ and $S \subseteq U_{\mathrm{old}}$ (Rule~1).
+
+\subsection{Certificate execution and walkthrough of the final case}\label{subsec:final9}
+
+\begin{proposition}[Complete elimination of the $310$ surviving patterns]\label{prop:final9}
+All $310$ patterns in \texttt{remaining.list} are eliminated in nine strictly ordered universal-list rounds (\texttt{round1.cert} through \texttt{round9.cert}), using $297{,}295$ total queries ($277{,}436$ single queries and $19{,}859$ pair queries, of which $451$ have nonempty reply lists generating $240{,}353$ disjoint-pair replies), with maximum tree height $14$.
+\end{proposition}
+
+\begin{proof}
+The exact round-by-round schedule verified by both \texttt{codex\_step3/check.cpp} and the independent zero-shared-code verifier \texttt{independent/indep\_verify\_step3.cpp} is recorded in Table~\ref{tab:rounds}. In each round $k$, every listed pattern ID is deleted once from the live set (confirmed by \texttt{totals.py}: $310$ distinct IDs, zero duplicates, zero remaining IDs after round~$9$, and every certificate line consumed completely).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Nine-round exact elimination of all $310$ surviving bipartite nine-row patterns ($310 \to 0$).}\label{tab:rounds}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Round & Removed & Remaining & Single queries & Pair queries & Empty pair & Pair replies & Max height \\
+\midrule
+1 & 190 & 120 & 9,072 & 234 & 145 & 8,722 & 14 \\
+2 & 36 & 84 & 17,372 & 36 & 0 & 14,840 & 10 \\
+3 & 30 & 54 & 2,773 & 791 & 791 & 0 & 12 \\
+4 & 16 & 38 & 24,854 & 5,166 & 5,084 & 17,244 & 13 \\
+5 & 18 & 20 & 18,078 & 2,953 & 2,941 & 12,918 & 13 \\
+6 & 15 & 5 & 106,579 & 7,284 & 7,154 & 97,305 & 14 \\
+7 & 2 & 3 & 21,258 & 3,252 & 3,242 & 12,736 & 10 \\
+8 & 2 & 1 & 43,077 & 83 & 15 & 42,320 & 6 \\
+9 & 1 & 0 & 34,373 & 60 & 36 & 34,268 & 5 \\
+\midrule
+Total & 310 & 0 & 277,436 & 19,859 & 19,408 & 240,353 & 14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To illustrate the mechanics transparently, we walk through two concrete trees.
+
+\emph{Example 1 (ID~1, Round~1).} Line~1 of \texttt{remaining.list} has label triples
+\[
+  111,\ 111,\ 112,\ 112,\ 121,\ 233,\ 233,\ 244,\ 244.
+\]
+The root executes the $4$-vertex pair query $Q = \{A_1, B_1, C_1, C_2\}$ (Rule~2), which yields $48$ disjoint-pair replies. After every one of these $48$ replies, the single $7$-vertex query $S = \{A_1, A_2, B_1, B_2, B_3, B_4, C_1\}$ (bitmask $2{,}127{,}878$) hits every surviving candidate trace, immediately closing all $48$ branches at depth~$1$.
+
+\emph{Example 2 (ID~158, Round~9, final surviving pattern).} Line~158 is one of the $11$ roots whose internal disjointness graph has maximum degree~$4$:
+\[
+  111,\ 111,\ 122,\ 122,\ 133,\ 134,\ 143,\ 144,\ 212.
+\]
+The root issues the $8$-vertex single query $S = \{A_1, A_2, B_1, B_2, B_3, B_4, C_1, C_2\}$ (bitmask $6{,}322{,}182$). Any reply must use fresh labels in columns $A, B$, and because it can miss at most $5$ rows of $M$ it must pick $C_3$ or $C_4$ (hitting $2$ rows) together with two distinct old base indices outside those two rows, missing exactly $5$ rows of $M$. After the root base-interchange symmetry ($l \le r$), each of $C_3, C_4$ yields $7$ valid base pairs ($14$ replies total). The $12$ replies touching row~$8$ close in a single $8$-query each. The two remaining replies miss rows $\{0,1,2,3,8\}$ (isomorphic to the hard five-row seed~$60$) and have the form
+\[
+  x = (A_{\mathrm{new}}, B_{\mathrm{new}}, C_4, D_4, E_6)
+  \qquad\text{or}\qquad
+  x = (A_{\mathrm{new}}, B_{\mathrm{new}}, C_3, D_5, E_7).
+\]
+In each of these two branches, the checker next issues the local query $x \cup \{A_1, C_1, C_2\}$ (Rule~3, forcing an edge of $D(x)$), which produces $12$ replies per pivot; two identical-size subtrees of $17{,}210$ queries each then finish the tree in $1 + 12 + 2 \times 17{,}210 = 34{,}433$ queries and maximum depth~$5$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose for contradiction that some five-partite, five-uniform hypergraph $H$ satisfies $\nu(H) \le 2$ and $\tau(H) \ge 9$. By Lemma~\ref{lem:finite}, we may assume $H$ is finite. By Lemma~\ref{lem:basic}(a), $H$ contains a projected nine-matching $M$ on the base pair $\{3,4\}$. By Propositions~\ref{prop:tuza}, \ref{prop:local6}, \ref{prop:tenrow}, and~\ref{prop:310}, the label pattern of $M$ must belong (up to isomorphism) to the $310$ patterns in \texttt{remaining.list}. However, Proposition~\ref{prop:final9} eliminates all $310$ patterns in nine non-circular rounds, leaving no possible projected nine-matching. This contradiction proves $\tau(H) \le 8$.
+
+For sharpness, let $\mathbb{F}_4$ be the four-element field, and consider the $16$ five-tuples
+\[
+  e_{x,y} = \bigl(x,\ (y + t x)_{t \in \mathbb{F}_4}\bigr) \qquad (x, y \in \mathbb{F}_4),
+\]
+with the five parts $V_0, \dots, V_4$ being five disjoint copies of $\mathbb{F}_4$. Any two distinct rows with the same first coordinate $x$ meet in $V_0$ and differ in all other coordinates; any two rows with distinct first coordinates $x \neq x'$ meet at the unique slope $t = (y' - y)(x - x')^{-1} \in \mathbb{F}_4$. Thus this $16$-edge family $A$ is intersecting ($\nu(A) = 1$). Every vertex belongs to exactly $4$ edges, so any $3$ vertices cover at most $12 < 16$ edges, giving $\tau(A) \ge 4$; meanwhile $V_0$ is a $4$-cover, so $\tau(A) = 4$. Taking the vertex-disjoint union $H = A^{(1)} \cup A^{(2)}$ of two copies of $A$ on disjoint copies of $\mathbb{F}_4$ in each of the five parts yields a five-partite, five-uniform hypergraph with $32$ edges, $40$ vertices ($8$ per part), $\nu(H) = \nu(A^{(1)}) + \nu(A^{(2)}) = 2$, and $\tau(H) = \tau(A^{(1)}) + \tau(A^{(2)}) = 8$.
+\end{proof}
+
+\section{Independent dual verification and reproducibility}\label{sec:verify}
+
+The bundled standalone directory \texttt{verify/} contains all source files and certificates required to verify Theorem~\ref{thm:main} completely offline using only Bash, a C++17 compiler (\texttt{g++}), and Python~3 with its standard library. Running \texttt{bash verify/replay.sh} executes four stages:
+\begin{enumerate}[label=\textbf{Stage \arabic*.},leftmargin=*,align=left]
+  \item \emph{Zero-float and hygiene audit:} Parses every bundled Python script with Python's \texttt{ast} module and scans every C++17 and shell source file, confirming zero floating-point literals, zero floating-point types (\texttt{float}/\texttt{double}), and zero \texttt{ast.Div} division operators across all $29$ source files.
+  \item \emph{Primary end-to-end replay (\texttt{verify/codex\_step3/replay.sh}):} Recompiles all C++17 checkers with \texttt{-UNDEBUG} (assertions enabled) and verifies every stage of Tables~\ref{tab:prereq} and~\ref{tab:rounds} from scratch, including Tuza's bound (\texttt{tuza.cert}), all $34{,}658{,}543$ nine-row encodings (\texttt{census.cpp}), ten-row closure (\texttt{a10.cert}), the exceptional triple projection (\texttt{bridge.cpp}), and all nine final rounds (\texttt{round1.cert}--\texttt{round9.cert}).
+  \item \emph{Zero-shared-code independent Step~3 re-verifier (\texttt{verify/independent/indep\_verify\_step3.cpp}):} Built from scratch without including any header from \texttt{codex\_step2/} or \texttt{codex\_step3/}, using explicit $5$-tuple vertex arrays \texttt{array<int,5>}, explicit fresh vertex IDs, explicit trace-uniqueness assertions on every branch, and an explicit \emph{Kuhn maximum bipartite matching} cross-check on every single augmenting-path rejection across all $310$ trees ($4{,}345/4{,}345$ rejections independently confirmed to achieve bipartite matching size at least $10$, $0$ false rejections). Its counts match Stage~2 identically on every round ($297{,}295$ queries, $240{,}353$ pair replies, $516$ conservatively retained hash collisions, $3{,}189$ local-row queries, peak fresh allocation $9/14$ bits).
+  \item \emph{Sharpness verification (\texttt{verify/verify\_ag24\_sharpness.py}):} Constructs $2 \times \mathrm{AG}(2,4)$ directly over $\mathbb{F}_4$ using exact integer table arithmetic, confirms pairwise intersection size $1$ within each copy, exhaustively checks all $\binom{20}{3} = 1{,}140$ vertex triples per copy to verify $\tau = 4$ (hence $\tau(H) = 8$), and checks all $\binom{32}{3} = 4{,}960$ edge triples to confirm $\nu(H) = 2$.
+\end{enumerate}
+
+All four stages pass with exit code~$0$ in approximately two minutes on a standard multi-core machine. In addition, an independent adversarial audit tested the checkers under AddressSanitizer and UndefinedBehaviorSanitizer (zero findings), confirmed rejection of $8/8$ corrupted certificates, and verified zero false rejections across $62{,}000$ synthetic single-row checks, $1{,}500$ multi-row concrete hypergraphs over large alphabets, and $990{,}000$ augmenting-path cross-checks against Kuhn's algorithm.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Aharoni2001}
+R.~Aharoni, \emph{Ryser's conjecture for tripartite $3$-graphs}, Combinatorica \textbf{21} (2001), 1--4.
+
+\bibitem{Gyarfas1977}
+A.~Gy\'arf\'as, \emph{Partition coverings and blocking sets in hypergraphs}, Communications of the Computer and Automation Institute of the Hungarian Academy of Sciences \textbf{71} (1977), 62~pp.
+
+\bibitem{HaxellScott2012}
+P.~Haxell and A.~Scott, \emph{On Ryser's conjecture}, Electron.\ J.\ Combin.\ \textbf{19} (2012), no.~1, Paper~23, 10~pp.
+
+\bibitem{Henderson1971}
+J.~R.~Henderson, \emph{Permutation Decompositions of $(0,1)$-Matrices and Decomposition Transversals}, Ph.D.\ thesis, California Institute of Technology, 1971.
+
+\bibitem{Konig1931}
+D.~K\H{o}nig, \emph{Gr\'afok \'es m\'atrixok}, Mat.\ Fiz.\ Lapok \textbf{38} (1931), 116--119.
+
+\bibitem{OpenAI2026}
+OpenAI, \emph{Balanced counterexamples to Ryser's conjecture at prime orders}, preprint, 27 September 2026, \url{https://github.com/openai/math/tree/main/preprints/Balanced-Counterexamples-to-Rysers-Conjecture-at-Prime-Orders-September-27-2026}.
+
+\bibitem{Tuza1983}
+Z.~Tuza, \emph{Helly-type hypergraphs and Sperner families}, European J.\ Combin.\ \textbf{5} (1984), 185--187; see also \emph{On special cases of Ryser's conjecture}, manuscript (1979/1983).
+
+\bibitem{Uyar43}
+A.~Uyar, \emph{Ryser's conjecture for four-partite hypergraphs with matching number three}, formalized in Lean~4, \url{https://www.aliuyar.dev/math/ryser-conjecture-4-partite/}.
+
+\bibitem{Uyar61}
+A.~Uyar, \emph{Ryser's conjecture in rank six (intersecting six-partite hypergraphs)}, formalized in Lean~4, \url{https://www.aliuyar.dev/math/ryser-conjecture-intersecting/}.
+
+\bibitem{White2026}
+P.~White, \emph{Tuza's Ryser-conjecture claim for four-partite hypergraphs with matching number two}, arXiv:2609.14281 (September 2026), \url{https://arxiv.org/abs/2609.14281}.
+
+\end{thebibliography}
+
+\end{document}
