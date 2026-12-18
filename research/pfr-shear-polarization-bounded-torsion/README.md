@@ -1,7 +1,7 @@
 # Polarizing the Shear in Bounded-Torsion PFR: Sharp Logarithmic Exponents, Ternary Bounds, and a Weighted-Triangle $U^3$ Inverse Theorem
 
 **Author:** Tomás Correia (Independent researcher; [www.tomdco.com](https://www.tomdco.com); ORCID: [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142); `research@tomdco.com`)
-**Edition:** Version 1.0 (16 December 2026; DOI [10.5281/zenodo.25265333](https://doi.org/10.5281/zenodo.25265333); concept DOI [10.5281/zenodo.25265332](https://doi.org/10.5281/zenodo.25265332))
+**Edition:** Version 2.0 (18 December 2026; DOI [10.5281/zenodo.25401017](https://doi.org/10.5281/zenodo.25401017); concept DOI [10.5281/zenodo.25265332](https://doi.org/10.5281/zenodo.25265332); supersedes v1.0 [10.5281/zenodo.25265333](https://doi.org/10.5281/zenodo.25265333))
 **Canonical research page:** [www.tomdco.com/research/pfr-shear-polarization-bounded-torsion](https://www.tomdco.com/research/pfr-shear-polarization-bounded-torsion)
 
 ## Summary
@@ -15,14 +15,16 @@ Sharply advances quantitative bounded-torsion Polynomial Freiman-Ruzsa (PFR) bou
 
 ## Files
 
-- `paper.pdf`: Compiled 8-page AMS journal (`amsart`) preprint PDF.
-- `paper.tex`: Complete LaTeX source matching our unified monochrome `amsart` house standard.
+- `paper.pdf`: Compiled 8-page AMS journal (`amsart`) preprint PDF (v2.0, SHA-256 `d9cc4cb455b148e09533a48a16055331b38da30aca2b3ee24c3b4f143f40eb31`).
+- `paper.tex`: Complete LaTeX source matching our unified monochrome `amsart` house standard (SHA-256 `486e6a64cfa3b7a1b860b6e1c17fd56de110679cd8709eb3955e9649f7273c9a`).
+- `verify/lean4/`: Complete, end-to-end machine-checked Lean 4 formalization (`leanprover/lean4:v4.37.0-rc1` + Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`: `45,384` lines across `17` `.lean` files, `6,681` Lake build jobs, `0` errors, `0` warnings with `-DwarningAsError=true`, `0` `sorry`/`admit`/`axiom`/`native_decide`, and `215/215` audited public declarations depending solely on standard axioms `[propext, Classical.choice, Quot.sound]`).
 - `verify_pfr_f2.py`: Standalone zero-float exact Python 3 verifier (standard library only; SHA-256 `ab96d50aeafccdcb1bfb7194d61fe133b7e6998f80ae579bc52af630e4925191`; `2,879,530` exact checks, `0` failures, `11.93s`, peak RSS `81,076 KiB`, enforcing `RLIMIT_AS = 235,000,000` bytes).
 - `REPLAY.md`: Reproducibility commands for exact verification and PDF compilation.
 
 ## Verification
 
 ```bash
+cd verify/lean4 && lake build && lake env lean PFRShear/Audit.lean
 python3 -I -B verify_pfr_f2.py
 python3 -I -B -O verify_pfr_f2.py
 ```
