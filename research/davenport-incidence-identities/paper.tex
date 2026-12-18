@@ -1,0 +1,670 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\ch}{char}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\id}{id}
+
+\hypersetup{
+  pdftitle={Coding-Theoretic Zero-Sum Incidence Identities, Characteristic-p Exactness, and Exact Thresholds for Elementary Abelian 2-Groups},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Davenport constant, zero-sum incidence identity, elementary abelian 2-group, Hamming code, simplex code, covering radius}
+}
+
+\title[Zero-Sum Incidence Identities for Elementary Abelian 2-Groups]{Coding-Theoretic Zero-Sum Incidence Identities, Characteristic-$p$ Exactness, and Exact Thresholds for Elementary Abelian $2$-Groups}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{18 December 2026}
+
+\subjclass[2020]{Primary 11B75, 05E16; Secondary 11P70, 94B05}
+\keywords{Davenport constant, zero-sum incidence identity, elementary abelian 2-group, Hamming code, simplex code, covering radius}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Finite base cases, determinant evaluations, group-sum separator tests, orbit checks, and exact tabular constants are checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_davenport\_incidence.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We develop a computer-free algebraic and coding-theoretic framework for degree-$t$ zero-sum incidence identities over finite abelian groups, establishing exact incidence thresholds $\kappa_t(G; K)$ over a field $K$ and improved Davenport constants for direct sums $C_2^r \oplus H$ with finite abelian odd $p$-groups $H$. First, we extend characteristic-$p$ transfer to arbitrary degree $s \ge 0$ via $\kappa_s(Q \oplus H; \mathbb{F}_p) \le \kappa_{s + D(H) - 1}(Q; \mathbb{F}_p)$, determine $\kappa_t(H; \mathbb{F}_p) = D(H) + t$ for every $p$-group $H$ and $t \ge 0$, and prove $\kappa_t(Q; K) \ge m_r t + D^*(Q)$ whenever $\ch(K) \nmid m_r$. Second, a cyclotomic-Fourier criterion yields explicit integral identities, a sphere-packing volume bound, a binary covering-radius criterion with $\{\pm 1\}$ weights, and a hyperplane-Fourier identity $c_E = (-1)^{|E|+1}$. Third, using binary Hamming and simplex codes and an exact $4t \times 4t$ determinant $|\det(M_{m,t})| = 2^{2t^2 + (m-3)t + 1}$, we prove $\kappa_t(C_2^r; K) \ge 2t + r + m - 1$ for $r \ge 2^m - 1 - m$, $m \ge 3$, and $\ch(K) \neq 2$, evaluating $\kappa_1(C_2^r; K) = \min\{N \ge 1 : 2^r(N+1) < 2^N\}$ for every $r \ge 1$. Fourth, we determine $\kappa_t(C_2^4; K)$ for all $t \ge 0$ and all fields $K$, proving $D(C_2^4 \oplus H) \le 2D(H) + 4$. Finally, for every $r \ge 2$ we construct an integral hierarchy of length $2t + c_r$ with $c_r \le \lceil \sqrt{(2\ln 2)r}\, 2^{r/2} \rceil$, improving the classical $\Omega(2^r)$ additive barrier exponentially.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $G$ be a finite abelian group written additively. Its \emph{Davenport constant} $D(G)$ is the least positive integer $L$ such that every sequence of $L$ elements over $G$ contains a nonempty zero-sum subsequence. Writing $G \cong C_{n_1} \oplus \cdots \oplus C_{n_r}$ with invariant factors $1 < n_1 \mid \cdots \mid n_r$, the classical basis lower bound is
+\[
+  D^*(G) := 1 + \sum_{i=1}^{r} (n_i - 1).
+\]
+Olson~\cite{Olson1969} proved $D(G) = D^*(G)$ for every finite abelian $p$-group, and Olson~\cite{Olson1969} and van Emde Boas and Kruyswijk~\cite{vEBK1969} independently established $D(G) = D^*(G)$ for all groups of rank at most two. In contrast, Geroldinger and Schneider~\cite{GS1992} and Mazur~\cite{Mazur1992} proved that $D(G) > D^*(G)$ occurs for infinitely many finite abelian groups of rank at least four.
+
+Recently, Pop, Rad, and \c{T}urca\c{s}~\cite{PRT2026} introduced \emph{integral zero-sum incidence identities} and proved a transfer principle for abelian $p$-group kernels. Given an indexed sequence $U = (u_1, \dots, u_N)$ over $G$, set
+\[
+  Z(U) := \Bigl\{ \emptyset \neq E \subseteq [N] : \sum_{j \in E} u_j = 0 \Bigr\},
+\]
+where $[N] := \{1, \dots, N\}$, and write $1_E \in \{0, 1\}^N$ for the indicator vector of $E \subseteq [N]$. For a commutative ring $R$ with identity and an integer $t \ge 0$, an \emph{$I_t$-identity over $R$} for $U$ is a family $(c_E)_{E \in Z(U)}$ in $R$ such that
+\begin{equation}\label{eq:It-def}
+  \sum_{E \in Z(U)} c_E = 1, \qquad
+  \sum_{\substack{E \in Z(U) \\ E \supseteq J}} c_E = 0 \quad \text{for every } J \subseteq [N] \text{ with } 1 \le |J| \le t.
+\end{equation}
+Equivalently (\cite[Lemma~2.1(1)]{PRT2026}), $\sum_{E \in Z(U)} c_E P(1_E) = P(0)$ for every polynomial $P \in R[z_1, \dots, z_N]$ of degree at most $t$. Over a field $K$, $U$ fails to admit an $I_t$-identity if and only if $U$ admits a \emph{separator of degree at most $t$}, namely a polynomial $P \in K[z_1, \dots, z_N]$ with $\deg(P) \le t$, $P(0) = 1$, and $P(1_E) = 0$ for every $E \in Z(U)$ (\cite[Lemma~2.1(3)]{PRT2026}). The \emph{incidence threshold} $\kappa_t(G; K)$ is the least integer $N \ge 1$ such that every indexed sequence of $N$ terms over $G$ admits an $I_t$-identity over $K$; in particular, $\kappa_0(G; K) = D(G)$.
+
+Pop, Rad, and \c{T}urca\c{s}~\cite[Theorem~A]{PRT2026} proved the transfer principle: if every sequence of $L(t)$ terms over a finite abelian group $Q$ admits an $I_t$-identity over $\mathbb{F}_p$, then
+\[
+  D(Q \oplus H) \le L(D(H) - 1)
+\]
+for every finite abelian $p$-group $H$; if the identities are integral ($R = \mathbb{Z}$), the bound holds simultaneously for every prime $p$. Combining a Fano plane identity for $m = 2$ with computer-assisted base cases for $m \in \{3, 4\}$, they constructed integral $I_t$-identities for $Q = C_m^3$ ($m \in \{2, 3, 4\}$) at length $L_m(t) = m(t + 3) - 2$, determining $D(C_{mp^a} \oplus C_{mp^b} \oplus C_{mp^c}) = D^*(C_{mp^a} \oplus C_{mp^b} \oplus C_{mp^c})$ for $p \nmid m$.
+
+In this paper we develop a self-contained, computer-free algebraic and coding-theoretic framework for incidence identities that extends the theory of~\cite{PRT2026} in five main directions:
+
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=*]
+\item \textbf{Characteristic-$p$ exactness, iterated transfer, and non-homocyclic lower bounds (Theorem~\ref{thm:charp}).}
+We extend the transfer principle~\cite[Theorem~A]{PRT2026} from degree $s = 0$ to arbitrary degree $s \ge 0$, proving $\kappa_s(Q \oplus H; \mathbb{F}_p) \le \kappa_{s + D(H) - 1}(Q; \mathbb{F}_p)$ for every finite abelian $p$-group $H$. Taking $Q = \{0\}$ yields the exact evaluation
+\[
+  \kappa_t(H; \mathbb{F}_p) = D(H) + t
+\]
+for every finite abelian $p$-group $H$ of arbitrary rank and every $t \ge 0$, extending~\cite[Remark~4.2]{PRT2026} (which evaluated the single case $\kappa_1(C_2^3; \mathbb{F}_2) = 5$). We also establish the universal lower bound $\kappa_t(G; K) \ge D(G) + t$ and the non-homocyclic lower bound $\kappa_t(Q; K) \ge m_r t + D^*(Q)$ whenever $Q \cong C_{m_1} \oplus \cdots \oplus C_{m_r}$ ($1 < m_1 \mid \cdots \mid m_r$) and $\ch(K) \nmid m_r$.
+
+\item \textbf{Cyclotomic-Fourier and coding-theoretic criterion (Theorem~\ref{thm:fourier}).}
+For any finite abelian group $Q$ of exponent $m \ge 1$ and any vector $b \in (\mathbb{Z}/m\mathbb{Z})^N$ having at least $t + 1$ coordinate agreements with every character evaluation $(\chi(u_1), \dots, \chi(u_N))$, projecting the cyclotomic weights $(-1)^{|E|+1}\zeta_m^{-b(E)}$ (where $b(E) := \sum_{j \in E} b_j$) through any $\mathbb{Z}$-linear retraction $\pi : \mathbb{Z}[\zeta_m] \to \mathbb{Z}$ with $\pi(1) = 1$ produces an explicit integral $I_t$-identity. This immediately yields: (i) a sphere-packing volume bound valid for every finite abelian group; (ii) a binary covering-radius criterion producing $\{\pm 1\}$-weighted integral $I_t$-identities over $C_2^r$; and (iii) a hyperplane-Fourier criterion showing that $c_E = (-1)^{|E|+1}$ is an integral $I_t$-identity for every sequence of $N \ge 2^{r-1} + t + 1$ distinct elements of $C_2^r$.
+
+\item \textbf{Universal Hamming-simplex lower bound and exact $\kappa_1(C_2^r; K)$ (Theorem~\ref{thm:hamming}).}
+From the binary $[2^m - 1, 2^m - 1 - m, 3]$ Hamming code (dual to the constant-weight simplex code $\mathcal{S}_m$) and an exact closed-form evaluation of a $4t \times 4t$ integer determinant (Lemma~\ref{lem:det}),
+\[
+  |\det(M_{m, t})| = 2^{2t^2 + (m - 3)t + 1},
+\]
+we prove that $\kappa_t(C_2^r; K) \ge 2t + r + m - 1$ for every $m \ge 3$, $r \ge 2^m - 1 - m$, $t \ge 1$, and field $K$ with $\ch(K) \neq 2$. In particular, for $r \ge 4$ the threshold $\kappa_t(C_2^r; K)$ strictly exceeds the basis bound $2t + r + 1$ by at least $m(r) - 2 = \lfloor \log_2 r \rfloor + O(1)$. At degree $t = 1$, this lower bound (for $r \ge 4$) and Theorem~\ref{thm:charp}(4) (for $1 \le r \le 3$) match the sphere-packing upper bound of Theorem~\ref{thm:fourier}(2) exactly, yielding
+\[
+  \kappa_1(C_2^r; K) = \min\{N \in \mathbb{Z}_{\ge 1} : 2^r(N + 1) < 2^N\} = r + m(r) + 1
+\]
+for every $r \ge 1$ and every field $K$ with $\ch(K) \neq 2$. For comparison, the $2$-wise Davenport constant $D_2(C_2^r)$ satisfies $1.261\,r \le D_2(C_2^r) \le 1.396\,r$ for large $r$ (Plagne and Schmid~\cite[Theorem~1]{PS2011}, extending Koml\'os and Katona--Srivastava~\cite{KS1983}); signed incidence cancellations reduce the excess above $D(C_2^r) = r + 1$ exponentially from $\Theta(r)$ to $\lfloor \log_2 r \rfloor + O(1)$.
+
+\item \textbf{Complete rank-four hierarchy for $C_2^4$ (Theorem~\ref{thm:c24} and Corollary~\ref{cor:c24}).}
+For $Q = C_2^4$, the sphere-packing bound ($t \in \{0, 1, 2\}$) combines with the hyperplane-Fourier criterion and short-zero lifting (Lemma~\ref{lem:prelim}(2)) for $t \ge 3$ to yield a short, computer-free proof that every sequence of length $L_4(0) = 5$ or $L_4(t) = 2t + 6$ ($t \ge 1$) admits an integral $I_t$-identity. Together with Theorem~\ref{thm:charp}(2) and Theorem~\ref{thm:hamming}(1) ($m = 3, r = 4$), this determines $\kappa_t(C_2^4; K)$ for every $t \ge 0$ and every field $K$. By transfer, every nontrivial finite abelian odd $p$-group $H$ satisfies $D(C_2^4 \oplus H) \le 2D(H) + 4$, strictly improving even the exact $k$-wise disjoint-blocks bound $D_{D(H)}(C_2^4) = 2D(H) + 5$ of Freeze and Schmid~\cite[Theorem~7.9]{FS2010}. Whenever $\rank(H) \le 4$, writing $G = C_2^4 \oplus H \cong C_{2p^a} \oplus C_{2p^b} \oplus C_{2p^c} \oplus C_{2p^d}$ ($0 \le a \le b \le c \le d$, $d \ge 1$), this gives $D^*(G) \le D(G) \le D^*(G) + 1$ (for example, $8p^a - 3 \le D(C_{2p^a}^4) \le 8p^a - 2$).
+
+\item \textbf{General rank-$r$ hierarchy for $C_2^r$ and square-root improvement (Theorem~\ref{thm:general-r}).}
+For every $r \ge 2$, we define an explicit constant $c_r \ge r + 1$ such that every sequence of length $2t + c_r$ ($t \ge 1$) over $C_2^r$ admits an integral $I_t$-identity, and prove
+\[
+  c_r \le \bigl\lceil \sqrt{(2 \ln 2)\, r} \cdot 2^{r/2} \bigr\rceil.
+\]
+Consequently, $D(C_2^r \oplus H) \le 2(D(H) - 1) + c_r$ for every nontrivial odd $p$-group $H$, replacing both the classical short-block constant $\eta(C_2^r) = 2^r$ and the Freeze--Schmid disjoint-blocks lower bound $D_0(C_2^r) \ge \lceil (2^r - 1)/3 \rceil$~\cite[Theorem~7.14]{FS2010} by $O(\sqrt{r}\,2^{r/2})$. Exact values for $2 \le r \le 12$ are computed in Section~\ref{sec:general-r}.
+\end{enumerate}
+
+All theorems are proved algebraically without computer assistance. A standalone exact Python script (\texttt{verify\_davenport\_incidence.py}) independently checks finite instances of each theorem, including all $4t \times 4t$ determinants for $3 \le m \le 6$ and $1 \le t \le 5$, direct group-sum separator evaluations, exhaustive short-zero-free $\operatorname{GL}_4(\mathbb{F}_2)$-orbit certificates, short-zero lifting, and the exact table of constants $c_r$ ($2 \le r \le 12$); see Section~\ref{sec:open} for reproducibility receipts.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We collect the basic properties of incidence identities from~\cite{PRT2026} that are used directly in our proofs.
+
+\begin{lemma}[Pop, Rad, and \c{T}urca\c{s}~\cite{PRT2026}]\label{lem:prelim}
+Let $U = (u_1, \dots, u_N)$ be an indexed sequence over a finite abelian group $G$, let $R$ be a commutative ring with identity, and let $t \ge 0$ be an integer.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textup{(\cite[Lemma~2.1(1),(3)]{PRT2026})} A family $(c_E)_{E \in Z(U)}$ in $R$ is an $I_t$-identity for $U$ if and only if
+\[
+  \sum_{E \in Z(U)} c_E P(1_E) = P(0)
+\]
+for every polynomial $P \in R[z_1, \dots, z_N]$ of degree at most $t$. When $R = K$ is a field, $U$ admits an $I_t$-identity over $K$ if and only if $U$ has no separator of degree at most $t$ over $K$.
+\item \textup{(Short-zero lifting, \cite[Lemma~2.2(2)]{PRT2026})} Let $t \ge 1$. If $B \in Z(U)$ and a subsequence $U'$ of $U$ disjoint from $B$ admits an integral $I_{t-1}$-identity, then $U$ admits an integral $I_t$-identity.
+\item \textup{(Disjoint blocks, \cite[Lemma~2.2(1)]{PRT2026})} If $U$ contains $t + 1$ pairwise disjoint nonempty zero sets, then $U$ admits an integral $I_t$-identity.
+\item \textup{(Monotonicity in sequence length, \cite[Section~2]{PRT2026})} If a subsequence $U'$ of $U$ admits an $I_t$-identity over $R$, then $U$ admits an $I_t$-identity over $R$ (obtained by assigning weight $0$ to all zero sets of $U$ not contained in $U'$). Equivalently, if every sequence of length $L$ over $G$ admits an $I_t$-identity over $R$, then every sequence of length $N \ge L$ over $G$ also admits an $I_t$-identity over $R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Indicator polynomial for $p$-groups; Olson~\cite{Olson1969}, Pop--Rad--\c{T}urca\c{s}~{\cite[Lemma~3.1]{PRT2026}}]\label{lem:indicator}
+Let $H \cong \bigoplus_{i=1}^{s} C_{p^{a_i}}$ be a finite abelian $p$-group, and put $M := D(H) - 1 = \sum_{i=1}^{s}(p^{a_i} - 1)$. For any indexed sequence $(v_1, \dots, v_N)$ over $H$, the Boolean indicator $\mathbf{1}[\sum_{j \in E} v_j = 0] \in \mathbb{F}_p$ is represented on $\{0, 1\}^N$ by a multilinear polynomial $F_H \in \mathbb{F}_p[z_1, \dots, z_N]$ of degree at most $M$, namely
+\[
+  F_H(z) = [X^0] \prod_{j=1}^{N} \bigl(1 + z_j(X^{v_j} - 1)\bigr) \in \mathbb{F}_p[z_1, \dots, z_N],
+\]
+where $[X^0]$ extracts the coefficient of the identity element in the group ring $\mathbb{F}_p[H]$.
+\end{lemma}
+
+For a sequence $U = (u_1, \dots, u_N)$ over $C_2^r$, we say that $U$ is \emph{short-zero-free} if $U$ contains no nonempty zero-sum subsequence of length at most $\exp(C_2^r) = 2$; equivalently, its terms are pairwise distinct nonzero elements of $C_2^r$.
+
+\section{Characteristic-\texorpdfstring{$p$}{p} exactness, iterated transfer, and non-homocyclic lower bounds}\label{sec:charp}
+
+\begin{theorem}\label{thm:charp}
+Let $p$ be a prime and let $t, s \ge 0$ be integers.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textup{(Iterated $p$-characteristic transfer)} For every finite abelian group $Q$ and every finite abelian $p$-group $H$,
+\[
+  \kappa_s(Q \oplus H; \mathbb{F}_p) \le \kappa_{s + D(H) - 1}(Q; \mathbb{F}_p).
+\]
+\item \textup{(Exact threshold for $p$-groups in characteristic $p$)} For every finite abelian $p$-group $H$,
+\[
+  \kappa_t(H; \mathbb{F}_p) = D(H) + t.
+\]
+\item \textup{(Universal lower bound)} For every finite abelian group $G$ and every field $K$,
+\[
+  \kappa_t(G; K) \ge D(G) + t.
+\]
+\item \textup{(Non-homocyclic sharpness)} Let $Q \cong C_{m_1} \oplus \cdots \oplus C_{m_r}$ with $1 < m_1 \mid \cdots \mid m_r$, and let $K$ be a field with $\ch(K) = 0$ or $\ch(K) \nmid m_r$. Then
+\[
+  \kappa_t(Q; K) \ge m_r t + D^*(Q).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~\textup{(1)}.} Put $M := D(H) - 1$ and $N := \kappa_{s + M}(Q; \mathbb{F}_p)$. Let $U = ((u_1, v_1), \dots, (u_N, v_N))$ be an arbitrary indexed sequence of length $N$ over $Q \oplus H$. By definition of $\kappa_{s + M}(Q; \mathbb{F}_p)$ and Lemma~\ref{lem:prelim}(1), the projected sequence $u = (u_1, \dots, u_N)$ over $Q$ admits an $I_{s + M}$-identity $(c_E)_{E \in Z(u)}$ over $\mathbb{F}_p$. Let $F_H \in \mathbb{F}_p[z_1, \dots, z_N]$ be the zero-sum indicator polynomial of $v = (v_1, \dots, v_N)$ supplied by Lemma~\ref{lem:indicator}, so $\deg(F_H) \le M$, $F_H(0) = 1$, and $F_H(1_E) = 1$ if $E \in Z(v)$ and $0$ otherwise.
+
+Let $P \in \mathbb{F}_p[z_1, \dots, z_N]$ be any polynomial of degree at most $s$. Then $\deg(F_H P) \le M + s$. Applying Lemma~\ref{lem:prelim}(1) to the $I_{s + M}$-identity $(c_E)$ evaluated at $F_H P$ gives
+\[
+  P(0) = F_H(0) P(0) = \sum_{E \in Z(u)} c_E F_H(1_E) P(1_E) = \sum_{E \in Z(u) \cap Z(v)} c_E P(1_E) = \sum_{E \in Z(U)} c_E P(1_E),
+\]
+since a nonempty $E \subseteq [N]$ satisfies $\sum_{j \in E} (u_j, v_j) = (0, 0)$ if and only if $E \in Z(u) \cap Z(v)$. Hence the restricted family $(c_E)_{E \in Z(U)}$ is an $I_s$-identity for $U$ over $\mathbb{F}_p$. As $U$ was arbitrary of length $N$, Lemma~\ref{lem:prelim}(4) implies $\kappa_s(Q \oplus H; \mathbb{F}_p) \le N = \kappa_{s + M}(Q; \mathbb{F}_p)$.
+
+\emph{Part~\textup{(3)}.} Let $W$ be a zero-sum-free sequence of length $D(G) - 1$ over $G$, and form the sequence $U$ of length $N := D(G) + t - 1$ by placing $t$ copies of $0 \in G$ in positions $1, \dots, t$ and the terms of $W$ in positions $t + 1, \dots, N$. Because $W$ has no nonempty zero-sum subsequence, every $E \in Z(U)$ intersects $\{1, \dots, t\}$. Hence the polynomial
+\[
+  P(z_1, \dots, z_N) := \prod_{j=1}^{t} (1 - z_j) \in K[z_1, \dots, z_N]
+\]
+(interpreted as $1$ when $t = 0$) has degree $t$, satisfies $P(0) = 1$, and vanishes at $1_E$ for every $E \in Z(U)$. Thus $P$ is a degree-$t$ separator for $U$ over $K$, proving $\kappa_t(G; K) \ge N + 1 = D(G) + t$.
+
+\emph{Part~\textup{(2)}.} The lower bound $\kappa_t(H; \mathbb{F}_p) \ge D(H) + t$ is Part~(3). For the upper bound, over the trivial group $Q = \{0\}$ every sequence of length $k + 1$ consists of $k + 1$ copies of $0$, providing $k + 1$ pairwise disjoint nonempty zero sets $\{1\}, \dots, \{k + 1\}$. By Lemma~\ref{lem:prelim}(3), $\kappa_k(\{0\}; \mathbb{F}_p) \le k + 1$. Applying Part~(1) with $Q = \{0\}$ and $s = t$ yields
+\[
+  \kappa_t(H; \mathbb{F}_p) \le \kappa_{t + D(H) - 1}(\{0\}; \mathbb{F}_p) \le D(H) + t.
+\]
+(Alternatively, if a sequence of length $N = D(H) + t$ over $H$ had a degree-$t$ separator $P$ over $\mathbb{F}_p$, then the multilinear reduction of $F_H(z) P(z)$ modulo $(z_1^2 - z_1, \dots, z_N^2 - z_N)$ would have degree at most $(D(H) - 1) + t = N - 1$ while agreeing on $\{0, 1\}^N$ with $\prod_{j=1}^{N} (1 - z_j)$, which has unique multilinear degree $N$, a contradiction.)
+
+\emph{Part~\textup{(4)}.} Let $e_1, \dots, e_r$ be independent generators of $Q \cong C_{m_1} \oplus \cdots \oplus C_{m_r}$ with $\ord(e_i) = m_i$, and consider the sequence
+\[
+  U = e_1^{m_1 - 1} e_2^{m_2 - 1} \cdots e_{r-1}^{m_{r-1} - 1} e_r^{m_r(t + 1) - 1}
+\]
+of length $\sum_{i=1}^{r-1}(m_i - 1) + m_r(t + 1) - 1 = m_r t + D^*(Q) - 1$. Every $E \in Z(U)$ contains no copy of $e_1, \dots, e_{r-1}$ and therefore consists of $m_r k$ copies of $e_r$ for some $k \in \{1, \dots, t\}$. Let $s_0, \dots, s_t$ be the elementary symmetric polynomials in the $m_r(t + 1) - 1$ variables corresponding to $e_r$. On a subset of size $m_r k$, we have $s_j(1_E) = \binom{m_r k}{j}$. As in~\cite[Proposition~4.1]{PRT2026}, the $(t + 1) \times (t + 1)$ integer matrix $B = \bigl(\binom{m_r k}{j}\bigr)_{0 \le k, j \le t}$ has determinant
+\[
+  \det(B) = \prod_{j=0}^{t} m_r^j = m_r^{t(t + 1)/2}.
+\]
+Under the hypothesis $\ch(K) = 0$ or $\ch(K) \nmid m_r$, the image of $B$ over $K$ is invertible, so some $K$-linear combination of $s_0, \dots, s_t$ equals $1$ at $k = 0$ and $0$ at $k = 1, \dots, t$. This provides a degree-$t$ separator for $U$ over $K$, hence $\kappa_t(Q; K) \ge m_r t + D^*(Q)$.
+\end{proof}
+
+\begin{remark}[Obstruction to multi-prime iterated transfer]\label{rem:multiprime}
+Theorem~\ref{thm:charp}(1) raises the question of whether transfer can be iterated across two distinct primes $p \neq q$ to bound $D(Q \oplus H_1 \oplus H_2)$ with a $p$-group $H_1$ and a $q$-group $H_2$ (for example, $C_{30}^3 = C_2^3 \oplus C_3^3 \oplus C_5^3$). Applying Theorem~\ref{thm:charp}(1) to $H_1$ transfers an identity over $\mathbb{F}_p$ on $Q$ to an identity over $\mathbb{F}_p$ on $Q \oplus H_1$, whereas a second transfer step with the $q$-group $H_2$ requires an identity over $\mathbb{F}_q$. By~\cite[Remark~3.3]{PRT2026}, the zero-sum indicator of $H_1$ over $\mathbb{F}_q$ has degree unbounded in $N$, so direct characteristic-$p$ iteration does not cross from $p$ to $q$.
+\end{remark}
+
+\section{Cyclotomic-Fourier and coding-theoretic criterion}\label{sec:fourier}
+
+\begin{theorem}\label{thm:fourier}
+Let $Q$ be a finite abelian group of exponent $m \ge 1$, put $\zeta_m := e^{2\pi i / m}$, let $U = (u_1, \dots, u_N)$ be an indexed sequence over $Q$, and let $t \ge 0$ be an integer.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textup{(Cyclotomic-Fourier criterion)} Suppose there exists $b = (b_1, \dots, b_N) \in (\mathbb{Z}/m\mathbb{Z})^N$ such that for every character $\chi \in \widehat{Q}$ (including the trivial character),
+\[
+  \#\bigl\{j \in [N] : \chi(u_j) = \zeta_m^{b_j}\bigr\} \ge t + 1.
+\]
+Let $\pi : \mathbb{Z}[\zeta_m] \to \mathbb{Z}$ be any $\mathbb{Z}$-linear map satisfying $\pi(1) = 1$ (for example, extraction of the coordinate of $1$ in the power $\mathbb{Z}$-basis $\{1, \zeta_m, \dots, \zeta_m^{\varphi(m) - 1}\}$). Then the integer weights
+\[
+  c_E := (-1)^{|E| + 1}\, \pi\!\Bigl(\zeta_m^{-\sum_{j \in E} b_j}\Bigr) \in \mathbb{Z} \qquad (E \in Z(U))
+\]
+form an integral $I_t$-identity for $U$.
+
+\item \textup{(Sphere-packing volume bound)} If $m \ge 2$ and
+\begin{equation}\label{eq:sphere-packing}
+  |Q| \sum_{k=0}^{t} \binom{N}{k} (m - 1)^{N - k} < m^N,
+\end{equation}
+then every indexed sequence of length $N$ over $Q$ admits an integral $I_t$-identity. \textup{(Note that \eqref{eq:sphere-packing} automatically forces $t < N$.)}
+
+\item \textup{(Binary covering-radius criterion)} Let $Q = C_2^r = \mathbb{F}_2^r$ ($m = 2$, $\zeta_2 = -1$, $\pi = \id_{\mathbb{Z}}$), and associate to $U$ the binary linear code
+\[
+  \mathcal{C}(U) := \bigl\{ (\ell(u_1), \dots, \ell(u_N)) \in \mathbb{F}_2^N : \ell \in (\mathbb{F}_2^r)^* \bigr\}.
+\]
+If the covering radius $\rho(\mathcal{C}(U)) := \max_{w \in \mathbb{F}_2^N} \min_{c \in \mathcal{C}(U)} d_H(w, c)$ satisfies $\rho(\mathcal{C}(U)) \ge t + 1$, then any vector $w \in \mathbb{F}_2^N$ with $d_H(w, \mathcal{C}(U)) \ge t + 1$ defines an integral $I_t$-identity for $U$ with weights in $\{+1, -1\}$, namely
+\[
+  c_E = (-1)^{1 + \sum_{j \in E} w_j} \in \{+1, -1\} \qquad (E \in Z(U)).
+\]
+
+\item \textup{(Hyperplane-Fourier criterion for $C_2^r$)} Let $U = (u_1, \dots, u_N)$ be a sequence of $N$ pairwise distinct elements of $C_2^r$. If $N \ge 2^{r-1} + t + 1$, then
+\[
+  c_E = (-1)^{|E| + 1} \qquad (E \in Z(U))
+\]
+is an integral $I_t$-identity for $U$. \textup{(Since $N \le 2^r$, this hypothesis is non-vacuous precisely when $r \ge 2$ and $t \le 2^{r-1} - 1$, or $t \le 2^{r-1} - 2$ when $0 \notin U$.)}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~\textup{(1)}.} Because the $m$-th cyclotomic polynomial $\Phi_m(X) \in \mathbb{Z}[X]$ is monic and irreducible over $\mathbb{Q}$ of degree $\varphi(m)$, the ring $\mathbb{Z}[\zeta_m]$ is a free $\mathbb{Z}$-module with basis $\{1, \zeta_m, \dots, \zeta_m^{\varphi(m) - 1}\}$, so a $\mathbb{Z}$-linear retraction $\pi : \mathbb{Z}[\zeta_m] \to \mathbb{Z}$ with $\pi(1) = 1$ always exists.
+
+For every $E \subseteq [N]$, set $\alpha(E) := \prod_{j \in E} (-\zeta_m^{-b_j}) = (-1)^{|E|} \zeta_m^{-\sum_{j \in E} b_j} \in \mathbb{Z}[\zeta_m]$, with $\alpha(\emptyset) = 1$, and write $\sigma(E) := \sum_{j \in E} u_j \in Q$. Fix any subset $J \subseteq [N]$ with $|J| \le t$. By character orthogonality on $Q$, writing $E = J \sqcup F$ with $F \subseteq [N] \setminus J$,
+\begin{align*}
+  \sum_{\substack{E \subseteq [N] \\ E \supseteq J,\, \sigma(E) = 0}} \alpha(E)
+  &= \frac{1}{|Q|} \sum_{\chi \in \widehat{Q}} \Biggl(\prod_{j \in J} \bigl(-\zeta_m^{-b_j} \chi(u_j)\bigr)\Biggr) \sum_{F \subseteq [N] \setminus J} \prod_{j \in F} \bigl(-\zeta_m^{-b_j} \chi(u_j)\bigr) \\
+  &= \frac{1}{|Q|} \sum_{\chi \in \widehat{Q}} \Biggl(\prod_{j \in J} \bigl(-\zeta_m^{-b_j} \chi(u_j)\bigr)\Biggr) \prod_{j \in [N] \setminus J} \bigl(1 - \zeta_m^{-b_j} \chi(u_j)\bigr).
+\end{align*}
+For every $\chi \in \widehat{Q}$, the agreement set $A(\chi) := \{j \in [N] : \chi(u_j) = \zeta_m^{b_j}\}$ satisfies $|A(\chi)| \ge t + 1 > |J|$, so there exists an index $j_0 \in A(\chi) \setminus J$, for which $1 - \zeta_m^{-b_{j_0}} \chi(u_{j_0}) = 0$. Therefore every summand vanishes, giving
+\[
+  \sum_{\substack{E \subseteq [N] \\ E \supseteq J,\, \sigma(E) = 0}} \alpha(E) = 0 \qquad \text{for every } J \subseteq [N] \text{ with } |J| \le t.
+\]
+Note that $c_E = \pi(-\alpha(E)) \in \mathbb{Z}$ for all $E \in Z(U)$. For $J = \emptyset$, separating $E = \emptyset$ (which has $\sigma(\emptyset) = 0$ and $\alpha(\emptyset) = 1$) gives $\sum_{E \in Z(U)} (-\alpha(E)) = 1$, whence $\sum_{E \in Z(U)} c_E = \pi(1) = 1$. For $1 \le |J| \le t$, the empty set does not contain $J$, so $\sum_{E \in Z(U),\, E \supseteq J} (-\alpha(E)) = 0$ and applying $\pi$ gives $\sum_{E \in Z(U),\, E \supseteq J} c_E = \pi(0) = 0$.
+
+\emph{Part~\textup{(2)}.} Because $\exp(Q) = m$, for each $\chi \in \widehat{Q}$ and $j \in [N]$ there is a unique residue $a_j(\chi) \in \mathbb{Z}/m\mathbb{Z}$ with $\chi(u_j) = \zeta_m^{a_j(\chi)}$. For a fixed $\chi \in \widehat{Q}$, the number of vectors $b \in (\mathbb{Z}/m\mathbb{Z})^N$ agreeing with $(a_1(\chi), \dots, a_N(\chi))$ in at most $t$ coordinates is $\sum_{k=0}^{t} \binom{N}{k}(m - 1)^{N - k}$. By a union bound over all $|Q|$ characters $\chi \in \widehat{Q}$ and \eqref{eq:sphere-packing}, fewer than $m^N$ vectors $b \in (\mathbb{Z}/m\mathbb{Z})^N$ fail the agreement condition for some character. Hence a valid $b$ exists, and Part~(1) yields an integral $I_t$-identity.
+
+\emph{Part~\textup{(3)}.} Over $Q = \mathbb{F}_2^r$ ($m = 2$, $\zeta_2 = -1$, $\pi = \id_{\mathbb{Z}}$), the characters are $\chi_\ell(u) = (-1)^{\ell(u)}$ for $\ell \in (\mathbb{F}_2^r)^*$. Given $w \in \mathbb{F}_2^N$ with $d_H(w, \mathcal{C}(U)) \ge t + 1$, set $b_j := 1 - w_j \pmod 2$. Then $\chi_\ell(u_j) = (-1)^{b_j}$ holds if and only if $\ell(u_j) \neq w_j$, so the number of agreements equals $d_H(w, (\ell(u_1), \dots, \ell(u_N))) \ge t + 1$. Part~(1) yields
+\[
+  c_E = (-1)^{|E| + 1} (-1)^{-\sum_{j \in E}(1 - w_j)} = (-1)^{1 + \sum_{j \in E} w_j} \in \{+1, -1\}.
+\]
+
+\emph{Part~\textup{(4)}.} Take $w = (1, 1, \dots, 1) \in \mathbb{F}_2^N$ in Part~(3). For $\ell = 0$, $d_H(w, 0) = N \ge t + 1$. For any nonzero $\ell \in (\mathbb{F}_2^r)^*$, the affine hyperplane $\{x \in \mathbb{F}_2^r : \ell(x) = 1\}$ has cardinality $2^{r-1}$. Since the terms of $U$ are pairwise distinct, at most $2^{r-1}$ indices $j \in [N]$ satisfy $\ell(u_j) = 1$, and therefore
+\[
+  d_H\bigl(w, (\ell(u_1), \dots, \ell(u_N))\bigr) = \#\{j \in [N] : \ell(u_j) = 0\} \ge N - 2^{r-1} \ge t + 1.
+\]
+Part~(3) with $w = (1, \dots, 1)$ gives $c_E = (-1)^{1 + |E|} = (-1)^{|E| + 1}$.
+\end{proof}
+
+\begin{remark}[Direct proof of the $C_2^3$ base case]\label{rem:c23}
+For $Q = C_2^3$, $t = 1$, and $N = 6$, Theorem~\ref{thm:fourier}(2) checks $2^3(1 + 6) = 56 < 64 = 2^6$, proving directly that every $6$-term sequence over $C_2^3$ admits a $\{\pm 1\}$-weighted integral $I_1$-identity. On six distinct nonzero elements of $\mathbb{F}_2^3$, Theorem~\ref{thm:fourier}(4) ($N = 6 = 2^2 + 1 + 1$) directly recovers the Fano plane identity of~\cite[Section~5.1]{PRT2026}: the four lines (size $3$) have weight $+1$ and the three quadruples (size $4$) have weight $-1$.
+\end{remark}
+
+\section{Universal Hamming-simplex lower bounds and exact \texorpdfstring{$\kappa_1(C_2^r; K)$}{kappa\_1(C\_2\string^r; K)}}\label{sec:hamming}
+
+We first evaluate the exact determinant of the $4t \times 4t$ integer interpolation matrix arising from the binary Hamming and simplex codes.
+
+\begin{lemma}[Exact $4t \times 4t$ simplex interpolation determinant]\label{lem:det}
+Let $m \ge 3$ and $t \ge 1$ be integers, and put $q := 2^{m - 2} \ge 2$. Consider the $4t$ triples $(a, w, y) \in \mathbb{Z}^3$ arranged in four blocks of size $t$ indexed by $k = 0, 1, \dots, t - 1$:
+\begin{align*}
+  R_0 &: (0, 0, 2k), &
+  R_1 &: (1, 2q - 2, 2k + 1), \\
+  R_2 &: (2, 2q - 2, 2k), &
+  R_3 &: (0, 2q, 2k),
+\end{align*}
+and the $4t$ integer-valued functions of $(a, w, y)$ arranged in four column blocks:
+\begin{align*}
+  C_A &: \binom{y}{j} \;\; (0 \le j \le t), &
+  C_B &: a \binom{y}{j} \;\; (0 \le j \le t - 1), \\
+  C_C &: w \binom{y}{j} \;\; (0 \le j \le t - 1), &
+  C_D &: \binom{a}{2} \binom{y}{j} \;\; (0 \le j \le t - 2),
+\end{align*}
+where $C_D$ is empty when $t = 1$. Let $M_{m, t} \in \mathbb{Z}^{4t \times 4t}$ be the matrix obtained by evaluating these $4t$ functions at the $4t$ triples. Then
+\[
+  |\det(M_{m, t})| = 2^{2t^2 + (m - 3)t + 1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write a general linear combination of the $4t$ columns as
+\[
+  F(a, w, y) = A(y) + a B(y) + w C(y) + \binom{a}{2} D(y),
+\]
+where $A, B, C, D$ are polynomials in $y$ of degrees at most $t, t - 1, t - 1, t - 2$ respectively, expressed in the binomial bases $\binom{y}{j}$.
+
+For each integer $j \ge 0$, define the rational polynomial
+\[
+  P_j(y) := 2^j \binom{y/2}{j} = \frac{1}{j!} \prod_{u=0}^{j-1} (y - 2u).
+\]
+Because both $\binom{y}{j}$ and $P_j(y)$ have degree $j$ and leading coefficient $1/j!$, for every $d \ge 0$ the change-of-basis matrix over $\mathbb{Q}$ from $\{\binom{y}{0}, \dots, \binom{y}{d}\}$ to $\{P_0(y), \dots, P_d(y)\}$ is upper triangular with all diagonal entries equal to $1$, hence has determinant $1$ (it is unitriangular over $\mathbb{Q}$, though not over $\mathbb{Z}$, which leaves the determinant invariant). In particular, for the $t \times t$ matrix $T_t := \bigl(\binom{2k}{j}\bigr)_{0 \le k, j \le t - 1}$, switching columns to $P_j(2k) = 2^j \binom{k}{j}$ gives a lower triangular matrix with diagonal entries $2^0, 2^1, \dots, 2^{t-1}$, so
+\[
+  \det(T_t) = \prod_{j=0}^{t-1} 2^j = 2^{\binom{t}{2}}.
+\]
+
+We evaluate $|\det(M_{m, t})|$ in four determinant-preserving block reduction steps.
+
+\emph{Step 1 (Eliminating $R_3$ and $C_C$).} Replace $R_3$ by $R_3' := R_3 - R_0$ (subtracting row $(0, 0, 2k)$ from $(0, 2q, 2k)$ for each $0 \le k \le t - 1$). On $R_3'$, the $A$-terms cancel and $a = 0$ annihilates $B$ and $D$, leaving $2q\, C(2k) = 2^{m-1} C(2k)$. Thus $R_3'$ is supported solely on $C_C$, where the $t \times t$ block is $2^{m-1} T_t$. Expanding along $R_3'$ removes $R_3'$ and $C_C$ with factor
+\[
+  d_1 := |\det(2^{m-1} T_t)| = 2^{(m-1)t + \binom{t}{2}}.
+\]
+
+\emph{Step 2 (Eliminating $R_0$ and $C_B$).} On the remaining $3t \times 3t$ matrix with rows $(R_0, R_1, R_2)$ and columns $(C_A, C_B, C_D)$, the evaluations are
+\[
+  R_0: A(2k), \qquad R_1: A(2k + 1) + B(2k + 1), \qquad R_2: A(2k) + 2B(2k) + D(2k).
+\]
+Replace $R_2$ by $R_2' := R_2 - R_0$, giving $2B(2k) + D(2k)$. Perform the unimodular column substitution $A = \tilde{A} - B$ (subtracting column $j$ of $C_A$ from column $j$ of $C_B$ for $0 \le j \le t - 1$), obtaining
+\[
+  R_0: \tilde{A}(2k) - B(2k), \qquad R_1: \tilde{A}(2k + 1), \qquad R_2': 2B(2k) + D(2k).
+\]
+Finally replace $R_2'$ by $R_2'' := R_2' + 2 R_0$, yielding $R_2'': 2\tilde{A}(2k) + D(2k)$. Now $C_B$ is supported only on $R_0$, with $t \times t$ block $-T_t$. Expanding along $C_B$ removes $R_0$ and $C_B$ with factor
+\[
+  d_2 := |\det(-T_t)| = 2^{\binom{t}{2}}.
+\]
+
+\emph{Step 3 (Eliminating $R_2''$, $C_D$, and the $(t-1)$-st column of $C_{\tilde{A}}$).} In the remaining $2t \times 2t$ matrix on rows $(R_1, R_2'')$ and columns $(C_{\tilde{A}}, C_D)$, apply the determinant-$1$ rational column change of basis from $\{\binom{y}{j}\}$ to $\{P_j(y)\}$ within $C_{\tilde{A}}$ ($0 \le j \le t$) and within $C_D$ ($0 \le j \le t - 2$). For each $0 \le j \le t - 2$, subtract twice the $P_j$-column of $C_D$ from the $P_j$-column of $C_{\tilde{A}}$. Since $C_D$ vanishes on $R_1$, this leaves $R_1$ unchanged and makes the $P_j$-columns of $C_{\tilde{A}}$ vanish identically on $R_2''$ for $0 \le j \le t - 2$.
+
+Moreover, at $y = 2k$ ($0 \le k \le t - 1$), the top column $P_t(2k) = 2^t \binom{k}{t} = 0$ also vanishes on $R_2''$. Thus on $R_2''$, the only nonzero columns are $P_0, \dots, P_{t-2}$ of $C_D$ (giving $2^j \binom{k}{j}$) together with $P_{t-1}$ of $C_{\tilde{A}}$ (giving $2 \cdot 2^{t-1} \binom{k}{t-1}$). These $t$ columns form a lower triangular $t \times t$ block with diagonal entries $2^0, 2^1, \dots, 2^{t-2}, 2 \cdot 2^{t-1}$ (for $t = 1$, $C_D$ is empty and this $1 \times 1$ block is $(2)$). Expanding along $R_2''$ removes $R_2''$, $C_D$, and the $P_{t-1}$-column of $C_{\tilde{A}}$ with factor
+\[
+  d_3 := 2 \prod_{j=0}^{t-1} 2^j = 2^{\binom{t}{2} + 1}.
+\]
+
+\emph{Step 4 (Evaluating the final $t \times t$ determinant on $R_1$).} The surviving $t \times t$ matrix is
+\[
+  W_t := \bigl(P_j(2k + 1)\bigr)_{0 \le k \le t - 1,\; j \in \{0, 1, \dots, t - 2, t\}}.
+\]
+Set $x_k := k + \frac{1}{2}$ for $0 \le k \le t - 1$, so $P_j(2k + 1) = 2^j \binom{x_k}{j} = \frac{2^j}{j!} (x_k)_j$, where $(x)_j := x(x - 1)\cdots(x - j + 1)$. Factoring $\frac{2^j}{j!}$ from each column yields
+\[
+  \det(W_t) = \Biggl(\prod_{j=0}^{t-2} \frac{2^j}{j!}\Biggr) \frac{2^t}{t!} \det\bigl((x_k)_j\bigr)_{0 \le k \le t - 1,\; j \in \{0, \dots, t - 2, t\}}.
+\]
+Because $(x)_j$ is monic of degree $j$ for $0 \le j \le t - 2$, elementary column operations replace $(x)_j$ by $x^j$ for $0 \le j \le t - 2$ and replace $(x)_t = x^t - \binom{t}{2} x^{t-1} + O(x^{t-2})$ by $x^t - \binom{t}{2} x^{t-1}$ without changing the determinant.
+
+For arbitrary indeterminates $x_0, \dots, x_{t-1}$ and $z$, expanding the $(t + 1) \times (t + 1)$ Vandermonde determinant $V(x_0, \dots, x_{t-1}, z) = \prod_{0 \le i < j \le t - 1}(x_j - x_i)\prod_{k=0}^{t-1}(z - x_k)$ along its last row and equating the coefficients of $z^{t-1}$ (where the cofactor sign $(-1)^{(t+1)+t} = -1$ cancels the negative sign in $-\sum_{k=0}^{t-1} x_k$) gives
+\[
+  \det\begin{pmatrix}
+    1 & x_0 & \cdots & x_0^{t-2} & x_0^t \\
+    \vdots & \vdots & \ddots & \vdots & \vdots \\
+    1 & x_{t-1} & \cdots & x_{t-1}^{t-2} & x_{t-1}^t
+  \end{pmatrix}
+  = \Biggl(\sum_{k=0}^{t-1} x_k\Biggr) \prod_{0 \le i < j \le t - 1} (x_j - x_i).
+\]
+By multilinearity in the last column, adding $c\, x_k^{t-1}$ replaces $\sum_{k=0}^{t-1} x_k$ by $c + \sum_{k=0}^{t-1} x_k$. Substituting $x_k = k + \frac{1}{2}$ and $c = -\binom{t}{2}$, we obtain
+\[
+  c + \sum_{k=0}^{t-1} \Bigl(k + \frac{1}{2}\Bigr) = -\frac{t(t-1)}{2} + \frac{t(t-1)}{2} + \frac{t}{2} = \frac{t}{2},
+\]
+and $\prod_{0 \le i < j \le t - 1} (x_j - x_i) = \prod_{0 \le i < j \le t - 1}(j - i) = \prod_{j=0}^{t-1} j!$. Therefore
+\[
+  d_4 := |\det(W_t)| = \Biggl(\prod_{j=0}^{t-2} \frac{2^j}{j!}\Biggr) \frac{2^t}{t!} \cdot \frac{t}{2} \cdot \Biggl(\prod_{j=0}^{t-1} j!\Biggr) = 2^{\binom{t-1}{2} + t - 1} \cdot \frac{t \cdot (t-1)!}{t!} = 2^{\binom{t}{2}}.
+\]
+Multiplying all four factors gives
+\[
+  |\det(M_{m, t})| = d_1 d_2 d_3 d_4 = 2^{(m-1)t + 4\binom{t}{2} + 1} = 2^{2t^2 + (m - 3)t + 1}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:hamming}
+Let $K$ be any field with $\ch(K) \neq 2$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \textup{(Universal Hamming-simplex lower bound)} For every integer $m \ge 3$, every rank $r \ge 2^m - 1 - m$, and every degree $t \ge 1$,
+\[
+  \kappa_t(C_2^r; K) \ge 2t + r + m - 1.
+\]
+\item \textup{(Exact degree-one threshold for all ranks)} For every integer $r \ge 1$, let $m(r)$ be the unique integer $m \ge 2$ satisfying $2^m - m - 1 \le r \le 2^{m+1} - m - 3$. Then
+\[
+  \kappa_1(C_2^r; K) = \min\bigl\{N \in \mathbb{Z}_{\ge 1} : 2^r(N + 1) < 2^N\bigr\} = r + m(r) + 1.
+\]
+Moreover, every sequence of length $r + m(r) + 1$ over $C_2^r$ admits an integral $I_1$-identity with weights in $\{+1, -1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~\textup{(1)}.} Put $n_m := 2^m - 1$, $k_m := 2^m - 1 - m$, and $q := 2^{m-2} \ge 2$. Let $H_m \in \mathbb{F}_2^{m \times n_m}$ be the matrix whose columns $h_1, \dots, h_{n_m}$ are all $n_m$ nonzero vectors of $\mathbb{F}_2^m$, ordered so that $h_1 = e_1$, $h_2 = e_2$, and $h_3 = e_1 + e_2$ for a basis $e_1, \dots, e_m$ of $\mathbb{F}_2^m$. The row space of $H_m$ is the $[n_m, m, 2^{m-1}]$ binary simplex code
+\[
+  \mathcal{S}_m = \bigl\{ (\ell(h_1), \dots, \ell(h_{n_m})) : \ell \in (\mathbb{F}_2^m)^* \bigr\} \subseteq \mathbb{F}_2^{n_m},
+\]
+whose nonzero codewords all have Hamming weight $2^{m-1} = 2q$. Its orthogonal complement $\mathcal{H}_m := \mathcal{S}_m^\perp$ is the $[n_m, k_m, 3]$ binary Hamming code. Choose a generator matrix $G_m \in \mathbb{F}_2^{k_m \times n_m}$ of $\mathcal{H}_m$ with columns $v_1, \dots, v_{n_m} \in \mathbb{F}_2^{k_m}$. For any $x \in \mathbb{F}_2^{n_m}$,
+\[
+  \sum_{i=1}^{n_m} x_i v_i = 0 \text{ in } \mathbb{F}_2^{k_m} \iff G_m x = 0 \iff x \in \mathcal{H}_m^\perp = \mathcal{S}_m.
+\]
+
+Form the indexed sequence $U_{m, t}$ of length $(2t - 1) + (n_m - 1) = 2t + 2^m - 3$ over $\mathbb{F}_2^{k_m}$ consisting of $2t - 1$ copies of $v_1$ together with one copy each of $v_2, \dots, v_{n_m}$. Embed $\mathbb{F}_2^{k_m} \hookrightarrow \mathbb{F}_2^r$ (possible since $r \ge k_m$) and adjoin $r - k_m$ basis vectors $f_1, \dots, f_{r - k_m}$ complementary to $\mathbb{F}_2^{k_m}$, yielding a sequence $\widetilde{U}_{m, r, t}$ over $C_2^r$ of length
+\[
+  (2t + 2^m - 3) + \bigl(r - (2^m - 1 - m)\bigr) = 2t + r + m - 2.
+\]
+No zero-sum subsequence of $\widetilde{U}_{m, r, t}$ uses any $f_i$, so a degree-$t$ separator for $U_{m, t}$ extends directly (ignoring the $f_i$-coordinates) to a degree-$t$ separator for $\widetilde{U}_{m, r, t}$.
+
+We classify all zero-sum subsequences $E$ of $U_{m, t}$ (including $E = \emptyset$). Label the Boolean variables of $U_{m, t}$ by $y_1, \dots, y_{2t-1}$ (for the copies of $v_1$), $z_2, z_3$ (for $v_2, v_3$), and $z_4, \dots, z_{n_m}$ (for $v_4, \dots, v_{n_m}$). On any indicator vector $1_E$, define
+\[
+  y := \sum_{j=1}^{2t-1} y_j \in \{0, \dots, 2t - 1\}, \qquad a := z_2 + z_3 \in \{0, 1, 2\}, \qquad w := \sum_{i=4}^{n_m} z_i.
+\]
+Setting $x_1 := y \bmod 2 \in \mathbb{F}_2$ and $x_i := z_i \in \mathbb{F}_2$ ($2 \le i \le n_m$), $E$ sums to $0$ in $\mathbb{F}_2^{k_m}$ if and only if $(x_1, \dots, x_{n_m}) = (\ell(h_1), \dots, \ell(h_{n_m}))$ for some $\ell \in (\mathbb{F}_2^m)^*$. There are four exhaustive cases for $\ell$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\ell = 0$: $x_1 = 0$ ($y = 2k$, $0 \le k \le t - 1$), $a = 0$, $w = 0$. Here $k = 0$ gives $E = \emptyset$ and $1 \le k \le t - 1$ gives nonempty zero sets with $(a, w, y) = (0, 0, 2k)$.
+\item $\ell(e_1) = 1$: $x_1 = 1$ ($y = 2k + 1$, $0 \le k \le t - 1$). Since $h_2 = e_2$ and $h_3 = e_1 + e_2$, $\ell(h_2) + \ell(h_3) = \ell(e_1) = 1$ in $\mathbb{F}_2$, so $a = 1$ and $w = 2q - x_1 - a = 2q - 2$. Thus $(a, w, y) = (1, 2q - 2, 2k + 1)$.
+\item $\ell(e_1) = 0$ and $\ell(e_2) = 1$: $x_1 = 0$ ($y = 2k$, $0 \le k \le t - 1$), $\ell(h_2) = \ell(h_3) = 1$ so $a = 2$, and $w = 2q - 2$. Thus $(a, w, y) = (2, 2q - 2, 2k)$.
+\item $\ell(e_1) = \ell(e_2) = 0$ and $\ell \neq 0$ (which exists since $m \ge 3$): $x_1 = 0$ ($y = 2k$, $0 \le k \le t - 1$), $a = 0$, and $w = 2q$. Thus $(a, w, y) = (0, 2q, 2k)$.
+\end{enumerate}
+
+Let $s_j(y) := \sum_{1 \le i_1 < \cdots < i_j \le 2t - 1} y_{i_1} \cdots y_{i_j}$, so $s_j(y) = \binom{y}{j}$ and $z_2 z_3 = \binom{a}{2}$ on Boolean inputs. Consider the $4t$ multilinear polynomials of degree at most $t$:
+\[
+  s_j(y)\; (0 \le j \le t), \qquad a\, s_j(y)\; (0 \le j \le t - 1), \qquad w\, s_j(y)\; (0 \le j \le t - 1), \qquad z_2 z_3\, s_j(y)\; (0 \le j \le t - 2).
+\]
+Their evaluations on the $4t$ triples $(a, w, y)$ from Cases~(i)--(iv) form precisely the matrix $M_{m, t}$ of Lemma~\ref{lem:det}. Since $|\det(M_{m, t})| = 2^{2t^2 + (m - 3)t + 1}$ is a power of $2$, $M_{m, t}$ is invertible over $\mathbb{Z}[1/2]$ and hence over every field $K$ with $\ch(K) \neq 2$. Solving $M_{m, t}\theta = (1, 0, \dots, 0)^T$ yields a polynomial $P$ of degree at most $t$ over $K$ satisfying $P(0) = 1$ and $P(1_E) = 0$ for all $E \in Z(U_{m, t})$. Thus $\kappa_t(C_2^r; K) \ge |\widetilde{U}_{m, r, t}| + 1 = 2t + r + m - 1$.
+
+\emph{Part~\textup{(2)}.} The intervals $I_m := [2^m - m - 1,\, 2^{m+1} - m - 3]$ ($m \ge 2$) partition $\mathbb{Z}_{\ge 1}$, so $m := m(r) \ge 2$ is uniquely defined. Put $N_r := r + m + 1$.
+
+For the upper bound and integrality, $r \le 2^{m+1} - m - 3$ implies $N_r + 1 = r + m + 2 \le 2^{m+1} - 1 < 2^{m+1} = 2^{N_r - r}$, i.e., $2^r(N_r + 1) < 2^{N_r}$. By Theorem~\ref{thm:fourier}(2) and~(3) with $t = 1$, every sequence of length $N_r$ over $C_2^r$ admits an integral $I_1$-identity with weights in $\{+1, -1\}$, so $\kappa_1(C_2^r; K) \le N_r$. Moreover, $f(N) := 2^{N - r} - (N + 1)$ is negative for $N \le r$ and nondecreasing for $N \ge r$, while $r \ge 2^m - m - 1$ gives $f(N_r - 1) = 2^m - (r + m + 1) \le 0$. Hence $N_r = \min\{N \ge 1 : 2^r(N + 1) < 2^N\}$.
+
+For the lower bound, when $r \ge 4$ (so $m \ge 3$), Part~(1) at $t = 1$ gives $\kappa_1(C_2^r; K) \ge 2(1) + r + m - 1 = r + m + 1 = N_r$. When $1 \le r \le 3$ (so $m = 2$), Theorem~\ref{thm:charp}(4) gives $\kappa_1(C_2^r; K) \ge 2(1) + D^*(C_2^r) = r + 3 = r + m + 1 = N_r$ (which corresponds to the $m = 2$ case of the construction, three copies of $e_r$ plus $r - 1$ independent generators, with separator $1 - \frac{1}{2}(z_1 + z_2 + z_3)$). Thus $\kappa_1(C_2^r; K) = N_r$.
+\end{proof}
+
+\begin{remark}[Exponential reduction relative to $D_2(C_2^r)$]\label{rem:plagne}
+For the $2$-wise Davenport constant $D_2(C_2^r)$ (the least length guaranteeing two disjoint nonempty zero-sum subsequences), Plagne and Schmid~\cite[Theorem~1]{PS2011} (generalizing Koml\'os for the lower bound and Katona and Srivastava~\cite{KS1983} for the upper bound) proved that $1.261\,r \le D_2(C_2^r) \le 1.396\,r$ for all sufficiently large $r$, giving a linear excess $\Theta(r)$ above $D(C_2^r) = r + 1$. Theorem~\ref{thm:hamming}(2) shows that signed degree-$1$ incidence identities drop this excess exponentially to $\kappa_1(C_2^r; K) - (r + 1) = m(r) = \lfloor \log_2 r \rfloor + O(1)$.
+\end{remark}
+
+\section{Complete rank-four hierarchy for \texorpdfstring{$C_2^4$}{C\_2\string^4} and sharp Davenport bounds}\label{sec:c24}
+
+\begin{theorem}\label{thm:c24}
+Define $L_4(0) := 5$ and $L_4(t) := 2t + 6$ for every integer $t \ge 1$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Every indexed sequence of length $L_4(t)$ over $C_2^4$ admits an integral $I_t$-identity.
+\item For every field $K$ and every integer $t \ge 0$,
+\[
+  \kappa_0(C_2^4; K) = 5, \qquad
+  \kappa_t(C_2^4; K) =
+  \begin{cases}
+    2t + 6 & \text{if } \ch(K) \neq 2 \text{ and } t \ge 1, \\
+    t + 5  & \text{if } \ch(K) = 2.
+  \end{cases}
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~\textup{(1)}.} We induct on $t \ge 0$.
+\begin{itemize}
+\item $t = 0$ ($N = 5$): Since $D(C_2^4) = 5$ (or by Theorem~\ref{thm:fourier}(2), $16 < 32$), every $5$-term sequence over $C_2^4$ has a nonempty zero set, yielding an integral $I_0$-identity.
+\item $t = 1$ ($N = 8$): By Theorem~\ref{thm:fourier}(2), $16(1 + 8) = 144 < 256 = 2^8$.
+\item $t = 2$ ($N = 10$): By Theorem~\ref{thm:fourier}(2), $16\bigl(1 + 10 + \binom{10}{2}\bigr) = 16 \cdot 56 = 896 < 1024 = 2^{10}$.
+\item $t \ge 3$ ($N = 2t + 6$): Assume the claim holds for $t - 1 \ge 2$, and let $U$ have length $2t + 6$ over $C_2^4$. If $U$ contains a nonempty zero set $B$ with $|B| \le 2$, deleting $B$ leaves at least $(2t + 6) - 2 = L_4(t - 1)$ terms; by Lemma~\ref{lem:prelim}(4) and the induction hypothesis, the remainder admits an integral $I_{t-1}$-identity, which Lemma~\ref{lem:prelim}(2) lifts to an integral $I_t$-identity on $U$. Otherwise $U$ is short-zero-free of length $N = 2t + 6 \ge t + 9 = 2^{4-1} + t + 1$ (since $t \ge 3$), so Theorem~\ref{thm:fourier}(4) yields the integral $I_t$-identity $c_E = (-1)^{|E|+1}$.
+\end{itemize}
+
+\emph{Part~\textup{(2)}.} For $t = 0$, $\kappa_0(C_2^4; K) = D(C_2^4) = 5$. Because the moment system~\eqref{eq:It-def} has $\{0, 1\}$-entries, $\kappa_t(G; K)$ depends only on the prime subfield of $K$. For $\ch(K) = 2$, Theorem~\ref{thm:charp}(2) gives $\kappa_t(C_2^4; \mathbb{F}_2) = t + 5$. For $\ch(K) \neq 2$ and $t \ge 1$, Part~(1) gives $\kappa_t(C_2^4; K) \le 2t + 6$, while Theorem~\ref{thm:hamming}(1) with $m = 3$ and $r = 4$ gives $\kappa_t(C_2^4; K) \ge 2t + 6$.
+\end{proof}
+
+\begin{corollary}\label{cor:c24}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every nontrivial finite abelian odd $p$-group $H$,
+\[
+  D(C_2^4 \oplus H) \le 2D(H) + 4.
+\]
+\item For every odd prime $p$ and all integers $0 \le a \le b \le c \le d$ with $d \ge 1$, let $G := C_{2p^a} \oplus C_{2p^b} \oplus C_{2p^c} \oplus C_{2p^d}$. Then
+\[
+  D^*(G) \le D(G) \le 2(p^a + p^b + p^c + p^d) - 2 = D^*(G) + 1.
+\]
+In particular, for every odd prime power $p^a \ge 3$, $8p^a - 3 \le D(C_{2p^a}^4) \le 8p^a - 2$ (for example, $21 \le D(C_6^4) \le 22$ and $37 \le D(C_{10}^4) \le 38$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Since $H$ is a nontrivial odd $p$-group, $D(H) - 1 \ge p - 1 \ge 2$. Combining Theorem~\ref{thm:c24}(1) with the transfer principle~\cite[Theorem~A]{PRT2026} gives
+\[
+  D(C_2^4 \oplus H) \le L_4(D(H) - 1) = 2(D(H) - 1) + 6 = 2D(H) + 4.
+\]
+For Part~(2), set $H := C_{p^a} \oplus C_{p^b} \oplus C_{p^c} \oplus C_{p^d}$ (allowing trivial factors $C_1$ when an exponent is $0$). Since $p$ is odd, $C_2^4 \oplus H \cong G$ by the Chinese remainder theorem, and Olson's theorem~\cite{Olson1969} gives $D(H) = p^a + p^b + p^c + p^d - 3$. Substituting into Part~(1) yields
+\[
+  D(G) \le 2(p^a + p^b + p^c + p^d - 3) + 4 = 2(p^a + p^b + p^c + p^d) - 2 = D^*(G) + 1,
+\]
+as $D^*(G) = 1 + \sum_{x \in \{a, b, c, d\}}(2p^x - 1) = 2(p^a + p^b + p^c + p^d) - 3$.
+\end{proof}
+
+\begin{remark}[Comparison with classical and $k$-wise disjoint-blocks bounds]\label{rem:c24-compare}
+For any finite abelian group $Q$, the $k$-wise Davenport constant $D_k(Q)$ yields the disjoint-blocks bound $D(Q \oplus H) \le D_{D(H)}(Q)$ (Delorme, Ordaz, and Quiroz~\cite{DOQ2001}; Freeze and Schmid~\cite[Theorem~3.6]{FS2010}). For $Q = C_2^4$ and any nontrivial odd $p$-group $H$, write $G := C_2^4 \oplus H$; note that $D^*(G) = 2D(H) + 3$ holds whenever $\rank(H) \le 4$.
+\begin{itemize}
+\item The classical short-block bound~\cite[Eq.~(1.2)]{PRT2026} uses $\eta(C_2^4) = 16$ to give $D(G) \le 2D(H) + 14$ (equal to $D^*(G) + 11$ when $\rank(H) \le 4$; extracting $D(H) - 1$ short blocks and one arbitrary zero sum gives $2D(H) + 12 = D^*(G) + 9$).
+\item Freeze and Schmid~\cite[Theorem~7.9]{FS2010} determined $D_k(C_2^4)$ completely: $D_1(C_2^4) = 5$, $D_2(C_2^4) = 8$, and $D_k(C_2^4) = 2k + 5$ for all $k \ge 3$. Since $D(H) \ge 3$, this gives $D(G) \le 2D(H) + 5$ (equal to $D^*(G) + 2$ when $\rank(H) \le 4$).
+\item Corollary~\ref{cor:c24} gives $D(G) \le 2D(H) + 4$ (equal to $D^*(G) + 1$ when $\rank(H) \le 4$), strictly improving the exact $k$-wise disjoint-blocks bound for every nontrivial odd $p$-group $H$ (reflecting $\kappa_t(C_2^4; K) = 2t + 6 < 2t + 7 = D_{t+1}(C_2^4)$ for all $t \ge 2$). Note that for odd $n$, Baayen~\cite{Baayen1969} already proved $D(C_2^3 \oplus C_{2n}) = 2n + 3 = D^*(C_2^3 \oplus C_{2n})$ (the single-odd-factor case $a = b = c = 0$). Corollary~\ref{cor:c24}(2) applies uniformly to all multi-component rank-four groups $C_{2p^a} \oplus C_{2p^b} \oplus C_{2p^c} \oplus C_{2p^d}$ with at least two nontrivial odd prime-power factors ($c \ge 1$), and Theorem~\ref{thm:c24}(2) shows that $+1$ is the exact limit of the degree-$t$ incidence transfer method from $Q = C_2^4$.
+\end{itemize}
+\end{remark}
+
+\section{General rank-\texorpdfstring{$r$}{r} integral hierarchy for \texorpdfstring{$C_2^r$}{C\_2\string^r} and square-root bound}\label{sec:general-r}
+
+\begin{lemma}[Monotonicity of the central binomial tail]\label{lem:binom-mono}
+For all integers $c \ge 2$ and $t \ge 0$, setting $N := 2t + c$,
+\[
+  \frac{1}{2^{N + 2}} \sum_{k=0}^{t + 1} \binom{N + 2}{k} - \frac{1}{2^N} \sum_{k=0}^{t} \binom{N}{k}
+  = \frac{1}{2^{N + 2}} \left[\binom{N}{t + 1} - \binom{N}{t}\right] > 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Applying Pascal's identity twice gives $\binom{N + 2}{k} = \binom{N}{k} + 2\binom{N}{k - 1} + \binom{N}{k - 2}$ (with $\binom{N}{j} = 0$ for $j < 0$). Summing over $0 \le k \le t + 1$ gives
+\[
+  \sum_{k=0}^{t + 1} \binom{N + 2}{k} = 4\sum_{k=0}^{t} \binom{N}{k} + \binom{N}{t + 1} - \binom{N}{t},
+\]
+and dividing by $2^{N + 2}$ yields the stated identity. Since $c \ge 2$ and $N = 2t + c$,
+\[
+  \binom{N}{t + 1} - \binom{N}{t} = \binom{N}{t} \left(\frac{N - t}{t + 1} - 1\right) = \binom{N}{t} \frac{c - 1}{t + 1} > 0. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}\label{thm:general-r}
+For each integer $r \ge 2$, let $c_r$ denote the least integer $c \ge r + 1$ such that either $c \ge 2^{r-1}$, or (putting $t^* := 2^{r-1} - c \ge 1$)
+\begin{equation}\label{eq:cr-def}
+  2^r \sum_{k=0}^{t^*} \binom{2^r - c}{k} < 2^{2^r - c}.
+\end{equation}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every integer $t \ge 1$, every indexed sequence of length $2t + c_r$ over $C_2^r$ admits an integral $I_t$-identity.
+\item For every integer $r \ge 2$,
+\[
+  c_r \le \bigl\lceil \sqrt{(2 \ln 2)\, r} \cdot 2^{r/2} \bigr\rceil.
+\]
+\item For every integer $r \ge 2$ and every nontrivial finite abelian odd $p$-group $H$,
+\[
+  D(C_2^r \oplus H) \le 2(D(H) - 1) + c_r \le 2(D(H) - 1) + \bigl\lceil \sqrt{(2 \ln 2)\, r} \cdot 2^{r/2} \bigr\rceil.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~\textup{(1)}.} Set $L_r(0) := r + 1 = D(C_2^r)$ and $L_r(t) := 2t + c_r$ for $t \ge 1$. Note that $L_r(1) - 2 = c_r \ge r + 1 = L_r(0)$, and $L_r(t) - 2 = L_r(t - 1)$ for all $t \ge 2$. We induct on $t \ge 0$. The base case $t = 0$ is Olson's theorem $D(C_2^r) = r + 1$~\cite{Olson1969}. Let $t \ge 1$ and let $U$ have length $2t + c_r$ over $C_2^r$.
+\begin{itemize}
+\item \emph{Case 1: $1 \le t \le 2^{r-1} - c_r$.} Put $t^* := 2^{r-1} - c_r \ge t \ge 1$, so $2t^* + c_r = 2^r - c_r$ and~\eqref{eq:cr-def} holds for $c = c_r$. Because $c_r \ge r + 1 \ge 3$, Lemma~\ref{lem:binom-mono} implies that $2^{-(2s + c_r)} \sum_{k=0}^{s} \binom{2s + c_r}{k}$ is strictly increasing in $s \ge 0$. Hence
+\[
+  \frac{2^r}{2^{2t + c_r}} \sum_{k=0}^{t} \binom{2t + c_r}{k}
+  \le \frac{2^r}{2^{2t^* + c_r}} \sum_{k=0}^{t^*} \binom{2t^* + c_r}{k} < 1,
+\]
+and Theorem~\ref{thm:fourier}(2) yields an integral $I_t$-identity for $U$.
+\item \emph{Case 2: $t \ge 2^{r-1} + 1 - c_r$.} If $U$ contains a nonempty zero set $B$ with $|B| \le 2$, deleting $B$ leaves at least $L_r(t) - 2 \ge L_r(t - 1)$ terms; by Lemma~\ref{lem:prelim}(4) and the induction hypothesis, the remainder admits an integral $I_{t-1}$-identity, which Lemma~\ref{lem:prelim}(2) lifts to $U$. Otherwise $U$ is short-zero-free of length $N = 2t + c_r \ge 2^{r-1} + t + 1$, and Theorem~\ref{thm:fourier}(4) supplies the integral $I_t$-identity $c_E = (-1)^{|E|+1}$.
+\end{itemize}
+
+\emph{Part~\textup{(2)}.} Put $B_r := \bigl\lceil \sqrt{(2 \ln 2)\, r} \cdot 2^{r/2} \bigr\rceil$. First, $B_r \ge r + 1$ for all $r \ge 2$: for $r = 2$, $16\ln 2 > 11 > 9 = 3^2$; for $r = 3$, $48\ln 2 > 33 > 16 = 4^2$; and for $r \ge 4$, $2^r \ge r + 3$, whence $(2\ln 2) r 2^r > r(r + 3) = (r + 1)^2 + (r - 1) > (r + 1)^2$.
+
+If $B_r \ge 2^{r-1}$, then $c_r \le B_r$ holds by definition. Assume $B_r < 2^{r-1}$ and put $t^* := 2^{r-1} - B_r \ge 1$ and $N := 2t^* + B_r = 2^r - B_r < 2^r$. From termwise Taylor comparison ($(2n)! \ge 2^n n!$) we have $\cosh(x) \le e^{x^2 / 2}$ for all $x \in \mathbb{R}$. For any $\lambda > 0$,
+\[
+  \sum_{k=0}^{t^*} \binom{N}{k}
+  \le \sum_{k=0}^{N} \binom{N}{k} e^{\lambda(t^* - k)}
+  = e^{\lambda t^*} (1 + e^{-\lambda})^N
+  = 2^N e^{-\lambda B_r / 2} \cosh^N(\lambda / 2)
+  \le 2^N \exp\!\left(-\frac{\lambda B_r}{2} + \frac{N \lambda^2}{8}\right).
+\]
+Choosing $\lambda := 2B_r / N > 0$ gives $\sum_{k=0}^{t^*} \binom{N}{k} \le 2^N \exp\bigl(-B_r^2 / (2N)\bigr)$. Because $N = 2^r - B_r < 2^r$ and $B_r^2 \ge (2 \ln 2)\, r \cdot 2^r$, we obtain
+\[
+  \frac{B_r^2}{2N} > \frac{B_r^2}{2^{r + 1}} \ge r \ln 2,
+\]
+so $2^r \sum_{k=0}^{t^*} \binom{N}{k} < 2^{N + r} e^{-r \ln 2} = 2^N$. Thus $c = B_r$ satisfies~\eqref{eq:cr-def}, proving $c_r \le B_r$.
+
+\emph{Part~\textup{(3)}.} Since $H$ is a nontrivial odd $p$-group, $D(H) - 1 \ge 2 \ge 1$. Combining Parts~(1) and~(2) with~\cite[Theorem~A]{PRT2026} yields $D(C_2^r \oplus H) \le 2(D(H) - 1) + c_r \le 2(D(H) - 1) + B_r$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact values of $c_r$ ($2 \le r \le 12$) compared with $D(C_2^r) = r + 1$, the classical short-block constant $\eta(C_2^r) = 2^r$, the Freeze--Schmid disjoint-blocks lower bound $\lceil (2^r - 1)/3 \rceil$~\cite[Theorem~7.14]{FS2010}, and the analytical bound $B_r = \lceil \sqrt{(2\ln 2)r}\, 2^{r/2}\rceil$. When $G = C_2^r \oplus H$ with an odd $p$-group $H$ of $\rank(H) \le r$, Theorem~\ref{thm:general-r}(3) gives $D(G) \le D^*(G) + (c_r - (r + 1))$.}
+\label{tab:cr}
+\smallskip
+\begin{tabular}{rrrrrrr}
+\toprule
+Rank $r$ & $D(C_2^r)$ & $\eta(C_2^r) = 2^r$ & $\lceil (2^r - 1)/3 \rceil$ & Exact $c_r$ & Bound $B_r$ & Excess $c_r - D(C_2^r)$ \\
+\midrule
+2  &  3 &    4 &    1 &   3 &   4 &   $0$ \\
+3  &  4 &    8 &    3 &   4 &   6 &   $0$ \\
+4  &  5 &   16 &    5 &   6 &  10 &  $+1$ \\
+5  &  6 &   32 &   11 &  10 &  15 &  $+4$ \\
+6  &  7 &   64 &   21 &  16 &  24 &  $+9$ \\
+7  &  8 &  128 &   43 &  26 &  36 & $+18$ \\
+8  &  9 &  256 &   85 &  41 &  54 & $+32$ \\
+9  & 10 &  512 &  171 &  63 &  80 & $+53$ \\
+10 & 11 & 1024 &  341 &  96 & 120 & $+85$ \\
+11 & 12 & 2048 &  683 & 145 & 177 & $+133$ \\
+12 & 13 & 4096 & 1365 & 219 & 262 & $+206$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cr} compares the exact constants $c_r$ for $2 \le r \le 12$ against the classical and disjoint-blocks benchmarks. For $r \in \{2, 3, 4\}$, $c_r$ achieves the exact threshold $\kappa_t(C_2^r; K) = 2t + c_r$ ($t \ge 1$, $\ch(K) \neq 2$). In higher ranks, Freeze and Schmid~\cite[Theorem~7.14]{FS2010} proved that the $k$-wise disjoint-blocks constant satisfies $D_k(C_2^r) = 2k + D_0(C_2^r)$ for all sufficiently large $k$, with the exponential lower bound $D_0(C_2^r) \ge \lceil (2^r - 1)/3 \rceil$. Theorem~\ref{thm:general-r} reduces this $\Omega(2^r)$ additive barrier exponentially to $c_r - 2 \le O(\sqrt{r}\, 2^{r/2})$.
+
+Already in rank $r = 5$, Freeze and Schmid~\cite[Theorem~7.10]{FS2010} proved $D_0(C_2^5) = 11$ with $D_k(C_2^5) = 2k + 11$ for all $k \ge 10$, together with the individual values $D_1 = 6$, $D_2 = 10$, $D_3 = 13$, $D_4 = 16$, $D_5 = 19$, $D_6 = 21$, $D_7 = 23$, $D_8 = 26$, and $D_9 = 28$. Theorem~\ref{thm:general-r}(3) gives $D(C_2^5 \oplus H) \le 2D(H) + 8$ (equal to $D^*(G) + 4$ whenever $G = C_2^5 \oplus H$ with $\rank(H) \le 5$), which strictly improves $D_{D(H)}(C_2^5)$ for every odd $p$-group $H$ with $D(H) \ge 5$, and saves $3$ terms ($D^*(G) + 4$ versus $D^*(G) + 7$ for $\rank(H) \le 5$) whenever $D(H) \ge 10$. At degree $t = 1$, Theorem~\ref{thm:hamming}(2) gives $\kappa_1(C_2^5; K) = 9 < 10 = D_2(C_2^5)$. At $r = 12$, Theorem~\ref{thm:general-r}(3) gives additive constant $c_{12} - 2 = 217$, compared with $D_0(C_2^{12}) \ge 1365$ and $\eta(C_2^{12}) = 4096$.
+
+\section{Open questions and reproducibility}\label{sec:open}
+
+We record three natural directions left open by the present results.
+
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=*]
+\item \textbf{Higher-degree thresholds in rank $r \ge 5$.} Theorem~\ref{thm:hamming} determines $\kappa_1(C_2^r; K)$ exactly for every $r \ge 1$ and establishes $\kappa_t(C_2^r; K) \ge 2t + r + m(r) - 1$ for all $t \ge 1$ ($\ch(K) \neq 2$), while Theorem~\ref{thm:general-r} yields $\kappa_t(C_2^r; K) \le 2t + c_r$. Narrowing the gap between $r + m(r) - 1$ and $c_r$ for $r \ge 5$ (beginning with $r = 5$, where $2t + 7 \le \kappa_t(C_2^5; K) \le 2t + 10$ for $t \ge 2$) remains open.
+\item \textbf{Exactness of $D(C_{2p^a}^4)$.} Corollary~\ref{cor:c24} pins down $D(C_{2p^a}^4) \in \{8p^a - 3, 8p^a - 2\}$ for every odd prime power $p^a$. Because Theorem~\ref{thm:c24}(2) shows that $\kappa_t(C_2^4; K) = 2t + 6$ is sharp in characteristic $\neq 2$, deciding whether $D(C_6^4)$ equals $21$ or $22$ via transfer from the quotient $Q = C_2^4$ requires exploiting structure of the $C_3^4$ indicator polynomial beyond its total degree. Note that the reverse characteristic-$2$ transfer from $Q = C_3^4$ with $H = C_2^4$ is not ruled out by Theorem~\ref{thm:charp}(4), which gives only $\kappa_4(C_3^4; \mathbb{F}_2) \ge 21 = D^*(C_6^4)$.
+\item \textbf{Rank-three quotients $C_5^3$ and $C_6^3$.} As noted in Remark~\ref{rem:multiprime}, characteristic-$p$ transfer does not compose across distinct primes, and the sphere-packing bound~\eqref{eq:sphere-packing} overshoots the sharp rank-three targets $L_m(t) = m(t + 3) - 2$ when $m \ge 3$ (for example, $N = 14$ versus $10$ for $C_3^3, t = 1$, and $N = 32$ versus $18$ for $C_5^3, t = 1$). Constructing integral hierarchies for $C_5^3$ and $C_6^3$ remains an open problem.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Computational reproducibility.}
+Although every proof in Sections~\ref{sec:charp}--\ref{sec:general-r} is purely algebraic and computer-free, the bundled standalone Python script \texttt{verify\_davenport\_incidence.py} (Python~3.10+ standard library only; zero floating-point literals, zero \texttt{ast.Div} operators, zero \texttt{assert} statements) independently checks finite instances of all five theorems using exact integer and rational arithmetic:
+\begin{itemize}
+\item Theorem~\ref{thm:charp}: a toy instance of iterated $\mathbb{F}_2$-transfer on $C_3 \oplus C_2$; exhaustive verification of $\kappa_t(H; \mathbb{F}_p) = D(H) + t$ for $(H, p) \in \{(C_2^2, 2), (C_4, 2), (C_3, 3)\}$ and $t \in \{0, 1, 2\}$; and the binomial determinant $m^{t(t+1)/2}$ for $m \in \{4, 6, 8\}$ and $0 \le t \le 5$.
+\item Theorem~\ref{thm:fourier}: explicit cyclotomic-Fourier integral $I_1$-identities on $C_3^3$ ($N = 10$) and $C_4$ ($N = 8$), plus exact sphere-packing inequalities for $C_2^3$ and $C_2^4$.
+\item Lemma~\ref{lem:det} and Theorem~\ref{thm:hamming}: the $4$-state simplex partition, exact determinants $|\det(M_{m, t})| = 2^{2t^2 + (m-3)t + 1}$ and $\mathbb{Z}[1/2]$-solutions for $3 \le m \le 6$ and $1 \le t \le 5$, direct group-sum separator verification over all $2^N$ subsets of $U_{3, 1}, U_{3, 2}, U_{3, 3}$ and $U_{4, 1}$ ($32{,}768$ subsets over $\mathbb{F}_2^{11}$), and $\kappa_1(C_2^r; K)$ for $1 \le r \le 100$.
+\item Theorem~\ref{thm:c24}: exhaustive explicit $\{\pm 1\}$-weighted integral $I_t$-identities on all $6, 4, 2, 1$ short-zero-free $\operatorname{GL}_4(\mathbb{F}_2)$-orbits at $(N, t) \in \{(8, 1), (10, 2), (12, 3), (13, 4)\}$, plus concrete short-zero lifting (Lemma~\ref{lem:prelim}(2)) at $N = 12, t = 3$ for both $|B| = 2$ and $|B| = 1$.
+\item Lemma~\ref{lem:binom-mono} and Theorem~\ref{thm:general-r}: the Pascal monotonicity identity for $2 \le c \le 9$, $0 \le t \le 9$, and exact minimality and bracketing of $c_r \le B_r$ for $2 \le r \le 12$ (Table~\ref{tab:cr}).
+\end{itemize}
+Under \texttt{prlimit -{-}as=235000000}, the script completes in $0.71\,\mathrm{s}$ ($15.3\,\mathrm{MB}$ peak RSS) with byte-identical output under normal and \texttt{-O} execution:
+\begin{quote}\small\ttfamily
+\noindent\textrm{Script SHA-256:} e276b866ab33570c506386a341e46210\allowbreak f3a82d7b5709318f7d932f44b9880aac\\
+\noindent\textrm{Stdout SHA-256:} ee81950188f2f3c3bdbc58acc1d4d8d9\allowbreak a147a6636203e79dbb93938d63d8fc03
+\end{quote}
+
+\begin{thebibliography}{99}
+
+\bibitem{Baayen1969}
+P.~C.~Baayen, \emph{$(C_2 \oplus C_2 \oplus C_2 \oplus C_{2n})!$}, Report ZW~1969-006, Mathematisch Centrum, Amsterdam, 1969.
+
+\bibitem{DOQ2001}
+C.~Delorme, O.~Ordaz, and D.~Quiroz, \emph{Some remarks on Davenport constant}, Discrete Math. \textbf{237} (2001), 119--128.
+
+\bibitem{FS2010}
+M.~Freeze and W.~A.~Schmid, \emph{Remarks on a generalization of the Davenport constant}, Discrete Math. \textbf{310} (2010), 3373--3389.
+
+\bibitem{GS1992}
+A.~Geroldinger and R.~Schneider, \emph{On Davenport's constant}, J. Combin. Theory Ser.~A \textbf{61} (1992), 147--152.
+
+\bibitem{KS1983}
+G.~Katona and J.~Srivastava, \emph{Minimal $2$-coverings of a finite affine space based on $\mathrm{GF}(2)$}, J. Statist. Plann. Inference \textbf{8} (1983), 375--388.
+
+\bibitem{Mazur1992}
+M.~Mazur, \emph{A note on the growth of Davenport's constant}, Manuscripta Math. \textbf{74} (1992), 229--235.
+
+\bibitem{Olson1969}
+J.~E.~Olson, \emph{A combinatorial problem on finite Abelian groups. I, II}, J. Number Theory \textbf{1} (1969), 8--10 and 195--199.
+
+\bibitem{PS2011}
+A.~Plagne and W.~A.~Schmid, \emph{An application of coding theory to estimating Davenport constants}, Des. Codes Cryptogr. \textbf{61} (2011), 105--118.
+
+\bibitem{PRT2026}
+C.~G.~Pop, G.~C.~Rad, and G.~C.~\c{T}urca\c{s}, \emph{Integral zero-sum incidence identities and Davenport constants in rank three}, preprint (15 November 2026), \href{https://arxiv.org/abs/2611.20197}{arXiv:2611.20197v1}.
+
+\bibitem{vEBK1969}
+P.~van Emde Boas and D.~Kruyswijk, \emph{A combinatorial problem on finite abelian groups. III}, Report ZW~1969-008, Mathematisch Centrum, Amsterdam, 1969.
+
+\end{thebibliography}
+
+\end{document}

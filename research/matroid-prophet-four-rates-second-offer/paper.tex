@@ -1,0 +1,397 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\OPT}{OPT}
+\DeclareMathOperator{\TV}{TV}
+
+\hypersetup{
+  pdftitle={Four Sampling Rates and a Second Exchange Offer for Matroid Prophets},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={matroid prophet inequality, prophet secretary, online algorithms, optimal stopping, Brualdi exchange, Bernstein polynomials}
+}
+
+\title[Four Sampling Rates and a Second Exchange Offer]{Four Sampling Rates and a Second Exchange Offer for Matroid Prophets}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{18 December 2026}
+
+\subjclass[2020]{Primary 68W27, 60G40; Secondary 05B35, 91B03}
+\keywords{matroid prophet inequality, prophet secretary, online algorithms, optimal stopping, Brualdi exchange, Bernstein polynomials}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every scalar inequality, Bernstein polynomial certificate, Taylor remainder bound, and finite exchange diagnostic is checked without floating-point arithmetic by the bundled standalone Python script \texttt{verify\_matroid\_prophet.py}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish improved competitive guarantees for every finite matroid in both the identically distributed matroid prophet problem and the general non-identical matroid prophet-secretary problem. First, for independent identically distributed nonnegative weights arriving in any fixed hidden order (or uniform random order), we introduce a signed four-rate rank potential $P_J(v) = \sum_{j=1}^{4} w_j R_J(t_j v)$ with negative intermediate weights. Using the biased edge-isoperimetric monotonicity of nonspan probabilities and an integral-indicator representation across the quantile cutoff, we reduce the band-by-band drift comparison to $35$ exact polynomial inequalities certified in Bernstein form, obtaining a competitive ratio of $125/183 \approx 0.683060$ in the ideal model and $0.68306$ in worst-case polynomial time for explicit finite rational laws (improving the previous $0.676741$ bound). Second, for arbitrary independent nonnegative weights arriving in uniform random order, we augment the virtual-basis exchange continuation with a second exchange offer during the final arrival window $[1 - \delta, 1]$ that draws an independent value for surviving reference pairs and directly monetizes the overlap mass $H$. Coupled with a one-sided scale search and polynomial-time sampling and rounding, this yields a competitive ratio of $0.632508$ in the ideal model and $0.632507 > 1 - 1/e + 3.864 \times 10^{-4}$ in worst-case polynomial time, enlarging the additive margin above $1 - 1/e$ by more than a factor of $338$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $M$ be a known finite matroid on $N$ ground elements (labels). Each arriving label reveals a nonnegative random weight and requires an immediate, irrevocable accept-or-reject decision subject to maintaining an independent accepted set. Write $F_0 := \mathbb{E}[\OPT(M, X)]$ for the expected maximum weight of an independent set under independent known laws with $F_0 < \infty$.
+
+Kleinberg and Weinberg~\cite{KW2012} established the tight $1/2$-competitive prophet inequality for arbitrary matroids in adversarial fixed arrival order, while Ehsani, Hajiaghayi, Kesselheim, and Singla~\cite{EHKS2018} obtained $(1 - 1/e)$-competitive policies in uniform random order (the matroid prophet-secretary problem). In the single-choice identically distributed setting, Correa, Foncea, Hoeksma, Oosterwijk, and Vredeveld~\cite{CFHOV2021} achieved the optimal limiting constant. Recently, Esfandiari and Hajiaghayi~\cite{EH2026} separated matroids from XOS combinatorial auctions at $1 - 1/e$, proving two landmark matroid guarantees: a competitive ratio of $1/(1 + \eta_0) \approx 0.676741$ (where $\eta_0^2 = e^{-1 - \eta_0}$) for i.i.d.\ weights in any hidden fixed order (\cite[Theorem~2]{EH2026}), and $1 - 1/e + 1.14 \times 10^{-6}$ for arbitrary independent weights in uniform random order (\cite[Theorem~1]{EH2026}).
+
+We improve both constants for every finite matroid. Throughout the paper, all terminating decimal constants denote exact rational numbers.
+
+\begin{theorem}[I.I.D.\ matroid prophet inequality]\label{thm:iid}
+Let $M$ be any finite matroid with independent identically distributed nonnegative weights satisfying $F_0 < \infty$. In every arrival order fixed independently of the weights and private randomness (without advance knowledge of the order), and therefore also in uniform random order, there exists an online policy with expected reward at least
+\[
+  \frac{125}{183}\, F_0 \approx 0.6830601\, F_0.
+\]
+For an explicit finite rational distribution, a worst-case polynomial-time implementation (in the matroid independence-oracle model and bit complexity of the input) guarantees expected reward at least $0.68306\, F_0$.
+\end{theorem}
+
+\begin{theorem}[General matroid prophet-secretary inequality]\label{thm:general}
+Let $M$ be any finite matroid with arbitrary independent nonnegative weights satisfying $F_0 < \infty$, arriving in uniform random order independent of the weights. There exists an online policy with expected reward at least $0.632508\, F_0$. For explicit finite rational distributions, a randomized policy with worst-case polynomial bit complexity and polynomially many independence-oracle queries guarantees expected reward at least $0.632507\, F_0$, which satisfies
+\[
+  0.632507 > 1 - \frac{1}{e} + 0.0003864.
+\]
+\end{theorem}
+
+Relative to~\cite{EH2026}, Theorem~\ref{thm:iid} advances the i.i.d.\ matroid guarantee from $0.676741$ to $125/183 \approx 0.683060$ ($+0.006319$), and Theorem~\ref{thm:general} enlarges the additive separation above $1 - 1/e$ from $1.14 \times 10^{-6}$ to more than $3.864 \times 10^{-4}$ (over $338$ times larger). Both theorems are pure lower bounds; no hardness separation or tightness is claimed (Proposition~\ref{prop:two-val} below notes that two-value i.i.d.\ instances are always pathwise solvable at ratio $1$).
+
+\medskip
+\noindent\textbf{Overview of techniques.}
+For Theorem~\ref{thm:iid}, we retain the order-oblivious quantile cutoff rule $S(q) = e^{-a}$ of~\cite{EH2026} with recalibrated parameter $a = 0.464$, but replace the single-rate rank potential $R_J(v)$ by a \emph{signed four-rate linear combination} $P_J(v) = \sum_{j=1}^{4} w_j R_J(t_j v)$ satisfying $\sum_j w_j = \sum_j w_j t_j = 1$ and $P_J(v) \ge R_J(v)$ for every concave rank curve $R_J$. Because $w_2, w_4 < 0$, naive termwise bounding fails. Instead, writing each rank drop as its piecewise-linear baseline plus a normalized error, the biased edge-isoperimetric inequality~\cite{EKL2019} implies that the normalized error is nondecreasing below the cutoff and nonincreasing above it. Expressing it as an integral of indicators over $[0, 1]$ reduces the drift inequality for arbitrary matroids and arbitrary nonspan curves to $35$ explicit univariate polynomial inequalities with fixed signs, certified exactly via rational Bernstein subdivisions. This bypasses the single-band obstruction of~\cite[Proposition~7]{EH2026}, where even randomized cutoffs cannot outperform a single top-$q$ comparison.
+
+For Theorem~\ref{thm:general}, we build on the reference scaling, Poisson rank tangent, and Brualdi virtual-basis framework of~\cite{EH2026}. Our key new mechanism is a \emph{second exchange offer} active on the final time interval $[T, 1]$ ($T = 1 - \delta = 0.957$). On $[T, 1]$, a passing arrival either executes the standard virtual-basis exchange (first offer, crediting $y_i = v$) or, with probability $s_i(t) L k_i(t)$, samples an independent live source realization $y \sim K_{i, t}/k_i(t)$ and accepts with credit $\min(v, y_i)$. Because rejected arrivals are hidden from the decision rule, the absent-label density factor solves a scalar ODE whose solution is identically $s_i(t)$, cancelling exactly and yielding an independent marked second-offer intensity $\lambda L K_{i, t}(dy)\,\mu_i(dv)$. This directly monetizes the quadratic overlap mass $H = \int \sum_i p_i^2 \rho_i$ linearly in the continuation ratio $\Psi(q, h)$, avoiding the quadratic conversion loss of~\cite{EH2026} and permitting a clean one-sided scale search with polynomial-time empirical continuation sampling.
+
+\section{Matroid preliminaries}\label{sec:matroid}
+
+Let $r(S)$ denote the rank of a subset $S$ of ground labels in $M$. By the hereditary and augmentation axioms, maximal independent subsets of $S$ (bases of $S$) all have size $r(S)$, and $r$ is monotone and submodular: extending a basis of $S \cap T$ to $S$ and then to $S \cup T$ using elements of $T$ yields $r(S) + r(T) \ge r(S \cup T) + r(S \cap T)$. Marginal rank increments lie in $\{0, 1\}$ and are nonincreasing under set inclusion. The closure $\cl(S) := \{i : r(S \cup \{i\}) = r(S)\}$ is monotone, rank-preserving, and idempotent.
+
+Deleting a set restricts the ground set; contracting $A$ yields rank $r_{M/A}(S) = r(S \cup A) - r(A)$ on the complement, testable in the original independence oracle by adjoining a basis of $A$. A \emph{loop} has $r(\{i\}) = 0$, a \emph{coloop} has $r(M \setminus \{i\}) = r(M) - 1$, and distinct nonloops with $r(\{i, j\}) = 1$ are \emph{parallel} (forming an equivalence relation partitioning the nonloops). Online policies contract accepted labels and delete rejected labels, ignoring loops.
+
+Fixing a deterministic total order on labels to break ties, the greedy algorithm in decreasing weight (completing to a basis even at weight $0$) yields a basis of every strict upper level set $\{i : y_i > z\}$ when restricted to that set. Integrating cardinalities over $z \ge 0$ gives
+\begin{equation}\label{eq:opt-int}
+  \OPT(M, y) = \int_0^\infty r\bigl(\{i : y_i > z\}\bigr)\,dz,
+\end{equation}
+which certifies optimality since any independent set contains at most $r(\{i : y_i > z\})$ elements above height $z$. Exchanges of nonnegative integrals and expectations below follow by Tonelli's theorem. Every nonloop has mean at most $F_0$, and every residual minor's expected offline optimum under the original laws is at most $F_0$.
+
+\section{A signed four-rate rank potential for identical laws}\label{sec:iid}
+
+\subsection{Quantile rule and isoperimetric shape bound}
+
+Realize each i.i.d.\ weight $X_i$ (with distribution function $G$) by an independent upper quantile $U_i \sim \mathrm{Unif}[0, 1]$, where smaller $U_i$ corresponds to larger weight. Given an observed value $x$, draw $U_i$ uniformly from $[1 - G(x), 1 - G(x-)]$ (the endpoint if continuous). Then $G^{-1}(1 - U_i)$ has law $G$, each atom corresponds to its interval up to endpoints, and a band $U_i \le v$ includes each label independently with probability $v$.
+
+In the current minor $J$, let $R_J(v)$ denote the expected rank of a subset including each label of $J$ independently at rate $v \in [0, 1]$, extended constantly by $R_J(v) := R_J(1) = r(J)$ for $v > 1$. For an arriving nonloop $i \in J$, let $S(v)$ be the probability that an independent rate-$v$ sample of $J \setminus \{i\}$ does not span $i$. Our policy rejects loops, accepts coloops, and at every nonloop noncoloop $i$ accepts if and only if $U_i \le q$, where $q \in (0, 1)$ is the unique solution to
+\begin{equation}\label{eq:cutoff}
+  S(q) = e^{-a}, \qquad a := 0.464.
+\end{equation}
+For a nonloop noncoloop, $S$ is a strictly decreasing polynomial with $S(0) = 1$ and $S(1) = 0$, so $q$ is unique and depends only on the current minor $J$ and label $i$ (not on the future arrival order). Extend $S(v) := 0$ for $v > 1$.
+
+\begin{lemma}[Isoperimetric monotonicity of nonspan probabilities; cf.~\cite{EKL2019,EH2026}]\label{lem:iso}
+For every nonloop noncoloop $i \in J$ and cutoff $q$ satisfying~\eqref{eq:cutoff}, writing $S(qz) = \exp(-z\, b(z))$ for $z > 0$ (allowing $b(z) = +\infty$ when $qz \ge 1$), the function $b : (0, \infty) \to [0, \infty]$ is nondecreasing with $b(1) = a$.
+\end{lemma}
+
+\begin{proof}
+For an increasing Boolean function $f : \{0, 1\}^m \to \{0, 1\}$ under i.i.d.\ $\mathrm{Bern}(s)$ coordinates ($0 < s < 1$) with $g(s) := \mathbb{E}[f]$, the biased edge-isoperimetric inequality~\cite{EKL2019} states
+\[
+  -g(s) \log g(s) \le -s \log(s)\, g'(s).
+\]
+Indeed, for nonnegative $Z$ on a finite probability space, the entropy functional $\mathcal{E}(Z) := \mathbb{E}[Z \log Z] - \mathbb{E}[Z]\log \mathbb{E}[Z]$ is convex (its second variation at positive $Z$ in direction $W$ is $\mathbb{E}[W^2/Z] - (\mathbb{E}W)^2/\mathbb{E}Z \ge 0$). Splitting off one coordinate gives $\mathcal{E}(Z) = \mathbb{E}[\mathcal{E}_1(Z)] + \mathcal{E}(\mathbb{E}_1[Z])$, and induction with convexity yields tensorization $\mathcal{E}(Z) \le \sum_{j=1}^{m} \mathbb{E}[\mathcal{E}_j(Z)]$. For $Z = f \in \{0, 1\}$, $\mathcal{E}(Z) = -g \log g$, while the conditional entropy $\mathcal{E}_j(Z)$ vanishes unless coordinate $j$ is pivotal, in which case it equals $-s \log s$. By Russo's multilinear formula $g'(s) = \sum_j \Pr(j \text{ pivotal})$, proving the inequality.
+
+Applying this to the absence indicators ($g(s) := S(1 - s)$, increasing in absence bits) gives $(\log g(s) / \log s)' \le 0$. Substituting $s = 1 - v$ shows that $-\log S(v) / (-\log(1 - v))$ is nondecreasing on $(0, 1)$. Multiplying by the positive nondecreasing average $-\log(1 - v)/v = v^{-1}\int_0^v (1 - t)^{-1}\,dt$ shows that $-\log S(v)/v$ is nondecreasing on $(0, 1)$ (and hence on $(0, \infty)$ under the zero extension of $S$). Setting $v = qz$ gives $b(z) = q\,(-\log S(qz)/(qz))$ nondecreasing with $b(1) = -\log S(q) = a$.
+\end{proof}
+
+\subsection{The signed four-rate potential and integral drift reduction}
+
+Define the exact rational parameters
+\begin{equation}\label{eq:four-rates}
+\begin{aligned}
+  (t_1, t_2, t_3, t_4) &:= (1, u, k, \ell) = (1, 1.853, 2.169, 5.34), \\
+  h &:= 0.0695, \qquad y := 0.502, \qquad B := \frac{h(k - 1) + y(k - u)}{\ell - k}, \\
+  (w_1, w_2, w_3, w_4) &:= (1 - h, -y, h + y + B, -B), \qquad d := 1.464 = \frac{183}{125},
+\end{aligned}
+\end{equation}
+and define the signed four-rate rank potential
+\[
+  P_J(v) := \sum_{j=1}^{4} w_j R_J(t_j v) \qquad (v \ge 0).
+\]
+One checks directly that $\sum_{j=1}^{4} w_j = 1$, $\sum_{j=1}^{4} w_j t_j = 1$, and $B > 0$. Setting $L(z) := \min(z, 1)$ and $H(x) := \sum_{j=1}^{4} w_j L(t_j x)$, the piecewise-affine function $H$ satisfies
+\begin{equation}\label{eq:hinge}
+  L(x) \le H(x) \le d\, L(x) \qquad \text{for all } x \ge 0.
+\end{equation}
+Since $H$ is piecewise linear with knots at $0$ and $1/t_j$ ($j = 1, 2, 3, 4$) and constant equal to $1$ on $[1, \infty)$, verifying~\eqref{eq:hinge} at $x \in \{0, 1/\ell, 1/k, 1/u, 1\}$ suffices; these five exact rational checks are verified in \texttt{verify\_matroid\_prophet.py}.
+
+\begin{lemma}[Initial dominance]\label{lem:init-dom}
+For every finite matroid $J$ and every $v \ge 0$, $P_J(v) \ge R_J(v)$.
+\end{lemma}
+
+\begin{proof}
+On $(0, 1)$, $R_J'(v) = \sum_{i \in J} S_i(v)$ is nonnegative and nonincreasing by coupling, so $R_J$ (and its constant extension beyond $1$) is nondecreasing and concave with $R_J(0) = 0$. Interpolating $R_J$ linearly through the points $0$ and $t_j v$ ($1 \le j \le 4$) and extending constantly beyond $t_4 v$ yields a nondecreasing concave polygonal function vanishing at $0$, hence a nonnegative linear combination of functions $x \mapsto \min(x, c)$ ($c > 0$). Applying the lower inequality of~\eqref{eq:hinge} at $x = v/c$ to each term gives $P_J(v) \ge R_J(v)$.
+\end{proof}
+
+Now consider a single step at a nonloop $i \in J$ and fixed band $v \in (0, 1]$. For any sampling rate $p \in [0, 1]$, deleting $i$ reduces $R_J(p)$ by $p S(p)$ while contracting $i$ reduces it by an additional $1 - S(p)$, so accepting $i$ with probability $q$ produces expected potential drop
+\[
+  R_J(p) - q R_{J/i}(p) - (1 - q) R_{J\setminus i}(p) = p S(p) + q(1 - S(p)).
+\]
+For $p > 1$, $R_J(p) = r(J)$ drops by $q$ at a nonloop noncoloop (since $r(J/i) = r(J) - 1$ and $r(J \setminus i) = r(J)$), matching $p S(p) + q(1 - S(p))$ under the zero extension $S(p) = 0$. Setting $x := v/q > 0$, the expected drop in $P_J(v)$ divided by $q$ is $\sum_{j=1}^{4} w_j D(t_j x)$, where $D(z) := 1 + (z - 1) S(qz)$, while the expected accepted band reward $\Pr(U_i \le \min(v, q))$ divided by $q$ is $L(x) = \min(x, 1)$. Define the exponential benchmark $D_a(z) := 1 + (z - 1) e^{-az}$.
+
+\begin{lemma}[Signed integral drift reduction]\label{lem:drift}
+For every nonloop noncoloop $i \in J$ and every $x > 0$,
+\begin{equation}\label{eq:drift}
+  \sum_{r=1}^{4} w_r D(t_r x) \le d\, L(x).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Define $\phi(z) := (D(z) - L(z))/(D_a(z) - L(z))$ for $z \neq 1$ and $\phi(1) := 1$.
+\begin{itemize}
+\item On $0 < z < 1$, Lemma~\ref{lem:iso} gives $0 \le b(z) \le a$, so $\phi(z) = (1 - e^{-zb(z)})/(1 - e^{-az}) \in [0, 1]$. For fixed $0 < b \le a$, the logarithmic derivative of $(1 - e^{-bz})/(1 - e^{-az})$ is $z^{-1}[bz/(e^{bz} - 1) - az/(e^{az} - 1)] \ge 0$ because $u \mapsto u/(e^u - 1)$ is decreasing on $(0, \infty)$; moreover, $\phi$ is increasing in $b$. Hence $\phi$ is nondecreasing on $(0, 1]$.
+\item On $z > 1$, Lemma~\ref{lem:iso} gives $b(z) \ge a$ nondecreasing, so $\phi(z) = e^{-z(b(z) - a)} \in [0, 1]$ is nonincreasing on $[1, \infty)$.
+\end{itemize}
+Fix $x > 0$ and let $m \in \{0, 1, 2, 3, 4\}$ be the number of indices $r$ with $t_r x \le 1$ (assigning equality to either side). Since $D(z) = L(z) + \int_0^1 \mathbf{1}\{\phi(z) > u\}[D_a(z) - L(z)]\,du$ holds as an exact identity, multiplying by $w_r$ (preserving all signs!) and summing yields
+\[
+  \sum_{r=1}^{4} w_r D(t_r x) = \int_0^1 \Biggl(\sum_{r=1}^{4} w_r L(t_r x) + \sum_{r : \phi(t_r x) > u} w_r \bigl[D_a(t_r x) - L(t_r x)\bigr]\Biggr) du.
+\]
+Because $0 \le \phi(t_1 x) \le \cdots \le \phi(t_m x) \le 1$ and $1 \ge \phi(t_{m+1} x) \ge \cdots \ge \phi(t_4 x) \ge 0$, for every $u \in (0, 1)$ the active index set $\{r : \phi(t_r x) > u\}$ is a contiguous block $\{i + 1, \dots, j\}$ with $0 \le i \le m \le j \le 4$. Thus~\eqref{eq:drift} follows if
+\begin{equation}\label{eq:35cases}
+  \sum_{r=1}^{4} w_r L(t_r x) + \sum_{r=i+1}^{j} w_r \bigl[D_a(t_r x) - L(t_r x)\bigr] \le d\, L(x)
+\end{equation}
+for every $0 \le i \le m \le j \le 4$ on the corresponding $x$-interval ($35$ cases total). Section~\ref{sec:certs} certifies all $35$ cases on $x \in [0, 10]$ via exact Bernstein polynomials and establishes the unbounded tail $x \ge 10$ directly.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:iid}]
+\emph{Ideal policy.} At a coloop, $R_J(t_j v)$ drops by $L(t_j v)$, so $P_J(v)$ drops by $H(v) \le d\, v$ by~\eqref{eq:hinge} while band reward is $v$. Loops have zero drop and zero reward. At a nonloop noncoloop, Lemma~\ref{lem:drift} bounds the expected drop in $P_J(v)$ by $d$ times the expected band reward. Telescoping over all $N$ arrivals and using $P_\emptyset(v) = 0$ and Lemma~\ref{lem:init-dom} gives expected accepted count in band $v$ at least $P_M(v)/d \ge R_M(v)/d$. Setting $v = \Pr(X > z)$ and integrating over $z \ge 0$ via~\eqref{eq:opt-int} yields expected reward at least $F_0/d = (125/183) F_0$.
+
+\emph{Polynomial implementation.} For explicit finite rational laws and $N \ge 1$ (if no nonloop exists, the claim is trivial), put $\gamma := 10^{-10}/N^2$. At each nonloop noncoloop, bisect $[0, 1]$ to width at most $\gamma$ using independent rank samples to estimate $S$. By Section~\ref{sec:certs}, $e^{-a} \in (1/2, 3/4)$. Lemma~\ref{lem:iso} gives $S(p) \ge e^{-ap/q}$ for $p \le q$ and the reverse for $p \ge q$; using $e^t \ge 1 + t$ and $1 - e^{-t} \ge t/(1 + t)$ ($t \ge 0$), any point at distance at least $\gamma$ from $q$ has $|S(p) - e^{-a}| \ge e^{-a} \frac{a}{1 + a} \gamma > \gamma/10$. Approximating $e^{-a}$ to $\gamma/100$ via Taylor bounds and requiring each sample estimate to have accuracy $\gamma/100$ (returning the midpoint if $|\hat{S} - \hat{\tau}| \le 3\gamma/100$, otherwise taking the indicated half), $\lceil 10^4 K / \gamma^3 \rceil$ samples per comparison suffice by Chebyshev's inequality and a union bound over $K$ comparisons so that estimation fails with conditional probability at most $\gamma$. Dyadic sampling rates use exact bits.
+
+On the returned cutoff $\hat{q}$, implement the boundary atom by rounding its conditional acceptance probability $\alpha \in [0, 1]$ to a dyadic fraction $\hat{\alpha}$ with $|\hat{\alpha} - \alpha| \le \gamma$. Couple with the ideal policy until the first discrepancy. By a union bound on sampling another label, $1/4 < 1 - e^{-a} = 1 - S(q) \le N q$, so $q - \gamma \ge 1/(5N)$. Hence every value in the quantile disagreement interval between $q$ and $\hat{q}$ is at most $5N \mathbb{E}[X]$ by Markov's inequality, giving good-estimation cutoff loss at most $\gamma (5N + N - 1)\mathbb{E}[X] < 6\gamma N \mathbb{E}[X]$ (counting remaining future draws by $(N - 1)\mathbb{E}[X]$). Bad estimation (independent of current and future draws) costs at most $\gamma N \mathbb{E}[X]$. Boundary-atom coin rounding on an atom of mass $p_a$ and value $v_a$ (where $p_a v_a \le \mathbb{E}[X]$) costs at most $p_a |\hat{\alpha} - \alpha|(v_a + (N - 1)\mathbb{E}[X]) \le \gamma N \mathbb{E}[X]$. Summing over all $N$ steps gives total loss at most $8 N^2 \gamma \mathbb{E}[X] < 10 N^2 \gamma \mathbb{E}[X] = 10^{-9} \mathbb{E}[X] < 10^{-8} F_0$. Since $125/183 - 10^{-8} > 0.68306$, the polynomial implementation guarantees $0.68306\, F_0$.
+\end{proof}
+
+\begin{proposition}[Pathwise optimality for two-value supports]\label{prop:two-val}
+If all weights lie in a known two-point set $\{l, h\}$ with $0 \le l < h$, then even without distributional assumptions there is a pathwise optimal online policy achieving competitive ratio $1$.
+\end{proposition}
+
+\begin{proof}
+Reject loops, accept every feasible $h$, and accept $l$ if and only if it is a coloop of the current minor. Complete any optimal independent set of the realization to a basis $B$. If an arriving nonloop $i$ has weight $h$ and $i \notin B$, extending $\{i\}$ inside $B \cup \{i\}$ displaces a single element of weight at most $h$. If an arriving noncoloop $i$ has weight $l$ and $i \in B$, deleting $i$ preserves rank, so $B \setminus \{i\}$ extends in the deletion to a basis replacing $i$ by an element of weight at least $l$. Every coloop belongs to every basis. Thus an optimal basis completion is preserved at every step.
+\end{proof}
+
+\section{Reference instances and the threshold inequality}\label{sec:ref}
+
+For Theorem~\ref{thm:general}, assume first that all laws have finite support. On a residual loopless matroid $M$ with original tail probabilities $p_i^0(z) := \Pr(X_i > z)$ and scale $q \in [1, Q]$ ($Q := 1.07$), let $Y_i$ be independent reference random variables with tails $p_i(z) := \min(1, q p_i^0(z))$, and set $F_q := \mathbb{E}[\OPT(M, Y)]$ (abbreviated $F$). Write $S_z := \{i : Y_i > z\}$ and $\rho_i(z) := \Pr(i \notin \cl(S_z \setminus \{i\}))$.
+
+For each $i$, let $\tau_i := \OPT(M \setminus i, Y_{-i}) - \OPT(M / i, Y_{-i})$ be the height threshold below which $S_z \setminus \{i\}$ spans $i$. Define (with $Y_i'$ an independent copy of $Y_i$ and all integrals over $[0, \infty)$)
+\begin{equation}\label{eq:ref-params}
+\begin{gathered}
+  m_i := \mathbb{E}[\tau_i], \qquad d_i := \mathbb{E}[(Y_i - \tau_i)_+], \qquad \pi_i := m_i + d_i = \mathbb{E}[\max(Y_i, \tau_i)], \\
+  D := \sum_i d_i = \int \sum_i p_i \rho_i, \qquad H := \sum_i \mathbb{E}\bigl[(\min(Y_i, Y_i') - \tau_i)_+\bigr] = \int \sum_i p_i^2 \rho_i, \qquad C := D - H.
+\end{gathered}
+\end{equation}
+Deleting $i$ drops $F$ by $d_i$ and contracting $i$ drops $F$ by $\pi_i$; moreover, $0 \le H \le D \le F$. By multilinearity, $F_q$ is nondecreasing and concave in $q$ with $F_q \le q F_1$. Since uncapped coordinates ($q p_i^0(z) < 1$) contribute $q p_i^0 \rho_i = p_i \rho_i \ge p_i(1 - p_i)\rho_i$ while capped coordinates have $1 - p_i = 0$, the right derivative satisfies
+\begin{equation}\label{eq:Fq-deriv}
+  q F'_{q, +} \ge C_q,
+\end{equation}
+and $C_q / q = \int \sum_i (p_i(z)/q)(1 - p_i(z))\rho_i(z)\,dz$ is continuous and nonincreasing in $q$.
+
+\begin{lemma}[Poisson rank tangent and threshold inequality~\cite{DRY2011,EH2026}]\label{lem:thresh}
+For any $a \in (0, 1)$ and $s > 0$, put $S := \sum_i \mathbb{E}[(Y_i - a m_i)_+]$. Then
+\begin{equation}\label{eq:thresh}
+  S \ge (1 - a) F + \frac{a}{a + s}\bigl[C - (1 - a) F - a F e^{-s}\bigr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first verify the Poisson rank tangent: in any rank-$r_0$ matroid with basis $B_0$ and random subset $R$ of independent inclusion probabilities $p_i = 1 - e^{-x_i}$ (nonspan probabilities $\rho_i$),
+\begin{equation}\label{eq:rank-tangent}
+  \sum_i p_i(1 - p_i)\rho_i \le r_0 e^{-s} + s \sum_{f \in B_0} \Pr\bigl(f \notin \cl(R)\bigr).
+\end{equation}
+Indeed, $f(x) := \mathbb{E}[r(R)]$ has gradient $\partial_i f = (1 - p_i)\rho_i$, and its negative Hessian $-\nabla^2 f(x)$ is the expectation of the block-diagonal matrix with an all-ones positive semidefinite block on each parallel class of nonloops in $M / R$ (treating $R$ as loops). Thus $f$ is concave. Applying the supporting tangent at $x$ to $s \mathbf{1}_{B_0}$ (where $f(s \mathbf{1}_{B_0}) = r_0(1 - e^{-s})$) and using $x_i \ge p_i$ and $f(x) \le r_0$ yields~\eqref{eq:rank-tangent} (with $p_i = 1$ by continuity).
+
+Now take a maximum-$\pi$ greedy basis $B$ of $M$, put $P := \sum_{i \in B} \pi_i$ and $G := F - P = \int \mathbb{E}[r(S_z) - |B \cap \cl(S_z)|] \ge 0$, cap $\tilde{Y}_i := \min(Y_i, a\pi_i)$, and put $\Delta := a P - \mathbb{E}[\OPT(M, \tilde{Y})] \ge 0$. Comparing $\OPT(M, Y)$ with $\OPT(M, \tilde{Y})$ and splitting $(Y_i - \tau_i)_+$ at $a\pi_i \ge a m_i$ gives
+\begin{equation}\label{eq:SD-split}
+  S \ge (1 - a) F + a G + \Delta, \qquad D \le S + K, \qquad K := \sum_i \mathbb{E}[(\tilde{Y}_i - \tau_i)_+].
+\end{equation}
+At height $z$, let $T := \{i : a\pi_i > z\}$ (so $B \cap T$ is a basis of $T$) and condition on $O := S_z \setminus T$. Applying~\eqref{eq:rank-tangent} in $(M/O)|T$ with a basis $B_0 \subseteq B \cap T$ (so $r_{M/O}(T) \le r(T)$ and $|B_0 \setminus \cl(S_z)| \le r(T) - |B \cap T \cap \cl(S_z)|$), observe that for every realization $S_z$,
+\[
+  r(T) - |B \cap T \cap \cl(S_z)| \le r(T) - r(S_z \cap T) + r(S_z) - |B \cap \cl(S_z)|,
+\]
+because $(B \setminus T) \cap \cl(S_z)$ is independent over $T$, hence independent over $S_z \cap T$, and lies inside $\cl(S_z)$. Integrating over $z$ (noting $\int r(T) = aP$) and restoring the squared terms $p_i^2 \rho_i$ (at total cost at most $H$) gives $K \le H + a P e^{-s} + s(\Delta + G)$. Substituting $G + \Delta \le (S - (1 - a)F)/a$ from~\eqref{eq:SD-split} and $P \le F$ into $C = D - H \le S + (K - H)$ yields~\eqref{eq:thresh}.
+\end{proof}
+
+\section{A continuation policy with two exchange offers}\label{sec:cont}
+
+Fix a residual loopless matroid $M$, scale $q \ge 1$, $\lambda := 1/q$, and final window $\delta \in [0, 1)$, and set
+\[
+  T := 1 - \delta, \qquad L := \lambda T, \qquad A := e^{-L}.
+\]
+Represent the uniform arrival order by attaching independent $\mathrm{Unif}[0, 1]$ arrival clocks to the labels (hiding unused clocks).
+
+\begin{proposition}[Two-offer continuation guarantee]\label{prop:cont}
+For $F = F_q > 0$ and $h := H/F$, there exists a continuation policy with expected reward at least $F\, \Psi(q, h)$, where
+\begin{equation}\label{eq:psi}
+  \Psi(q, h) := 1 - A + \frac{A(1 + L h)}{1 + L}\bigl(1 - e^{-\lambda(1 + L)\delta}\bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{Consistent Brualdi exchanges and virtual bases.} For any two bases $C, B$ of $M$, define a deterministic bijection $\phi_{C, B} : C \to B$~\cite{Brualdi1969,EH2026} fixing $C \cap B$ with $B - \phi_{C, B}(i) + i$ a basis for every $i \in C$: initialize $C' := C$, and while $C' \neq B$, let $i$ be the first element of $C' \setminus B$, let $D_i \subseteq B$ be the unique minimal subset of $B$ spanning $i$ (so $B - b + i$ is a basis iff $b \in D_i$), assign the first $b \in D_i \setminus \cl(C' - i)$ to $i$ (which exists lest $i \in \cl(C' - i)$ and is previously unused since $b \notin C'$), and replace $C'$ by $C' - i + b$. This takes at most $2N^2$ independence queries and does not depend on which image is queried later.
+
+Let $\mu = \bigotimes_i \mu_i$ be the product reference law of $Y$. Assign each realization $y$ its initial greedy basis $B_y(0)$. Whenever the online policy accepts label $i$ at time $t$ justified by a source basis $C$ containing $i$ and the previously accepted set, update every target basis by $B_y \leftarrow B_y - \phi_{C, B_y}(i) + i$. By induction, every $B_y$ contains all accepted elements. Call $(i, y)$ \emph{live} at time $t$ if $y_i > 0$, $i \in B_y(t-)$, and $i$ is unaccepted. Since updates only remove elements or accept $i$, liveness is monotone nonincreasing in $t$. Rejected arrivals are ignored by this virtual system. Write $K_{i, t}(dy) := \mathbf{1}\{(i, y) \text{ live at } t\}\,\mu(dy)$ and $k_i(t) := \int K_{i, t}(dy)$.
+
+\emph{Decision rule and exact conditional intensities.} Put $\beta(t) := 0$ for $t \in [0, T]$ and $\beta(t) := L$ for $t \in (T, 1]$. Depending solely on the accepted history before $t$, define
+\[
+  s_i(t) := \exp\!\left(-\lambda \int_0^t \bigl(1 + \beta(u)\bigr) k_i(u)\,du\right) > 0.
+\]
+For every unaccepted label $i$, $s_i(t)(1 + \beta(t) k_i(t)) \le 1$: this is immediate for $t \le T$, while for $t > T$ monotonicity of $k_i$ gives $\lambda \int_0^t (1 + \beta(u)) k_i(u)\,du \ge \lambda T k_i(t) = L k_i(t)$, whence $s_i(t)(1 + L k_i(t)) \le e^{-L k_i(t)}(1 + L k_i(t)) \le 1$.
+
+When label $i$ arrives at time $t$ with value $v$, first screen it to pass with probability $\lambda \mu_i(\{v\}) / \Pr(X_i = v) \in [0, 1]$ (valid since $x \mapsto \min(1, qx)$ is $q$-Lipschitz and maps $1$ to $1$, including at $v = 0$); reject upon failure. Passing values have unconditional submeasure $\lambda \mu_i$. Conditional on passing (independently of $v$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item With probability $s_i(t)$ execute the \emph{first offer}: draw $y_{-i} \sim \mu_{-i}$ independently, set $y_i := v$, and accept with source basis $B_y(t-)$ if $(i, y)$ is live (crediting $y_i = v$); otherwise reject.
+\item With probability $s_i(t)\beta(t) k_i(t)$ execute the \emph{second offer} (omitted if $k_i(t) = 0$): draw $y \sim K_{i, t}/k_i(t)$ independently of $v$ and accept with source basis $B_y(t-)$ (crediting $\min(v, y_i) \le v$; accepting $v = 0$ is permitted and maintains feasibility).
+\item Otherwise reject.
+\end{enumerate}
+
+Because decisions depend only on the accepted path (not on prior rejections), for any frozen accepted path of marks (label, time, source vector, offer type, actual value) on $[0, t]$, letting $\nu_i(u)$ be the acceptance submeasure of label $i$ at time $u$ under fresh unconditional draws against the frozen prefix, the joint path density factorizes across labels: each accepted label contributes its mark density at its event time, while each label $i$ absent through $t$ contributes the survival factor $1 - \int_0^t \nu_i(u)(\mathrm{all})\,du$. For our rule,
+\[
+  \nu_i^{(1)}(u)(dy) = \lambda s_i(u) K_{i, u}(dy), \qquad
+  \nu_i^{(2)}(u)(dy, dv) = \lambda s_i(u) \beta(u) K_{i, u}(dy)\, \mu_i(dv),
+\]
+so $\nu_i(u)(\mathrm{all}) = \lambda s_i(u)(1 + \beta(u)) k_i(u) = -s_i'(u)$, and the absent-label factor integrates identically to $1 - (s_i(0) - s_i(t)) = s_i(t)$. Dividing by $s_i(t)$ cancels it exactly, giving conditional first-offer intensity $\lambda K_{i, t}(dy)$ and conditional second-offer intensity
+\begin{equation}\label{eq:second-intensity}
+  \lambda \beta(t) K_{i, t}(dy)\, \mu_i(dv).
+\end{equation}
+
+\emph{Persistence and expected reward.} Fix any initial live target pair $(i^*, y^*)$ with current basis $B = B_{y^*}(t-)$. For any source realization $y$ with current basis $C = B_y(t-)$, at most one label $i \in C$ satisfies $\phi_{C, B}(i) = i^*$ (covering both acceptance of $i^*$ itself and eviction of $i^*$). Integrating both conditional intensities over all $(i, y, v)$ that kill $(i^*, y^*)$ bounds its conditional death hazard by $\lambda(1 + \beta(t))$: at most $\lambda$ on $[0, T]$ and at most $\lambda(1 + L)$ on $[T, 1]$. Hence $\Pr((i^*, y^*) \text{ live at } t) \ge e^{-\lambda t}$ on $[0, T]$ and $\ge A e^{-\lambda(1 + L)(t - T)}$ on $[T, 1]$.
+
+At $t = 0$, the total first-offer credit mass is $\sum_i \int y_i K_{i, 0}(dy) = F$. For the second offer, whenever $y_i > z$ and $i \notin \cl(S_z \setminus \{i\})$, every label $j \neq i$ with $y_j \ge y_i$ lies in $S_z \setminus \{i\}$, so greedy must select $i \in B_y(0)$; integrating over $z \ge 0$ yields
+\[
+  \sum_i \int \mathbb{E}_{v \sim \mu_i}\bigl[\min(v, y_i)\bigr]\, K_{i, 0}(dy) \ge \int_0^\infty \sum_i p_i(z)^2 \rho_i(z)\,dz = H.
+\]
+Integrating the survival-weighted credit rates over $[0, T]$ and $[T, 1]$ gives expected reward at least
+\[
+  F \int_0^T \lambda e^{-\lambda t}\,dt + (F + L H) \int_0^\delta \lambda A e^{-\lambda(1 + L)u}\,du = F\, \Psi(q, h). \qedhere
+\]
+\end{proof}
+
+\section{Scale selection, polynomial implementation, and general laws}\label{sec:general}
+
+Fix the exact rational parameters
+\begin{equation}\label{eq:gen-params}
+\begin{gathered}
+  Q := 1.07, \qquad a_0 := 0.632508, \qquad \theta := 0.3687, \qquad s := 2.426, \qquad \delta := 0.043, \\
+  a(q) := a_0 - \theta(q - 1), \qquad d_* := \frac{\theta q}{a(q)}, \qquad E_s := \sum_{j=0}^{24} \frac{(-s)^j}{j!}, \qquad c := \frac{a(q)}{a(q) + s}, \\
+  h_0(q) := \frac{1 - a(q) + c\bigl[d_* - (1 - a(q)) - a(q) E_s\bigr]}{a(q)\, q} - d_*.
+\end{gathered}
+\end{equation}
+Section~\ref{sec:certs} certifies via exact rational arithmetic and Bernstein subdivisions that on $1 \le q \le Q$:
+\begin{equation}\label{eq:gen-certs}
+  0.6 < a(q) < \tfrac{2}{3}, \qquad 2 \cdot 10^{-5} < h_0(q) < 1, \qquad 1 - e^{-1/Q} > a(Q), \qquad \Psi\bigl(q, h_0(q) - 2 \cdot 10^{-5}\bigr) > a(q).
+\end{equation}
+
+\subsection{Ideal policy and potential telescoping}
+
+Initialize $q = 1$. At each residual minor, discard loops and stop if no nonloop with positive value remains. Otherwise increase $q$ within $[q_{\mathrm{in}}, Q]$ without decreasing the potential $a(q) F_q$ until either $q = Q$ or
+\begin{equation}\label{eq:stop-cond}
+  \frac{C_q}{F_q} \le d_* + 10^{-6}.
+\end{equation}
+With exact expectations, moving while $Z(q) := a(q) C_q / q - \theta F_q > 0$ suffices because $Z$ is continuous and nonincreasing and lower bounds $(a(q) F_q)'_{q, +}$ by~\eqref{eq:Fq-deriv}.
+\begin{itemize}
+\item If $q = Q$, terminate with Proposition~\ref{prop:cont} at $\delta = 0$, earning at least $(1 - e^{-1/Q}) F_Q > a(Q) F_Q$.
+\item If $q < Q$ and an estimate of $h = H/F$ within $10^{-6}$ is at least $h_0(q) - 10^{-5}$, then $h \ge h_0(q) - 2 \cdot 10^{-5}$; terminate with Proposition~\ref{prop:cont} at $\delta = 0.043$, earning at least $\Psi(q, h) F_q > a(q) F_q$ by~\eqref{eq:gen-certs}.
+\item Otherwise $h \le h_0(q) - 9 \cdot 10^{-6}$. Post prices $P_i \ge a(q) m_i$ with $\sum_i (P_i - a(q) m_i) \le 2 \cdot 10^{-9} F_q$, accept the next remaining label $i$ if $X_i > P_i$, and pass $q$ to the child minor.
+\end{itemize}
+To verify the pricing step, write $d' := D/F \le d_* + h + 10^{-6}$ from~\eqref{eq:stop-cond}. Since $e^{-s} \le E_s$ and $c - a q < 0$, Lemma~\ref{lem:thresh} gives
+\[
+  \frac{S}{F} - a q d' \ge 1 - a + c\bigl[d' - h - (1 - a) - a E_s\bigr] - a q d' \ge a q\bigl(h_0(q) - h\bigr) + (c - a q) 10^{-6} \ge 8 a q \cdot 10^{-6} > 2 q \cdot 10^{-9}.
+\]
+Because $p_i \le q p_i^0$, we have $S \le q \sum_i \mathbb{E}[(X_i - a m_i)_+]$, so accounting for the price excess yields $\sum_i \mathbb{E}[(X_i - P_i)_+] > a D$. Relative to deletion (child potential $a(F - d_i)$), accepting $i$ adds $X_i - a m_i \ge X_i - P_i$. Because the next remaining nonloop is uniformly random and independent of its fresh weight, averaging over the $n$ remaining nonloops gives expected reward plus child potential at least
+\[
+  a F + \frac{\sum_i \mathbb{E}[(X_i - P_i)_+] - a D}{n} \ge a F.
+\]
+Telescoping over at most $N$ steps guarantees expected reward at least $a_0 F_0 = 0.632508\, F_0$.
+
+\subsection{Worst-case polynomial implementation and arbitrary laws}
+
+For explicit finite rational distributions ($N \ge 1$), set $\epsilon := 10^{-9}$ and $\rho := 10^{-7}$.
+
+\emph{Local estimates.} On a loopless minor, compute $V_q := \mathbb{E}[\max_i Y_i] = \int (1 - \prod_i (1 - p_i(z)))\,dz$ exactly (so $V_q \le F_q \le N V_q$). Importance-sample a support interval with probability proportional to its length times $\Pr(S_z \neq \emptyset)$, then sample $S_z \mid (S_z \neq \emptyset)$ by sequentially picking the first active element with probability proportional to $p_i \prod_{j < i}(1 - p_j)$ and drawing later bits independently. Recording $r(S_z)$, $\#\{i \in S_z : i \notin \cl(S_z \setminus \{i\})\}$, $\sum_{i \in S_z,\, i \notin \cl(S_z \setminus \{i\})} p_i$, and $\mathbf{1}\{i \in \cl(S_z \setminus \{i\})\}$ yields unbiased estimators in $[0, N]$ whose expectations times $V_q$ equal $F, D, H, m_i$ respectively. Taking $\lceil N^5 J / (\rho \epsilon^2) \rceil$ samples per batch guarantees by Chebyshev's inequality that all $J$ scalar estimates at the state lie within $\epsilon V_q / N$ (in value units) except with conditional probability at most $\rho / N$. On the accurate event, $|\hat{H}/\hat{F} - h| \le 2\epsilon/(1 - \epsilon) < 3\epsilon < 10^{-6}$ and $P_i := a(\hat{m}_i + \epsilon V_q/N)$ satisfy Section~\ref{sec:general}.
+
+\emph{One-sided scale search.} Since $|\hat{Z} - Z| \le 3\epsilon V_q$, declare a test positive iff $\hat{Z} > 4\epsilon V_q$ (certifying $Z > 0$; nonpositive certifies $Z \le 7\epsilon V_q$). Test $q_{\mathrm{in}}$ (if $< Q$); if nonpositive keep it, else test $Q$ and take $Q$ if positive. Otherwise bisect retaining a positive left and nonpositive right endpoint until width $\le \epsilon / (5 N^2)$, and select the left endpoint $q_{\mathrm{left}}$. By shared-quantile coupling, $Z$ is $5 N^2 F_1$-Lipschitz on $[1, Q]$, so $Z(q_{\mathrm{left}}) \le 7\epsilon F_{q_{\mathrm{right}}} + \epsilon F_1 \le (7Q + 1)\epsilon F_{q_{\mathrm{left}}}$, yielding~\eqref{eq:stop-cond} since $2(7Q + 1)\epsilon < 10^{-6}$ and $q/a < 2$. Taking $J := (N + 3)(4 + \lceil \log_2(5 N^2 / \epsilon) \rceil)$ bounds all estimates per state. A failed search batch costs at most incoming potential $a(q) F_q \le (2/3) Q F_0 < F_0$, so total search loss across at most $N$ steps is at most $\rho F_0$.
+
+\emph{Polynomial continuation sampling and rounding.} Set $\zeta := \rho/(100 N)$ and $m := \lceil 16/\zeta^2 \rceil$. At a fixed prefix, time, and label, estimate $I := \lambda \int_0^t (1 + \beta(u)) k_i(u)\,du \in [0, 2]$ by averaging $m$ independent full reference trajectories (each in $[0, 2]$, hence MSE $\le 4/m$), evaluate $e^{-\bar{I}}$ to error $\zeta$ via Taylor polynomials, and clamp to $[0, 1]$ to obtain $\hat{s}$ with $\mathbb{E}|\hat{s} - s_i(t)| \le 2/\sqrt{m} + \zeta$. Independently draw $m$ fresh full reference vectors, assigning mass $\hat{s}\beta(t)/m$ to each live second offer (plus mass $\hat{s}$ to the first trial), clipping any total excess above $1$ from the second offers in label-independent sample order, and assigning unused mass to rejection. Comparing to the exact unclipped expectation $\mathbb{E}[\tilde{P}_0] = P$ shows that total variation between the averaged output mark law and the ideal continuation law is at most $4\mathbb{E}|\hat{s} - s_i(t)| + 1/\sqrt{m}$.
+
+Rounding uniform arrival clocks down to a dyadic mesh of width $g \le \zeta/(100 N)$ causes a shared cell or $T$-crossing with probability at most $(N^2 + 2N) g < \rho$, and otherwise shifts $I$ by at most $2(N + 1)g$, giving per-arrival TV error at most $4(2/\sqrt{m} + \zeta + 2(N + 1)g) + 1/\sqrt{m} < 10\zeta$ and cumulative clock-plus-offer discrepancy probability $< 2\rho$. Because scale denominators only grow polynomially across binary subdivisions and sample batches are never fed back into scale denominators, all remaining categorical draws have polynomial bit length and can be discretized on a uniform dyadic mesh of width $\le \rho/K^2$ at cumulative discrepancy probability at most $\rho$. Total discrepancy loss is at most $3\rho F_0$, giving overall reward at least $(a_0 - 4\rho) F_0 > 0.632507\, F_0$.
+
+\emph{Arbitrary laws.} For general nonnegative laws with $F_0 < \infty$, discard loops, truncate at integer $j$, and round down to the mesh $2^{-j}$, so $F_0^{(j)} \uparrow F_0$ by monotone convergence. Simulating the ideal finite-support policy on each rounded instance collects at least $a_0 F_0^{(j)}$ in true weight. By backward induction on the finite ground set $N$, the optimal measurable online policy exists (accepting $i$ with value $x$ in minor $J$ iff $x + V(J/i) > V(J \setminus i)$) and dominates every simulated randomized policy, hence achieves at least $\sup_j a_0 F_0^{(j)} = a_0 F_0 = 0.632508\, F_0$. This completes the proof of Theorem~\ref{thm:general}. \qed
+
+\section{Exact rational certificates and reproducibility}\label{sec:certs}
+
+The bundled standalone Python script \texttt{verify\_matroid\_prophet.py} (Python~3 standard library only: \texttt{fractions}, \texttt{itertools}, \texttt{math}; $0$ floating-point literals, $0$ \texttt{ast.Div} or \texttt{ast.FloorDiv} operators, $0$ \texttt{assert} statements) provides a finite rational proof of every scalar and polynomial inequality in Sections~\ref{sec:iid}--\ref{sec:general}.
+
+For $z \ge 0$, Taylor's theorem gives $T_{2k+1}(z) \le e^{-z} \le T_{2k}(z)$ for all $k \ge 0$ (where $T_n(z) := \sum_{j=0}^{n} (-z)^j / j!$) and $T_n(-z) \le e^z$.
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:iid} ($35$ cases and unbounded tail):} The five intervals for $m \in \{0, \dots, 4\}$ partition $[0, 10]$ at $1/t_4 < 1/t_3 < 1/t_2 < 1/t_1 = 1$. In each of the $35$ cases ($0 \le i \le m \le j \le 4$), replacing $e^{-a t_r x}$ by $T_{\mathrm{even}}(a t_r x)$ when $w_r(t_r x - 1) \ge 0$ and $T_{\mathrm{odd}}(a t_r x)$ otherwise (degrees $96/95$ for $m = 0$, $24/23$ for $m \ge 1$) produces an exact rational polynomial certified nonnegative on the interval across $44$ Bernstein leaves. For $x \ge 10$, since $10a > 1 + a$, $(t_r x - 1)e^{-a t_r x}$ decreases and discarding negative-$w_r$ terms yields $1 + \sum_{w_r > 0} w_r (10 t_r - 1)/T_{12}(-10 a t_r) < d$. The benchmark check $\eta_0 > 0.4776$ follows from $0.4776^2 < T_{15}(1.4776)$, giving $1/(1 + \eta_0) < 0.6768$.
+\item \textbf{Theorem~\ref{thm:general} (scale-interval bounds~\eqref{eq:gen-certs}):} Setting $X := 1/q \in [100/107, 1]$, $U := (a_0 + \theta) X - \theta = X a(q)$, and $V := U(U + sX) > 0$, we have $h_0(q) = W/V$ with $W := X^2[s(X - U) + \theta] - X U^2 E_s - \theta(U + sX)$. Putting $J := W - 2 \cdot 10^{-5} V$, $L := (1 - \delta) X$, $A_- := T_{17}(L)$, $A_+ := T_{18}(L)$, and $B_+ := T_{18}(L + \delta X(1 + L))$, the verifier certifies strict positivity of $J$, $V - W$, $A_- - B_+$, and $(X - U - X A_+)(1 + L) V + X(V + L J)(A_- - B_+)$ across $6$ Bernstein leaves, together with $1 - T_{18}(100/107) > a(Q)$ and $0.632507 - 1 + T_{17}(1) > 3.864 \times 10^{-4} > 338 \times 1.14 \times 10^{-6}$.
+\item \textbf{Bernstein certification and diagnostic:} For a polynomial on $[l, r]$, the script maps to $t \in [0, 1]$, computes integer-scaled Bernstein coefficients $b_i$, independently verifies the scaling at both endpoints and the midpoint by Horner's rule, and recursively bisects by de Casteljau shifts until every leaf has the required coefficient sign (failing closed at depth $24$). As a supplementary finite check, it also verifies the Brualdi exchange bijection on all $256$ ordered pairs of spanning trees of $K_4$ and the rank-deficit inequality of Lemma~\ref{lem:thresh} across all subsets.
+\end{itemize}
+
+Under \texttt{prlimit -{-}as=235000000}, the script completes in $0.17\,\mathrm{s}$ ($13.4\,\mathrm{MB}$ peak RSS) with byte-identical output under normal and \texttt{-O} execution:
+\begin{quote}\small\ttfamily
+\noindent\textrm{Script SHA-256:} 99c22f73d6fc9d266602e997eb29e1a2\allowbreak 71c2f9ffb06e43fa76bca52037d56756\\
+\noindent\textrm{Stdout SHA-256:} 363c65866b085dbb837cc1961b4da04a\allowbreak d9046e2f4597a66ea14221b4a9b51b27
+\end{quote}
+
+\begin{thebibliography}{99}
+
+\bibitem{Brualdi1969}
+R.~A.~Brualdi, \emph{Comments on bases in dependence structures}, Bull. Austral. Math. Soc. \textbf{1} (1969), 161--167.
+
+\bibitem{CFHOV2021}
+J.~Correa, P.~Foncea, R.~Hoeksma, T.~Oosterwijk, and T.~Vredeveld, \emph{Posted price mechanisms and optimal threshold strategies for random arrivals}, Math. Oper. Res. \textbf{46} (2021), 1452--1478.
+
+\bibitem{DRY2011}
+S.~Dughmi, T.~Roughgarden, and Q.~Yan, \emph{From convex optimization to randomized mechanisms: toward optimal combinatorial auctions}, Proc. 43rd ACM Symp. Theory Comput. (STOC 2011), 149--158.
+
+\bibitem{EHKS2018}
+S.~Ehsani, M.~Hajiaghayi, T.~Kesselheim, and S.~Singla, \emph{Prophet secretary for combinatorial auctions and matroids}, Proc. 29th ACM-SIAM Symp. Discrete Algorithms (SODA 2018), 700--714.
+
+\bibitem{EKL2019}
+D.~Ellis, N.~Keller, and N.~Lifshitz, \emph{On a biased edge isoperimetric inequality for the discrete cube}, J. Combin. Theory Ser.~A \textbf{163} (2019), 262--278.
+
+\bibitem{EH2026}
+H.~Esfandiari and M.~Hajiaghayi, \emph{Prophet secretary for matroids and XOS valuations: a separation at $1 - 1/e$ and a $0.6767$ guarantee for i.i.d.\ weights}, preprint (6 November 2026), \href{https://arxiv.org/abs/2611.06891}{arXiv:2611.06891v2}.
+
+\bibitem{KW2012}
+R.~Kleinberg and S.~M.~Weinberg, \emph{Matroid prophet inequalities}, Proc. 44th ACM Symp. Theory Comput. (STOC 2012), 123--136.
+
+\end{thebibliography}
+
+\end{document}
