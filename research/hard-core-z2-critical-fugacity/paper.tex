@@ -1,0 +1,565 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\PP}{\Pr}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+\hypersetup{
+  pdftitle={Improved Uniqueness and Phase-Coexistence Bounds for the Hard-Core Lattice Gas on Z2},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={hard-core model, square lattice, critical fugacity, strong spatial mixing, Gibbs measure, phase coexistence, Peierls contours, Weitz recursion}
+}
+
+\title[Hard-Core Lattice Gas Bounds on the Square Lattice]{Improved Uniqueness and Phase-Coexistence Bounds for the Hard-Core Lattice Gas on the Square Lattice}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 82B20, 82B26; Secondary 60K35, 05C69}
+\keywords{hard-core model, square lattice, critical fugacity, strong spatial mixing, Gibbs measure, phase coexistence, Peierls contours, Weitz recursion}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and verification scripting. Every statistical-mechanical, combinatorial, and analytic lemma required for Theorems~\ref{thm:unique} and~\ref{thm:coexist} is proved self-containedly in this manuscript; all finite integer certificates are checked without floating-point arithmetic or external solvers by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, comprising \texttt{verify/certificate/} and the independent clean-room verifier \texttt{verify/verify\_hardcore\_z2\_blind.py}). Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish sharper rigorous bounds on both sides of the phase transition for the nearest-neighbor hard-core lattice gas (hard-square model) on the two-dimensional square lattice $\mathbb{Z}^2$. First, we prove exponential strong spatial mixing and uniqueness of the infinite-volume Gibbs measure for every activity $0 \le \lambda \le 139/50 = 2.780$ (including the endpoint), improving the $2.538$ bound of Sinclair, Srivastava, \v{S}tefankovi\v{c}, and Yin (2017) by $0.242$. Second, we prove coexistence of distinct even and odd infinite-volume Gibbs measures for every activity $\lambda \ge 189/40 = 4.725$ (including the endpoint), improving the $5.3506$ bound of Blanca, Chen, Galvin, Randall, and Tetali (2019) by $0.6256$. Together, these bounds narrow the unresolved real-activity window from $[2.538, 5.3506]$ to $[2.780, 4.725]$, reducing its width by $30.85\%$. On the low-activity side, we combine a finite-memory Weitz deletion automaton (quotiented by unordered partition refinement) with signed $13$-piece affine derivative envelopes containing three negative slopes, establishing exact concavity after dividing by the occupation probability. On the high-activity side, we pair a single-shift Peierls comparison with forced exterior occupied singletons, a maximum-degree-two graph of forced exterior occupied pairs encoded via a seven-letter dual-cycle weight, an injective geometric boundary-contact enlargement at finite diamond boundaries, and an exact integer positive-vector bound on a $1{,}963{,}719$-state dual-return automaton excluding returns through $40$ edges.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Equip the two-dimensional square lattice $\ZZ^2$ with nearest-neighbor edges joining sites at $\ell^1$ distance $1$. Partition $\ZZ^2$ into its even and odd parity classes $E = \{(x_1, x_2) \in \ZZ^2 : x_1 + x_2 \equiv 0 \pmod{2}\}$ and $O = \ZZ^2 \setminus E$, so $0 = (0, 0) \in E$. An \emph{allowed configuration} is an independent set $I \subseteq \ZZ^2$, encoded by spins $\sigma_x = \one_{\{x \in I\}}$. For any finite volume $V \subset \ZZ^2$, any activity (fugacity) $\lambda \ge 0$, and any independent exterior configuration $\tau$ on $\ZZ^2 \setminus V$, the finite-volume hard-core Gibbs distribution assigns each compatible filling $I \cap V$ probability proportional to $\lambda^{|I \cap V|}$ (with vacant sites carrying weight $1$ even at $\lambda = 0$). Only the spins of $\tau$ on the outer vertex boundary of $V$ affect this law.
+
+Determining the critical fugacity $\lambda_c(\ZZ^2)$ separating the unique-Gibbs-measure regime from phase coexistence of even and odd chessboard phases is a classic benchmark in rigorous statistical mechanics~\cite{Dobrushin1968,BaxterEntingTsang1980}. Numerical transfer-matrix calculations place $\lambda_c(\ZZ^2) \approx 3.796255$, while rigorous bounds have progressed slowly on both sides: on the low-activity side from Weitz~\cite{Weitz2006} ($1.675$) through Restrepo, Shin, Tetali, Vigoda, and Yang~\cite{RSTVY2013} ($2.3882$) and Vera, Vigoda, and Yang~\cite{VVY2013} ($2.48$) to Sinclair, Srivastava, \v{S}tefankovi\v{c}, and Yin~\cite{SSSY2017} ($2.538$); and on the high-activity side from Dobrushin~\cite{Dobrushin1968} and Galvin and Kahn~\cite{GalvinKahn2004} to Blanca, Chen, Galvin, Randall, and Tetali~\cite{BCGRT2019} ($5.3506$).
+
+We establish simultaneous, self-contained, exact-integer-certified improvements on both sides, including both endpoints.
+
+\begin{theorem}[Exponential strong spatial mixing and uniqueness through $2.780$]\label{thm:unique}
+For every activity $0 \le \lambda \le 139/50 = 2.780$, the hard-core model on $\ZZ^2$ has a unique infinite-volume Gibbs measure. Moreover, for every finite volume $V \subset \ZZ^2$, every site $x \in V$, and every pair of compatible exterior configurations differing only on a set at ambient $\ell^1$ lattice distance at least $d$ from $x$, the difference in occupation probability at $x$ is at most
+\begin{equation}\label{eq:ssm}
+  C_\lambda\bigl(1 - 10^{-6}\bigr)^d,
+\end{equation}
+where $C_\lambda < \infty$ depends only on $\lambda$ and is uniform over $V$, $x$, and all common compatible pinnings.
+\end{theorem}
+
+\begin{theorem}[Phase coexistence from $4.725$]\label{thm:coexist}
+For every activity $\lambda \ge 189/40 = 4.725$, the even-boundary and odd-boundary infinite-volume Gibbs limits on $\ZZ^2$ are distinct. In particular, at the even origin $0 \in E$, the occupation probability in the even limit is strictly larger than in the odd limit.
+\end{theorem}
+
+Even without assuming that the set of uniqueness activities is a single interval, Theorems~\ref{thm:unique} and~\ref{thm:coexist} show that the infimum of activities exhibiting multiple Gibbs measures is at least $139/50 = 2.780$ and the supremum of activities exhibiting uniqueness is at most $189/40 = 4.725$. Under the single-transition conjecture,
+\[
+  2.780 \;=\; \frac{139}{50} \;\le\; \lambda_c(\ZZ^2) \;\le\; \frac{189}{40} \;=\; 4.725.
+\]
+Table~\ref{tab:history} summarizes the progression of rigorous bounds on $\lambda_c(\ZZ^2)$.
+
+\begin{table}[ht]
+\centering
+\caption{Rigorous uniqueness lower bounds and phase-coexistence upper bounds for the hard-core lattice gas on $\ZZ^2$.}\label{tab:history}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Reference & Regime proved & Bound on $\lambda$ & Window width \\
+\midrule
+Weitz~\cite{Weitz2006} & Uniqueness / SSM & $\le 1.675$ & -- \\
+Restrepo--Shin--Tetali--Vigoda--Yang~\cite{RSTVY2013} & Uniqueness / SSM & $\le 2.3882$ & -- \\
+Vera--Vigoda--Yang~\cite{VVY2013} & Uniqueness / SSM & $\le 2.48$ & -- \\
+Sinclair--Srivastava--\v{S}tefankovi\v{c}--Yin~\cite{SSSY2017} & Uniqueness / SSM & $< 2.538$ & $2.8126$ \\
+Blanca--Chen--Galvin--Randall--Tetali~\cite{BCGRT2019} & Phase coexistence & $> 5.3506$ & (combined prior) \\
+\midrule
+\textbf{Theorem~\ref{thm:unique} (this work)} & \textbf{Uniqueness / SSM} & $\mathbf{\le 139/50 = 2.780}$ & $\mathbf{1.945}$ \\
+\textbf{Theorem~\ref{thm:coexist} (this work)} & \textbf{Phase coexistence} & $\mathbf{\ge 189/40 = 4.725}$ & \textbf{($-30.85\%$ width)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the proof}
+
+Section~\ref{sec:gibbs} gives a self-contained construction of infinite-volume Gibbs measures, the bipartite stochastic order, and extremal even/odd limits. Sections~\ref{sec:del}--\ref{sec:ssm} prove Theorem~\ref{thm:unique}: we encode impossible branches of Weitz's deletion recursion~\cite{Weitz2006} in finite prefix-tree automata (at depth $13$ for $0 < \lambda \le 2.70$ and depth $19$ for $2.70 \le \lambda \le 2.78$, quotiented by unordered partition refinement) and construct signed $13$-piece affine derivative envelopes containing three negative slopes, proving an exact concavity identity after dividing by the occupation probability so that two integer tangent checks certify each continuous maximization across all $10{,}796{,}032$ depth-$19$ tests. Sections~\ref{sec:events}--\ref{sec:count} prove Theorem~\ref{thm:coexist}: building on the conditioning-and-shift architecture of~\cite{BCGRT2019}, we pair a single prescribed shift with forced exterior occupied singletons (at dual tips $11$) and a maximum-degree-$2$ graph of forced exterior occupied pairs (at unblocked dual corners $010$), encode both constraints in a $7$-letter dual-cycle weight, absorb finite-diamond boundary contacts by an injective geometric enlargement without ever applying Bernoulli bounds to pinned spins, verify entire-ray monotonicity on $\lambda \ge 189/40$, and certify exponential contour decay via a $64$-step integer Collatz--Wielandt positive vector on a $1{,}963{,}719$-state automaton forbidding dual returns through $40$ edges. Section~\ref{sec:obs} records a small-box obstruction ($B_4 \approx 2.632$, $B_5 \approx 2.352$ at $\lambda = 11/4$) and alternative tested reductions, and Section~\ref{sec:cert} specifies the standalone exact integer verification suite.
+
+\section{Infinite-volume measures and bipartite order}\label{sec:gibbs}
+
+Equip $\{0, 1\}^{\ZZ^2}$ with the $\sigma$-algebra generated by cylinder events (specifications on finitely many sites). A probability measure $\mu$ on $\{0, 1\}^{\ZZ^2}$ is an \emph{infinite-volume Gibbs measure} at activity $\lambda \ge 0$ if it is supported on independent sets and satisfies
+\begin{equation}\label{eq:dlr}
+  \mu(A \cap B) \;=\; \int_B K_V(A \mid \sigma)\,d\mu(\sigma)
+\end{equation}
+for every finite volume $V \subset \ZZ^2$, every filling event $A$ in $V$, and every exterior event $B$ measurable outside $V$, where $K_V(\cdot \mid \sigma)$ is the normalized finite-volume hard-core law on $V$ given $\sigma|_{\ZZ^2 \setminus V}$ (which depends only on the outer boundary of $V$).
+
+Given any exhaustion $V_1 \subset V_2 \subset \cdots$ of $\ZZ^2$ and fixed independent exterior configurations, regard the finite-volume laws as probability measures on $\{0, 1\}^{\ZZ^2}$. Because there are countably many cylinders and their probabilities lie in $[0, 1]$, a diagonal subsequence converges on every cylinder with consistent finite-sum marginals. To realize a limiting probability measure $\mu$, enumerate $\ZZ^2$ and recursively partition $[0, 1)$ into half-open intervals whose lengths match the consistent prefix probabilities; pulling back Lebesgue measure gives a measure agreeing on all cylinders. Adjacent occupied pairs have probability $0$ (hence so does their countable union), and~\eqref{eq:dlr} passes to the limit for every exterior cylinder $B$ by weight cancellation once $V_k \supseteq V$. Since for any finite measure the family of events approximable in measure by cylinder-algebra events forms a $\sigma$-algebra, \eqref{eq:dlr} extends to all exterior events $B$, and any measure is uniquely determined by its cylinder probabilities.
+
+Order configurations coordinatewise in the staggered variables
+\[
+  \eta_x \;=\; \sigma_x \quad (x \in E), \qquad
+  \eta_x \;=\; 1 - \sigma_x \quad (x \in O).
+\]
+Occupying all even exterior sites and leaving all odd exterior sites vacant gives the maximal boundary condition ($+$); occupying all odd exterior sites and leaving all even exterior sites vacant gives the minimal boundary condition ($-$).
+
+\begin{lemma}[Bipartite monotonicity and extremal Gibbs limits]\label{lem:monotone}
+For every $\lambda \ge 0$, ordered boundary conditions on a finite volume $V$ produce stochastically ordered finite-volume laws in $\eta$. Consequently, the even-boundary limit $\mu^+$ and odd-boundary limit $\mu^-$ exist along every exhaustion, satisfy $\int f\,d\mu^- \le \int f\,d\mu \le \int f\,d\mu^+$ for every Gibbs measure $\mu$ and every increasing cylinder function $f$, are preserved by even translations, and are interchanged by odd translations. Moreover, $\mu^+ \ne \mu^-$ if and only if $\mu^+(\sigma_0 = 1) > \mu^-(\sigma_0 = 1)$.
+\end{lemma}
+
+\begin{proof}
+To couple two finite-volume laws on $V$ with ordered exterior conditions, initialize both interiors empty and repeatedly scan $V$ in a fixed order, feeding the same fresh $\mathrm{Unif}[0, 1]$ variable $U$ at each paired site update: occupy $x$ iff all neighbors of $x$ are vacant and $U < \lambda/(1 + \lambda)$. Availability of an even site is increasing in $\eta$, while availability of an odd site is decreasing in $\eta$, so every single-site update preserves the $\eta$-order. Each update leaves the finite Gibbs law invariant by direct conditioning, and any two starting interiors driven by the same updates coalesce after a scan in which every $U$ exceeds $\lambda/(1 + \lambda)$ (an independent positive-probability event per scan), proving convergence to the invariant laws and hence stochastic domination.
+
+Conditioning any Gibbs measure $\mu$ on $\ZZ^2 \setminus V_k$ via~\eqref{eq:dlr} shows that every subsequential even limit dominates $\mu$ and every subsequential odd limit is dominated by $\mu$ on increasing cylinder functions. Because expectations of products of finitely many $\eta_x$ determine all cylinder probabilities by inclusion--exclusion, the extremal limits $\mu^+$ and $\mu^-$ are unique and exist along all exhaustions, with the stated translation symmetries. Finally, for any cylinder indicator $f$ on a finite set $F$, both $\sum_{x \in F} \eta_x + f$ and $\sum_{x \in F} \eta_x - f$ are increasing in $\eta$; hence if $\mu^+$ and $\mu^-$ agreed on all single-site expectations they would agree on every cylinder. Translation symmetry reduces any strict single-site separation to $\mu^+(\sigma_0 = 1) > \mu^-(\sigma_0 = 1)$.
+\end{proof}
+
+\section{Exact deletion recursion and quotiented word automata}\label{sec:del}
+
+To prove Theorem~\ref{thm:unique}, assume $0 < \lambda \le 139/50$ (at $\lambda = 0$ every site is deterministically vacant). Given a finite volume and compatible exterior pinning, remove all pinned sites and all neighbors of occupied pins (forced vacant) to obtain the reduced free graph $G$. For any induced subgraph $H \subseteq G$ and vertex $x \in V(H)$, write $R(H, x)$ for the ratio of occupied to vacant partition-function weight at $x$. Deleting $x$ and ordering its available neighbors $y_1, \dots, y_k$ in $H$, setting $H_i = H - \{x, y_1, \dots, y_{i - 1}\}$ yields Weitz's exact deletion recursion:
+\begin{equation}\label{eq:weitz}
+  R(H, x) \;=\; \lambda \prod_{i = 1}^k \bigl(1 + R(H_i, y_i)\bigr)^{-1}.
+\end{equation}
+Indeed, in $H - x$, the probability that all neighbors of $x$ are vacant factors as the product of successive conditional vacancy probabilities $\prod_i (1 + R(H_i, y_i))^{-1}$ (conditioning on vacancy deletes a site), and multiplying by $\lambda$ yields~\eqref{eq:weitz}.
+
+At the root $x$, fix any compass order on its available neighbors. At every nonroot step, the predecessor has already been deleted; order the remaining three neighbors relative to the incoming direction as \emph{forward, left, right}, denoted $0, 1, 2$, skipping absent neighbors. Before descending into direction $i$, every neighbor in an earlier direction from that vertex is already absent from the child graph (whether skipped or deleted). Every branch of the recursion therefore traces a walk in $\ZZ^2$ avoiding all previously visited vertices and all neighbors in earlier directions at previous steps.
+
+\subsection{Forbidden words and unordered partition refinement}\label{subsec:auto}
+
+For depth $h \in \{13, 19\}$, generate a finite list of impossible words as follows. Start a trial at the origin with incoming step east. The \emph{target set} consists of the predecessor $(-1, 0)$ together with the neighbors in directions strictly earlier than the trial's first letter, and remains fixed for that trial. After the first move, initialize the auxiliary blocked set to $\{0\}$. Upon arriving at a site, discard the trial if the site is blocked; otherwise, if it lies in the target set, record the word and stop that trial. Stop also once $h$ moves have been made or the $\ell^1$ distance from the origin exceeds the remaining move budget plus $1$ (valid since every target has $\ell^1$ norm $1$). Before each subsequent move, add the departing vertex and its neighbors in all directions earlier than that move to the blocked set (restoring the set upon backtracking).
+
+Every recorded word is impossible as a consecutive subword along any actual deletion branch, because its final vertex was already absent since the first move. Discarding trials can only shrink the exclusion list, preserving soundness.
+
+Store the forbidden words in a shared rooted prefix tree $P$ (interning equal child tuples; index $0$ denotes the empty exclusion list and $-1$ denotes a terminal). All children of the root of $P$ are nonzero and nonterminal. Build a finite automaton whose states are chronological tuples of active nodes of $P$, starting from the empty tuple: on letter $i \in \{0, 1, 2\}$, replace each active node by its $i$-th child, reject if any child is $-1$, drop zeros, and append child $i$ of $P$. By induction, the tuple records all active exclusion suffixes from every earlier start position, and enumerating reachable states in breadth-first discovery order (scanning letters $0, 1, 2$) produces a finite transition graph.
+
+We then quotient the deletion states by \emph{unordered partition refinement}. Initialize every state with label $0$. In each round, relabel every state by the sorted tuple (multiset) of labels of its allowed children, renumbering distinct tuples from $0$ in first-occurrence order in the state list. Because each round refines the previous partition, the process terminates; at termination, each label $t$ has a unique child multiset $C(t)$. Along an actual branch in any induced subgraph of $\ZZ^2$, missing neighbors may omit some allowed transitions, so the actual children at a node of label $t$ always form a submultiset of $C(t)$ (propagating labels via the unquotiented automaton requires no consistent ordering among representatives). Every child of the lattice root begins at label $0$. Table~\ref{tab:automata} lists the resulting sizes.
+
+\begin{table}[ht]
+\centering
+\caption{Deletion-recursion automata sizes before and after unordered partition refinement.}\label{tab:automata}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Depth $h$ & Raw states & Raw edges & Quotiented types & Quotiented edges \\
+\midrule
+$13$ & $5{,}099$ & $10{,}900$ & $3{,}908$ & $9{,}262$ \\
+$19$ & $539{,}606$ & $1{,}148{,}414$ & $344{,}592$ & $830{,}464$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Signed piecewise-affine derivative envelopes}\label{sec:env}
+
+Introduce log-partition messages $m = \log(1 + R)$, occupation probability $p(m) = 1 - e^{-m}$, and for any activity ceiling $a > 0$,
+\[
+  S_a(m) \;=\; \log\frac{a}{e^m - 1}, \qquad M_a \;=\; \log(1 + a).
+\]
+We split $(0, 139/50]$ into two regimes:
+\begin{itemize}
+  \item \emph{Lower regime ($0 < \lambda \le U = 27/10 = 2.70$):} use depth $h = 13$, setting $l = U$ (so $\delta = 0$) and $10$ nonnegative slope multipliers
+  \[
+    \mathcal{B}_{13} \;=\; (0, 115, 220, 300, 370, 450, 540, 650, 790, 1000).
+  \]
+  \item \emph{Upper regime ($l = 27/10 \le \lambda \le U = 139/50 = 2.78$):} use depth $h = 19$ and $13$ signed slope multipliers including three negative slopes:
+  \[
+    \mathcal{B}_{19} \;=\; (-870, -370, -140,\; 0, 115, 220, 300, 370, 450, 540, 650, 790, 1000).
+  \]
+\end{itemize}
+For each quotiented type $t$, the witness table supplies positive integers $w_t$ and $A_{tj}$ (one per multiplier $r_j$). Put $a_{tj} = 1000 A_{tj}$, $b_{tj} = r_j w_t$, and $K_t(s) = \min_j (a_{tj} + b_{tj} s)$. Define $\delta = \log(U/l)$ and
+\begin{align*}
+  \widehat{K}_t(s) &\;=\; \min_j\bigl\{a_{tj} + b_{tj} s + \max(0, -b_{tj})\delta\bigr\}, \\
+  \widehat{H}_t(x) &\;=\; p(x)\max\bigl(0, \widehat{K}_t(S_U(x))\bigr) \quad (0 < x \le M_U),
+  \qquad \widehat{H}_t(0) = 0.
+\end{align*}
+Because $0 < x \le M_\lambda$ implies $S_\lambda(x) \le S_U(x)$ (used for $b_{tj} \ge 0$) and $S_\lambda(x) \ge S_U(x) - \delta$ on $[l, U]$ (used for $b_{tj} < 0$), we always have
+\begin{equation}\label{eq:Hhat}
+  p(x)\, K_t(S_\lambda(x)) \;\le\; \widehat{H}_t(x) \qquad (0 < x \le M_\lambda).
+\end{equation}
+
+\begin{proposition}[Signed-envelope contraction]\label{prop:contract}
+Suppose that with $\epsilon = 10^{-4}$, every type $t$ and every line index $j$ satisfy
+\begin{equation}\label{eq:env-ineq}
+  a_{tj} \;\ge\; 250 w_t, \qquad
+  \sum_{u \in C(t)} \max_{0 \le x \le M_U}\bigl\{\widehat{H}_u(x) - b_{tj} x\bigr\}
+  \;\le\; (1 - \epsilon) a_{tj}.
+\end{equation}
+Then for every $\lambda$ in the regime and every type $t$, writing $d_t = |C(t)|$ and $J_{t,\lambda} = [\log(1 + \lambda e^{-d_t M_\lambda}), M_\lambda]$, the function $H_t(m) = p(m) K_t(S_\lambda(m))$ is strictly positive and continuous on a neighborhood of $J_{t,\lambda}$, and in the coordinates
+\[
+  \Phi_t(m) \;=\; \int_{M_\lambda}^{m} \frac{dx}{H_t(x)} \qquad (m \in J_{t,\lambda})
+\]
+every nonroot recursion step has Lipschitz constant at most $\theta = 1 - 10^{-6}$ in the maximum norm.
+\end{proposition}
+
+\begin{proof}
+Each summand in~\eqref{eq:env-ineq} is nonnegative by evaluation at $x = 0$, so replacing $C(t)$ by any submultiset of children only lowers the left side. By~\eqref{eq:weitz}, with $s = \sum_i m_i$ over actual child messages $m_i \in [0, M_\lambda]$,
+\begin{equation}\label{eq:msg-deriv}
+  m \;=\; \log\bigl(1 + \lambda e^{-s}\bigr), \qquad S_\lambda(m) \;=\; s,
+  \qquad \left|\frac{\partial m}{\partial m_i}\right| \;=\; p(m).
+\end{equation}
+Summing~\eqref{eq:env-ineq} over actual children gives
+\[
+  0 \;\le\; \sum_i \widehat{H}_{u_i}(m_i) \;\le\; (1 - \epsilon) a_{tj} + b_{tj} s
+\]
+for every $j$. In particular, since every $s \in [0, d_t M_\lambda]$ is realized by choosing child inputs in $[0, M_\lambda]$ on the full row $C(t)$, we have $K_t(s) \ge \epsilon \min_j a_{tj} > 0$ throughout $[0, d_t M_\lambda]$ (and on a neighborhood thereof by continuity). This guarantees positivity of $H_t(m)$ even in the presence of negative slopes, so $\Phi_t$ is $C^1$ with strictly positive derivative on a neighborhood of $J_{t,\lambda}$ (even across switches of minimizing line).
+
+At any parent output $m$ with minimizing line $j$, \eqref{eq:Hhat}, \eqref{eq:env-ineq}, and~\eqref{eq:msg-deriv} bound the sum of absolute partial derivatives in the $\Phi$-coordinates by
+\begin{equation}\label{eq:chain}
+  \frac{p(m)\sum_i H_{u_i}(m_i)}{H_t(m)}
+  \;\le\; \frac{(1 - \epsilon) a_{tj} + b_{tj} s}{a_{tj} + b_{tj} s}
+  \;=\; 1 - \epsilon \frac{a_{tj}}{a_{tj} + b_{tj} s}
+  \;\le\; 1 - 10^{-6} \;=\; \theta.
+\end{equation}
+Here $s \le 3 M_U < 9/2$ (as $1 + 3/2 + (3/2)^2/2 + (3/2)^3/6 = 175/48 > 189/50 > 1 + U$), while $a_{tj} \ge 250 w_t$ and $b_{tj} \le 1000 w_t$ give $a_{tj}/(a_{tj} + b_{tj} s) > 250/(250 + 4500) = 1/19 > 1/100$. Integrating along the straight segment in the product of child coordinate intervals (every intermediate output remains in $J_{t,\lambda}$) proves $\theta$-contraction in the maximum norm.
+\end{proof}
+
+\section{Exact integer verification of the signed envelope inequalities}\label{sec:low-cert}
+
+Negative slopes destroy the concavity of $x \mapsto p(x)(A + c S_U(x)) - b x$. We overcome this by dividing by $p(x)$ and parametrizing by $s = S_U(x)$.
+
+\begin{lemma}[Concave comparison for signed slopes]\label{lem:concave}
+Fix a child line $(a, c)$ and parent slope $b \in \RR$. Put $A = a + \max(0, -c)\delta$ and $\beta = \max(0, -b M_U)$. For $s \ge 0$, write $u = e^s / U$, $p = (1 + u)^{-1}$, $x = \log(1 + 1/u) \in (0, M_U]$, and $D(s) = 1 + u = 1/p$. Then for every $z \ge \beta$, the function
+\[
+  G_z(s) \;=\; A + c s - D(s)(z + b x)
+\]
+is concave on $[0, \infty)$, with
+\begin{equation}\label{eq:G-deriv}
+  G_z'(s) \;=\; c + b - u(z + b x), \qquad
+  -G_z''(s) \;=\; u(z + b x) - \frac{b u}{1 + u} \;\ge\; 0.
+\end{equation}
+Consequently, whenever $G_z(s) \le h$ with $h \ge 0$, we have $\widehat{H}(x) - b x \le z + h$.
+\end{lemma}
+
+\begin{proof}
+Since $dx/ds = -p = -(1 + u)^{-1}$ and $D'(s) = u$, differentiation yields~\eqref{eq:G-deriv} directly. When $b \le 0$, $z \ge \beta = -b M_U$ gives $z + b x \ge 0$ and $-b u/(1 + u) \ge 0$. When $b > 0$, $z \ge 0$ and $x = -\log(1 - p) \ge p = (1 + u)^{-1}$ give $z + b x \ge b/(1 + u)$. Thus $-G_z''(s) \ge 0$ on $[0, \infty)$ for all signs of $b$ and $c$. Finally, if $G_z(s) \le h$ with $h \ge 0$, dividing by $D(s) = 1/p \ge 1$ yields $p(A + c s) - b x \le z + p h \le z + h$, while the zero branch of $\widehat{H}$ satisfies $0 - b x \le \beta \le z \le z + h$.
+\end{proof}
+
+\subsection{Directed integer logarithm enclosures}\label{subsec:log}
+
+Let $D$ denote an integer grid denominator: $(D, K) = (74000, 54000)$ at depth $13$ and $(D, K) = (226800, 166800)$ at depth $19$, so $K/D = U/(1 + U)$ in both regimes. Define grid points $p_i = i/D$, $x_i = \log(D/(D - i))$, and $s_i = \log(U(D - i)/i)$ for $1 \le i \le K$ (with $x_0 = 0$). With scale $Q = 10^{17}$ and error budget $e = 2000$, we compute integer lower bounds $m_i, l_i, \Delta$ satisfying $0 \le Q x_i - m_i \le e$, $0 \le Q s_i - l_i \le e$, and $0 \le Q \delta - \Delta \le e$.
+
+For any rational $a/b \ge 1$, repeatedly double $b$ until $1 \le a/b < 2$, accumulating one copy of $\log 2$ per doubling, and set $z = (a - b)/(a + b) \in [0, 1/3)$ (using $z = 1/3$ for $\log 2$). Integrating the geometric series for $2/(1 - z^2)$ yields
+\[
+  2\sum_{j = 0}^{23} \frac{z^{2j + 1}}{2j + 1}
+  \;\le\; \log\frac{1 + z}{1 - z}
+  \;\le\; 2\sum_{j = 0}^{23} \frac{z^{2j + 1}}{2j + 1} + \frac{2 z^{49}}{49(1 - z^2)},
+\]
+where the remainder times $Q$ is strictly below $1$. Computing $X = \floor{Q z}$, $B = \floor{X^2/Q}$, $t_0 = X$, and $t_{j + 1} = \floor{t_j B/Q}$ maintains $0 \le Q z^{2j + 1} - t_j < 2$ by induction (since $2/9 + 2/3 + 1 < 2$), so $2\sum_{j = 0}^{23} \floor{t_j/(2j + 1)}$ has nonnegative error below $2(1 + 23 \cdot 5/3) + 1 < 80$. Because the largest ratio satisfies $(139/50) \cdot 226800 < 2^{20}$, at most $20$ contributions yield total error strictly below $1600 < 2000 = e$.
+
+\subsection{Two one-sided tangent witnesses and middle bound}\label{subsec:tangent}
+
+To bound $\max_{0 \le x \le M_U}\{\widehat{H}_u(x) - b x\}$ for a child $u$ and parent slope $b$, initialize $L = 0$, $H = K$, and bisect until $H = L + 1$. At an interior test index $i$, choose any child line $(a, c)$ from the table and compute
+\begin{align*}
+  h_i &\;=\; Q a + \max(c, 0) e + \max(-c, 0)(\Delta + e) + c\, l_i, \\
+  X_i &\;=\; D b\bigl(m_i + e\,\one_{\{b < 0\}}\bigr), \qquad
+  B \;=\; D\max(0, -b)(m_K + e), \\
+  Y_i &\;=\; \max(i h_i,\; B + X_i), \qquad z_i \;=\; \frac{Y_i - X_i}{D Q}.
+\end{align*}
+Then $h_i \ge Q(A + c s_i)$, $z_i \ge \beta$, $0 \le b x_i - X_i/(DQ) \le |b|e/Q$, and $G_{z_i}(s_i) \le 0$ (as $z_i + b x_i \ge Y_i/(DQ) \ge p_i h_i/Q$). By~\eqref{eq:G-deriv}, the quantity $c + b - \frac{D - i}{i}\frac{Y_i}{DQ}$ lies in $[G'_{z_i}(s_i),\, G'_{z_i}(s_i) + D|b|e/Q]$:
+\begin{itemize}
+  \item If $(D - i) Y_i \ge i D Q(b + c)$, set $L = i$ and record $(a, c, h_i, Y_i - X_i)$. Then $G'_{z_i}(s_i) \le 0$, so by concavity of $G_{z_i}$, $G_{z_i}(s) \le 0$ for all $s \ge s_i$ (i.e.\ $x \le x_i$), bounding the left tail by $z_i$.
+  \item Otherwise set $H = i$ and record $Y_i - X_i$. Then $G'_{z_i}(s_i) \ge -D|b|e/Q$, so on $0 \le s \le s_i$ (i.e.\ $x_i \le x \le M_U$), concavity gives $G_{z_i}(s) \le s_i D|b|e/Q < 32 D|b|e/Q$ (since $s_i \le 20\log 2 < 32$), bounding the right tail by $z_i + 32 D|b|e/Q$.
+\end{itemize}
+No assumption of optimal line selection or monotonicity of the binary-search predicate is required: any table line passing the two one-sided tests certifies both tails. On the middle interval $p_L \le p \le p_H$, if $L > 0$, the line saved at $L$ has value at most $h_L + \max(-c, 0)(l_L + e - l_H)$ (as $s_H \le s \le s_L$), yielding the scaled upper bound
+\begin{equation}\label{eq:mid}
+  H \max\bigl(0,\; h_L + \max(-c, 0)(l_L + e - l_H)\bigr)
+  - D b \begin{cases} m_L & \text{if } b \ge 0, \\ m_H + e & \text{if } b < 0. \end{cases}
+\end{equation}
+If $L = 0$, the child line of slope $0$ with intercept $a_0$ bounds $[0, x_1]$ by $Q a_0 - \min(0, D b)(m_1 + e)$ since $p \le 1/D$. Taking the maximum of the middle bound, $B$, and the saved tail bounds $Y_i - X_i$, plus $32 D^2 |b| e$, gives a certified upper bound on $\max_{0 \le x \le M_U}\{\widehat{H}_u(x) - b x\}$.
+
+Across all $92{,}620$ depth-$13$ child maximizations and all $10{,}796{,}032$ depth-$19$ child maximizations, the worst row ratio divided by $D Q a_{tj}$ (rounded up in units of $10^{-9}$) is $998{,}549{,}278$ at depth $13$ and $999{,}807{,}279$ at depth $19$, both strictly below $999{,}900{,}000 = (1 - \epsilon) 10^9$, and $4 A_{tj} \ge w_t$ holds everywhere. This certifies~\eqref{eq:env-ineq}.
+
+\section{Spatial mixing and proof of Theorem~\ref{thm:unique}}\label{sec:ssm}
+
+Fix $\lambda \in (0, 139/50]$. By compactness of each $J_{t,\lambda}$ and finiteness of the quotiented type set, the coordinate diameters of $J_{t,\lambda}$ and the values of $H_t$ thereon are bounded by finite constants $B_\lambda$ and $H_\lambda$.
+
+Suppose two compatible exterior pinnings on a finite volume differ only on sites at ambient $\ell^1$ distance at least $d$ from a site $x$. For $d \ge 3$, the two reduced free graphs agree throughout the ball of radius $d - 2$ around $x$. Either $x$ is forced vacant in both, or the two deletion recursions have identical labeled prefixes through depth $d - 2$ (each step exposes only an adjacent vertex, and prior deletions along a common walk coincide inside the common ball). At depth $d - 2$, corresponding child coordinate differences are at most $B_\lambda$, while earlier-terminating branches agree identically. Applying Proposition~\ref{prop:contract} inductively across the $d - 3$ levels from depth $d - 2$ to depth $1$ bounds every child coordinate difference at the root by $B_\lambda \theta^{d - 3}$. Because the occupation probability $p(m)$ at $x$ has sum of absolute partial derivatives with respect to its child coordinates at most $4 H_\lambda$ (by~\eqref{eq:msg-deriv} and $p' \le 1$), the occupation probability difference at $x$ is at most $4 H_\lambda B_\lambda \theta^{d - 3}$. Enlarging $C_\lambda$ to cover $d \in \{1, 2\}$ establishes~\eqref{eq:ssm}.
+
+To deduce Gibbs uniqueness, fix any finite set $F \subset \ZZ^2$ and compare its all-vacant probability under any two exterior conditions on a large volume $V \supset F$. Ordering $F$ and factoring into conditional vacancy probabilities (pinning earlier sites of $F$ vacant, which is always feasible) expresses the difference as a telescoping sum of $|F|$ one-site differences, which tends to $0$ uniformly as $\mathrm{dist}(F, \partial V) \to \infty$ by~\eqref{eq:ssm}. The same applies to every subset of $F$, and inclusion--exclusion extends the limit to all cylinder events. By~\eqref{eq:dlr} and Section~\ref{sec:gibbs}, there is a unique infinite-volume Gibbs measure, proving Theorem~\ref{thm:unique}.
+
+\section{Translated vacancy events and Peierls cuts}\label{sec:events}
+
+For the remainder of the paper, fix $\lambda \ge \lambda_0 = 189/40 = 4.725$. Put $s = (1, 0)$ and let $D_r = \{x \in \ZZ^2 : \|x\|_1 \le r\}$. For even integers $n > m \ge 2$, define
+\[
+  B \;=\; E \cap D_m, \qquad
+  A \;=\; \{I : I \cap B = \varnothing\}, \qquad
+  A' \;=\; \{I : I \cap (B + s) = \varnothing\}.
+\]
+Let $\mu_n^+$ denote the finite-volume Gibbs law on $D_n$ with even exterior boundary condition, and let $\mu_n^-$ denote the law on $D_n + s$ with odd exterior boundary condition. We will show, for one explicit $m$ and uniformly over all even $n > m$, that
+\begin{equation}\label{eq:ratio-goal}
+  \mu_n^+(A) \;\le\; \tfrac{1}{3}\,\mu_n^+(A'), \qquad
+  \mu_n^-(A') \;\le\; \tfrac{1}{3}\,\mu_n^-(A).
+\end{equation}
+The reflection $x \mapsto s - x$ exchanges the two inequalities of~\eqref{eq:ratio-goal}, so it suffices to prove the first.
+
+Fix an independent set $I \in A$ with even exterior outside $D_n$. Call an odd site \emph{available} if all four of its neighbors are vacant in $I$. Form the union of all available odd sites together with their even neighbors, and let $R$ be its connected component containing $D_m$ (well-defined because every odd site in $D_m$ has all four neighbors in $B$, and every site of $B$ neighbors an odd site of $D_m$). Any odd site outside $D_{n - 1}$ has an occupied even pinned neighbor outside $D_n$, so every available odd site lies in $D_{n - 1}$ and hence $R \subseteq D_n$.
+
+Let $X$ be the unique infinite component of $\ZZ^2 \setminus R$ (uniqueness follows because $\ZZ^2 \setminus D_n$ is connected and contained in $X$) and put $W = \ZZ^2 \setminus X \subseteq D_n$. Both $W$ and $X$ are connected. Let $\gamma$ be the edge cut between $W$ and $X$, with perimeter $L = |\gamma|$. Every inner endpoint of $\gamma$ lies in $R$, and every odd site of $R$ has all four neighbors in $R$; therefore every inner endpoint of $\gamma$ is even and vacant. Every outer endpoint of $\gamma$ is odd, unavailable (else it would belong to $R$), and vacant (an occupied odd site would be available), and hence has at least one occupied even neighbor, necessarily in $X$.
+
+For each of the four compass unit steps $d$, every odd site of $W$ has its $d$-neighbor in $W$, so precisely $|W \cap E| - |W \cap O|$ even sites of $W$ have their $d$-neighbor in $X$. Summing over the four directions gives the exact perimeter identity
+\begin{equation}\label{eq:perim}
+  |W \cap E| - |W \cap O| \;=\; \frac{L}{4}.
+\end{equation}
+Each horizontal row and vertical column meeting $D_m$ contributes at least two cut edges, giving $L \ge 8m + 4$.
+
+\section{Shift map, forced singletons, and the degree-two pair graph}\label{sec:shift}
+
+Fix a cut $\gamma$; since $W$ and $X$ are connected, $\gamma$ determines $W$ uniquely. For any configuration $I \in A$ realizing $\gamma$, define a family of images by keeping $I \cap X$ fixed, shifting $I \cap W$ to $(I \cap W) + s$, and adding an arbitrary subset of
+\[
+  T \;=\; \{u \in W : u - s \in X\}.
+\]
+Because all inner endpoints of $\gamma$ are vacant, $(I \cap W) + s \subseteq W$ and has no conflict with $I \cap X$ (which would require an occupied outer endpoint). Every site of $T$ is even, has no occupied neighbor in $I \cap X$ (its exterior neighbors are vacant outer endpoints), and has no neighbor in $(I \cap W) + s$ (which would require an occupied inner neighbor of $u - s \in X$). Every image lies in $A'$: for any $u \in B$, $u + s$ is odd (so not in $T$) and is either a vacant outer endpoint or has only the vacant site $u$ as shift preimage. For fixed $\gamma$, intersecting an image with $T$ recovers the added subset and shifting the remaining interior particles by $-s$ recovers $I$. By~\eqref{eq:perim}, $|T| = L/4$, so the summed weight of all images of configurations realizing $\gamma$ equals $(1 + \lambda)^{L/4}$ times their original weight.
+
+Call an outer endpoint $v$ of $\gamma$ a \emph{tip} if it has $3$ neighbors in $W$, and a \emph{corner} if it has exactly $2$ neighbors in $W$ in perpendicular directions. At a tip $v$, its unique neighbor $y(v) \in X$ must be occupied in $I$ and hence in every image; moreover $\|v\|_1 \le n - 1$ (any odd site at norm $n + 1$ has at most $2$ neighbors in $D_n$), so $y(v) \in D_n$ is unpinned. Let $Y$ be the set of distinct forced sites $y(v)$ across all tips, and put $F = |Y|$.
+
+At a corner $v$, its two exterior even neighbors $y, z \in X$ form a diagonal pair $\{y, z\}$ of which at least one site must be occupied in $I$ and in every image. Call a corner \emph{unblocked} if $\{y, z\} \cap Y = \varnothing$. Let $K$ be the number of unblocked corners, and let $K_n$ count those with $\{y, z\} \subseteq D_n$.
+
+\begin{lemma}[Degree-two pair graph and conditional probability bound]\label{lem:pairs}
+The distinct diagonal pairs $\{y, z\}$ arising from the $K_n$ interior unblocked corners form a simple graph $G_{\mathrm{pair}}$ with at least $K_n/2$ edges and maximum degree at most $2$. Consequently, putting $q = \lambda/(1 + \lambda)$ and $r = 1 - q(1 - q)^2$,
+\begin{equation}\label{eq:cut-bound}
+  \frac{\mu_n^+(A \text{ with cut }\gamma)}{\mu_n^+(A')}
+  \;\le\; (1 + \lambda)^{-L/4}\, q^F\, r^{K_n/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Two diagonally adjacent even sites share exactly $2$ common odd neighbors, so $G_{\mathrm{pair}}$ has $j \ge K_n/2$ distinct edges. Fix any vertex $y$ of $G_{\mathrm{pair}}$; its possible neighbors in $G_{\mathrm{pair}}$ are its $4$ diagonal lattice neighbors around $y$. Whenever $\{y, z\}$ is an edge (witnessed by a corner $v$), $z \in X$ and at least one of the two diagonals cyclically adjacent to $z$ around $y$ lies in $W$ (namely the even site opposite $z$ across $v$). Among four cyclically ordered positions around $y$, at most two positions in $X$ can be cyclically adjacent to a position in $W$ (immediate if at most two are in $X$, and if three or four are in $X$ then at most one is in $W$, adjacent to at most two positions). Thus $\Delta(G_{\mathrm{pair}}) \le 2$.
+
+Under $\mu_n^+$ conditioned on all odd spins (which determines $A'$), unpinned even sites are independent, each occupied with probability $q$ when available and $0$ otherwise. Because all singleton and pair-occupation constraints are increasing in even spins, coupling with independent $\mathrm{Bernoulli}(q)$ variables bounds the conditional probability above by $q^F$ times the probability that every edge of $G_{\mathrm{pair}}$ has at least one occupied endpoint (using disjointness of $Y$ from $V(G_{\mathrm{pair}})$).
+
+Order the $j$ edges of $G_{\mathrm{pair}}$. For edge $e = yz$, let $d_e$ count earlier edges sharing an endpoint with $e$, and let $\mathcal{B}_e$ be the success event of earlier edges disjoint from $\{y, z\}$ (independent of $y, z$), while $\mathcal{U}_e$ is the event that the $d_e$ other endpoints of earlier edges incident to $e$ are all occupied. Both $\mathcal{B}_e$ and $\mathcal{U}_e$ are increasing events on independent bits, so positive correlation (proved elementarily by conditioning on the $d_e$ specified bits set to $1$) gives $\PP(\mathcal{B}_e \cap \mathcal{U}_e) \ge \PP(\mathcal{B}_e) q^{d_e}$. Requiring $y$ and $z$ both vacant forces all earlier edges to succeed and $e$ to fail, while the conditioning event (all earlier edges succeed) has probability at most $\PP(\mathcal{B}_e)$; hence $e$ fails conditionally with probability at least $(1 - q)^2 q^{d_e}$. Since $\sum_e d_e = \sum_y \binom{\deg(y)}{2} \le j$ by $\Delta(G_{\mathrm{pair}}) \le 2$, two applications of AM--GM (via $\log t \le t - 1$) give
+\[
+  \prod_{e} \bigl(1 - (1 - q)^2 q^{d_e}\bigr)
+  \;\le\; \left(1 - (1 - q)^2 \frac{\sum_e q^{d_e}}{j}\right)^j
+  \;\le\; \bigl(1 - q(1 - q)^2\bigr)^j \;=\; r^j \;\le\; r^{K_n/2}.
+\]
+Multiplying by $q^F$ and cancelling the shift factor $(1 + \lambda)^{L/4}$ yields~\eqref{eq:cut-bound}.
+\end{proof}
+
+\section{Dual cycle coding, overlap corrections, and ray monotonicity}\label{sec:dual}
+
+Draw the dual edges crossing $\gamma$ on the ordinary dual square grid (vertices at unit-square centers). Every dual vertex has even degree (membership in $W$ changes an even number of times around a square). Any nonempty finite even-degree dual edge set defines a primal cut via crossing parity along primal walks (swapping perpendicular steps preserves crossing parity, so parity depends only on endpoints). Since $W$ and $X$ are connected, no nonempty proper subset of $\gamma$ disconnects $\ZZ^2$; extracting a simple cycle from the even-degree dual graph must therefore exhaust $\gamma$.
+
+In each square visited by this simple dual cycle, exactly two edges are crossed, and they cannot be opposite (otherwise an odd corner of $W$ would be incident to $\gamma$). Thus either one even corner lies in $W$ or one odd corner lies in $X$. Orient the dual cycle with $W$ on the left, recording $0$ for a left turn (one inner even corner) and $1$ for a right turn (one outer odd corner). Three consecutive equal bits ($000$ or $111$) are cyclically impossible because they would isolate a single primal vertex, whereas $|W|, |X| > 1$. Each cyclic occurrence of $11$ corresponds bijectively to a tip, and each isolated $1$ (i.e., $010$) corresponds bijectively to a corner.
+
+For any binary word $u$, let $N_u$ count its cyclic occurrences in the length-$L$ turn word, including overlaps. Call a corner a \emph{candidate} if it sits at the center of a $7$-bit cyclic window $a b\, 010\, c d$ with $a b \ne 11$ and $c d \ne 11$; let $C$ count all candidates, and define
+\[
+  J \;=\; N_{11} - N_{11011} - \tfrac{1}{2} N_{001100}, \qquad
+  P \;=\; C - N_{0011010} - N_{0101100}.
+\]
+
+\begin{lemma}[Six-bit and seven-bit overlap inequalities]\label{lem:words}
+For every finite connected set $W \subset \ZZ^2$ containing $D_m$ with connected complement $X = \ZZ^2 \setminus W$ and only even inner cut endpoints, with $q_0 = 189/229$ and $r_0 = 1 - q_0(1 - q_0)^2$,
+\begin{equation}\label{eq:words}
+  F \;\ge\; J, \qquad\qquad
+  q_0^F r_0^{K/2} \;\le\; q_0^J r_0^{P/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $F \ge J$, group tips by their forced site $y \in Y$. The four neighbors of $y$ all lie in $X$; at most three can be tips (four would make $y$ and its neighbors a finite component of $X$). Every perpendicular pair of tips in a group shares an inner neighbor in $W$, forming a left-turn square joining their two $11$ blocks into a unique occurrence of $11011$; this accounts for both repetitions in a group of three and the single repetition in a perpendicular pair. In a group of exactly two opposite tips (say $(1, 0)$ and $(-1, 0)$ around $y = (0, 0)$), the site $d = (0, 1)$ has two inner neighbors $(1, 1), (-1, 1)$ and exterior neighbor $y$; since $d$ is not a tip, $(0, 2) \in X$, hence its odd neighbor $(1, 2) \in X$ as well, so the two squares adjacent to $(1, 1)$ above the axis produce two consecutive left turns ($00$) flanking $(1, 0)$'s $11$. Symmetry above/below and left/right gives two distinct occurrences of $001100$ (one centered at each tip), accounting for the single repetition with weight $1/2$ each. Because $11011$ and $001100$ are palindromes, orientation does not matter, proving $F \ge J$.
+
+For the second inequality in~\eqref{eq:words}, consider any candidate corner $v$ blocked by a tip $t$ sharing a pair member $y$. If $v$ and $t$ were perpendicular around $y$, their other common neighbor would lie in $W$ (as $t$ has only one neighbor in $X$), creating a left turn between $v$'s $1$ and $t$'s $11$ and contradicting the candidate condition $ab \ne 11, cd \ne 11$. Thus $v$ and $t$ must be opposite around $y$; in local coordinates put $v = (0, 0)$, $y = (0, 1)$, $t = (0, 2)$, with pair partner $(1, 0)$ and inner neighbors $(-1, 0), (0, -1)$ of $v$. Both $u = (-1, 1)$ and $w = (1, 1)$ lie in $X$ and neither is a tip (by the perpendicular case), so $t$ is a \emph{singleton} tip group at $y$. Because $u$ has inner neighbors $(-1, 0), (-1, 2)$ and exterior neighbor $y$, both $(-2, 1)$ and $(-2, 2)$ lie in $X$, forcing two left turns $00$ flanking $t$'s $11$ on the $u$-side. On the $w$-side, the flank begins with $0$; if the next bit is $1$, it is a right turn at $w$ and cannot continue with another $1$ (since $w$ is not a tip). Thus the $w$-side begins with either $010$ (giving a unique occurrence of $0011010$ or $0101100$, subtracted in $P$) or $00$ (giving a singleton-centered $001100$). Charge each blocked candidate to its unique opposite tip $t$; each tip receives at most one charge. Crucially, the $001100$ deductions used in $F \ge J$ were centered strictly at tips belonging to opposite \emph{pairs}, so every singleton-centered $001100$ leaves an unused $1/2$ unit in $F - J$. If $b_0$ blocked candidates take this second option, then $F \ge J + b_0/2$ and $K \ge P - b_0$. Since $0 < q_0 \le r_0 < 1$, we obtain $q_0^F r_0^{K/2} \le q_0^{J + b_0/2} r_0^{(P - b_0)/2} \le q_0^J r_0^{P/2}$.
+\end{proof}
+
+\begin{lemma}[Entire-ray monotonicity]\label{lem:ray}
+For every cut $\gamma$, the upper bound $(1 + \lambda)^{-L/4} q^F r^{K_n/2}$ in~\eqref{eq:cut-bound} is strictly decreasing in $\lambda$ on $[189/40, \infty)$.
+\end{lemma}
+
+\begin{proof}
+Because $111$ is forbidden, every $11$ is followed by $0$ in disjoint triples, giving $F \le N_{11} \le L/3$. Using $K_n \le L$ and $r(\lambda) = 1 - \lambda/(1 + \lambda)^3$ (so $(1 + \lambda) r'(\lambda)/r(\lambda) = (2\lambda - 1)/((1 + \lambda)^3 - \lambda)$), multiplying the logarithmic derivative of $(1 + \lambda)^{-L/4} q^F r^{K_n/2}$ by $1 + \lambda$ gives
+\[
+  -\frac{L}{4} + \frac{F}{\lambda} + \frac{K_n}{2}\,\frac{2\lambda - 1}{(1 + \lambda)^3 - \lambda}
+  \;\le\; L\left(-\frac{1}{4} + \frac{1}{3\lambda} + \frac{1}{\lambda^2}\right) \;<\; 0
+\]
+for every $\lambda \ge 4$ (and hence on $[189/40, \infty)$), since $(1 + \lambda)^3 - \lambda > \lambda^3$ and $2\lambda - 1 < 2\lambda$.
+\end{proof}
+
+\section{Injective boundary enlargement at finite diamond boundaries}\label{sec:bdry}
+
+Put $a = 1 + \lambda_0 = 229/40$ and $V(W) = a^{-L/4} q_0^F r_0^{K/2}$. Every corner of $\gamma$ with $\|v\|_1 \le n - 1$ has both exterior even neighbors in $D_n$, so $K - K_n \le H$, where $H$ counts all corners of $\gamma$ on $\|v\|_1 = n + 1$. By~\eqref{eq:cut-bound} and Lemma~\ref{lem:ray}, the contribution of $\gamma$ to $\mu_n^+(A)/\mu_n^+(A')$ is at most $V(W) r_0^{-H/2}$. We absorb the boundary factor $r_0^{-H/2}$ via a purely geometric enlargement applied \emph{after} the probabilistic estimate~\eqref{eq:cut-bound}, so no Bernoulli bound is ever applied to a pinned spin.
+
+\begin{lemma}[Injective boundary-contact enlargement]\label{lem:enlarge}
+For every even $n > m \ge 2$,
+\begin{equation}\label{eq:sum-W}
+  \frac{\mu_n^+(A)}{\mu_n^+(A')} \;\le\; 2 \sum_{W} a^{-L/4}\, q_0^J\, r_0^{P/2},
+\end{equation}
+where the sum runs over all finite connected sets $W \subset \ZZ^2$ containing $D_m$ with connected complement and only even inner cut endpoints.
+\end{lemma}
+
+\begin{proof}
+Any corner $v$ at $\|v\|_1 = n + 1$ has two inward neighbors in $W \subseteq D_n$ and two outward neighbors at norm $n + 2$, so both coordinates of $v$ are nonzero. Discard the at most $16$ positions on $\|v\|_1 = n + 1$ having $|v_1| \le 2$ or $|v_2| \le 2$. Within each open quadrant, order the remaining contacts by increasing $|v_1|$ and keep every third contact ($1$st, $4$th, $7$th, \dots), producing a set $S$ of size $|S| \ge (H - 16)/3$ whose elements have pairwise $\ell^1$ distance at least $6$ (both within a quadrant and across quadrants).
+
+For each subset $U \subseteq S$ of size $j = |U|$, define $W'$ by adjoining to $W$ each $v \in U$ together with its two outward even neighbors at norm $n + 2$. Because the closed neighborhoods of distinct additions are pairwise disjoint:
+\begin{enumerate}
+  \item Each added odd site $v$ now has all four neighbors in $W'$, every inner cut endpoint of $W'$ remains even, $W'$ is connected, and $L' = L + 4j$ by~\eqref{eq:perim}.
+  \item The complement $X' = \ZZ^2 \setminus W'$ remains connected: every unchosen site at norm $n + 1$ retains an outward neighbor (two additions cannot remove both outward neighbors of any site, and away from the axes a chosen site's two outward neighbors determine it uniquely), every remaining site at norm $n + 2$ connects outward to $\{x : \|x\|_1 \ge n + 3\}$, and every old site of $X \cap D_n$ has a path in $X$ to a first site at norm $n + 1$, which cannot lie in $S$ (sites of $S$ have both inward neighbors in $W$).
+  \item Every existing tip of $W$ lies at norm $\le n - 1$ and persists in $W'$. Each addition creates at most $2$ new tips (each added even site has only one inward neighbor besides $v$, and sites at norm $n + 3$ gain at most two inner neighbors) and creates or modifies at most $5$ outer odd sites besides $v$ (those two inward neighbors plus three distinct outward neighbors at norm $n + 3$). Blocking an old corner only reduces $K'$, so $F' \le F + 2j$ and $K' \le K + 5j$.
+\end{enumerate}
+Because $W = W' \cap D_n$ and $U = (W' \setminus W) \cap \{x : \|x\|_1 = n + 1\}$, all geometric outputs $W'$ across all original cuts $W \subseteq D_n$ and all subsets $U \subseteq S$ are globally distinct. Since $0 < r_0 < 1$ implies $r_0^{5/2} > r_0^3$, putting $g = q_0^2 r_0^3 / a$ yields $V(W') \ge V(W) g^j$. The exact rational checks $(1 + g)^2 r_0^3 > 1$ and $r_0^8 > 1/2$ therefore give
+\[
+  \sum_{U \subseteq S} V(W') \;\ge\; V(W)(1 + g)^{|S|}
+  \;\ge\; V(W) r_0^{-(H - 16)/2} \;>\; \tfrac{1}{2}\, V(W) r_0^{-H/2}.
+\]
+Summing over all cuts $W \subseteq D_n$ and applying Lemma~\ref{lem:words} to every output $W'$ proves~\eqref{eq:sum-W}.
+\end{proof}
+
+\section{Weighted dual-return automaton and proof of Theorem~\ref{thm:coexist}}\label{sec:count}
+
+Choose $m = 75{,}000{,}000$, so every cut $W$ in~\eqref{eq:sum-W} has perimeter $L \ge 8m + 4 > 40$ and hence no self-returning dual segment of at most $40$ edges. On the square grid, start with one step east from the origin and enumerate all continuations turning left or right ($0$ or $1$) of total length at most $40$ edges (skipping triples $000$ or $111$). On first return to the origin, record the turn word and stop; discard paths repeating any other vertex or whose $\ell^1$ distance to the origin exceeds the remaining edge budget. By translation and rotation, none of these recorded words can appear in the turn word of any simple cycle of length $> 40$.
+
+Form the prefix-tree automaton of Section~\ref{subsec:auto} on these binary forbidden words, augmented with a $7$-bit suffix initialized to $0000000$: appending bit $i \in \{0, 1\}$ forms an $8$-bit word $w$, rejects if $w$ ends in $000$ or $111$ or hits a forbidden terminal, and retains the last $7$ bits. Starting every cyclic cut word at a $1$ (which must exist since $000$ is forbidden), the automaton accepts the padded word. Writing $[u]$ for the indicator that $w$ ends in $u$ and $c(w)$ for the indicator that the last $7$ bits of $w$ form a candidate window $ab\,010\,cd$ ($ab \ne 11$, $cd \ne 11$), assign transition weight $\sqrt{q_0^{e(w)} r_0^{f(w)}}$, where
+\[
+  e(w) \;=\; 2[11] - 2[11011] - [001100], \qquad
+  f(w) \;=\; c(w) - [0011010] - [0101100].
+\]
+Read cyclically, the product over a cut word equals $q_0^J r_0^{P/2}$. Under zero initialization, at most the first $7$ factors differ; because $-1 \le e(w) \le 2$ and $-1 \le f(w) \le 1$, the true cyclic weight is at most $(q_0^3 r_0^2)^{-7/2} < 100$ times the automaton path weight (checked by exact integer squaring).
+
+Let $M$ be the adjacency weight matrix of the reachable automaton ($1{,}963{,}719$ states, $2{,}993{,}307$ transitions). Set
+\[
+  D_* \;=\; 694{,}154{,}666, \qquad R_* \;=\; 2^{30} \;=\; 1{,}073{,}741{,}824, \qquad \rho \;=\; \frac{R_*}{D_*}.
+\]
+Form the integer matrix $B_*$ by replacing each transition weight with $1 + \floor{\sqrt{\floor{D_*^2 q_0^{e(w)} r_0^{f(w)}}}}$, so $D_* M \le B_*$ entrywise (verified by squaring). Starting from $v^{(0)} = 10^{14} \one$ and applying $v \leftarrow \one + \floor{B_* v / R_*}$ $64$ times produces a positive integer vector $v$ satisfying
+\[
+  \min_i v_i \;=\; 1, \qquad \max_i v_i \;=\; 175{,}758{,}568{,}859{,}730 \;<\; 2 \cdot 10^{14}, \qquad
+  \max_i \ceil{(B_* v)_i / v_i} \;=\; 1{,}073{,}712{,}447 \;<\; R_*.
+\]
+Consequently $M v \le \rho v$, and by nonnegativity and induction,
+\begin{equation}\label{eq:cw}
+  M^L \one \;\le\; M^L v \;\le\; 2 \cdot 10^{14}\, \rho^L \one.
+\end{equation}
+The initial entry of $M^L \one$ equals the sum of path weights over all accepted words of length $L$.
+
+Because every dual cycle in~\eqref{eq:sum-W} separates $0$ from $\infty$, it intersects both rays of each axis and lies inside $[-L, L]^2$, so specifying an initial dual vertex and incoming direction (starting at a $1$) takes at most $4(2L + 2)^2 = 16(L + 1)^2$ choices, which together with the turn word determines $W$. Setting $k = 2{,}000{,}000$ and $N = 8m = 300 k$, exact integer arithmetic checks
+\[
+  229 D_*^4 - 40 R_*^4 \;=\; 122{,}475{,}057{,}937{,}619{,}800{,}758{,}198{,}842{,}017{,}104 \;>\; 0,
+  \qquad z \;=\; \frac{\rho}{a^{1/4}} \;<\; 1 - \frac{1}{k}.
+\]
+Combining~\eqref{eq:sum-W}, \eqref{eq:cw}, the padding factor $100$, the placement count $16(L + 1)^2$, the elementary inequalities $(N + j + 1)^2 \le (N + 1)^2 \cdot 2\binom{j + 2}{2}$ and $(1 - 1/k)^k < 1/2$ (from $(1 + 1/(k - 1))^k > 2$), and $C = 2 \cdot 100 \cdot 16 \cdot 2 \cdot 10^{14}$ gives
+\[
+  \frac{\mu_n^+(A)}{\mu_n^+(A')}
+  \;\le\; C \sum_{L \ge N} (L + 1)^2 z^L
+  \;\le\; C (N + 1)^2 z^N \frac{2}{(1 - z)^3}
+  \;<\; C (N + 1)^2 \cdot 2 k^3 \cdot 2^{-300} \;<\; \frac{1}{3},
+\]
+with the final integer comparison verified directly in exact arithmetic.
+
+This establishes both inequalities of~\eqref{eq:ratio-goal} uniformly in $n$, so they pass to the infinite-volume limits $\mu^+$ and $\mu^-$ of Lemma~\ref{lem:monotone}. Both $A$ and $A'$ have strictly positive probability under every Gibbs law (each successive site vacancy costs at most a factor $1 + \lambda$). If $\mu^+ = \mu^-$, then~\eqref{eq:ratio-goal} would force $\mu^+(A) \le \mu^+(A)/9$, a contradiction. By Lemma~\ref{lem:monotone}, $\mu^+(\sigma_0 = 1) > \mu^-(\sigma_0 = 1)$, completing the proof of Theorem~\ref{thm:coexist}.
+
+\section{Small-box obstruction and tested alternatives}\label{sec:obs}
+
+A natural alternative on the low-activity side is the direct single-site finite-volume Dobrushin--Shlosman sum $B_n$ at the center $x = (\floor{(n - 1)/2}, \floor{(n - 1)/2})$ of an $n \times n$ square $V = \{0, \dots, n - 1\}^2$, defined by summing over all outer neighbors $z \in \partial V$ the maximum change in $\mu_V^\tau(\sigma_x = 1)$ across independent exterior pairs differing only at $z$. Exact rational evaluation via the scaled recurrence $Z_4(T) = 4 Z_4(T - v) + 11 \cdot 4^{\deg_T(v)} Z_4(T - \{v\} - N_T(v))$ at $\lambda = 11/4 = 2.75$ (executed by \texttt{verify/certificate/boxes.py}) yields
+\[
+  \floor{1000 B_4} \;=\; 2632, \qquad \floor{1000 B_5} \;=\; 2352,
+\]
+showing that unweighted single-site box contraction $B_n < 1$ fails already at $\lambda = 2.75$ on $4 \times 4$ and $5 \times 5$ boxes.
+
+We also tested depth-$21$ deletion automata ($2{,}670{,}747$ raw states, $1{,}657{,}406$ quotiented types) and a joint $4$-cycle elimination identity $\log(Z(H)/Z(H - a - b)) = \log(1 + (e^X - 1)e^{-Y})$ around a unit square; the compact depth-$19$ signed-envelope certificate gave a cleaner and tighter verification footprint. On the high-activity side, exterior sites with only one inner neighbor force an occupied member of an exterior triple (factor $1 - (1 - q)^3$), which we left uncharged to avoid triple-overlap proliferation; likewise, an inner even tip $u$ whose sole inner neighbor is $u + s$ already belongs to $T$, preventing additional insertion without losing shift injectivity.
+
+\section{Exact integer verification suite}\label{sec:cert}
+
+Every numerical and combinatorial certificate in this paper is replayed without floating-point arithmetic, external solvers, or numerical eigenvalue libraries by running \texttt{bash verify/replay.sh} (Python~3.10+ standard library only, virtual memory ceiling $1.6\,\mathrm{GB}$, bytecode caching off). The suite executes three stages:
+\begin{enumerate}
+  \item \textbf{Static AST zero-float and hygiene gate:} Parses all five Python modules with Python's \texttt{ast} module and asserts zero \texttt{float} literals, zero \texttt{float} references, and zero prohibited typography or workspace paths.
+  \item \textbf{Primary exact integer certificates (\texttt{verify/certificate/}):}
+  \begin{itemize}
+    \item \texttt{boxes.py}: verifies $\floor{1000 B_4} = 2632$ and $\floor{1000 B_5} = 2352$ at $\lambda = 11/4$.
+    \item \texttt{words.py} and \texttt{low.py}: decompress \texttt{lower.xz} ($85{,}212$ bytes, decompressed SHA-256 prefix \texttt{d5601ad6e720472d}; full digest checked in \texttt{low.py} and recorded in \texttt{REPLAY.md}) and \texttt{upper.xz} ($9{,}303{,}560$ bytes, decompressed SHA-256 prefix \texttt{ac674589c1e5ac78}), reconstruct byte-planed signed $32$-bit second differences ($A_0 = d_0 + 2w$, $A_1 = d_1 + A_0$, $A_j = d_j + 2 A_{j-1} - A_{j-2}$), assert positivity and $4 A_{tj} \ge w_t$, and check all $92{,}620$ depth-$13$ and $10{,}796{,}032$ depth-$19$ continuous envelope bounds in arbitrary-precision integer arithmetic.
+    \item \texttt{high.py}: builds the $40$-edge forbidden-return automaton ($1{,}963{,}719$ states, $2{,}993{,}307$ transitions), rounds edge weights upward (checked by squaring), iterates the $64$-step Collatz--Wielandt vector, and checks every row inequality and tail comparison in~\eqref{eq:sum-W}--\eqref{eq:cw}.
+  \end{itemize}
+  \item \textbf{Independent clean-room verifier (\texttt{verify/verify\_hardcore\_z2\_blind.py}):} Re-implements every logarithm enclosure, signed-slope concavity check, deletion automaton, envelope maximization, geometric cut and diamond-boundary enlargement test ($280$ finite cuts including $116$ touching $\partial D_n$), $40$-edge contour automaton, and $64$-step Collatz--Wielandt verification from scratch with zero shared code.
+\end{enumerate}
+
+Table~\ref{tab:certs} summarizes the certified quantities matched identically by both independent verifiers.
+
+\begin{table}[ht]
+\centering
+\caption{Certified exact integer outputs matched identically by both the primary certificate and the independent clean-room verifier.}\label{tab:certs}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Certificate stage & Quantity certified & Exact verified value \\
+\midrule
+Small-box check ($\lambda = 11/4$) & $(\floor{1000 B_4},\, \floor{1000 B_5})$ & $(2632,\, 2352)$ \\
+Depth-$13$ uniqueness ($[0, 2.70]$) & Types / edges / child tests & $3{,}908$ / $9{,}262$ / $92{,}620$ \\
+Depth-$13$ uniqueness ($[0, 2.70]$) & Max row ratio (ceil, $10^{-9}$) & $998{,}549{,}278 < 999{,}900{,}000$ \\
+Depth-$19$ uniqueness ($[2.70, 2.78]$) & Types / edges / child tests & $344{,}592$ / $830{,}464$ / $10{,}796{,}032$ \\
+Depth-$19$ uniqueness ($[2.70, 2.78]$) & Max row ratio (ceil, $10^{-9}$) & $999{,}807{,}279 < 999{,}900{,}000$ \\
+Coexistence automaton ($\lambda \ge 4.725$) & Reachable states / transitions & $1{,}963{,}719$ / $2{,}993{,}307$ \\
+Collatz--Wielandt witness ($64$ steps) & $\max_i \ceil{(B_* v)_i / v_i}$ & $1{,}073{,}712{,}447 < 2^{30}$ \\
+Fourth-power margin & $229 D_*^4 - 40 R_*^4$ & $> 1.224 \times 10^{32}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{BaxterEntingTsang1980}
+R.~J.~Baxter, I.~G.~Enting, and S.~K.~Tsang,
+\emph{Hard-square lattice gas},
+J. Stat. Phys. \textbf{22} (1980), 465--489.
+
+\bibitem{BCGRT2019}
+A.~Blanca, Y.~Chen, D.~Galvin, D.~Randall, and P.~Tetali,
+\emph{Phase coexistence for the hard-core model on $\mathbb{Z}^2$},
+Combin. Probab. Comput. \textbf{28} (2019), 1--22.
+
+\bibitem{Dobrushin1968}
+R.~L.~Dobrushin,
+\emph{The problem of uniqueness of a Gibbsian random field and the problem of phase transitions},
+Funct. Anal. Appl. \textbf{2} (1968), 302--312.
+
+\bibitem{GalvinKahn2004}
+D.~Galvin and J.~Kahn,
+\emph{On phase transition in the hard-core model on $\mathbb{Z}^d$},
+Combin. Probab. Comput. \textbf{13} (2004), 137--164.
+
+\bibitem{RSTVY2013}
+R.~Restrepo, J.~Shin, P.~Tetali, E.~Vigoda, and L.~Yang,
+\emph{Improved mixing condition on the grid for counting and sampling independent sets},
+Probab. Theory Related Fields \textbf{156} (2013), 75--99.
+
+\bibitem{SSSY2017}
+A.~Sinclair, P.~Srivastava, D.~\v{S}tefankovi\v{c}, and Y.~Yin,
+\emph{Spatial mixing and the connective constant: optimal bounds},
+Probab. Theory Related Fields \textbf{168} (2017), 153--197.
+
+\bibitem{VVY2013}
+J.~C.~Vera, E.~Vigoda, and L.~Yang,
+\emph{Improved bounds on the phase transition for the hard-core model in $2$-dimensions},
+in: \emph{Approximation, Randomization, and Combinatorial Optimization (APPROX/RANDOM 2013)},
+Lecture Notes in Comput. Sci. \textbf{8096}, Springer, 2013, pp.~699--713.
+
+\bibitem{Weitz2006}
+D.~Weitz,
+\emph{Counting independent sets up to the tree threshold},
+in: \emph{Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006)},
+ACM, 2006, pp.~140--149.
+
+\end{thebibliography}
+
+\end{document}
