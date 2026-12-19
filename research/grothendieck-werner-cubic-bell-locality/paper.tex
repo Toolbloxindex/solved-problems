@@ -1,0 +1,732 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\vproj}{v_{\mathrm{proj}}}
+\newcommand{\vPOVM}{v_{\mathrm{POVM}}}
+
+\hypersetup{
+  pdftitle={Spherical Profiles for Grothendieck Constants of Orders Three and Four and a Cubic Local Model for Two-Qubit Werner States},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Grothendieck constant, Werner state, Bell locality, local hidden-variable model, positive-operator-valued measure, spherical harmonics, Chebyshev polynomials}
+}
+
+\title[Grothendieck Constants and Cubic Werner Local Models]{Spherical Profiles for Grothendieck Constants of Orders Three and Four and a Cubic Local Model for Two-Qubit Werner States}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 81P40, 46B07; Secondary 33C55, 81P15}
+\keywords{Grothendieck constant, Werner state, Bell locality, local hidden-variable model, positive-operator-valued measure, spherical harmonics, Chebyshev polynomials}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and verification scripting. Every functional-analytic, harmonic-analytic, geometric, and measure-theoretic step required for Theorems~\ref{thm:grothendieck}--\ref{thm:povm-both} is proved self-containedly in this manuscript; all finite integer and rational certificates are checked without floating-point arithmetic or external solvers by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, comprising \texttt{verify/certificate/} and the independent clean-room verifier \texttt{verify/verify\_grothendieck\_werner\_blind.py}). Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+We establish new certified upper bounds on the real Grothendieck constants of orders three and four and new Bell-locality visibility lower bounds for the two-qubit Werner state $\rho_W(v)$ under projective measurements and arbitrary positive-operator-valued measures (POVMs). First, using freshly constructed spherical harmonic profile mixtures and a self-contained second-variation comparison on $S^2$ and $S^3$, we prove $K_G(3) < 1.44514021$ (equivalently $\vproj > 0.69197438$) and $K_G(4) < 1.5188984$, certified via exact integer Legendre and Hopf-coordinate Jacobi recurrences through degrees $851$ and $381$. Second, we introduce an odd cubic projective response $g(t) = 3t/(2s) - t^3/(2s^3)$ ($s = \sqrt{3/5}$) paired with sphere partitions whose degree-three harmonic projection vanishes identically; combining four explicit partition families across a $935$-box nearest-face subdivision yields a simultaneous local model for arbitrary countably additive POVMs against projectives up to $v = 0.6393$. Third, feeding this model into a two-sided extension with a south cap and $32$-sector angular transfer certified across $216$ height intervals establishes a simultaneous local model for arbitrary countably additive POVMs on both parties up to $v = 588039/1000000 = 0.588039$. All finite certificates are verified in exact integer and rational arithmetic without floating-point operations.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For an integer $d \ge 2$, the real Grothendieck constant of order $d$, denoted $K_G(d)$, is the smallest constant $K$ such that for every finite real matrix $M = (M_{ij})$ and all unit vectors $x_i, y_j \in S^{d-1} \subset \RR^d$,
+\[
+  \sum_{i,j} M_{ij} (x_i \cdot y_j) \;\le\; K \max_{a_i, b_j \in \{-1, 1\}} \sum_{i,j} M_{ij} a_i b_j.
+\]
+Introduced by Grothendieck~\cite{Grothendieck1953} and refined by Krivine~\cite{Krivine1979}, finite-order Grothendieck constants govern both Banach-space geometry and the Bell nonlocality of noisy entangled quantum states. Specifically, Ac\'{\i}n, Gisin, and Toner~\cite{AGT2006} proved that the critical visibility $\vproj$ below which the two-qubit Werner state~\cite{Werner1989}
+\begin{equation}\label{eq:werner-intro}
+  \rho_W(v) \;=\; v |\psi^-\rangle\langle\psi^-| + (1 - v)\frac{I_4}{4}
+  \;=\; \frac{1}{4}\!\left(I \otimes I - v \sum_{k=1}^3 \sigma_k \otimes \sigma_k\right)
+\end{equation}
+admits a local hidden-variable (LHV) model for all projective measurements satisfies $\vproj = 1/K_G(3)$ exactly. For general positive-operator-valued measures (POVMs), Barrett~\cite{Barrett2002} constructed the first local model reaching $v = 5/12 \approx 0.4167$, later advanced by Oszmaniec, Guerini, Wittek, and Ac\'{\i}n~\cite{OGWA2017}, Hirsch, Quintino, V\'ertesi, Navascu\'es, and Brunner~\cite{HQVNB2017}, Designolle et al.~\cite{Designolle2023,Designolle2024}, and recent December 2026 preprints by Team Marseille~\cite{Marseille2026}, Pokutta~\cite{Pokutta2026}, Porto, Designolle, and Quintino~\cite{PDQ2026}, and Goel~\cite{Goel2026}.
+
+We establish simultaneous, self-contained, exact-rational-certified improvements across all four benchmarks. All terminating decimals appearing in the theorem statements denote exact rational numbers.
+
+\begin{theorem}[Order-three and order-four Grothendieck bounds and projective locality]\label{thm:grothendieck}
+The real Grothendieck constants of orders three and four satisfy
+\begin{equation}\label{eq:kg3-kg4}
+  K_G(3) < 1.44514021 \qquad \text{and} \qquad K_G(4) < 1.5188984.
+\end{equation}
+In particular, the two-qubit Werner state $\rho_W(v)$ admits a simultaneous local hidden-variable model for all projective measurements on both parties at every visibility $v \le 0.69197438$, so $\vproj > 0.69197438$.
+\end{theorem}
+
+\begin{theorem}[Arbitrary POVMs against projective measurements]\label{thm:povm-proj}
+For every visibility $v \le 0.6393$, the two-qubit Werner state $\rho_W(v)$ admits a simultaneous local hidden-variable model for all countably additive positive-operator-valued measures on arbitrary measurable outcome spaces on one party against all projective measurements on the other party.
+\end{theorem}
+
+\begin{theorem}[Arbitrary POVMs on both parties]\label{thm:povm-both}
+For every visibility $v \le 588039/1000000 = 0.588039$, the two-qubit Werner state $\rho_W(v)$ admits a simultaneous local hidden-variable model for all countably additive positive-operator-valued measures on arbitrary measurable outcome spaces on both parties.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of certified bounds against December 2026 benchmarks.}
+\label{tab:comparison}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Prior December 2026 benchmark & This work \\
+\midrule
+$K_G(3)$ & $< 1.445215237167$~\cite{Pokutta2026} & $< 1.44514021$ \\
+Projective visibility $\vproj$ & $> 1/1.445215237167 \approx 0.691938$ & $> 0.69197438$ \\
+$K_G(4)$ & $\le 1.5189856861370$~\cite{Marseille2026} & $< 1.5188984$ \\
+POVMs vs.\ projectives & $\ge 23247/38470 \approx 0.604289$~\cite{Goel2026} & $\ge 0.6393$ \\
+POVMs vs.\ POVMs ($\vPOVM$) & $\ge 627669/1118930 \approx 0.560955$~\cite{Goel2026} & $\ge 588039/1000000 = 0.588039$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} compares Theorems~\ref{thm:grothendieck}--\ref{thm:povm-both} against the prior December 2026 benchmarks. Notably, our two-sided general-POVM visibility bound $0.588039$ exceeds Goel's general-POVM benchmark $627669/1118930 \approx 0.560955$ by $+0.027084$ and surpasses even the coplanar-measurement benchmark $0.57519236$ in~\cite[Table~3]{Goel2026} (which leaves open optimality within the specific simulation family studied there). The conceptual engine driving this jump is an odd cubic projective response function $g(t) = 3t/(2s) - t^3/(2s^3)$ ($s = \sqrt{3/5}$) coupled with sphere partitions whose degree-three harmonic projection vanishes identically; Section~\ref{sec:checks} proves why the cubic one-sided step breaks an explicit $0.5763$ ceiling inherent to iterating standard nearest-face partitions directly from $\vproj$.
+
+\paragraph{\emph{Construction and scope of the numerical witnesses.}}
+All numerical profile tables in the verification bundle (\texttt{profiles.txt}, \texttt{hopf.txt}, \texttt{law3.txt}, \texttt{law4.txt}, \texttt{faces.txt}, \texttt{caps.txt}) were generated afresh without importing external tables. In order three, the search initialized odd cosine profiles with random perturbations and an enhanced third frequency; in order four, Hopf-coordinate phase profiles were initialized near $\arctan(c(1-t)\sin(2\beta))$ plus perturbations. Alternating quasi-Newton steps with linear-program mixture weights and dual reweighting, followed by discretized height interpolation (in order three) and a final trade-off between degree-one correlation and filtered higher-degree plus tail energy, produced the integer tables. Floating-point optimization was used solely during discovery; every witness is defined directly by the integer data files and verified without any assumption on search accuracy, convergence, or optimality.
+
+\section{States, local models, and projective correlations}\label{sec:states}
+
+Write $I$ for the $2 \times 2$ identity matrix and take the Pauli matrices
+\[
+  \sigma_1 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+  \sigma_2 = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+  \sigma_3 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},
+\]
+which span the real space of traceless $2 \times 2$ Hermitian matrices and satisfy $(u \cdot \sigma)^2 = |u|^2 I$ and $\Tr(\sigma_j \sigma_k) = 2\delta_{jk}$. Thus an effect $E_i = a_i I + b_i \cdot \sigma$ is positive semidefinite if and only if $a_i \ge |b_i|$, by examining its eigenvalues $a_i \pm |b_i|$. A finite POVM is a family of positive effects summing to $I$, so $\sum_i a_i = 1$ and $\sum_i b_i = 0$. Write $F_j = c_j I + d_j \cdot \sigma$ on the second party. Evaluating on the four computational basis vectors confirms that the swap operator on $\CC^2 \otimes \CC^2$ equals $(I \otimes I + \sum_{k=1}^3 \sigma_k \otimes \sigma_k)/2$. Its antisymmetric eigenspace is spanned by $|\psi^-\rangle = (|01\rangle - |10\rangle)/\sqrt{2}$, with projector $(I \otimes I - \sum_{k=1}^3 \sigma_k \otimes \sigma_k)/4$. Mixing $|\psi^-\rangle\langle\psi^-|$ with $I_4/4$ in proportions $v$ and $1 - v$ yields~\eqref{eq:werner-intro} and the joint outcome law
+\begin{equation}\label{eq:born}
+  \Tr\bigl[\rho_W(v)(E_i \otimes F_j)\bigr] \;=\; a_i c_j - v\, b_i \cdot d_j.
+\end{equation}
+Formula~\eqref{eq:born} holds for effects of arbitrary rank; for rank-one effects $b_i = a_i u_i$ and $d_j = c_j w_j$ with unit vectors $u_i, w_j \in S^2$, it reduces to $a_i c_j (1 - v u_i \cdot w_j)$.
+
+A local hidden-variable model averages products of conditional response distributions, one depending solely on the first party's setting and shared randomness and the other solely on the second party's setting and that same randomness. For finite setting families with finite outcome sets, independent conditional sampling per setting realizes any local model as a convex mixture of deterministic output assignments, and conversely every such mixture is local. For nontrivial binary projective measurements $(I \pm x \cdot \sigma)/2$ ($|x| = 1$), the marginals are fair and the sign correlation is $-v x \cdot y$. Multiplying both outputs by a shared independent fair sign enforces fair marginals without altering correlations, and expanding indicator functions gives joint probabilities $(1 + ab c)/4$ for fair signs $a, b \in \{-1, 1\}$ with correlation $c$.
+
+For a finite real matrix $M$, set
+\[
+  L(M) \;=\; \max_{a_i, b_j \in \{-1, 1\}} \sum_{i,j} M_{ij} a_i b_j, \qquad
+  Q_d(M) \;=\; \max_{x_i, y_j \in S^{d-1}} \sum_{i,j} M_{ij} (x_i \cdot y_j).
+\]
+Compactness attains both maxima, and negating one side handles absolute values. When $M \neq 0$, averaging the squared sign sum over independent fair signs yields $\sum M_{ij}^2 > 0$, so $L(M) > 0$. The convex hull of all rank-one sign arrays $(a_i b_j)$ is compact and equals the set of all local sign correlation matrices. Here and throughout, a point $p$ outside a compact convex set $K$ in Euclidean space is strictly separated by a linear functional: letting $z \in K$ minimize $|p - z|$, expanding $|p - ((1-\epsilon)z + \epsilon w)|^2$ for $w \in K$ and $\epsilon \in (0, 1]$ yields $(p - z) \cdot (w - z) \le 0 < |p - z|^2$. Therefore, a finite projective experiment at visibility $v$ admits a local model if and only if $v Q_3(M) \le L(M)$ for every matrix $M$, giving the Ac\'{\i}n--Gisin--Toner identity $\vproj = 1/K_G(3)$~\cite{AGT2006}.
+
+\begin{lemma}[Simultaneous projective model on all axes]\label{lem:simul-proj}
+For every visibility $v < 1/K_G(3)$, there exists a single simultaneous local hidden-variable model reproducing~\eqref{eq:born} for all projective measurements on both parties.
+\end{lemma}
+
+\begin{proof}
+Choose $v' \in (v, 1/K_G(3))$ and $r = \sqrt{v/v'} \in (0, 1)$. Subdivide the bounding cube $[-1, 1]^3$ into fine subcubes of diameter strictly less than $\sqrt{2(1 - r)}$ and choose one point of $S^2$ in each nonempty subcube, yielding a finite set $Z \subset S^2$. For every unit vector $x \in S^2$, its nearest $z \in Z$ satisfies $z \cdot x = 1 - |z - x|^2/2 > r$, so the support function of $\operatorname{conv}(Z)$ exceeds $r$ in every direction. By separation, $r B_3 \subset \operatorname{conv}(Z)$. Take a local model at visibility $v'$ on the finite setting set $Z$ for both parties (and include trivial deterministic responses for trivial projective measurements). Given arbitrary axes $x, y \in S^2$, each party independently expresses $rx$ (respectively $ry$) as a convex combination of points in $Z$ and samples a setting from that mixture. The resulting correlation is $-v'(rx) \cdot (ry) = -v x \cdot y$, with fair marginals. Mixing with independent fair coins handles any smaller visibility.
+\end{proof}
+
+\section{Spherical harmonic identities on \texorpdfstring{$S^2$}{S2} and \texorpdfstring{$S^3$}{S3}}\label{sec:harmonics}
+
+Equip $S^2$ with normalized probability area measure $\sigma$. In height $z \in [-1, 1]$ and azimuth $\phi \in [0, 2\pi)$, the parametrization $(\sqrt{1 - z^2}\cos\phi, \sqrt{1 - z^2}\sin\phi, z)$ has area element $dz\,d\phi$ by computing the cross product of its coordinate derivatives, so $d\sigma = dz\,d\phi/(4\pi)$. This measure is rotation-invariant because orthogonal transformations preserve surface area. A uniform rotation $R \in \mathrm{SO}(3)$ is constructed by drawing the image of the north pole uniformly from $S^2$, choosing the image of the first equatorial axis uniformly in its perpendicular great circle, and completing the positively oriented orthonormal frame. This law is left-invariant; its inverse law is right-invariant. For independent $U, V$ with the inverse and original laws, conditioning on either factor shows $UV$ shares both laws, so the uniform law on $\mathrm{SO}(3)$ is both left- and right-invariant.
+
+Define the Legendre polynomials by Rodrigues' formula
+\[
+  P_n(z) \;=\; \frac{1}{2^n n!}\frac{d^n}{dz^n}(z^2 - 1)^n.
+\]
+Then $P_n$ has parity $(-1)^n$, leading coefficient $c_n = 2^{-n}\binom{2n}{n}$, and $P_n(1) = 1$. Integrating by parts $n$ times shows $P_n$ is orthogonal on $[-1, 1]$ to all lower degrees, since boundary terms vanish, and yields
+\[
+  \int_{-1}^1 P_n(z)^2\,dz \;=\; c_n 2^{-n} \int_{-1}^1 (1 - z^2)^n\,dz \;=\; \frac{2}{2n + 1},
+\]
+as integrating $\frac{d}{dz}[z(1 - z^2)^n]$ multiplies the integral by $2n/(2n + 1)$ at each step from $2$ at $n = 0$. The Sturm--Liouville operator $p \mapsto -((1 - z^2)p')'$ is symmetric by integration by parts and preserves degree, so by orthogonality and leading terms it acts on $P_n$ with eigenvalue $n(n + 1)$. Expanding $z P_{n-1}$ by orthogonality and parity leaves only $P_n$ and $P_{n-2}$; matching leading terms and values at $1$ gives
+\begin{equation}\label{eq:legendre-rec}
+  n P_n(z) \;=\; (2n - 1) z P_{n-1}(z) - (n - 1) P_{n-2}(z), \qquad P_0 = 1, \quad P_1 = z.
+\end{equation}
+
+For $0 \le m \le n$, set $D_{nm} = P_n^{(m)}$ and $h = \sqrt{1 - z^2}$. Differentiating the Legendre eigenvalue equation $m$ times yields $-(h^{2m+2} D_{nm}')' = (n - m)(n + m + 1) h^{2m} D_{nm}$. Thus the functions $D_{nm}$ (for fixed $m$) are orthogonal with weight $h^{2m}$, and multiplying by $D_{nm}$ and integrating multiplies the weighted squared norm by $(n - m)(n + m + 1)$ when advancing $m \mapsto m + 1$. Consequently,
+\[
+  Y_{nm}(z, \phi) \;=\; \sqrt{\frac{(2n + 1)(n - m)!}{(n + m)!}}\, h^m D_{nm}(z) e^{im\phi}
+\]
+together with $\overline{Y_{nm}}$ ($m > 0$) are orthonormal in $L^2(S^2, \sigma)$; replacing $e^{\pm im\phi}$ by $\sqrt{2}\cos(m\phi)$ and $\sqrt{2}\sin(m\phi)$ gives a real orthonormal system. Since $h e^{i\phi} = x_1 + ix_2$, these are polynomial restrictions of degree at most $n$. Eliminating $x_3^2 = 1 - x_1^2 - x_2^2$ reduces all degree-$\le n$ polynomial restrictions on $S^2$ to at most $\binom{n+2}{2} + \binom{n+1}{2} = (n + 1)^2$ monomials, matching the count of harmonics through degree $n$. Thus the degree-$n$ block $\mathcal{H}_n(S^2)$ (orthogonal complement of lower degrees) is rotation-invariant with orthogonal projection $\Pi_n$. Its reproducing kernel $\sum_Y Y(x)\overline{Y(y)}$ is invariant under unitary basis changes and hence under simultaneous rotations; placing $y$ at the north pole leaves only $m = 0$ and gives the addition formula
+\begin{equation}\label{eq:addition-s2}
+  \sum_{Y \in \mathcal{B}_n} Y(x)\overline{Y(y)} \;=\; (2n + 1) P_n(x \cdot y).
+\end{equation}
+By Cauchy--Schwarz on the finite sum, $|P_n(t)| \le 1$, and projecting onto any finite collection of blocks does not increase squared $L^2$ norm. Averaging a member of $\mathcal{H}_n(S^2)$ over the circle $x \cdot y = t$ multiplies its value at $x$ by $P_n(t)$ (rotate $x$ to the north pole, retaining only $m = 0$). For any bounded real $f$ and polynomial restriction $g$ on $S^2$, conditioning on $Rx$ under a uniform rotation $R$ and averaging $Ry$ over the circle using right-invariance yields
+\begin{equation}\label{eq:funk-hecke}
+  \EE_R\bigl[f(Rx) g(Ry)\bigr] \;=\; \sum_n \langle \Pi_n f, \Pi_n g \rangle P_n(x \cdot y).
+\end{equation}
+
+\subsection{Chebyshev harmonics on the three-sphere}\label{subsec:s3}
+
+In dimension $d = 4$, write $x = (\sqrt{1 - z^2}\,\xi, z) \in S^3$ with $\xi \in S^2$ and $z \in [-1, 1]$. The two tangential directions along $\xi$ scale by $\sqrt{1 - z^2}$ while the height direction scales by $(1 - z^2)^{-1/2}$, so under normalized area measure on $S^3$, $\xi$ is uniform on $S^2$ and independent of $z$, which has density $2\sqrt{1 - z^2}\,dz/\pi$. Uniform rotations in $\mathrm{SO}(4)$ are formed by the same sequential frame construction, yielding left- and right-invariance.
+
+Eliminating $x_4^2$ gives dimension $\binom{n+3}{3} + \binom{n+2}{3}$ for polynomial restrictions through degree $n$ on $S^3$: if $A(x_1, x_2, x_3) + x_4 B(x_1, x_2, x_3)$ vanishes on $S^3$, taking both signs of $x_4$ over the open unit ball in $\RR^3$ forces $A \equiv B \equiv 0$. Hence the degree-$n$ harmonic block $\mathcal{H}_n(S^3)$ has dimension $(n + 1)^2$.
+
+Define the second-kind Chebyshev polynomials by $U_0(z) = 1$, $U_1(z) = 2z$, and $U_{n+1}(z) = 2z U_n(z) - U_{n-1}(z)$. Sine-addition gives $U_n(\cos\theta) = \sin((n + 1)\theta)/\sin\theta$ on $(0, \pi)$ and $U_n(1) = n + 1$. Substituting $z = \cos\theta$ into the height weight $2\sqrt{1 - z^2}\,dz/\pi$ transforms inner products into $\frac{2}{\pi}\int_0^\pi \sin((n + 1)\theta)\sin((m + 1)\theta)\,d\theta = \delta_{nm}$. Averaging any member of $\mathcal{H}_n(S^3)$ around a pole yields a polynomial of degree at most $n$ in height $z$ (odd total degrees in perpendicular coordinates integrate to zero, and even degrees $2k$ supply $(1 - z^2)^k$), orthogonal to lower degrees in height weight; normalization at the pole identifies the zonal multiplier as $Z_n = U_n/(n + 1)$. The real reproducing kernel of $\mathcal{H}_n(S^3)$ therefore equals $(n + 1)^2 Z_n(x \cdot y)$, establishing $|Z_n| \le 1$ and the exact analogue of~\eqref{eq:funk-hecke} with $Z_n$ in place of $P_n$. Below we unify notation by setting $Z_n = P_n$ for $d = 3$ and $Z_n = U_n/(n + 1)$ for $d = 4$.
+
+\section{Second-variation harmonic comparison at an optimum}\label{sec:second-var}
+
+Following the second-variation framework of Team Marseille~\cite[Sections~10--11]{Marseille2026}, we prove a self-contained bound controlling every higher zonal harmonic at a maximizer of $Q_d(M)$.
+
+\begin{proposition}\label{prop:second-var}
+Let $d \in \{3, 4\}$, let $M$ be a nonzero finite real matrix, and let $x_i, y_j \in S^{d-1}$ attain $Q = Q_d(M) = \sum_{i,j} M_{ij}(x_i \cdot y_j)$. Then for every integer $n \ge 1$,
+\begin{equation}\label{eq:zonal-bound}
+  \left|\sum_{i,j} M_{ij} Z_n(x_i \cdot y_j)\right| \;\le\; Q.
+\end{equation}
+Consequently, if a shared random pair of $[-1, 1]$-valued responses on $S^{d-1}$ produces a finite odd correlation expansion $\sum_{n\ \mathrm{odd}} a_n Z_n(x \cdot y)$, then
+\begin{equation}\label{eq:grothendieck-lower}
+  L(M) \;\ge\; \left(a_1 - \sum_{n \ge 3,\ n\ \mathrm{odd}} |a_n|\right) Q.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Define $\lambda_i = \sum_j M_{ij} (x_i \cdot y_j)$ and $\mu_j = \sum_i M_{ij} (x_i \cdot y_j)$, so $\sum_i \lambda_i = \sum_j \mu_j = Q$. For any tangent vectors $u_i \perp x_i$ and $v_j \perp y_j$, consider the smooth curve $x_i(s) = (x_i + s u_i)/\sqrt{1 + s^2 |u_i|^2}$ and $y_j(s) = (y_j + s v_j)/\sqrt{1 + s^2 |v_j|^2}$. Differentiating $\sum_{i,j} M_{ij} x_i(s) \cdot y_j(s)$ twice at $s = 0$ (where the curve attains its maximum) for both choices $\pm v_j$ gives
+\[
+  2\left|\sum_{i,j} M_{ij} u_i \cdot v_j\right| \;\le\; \sum_i \lambda_i |u_i|^2 + \sum_j \mu_j |v_j|^2.
+\]
+Construct a common tangent polynomial field in both dimensions $d \in \{3, 4\}$ as follows: write $z = (x_1, x_2, x_3)$, set $p(x) = \operatorname{Re}((x_1 + i x_2)^n)$, and define $W(x) = (z \times \nabla_z p(x), 0, \dots, 0) \in \RR^d$ (padding with zero when $d = 4$). Then $x \cdot W(x) = z \cdot (z \times \nabla_z p) = 0$, so $W(x) \perp x$. On the equatorial circle $x_1 = \cos\phi, x_2 = \sin\phi, x_3 = 0$, we have $W_3 = -n\sin(n\phi)$, so $c = \int_{S^{d-1}} |W|^2\,d\sigma > 0$ for every $n \ge 1$. Under azimuthal rotations in $(x_1, x_2)$, $p$ transforms at pure frequency $n$, whereas every polynomial of degree $< n$ contains only frequencies $< n$; averaging over azimuthal rotations proves $p \in \mathcal{H}_n(S^{d-1})$. Each coordinate of $W$ is either zero or an infinitesimal $\mathrm{SO}(3)$ rotation of $p$, hence stays in the finite-dimensional rotation-invariant subspace $\mathcal{H}_n(S^{d-1})$ by passing to limits of difference quotients.
+
+Now draw a uniform rotation $R \in \mathrm{SO}(d)$ and substitute $u_i = R^{-1} W(R x_i)$ and $v_j = R^{-1} W(R y_j)$. By orthogonal invariance, $u_i \cdot v_j = W(R x_i) \cdot W(R y_j)$ and $|u_i|^2 = |W(R x_i)|^2$. Applying~\eqref{eq:funk-hecke} componentwise yields $\EE_R[u_i \cdot v_j] = c Z_n(x_i \cdot y_j)$ and $\EE_R[|u_i|^2] = \EE_R[|v_j|^2] = c$. Taking expectations and dividing by $2c > 0$ proves~\eqref{eq:zonal-bound}.
+
+Finally, any $[-1, 1]$-valued random responses can be converted to $\{-1, 1\}$-valued signs by independent private coin flips matching their conditional means, so the resulting correlation matrix lies in the convex hull of sign products and its inner product with $M$ is at most $L(M)$. Evaluating at the maximizing vectors $x_i, y_j$, where $Z_1(t) = t$, and applying~\eqref{eq:zonal-bound} to every odd $n \ge 3$ yields~\eqref{eq:grothendieck-lower}.
+\end{proof}
+
+\section{Fresh spherical profiles and directed error proofs for \texorpdfstring{$K_G(3)$}{KG(3)} and \texorpdfstring{$K_G(4)$}{KG(4)}}\label{sec:grothendieck-profiles}
+
+\subsection{Common radial filter and energy tail bound}\label{subsec:filter}
+
+For each dimension $d \in \{3, 4\}$, the certificate file \texttt{law3.txt} (respectively \texttt{law4.txt}) specifies a smoothing degree $M_0$, an exact integration cutoff $N$, a list of positive profile mixture weights normalized to $w_i$ ($\sum_i w_i = 1$), and a list of ring cosines $t_j \in [-1, 1]$ (stored in units of $10^{-15}$) with positive weights normalized to $q_j$ ($\sum_j q_j = 1$). The parameters are $(M_0, N) = (6000000, 851)$ for $d = 3$ and $(M_0, N) = (2000000, 381)$ for $d = 4$.
+
+Given odd $[-1, 1]$-valued profile pairs $(f_i, g_i)$ on $S^{d-1}$, select index $i$ with probability $w_i$, keep $f_i$, and replace $g_i$ by first averaging over the latitude rings $\{y : x \cdot y = t_j\}$ with weights $q_j$ and then averaging against the probability kernel proportional to $(1 + x \cdot y)^{M_0}\,d\sigma(y)$. The smoothed response is a polynomial restriction of degree at most $M_0$ taking values in $[-1, 1]$. For any bounded input, averaging over a ring multiplies harmonic block $n$ by $Z_n(t_j)$: pairing against a test polynomial and interchanging arguments preserves the law of a uniformly rotated pair, reducing to the polynomial ring identity of Section~\ref{sec:harmonics}.
+
+\begin{lemma}[Poisson-type kernel multiplier]\label{lem:bn}
+On $S^{d-1}$ ($d \ge 3$), averaging against the probability measure proportional to $(1 + x \cdot y)^{M_0}\,d\sigma(y)$ acts on harmonic block $n$ by the scalar multiplier
+\[
+  B_n \;=\; \prod_{j=1}^n \frac{M_0 + 1 - j}{M_0 + d - 2 + j} \qquad (0 \le n \le M_0),
+\]
+and by $0$ for $n > M_0$.
+\end{lemma}
+
+\begin{proof}
+Set $\nu = (d - 3)/2$. By the product rule, $(1 - t^2)^{-\nu}\frac{d^n}{dt^n}[(1 - t^2)^{n+\nu}]$ is a polynomial of degree at most $n$, orthogonal to lower degrees in weight $(1 - t^2)^\nu$ after $n$ integrations by parts with vanishing boundary terms. At $t = 1$ only the term differentiating $(1 - t)^n$ survives, giving value $(-2)^n \prod_{j=1}^n (\nu + j)$. Dividing by this constant yields $Z_n(t)$. Integrating $Z_n(t)(1 + t)^{M_0}(1 - t^2)^\nu$ on $[-1, 1]$, integrating by parts $n$ times, substituting $s = (1 + t)/2$, and dividing by the $n = 0$ normalization yields
+\[
+  B_n \;=\; \frac{\prod_{j=1}^n (M_0 + 1 - j)}{\prod_{j=1}^n (\nu + j)}\cdot
+  \frac{\int_0^1 s^{M_0 + \nu}(1 - s)^{n + \nu}\,ds}{\int_0^1 s^{M_0 + \nu}(1 - s)^\nu\,ds}.
+\]
+Integrating $\frac{d}{ds}[s^{a+1}(1 - s)^b]$ multiplies $\int_0^1 s^a(1 - s)^{b-1}\,ds$ by $b/(a + b + 1)$; applying this $n$ times from $b = \nu + 1$ to $\nu + n$ cancels $\prod_{j=1}^n (\nu + j)$ and yields the claimed product (and $0$ for $n > M_0$ since the $n$-th derivative of $(1 + t)^{M_0}$ vanishes).
+\end{proof}
+
+Applying a common uniform rotation $R \in \mathrm{SO}(d)$ to the pair and setting
+\[
+  C_{ni} = \langle \Pi_n f_i, \Pi_n g_i \rangle, \qquad
+  E_{ni} = \frac{\|\Pi_n f_i\|^2 + \|\Pi_n g_i\|^2}{2}, \qquad
+  V_n = B_n \sum_j q_j Z_n(t_j),
+\]
+equation~\eqref{eq:funk-hecke} gives the finite odd expansion $\sum_{n \le M_0,\ n\ \mathrm{odd}} a_n Z_n(x \cdot y)$ with $a_n = V_n \sum_i w_i C_{ni}$. Let $E_* = \sum_i w_i (\|f_i\|^2 + \|g_i\|^2)/2$ denote the weighted pre-projection energy. Since $|C_{ni}| \le E_{ni}$ and $\sum_{n \ge 1} E_{ni} \le (\|f_i\|^2 + \|g_i\|^2)/2$ by Parseval's inequality, the tail contribution above $N$ in~\eqref{eq:grothendieck-lower} obeys
+\begin{equation}\label{eq:energy-tail}
+  \sum_{N < n \le M_0,\ n\ \mathrm{odd}} |a_n| \;\le\;
+  \left(E_* - \sum_{n \le N,\ n\ \mathrm{odd}} \sum_i w_i E_{ni}\right)
+  \max_{n > N,\ n\ \mathrm{odd}} |V_n|.
+\end{equation}
+In verification, $|V_n|$ is bounded directly for odd $N < n \le 14501$, and for all $n > 14501$ by $B_{14501}$ using $|Z_n| \le 1$ and monotonicity of $B_n$.
+
+\subsection{Order-three profile specification and Legendre recurrences}\label{subsec:order3}
+
+The file \texttt{profiles.txt} contains $30$ rows forming $15$ consecutive pairs $(f_i, g_i)$. Each row supplies $W = 512$ integers $a_j$ ($0 \le j < W$) for azimuthal sectors of width $\pi/W$ centered at $\phi_j = \pi j/W$; the antipodal half-circle uses $-a_j$ in the same order. With $H = 320$ and $F = 2^{26}$, decompose $|a_j| = F h_0 + r$ ($0 \le r < F$). On sector $j$, the response is the convex combination with weights $1 - r/F$ and $r/F$ of the sign functions $\sgn(z - \sgn(a_j) h_0/H)$ and $\sgn(z - \sgn(a_j)(h_0 + 1)/H)$ (omitting zero-weight terms; null boundaries are discarded). This produces odd $[-1, 1]$-valued responses. On the height strip of width $1/H$ where the two signs disagree, the squared value drops from $1$ to $(1 - 2r/F)^2$, a deficit of $4(r/F)(1 - r/F)$; integrating against uniform height density $dz/2$ yields a norm deficit of $2r(F - r)/(H F^2)$ per sector. Averaging over all $W$ sectors and both functions in pair $i$ and subtracting the $w_i$-weighted mean from $1$ yields $E_*$ exactly.
+
+Set $d_m = (2m)!/(2^m m!)$ and, with $m$ implicit on $p_n, I_n$, define
+\[
+  p_n(z) = \frac{h^m D_{nm}(z)}{d_m}, \qquad
+  I_n(z) = \int_z^1 p_n(u)\,du, \qquad
+  A_{nm} = d_m \sqrt{\frac{(2n + 1)(n - m)!}{(n + m)!}}.
+\]
+By leading terms and parity, $p_m(z) = h^m$ and $p_{m+1}(z) = (2m + 1) z h^m$. Writing $D_j^*(z) = \int_{\arcsin z}^{\pi/2} \cos^j\theta\,d\theta$, substitution and integrating $\frac{d}{d\theta}[\sin\theta \cos^{j-1}\theta]$ give
+\[
+  I_m = D_{m+1}^*, \qquad
+  I_{m+1} = \frac{2m + 1}{m + 2} h^{m+2}, \qquad
+  j D_j^* = (j - 1) D_{j-2}^* - z h^{j-1} \quad (j \ge 2),
+\]
+initialized from $D_0^* = \pi/2 - \arcsin z$ and $D_1^* = 1 - z$. For $n \ge m + 2$,
+\begin{equation}\label{eq:leg-int-rec}
+\begin{split}
+  (n - m) p_n &\;=\; (2n - 1) z p_{n-1} - (n + m - 1) p_{n-2}, \\
+  (n + 1)(n - m) I_n &\;=\; (2n - 1) h^2 p_{n-1} + (n - 2)(n + m - 1) I_{n-2}.
+\end{split}
+\end{equation}
+The first recurrence follows by expanding $z D_{n-1,m}$ in weighted orthogonal polynomials $D_{\cdot,m}$ (retaining only degrees $n$ and $n - 2$ by parity) and matching leading coefficients together with $D_{lm}(1) = (l + m)!/[2^m m! (l - m)!]$, obtained by expanding $(z - 1)^l(2 + z - 1)^l$ in Rodrigues' formula. For $l > m$, $h^2 D_{lm}' + (l - m) z D_{lm}$ has degree at most $l - m - 1$ by cancellation and integrates to zero against lower degrees in weight $h^{2m}$ after moving the derivative by parts; matching values at $1$ identifies it as $(l + m) D_{l-1,m}$, hence $(h^2 p_l)' = -(l + 2) z p_l + (l + m) p_{l-1}$. Integrating for $l = n - 1$ and substituting the first line of~\eqref{eq:leg-int-rec} produces the second line.
+
+For odd $n$, define $J(z) = A_{nm} I_n(z)$ when $m$ is even and $J(z) = A_{nm}(I_n(z) - I_n(0))$ when $m$ is odd. Then $J(-z) = (-1)^m J(z)$: indeed, $J(z)$ integrates the normalized radial harmonic against the sector sign with threshold $z$ under measure $du/2$, and that radial factor is odd for even $m$ and even for odd $m$, giving $|J(z)| \le 1$ by Cauchy--Schwarz. For sector heights $z_j$, integrating over each symmetric sector of width $\pi/W$ and summing the identical antipodal half-circle yields the complex block coefficient (up to conjugation)
+\begin{equation}\label{eq:s2-block}
+  \frac{\sinc(m\pi/1024)}{W} \sum_{j=0}^{W-1} J(z_j) e^{i\pi m j/W}, \qquad
+  \sinc(u) = \frac{\sin u}{u},\quad \sinc(0) = 1,
+\end{equation}
+with $J(z_j)$ replaced by its convex combination on interpolated sectors. Counting $m = 0$ with multiplicity $1$ and $m > 0$ with multiplicity $2$ (taking real parts of Hermitian products) yields $C_{ni}$ and $E_{ni}$ exactly before discretization.
+
+\subsection{Directed integer error proof for \texttt{sphere.py}}\label{subsec:sphere-err}
+
+Here $N = 851$, $S = 2^{52}$, and $U = 2^{2N + 110}$. Every floor, shift, product, and square root in \texttt{sphere.py} is an exact integer operation; an error of $k$ units of $1/U$ refers to the stored integer divided by $U$.
+
+\begin{enumerate}
+\item \emph{Machin formula for $\pi$.} From $\tan(2\arctan(1/5)) = 5/12$ and $\tan(4\arctan(1/5)) = 120/119$, subtracting $\arctan(1/239)$ gives $\pi/4 = 4\arctan(1/5) - \arctan(1/239)$. Integrating the finite geometric series for $(1 + x^2)^{-1}$ through $480$ terms incurs tail error at most $x^{961}/961$, giving combined error below $1/U$ before flooring and simultaneously certifying $3.14159 < \pi < 3.14160$ with margin exceeding $1/U$.
+\item \emph{Trigonometric and sinc table.} Starting at $\cos 0 = 1$ and $\cos\pi = -1$, ten bisections compute $\sqrt{(1 + c)/2}$ on the first half and use reflection and negation on the second. For every interior angle, the true nonnegative cosine is at least $\sin(\pi/1024) \ge 1/512$ by concavity on $[0, \pi/2]$, so $\sqrt{a} - \sqrt{b} = (a - b)/(\sqrt{a} + \sqrt{b})$ multiplies prior error by at most $256$ plus $1/U$ for integer square-root flooring. After ten halvings the error is below $2^{90}/U$. Shifting to scale $S$ yields error at most $2/S$ for every sine, cosine, and $\sinc(m\pi/1024)$ (dividing by $m\pi/1024$ for $m \ge 1$ with wrapping modulo $2048$).
+\item \emph{Initial $p, I$ values.} For $0 \le z \le 130/320$, $\arcsin z = \sum_{j \ge 0} b_j/(2j + 1)$ with $b_0 = z$ and $b_{j+1} = b_j z^2 (2j + 1)/(2j + 2)$, since $F(u) = \sum b_j/z$ satisfies $2(1 - u)F' = F$, $F(0) = 1$, hence $F(u) = (1 - u)^{-1/2}$. Truncating at $950$ terms leaves tail below $2(1/5)^{950} < 1/U$; term errors grow by at most $1$ unit per step, giving sum error below $2^{26}$ units. Powers of $h = \sqrt{1 - z^2}$ incur at most $N + 3$ units, and the $D_j^*$ recurrence has previous-value coefficient at most $1$, adding at most $N + 4$ units per step; thus all initial $p, I$ values have error below $2^{32}$ units (including the factor $2m + 1$ in $p_{m+1}$).
+\item \emph{Recurrence stability and normalization.} On $[0, 1]$, the sum of absolute coefficients in each step of~\eqref{eq:leg-int-rec} is at most $4n/(n - m)$, with one floor per step. Induction bounds the absolute error of both $p_n$ and $I_n$ by $(2^{32} + n + 1) 4^{n-m} \binom{n}{m}/U$, because the prefactor grows by $4n/(n - m)$ per step and dominates the term two steps back. Using $n!^2 \le (n - m)!(n + m)!$ and $\binom{2m}{m} \le 4^m$ gives $A_{nm}\binom{n}{m} \le \sqrt{2n + 1}\,2^m$, so propagated error after multiplying by $A_{nm}$ is below $2^{-68}$ (since $2n + 1 \le 1703$). Moreover, $1/A_{nm}^2 = \binom{n+m}{2m} 4^m / [(2n + 1)\binom{2m}{m}] \le 4^N$, while $|A_{nm} I_n(z)| \le 2$ by Cauchy--Schwarz, so the computed unnormalized integral has magnitude at most $3 \cdot 2^N$. Flooring $A_{nm}$ at scale $2^{N+100}$ adds at most $3 \cdot 2^{-100}$. Shifting to $S$ yields error at most $2/S$, or $4/S$ after subtracting $I_n(0)$ for odd $m$.
+\item \emph{Packed sums and block norms.} Real and imaginary parts are packed as $x + 2^{146} y$; before multiplying by $\sinc$, each real or imaginary dot product has integer magnitude at most $512 F (2S)(2S) = 2^{141} \ll 2^{145}$, so centered quotient and remainder recover both exactly. Grouping by $|z_j|$ uses parity of $J$. Each real or imaginary component of~\eqref{eq:s2-block} has error at most $16/S$ by the triangle inequality (combining $4/S$, $2/S$, and $2/S$ errors on factors of magnitude at most $1$); convex interpolation preserves this bound. Across the $2n + 1$ real orthonormal coordinates of degree $n$, the error vector has Euclidean norm at most $\sqrt{2n + 1}\sqrt{2}\,16/S < 940/S$. Because true block vectors have norm at most $1$, both $C_{ni}$ and $E_{ni}$ have error at most $1880/S + (940/S)^2 < 1900/S < 10^{-11}$. The two integer totals per pair represent $C_{ni}$ and $2 E_{ni}$ with denominator $(W F S^3)^2$.
+\end{enumerate}
+
+\subsection{Order-four Hopf-coordinate profiles and Jacobi recurrences}\label{subsec:order4}
+
+Parametrize $S^3 \subset \CC^2$ by Hopf coordinates
+\[
+  x \;=\; \bigl(\sqrt{t}\,e^{i\alpha},\, \sqrt{1 - t}\,e^{i\beta}\bigr), \qquad
+  t \in [0, 1], \quad \alpha, \beta \in [0, 2\pi).
+\]
+The three coordinate tangents are mutually orthogonal with lengths $1/(2\sqrt{t(1 - t)})$, $\sqrt{t}$, and $\sqrt{1 - t}$; their product is constant $1/2$, so under normalized area measure on $S^3$, $t$ is uniform on $[0, 1]$ and $\alpha, \beta$ are independent uniform angles on $[0, 2\pi)$. For a phase profile $\delta(t, \beta)$, define the odd antipodal pair
+\[
+  f(x) \;=\; \sgn\cos(\alpha - \delta(t, \beta)), \qquad
+  g(x) \;=\; \sgn\cos(\alpha + \delta(t, \beta)),
+\]
+discarding null boundaries, so $E_* = 1$. The file \texttt{hopf.txt} gives $12$ arrays of $64$ rows (increasing $t$ bins on $[0, 1]$) by $64$ columns (increasing $\beta$ bins on $[0, \pi/4]$), stored in units of $10^{-13}$ radians. Reflect evenly across $\beta = \pi/4$, then extend by sign reversal under $\beta \mapsto \beta + \pi/2$, making $\delta$ odd in $\beta$ and $\pi$-periodic.
+
+For integers $m, l \ge 0$, set $h = m + l$, $b(t) = t^{m/2}(1 - t)^{l/2}$, and define the Jacobi-type radial polynomials
+\[
+  P_k(t) \;=\; \frac{(-1)^k}{k!\, b(t)^2} \frac{d^k}{dt^k}\bigl[t^{m+k}(1 - t)^{l+k}\bigr]
+  \;=\; \sum_{i=0}^k \binom{k + l}{i}\binom{k + m}{k - i} t^i (t - 1)^{k-i}.
+\]
+Then $P_k(1) = \binom{k + l}{k}$, the leading coefficient is $c_k = \binom{2k + h}{k}$, and for $k > 0$ the subleading coefficient is $-c_k k(k + m)/(2k + h)$ (weighting each summand by $k - i$, reducing indices on the second binomial, and summing). Integrating by parts $k$ times establishes orthogonality in weight $b(t)^2$ on $[0, 1]$ and norm
+\[
+  H_k \;=\; \int_0^1 b(t)^2 P_k(t)^2\,dt
+  \;=\; c_k \int_0^1 t^{m+k}(1 - t)^{l+k}\,dt
+  \;=\; \frac{(k + m)!(k + l)!}{(2k + h + 1) k! (k + h)!}.
+\]
+Multiplying $b P_k/\sqrt{H_k}$ by normalized angular functions ($1$ at frequency $0$; $\sqrt{2}\cos$ or $\sqrt{2}\sin$ at positive frequencies) produces an orthonormal basis of $L^2(S^3)$ whose terms of index $n = 2k + h$ span the exact harmonic block $\mathcal{H}_n(S^3)$ (every monomial in $z_1, \bar{z}_1, z_2, \bar{z}_2$ of degree $\le n$ factors into its two signed frequencies times $b(t)$ times a polynomial in $t, 1 - t$, and conversely).
+
+Put $p_k = b P_k$, $I_k(t) = \int_0^t p_k(s)\,ds$, and $p_{-1} = I_{-1} = 0$. In our application $m > 0$ is odd and $l = 2j \ge 0$, so $G = 2k + h > 0$. Setting
+\[
+  A_0 = \frac{(G + 2)(G + 1)}{(k + 1)(k + h + 1)}, \qquad
+  D_0 = \frac{1}{2}\!\left(1 + \frac{m^2 - l^2}{G(G + 2)}\right), \qquad
+  B_0 = \frac{(k + l)(k + m)(G + 2)}{G(k + 1)(k + h + 1)},
+\]
+expanding $t P_k$ by orthogonality and matching the two highest coefficients together with symmetry of multiplication by $t$ yields $p_{k+1} = A_0(t - D_0)p_k - B_0 p_{k-1}$. Moreover, $t(1 - t)P_k' + k(t - (k + l)/G)P_k$ has degree at most $k - 1$ by cancellation of its two leading terms and integrates to zero against degrees $< k - 1$ in weight $b^2$ after integration by parts; evaluating at $t = 1$ identifies it as $(k + l)(k + m)P_{k-1}/G$ (also holding at $k = 0$). Hence
+\[
+  (t(1 - t)p_k)' \;=\; \left(1 + \frac{m}{2} + \frac{k(k + l)}{G} - \left(2 + \frac{G}{2}\right)t\right)p_k
+  + \frac{(k + l)(k + m)}{G} p_{k-1}.
+\]
+Integrating on $[0, t]$ and eliminating $\int_0^t s p_k(s)\,ds$ via the three-term recurrence gives, with $D = G(k + 1)(k + h + 1)$,
+\begin{equation}\label{eq:jacobi-int-rec}
+  D(G + 4) I_{k+1} \;=\; (l - m) h (G + 1) I_k
+  + (k + l)(k + m)(G + 2)(G - 2) I_{k-1}
+  - 2G(G + 1)(G + 2) t(1 - t) p_k.
+\end{equation}
+Initialize from $p_0 = b$; at $l = 0$, $I_0(t) = 2t b(t)/(m + 2)$, and advancing $l \mapsto l + 2$ multiplies $b$ by $1 - t$ and satisfies
+\[
+  I_{0,\mathrm{new}}(t) \;=\; \frac{(l + 2) I_0(t) + 2t b_{\mathrm{new}}(t)}{l + 4 + m},
+\]
+verified immediately by differentiation and vanishing at $t = 0$.
+
+\paragraph{\emph{Angular selection.}}
+Integrating $\sgn\cos(\alpha - \delta)$ against normalized $\alpha$-harmonics vanishes unless $m > 0$ is odd, where the cosine and sine coefficients are
+\[
+  \frac{2\sqrt{2}\sin(m\pi/2)}{\pi m}\bigl(\cos(m\delta),\, \sin(m\delta)\bigr).
+\]
+For $g$ ($\delta \mapsto -\delta$), only the sine coefficient flips sign. Because $\delta$ is odd in $\beta$ and reverses under $\beta \mapsto \beta + \pi/2$, $\cos(m\delta)$ is even and $\pi/2$-periodic (selecting $\cos(2j\beta)$ with $j$ even) while $\sin(m\delta)$ is odd and antiperiodic under a quarter turn (selecting $\sin(2j\beta)$ with $j$ odd). By symmetry of the folded sectors, it suffices to average over the $64$ columns on $[0, \pi/4]$. For each $t$-bin $i$, let $v_i$ be the mean over the $64$ columns of the selected phase cosine or sine times the corresponding $\cos(2j\beta)$ or $\sin(2j\beta)$ at the bin center, multiplied by $\sinc(j\pi/256)$ (which integrates the angular test over each bin exactly). Writing $J = I_k/\sqrt{H_k}$ and $\Delta_i J$ for its increment across $t$-bin $i$, each surviving mode contributes
+\begin{equation}\label{eq:s3-mode}
+  \frac{8(2 - \one_{j=0})}{\pi^2 m^2}\left(\sum_{i=0}^{63} v_i \Delta_i J\right)^2
+\end{equation}
+to $E_{ni}$ and $(-1)^j$ times~\eqref{eq:s3-mode} to $C_{ni}$, with zero cross-profile terms.
+
+\subsection{Directed integer error proof for \texttt{hopf.py} and final comparison}\label{subsec:hopf-err}
+
+Set $N = 381$, $S = 2^{52}$, $V = 2^{90}$, and $U = 2^{2N + 120}$ locally in \texttt{hopf.py}.
+
+\begin{itemize}
+\item \emph{Phase powers and angular weights.} Initial phases $e^{i\delta}$ ($|\delta| \le 3/2$) use the exponential power series through index $37$, with remainder at most $2(3/2)^{38}/38! < 1/V$. After index $1$, successive term ratios are at most $3/4$, so flooring costs at most $4/V$ per term and total initial error is below $400/V$. Each rounded complex multiplication adds under $2/V$. Worker $r \in \{0, 1, 2, 3\}$ initializes $e^{i(1+2r)\delta}$ by binary squaring and advances by $e^{i8\delta}$, forming a multiplication tree with at most $389$ leaves; by induction, an $l$-leaf tree has error at most $(1 + 402/V)^l - 1 < 10^6/V$. Shifting to $S$ gives phase error below $2/S$. Combining with the trigonometric table and $\sinc$ (floored at scale $V$ then shifted to $S$, error below $2/S$) yields error below $5/S$ for every $v_i$.
+\item \emph{Radial recurrences with dynamic error tracking.} At each endpoint $t = i/64$, $t^{m/2}$ starts from integer square root at scale $U$; multiplying by $1 - t$ across $l$ adds under $200$ units, and the initial $I_0$ recurrence adds at most $201$ units per step, so $2^{24}$ units bounds both initial errors. In the $k$-recurrence, integers \texttt{ep}, \texttt{ei} track simultaneous upper error bounds for the current and previous indices (using endpoint maxima of $|A_0(t - D_0)|$, $|B_0|$, and $t(1 - t) \le 1$, adding $2$ units per step for function and bound floors, and taking maxima with the old bounds).
+\item \emph{Normalization and block totals.} Flooring $V/\sqrt{H_k}$ via exact binomial ratios yields \texttt{fac} with $1/\sqrt{H_k} \ge 1$. Checking that the largest product of \texttt{ei} and \texttt{fac} lies below $UV/(16S)$ guarantees propagated error below $1/(8S)$ after exact normalization; since $|I_k| \le 1$ and $H_k \le 1$, flooring \texttt{fac} costs at most $2/V$, giving endpoint error below $2/S$ after shifting to $S$. Since $\sum_i |\Delta_i J| \le \int_0^1 |p_k/\sqrt{H_k}|\,dt \le 1$, dividing the raw dot product by $64 S^3$ incurs error below $270/S$. Including $\pi$ truncated to scale $V$ (error at most $2/V$) gives pre-squaring coordinate error below $400/(mS)$. For fixed $m, n$ there are at most $191$ values of $j$; with $\sum_{m \ge 1} m^{-2} \le 2$, the block error norm is below $8000/S$. Since true block norms are at most $1$, both $C_{ni}$ and $E_{ni}$ have error at most $16000/S + (8000/S)^2 + 191^2/S^2 < 4 \cdot 10^{-12} < 10^{-11}$, stored with denominator $S^2$.
+\end{itemize}
+
+\paragraph{\emph{Ring evaluation and final certificate (\texttt{verify.py}).}}
+Both $d = 3$ and $d = 4$ obey the unified zonal recurrence
+\[
+  (j + d - 2) Z_{j+1}(x) \;=\; (2j + d - 2) x Z_j(x) - j Z_{j-1}(x),
+\]
+evaluated at integer scale $D = 10^{40}$. For $|x| < 1$ and $s = \sqrt{1 - x^2}$, the state vector $(Z_j, (x Z_j - Z_{j-1})/s)$ updates by multiplying its second entry by $j/(j + d - 2) \in (0, 1]$ and then applying the orthogonal rotation matrix $\bigl(\begin{smallmatrix} x & s \\ -s & x \end{smallmatrix}\bigr)$, so each floor adds Euclidean state error at most $1/(Ds)$. All interior mesh cosines satisfy $1/s \le 10^8$ (endpoints $x = \pm 1$ are exact), and the product for $B_n$ has factors in $[0, 1]$, incurring at most $14501/D$ error; thus $10^{-24}$ conservatively bounds every multiplier error after exact rational mass normalization.
+
+Allowing $10^{-11}$ per degree in both filtered cross terms and energies (subtracting from $a_1$ and every $E_{ni}$, adding to every $|a_n|$ for $3 \le n \le N$, and enlarging the tail multiplier by $10^{-24}$), \texttt{verify.py} certifies the exact rational bounds summarized in Table~\ref{tab:grothendieck-cert} (printed in units of $10^{-12}$ after outward rounding).
+
+\begin{table}[t]
+\centering
+\caption{Directed rational bounds from \texttt{verify.py} in units of $10^{-12}$.}
+\label{tab:grothendieck-cert}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Order $d$ & $a_1$ (lower) & $\sum_{3 \le n \le N} |a_n|$ (upper) & Tail~\eqref{eq:energy-tail} (upper) & Multiplier in~\eqref{eq:grothendieck-lower} (lower) \\
+\midrule
+$3$ & $691975720766$ & $584646$ & $747945$ & $691974388176$ \\
+$4$ & $658379766411$ & $1378593$ & $6484817$ & $658371903002$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus the uniform multipliers of $Q_d(M)$ in~\eqref{eq:grothendieck-lower} exceed $0.69197438$ for $d = 3$ and $0.65837189$ for $d = 4$. Taking reciprocals gives $K_G(3) < 1/0.69197438 < 1.44514021$ and $K_G(4) < 1/0.65837189 < 1.5188984$, and Lemma~\ref{lem:simul-proj} completes the proof of Theorem~\ref{thm:grothendieck}.
+
+\section{An odd cubic response against projective measurements}\label{sec:cubic}
+
+\subsection{Moment sets, cubic cancellation, and reduction to at most four directions}\label{subsec:moment-sets}
+
+Fix a finite label set $I$ on the party being extended. A strategy for that party has \emph{mass-moment array} $(p_i, m_i)_{i \in I}$ (with $\sum_i p_i = 1$ and $\sum_i m_i = 0$) if against every measurement $\{F_j = c_j I + d_j \cdot \sigma\}$ in a given class on the other party it produces joint outcome probabilities $p_i c_j - m_i \cdot d_j$. Within each branch of a probabilistic mixture, the shared randomness law and the other party's response depend only on the branch, never on the extended party's measurement. By~\eqref{eq:born}, the target array for a POVM $\{a_i I + b_i \cdot \sigma\}_{i \in I}$ at visibility $v$ is $(a_i, v b_i)_{i \in I}$.
+
+Given a simultaneous local model at visibility $R$ for all binary projectives on the extended party against a measurement class on the other party, define three subsets of mass-moment arrays on $I$ (with $X$ uniform on $S^2$):
+\begin{itemize}
+\item $\mathcal{H}$: arrays $(\EE f_i(X), \EE[X f_i(X)])_{i \in I}$ over measurable $f_i \ge 0$ with $\sum_i f_i = 1$.
+\item $\mathcal{P}(R)$: the convex hull of arrays placing masses $(1/2, 1/2)$ and moments $(Rn/2, -Rn/2)$ on any two labels (summing if coincident), over all unit $n \in S^2$.
+\item $\mathcal{C}$: arrays $(\EE f_i(X), \lambda \EE[X f_i(X)])_{i \in I}$ with $\lambda = \sqrt{5/3}$, over measurable $f_i \ge 0$ with $\sum_i f_i = 1$ and $\Pi_3 f_i = 0$ for every $i \in I$.
+\end{itemize}
+
+\begin{lemma}[Compactness and local realizability]\label{lem:compact-realize}
+The sets $\mathcal{H}$, $\mathcal{P}(R)$, and $\mathcal{C}$ are compact convex subsets of $(\RR \times \RR^3)^I$. Furthermore, $\mathcal{P}(R)$ is realizable against the input measurement class by private randomization among relabeled projectives; $\mathcal{H}$ is realizable against all finite POVMs; and $\mathcal{C}$ is realizable against all projective measurements.
+\end{lemma}
+
+\begin{proof}
+Convexity is immediate. For $\mathcal{P}(R)$ in $\RR^D$, Carath\'eodory's theorem (iteratively eliminating linear dependencies with an appended $1$-coordinate) represents its convex hull as the continuous image of a compact product with the $D$-simplex, hence compact. For $\mathcal{H}$, partition $S^2$ by nested dyadic cells (ignoring null boundaries). From any sequence of response functions extract by diagonalization a subsequence whose cell-average vector $g_k$ converges on every cell at every level $k$. By cell averaging, $\int |g_l - g_k|^2 = \int |g_l|^2 - \int |g_k|^2$ for $l \ge k$, with squared norms bounded by $1$. Passing to a further subsequence with $\sum_m \|g_{k_{m+1}} - g_{k_m}\|_{L^1} < \infty$ (via Cauchy--Schwarz) yields a.e.\ and $L^1$ convergence to a measurable probability vector realizing the limiting cell averages. Since $1$ and $X$ (and, for $\mathcal{C}$, the finite basis of $\mathcal{H}_3(S^2)$) are uniformly approximated by cell constants, the limit realizes the limiting moments and preserves $\Pi_3 = 0$, proving compactness of both $\mathcal{H}$ and $\mathcal{C}$.
+
+Realizability of $\mathcal{P}(R)$ follows by private relabeling of the input projective model. For $\mathcal{H}$, the extended party samples $i$ with probability $f_i(X)$ while the other party outputs $j$ with probability $c_j - X \cdot d_j \ge 0$, which sums to $1$ and multiplies to $\EE[f_i(X)(c_j - X \cdot d_j)]$. For $\mathcal{C}$, put $s = \sqrt{3/5}$ and define the odd cubic projective response function
+\begin{equation}\label{eq:cubic-g}
+  g(t) \;=\; \frac{3t}{2s} - \frac{t^3}{2s^3}
+  \;=\; \lambda t - \frac{1}{5 s^3} P_3(t), \qquad \lambda = \sqrt{\frac{5}{3}},
+\end{equation}
+using $P_3(t) = (5t^3 - 3t)/2$ from~\eqref{eq:legendre-rec}. On $[0, 1]$, $g'(t) = \frac{3}{2s}(1 - t^2/s^2)$ shows $g$ increases from $0$ to $g(s) = 1$ and then decreases to $g(1) = \frac{1}{2s}(3 - 5/3) > 0$; by oddness, $|g(t)| \le 1$ on $[-1, 1]$. For any nontrivial projective measurement $(I \pm y \cdot \sigma)/2$, the second party outputs sign $b \in \{-1, 1\}$ with probability $(1 - b g(y \cdot X))/2$ (and outputs deterministically for trivial projectives). By~\eqref{eq:addition-s2} and $\Pi_3 f_i = 0$, the cubic term $P_3(y \cdot X)$ integrates to zero against every $f_i(X)$, yielding exact joint probabilities $\frac{1}{2}\EE f_i(X) - \frac{b}{2} \lambda y \cdot \EE[X f_i(X)]$.
+\end{proof}
+
+We will establish two universal inclusions for all finite POVMs $\{a_i I + b_i \cdot \sigma\}_{i \in I}$:
+\begin{equation}\label{eq:two-inclusions}
+\begin{aligned}
+  (a_i, v_1 b_i)_i &\;\in\; (1 - Q_c)\mathcal{P}(R_1) + Q_c\mathcal{C},
+  & R_1 &= 0.69197, & Q_c &= 0.322, & v_1 &= 0.63930001, \\
+  (a_i, v_2 b_i)_i &\;\in\; \frac{\mathcal{H} + t \mathcal{P}(R_2)}{1 + t},
+  & R_2 &= 0.6393, & t &= \frac{b}{R_2},\; b = 1.098, & v_2 &= 0.58803901.
+\end{aligned}
+\end{equation}
+Here the scalar $b = 1.098$ is unrelated to the Bloch vectors $b_i$. In the first line, Theorem~\ref{thm:grothendieck} provides the simultaneous projective input at $R_1 < 0.69197438$; in the second line, exchanging parties, the first line (diluted to $R_2 < v_1$) supplies the projective-vs.-POVM input for $\mathcal{P}(R_2)$. Each branch is selected with fixed probability independent of the target POVM, and convex decompositions inside a branch use private randomness alone.
+
+\begin{lemma}[Dual reduction to minimal balanced configurations]\label{lem:dual-red}
+Let $\mathcal{M}$ be a compact convex set of mass-moment arrays on $I$ containing all constant-output arrays, and let $v \in (0, 1)$. To prove $(a_i, v b_i)_i \in \mathcal{M}$ for every finite POVM, it suffices to show that for every minimal balanced unit-vector configuration $\{u_1, \dots, u_k\} \subset S^2$ (an antipodal pair $k = 2$, a triangle containing $0$ in its relative interior $k = 3$, or a tetrahedron containing $0$ in its interior $k = 4$) and every positive tuple $r_1, \dots, r_k > 0$, there exists $(p_i, m_i) \in \mathcal{M}$ supported on $\{1, \dots, k\}$ such that
+\begin{equation}\label{eq:reduced-support}
+  \sum_{i=1}^k r_i (u_i \cdot m_i - v p_i) \;\ge\; 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By separation, $(a_i, v b_i)_i \in \mathcal{M}$ holds if for every dual test $(\tau_i, w_i) \in (\RR \times \RR^3)^I$ the support of $\mathcal{M}$ dominates $\sum_i (\tau_i a_i + v w_i \cdot b_i)$. Because $\sum_i b_i = 0$ and $|b_i| \le a_i$, for every $c \in \RR^3$ the target test is at most $\max_i (\tau_i + v |w_i - c|)$. Since this upper bound tends to $+\infty$ as $|c| \to \infty$, it attains a minimum $L_*$ at some $c_*$. Replacing $(\tau_i, w_i)$ by $(\tau_i - L_*, w_i - c_*)$ shifts the test value of the target and every array in $\mathcal{M}$ by the exact same constant $-L_*$ (as $\sum p_i = 1$ and $\sum m_i = 0$), leaving the target nonpositive; thus it suffices to show the shifted support of $\mathcal{M}$ is nonnegative.
+
+Restricting to labels active in the maximum only lowers the support of $\mathcal{M}$. If some active $w_i = 0$, then $\tau_i = 0$ and always outputting label $i$ achieves $0$. Otherwise every active test has the form $(-v r_i, r_i u_i)$ with $r_i = |w_i| > 0$ and unit $u_i = w_i/r_i$. The convex hull of active directions $u_i$ contains $0$: otherwise separation gives a unit vector $e$ with $u_i \cdot e > 0$ for all active $i$, so moving $c_*$ slightly along $e$ strictly reduces every active $\tau_i + v|w_i - c|$ while inactive terms stay strictly below $0$, contradicting minimality of $L_*$. Passing to a minimal subset of active directions whose convex hull contains $0$ (by Carath\'eodory elimination of affine dependencies) yields an antipodal pair, a balanced triangle, or a balanced tetrahedron, and nonnegative support on that subset is precisely~\eqref{eq:reduced-support}.
+\end{proof}
+
+\subsection{Nearest-face geometry}\label{subsec:nearest-face}
+
+For a balanced tetrahedron with unit vertices $u_1, u_2, u_3, u_4 \in S^2$, let $h > 0$ be the least distance from the origin to the four face planes. Every affine barycentric coordinate at $0$ equals the distance $d$ to its opposite face plane divided by the corresponding altitude (at most $1 + d$), hence is at least $h/(1 + h)$; summing over the four vertices yields $4h/(1 + h) \le 1$, so $h \le 1/3$. Rotate so that a nearest face lies in the horizontal plane $z = h$, with its three vertices on the circle of radius $r = \sqrt{1 - h^2}$ and the fourth vertex at $u_4 = (p, -a)$ with $a > 0$ and $|p| = \sqrt{1 - a^2}$. The contact point $(0, 0, h)$ of the centered inscribed ball of radius $h$ lies strictly inside the nearest face (as equality in the support of a Euclidean ball determines its outward unit normal uniquely) and is therefore the circumcenter of that face. For a balanced triangle, place its plane at $h = 0$ ($r = 1$) and omit the fourth vertex.
+
+Label the three central angular gaps around $(0, 0, h)$ by $2\pi x_e$ ($0 < x_e \le 1/2$, $\sum_e x_e = 1$). Each face edge $e$ has half-length $l_e = r\sin(\pi x_e)$, and its line lies at horizontal distance $r\cos(\pi x_e)$ from $(0, 0, h)$.
+
+\begin{lemma}[Depth and face-gap bounds]\label{lem:nearest-face}
+For every balanced tetrahedron in nearest-face position with height $h \in (0, 1/3]$,
+\begin{equation}\label{eq:nf-bounds}
+  a \;\ge\; 3h - 4h^3, \qquad
+  \cos(\pi x_e) \;\ge\; C(h) := \frac{2h^2}{1 - 2h^2} \quad \text{for every face edge } e.
+\end{equation}
+Moreover, letting $c_* \ge \max_e \cos(\pi x_e)$ denote an upper bound on the three normalized edge distances,
+\begin{equation}\label{eq:c1}
+  \sqrt{1 - a^2} \;\le\; \frac{(a - h)r}{2h} - \frac{h(a + h)}{2r c_*^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $v$ be any horizontal unit vector, write $y = x \cdot v$ for the horizontal coordinate along $v$, put $p_0 = p \cdot v$, and let $D_0 > 0$ bound $y$ from above on the three face vertices. The affine inequality $(a + h) y + (p_0 - D_0) z \le a D_0 + h p_0$ holds at all four vertices and hence on the centered ball of radius $h$. Maximizing the left-hand side over the ball, squaring, and dividing by $a + h > 0$ yields
+\begin{equation}\label{eq:ball-quad}
+  (a - h) D_0^2 + 2 h p_0 D_0 \;\ge\; h^2(a + h).
+\end{equation}
+Choosing $v$ opposite $p$ (arbitrary if $p = 0$) with $D_0 = r$ and setting $\gamma = \arcsin a, \theta = \arcsin h \in (0, \pi/2]$ transforms~\eqref{eq:ball-quad} into $\sin(\gamma - 2\theta) \ge \sin\theta$, giving $\gamma \ge 3\theta$ (hence $a \ge \sin(3\theta) = 3h - 4h^3$ and $a > h$). Next, taking $v$ to be the outward unit normal of face edge $e$ with $D_0 = r\cos(\pi x_e)$ and bounding $p_0 \le \sqrt{1 - a^2}$ gives the positive root bound
+\[
+  D_0 \;\ge\; \frac{h(a + h)}{r + \sqrt{1 - a^2}}
+  \;=\; h \tan\!\left(\frac{\gamma + \theta}{2}\right)
+  \;\ge\; h \tan(2\theta) \;=\; r \frac{2h^2}{1 - 2h^2},
+\]
+proving~\eqref{eq:nf-bounds}. Finally, to prove~\eqref{eq:c1}, let $v = -p/|p|$ (arbitrary if $p = 0$) and select a face vertex maximizing $v \cdot u_i$. Resolving $v$ as a linear combination $\alpha_1 n_1 + \alpha_2 n_2$ of the two adjacent outward unit edge normals $n_1, n_2$ and testing against the two incident edge vectors pointing away from the maximizing vertex shows $\alpha_1, \alpha_2 \ge 0$. Writing $r c_i$ ($0 < c_i \le c_*$) for those two edge distances, the maximizing vertex gives $r(\alpha_1 c_1 + \alpha_2 c_2) \le r$, so $\alpha_1 c_1 + \alpha_2 c_2 \le 1$. Rearranging~\eqref{eq:ball-quad} for $n_i$ with $D_0 = r c_i$ and using $1/c_i \ge c_i/c_*^2$ gives
+\[
+  -p \cdot n_i \;\le\; c_i\!\left(\frac{(a - h)r}{2h} - \frac{h(a + h)}{2r c_*^2}\right).
+\]
+Summing with weights $\alpha_1, \alpha_2 \ge 0$ forces the parenthesis to be nonnegative (since $-p \cdot v = |p| = \sqrt{1 - a^2} \ge 0$) and $\sum \alpha_i c_i \le 1$, establishing~\eqref{eq:c1}.
+\end{proof}
+
+\subsection{Four explicit families in the cubic set \texorpdfstring{$\mathcal{C}$}{C}}\label{subsec:four-families}
+
+Fix the rational constants
+\[
+  B = 0.52917, \qquad T = 0.77745, \qquad A = 0.893.
+\]
+We specify moments \emph{per unit mass} $w_i = m_i/p_i$; any surplus common factor can be discarded by mixing with constant probabilities having the same masses, and rotations and relabelings preserve $\mathcal{C}$.
+
+\begin{lemma}[Four $\Pi_3 = 0$ partition families]\label{lem:four-families}
+The cubic set $\mathcal{C}$ contains the following four families of mass-moment arrays (stated as $(p_i, w_i)$ with $m_i = p_i w_i$):
+\begin{enumerate}
+\item \emph{Pair.} For any unit axis $n \in S^2$: two labels with masses $(1/2, 1/2)$ and moments per mass $(B n, -B n)$.
+\item \emph{Split pair.} For any orthogonal unit axes $n, m \in S^2$: three labels with masses $(1/4, 1/2, 1/4)$ and moments per mass $(B(n - m), -Bn, B(n + m))$.
+\item \emph{Trine.} For three coplanar unit directions $e_1, e_2, e_3$ spaced by $2\pi/3$: three labels with masses $(1/3, 1/3, 1/3)$ and moments per mass $(T e_1, T e_2, T e_3)$.
+\item \emph{Regular tetrahedron.} For the four regular tetrahedral unit directions $\epsilon/\sqrt{3}$ ($\epsilon \in \{-1, 1\}^3$, $\epsilon_1 \epsilon_2 \epsilon_3 = 1$): four labels with masses $(1/4, 1/4, 1/4, 1/4)$ and moments per mass $(A\epsilon/\sqrt{3})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1) Pair.} Set $u = (3 - \sqrt{13/2})/5$ and define the odd sign function $F_n(X) = \sgn(n \cdot X)$ reversed on the equatorial band $|n \cdot X| \le \sqrt{u}$. Only the zonal mode $m = 0$ can contribute to $\Pi_3 F_n$, and
+\[
+  \int_0^1 P_3(z)\,dz - 2\int_0^{\sqrt{u}} P_3(z)\,dz \;=\; -\frac{1}{8} - \frac{5 u^2}{4} + \frac{3u}{2} \;=\; 0.
+\]
+Taking $f_\pm = (1 \pm F_n)/2$ gives masses $1/2$ and moments per mass $\pm \lambda(1/2 - u) n$; \texttt{cubic.py} certifies $\lambda(1/2 - u) > B$.
+
+\emph{(2) Split pair.} Take orthogonal $n, m \in S^2$. Assign label $2$ when $F_n(X) = -1$, and split $F_n(X) = 1$ by $F_m(X) = \pm 1$, giving indicators $f_2 = (1 - F_n)/2$ and $f_{1,3} = (1 + F_n)(1 \mp F_m)/4$. The product $F_n F_m$ is even and integrates to zero by reflecting $m$, so its projections onto blocks $0$, $1$, and $3$ all vanish. Thus the masses are $1/4, 1/2, 1/4$ and the moments per mass are $\lambda(1/2 - u)(n - m)$, $-\lambda(1/2 - u)n$, and $\lambda(1/2 - u)(n + m)$; reducing $\lambda(1/2 - u)$ to $B$ yields the claim.
+
+\emph{(3) Trine.} Let $z$ denote height perpendicular to the plane of $e_1, e_2, e_3$. Assign $X$ to the nearest azimuth among $e_1, e_2, e_3$ when $|z| \le \sin a$, and to the nearest azimuth after a half turn when $|z| > \sin a$, where $a \in [1.1238265, 1.1238266]$ solves $D(a) = \pi/32$ for
+\[
+  D(a) \;=\; \frac{a}{8} - \frac{\sin(2a)}{4} - \frac{5\sin(4a)}{32}.
+\]
+In block $3$, frequencies $m = 0, 2$ vanish by height parity, and $m = 3$ vanishes by integrating a full period over each $2\pi/3$ sector. Frequency $m = 1$ has radial factor proportional to $\sqrt{1 - z^2}(5z^2 - 1)$, whose integral on $[0, \sin a]$ equals $D(a)$ (substituting $z = \sin w$) and on $[0, 1]$ equals $\pi/16$; hence $D(a) = \pi/32$ cancels $\Pi_3$ identically. Exact interval verification in \texttt{cubic.py} certifies opposite signs of $D(a) - \pi/32$ at the interval endpoints (giving existence by continuity) and confirms that the first moment per mass along each $e_k$,
+\[
+  \lambda\,\frac{3\sqrt{3}}{2\pi}\left(a + \frac{\sin(2a)}{2} - \frac{\pi}{4}\right),
+\]
+is increasing on the interval and strictly exceeds $T$.
+
+\emph{(4) Regular tetrahedron.} Order the three coordinates of $X \in S^2$ by decreasing $|X_j|$ (breaking null ties arbitrarily). Assign the coordinate sign at the largest entry, assign the coordinate sign at the second-largest entry reversed whenever the largest $|X_j|$ exceeds a threshold $t \in (0, 1)$, and force the third sign so the product of the three signs is $+1$. Call this sign triple $Y(X)$. Because distinct admissible triples $\epsilon$ agree in exactly one coordinate, the label indicators are $f_\epsilon = (1 + \epsilon \cdot Y)/4$, and equivariance under coordinate permutations and even sign flips fixes all masses at $1/4$. Let $D_i(X)$ be the odd part of $Y_i(X)$ under $X \mapsto -X$; it equals $Y_i(X)$ when coordinate $i$ ranks first or second, and $0$ when it ranks third. Put $M_p(t) = \EE\sum_{i=1}^3 X_i^p D_i(X)$ ($p = 1, 3$). Since $D_i$ is odd in $X_i$, even in the other two coordinates, and symmetric between them, its inner product with any block-$3$ harmonic sees only the subspace of $\mathcal{H}_3(S^2)$ sharing those symmetries, which is spanned by $P_3(X_i)$. Thus mixing two thresholds to achieve $M_3 = \frac{3}{5} M_1$ annihilates $\Pi_3 f_\epsilon$ completely (even parts contribute zero to block $3$), while equivariance gives $\EE[X_j Y_i] = \delta_{ij} M_1/3$ and moment coefficient $\lambda M_1/\sqrt{3} = \sqrt{5} M_1/3$ along each $\epsilon/\sqrt{3}$.
+
+In the $48$-fold folded positive octant $X_{(1)} = z$, $X_{(2)} = \sqrt{1 - z^2}\cos\phi$, $X_{(3)} = \sqrt{1 - z^2}\sin\phi$ ($0 \le \phi \le \pi/4$, $z_0(\phi) = c/\sqrt{1 + c^2} \le z \le 1$ with $c = \cos\phi$ and density $12/\pi$), the thresholds $t_1 = 0.9315$ and $t_2 = 0.9335$ exceed every $z_0(\phi) \le 1/\sqrt{2}$. Setting $G_1(z) = (\arcsin z + z\sqrt{1 - z^2})/2$ and $G_3(z) = (3G_1(z) + z(1 - z^2)^{3/2})/4$ (whose derivatives are $(1 - z^2)^{p/2}$) and integrating out $z$ gives
+\[
+  M_p(t) \;=\; \frac{12}{\pi}\int_0^{\pi/4}\!\left[\frac{1 - z_0^{p+1}}{p + 1} + c^p\bigl(2G_p(t) - G_p(z_0) - G_p(1)\bigr)\right]d\phi.
+\]
+The exact midpoint verifier in \texttt{cubic.py} proves $M_3(t_1) > \frac{3}{5} M_1(t_1)$, $M_3(t_2) < \frac{3}{5} M_1(t_2)$, and $\sqrt{5} M_1(t_k)/3 > A$ for $k = 1, 2$; a convex combination of $t_1$ and $t_2$ achieves $\Pi_3 = 0$ while keeping the coefficient strictly above $A$.
+\end{proof}
+
+\subsection{Covering all balanced configurations on \texorpdfstring{$935$}{935} angle boxes}\label{subsec:935-boxes}
+
+For the first inclusion in~\eqref{eq:two-inclusions} ($R_1 = 0.69197$, $Q_c = 0.322$, $v_1 = 0.63930001$), an antipodal pair aligned along the same axis in both branches gives moment coefficient $(1 - Q_c) R_1 + Q_c B > v_1$. For any balanced triangle or tetrahedron, use Section~\ref{subsec:nearest-face} and place the three face vertices at azimuths
+\[
+  -d, \quad \pi, \quad e, \qquad 0 \le d \le e, \qquad d + 2e \le \pi,
+\]
+by placing the common vertex of the two largest central gaps $\pi - d$ and $\pi - e$ at $\pi$ (reflecting if needed), so $d \le \pi/3$, $e \le \pi/2$, and the third gap is $d + e$. The three edge half-lengths are $r\cos(d/2)$, $r\cos(e/2)$, and $r\sin((d + e)/2)$ (edges $12, 23, 13$). By~\eqref{eq:nf-bounds} on the largest gap, $h^2 \le \sin(d/2)/(2 + 2\sin(d/2))$. Moreover, for any angle box with upper bound $c_* \ge \cos((d + e)/2)$ and cutoff $H_0 \in (0, 1/3)$, putting $D_* = v_1/A$, checking
+\begin{equation}\label{eq:c2}
+  \frac{(D_* - H_0)\sqrt{1 - H_0^2}}{2 H_0} - \frac{H_0(D_* + H_0)}{2\sqrt{1 - H_0^2}\,c_*^2} \;<\; \sqrt{1 - D_*^2}
+\end{equation}
+implies $a > D_*$ whenever $h \ge H_0$: if $a \le D_*$, the right-hand side of~\eqref{eq:c1} is nonnegative at $a$ and negative at $0$, hence has positive slope in $a$, and at $a = D_*$ it decreases in $h$ on $(0, 1/3]$ (as $1/3 < D_*$), contradicting~\eqref{eq:c2}.
+
+In the reduced support test~\eqref{eq:reduced-support}, each row lists certified lower bounds on the three coefficients $p_i(u_i \cdot w_i - v_1)$ multiplying the arbitrary positive radii $r_1, r_2, r_3$, while the fourth coefficient (when present) is nonnegative. Writing $r_- \le r$:
+\begin{itemize}
+\item \emph{Rows $0$--$2$ ($\mathcal{P}(R_1)$) and $3$--$5$ (cubic pairs in $\mathcal{C}$):} horizontal chords along edges $12, 23, 13$, giving nonzero entries $(R_1 r_- x - v_1)/2$ (or with $B$) where $x \in \{\cos(d/2), \cos(e/2), \sin((d + e)/2)\}$.
+\item \emph{Rows $6 + 9g + j$ ($g \in \{0, 1, 2\}$, $0 \le j \le 8$, $s = (j - 4)/20$ radians):} set $L_\eta = (\cos(d + s - \eta), \cos s, \cos(e - s - \eta))$. For $g = 0$, the horizontal split pair with $n$ at azimuth $s$ and $m$ at $s + \pi/2$ yields $[B r_- (\sqrt{2}, 2, \sqrt{2}) L_{\pi/4} - v_1(1, 2, 1)]/4$ (componentwise). For $g = 1$, the horizontal trine at azimuths $s - \pi/3, s + \pi, s + \pi/3$ yields $(T r_- L_{\pi/3} - v_1)/3$. For $g = 2$ (used only when $h \ge H_0$), the regular tetrahedron with fourth vertex pointing down $(0, 0, -1)$ and three vertices at height $1/3$ and horizontal radius $\sqrt{8}/3$ at the trine azimuths (Gram-isometric to the sign tetrahedron) yields $[A(H_0 + \sqrt{8}\,r_- L_{\pi/3})/3 - v_1]/4$, with fourth coefficient $(A a - v_1)/4 \ge 0$ by~\eqref{eq:c2}.
+\end{itemize}
+
+The file \texttt{faces.txt} encodes a depth-first quadtree starting from $(i, j, w) = (0, 0, 1)$ on the rectangle $[a_1, a_2] \times [b_1, b_2] = \frac{\pi}{6}[i, i + 2w] \times [j, j + 3w]$, skipping boxes outside the feasible wedge ($i > j + 3w$ or $i + 2j > 6$) and splitting into $(i + kw, j + 3lw/2, w/2)$ ($(k, l) \in \{0, 1\}^2$) on a zero token, yielding $935$ tested leaves. At each leaf, \texttt{cubic.py} computes upper bounds $c_*$ at $(a_1, b_1)$ and $s_*$ for $\sin(a_2/2)$, sets $r_0 = \operatorname{root}(1 - s_*/(2 + 2s_*))$, takes $r_- = \max(r_0, \operatorname{root}(1 - H_0^2))$ in the low-height branch (which also covers balanced triangles) and $r_- = \operatorname{root}(8/9)$ in the high-height branch (omitted only when $r_0^2 \ge 1 - H_0^2$). Every cosine in $L_\eta$ uses the endpoint of larger absolute argument and is checked positive. Normalizing the positive integer weights separately on rows $0$--$2$ and on rows $\ge 3$ forms convex combinations $p, q_{\mathrm{cub}}$; certifying all three coordinates of $(1 - Q_c) p + Q_c q_{\mathrm{cub}} \ge 0$ proves~\eqref{eq:reduced-support} simultaneously for all positive radii $r_1, r_2, r_3$.
+
+\subsection{Directed elementary-function bounds in \texttt{cubic.py}}\label{subsec:cubic-err}
+
+All arithmetic in \texttt{cubic.py} uses exact rationals and integer scale $D = 10^{15}$, verifying $3141592653589793/D < \pi < 3141592653589794/D$ from Section~\ref{subsec:sphere-err} and flooring scaled square roots to error at most $1/D$. For $|x| \le 5$, \texttt{cosint} evaluates the degree-$40$ cosine Taylor polynomial; the checked next term is below $1/D$, and any unit rounding error in one term propagates by at most $\sum_{k \ge 0} 5^{2k}/(2k)! < 243$, so $20$ floors plus remainder cost under $4900/D$. Using the lower endpoint of $\pi$ (with coefficients of magnitude $< 5$) and flooring adds under $10/D$; subtracting $10000/D$ yields a rigorous lower bound on $\cos x$ and adding $10^{-10}$ gives a rigorous upper bound.
+
+For the folded tetrahedral integral $M_p(t)$, \texttt{cubic.py} uses $M = 40000$ midpoint bins on $[0, \pi/4]$. Since $|c'|, |z_0'| \le 1$ and the signed $z$-integral has magnitude at most $1$, the integrand derivative has magnitude at most $5$, giving midpoint error at most $3 \cdot 5\pi/(8M) < 12/M$. Arctangents on $|x| \le 1/2$ use $27$ terms (remainder below $2^{-55}/55$, total error under $100/D$) via $\arcsin z_0 = \pi/4 - \arctan((1 - c)/(1 + c))$, $\sqrt{1 - z_0^2} = (1 + c^2)^{-1/2}$, and $\arcsin t = \pi/2 - \arctan(\sqrt{1 - t^2}/t)$. Propagating the $5000/D$ error in $c$ through the $1$-Lipschitz maps yields primitive errors under $50000/D$ and total per-bracket arithmetic error under $4 \cdot 10^5/D$, so $3 \cdot 4 \cdot 10^5/D < 10^{-8}$. Adding $12/M + 10^{-8}$ to each moment (and twice this to $M_3 - \frac{3}{5} M_1$) rigorously completes the proof of the first inclusion in~\eqref{eq:two-inclusions}.
+
+\section{Extension to arbitrary POVMs on both parties}\label{sec:povm-both}
+
+Now consider the second inclusion in~\eqref{eq:two-inclusions} ($R_2 = 0.6393$, $b = 1.098$, $t = b/R_2$, $v_2 = 0.58803901$, and $k = v_2/R_2$). Multiplying the support test~\eqref{eq:reduced-support} by $1 + t$, it suffices to prove for every minimal balanced configuration and all positive radii $r_i > 0$ that
+\begin{equation}\label{eq:hp-test}
+  H + t P \;\ge\; 0, \qquad
+  H = \EE\max_i r_i(u_i \cdot X - v_2), \qquad
+  P = \max_{i,j} \frac{R_2 |r_i u_i - r_j u_j| - v_2(r_i + r_j)}{2}.
+\end{equation}
+For $l_{ij} = |u_i - u_j|/2$, the identity $|r_i u_i - r_j u_j|^2 = (r_i + r_j)^2 l_{ij}^2 + (r_i - r_j)^2(1 - l_{ij}^2)$ yields $P/R_2 \ge (r_i + r_j)(l_{ij} - k)/2$ for every edge $ij$. For an antipodal pair, the hemisphere partition gives $H \ge (r_1 + r_2)(1/2 - v_2)/2$, so
+\begin{equation}\label{eq:antipodal-cond}
+  v_2 + b k \;\le\; \frac{1}{2} + b
+\end{equation}
+handles antipodal pairs. Moreover, if some face edge satisfies $l_e > k$ and $h \ge 2v_2 - 1$, then $P \ge 0$ and the Voronoi partition assigning $X$ to a site maximizing $u_i \cdot X$ yields $H \ge 0$: every winning dot product is at least $h$ (since $h B_3$ lies inside the tetrahedron), and on every meridian from $u_i$ its Voronoi cell is an initial polar interval whose bottom height $z_* \ge h$ gives average projection $(1 + z_*)/2 \ge v_2$.
+
+\subsection{South cap and 32 adjustable azimuthal transfer sectors}\label{subsec:south-cap}
+
+In nearest-face position, let $q \in [0, 27/100]$ be a cap area fraction, put $u = -z$ and $T_0 = 1 - 2q$, and assign the southern cap $z \le -1 + 2q$ to vertex $4$; by horizontal symmetry its contribution divided by $r_4$ is $q[a(1 - q) - v_2]$. On the complement $z > -1 + 2q$, partition azimuth among the three face vertices by bisecting each central gap $2\pi x_e$. When a transfer threshold $y \in (0, T_0)$ is present, subdivide $[y, T_0]$ into $32$ equal intervals $[Y, Z]$ and transfer to vertex $4$ the sectors
+\begin{equation}\label{eq:transfer-sector}
+  Y \;\le\; u \;\le\; Z, \qquad |\phi| \;\le\; \tau,
+\end{equation}
+with azimuth $\phi$ measured from $p$ (arbitrary if $p = 0$) and interval-specific half-width $\tau \in [0, 3/2]$. Ensuring
+\begin{equation}\label{eq:neg-discard}
+  r\sqrt{1 - y^2} - h y \;\le\; v_2
+\end{equation}
+guarantees that every transferred point had nonpositive face payoff for every $r_i > 0$. Integrating $\cos\phi$ over $|\phi| \le \tau$ against $du\,d\phi/(4\pi)$, the new contribution of band~\eqref{eq:transfer-sector} divided by $r_4$ equals
+\begin{equation}\label{eq:band-gain}
+  \frac{\sin\tau\,\sqrt{1 - a^2}\int_Y^Z \sqrt{1 - u^2}\,du + \tau(Z - Y)\bigl[a(Z + Y)/2 - v_2\bigr]}{2\pi}.
+\end{equation}
+Because $\sin\tau \ge 0$ and $\sqrt{1 - a^2}$ is concave in $a$, the sum of the cap contribution and all $32$ terms~\eqref{eq:band-gain} is concave in $a$; hence checking nonnegativity at both endpoints of an enclosing depth interval $[a_0, 1]$ certifies nonnegativity for all $a \in [a_0, 1]$.
+
+Whenever that fourth-vertex sum is nonnegative, we retain the full complement $z > -1 + 2q$ (including transferred points, whose discarded face payoffs were nonpositive) as a lower bound on the face contribution to $H$. Define
+\[
+  A(q) \;=\; \frac{1}{4} - \frac{4 q^{3/2}}{3\pi}\!\left(1 - \frac{3q}{10} - \frac{3q^2}{56}\right), \qquad
+  w \;=\; (1 - q)(v_2 - h q).
+\]
+Under $dz/2$, the full horizontal radial integral is $\pi/4$ and the cap removes $\frac{1}{2}\int_0^{2q} \sqrt{2s}\sqrt{1 - s/2}\,ds$. On $0 \le s \le 2q \le 27/50$, squaring confirms $\sqrt{1 - s/2} \le 1 - s/4 - s^2/32$, so integrating bounds the remaining horizontal integral from below by $\pi A(q)$, while the remaining vertical integral equals $q(1 - q)$. Integrating the horizontal cosine over each half-gap $\pi x_e$ gives $\sin(\pi x_e)$ and hence
+\begin{equation}\label{eq:face-lower}
+  H \;\ge\; \sum_{e = ij} \frac{r_i + r_j}{2}(A l_e - w x_e),
+\end{equation}
+valid for any certified positive lower bound $A \le A(q)$. If nonnegative allocations $p_e \ge 0$ with $\sum_e p_e = b$ satisfy
+\begin{equation}\label{eq:alloc-test}
+  A l_e - w x_e + p_e(l_e - k) \;\ge\; 0 \qquad \text{for all three face edges } e,
+\end{equation}
+then~\eqref{eq:face-lower} combined with $P/R_2 \ge (r_i + r_j)(l_e - k)/2$ proves $H + tP \ge 0$ in~\eqref{eq:hp-test}.
+
+\subsection{Analytic reduction of the allocation test}\label{subsec:alloc-proof}
+
+\begin{lemma}[Sufficient inequalities for edge allocation]\label{lem:alloc}
+Set $x_0 = 1/3$, $l(x) = r\sin(\pi x)$, $s = l(x_0)$, and $c = A + b/3$. Suppose $r\sin(0.46\pi) > k > s$ and
+\begin{equation}\label{eq:alloc-conds}
+  3 c s \;\ge\; w + b k, \qquad
+  3 A s \;\ge\; w, \qquad
+  D_1 := \frac{c r \pi/2 - w}{k - s} \;\ge\; \frac{53}{10} c.
+\end{equation}
+Suppose further that whenever $h < 2v_2 - 1$,
+\begin{equation}\label{eq:large-edge-cond}
+  (2A + b)\sqrt{1 - \frac{C(h)(1 + C(h))}{2}} \;\ge\; w\!\left(1 - \frac{2 C(h)}{\pi}\right) + b k.
+\end{equation}
+Then there exist nonnegative allocations $p_e$ summing to $b$ satisfying~\eqref{eq:alloc-test} (or $h \ge 2v_2 - 1$ with some $l_e > k$, settled by the Voronoi partition).
+\end{lemma}
+
+\begin{proof}
+Consider provisional allocations $p(x) = b/3 + D_1(x - x_0)$, which sum to $b$. Setting $z = x - x_0$, the left-hand side of~\eqref{eq:alloc-test} equals
+\begin{equation}\label{eq:alloc-expand}
+  \frac{3cs - w - bk}{3} + (c + D_1 z)(l(x) - s) - \frac{c r \pi z}{2}.
+\end{equation}
+Whenever $l(x) \le k$, we have $x \le 0.46$ (since $r\sin(0.46\pi) > k$ and $x \le 1/2$). If $c + D_1 z \le 0$, then $z < 0$ and $l(x) < s$, so~\eqref{eq:alloc-expand} is nonnegative. Otherwise, integrating $l''(x) \ge -r\pi^2$ twice about $x_0$ yields $l(x) - s \ge r(\pi/2)z(1 - \pi z)$ on both sides of $x_0$, so the last two terms of~\eqref{eq:alloc-expand} are at least $\frac{r\pi}{2} z^2[D_1(1 - \pi z) - c\pi] \ge 0$, using~\eqref{eq:alloc-conds} and $(53/10)(1 - \pi(0.46 - 1/3)) > \pi$. Replacing any negative $p(x)$ by $0$ (which occurs only for $x < 1/3$, where concavity gives $A l(x) \ge 3 A s x \ge w x$) preserves~\eqref{eq:alloc-test}; if all three edges satisfy $l_e \le k$, scaling down any excess total back to $b$ still preserves~\eqref{eq:alloc-test}.
+
+If some edge has $l_e > k$ and $h \ge 2v_2 - 1$, the Voronoi partition settles~\eqref{eq:hp-test}. Otherwise $h < 2v_2 - 1$. Let $x_k \in (1/3, 1/2)$ satisfy $l(x_k) = k$; evaluating~\eqref{eq:alloc-expand} at $x_k$ (where $l(x_k) - k = 0$) gives $A l(x_k) - w x_k \ge 0$, so concavity covers every edge in $[0, x_k]$ with allocation $0$. At most two edges lie in $(x_k, x_*]$, where $x_* = \arccos(C(h))/\pi$ by~\eqref{eq:nf-bounds}. Since $l(x_*)^2 = (1 - h^2)(1 - C(h)^2) = 1 - C(h)(1 + C(h))/2$ (using $h^2 = C(h)/(2 + 2C(h))$) and $2 x_* = 1 - 2\arcsin(C(h))/\pi \le 1 - 2 C(h)/\pi$, concavity between $x_k$ (where the allocation term vanishes) and $x_*$ (using~\eqref{eq:large-edge-cond}) proves that allocation $b/2$ covers every edge in $[x_k, x_*]$. Any unused allocation is added to an edge with $l_e > k$, strengthening its inequality.
+\end{proof}
+
+\subsection{Exact checks in \texttt{povm.py} and arbitrary measurable outcome spaces}\label{subsec:measurable}
+
+The file \texttt{caps.txt} specifies $216$ consecutive intervals $[L, U_h]$ partitioning $[0, 1/3]$ (with $U_h = i/300000$, $q = j/10^6$, $y = m/10^6$, starting at $L = 0$ with $q = 0$, and $32$ sector angles $\tau = \text{int}/10000$ whenever $m > 0$). Put $P_- = 3.14159$, $P_+ = 3.14160$, and $\operatorname{root}(x) = \lfloor 10^{12}\sqrt{x}\rfloor/10^{12}$. The verifier \texttt{povm.py} first certifies~\eqref{eq:antipodal-cond}, $k > 0.867 > \sqrt{3}/2$, and $\sqrt{8/9}(1 - (P_+/25)^2/2) > k$, guaranteeing $r\sin(0.46\pi) = r\cos(\pi/25) > k$ (integrating $\cos'' \ge -1$ twice).
+
+On each interval $[L, U_h]$, $a_0 = 3L - 4L^3 \le a$ by~\eqref{eq:nf-bounds}. If $m = 0$, the cap is tested at $a_0$; if $m > 0$, \texttt{povm.py} verifies $(1 - L^2)(1 - y^2) \le (v_2 + L y)^2$ (certifying~\eqref{eq:neg-discard}), lower-bounds each radial integral $\int_Y^Z \sqrt{1 - u^2}\,du$ by the concave-chord trapezoid rule with floored square roots, lower-bounds $\sin\tau$ by $\tau - \tau^3/6 + \tau^5/120 - \tau^7/5040 \ge 0$ on $[0, 3/2]$, checks nonnegativity of the numerator sum at both $a = a_0$ and $a = 1$ (so dividing by $2 P_+$ is conservative), and checks the sum with the cap at both endpoints. Next, setting $A = \frac{1}{4} - \frac{4q(\operatorname{root}(q) + 10^{-12})}{3 P_-}(1 - 3q/10 - 3q^2/56)$, $r_- = \operatorname{root}(1 - U_h^2)$, $s_- = r_- \operatorname{root}(3/4)$, and $w_+ = (1 - q)(v_2 - L q)$, \texttt{povm.py} checks all three inequalities~\eqref{eq:alloc-conds} with adverse replacements (multiplying the last by $k - s_- > 0$) and checks~\eqref{eq:large-edge-cond} on every interval with $L < 2v_2 - 1$ using $C(U_h)$ in the floored square root and $w_+(1 - 2 C(L)/P_+)$ on the right. By Lemma~\ref{lem:dual-red} and Lemma~\ref{lem:alloc}, this proves the second inclusion of~\eqref{eq:two-inclusions} for all finite POVMs.
+
+\begin{proof}[Proof of Theorems~\ref{thm:povm-proj} and~\ref{thm:povm-both}]
+The inclusions~\eqref{eq:two-inclusions} establish simultaneous local models for all finite POVMs at visibilities $v_1 = 0.63930001$ (against projectives) and $v_2 = 58803901/10^8$ (two-sided), where branch laws are fixed and each party chooses realizations independently. To extend to countably additive POVMs on arbitrary measurable spaces $(\Omega, \mathcal{F})$, let $\rho \in (0, 1)$ be arbitrary; we show that every measurable POVM $B \mapsto a(B) I + b(B) \cdot \sigma$ diluted to $a(B) I + \rho b(B) \cdot \sigma$ is a classical postprocessing of a finite POVM.
+
+Here $a$ is a probability measure on $(\Omega, \mathcal{F})$ and $|b(B)| \le a(B)$ for all $B \in \mathcal{F}$. For each finite measurable partition $\Pi$ of $\Omega$, define $g_\Pi = b(C)/a(C)$ on cells $C \in \Pi$ with $a(C) > 0$ (and $0$ otherwise); then $\int |g_\Pi|^2\,da \le 1$. Choosing a sequence of partitions whose $L^2(a)$ norms approach the supremum and taking successive common refinements increases $\int |g_\Pi|^2\,da$ by exactly $\int |g_{\Pi'} - g_\Pi|^2\,da$ on each step. Passing to a summable-difference subsequence yields an $L^2(a)$-limit measurable function $u : \Omega \to B_3$. For any $B \in \mathcal{F}$, further refining along $\{B, \Omega \setminus B\}$ changes $g_\Pi$ in $L^2(a)$ by at most the remaining deficit to the supremum, proving $b(B) = \int_B u\,da$.
+
+By the finite-mesh construction of Lemma~\ref{lem:simul-proj}, pick finitely many unit vectors $z_1, \dots, z_m \in S^2$ with $\rho B_3 \subset \operatorname{conv}\{z_1, \dots, z_m\}$. Enumerating all affinely independent subsets of $\{z_1, \dots, z_m\}$, selecting the first simplex containing $\rho u(\omega)$, and recording its barycentric coordinates yields measurable probabilities $\lambda_l : \Omega \to [0, 1]$ with $\sum_l \lambda_l = 1$ and $\sum_l \lambda_l z_l = \rho u$ (since each simplex is closed and barycentric coordinates are affine on it). Setting $p_l = \int_\Omega \lambda_l\,da$ gives a valid finite POVM $\{p_l(I + z_l \cdot \sigma)\}_{l=1}^m$ (as $\sum_l p_l z_l = \rho b(\Omega) = 0$). Upon obtaining outcome $l$ (with $p_l > 0$), sampling from the probability measure $B \mapsto \int_B \lambda_l\,da / p_l$ realizes $a(B) I + \rho b(B) \cdot \sigma$. Applying this postprocessing on one side with $\rho = 0.6393/0.63930001$ proves Theorem~\ref{thm:povm-proj}, and applying it on both sides with $\rho = \sqrt{(588039/10^6)/v_2} < 1$ yields $v_2 \rho^2 = 588039/10^6$, proving Theorem~\ref{thm:povm-both}.
+\end{proof}
+
+\section{Structural barriers on extensions and verification summary}\label{sec:checks}
+
+\begin{proposition}[Why the cubic first step is essential]\label{prop:barrier}
+Any second-stage inclusion of the form $(a_i, v b_i)_i \in (\mathcal{H} + (b/R)\mathcal{P}(R))/(1 + b/R)$ valid for all finite POVMs satisfies
+\[
+  v \;\le\; U(R) := \frac{R(1/2 + b_*)}{R + b_*}, \qquad
+  b_* = \frac{1 + 2\sqrt{3}}{4}.
+\]
+In particular, iterating this inclusion twice from $R = 0.69197$ yields $U(U(0.69197)) < 0.5763$, whereas starting from our cubic-step output $R_2 = 0.6393$ gives $U(0.6393) < 0.588567$.
+\end{proposition}
+
+\begin{proof}
+Test the inclusion with unit dual radii $r_i = 1$ on the antipodal pair and the regular planar trine. In both cases the target scores $0$. The projective support in~\eqref{eq:hp-test} has largest chord half-length $1$ (pair) and $\sqrt{3}/2$ (trine), while $\mathcal{H}$ has mean maximum projection $1/2$ (pair) and $(\pi/4)\cdot 3\sqrt{3}/(2\pi) = 3\sqrt{3}/8$ (trine). Thus $v \le \min(1/2 + b,\, 3\sqrt{3}/8 + b\sqrt{3}/2)/(1 + b/R)$. For $1/2 < R < 3/4$, the first ratio increases and the second decreases in $b$; equating them gives $b_* = (3\sqrt{3}/8 - 1/2)/(1 - \sqrt{3}/2) = (1 + 2\sqrt{3})/4$ and upper envelope $U(R)$, which increases in $R$. Substituting $1.7320508 < \sqrt{3} < 1.7320509$ yields both numerical ceilings.
+\end{proof}
+
+Proposition~\ref{prop:barrier} explains both why our two-sided bound $0.588039$ clears the $0.5763$ ceiling of non-cubic two-stage partitions (and comes within $5.3 \cdot 10^{-4}$ of the exact pair/trine envelope $U(0.6393)$) and why reaching $0.60$ via the same second stage would require a stronger first-stage input. Note also that applying the cubic projective response $g$ simultaneously on both sides with a common pole leaves a residual degree-$3$ correlation term: by~\eqref{eq:addition-s2} and orthonormality, $\EE_X[g(x \cdot X) g(y \cdot X)] = \frac{\lambda^2}{3} x \cdot y + \frac{1}{175 s^6} P_3(x \cdot y)$. Neither observation constitutes an obstruction to general local models.
+
+\paragraph{\emph{Verification record.}}
+The bundled verification directory \texttt{verify/} is self-contained under Python~3.10+ (standard library only, zero floating-point operations) and is executed via \texttt{bash verify/replay.sh} under \texttt{ulimit -v 1600000}. It runs: (1) the primary exact integer/rational certificate suite \texttt{verify/certificate/verify.py} (calling \texttt{sphere.py}, \texttt{hopf.py}, \texttt{cubic.py}, and \texttt{povm.py} on the six integer tables \texttt{law3.txt}, \texttt{law4.txt}, \texttt{profiles.txt}, \texttt{hopf.txt}, \texttt{faces.txt}, and \texttt{caps.txt}; total bundle size $970\text{ KB}$, elapsed time $\approx 178\text{ s}$ across $4$ worker processes, single-process peak RSS $\approx 87\text{ MiB}$); and (2) the independent clean-room zero-float verifier \texttt{verify/verify\_grothendieck\_werner\_blind.py}. Complete file SHA-256 digests and replay logs are recorded in \texttt{REPLAY.md}. No exact value or new lower bound for $K_G(3)$, $K_G(4)$, $\vproj$, or $\vPOVM$ is claimed.
+
+\begin{thebibliography}{99}
+
+\bibitem{AGT2006}
+A.~Ac\'{\i}n, N.~Gisin, and B.~Toner,
+\emph{Grothendieck's constant and local models for noisy entangled quantum states},
+Phys.\ Rev.\ A \textbf{73} (2006), 062105.
+
+\bibitem{Barrett2002}
+J.~Barrett,
+\emph{Nonsequential positive-operator-valued measurements on entangled mixed states do not always violate a Bell inequality},
+Phys.\ Rev.\ A \textbf{65} (2002), 042302.
+
+\bibitem{Designolle2023}
+S.~Designolle, G.~Iommazzo, M.~Besan\c{c}on, S.~Knebel, P.~Gel\ss, and S.~Pokutta,
+\emph{Improved local models and new Bell inequalities via Frank--Wolfe algorithms},
+Phys.\ Rev.\ Research \textbf{5} (2023), 043059.
+
+\bibitem{Designolle2024}
+S.~Designolle, T.~V\'ertesi, and S.~Pokutta,
+\emph{Better bounds on finite-order Grothendieck constants},
+preprint, arXiv:2409.03739 (2024).
+
+\bibitem{Goel2026}
+D.~Goel,
+\emph{Werner and isotropic states separate quantum steering from general-measurement Bell nonlocality in every dimension},
+preprint, Hexagon:2612.01720v1 (December 2026); Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25349545}{10.5281/zenodo.25349545}.
+
+\bibitem{Grothendieck1953}
+A.~Grothendieck,
+\emph{R\'esum\'e de la th\'eorie m\'etrique des produits tensoriels topologiques},
+Bol.\ Soc.\ Mat.\ S\~ao Paulo \textbf{8} (1953), 1--79.
+
+\bibitem{HQVNB2017}
+F.~Hirsch, M.~T.~Quintino, T.~V\'ertesi, M.~Navascu\'es, and N.~Brunner,
+\emph{Better local hidden variable models for two-qubit Werner states and an upper bound on the Grothendieck constant $K_G(3)$},
+Quantum \textbf{1} (2017), 3.
+
+\bibitem{Krivine1979}
+J.-L.~Krivine,
+\emph{Constantes de Grothendieck et fonctions de type positif sur les sph\`eres},
+Adv.\ Math.\ \textbf{31} (1979), 16--30.
+
+\bibitem{Marseille2026}
+Team Marseille,
+\emph{The real Grothendieck constant of order four exceeds $3/2$},
+preprint, Hexagon:2612.01243v2 (December 2026).
+
+\bibitem{OGWA2017}
+M.~Oszmaniec, L.~Guerini, P.~Wittek, and A.~Ac\'{\i}n,
+\emph{Simulating positive-operator-valued measures with projective measurements},
+Phys.\ Rev.\ Lett.\ \textbf{119} (2017), 190501.
+
+\bibitem{Pokutta2026}
+S.~Pokutta,
+\emph{Grothendieck constant lower and upper bounds via latitude profiles},
+online notes, \url{https://lemmata.iol.berlin/grothendieck-lower-bounds/} (December 2026).
+
+\bibitem{PDQ2026}
+L.~E.~A.~Porto, S.~Designolle, and M.~T.~Quintino,
+\emph{Capibara.jl: characterising two-qubit states, steering, and Bell locality},
+preprint, arXiv:2612.28059 (December 2026).
+
+\bibitem{Werner1989}
+R.~F.~Werner,
+\emph{Quantum states with Einstein--Podolsky--Rosen correlations admitting a hidden-variable model},
+Phys.\ Rev.\ A \textbf{40} (1989), 4277--4281.
+
+\end{thebibliography}
+
+\end{document}
