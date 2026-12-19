@@ -1,0 +1,314 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\Cmix}[1]{C_{#1}^{\mathrm{mix}}}
+
+\hypersetup{
+  pdftitle={Moment-Conditioned Paired Kernels and Improved Upper Bounds for Generalized Sidon Sets},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={generalized Sidon sets, B2[g] sets, autocorrelation inequality, autoconvolution, Toeplitz matrices, LDL decomposition, additive combinatorics}
+}
+
+\title[Moment-Conditioned Kernels for Generalized Sidon Sets]{Moment-Conditioned Paired Kernels and Improved Upper Bounds for Generalized Sidon Sets}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 11B75, 11B13; Secondary 42A85, 15B05}
+\keywords{generalized Sidon sets, $B_2[g]$ sets, autocorrelation inequality, autoconvolution, Toeplitz matrices, $LDL^\top$ decomposition, additive combinatorics}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and verification scripting. Every harmonic-analytic, combinatorial, finite-$N$, and integer matrix-positivity step required for Theorems~\ref{thm:sidon} and~\ref{thm:mixed} is proved self-containedly in this manuscript; all finite certificates are checked strictly in integer and exact rational arithmetic without floating-point operations or external solvers by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, comprising \texttt{verify/certificate/} and the independent clean-room verifier \texttt{verify/verify\_sidon\_blind.py}). Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+For an integer $g \ge 1$, let $F_2(g, N)$ denote the maximum size of a subset $A \subseteq \{1, \dots, N\}$ in which every integer has at most $g$ unordered representations as $a + b$ with $a, b \in A$ ($a \le b$), and put $\Lambda_g = \limsup_{N \to \infty} F_2(g, N)/\sqrt{N}$. Using paired difference-and-sum kernels certified without mesh error by a complementary pair of roundings, conditioned on linear moment statistics with exact rounding-variance debits, and combined with a weighted difference-length collision lemma retaining integer multiplicities, we establish unconditional explicit bounds $F_2(g, N) \le \sqrt{q_g N} + b_g < a_g\sqrt{N} + b_g$ valid for every integer $N \ge 1$ and every $g \in \{2, \dots, 8\}$. In particular, our leading constants are $a_2 = 2.2053961$, $a_3 = 2.8328121$, $a_4 = 3.3303266 < 10/3$, $a_5 = 3.7372533$, $a_6 = 4.1236398$, $a_7 = 4.4733099$, and $a_8 = 4.7945358$, improving Costa's September 2026 bounds across all seven multiplicities by $3.36\%$ to $4.67\%$. We also establish strictly improved lower bounds on Costa's mixed autoconvolution constants $\Cmix{g}$ for $2 \le g \le 8$ (exceeding $1.44$ for $g = 2, 3, 4$) and prove that any nonnegative unit-mass density on $[-1/4, 1/4]$ with $\|f * f\|_\infty \le 1.502665$ satisfies $\int (f * f)^2 > 1.2350203$. All matrix positivity tests are verified by exact integer $LDL^\top$ enclosures with zero floating-point arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+A subset $A \subseteq \{1, \dots, N\}$ is a \emph{$B_2[g]$ set} (generalized Sidon set of multiplicity $g$) if every integer has at most $g$ unordered representations as $a + b$ with $a, b \in A$ and $a \le b$ (equivalently, at most $2g$ ordered representations, because a sum has at most one double $a = b$). Denote by $F_2(g, N)$ the maximum cardinality of a $B_2[g]$ subset of $\{1, \dots, N\}$, and define $\Lambda_g = \limsup_{N \to \infty} F_2(g, N)/\sqrt{N}$. Following Cilleruelo, Ruzsa, and Trujillo~\cite{CRT2002}, Cilleruelo, Ruzsa, and Vinuesa~\cite{CRV2010}, Matolcsi and Vinuesa~\cite{MV2010}, Rechnitzer~\cite{Rechnitzer2026}, Ivanisvili and Xie~\cite{IX2026}, Tomar~\cite{Tomar2026}, and Costa~\cite{Costa2026}, upper bounds on $\Lambda_g$ are closely linked to lower bounds on continuous autoconvolution functionals for nonnegative unit-mass densities supported on $[-1/4, 1/4]$.
+
+We introduce two new ingredients that bypass both peak-transfer and single-kernel barriers simultaneously: (1) a \emph{complementary rounding pair} $(v(t), v(1 - t))$ that certifies paired difference-and-sum kernels with zero mesh error even on atomic measures, together with \emph{moment conditioning} over a finite cover of linear statistics with rigorous rounding-variance debits; and (2) a \emph{weighted difference-length collision inequality} retaining integer multiplicities $d_r \in \ZZ_{\ge 0}$ on a $16\times$ refined interpolation mesh. All terminating decimals in our theorem statements denote exact rational numbers.
+
+\begin{theorem}[Unconditional explicit bounds for $2 \le g \le 8$]\label{thm:sidon}
+For every integer $N \ge 1$ and every $g \in \{2, 3, 4, 5, 6, 7, 8\}$,
+\begin{equation}\label{eq:sidon-main}
+  F_2(g, N) \;\le\; \sqrt{q_g N} + b_g \;<\; a_g \sqrt{N} + b_g,
+\end{equation}
+with the exact rational constants listed in Table~\ref{tab:sidon-bounds}. In particular, $\Lambda_g < a_g$ unconditionally for all $g \in \{2, \dots, 8\}$ without relying on any external autoconvolution bound.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact rational constants for Theorem~\ref{thm:sidon} (valid for all $N \ge 1$) and comparison against Costa~\cite{Costa2026} and the $C_{1a} \ge 1.44$ peak-transfer benchmark $\sqrt{4g/1.44}$.}
+\label{tab:sidon-bounds}
+\small
+\begin{tabular}{@{}clrrrc@{}}
+\toprule
+$g$ & Exact $q_g$ & $a_g$ & $b_g$ & Costa~\cite{Costa2026} & $< \sqrt{4g/1.44}$ \\
+\midrule
+$2$ & $74950364858806345615/15409926444181929984$ & $2.2053961$ & $4.15$ & $< 2.284872698028$ & yes ($2.35702$) \\
+$3$ & $656008832439637069/81747438899503104$ & $2.8328121$ & $2.65$ & $< 2.949751129241$ & yes ($2.88675$) \\
+$4$ & $1362594063026311561/122855001346117632$ & $3.3303266$ & $1.82$ & $< 3.490186621641$ & yes ($10/3$) \\
+$5$ & $863383759050922213/61815704523343872$ & $3.7372533$ & $2.42$ & $< 3.920145408142$ & no ($3.72678$) \\
+$6$ & $86858034257427739/5107972666728960$ & $4.1236398$ & $1.82$ & $< 4.289880000$ & no ($4.08248$) \\
+$7$ & $3049863462322268423/152413151178694656$ & $4.4733099$ & $1.58$ & $\le 4.64070$ & no ($4.40959$) \\
+$8$ & $130016169325559933/5655932854464512$ & $4.7945358$ & $1.71$ & $\le 4.96111$ & no ($4.71405$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sidon-bounds} shows that Theorem~\ref{thm:sidon} cuts $3.36\%$ to $4.67\%$ off Costa's September 2026 ceilings~\cite{Costa2026} (whose general $g \ge 7$ bound is $\Lambda_g \le \sqrt{1920000g/624193}$). Moreover, for $g \in \{2, 3, 4\}$ our unconditional bounds lie strictly below even the transfer $\sqrt{4g/1.44}$ from the provisional $1.44$ peak-constant claim~\cite{Akhtyamov2026} (in particular establishing $\Lambda_4 < 10/3$ unconditionally), and for $g \in \{2, 3, 4, 5\}$ they lie strictly below the registered $1.43$ transfer $\sqrt{400g/143}$. Three companion $g = 2$ bounds (\texttt{g2.txt}, \texttt{g2cap.txt}, \texttt{g2short.txt}) give smaller additive constants $b = 3.99, 3.57, 3.45$ with $a = 2.2054043, 2.2055425, 2.2056350$, respectively.
+
+\begin{theorem}[Mixed autoconvolution constants and peak-energy tradeoff]\label{thm:mixed}
+For nonnegative integrable $f$ of mass $1$ supported in $[-1/4, 1/4]$, define Costa's mixed constant
+\[
+  \Cmix{g} \;=\; \inf_f \max\!\left\{\|f * f\|_\infty,\; \frac{2g}{2g - 1}\int_{\RR} (f * f)^2\right\}.
+\]
+Then the following strict lower bounds hold:
+\begin{equation}\label{eq:cmix}
+\begin{aligned}
+  \Cmix{2} > 1.6123017, \qquad \Cmix{3} > 1.4891176, \qquad \Cmix{4} > 1.4411575, \qquad \Cmix{5} > 1.4251068, \\
+  \Cmix{6} > 1.4086874, \qquad \Cmix{7} > 1.3990768, \qquad \Cmix{8} > 1.3910037.
+\end{aligned}
+\end{equation}
+Furthermore, every nonnegative unit-mass $f$ supported in $[-1/4, 1/4]$ satisfies
+\begin{equation}\label{eq:tradeoff}
+  \|f * f\|_\infty \;\le\; 1.502665 \quad\Longrightarrow\quad \int_{\RR} (f * f)^2 \;>\; 1.2350203.
+\end{equation}
+\end{theorem}
+
+The first three mixed bounds in~\eqref{eq:cmix} exceed $1.44$, and for $g = 5, 6$ they substantially exceed Costa's~\cite{Costa2026} bounds $11713000243/9000000000 \approx 1.30144$ and $3129912493639957/2400000000000000 \approx 1.30413$. Implication~\eqref{eq:tradeoff} covers every minimizing sequence for the first autoconvolution peak $C_{1a} = \inf_f \|f * f\|_\infty$ (whose current reported upper bound is $U_a < 1.50266462$). No improvement to the scalar peak constant $C_{1a}$, Erd\H{o}s's minimum overlap constant, or the large-$g$ limiting coefficient is claimed.
+
+\section{Moment-conditioned paired kernels without mesh error}\label{sec:kernels}
+
+Work on $I = [-1/2, 1/2]$. All tabulated kernels are continuous piecewise affine interpolants on $n$ equal cells: $W_i = W(i/n)$ ($0 \le i \le n$) and $U_j = U(j/n - 1)$ ($0 \le j \le 2n$). Here $W$ may be signed and $U \ge 0$. Set $T_{ij} = W_{|i-j|}$, $B_{ij} = U_{i+j}$, $\one = (1, \dots, 1)^\top \in \RR^{n+1}$, and $J = \one\one^\top$. We seek to certify, for a probability measure $\nu$ on $I$,
+\begin{equation}\label{eq:paired-target}
+  \iint_{I \times I} \bigl[W(|x - y|) + U(x + y)\bigr]\,d\nu(x)\,d\nu(y) \;\ge\; P.
+\end{equation}
+
+For $t \in (0, 1)$, let $v(t) \in \RR^{n+1}$ be the pushforward mass vector sending each $x \in I$ to index $i_t(x) = \floor{n(x + 1/2) + t} \in \{0, \dots, n\}$, and write $\EE$ for integration against Lebesgue measure on $(0, 1)$. For $x \ge y$ with $n(x - y) = j + \theta$ ($0 \le \theta < 1$), $i_t(x) - i_t(y)$ equals $j$ with probability $1 - \theta$ and $j + 1$ with probability $\theta$, so $\EE[v(t)^\top T v(t)]$ reproduces the difference integral in~\eqref{eq:paired-target} exactly. Because $n - i_{1-t}(y) = i_t(-y)$ for almost every $t$, the same computation gives the sum integral as $\EE[v(t)^\top B v(1 - t)]$. Define
+\[
+  X(t) = \tfrac{1}{2}\bigl(v(t) + v(1 - t)\bigr), \qquad
+  Y(t) = \tfrac{1}{2}\bigl(v(t) - v(1 - t)\bigr).
+\]
+Then $X(t) \ge 0$, $\one^\top X(t) = 1$, $\one^\top Y(t) = 0$, and symmetry under $t \mapsto 1 - t$ turns~\eqref{eq:paired-target} into
+\begin{equation}\label{eq:xy-form}
+  \EE\bigl[X^\top(T + B)X + Y^\top(T - B)Y\bigr] \;\ge\; P.
+\end{equation}
+
+\begin{lemma}[Even-kernel Toeplitz specialization]\label{lem:even-toeplitz}
+If $U$ is even on $[-1, 1]$ with node vector $u_i = U(i/n)$ ($0 \le i \le n$), and if $T(W + u) - PJ \succeq 0$ and $T(W - u) - ZJ \succeq 0$ for some $Z \in \RR$ (where $T(a)_{ij} = a_{|i-j|}$), then~\eqref{eq:paired-target} holds for every probability measure $\nu$ on $I$.
+\end{lemma}
+
+\begin{proof}
+The rounding identity extends to finite signed measures. Decompose $\nu = e + o$ into its even part $e$ (mass $1$) and odd part $o$ (mass $0$). Simultaneous reflection annihilates cross pairings $(e, o)$, while reflecting the second variable converts the sum kernel into a difference kernel, yielding $\iint (W + u)(|x - y|)\,de(x)\,de(y) + \iint (W - u)(|x - y|)\,do(x)\,do(y) \ge P \cdot 1^2 + Z \cdot 0^2 = P$.
+\end{proof}
+
+To break the rigidity of a single global kernel across all distributions, let $f = (f_0, \dots, f_n)^\top$ define a piecewise affine test function $\phi_f$ on $I$ with moment $m_f = \int \phi_f\,d\nu = \EE[f^\top X]$. Set $d_i = f_{i+1} - f_i$ ($0 \le i < n$), $d_{-1} = d_n = 0$, and
+\[
+  p_i^+ = \max(0, d_{i-1}, d_i), \qquad
+  p_i^- = \max(0, -d_{i-1}, -d_i), \qquad
+  p_i = \max(p_i^+, p_i^-).
+\]
+
+\begin{lemma}[Rounding variance and moment-conditioned matrices]\label{lem:moment-cond}
+Under the complementary rounding pair $(X, Y)$,
+\begin{equation}\label{eq:round-var}
+  \Var(f^\top X) \;\le\; \tfrac{1}{16}\EE\bigl[(p^\top X)^2\bigr], \qquad
+  \EE\bigl[(f^\top Y)^2\bigr] \;\le\; \tfrac{1}{4}\EE\bigl[((p^+)^\top X)^2 + ((p^-)^\top X)^2\bigr].
+\end{equation}
+Consequently, letting $K_f = (f\one^\top + \one f^\top)/2$ and $Q_f = (p^+(p^+)^\top + p^-(p^-)^\top)/4$:
+\begin{enumerate}
+\item if $a \le m_f \le b$, then $D_f = ff^\top - (a + b)K_f + abJ - pp^\top/16$, $D_f^+ = K_f - bJ$, and $D_f^- = aJ - K_f$ all satisfy $\EE[X^\top D X] \le 0$;
+\item for any auxiliary column $f$, $\EE[Y^\top ff^\top Y - X^\top Q_f X] \le 0$;
+\item for any entrywise nonnegative vector $z$, $\EE[-X^\top K_z X] \le 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a point at fractional position $s \in [0, 1)$ in cell $i$, the two rounded step indicators above $i$ are $\one_{t \ge 1-s}$ and $\one_{t \le s}$ (a.e.), so their half-sum lies in $\{0, 1/2\}$ for $s < 1/2$ and $\{1/2, 1\}$ for $s \ge 1/2$, varying by at most $1/2$. Thus the contribution to $f^\top X$ spans an interval of length at most $|d_i|/2 \le \frac{1}{2}\min(p_i, p_{i+1})$, so $f^\top X$ spans length at most $\frac{1}{2} p^\top \EE X$ (grid points are constant). Bounding variance by squared distance to the midpoint gives $\Var(f^\top X) \le \frac{1}{16}(p^\top \EE X)^2 \le \frac{1}{16}\EE[(p^\top X)^2]$. Similarly, for $t < 1/2$ the half-difference of the indicators is $0$ or $-1/2$, confining $f^\top Y$ to $[-\frac{1}{2}(p^+)^\top \EE X,\, \frac{1}{2}(p^-)^\top \EE X]$ (and symmetrically negated for $t > 1/2$); squaring and using $\EE[Z]^2 \le \EE[Z^2]$ proves~\eqref{eq:round-var}. Items (1)--(3) follow immediately from $(m_f - a)(m_f - b) \le 0$,~\eqref{eq:round-var}, and $z^\top X \ge 0$.
+\end{proof}
+
+Therefore, starting from $A = T + B - PJ$ and $C = T - B$, adding any nonnegative linear combination of $D_f, D_f^+, D_f^-$ (for moments active on a branch box) to $A$, adding $(-c Q_f, c ff^\top)$ ($c \ge 0$) to $(A, C)$, and subtracting $K_z$ ($z \ge 0$) from $A$, certifying $A \succ 0$ and $C|_{\one^\perp} \succ 0$ (checked via the basis $e_i - e_n$, $0 \le i < n$) proves~\eqref{eq:xy-form} on every measure in that branch box. Because the second moment column is odd about $0$, reflecting $\nu$ ($a \mapsto N + 1 - a$ for discrete sets; $x \mapsto -x$ for densities) restricts the initial box to $[0, 1]$ in coordinate $2$ and $[-1, 1]$ in all other coordinates. Recursive splitting at interior endpoints with zero crossing boxes certifies complete boundary-inclusive coverage.
+
+\section{Weighted difference-length collisions and refined integer constraints}\label{sec:collision}
+
+Fix a $B_2[g]$ set $A_0 \subseteq \{1, \dots, N\}$ of size $m = |A_0|$, and let $d_r = \#\{a : a, a + r \in A_0\}$ for $1 \le r < N$.
+
+\begin{lemma}[Weighted collision inequality]\label{lem:collision}
+Let $H, V : [0, 1] \to \RR_{\ge 0}$ be continuous piecewise affine on $n$ equal cells and let $L \ge 0$. If
+\begin{equation}\label{eq:hv-cond}
+\begin{aligned}
+  2\bigl(H(x) + H(y)\bigr) &\;\le\; V(y - x) + V(y + x)
+    && (0 \le x \le y,\; x + y \le 1), \\
+  2 H(x) &\;\le\; V(2x) + L
+    && (0 \le 2x \le 1),
+\end{aligned}
+\end{equation}
+then
+\begin{equation}\label{eq:collision}
+  \sum_{r=1}^{N-1} H(r/N)\, d_r(d_r - 1)
+  \;\le\; (g - 1)\!\left(\sum_{r=1}^{N-1} V(r/N)\, d_r + L m\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Two distinct occurrences of difference $r$ starting at $a < a + s$ generate two distinct representations of the sum $2a + r + s$: the outer pair $(a, a + r + s)$ and the inner pair $\{a + r, a + s\}$. Conversely, any two distinct representations of a single sum have distinct smaller entries; sorting all four entries yields $a, a + r, a + s, a + r + s$ uniquely with $0 < r \le s$. When $r < s$, this configuration appears in~\eqref{eq:collision} twice at length $r$ and twice at length $s$, contributing $2(H(r/N) + H(s/N))$, which the first line of~\eqref{eq:hv-cond} charges to $V((s - r)/N) + V((s + r)/N)$ across the two representations. When $r = s$, it appears twice at length $r$ alone, and the second line charges $V(2r/N)$ to the outer pair and $L$ to the repeated element. Each nondegenerate representation of length $r$ (counted $d_r$ times) and each double (counted $m$ times) has at most $g - 1$ distinct partners, proving~\eqref{eq:collision}.
+\end{proof}
+
+To verify~\eqref{eq:hv-cond} exactly in integers, slice the triangular domain $\{0 \le x \le y,\; x + y \le 1\}$ along every line where $nx, ny, n(y - x)$, or $n(x + y)$ is integral. Every independent pair of these normals (after dividing out $n$) has determinant $\pm 1$ or $\pm 2$, so all vertices of the resulting polygonal cells lie on the half-grid $(2n)^{-1}\ZZ^2$. Because both sides of~\eqref{eq:hv-cond} are affine on every cell, checking the doubled integer inequalities at all half-grid points certifies~\eqref{eq:hv-cond} continuously everywhere (and similarly for the second line).
+
+\paragraph{\emph{16-fold refined integer multiplicity constraint.}}
+Before forming the discrete cost, subdivide every kernel cell into $16$ equal subcells (multiplying $W, U, H, V, P, L$ by $16$ to stay integral while leaving all inequalities homogeneous; below let $n$ count these subdivided cells). At each node $t_i = i/n$, define
+\begin{equation}\label{eq:int-cap}
+  c_i \;=\; \max_{j \in \ZZ_{\ge 0}} \bigl[j\bigl(W_i + H_i + (g - 1)V_i\bigr) - H_i j^2\bigr],
+\end{equation}
+and let $c : [0, 1] \to \RR_{\ge 0}$ interpolate the $c_i$ linearly. When $H_i > 0$, completing the square reduces the maximum to the two integers adjacent to the vertex (clipped below at $0$); when $H_i = 0$, the verifier enforces $W_i + (g - 1)V_i \le 0$ and sets $c_i = 0$. Because every fixed-$j$ expression is affine on each subcell, evaluating~\eqref{eq:int-cap} at the $16\times$ finer nodes produces a strictly tighter piecewise-affine majorant without enlarging any matrix. Substituting $j = d_r$, summing, and applying Lemma~\ref{lem:collision} gives
+\begin{equation}\label{eq:sum-w}
+  \sum_{r=1}^{N-1} W(r/N)\, d_r \;\le\; \sum_{r=1}^{N-1} c(r/N) + (g - 1) L m.
+\end{equation}
+
+\section{Proof of Theorem~\ref{thm:sidon} for every integer \texorpdfstring{$N \ge 1$}{N >= 1}}\label{sec:proof-sidon}
+
+For any nonempty $B_2[g]$ set $A_0 \subseteq \{1, \dots, N\}$ of size $m$, place equal atoms $1/m$ at $x_a = (a - 1/2)/N - 1/2 \in I$ (reflecting $a \mapsto N + 1 - a$ if needed to enter an active branch box). Differences satisfy $|x_a - x_b| = r/N$, sums satisfy $x_a + x_b = (a + b - 1 - N)/N$ with ordered multiplicity at most $2g$, and diagonal differences give $W(0) m$. Setting $y(t) = c(t) + g(U(t) + U(-t))$ and $A = W(0) + 2(g - 1)L$, multiplying~\eqref{eq:paired-target} by $m^2$ and applying~\eqref{eq:sum-w} with $U \ge 0$ gives
+\begin{equation}\label{eq:quad-m}
+  P m^2 \;\le\; A m + R_N, \qquad R_N = 2g U(0) + 2\sum_{r=1}^{N-1} y(r/N).
+\end{equation}
+With $\tau(a) = 2\sum a_i - a_0 - a_{\mathrm{last}}$, the branch leading constant is
+\[
+  q \;=\; \frac{2\int_0^1 y(t)\,dt}{P} \;=\; \frac{\tau(c) + g\tau(U)}{n P}.
+\]
+The verifier requires $P, q, A > 0$ and $\delta = 2Pb - A \ge 0$.
+
+\begin{itemize}
+\item \emph{Small lengths ($1 \le N < 500$).} The verifier computes $N R_N$ exactly by linear interpolation, takes $\floor{R_N}$ (since $P m^2 - A m \in \ZZ$), combines the positive quadratic root of~\eqref{eq:quad-m} with the counting bound $m(m + 1)/2 \le g(2N - 1) - (g - 1)$ and $m \le N$ (and, for the two $g = 2$ rows with $b \ge 3.99$, the already-certified \texttt{g2cap.txt} bound $\floor{2.2055425\sqrt{N} + 3.57}$), and checks $(k - b)_+^2 \le q N$ for the resulting integer upper bound $k$.
+\item \emph{All lengths $N \ge 500$.} Write $\Delta_i = y_{i-1} - 2y_i + y_{i+1}$ ($0 < i < n$) and $t_i = Ni \bmod n$. Expanding $y$ as its initial affine segment plus the hinges $n\Delta_i(t - i/n)_+$ and integrating each unit hinge via its trapezoidal excess $\theta(1 - \theta)/(2N^2)$ ($\theta = t_i/n$) yields the exact identity
+\begin{equation}\label{eq:hinge}
+  R_N \;=\; P q N - c_0 - y_n + \frac{1}{n N}\sum_{i=1}^{n-1} t_i(n - t_i)\Delta_i.
+\end{equation}
+Put $D_0 = 4P(c_0 + y_n) - A^2 + \delta^2 + 4P\delta\floor{\sqrt{500q}}$ and $J_+ = n\sum_i (\Delta_i)_+$. Checking $D_0 > 0$ and using $0 \le t_i(n - t_i) \le n^2/4$ guarantees that the signed remainder in~\eqref{eq:hinge} times $4P$ is at most $P J_+/N \le D_0$ for all $N \ge \ceil{P J_+/D_0}$; for $500 \le N < \ceil{P J_+/D_0}$, the verifier checks the signed remainder bound directly. Hence for all $N \ge 500$,
+\[
+  (2Pm - A)^2 \;\le\; A^2 + 4P R_N \;\le\; \bigl(2P\sqrt{q N} + \delta\bigr)^2,
+\]
+implying $m \le \sqrt{q N} + b$.
+\end{itemize}
+Taking the maximum $q$ across each finite branch cover and verifying $q \le q_g < a_g^2$ proves Theorem~\ref{thm:sidon}.
+
+\section{Mixed autoconvolution constants and peak-energy tradeoff}\label{sec:proof-mixed}
+
+Given nonnegative unit-mass $f$ on $[-1/4, 1/4]$ with $G = f * f$, $s = \|G\|_\infty$, and $e = \int_\RR G^2$, stretch to $h(x) = f(x/2)/2$ on $I$, putting $S = h * h$ and $R(t) = \int h(x) h(x + t)\,dx$. Then $G(t) = 2S(2t)$, so $s = 2\|S\|_\infty$ and $e = 2\int S^2 = 2\int R^2$ (substituting $(x, z, v) = (x, x + t, x + y + t)$ with unit Jacobian in the triple integral for $\int R^2$). Extending $W$ evenly to $[-1, 1]$ and defining
+\[
+  \mu = \tfrac{1}{2}\int_{-1}^1 W, \qquad
+  \sigma^2 = \tfrac{1}{2}\int_{-1}^1 W^2 - \mu^2, \qquad
+  \beta = \tfrac{1}{2}\int_{-1}^1 U,
+\]
+applying~\eqref{eq:paired-target} to $h$ and Cauchy--Schwarz to $\int(W - \mu)(R - 1/2)$ (with $\int(R - 1/2)^2 = (e - 1)/2$ and $\int(W - \mu)^2 = 2\sigma^2$) gives $P \le \mu + \sqrt{\sigma^2(e - 1)} + \beta s$, hence for $s \le s_0$ and $\sigma^2 > 0$,
+\begin{equation}\label{eq:estar}
+  e \;\ge\; E_*(s_0) := 1 + \frac{(P - \mu - \beta s_0)_+^2}{\sigma^2}.
+\end{equation}
+On each affine cell with endpoint values $x, y$, exact integration gives mean square $(x^2 + xy + y^2)/3$, yielding $\mu = \tau(W)/(2n)$ and $\beta = \tau(U)/(4n)$. For each $g \in \{3, \dots, 8\}$ (and \texttt{trade.json}), verifying $E_*(t) > (2g - 1)t/(2g)$ on every branch leaf proves $\Cmix{g} > t$ (strictly, by finiteness of the cover and continuity in $t$), and verifying $E_*(1.502665) > 1.2350203$ proves~\eqref{eq:tradeoff}. For the fine $n = 3072$ certificates (\texttt{mix2.txt}, \texttt{mix3.txt}), putting $M = \max(s, 2ge/(2g - 1))$, $r = 4g/M$, and $v = \frac{1}{2}\int (W + (2g - 1)D)^2$, integrating $(2Dr R - W - (2g - 1)D)^2 \ge 0$ yields $M \ge 4g P/(v/(2D) + 4g\beta)$, certifying $\Cmix{2} > 1.6123017$ (and independently $\Cmix{3} > 1.4853713$). This completes Theorem~\ref{thm:mixed}.
+
+\begin{remark}[Direct peak and mixed transfers]\label{rem:transfers}
+Smoothing a $B_2[g]$ set of size $m$ by uniform intervals of length $k/N$ gives $m \le \sqrt{4g N/c}$ whenever $C_{1a} \ge c > 0$ (taking $k = 1$), and $m^2 \Cmix{g} \le 4g N(1 + k/N)(1 + 1/\sqrt{k(2g - 1)})^2$ using $\sum_{j \neq 0} d_j^2 = \sum_j s_j^2 - m^2 \le (2g - 1)m^2$ (taking $k = \ceil{\sqrt{N}}$ gives $\Lambda_g^2 \le 4g/\Cmix{g}$). Neither implies a peak bound from a mixed bound.
+\end{remark}
+
+\section{Exact integer \texorpdfstring{$LDL^\top$}{LDL'} positivity proofs and verification record}\label{sec:ldl}
+
+A real symmetric matrix is positive definite if and only if every exact pivot of its iterated Schur complement (equivalently its $LDL^\top$ factorization) is strictly positive.
+
+\begin{itemize}
+\item \emph{Dense check (moment-conditioned branches).} After clearing denominators by $16 R_0^2$, each elimination step of order $r + 1$ verifies the leading pivot $d > 0$, subtracts $\floor{v_i v_j / d}$ from the remaining lower triangle, and subtracts $r$ from each remaining diagonal. Because each floor error lies in $[0, 1)$, its quadratic form is bounded above by $(\sum |y_i|)^2 \le r\sum y_i^2$, so the updated matrix is strictly dominated by the exact Schur complement; backward induction proves positive definiteness.
+\item \emph{Toeplitz check (fine $n = 3072$ matrices).} Put $S_0 = 2^{132}$ and iterate Levinson-type integer vectors $a = (a_0, \dots, a_k)$ ($a_0 = S_0$) maintaining an upper bound $E$ on $|\sum_{i=0}^k a_i t_{|i-j|}|$ ($1 \le j \le k$). At each step, verify $d = \sum_i a_i t_i > 0$, put $h = \sum_i a_i t_{k+1-i}$, $r = \floor{(S_0 h + \floor{d/2})/d}$, and update $a' = b - \floor{r b^*/S_0}$ ($b = (a, 0)$, $b^*$ its reverse), updating $E$ by $\max(\ceil{E(S_0 + |r|)/S_0}, \ceil{|S_0 h - r d|/S_0}) + (k + 1)\max_i |t_i|$. Writing $L_0$ for the lower-triangular reversal matrix (diagonal $S_0$), $E_*$ for the largest $E$, $M_*$ for the largest row $\ell^1$ norm, and $d_*$ for the least $d$, verifying $S_0 d_* > m E_* M_*$ proves $L_0 T(t) L_0^\top \succ 0$ (via $2|xy| \le x^2 + y^2$) and hence $T(t) \succ 0$.
+\end{itemize}
+
+\paragraph{\emph{Verification record.}}
+The bundled directory \texttt{verify/} is self-contained under Python~3.10+ (standard library only, zero floating-point operations, zero external solvers) and runs via \texttt{bash verify/replay.sh} under \texttt{ulimit -v 1600000}. It executes: (1) \texttt{verify/certificate/verify.py} across all $19$ tables (\texttt{g2short}, \texttt{g2cap}, \texttt{g2}, \texttt{g2tight}, \texttt{g3}, \texttt{g3cap}, \texttt{mix2}, \texttt{mix3}, \texttt{d3}--\texttt{d8}, \texttt{m3}, \texttt{m4}, \texttt{m5}, \texttt{m7}, and \texttt{trade}; total size $4.3\text{ MB}$, wall time $\approx 46\text{ s}$ across $4$ workers); and (2) the independent clean-room zero-float verifier \texttt{verify/verify\_sidon\_blind.py}. Complete SHA-256 digests and verbatim outputs are recorded in \texttt{REPLAY.md}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Akhtyamov2026}
+P.~Akhtyamov,
+\emph{Formal lower bound $1.44$ for the first autoconvolution constant ($C_{1a}$)},
+Lean~4 submission, Optimization Constants Database, \url{https://github.com/akhtyamovpavel/c1a-lower-bound-lean4} (December 2026).
+
+\bibitem{CRT2002}
+J.~Cilleruelo, I.~Z.~Ruzsa, and C.~Trujillo,
+\emph{Upper and lower bounds for finite $B_h[g]$ sequences},
+J.\ Number Theory \textbf{97} (2002), 26--34.
+
+\bibitem{CRV2010}
+J.~Cilleruelo, I.~Z.~Ruzsa, and C.~Vinuesa,
+\emph{Generalized Sidon sets},
+Adv.\ Math.\ \textbf{225} (2010), 2786--2807.
+
+\bibitem{Costa2026}
+S.~Costa,
+\emph{Improved bounds for generalized Sidon sets},
+preprint, Figshare DOI: \href{https://doi.org/10.6084/m9.figshare.33549037.v1}{10.6084/m9.figshare.33549037.v1} (September 2026).
+
+\bibitem{IX2026}
+P.~Ivanisvili and J.~Xie,
+\emph{On the first autocorrelation inequality},
+preprint, arXiv:2605.05193 (May 2026).
+
+\bibitem{MV2010}
+M.~Matolcsi and C.~Vinuesa,
+\emph{Improved bounds on the supremum of autoconvolutions},
+J.\ Math.\ Anal.\ Appl.\ \textbf{372} (2010), 439--447.
+
+\bibitem{Rechnitzer2026}
+A.~Rechnitzer,
+\emph{Generalized Sidon sets and autoconvolution constants},
+preprint, arXiv:2602.07292 (February 2026).
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{An improved lower bound of $1.337$ for the first autoconvolution constant},
+preprint, Hexagon:2611.00395v1 (November 2026).
+
+\end{thebibliography}
+
+\end{document}
