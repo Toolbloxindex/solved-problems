@@ -1,0 +1,222 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+\hypersetup{
+  pdftitle={Two Strict Improvements for the Erdos Minimum Overlap Constant},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Erdos minimum overlap problem, Erdos problem 36, autocorrelation, Fourier duality, subadditivity, exact integer arithmetic}
+}
+
+\title[Two Strict Improvements for Erd\H{o}s's Minimum Overlap Constant]{Two Strict Improvements for Erd\H{o}s's\\ Minimum Overlap Constant}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 11B75; Secondary 05D05, 42A05, 68R05}
+\keywords{Erd\H{o}s minimum overlap problem, Problem 36, autocorrelation, Fourier duality, subadditivity, exact integer arithmetic}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with dual optimization, cubic pair-cut subadditivity construction, step-function optimization, proof drafting, independent cross-family adversarial auditing, and exact verification scripting. During independent hostile auditing, a missing scale factor \texttt{BASE} $= 2^{80}$ was caught in line~143 of the original primary lower-bound verifier (\texttt{ceil(18*error)} corrected to \texttt{ceil(18*BASE*error)}); the certificate passes completely after this fix (minimum margin $10{,}558{,}217 \times 10^{-18} > 0$, independently confirmed by our clean-room blind verifier at $10{,}558{,}217.11 \times 10^{-18}$). Every Fourier inequality, cubic pair cut, box cover, and all $7{,}012{,}351$ overlap knots are verified with zero floating-point arithmetic by \texttt{verify/replay.sh}. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Let $M(n)$ denote the minimum over all balanced partitions $A \sqcup B = \{1, \dots, 2n\}$ ($|A| = |B| = n$) of the maximum shift-difference overlap $\max_{k \in \ZZ} |\{(a, b) \in A \times B : a - b = k\}|$, and let $c = \lim_{n \to \infty} M(n)/n$ be the Erd\H{o}s minimum overlap constant (1955, Problem~36; $C_{1b}$). We establish strict improvements on both sides simultaneously:
+\[
+  0.38068489175 < c \le \frac{6770999828756422981116783067178460171}{17778424443623249800088419431249608704} < 0.380854886788634381.
+\]
+The lower bound holds for every finite $M(n)/n$ as well and improves the strongest previously recorded claim ($0.38068352$, Tiruviluamala, PR~1244, December 2026) by $5487/4000000000 = 1.37175 \times 10^{-6}$, using a new cubic-Bernstein two-shift subadditivity correction ($4{,}948$ pair cuts across $112$ guards) combined with weighted Fourier inequalities across $1{,}383$ boxes. The upper bound improves the strongest previously recorded claim (PR~1281, December 2026) by $524351382016672836739 / 8889212221811624900044209715624804352 \approx 5.89874 \times 10^{-17}$ via an explicit rational step function on $N = 3{,}506{,}176$ cells ($Q = 2^{53}$), with all $7{,}012{,}351$ overlap knots verified exactly by integer convolution (cross-checked by both an independent 5-prime CRT C NTT verifier and a clean-room autocorrelation/prefix-sum verifier).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In 1955, Erd\H{o}s posed the minimum overlap problem (Problem~36): for each integer $n \ge 1$, determine
+\[
+  M(n) = \min_{\substack{A \sqcup B = \{1, \dots, 2n\} \\ |A| = |B| = n}} \max_{k \in \ZZ} \bigl|\{(a, b) \in A \times B : a - b = k\}\bigr|,
+\]
+and the asymptotic constant $c = \lim_{n \to \infty} M(n)/n$. Equivalently, in the continuous normalization of $C_{1b}$~\cite{OptConst1b}, let $0 \le f \le 1$ be measurable on $[-1, 1]$ with $\int_{-1}^1 f = 1$, set $g = 1 - f$ on $[-1, 1]$, extend both by zero outside $[-1, 1]$, and put $C(t) = \int_\RR f(y) g(y + t)\,dy$ and $\mu(f) = \sup_{t \in \RR} C(t)$. Then $c = \inf_f \mu(f)$. (Rescaling to $[0, 1]$ via $y = 2x - 1$ halves the integral, yielding $c/2$.)
+
+\begin{theorem}[Improved two-sided bounds on Erd\H{o}s's minimum overlap constant]\label{thm:main}
+The asymptotic constant $c = \lim_{n \to \infty} M(n)/n = C_{1b}$ satisfies
+\[
+  \frac{1522739567}{4000000000} = 0.38068489175 < c \le
+  \frac{6770999828756422981116783067178460171}{17778424443623249800088419431249608704}
+  < 0.380854886788634381.
+\]
+Moreover, $M(n)/n > 0.38068489175$ holds for every integer $n \ge 1$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison with reported bounds for Erd\H{o}s Problem~36 ($C_{1b}$) as of 19 December 2026.}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Lower endpoint & Upper endpoint \\
+\midrule
+Haugland~\cite{Haugland16} / White~\cite{White22} & $0.379005$ (strict) & $0.3809268534\ldots$ \\
+TTT-Discover~\cite{TTT26} / Kim--Pilanci~\cite{KP26} & $0.37912$ (strict) & $0.380876$ (strict) \\
+Wright~\cite{PR1169} (PR~1169) & $0.380683425$ (strict) & $0.3808548867886348\ldots$ \\
+Tiruviluamala~\cite{PR1244,PR1281} (PR~1244 / PR~1281) & $38068352/10^8 = 0.38068352$ & $0.38085488678863443972\ldots$ \\
+\textbf{Theorem~\ref{thm:main}} & $\mathbf{0.38068489175}$ (strict) & $\mathbf{0.38085488678863438074\ldots}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} compares Theorem~\ref{thm:main} with the strongest public endpoints located~\cite{OptConst1b,PR1244,PR1281}. The exact lower-bound gain over PR~1244 is $5487/4000000000 = 1.37175 \times 10^{-6}$ (approximately $0.8\%$ of the open gap $[0.38068352, 0.380854887]$). The upper-bound improvement over PR~1281 is
+\[
+  \frac{524351382016672836739}{8889212221811624900044209715624804352} \approx 5.89874 \times 10^{-17},
+\]
+tiny numerically (and reported transparently as such) yet strictly certified across every real shift $t \in \RR$. No bound from external preprints is assumed as an input to Theorem~\ref{thm:main}.
+
+Our lower-bound framework builds on the Fourier identities and odd-part structure of~\cite{IIS26} and subsequent local-charge constructions (reusing six preliminary rows and the Fourier parameters/comparison matrices of $112$ guards while replacing their subadditivity cuts and the entire covering calculation). The key new ingredient is a \emph{two-shift cubic-Bernstein subadditivity correction} ($4{,}948$ pair cuts across $112$ guards), adding a nonnegative cubic polynomial kernel across four cells (counting multiplicity) via $E(y + z) \le E(y) + E(z)$, paired with weighted Fourier inequalities across $1{,}383$ boxes.
+
+\section{Discrete-continuous equivalence and exact upper bound}\label{sec:upper}
+
+Divide $[-1, 1)$ into $N$ equal cells of width $a = 2/N$, and let $f_i \in [0, 1]$ be constant on cell $i$ with $g_i = 1 - f_i$ (zero outside the grid). On each shifted cell, $C((k + \theta)a) = (1 - \theta) C(ka) + \theta C((k + 1)a)$ for $\theta \in [0, 1]$, where $C(ka) = a \sum_i f_i g_{i+k}$ (and $C(t) = 0$ outside $[-2, 2]$). Thus the global supremum $\sup_{t \in \RR} C(t)$ is attained exactly at a grid knot $ka$. Taking $N = 2n$ and $f_i \in \{0, 1\}$ gives $M(n)/n \ge \inf_f \mu(f)$, and conversely $L^1$ cell averaging plus a fourth-moment union bound on two alternating matchings per shift shows $M(n)/n \le \mu(f) + o(1)$, establishing $c = \lim_{n \to \infty} M(n)/n = \inf_f \mu(f)$.
+
+For the upper bound, take $N = 3{,}506{,}176$, $Q = 2^{53}$, and $f_i = h_i / Q$, where $h_0, \dots, h_{N-1}$ are the little-endian unsigned $64$-bit words stored in \texttt{verify/certificate/upper.xz} (initialized from the PR~1281 heights and refined by accelerated-gradient integer transfers affecting $1{,}953{,}925$ cells while conserving total mass). The verifier confirms $0 \le h_i \le Q$ and $2\sum_{i=0}^{N-1} h_i = NQ$. Putting
+\[
+  K_k = \sum_{\substack{0 \le i < N \\ 0 \le i + k < N}} h_i(Q - h_{i+k}) \in [0, NQ^2],
+\]
+since $NQ^2 < R := 2^{128}$, every exact value $K_k$ is recovered carry-free as the coefficient of $R^{N-1+k}$ in the integer polynomial product $\bigl(\sum_i h_i R^{N-1-i}\bigr)\bigl(\sum_j (Q - h_j) R^j\bigr)$. Scanning all $2N - 1 = 7{,}012{,}351$ knots finds the unique global maximum at shift $k = -1{,}286{,}862$:
+\[
+  K_{-1286862} = 54167998630051383848934264537427681368,
+\]
+cross-checked by direct summation. Multiplying by $2/(NQ^2)$ yields the exact rational upper bound of Theorem~\ref{thm:main} ($0.380854886788634380735774\ldots < 0.380854886788634381$). This was independently re-verified across all $7{,}012{,}351$ knots by both a standalone $5$-prime $151$-bit CRT C NTT verifier (zero GMP, zero Python) and a clean-room autocorrelation/prefix-sum verifier ($K_k = QA_k - S_k$, exact symmetry on all $3{,}506{,}175$ pairs, exact Parseval checksums $\sum S_k = \sum K_k = (NQ/2)^2$).
+
+\section{Fourier identities and cubic-Bernstein pair subadditivity}\label{sec:lower-ids}
+
+For $0 \le x \le 2$, put $E(x) = (C(x) + C(-x))/2$ and $D(x) = (C(x) - C(-x))/2$ (noting $D(2 - x) = D(x)$), and for $0 \le x \le 1$, set $d(x) = |D(x)|$ and $H(x) = (f(1 - x) + f(x - 1) - 1)/2$ ($\int_0^1 H = 0$, $|H| \le 1/2$). Assuming $\mu(f) \le b$ gives
+\begin{equation}\label{eq:basic}
+  d(x) \le E(x),\, E(2 - x) \le b - d(x), \qquad d(x) \le \tfrac{1}{2}\min(x, b).
+\end{equation}
+With $m = \int_{-2}^2 x C(x)\,dx = -2\int_{-1}^1 y f(y)\,dy = 4\int_0^1 D$ ($|m| \le 1$), direct integration yields $2\int_0^2 E = 1$ and $2\int_0^2 x^2 E(x)\,dx = 2/3 + m^2/2$. For any frequency $t > 0$, define $\sigma_t = \sin(t)/t$, $L_t(x) = \cos(t(1 - x))$, $\psi_t = 2t L_t$, $U_t = 2\int_0^1 H L_t$, $V_t = \int_0^1 D \psi_t$, and $P_t = 2\int_0^2 E(x)\cos(tx)\,dx$. Factoring $\int C(x) e^{itx}\,dx$ gives the exact Fourier identity
+\begin{equation}\label{eq:fourier}
+  P_t + U_t^2 + V_t^2 = \sigma_t^2, \qquad |U_t| \le 1.
+\end{equation}
+Moreover, for all $y, z \ge 0$ with $y + z \le 2$, the elementary identity $a(1 - c) \le a(1 - b') + b'(1 - c)$ ($a, b', c \in [0, 1]$) yields the subadditivity inequality
+\begin{equation}\label{eq:subadd}
+  E(y + z) \le E(y) + E(z).
+\end{equation}
+
+Each row in \texttt{verify/certificate/lower.xz} encodes a functional $I = \int_0^2 X E + \int_0^1 (WH + ZD)$ initialized from $(a, \gamma, h, \beta)$ (giving $L = a + \gamma(2/3 + m^2/2) + \beta m$, $X(y) = 2(a + \gamma y^2)$, $W = h$, $Z = 4\beta$) and augmented by:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Waves} $(t, w, u, v)$ ($w \ge 0$): adding $w((U_t - u)^2 + (V_t - v)^2) \ge 0$ to $I - L$ via~\eqref{eq:fourier}.
+  \item \textbf{Chords} $(t, l, r, R, p, q, e)$ ($l \le r$, $R, p, q, e \ge 0$): adding $p[(U_t - l)(r - U_t) + R^2 - V_t^2] + q(U_t - l) + e(r - U_t)$ to $I - L$.
+  \item \textbf{Goals} $(t, R, w)$ ($w \ge 0$): adding $w(V_t - R)$ to $I - L$.
+  \item \textbf{Dilation subadditivity} $(k, i, w)$ ($w \ge 0$, $2 \le k \le 6$): adding $2w \int_{J_i}(kE(y) - E(ky))\,dy \ge 0$ via repeated~\eqref{eq:subadd}.
+  \item \textbf{Two-shift cubic-Bernstein pair cuts} $(i, j, b_0, b_1, b_2, b_3)$ ($b_r \ge 0$): setting $B(u) = \sum_{r=0}^3 b_r \binom{3}{r} u^r(1 - u)^{3-r}$, $y = (i + u)/d_0$, and $z = (j + u)/d_0$ ($i + j + 2 \le 2d_0$), integrating~\eqref{eq:subadd} against $B(u)\,du/d_0$ on $[0, 1]$ adds $+B(v)$ to $X$ on cells $i, j$ and $-\frac{1}{2}B(v/2)$, $-\frac{1}{2}B((1+v)/2)$ on cells $i + j$ and $i + j + 1$.
+\end{itemize}
+Because this pair cut works for every measurable profile without grid sampling, it cleanly tightens the kernel across four cells simultaneously. By~\eqref{eq:basic}, setting $X_1 = X(x)$, $X_2 = X(2 - x)$, $G = |X_1| + |X_2|$, $T = \frac{1}{2}\int_0^1 [X_1 + X_2 + \max(G, |Z|)]$, and $F = \frac{1}{2}\int_0^1 |W|$ yields
+\begin{equation}\label{eq:upper-est}
+  I \le bT + F, \qquad Z = 0 \implies I \le bT + F - \int_0^1 G d.
+\end{equation}
+
+\section{Preliminary exclusions, 112 guards, and 1,383-box cover}\label{sec:cover}
+
+Fix the target $b_0 = 0.380685$ (the strict lower bound proven across all leaves is $b_{\min} = 1522739567/4000000000 = 0.38068489175$), $t_0 = 3.14$, $m_0 = 0.0045$, and $v_0 = 0.0063$. Using reflection ($D, m, V_t \mapsto -D, -m, -V_t$) and $f \leftrightarrow g$ exchange to assume $m \ge 0$, $V_{t_0} \ge 0$, and $U_{t_0} \ge 0$, the first five preliminary rows exclude $m \in [m_0, 0.05]$, $m \in [0.05, 1]$, $V_{t_0} \ge v_0$, $U_{t_0} \in [0, 0.384]$, and $U_{t_0} \in [0.395, 1]$ with certified margins (in units $10^{-12}$) of $21{,}455{,}648$, $7{,}316{,}230{,}678$, $1{,}448{,}281$, $4{,}351{,}921$, and $8{,}960{,}460$, respectively. On the remaining region ($|m| \le m_0$, $|V_{t_0}| \le v_0$, $U_{t_0} \in [0.384, 0.395]$), the sixth preliminary row \texttt{pre} ($Z = 0$, $\eta_0 = 4 \times 10^{-6}$, $\varepsilon = 77 \times 10^{-6}$) certifies
+\[
+  \int_0^1 (G_0 + \eta_0) d \le b_0(T_0 + \eta_0/2) + F_0 - L_{0,\min} < \varepsilon,
+\]
+with verified gap $\ge 122{,}802 \times 10^{-12}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combining the upper bound of Section~\ref{sec:upper} with the exhaustive lower-bound cover above: in the remaining central region, $112$ guard rows (containing $4{,}948$ cubic-Bernstein pair cuts, all with $Z = 0$, $\beta = 0$, $v_i = 0$, $w_i > 0$, and $R_j = 0$) combine with weighted Frobenius-norm Gram bounds ($\max S < 0.760575 < 1$) to control the residual lifting cost over the $1{,}383$-leaf binary tree partitioning the remaining Fourier parameter box. Every guard and every one of the $1{,}383$ leaves is checked exactly in integer arithmetic, proving $c > 0.38068489175$ (and hence $M(n)/n > 0.38068489175$ for all $n \ge 1$) with certified minimum margin $10{,}558{,}217 \times 10^{-18} > 0$ (strictness gap $\Delta \ge 3{,}375{,}458.81 \times 10^{-18}$).
+\end{proof}
+
+\section{Reproducibility, audit patch disclosure, and independent verification}\label{sec:replay}
+
+During hostile auditing of the submitted primary verifier, Striker~R3 caught a missing scale factor \texttt{BASE} $= 2^{80}$ at line~143 of \texttt{verify.py} (\texttt{e = ceil(18*error)} instead of \texttt{e = ceil(18*BASE*error)}, inconsistent with line~146's comment \texttt{Residual scale is 18*BASE*D**2}). The bundled release file \texttt{verify/certificate/verify.py} contains this one-token fix; all $112$ guards and all $1{,}383$ leaves pass cleanly after the patch (minimum margin reduced by $17 \times 10^{-18}$ from $10{,}558{,}234 \times 10^{-18}$ to $10{,}558{,}217 \times 10^{-18} > 0$). Our completely independent clean-room verifier \texttt{verify/verify\_overlap\_blind.py} (written without reading \texttt{verify.py}) independently reproduced this exact patched margin ($10{,}558{,}217.11 \times 10^{-18}$).
+
+\begin{table}[ht]
+\centering
+\caption{SHA-256 checksums for the patched zero-float verification bundle.}
+\label{tab:hashes}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 digest \\
+\midrule
+\texttt{verify/certificate/lower.xz} & \texttt{e427566e3fef222ef9c1fb4f58de7ed0d97f150384094aa86614e1edb02f6327} \\
+\texttt{verify/certificate/upper.xz} & \texttt{cb10314eea5567fdf4b6804443f0d89cc65ba27f968e9dc1038bd5a0b2aec2c2} \\
+\texttt{verify/certificate/verify.py} & \texttt{2d828b1c435761735d53e9383d6798088d0e7b1fd234a1fb6a297d933d465344} \\
+\texttt{verify/certificate/replay.sh} & \texttt{32ae7e993339620ded2af4201c72a587b27f12c3002a3e9a3868f58bfbc2d417} \\
+\texttt{verify/verify\_overlap\_blind.py} & \texttt{f0a4c5772689a4976c25aae2adee9e7e0bace0612a83daf9025e98f81670ae7d} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executing \texttt{ulimit -v 1600000; bash verify/replay.sh} (Table~\ref{tab:hashes}; Python~3.10+, zero floats, optional system \texttt{libgmp.so.10} \texttt{\_\_gmpn\_mul} solely for exact $64$-bit integer limb multiplication with pure-Python fallback) runs Stage~1 (patched \texttt{verify.py}, $43.14$\,s, $656{,}240$\,KiB RSS; $18/18$ negative controls rejected) and Stage~2 (clean-room \texttt{verify\_overlap\_blind.py}, $107.95$\,s, $707{,}440$\,KiB RSS; $10/10$ negative controls rejected), certifying both bounds of Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Haugland16}
+J.~K.~Haugland, \emph{The minimum overlap problem revisited}, arXiv preprint (2016), \href{https://arxiv.org/abs/1609.08000}{arXiv:1609.08000}.
+
+\bibitem{IIS26}
+IsItSolved contributor, \emph{A lower bound of $0.380681$ for the Erd\H{o}s minimum overlap problem}, \url{https://isitsolved.com/journal/2612.01406/a-lower-bound-of-0-380681-for-the-erdos-minimum-overlap} (2026).
+
+\bibitem{KP26}
+J.~Kim and M.~Pilanci, \emph{Lower bounds on the minimum overlap problem}, arXiv preprint (2026), \href{https://arxiv.org/abs/2606.31182}{arXiv:2606.31182}.
+
+\bibitem{OptConst1b}
+T.~Tao et al., \emph{Optimization Constants table 1b: Erd\H{o}s's minimum overlap constant}, \url{https://teorth.github.io/optimizationproblems/constants/1b.html} (consulted 19 December 2026).
+
+\bibitem{PR1169}
+Wright, \emph{Bounds for $C_{1b}$ (PR~1169)}, \url{https://github.com/teorth/optimizationproblems/pull/1169} (2026).
+
+\bibitem{PR1244}
+N.~Tiruviluamala, \emph{Lower bound $0.38068352$ for $C_{1b}$ (PR~1244)}, \url{https://github.com/teorth/optimizationproblems/pull/1244} (2026).
+
+\bibitem{PR1281}
+N.~Tiruviluamala, \emph{Upper bound for $C_{1b}$ (PR~1281)}, \url{https://github.com/teorth/optimizationproblems/pull/1281} (2026).
+
+\bibitem{TTT26}
+TTT-Discover authors, \emph{Test-time training for discovery}, arXiv preprint (2026), \href{https://arxiv.org/abs/2601.16175}{arXiv:2601.16175}.
+
+\bibitem{White22}
+E.~P.~White, \emph{Erd\H{o}s' minimum overlap problem}, arXiv preprint (2022), \href{https://arxiv.org/abs/2201.05704}{arXiv:2201.05704}.
+
+\end{thebibliography}
+
+\end{document}
