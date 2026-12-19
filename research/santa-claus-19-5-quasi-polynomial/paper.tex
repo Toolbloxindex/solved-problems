@@ -1,0 +1,576 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+
+\hypersetup{
+  pdftitle={A Constructive (19/5 + eps)-Approximation for Restricted Santa Claus in Quasi-Polynomial Time},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Restricted Santa Claus, max-min fair allocation, configuration LP, quasi-polynomial local search, piecewise-linear pricing, lower bounds}
+}
+
+\title[Constructive $(19/5 + \varepsilon)$-Approximation for Restricted Santa Claus]{A Constructive $(19/5 + \varepsilon)$-Approximation for Restricted Santa Claus in Quasi-Polynomial Time and Exact Barriers}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 68W25; Secondary 90C27, 68Q25, 05C65}
+\keywords{Restricted Santa Claus, max-min fair allocation, configuration LP, quasi-polynomial local search, piecewise-linear pricing, lower bounds}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, adversarial auditing, exposition, and exact rational verification scripting. Every theorem in this paper is proved completely by exact mathematical arguments together with finite rational polytope vertex checks ($94$ edge vertices and $160$ subadditivity vertices). An accompanying standalone zero-float, zero-solver Python~3.9+ suite (\texttt{bash verify/replay.sh}, including an independent clean-room cell-by-cell Gaussian-elimination verifier) checks every finite vertex certificate, exact sharpness chain, search invariant, gated reset tower, batching obstruction, and multi-phase schedule bound. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+In the restricted max-min fair allocation problem (Restricted Santa Claus), indivisible items of fixed nonnegative values must be assigned among players who each value a subset of items, maximizing the minimum utility received. Pol\'a\v{c}ek and Svensson gave a $(4 + \varepsilon)$-approximation in quasi-polynomial time $N^{O(\log N)}$, Cheng and Mao matched $4 + \delta$ in polynomial time and bounded the configuration LP integrality gap by $99/26 \approx 3.8077$ via exponential local search, and topological methods have since lowered the non-constructive integrality gap to $13/4 = 3.25$, while no sub-$4$ constructive algorithm in sub-exponential time was known. We present a deterministic $(19/5 + \varepsilon)$-approximation ($3.8 + \varepsilon$) running in quasi-polynomial time $N^{O_\varepsilon(\log N)}$ without solving the configuration LP, strictly improving both the $4 + \varepsilon$ quasi-polynomial barrier and Cheng and Mao's non-constructive $99/26$ local-search ratio. The algorithm combines sparse-stack branching and single-layer pivotal conversion with a $13$-knot piecewise-linear continuous price certified over all real item sizes by exact finite polytope vertex enumeration. We prove four companion theorems: (i) $19/5$ is strictly optimal for any additive item-size price (even discontinuous) in this two-inequality local template; (ii) the sequential sparse-stack search admits $N^{\Omega(\log N)}$ legal executions even with mandatory free and pivotal priority; (iii) Cheng and Mao disjoint-path batching gives a polynomial-time $3.9$-approximation whenever at least $1/10$ of old blockers are non-bad (unconditionally when no thin items lie in $(7/10, 1)$), whereas crossed-branch, non-submodular pair, lazy-subset, and fixed-triple-cut obstructions block direct polynomial extensions below $4$; and (iv) the $13/4$ topological schedule LP remains exact across arbitrarily many pricing phases.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In the \emph{restricted max-min fair allocation} problem, widely known as the \emph{Restricted Santa Claus} problem~\cite{BansalSviridenko2006}, we are given a finite set of players $P$ ($|P| = n$), a finite set of indivisible items $J$, rational values $v_j \ge 0$ for $j \in J$, and desire sets $D_p \subseteq J$ for $p \in P$. Each player $p$ values item $j$ at $v_j$ if $j \in D_p$ and $0$ otherwise. The goal is to assign disjoint subsets $X_p \subseteq D_p$ to players $p \in P$ maximizing $\min_{p \in P} \sum_{j \in X_p} v_j$. The problem is $\mathrm{NP}$-hard to approximate within any factor strictly smaller than $2$~\cite{BezakovaDani2005}.
+
+Bansal and Sviridenko~\cite{BansalSviridenko2006} introduced the \emph{configuration linear program} (CLP) relaxation and obtained an $O(\log\log n / \log\log\log n)$-approximation. Asadpour, Feige, and Saberi~\cite{AsadpourFeigeSaberi2012} proved via Haxell's hypergraph matching local search that the CLP integrality gap is at most $4$. Pol\'a\v{c}ek and Svensson~\cite{PolacekSvensson2016} made this bound constructive in quasi-polynomial time $N^{O(\log N)}$, giving a $(4 + \eps)$-approximation without solving the CLP. Annamalai~\cite{Annamalai2018} gave the first constant-factor polynomial-time approximation ($13$, later refined to $12.33$); Davies, Rothvoss, and Zhang~\cite{DRZ2020} gave a matroid-based polynomial-time algorithm (whose revised version~v4, Section~4, yields $6 + \eps$); and Cheng and Mao~\cite{ChengMao2019} achieved a polynomial-time $(4 + \delta)$-approximation via disjoint-path batching together with an improved non-constructive CLP integrality gap of $99/26 \approx 3.80769$ (improving Jansen and Rohwedder's exponential-time local-search bound $23/6 \approx 3.83333$~\cite{JansenRohwedder2018}). Using homological connectivity of independence complexes, Haxell and Szab\'o~\cite{HaxellSzabo2025}, Boehmer and Huang~\cite{BoehmerHuang2026}, and Correia~\cite{Correia2026SantaClaus} lowered the non-constructive CLP integrality gap successively to $3.534$, $17/5 = 3.4$, and $13/4 = 3.25$.
+
+Despite this progress on non-constructive integrality gaps, no sub-$4$ constructive algorithm running in sub-exponential time was previously known, leaving Pol\'a\v{c}ek and Svensson's $(4 + \eps)$ quasi-polynomial barrier standing for over a decade. Our first main theorem breaks both the $4 + \eps$ quasi-polynomial barrier and Cheng and Mao's non-constructive $99/26$ local-search bound simultaneously.
+
+\begin{theorem}[Constructive $(19/5 + \eps)$-approximation in quasi-polynomial time]\label{thm:main}
+For every fixed rational $0 < \gamma \le 1/10$, there is a deterministic decision algorithm that, given a Restricted Santa Claus instance normalized to target output $1$, either returns a pairwise disjoint allocation giving every player value at least $1$ or correctly certifies that the configuration LP is infeasible at target $\alpha = 19/5 + \gamma$, in time $N^{O_\gamma(\log N)}$, where $N$ is the binary input length. Combining this decision procedure with integer binary search after clearing denominators yields, for every fixed $\eps > 0$, a deterministic $(19/5 + \eps)$-approximation ($3.8 + \eps$) running in time $N^{O_\eps(\log N)}$ without solving the configuration LP.
+\end{theorem}
+
+The algorithmic engine of Theorem~\ref{thm:main} is a \emph{sparse-stack} local search (Section~\ref{sec:algorithm}) that separates stack layers into \emph{single} layers (one $1$-minimal proposal hitting a unique blocker) and \emph{branching} layers ($g$-minimal proposals with no pivotal blocker). Only branching layers need to grow geometrically; whenever a build or a blocker release renders any proposal pivotal, the entire layer converts immediately into a single layer whose cost is at most $3$. Because single layers cascade strictly earlier upon release, the lexicographic signature of blocker counts needs only to record the positions and sizes of the $O_\gamma(\log n)$ branching layers, even when stack depth is linear in $n$. Pairing this sparse stack with Cheng and Mao's smooth price already gives $99/26 + \eps$; our $13$-knot piecewise-linear continuous price (Section~\ref{sec:price}) lowers the ratio by $1/130$ to $19/5 + \eps$ via an exact continuous-domain polytope vertex proof.
+
+Our second theorem proves that $19/5$ is the exact limit of the underlying two-inequality additive size-price framework.
+
+\begin{theorem}[Exact sharpness of $19/5$ for additive size pricing]\label{thm:sharpness}
+Fix $g \ge 1$ and $\alpha < 19/5$. There exists no function $P \colon (0, 1) \to \RR$ (even discontinuous) such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item every pair of intersecting $1$-minimal thin sets $e_1, e_2$ satisfies $\sum_{j \in e_1 \cup e_2} P(v_j) \le 3$; and
+  \item every thin multiset $C$ of total value at least $\alpha$ containing a subset $A \subseteq C$ of value strictly less than $g$ satisfies $\sum_{j \in C \setminus A} P(v_j) \ge 3$.
+\end{enumerate}
+\end{theorem}
+
+Our third theorem shows that the quasi-polynomial upper bound of Theorem~\ref{thm:main} is tight in order for choice-flexible executions of the sequential sparse-stack search, even when mandatory priority is given to both free moves and pivotal proposals.
+
+\begin{theorem}[Matching $N^{\Omega(\log N)}$ lower bound under pivotal priority]\label{thm:lower}
+For fixed $\gamma = 1/100$ (or $\gamma = 1/1000$), there is an explicit family of integrally feasible Restricted Santa Claus instances of binary input length $N = 2^{O(d)}$ (with $O((m + 1) 8^{d+1})$ players and items at $m = 3 \cdot 2^d$) on which the sequential sparse-stack search admits legal executions performing $2^{d(d-1)} = N^{\Omega(\log N)}$ transitions, even under the strengthened rule that every available free move has strict priority, a pivotal single must be pushed before any full branching build whenever one exists, and newly pivotal stored proposals convert immediately upon release.
+\end{theorem}
+
+Finally, we isolate the exact frontier between Theorem~\ref{thm:main}, polynomial-time sub-$4$ batching, and multi-phase topological gap proofs.
+
+\begin{theorem}[Conditional polynomial $3.9$-approximation and structural barriers]\label{thm:barriers}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{(Conditional polynomial $3.9$-approximation.)} Within Cheng and Mao's disjoint-path batching algorithm at $\alpha = 39/10$ ($g = 1 + 10^{-3}$, $\beta = 10^{-6}$, $\mu = 10^{-11}$, $w_0(x) = \min(1, 23x/20)$), define a selected old blocker to be \emph{bad} if it is a pair $\{x, y\}$ with $x, y > 7/10$ matched to a proposal $\{x, f\}$ having $f > 7/10$ free, and \emph{good} otherwise. Whenever at least $1/10$ of old real blockers are good at every growth test, the algorithm returns an integral allocation of value at least $1$ (or certifies CLP infeasibility at $39/10$) in polynomial time. In particular, on every normalized promise having no thin items in $(7/10, 1)$, it gives an unconditional polynomial-time $3.9$-approximation.
+  \item \emph{(Polynomial $< 4$ batching obstructions.)} For every fixed $\alpha < 4$:
+  \begin{enumerate}[label=\textup{(\roman*)}]
+    \item an explicit integrally feasible four-strand crossed-branch family maintains $S = 5 + D$, $3S - w_0(U) = 7$, and next-layer width $z_{\mathrm{next}} = 4$ (with $2^t$ distinct reachable stable states) both at birth and after mandatory lazy contractions, even with pivotal priority, same-blocker preference, and all own-component top-ups enabled;
+    \item restricting selectable replacement pairs to one occupied item plus one free item already breaks endpoint rank submodularity ($[r(\{1,2\}), r(\{2,3\}), r(\{2\}), r(\{1,2,3\})] = [1,1,1,2]$), encodes exact three-part matching selection, and admits an explicit virtual-matching lazy-subset infeasibility gadget; and
+    \item compressing reachable pivotal pairs into fixed disjoint triples restores valid path decoding, yet can drop the compressed build rank to $1$ from arbitrarily many ($m$) real sources even on an all-good prefix.
+  \end{enumerate}
+  \item \emph{(All-phase $13/4$ topological schedule barrier and spectral/incidence limits.)} In the multi-phase explosion-schedule LP generalizing~\cite{Correia2026SantaClaus}, the exact optimal threshold remains $13/4$ across arbitrarily many (and continuous) pricing phases, certified by dual multipliers $(1/4, 3/8, 3/8, 1/2, 1/2, 1)$. For incidence-only pricing, $h(x) = 2x/(1 + x)$ is uniquely optimal in the family $(1 + \kappa)x/(1 + \kappa x)$ ($\kappa \le 1$) and satisfies a universal separable obstruction at excess $5/36$. On the $15$-vertex, $54$-edge triangle-pair conflict graph ($b_1 = 12$, $\eta = 2$, $478/512$ cross-pair subsets having $\eta = 2$), every positive weight vector satisfies $W/\Lambda \le 9/5$ in the weighted conjugate Laplacian estimate.
+\end{enumerate}
+\end{theorem}
+
+The paper is organized as follows. Section~\ref{sec:prelim} fixes notation and the CLP fat-matching reduction. Section~\ref{sec:price} introduces the $13$-knot piecewise-linear price and proves the continuous edge and column inequalities (Lemmas~\ref{lem:edge} and~\ref{lem:column}). Section~\ref{sec:sharpness} proves Theorem~\ref{thm:sharpness}. Section~\ref{sec:algorithm} presents the sparse-stack algorithm and proves Theorem~\ref{thm:main}. Section~\ref{sec:tower} constructs the gated pivotal-priority reset tower and proves Theorem~\ref{thm:lower}. Sections~\ref{sec:poly-barriers} and~\ref{sec:topo-barrier} prove parts~(a)--(b) and~(c) of Theorem~\ref{thm:barriers}, respectively. Section~\ref{sec:repro} documents the standalone exact-rational verification suite.
+
+\section{Preliminaries and configuration LP normalization}\label{sec:prelim}
+
+Throughout, given a positive target output $T > 0$, we divide all item values by $T$ so that each player desires value at least $1$. Items of value $0$ are deleted at preprocessing. A \emph{fat} item has value at least $1$, and a \emph{thin} item has value in $(0, 1)$. Write $v(D) := \sum_{j \in D} v_j$. For a threshold $u > 0$, a set $D$ is \emph{$u$-minimal} if $v(D) \ge u$ and $v(D \setminus \{j\}) < u$ for every $j \in D$. Removing a smallest item from a $1$-minimal thin set shows that its value is strictly less than $2$, and strictly less than $3/2$ whenever it has at least three items (since its minimum element is then strictly below $1/2$).
+
+For a promise parameter $\alpha > 0$, let $\mathcal{C}_p(\alpha) := \{ C \subseteq D_p : v(C) \ge \alpha \}$ denote the set of valid configurations for player $p$. The configuration LP $\mathrm{CLP}(\alpha)$ asks for nonnegative variables $x_{p, C}$ ($p \in P$, $C \in \mathcal{C}_p(\alpha)$) satisfying
+\[
+  \sum_{C \in \mathcal{C}_p(\alpha)} x_{p, C} = 1 \quad (\forall p \in P), \qquad
+  \sum_{p \in P} \sum_{C \in \mathcal{C}_p(\alpha):\, j \in C} x_{p, C} \le 1 \quad (\forall j \in J).
+\]
+Every integral allocation achieving value at least $\alpha$ per player yields a feasible solution to $\mathrm{CLP}(\alpha)$.
+
+A \emph{partial solution} $(M, E)$ consists of a maximum-cardinality matching $M$ in the bipartite graph between players and fat items, together with a pairwise item-disjoint family $E$ of installed $1$-minimal thin bundles assigned to distinct players unmatched by $M$. A thin item outside $\bigcup E$ is called \emph{free}. Direct unmatched fat edges from player to fat item and matched fat edges from fat item to player, allowing paths of length $0$. For a subset $S \subseteq P$ of players unmatched by $M$, let $R(S) \subseteq P$ denote the set of players reachable from $S$ by directed alternating fat paths.
+
+\begin{lemma}[Thin-only CLP mass on alternating reach]\label{lem:fat-reach}
+If $(M, E)$ has a maximum-cardinality fat matching $M$ and $S \subseteq P$ consists of players unmatched by $M$, then the players in $R := R(S)$ neighbor exactly $|R| - |S|$ fat items, all matched inside $R$. Consequently, in any feasible solution to $\mathrm{CLP}(\alpha)$, at least $|S|$ units of total configuration mass on $R$ lie on thin-only configurations (configurations containing no fat item).
+\end{lemma}
+
+\begin{proof}
+Every fat item $f$ desired by a player in $R$ is reachable from $S$. If $f$ were unmatched by $M$, the directed path from $S$ to $f$ would be an $M$-augmenting path, contradicting maximum cardinality of $M$. Thus every neighboring fat item $f$ is matched to some player $p(f) \in R$, and conversely every player $p \in R \setminus S$ is reached via its unique matched fat edge, while no player in $S$ is matched. Hence the neighboring fat items are in bijection with $R \setminus S$, so there are exactly $|R| - |S|$ of them. In any feasible $\mathrm{CLP}(\alpha)$ solution, total configuration mass over $R$ is $|R|$, and each configuration containing a fat item consumes capacity on one of the $|R| - |S|$ neighboring fat items; by the item capacity constraints, the total mass on fat-containing configurations of $R$ is at most $|R| - |S|$. Therefore at least $|S|$ units of mass on $R$ use thin items exclusively.
+\end{proof}
+
+\section{The \texorpdfstring{$13$}{13}-knot piecewise-linear price at \texorpdfstring{$19/5$}{19/5}}\label{sec:price}
+
+Define a continuous piecewise-linear price function $w \colon [0, 1] \to [0, 1]$ by linear interpolation between the $13$ rational knots in Table~\ref{tab:knots}, and extend additively to thin sets and multisets by $w(D) := \sum_{j \in D} w(v_j)$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational knots of the continuous piecewise-linear price $w \colon [0, 1] \to [0, 1]$.}
+\label{tab:knots}
+\small
+\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}
+\toprule
+$60x$     & $0$ & $6$  & $15$ & $16$ & $18$ & $20$ & $28$ & $30$ & $32$ & $33$ & $42$ & $48$ & $60$ \\
+$210w(x)$ & $0$ & $30$ & $70$ & $75$ & $84$ & $90$ & $120$& $126$& $135$& $140$& $180$& $210$& $210$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Write $X := \{0, 6, 15, 16, 18, 20, 28, 30, 32, 33, 42, 48, 60\} / 60$ for the knot abscissae. The $12$ segment slopes $\Delta w / \Delta x$ are, in order,
+\[
+  \tfrac{10}{7},\;\tfrac{80}{63},\;\tfrac{10}{7},\;\tfrac{9}{7},\;\tfrac{6}{7},\;\tfrac{15}{14},\;\tfrac{6}{7},\;\tfrac{9}{7},\;\tfrac{10}{7},\;\tfrac{80}{63},\;\tfrac{10}{7},\;0.
+\]
+Hence $w$ is nondecreasing, satisfies $0 \le w(x) \le 1$ with $w(x) = 1$ for $x \in [4/5, 1]$, has maximum slope $10/7 \le 3/2$ (so $w(x) \le 3x/2$ everywhere), and satisfies the palindromic symmetry $w(x) + w(4/5 - x) = 1$ on $[0, 4/5]$. Because the density $w(x)/x$ is monotone on each affine interval, its minimum on $(0, 4/5]$ is attained at the knots and equals $w(1/2)/(1/2) = (126/210)/(1/2) = 6/5$.
+
+\begin{lemma}[Continuous edge inequality]\label{lem:edge}
+For every $1$-minimal thin set $e$ and every item $j \in e$,
+\begin{equation}\label{eq:edge-bound}
+  w(e) \le \frac{3}{2} + \frac{w(v_j)}{2} \le 2.
+\end{equation}
+In particular, the union of any two intersecting $1$-minimal thin sets $e_1, e_2$ satisfies $w(e_1 \cup e_2) \le 3$.
+\end{lemma}
+
+\begin{proof}
+Let $m := \min_{i \in e} v_i \le v_j$, and write $s_1, \dots, s_k$ for the remaining item values in $e$. Since $e$ is $1$-minimal, $s_i \ge m$ for all $i$ and $\sum_{i=1}^k s_i < 1$. By monotonicity of $w$,~\eqref{eq:edge-bound} follows from
+\begin{equation}\label{eq:edge-core}
+  w(m) + 2 \sum_{i=1}^k w(s_i) \le 3.
+\end{equation}
+
+\emph{Case 1: $m \le 6/25$.} We claim that $w(x)/x \le 3/(2 + m)$ for all $x \in [m, 1]$. On $[0, 1/4]$, the concave function $f(x) = 3x/(2 + x)$ agrees with $w$ at $x = 0$ and satisfies $w(1/10) = 1/7 = f(1/10)$ and $w(1/4) = 1/3 = f(1/4)$; by concavity of $f$ on the two affine segments $[0, 1/10]$ and $[1/10, 1/4]$, we have $w(x) \le 3x/(2 + x)$ for all $x \in [0, 1/4]$, so $w(x)/x \le 3/(2 + x) \le 3/(2 + m)$ on $[m, 1/4]$. On $[1/4, 1]$, the knot densities $w(x)/x$ take maximum value at $x = 16/60 = 4/15$, where
+\[
+  \frac{w(4/15)}{4/15} = \frac{75/210}{4/15} = \frac{75}{56} = \frac{3}{2 + 6/25} \le \frac{3}{2 + m}.
+\]
+Because density is monotone on each affine segment, $w(x)/x \le 3/(2 + m)$ on all of $[m, 1]$. Applying this bound to $m$ and each $s_i$ yields
+\[
+  w(m) + 2 \sum_{i=1}^k w(s_i) \le \frac{3}{2 + m} \Bigl( m + 2 \sum_{i=1}^k s_i \Bigr) < \frac{3(m + 2)}{2 + m} = 3.
+\]
+
+\emph{Case 2: $m > 6/25$.} Since $k m \le \sum_{i=1}^k s_i < 1$, we have $1 \le k \le 4$. Increasing one residual coordinate so that $\sum_{i=1}^k s_i = 1$ only increases the left-hand side of~\eqref{eq:edge-core} by monotonicity of $w$. Consider maximizing $\Phi(m, s) := w(m) + 2 \sum_{i=1}^k w(s_i)$ over the compact polytope
+\[
+  \Omega_k := \Bigl\{ (m, s_1, \dots, s_k) \in \RR^{k+1} : \frac{6}{25} \le m \le 1,\; s_i \ge m \text{ for all } i,\; \sum_{i=1}^k s_i = 1 \Bigr\}.
+\]
+Subdivide $\Omega_k$ by the knot hyperplanes $m \in X$ and $s_i \in X$. On every closed cell of this subdivision, $\Phi$ is affine, so its maximum on $\Omega_k$ is attained at a cell vertex $(m, s)$. We characterize all cell vertices:
+\begin{itemize}
+  \item If $m \in X \cup \{6/25\}$ is fixed, then the cell slice in $s \in \RR^k$ has one equality constraint $\sum s_i = 1$ and box constraints $s_i \in [a_i, b_i]$ with $a_i, b_i \in \{m\} \cup (X \cap [m, 1])$. At a vertex of this slice, at least $k - 1$ coordinates of $s$ lie in $\{m\} \cup (X \cap [m, 1])$, and the remaining coordinate equals $1$ minus their sum.
+  \item If $m \notin X \cup \{6/25\}$ is unfixed, let $J := \{ i : s_i = m \}$. If $J = \emptyset$, perturbing $m \mapsto m \pm \delta$ stays feasible, contradicting vertexhood; hence $j := |J| \ge 1$. Moreover, every coordinate $s_r$ with $r \notin J$ must lie in $X$: if some $s_r \notin X$ satisfied $s_r > m$, then the feasible perturbation $m \mapsto m \pm \delta$, $s_i \mapsto s_i \pm \delta$ ($i \in J$), $s_r \mapsto s_r \mp j\delta$ would preserve $\sum s_i = 1$ and all cell inequalities for small $\delta > 0$, contradicting vertexhood. Thus $m = (1 - \sum_{r \notin J} s_r)/j$ with $s_r \in X \cap [m, 1]$ for all $r \notin J$.
+\end{itemize}
+Enumerating all distinct sorted tuples $(m, s)$ of both types yields exactly $12$, $34$, $39$, and $9$ vertices for $k = 1, 2, 3, 4$, respectively ($94$ vertices in total). Exact rational evaluation confirms $\Phi(m, s) \le 3$ on all $94$ vertices (attained with equality on each $k$). This proves~\eqref{eq:edge-core} and hence~\eqref{eq:edge-bound}. Finally, if $j \in e_1 \cap e_2$, then
+\[
+  w(e_1 \cup e_2) \le w(e_1) + w(e_2) - w(v_j) \le \Bigl(\frac{3}{2} + \frac{w(v_j)}{2}\Bigr) + \Bigl(\frac{3}{2} + \frac{w(v_j)}{2}\Bigr) - w(v_j) = 3. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Continuous column inequality]\label{lem:column}
+Every thin multiset $C$ with total value $v(C) \ge 14/5$ satisfies $w(C) \ge 3$.
+\end{lemma}
+
+\begin{proof}
+Let $j$ be the number of items in $C$ with value in $[4/5, 1)$ (so $w(v_i) = 1$). If $j \ge 3$, then $w(C) \ge 3$ immediately. If $j \in \{0, 1\}$, every remaining item lies in $(0, 4/5)$ where $w(x)/x \ge 6/5$, so
+\[
+  w(C) \ge j + \frac{6}{5}\Bigl(\frac{14}{5} - j\Bigr) = \frac{84 - 5j}{25} \ge \frac{79}{25} > 3.
+\]
+Suppose now that $j = 2$. The remaining items have total value at least $14/5 - 2 = 4/5$. By monotonicity of $w$, reduce item values so that the remaining multiset has total value exactly $4/5$. We claim that $w$ is subadditive on the triangle $\Delta := \{(x, y) \in \RR^2 : x \ge 0,\; y \ge 0,\; x + y \le 4/5\}$:
+\[
+  w(x + y) \le w(x) + w(y) \qquad (\forall (x, y) \in \Delta).
+\]
+Subdivide $\Delta$ by the knot lines $x \in X$, $y \in X$, and $x + y \in X$. On each cell, $w(x + y) - w(x) - w(y)$ is affine, so its maximum is attained at cell vertices where two nonparallel knot lines intersect. Every such vertex has the form $(a, b)$, $(a, b - a)$, or $(b - a, a)$ for $a, b \in X$ lying inside $\Delta$. Exact integer evaluation on all $160$ distinct vertices of $\Delta$ (all coordinates are multiples of $1/60$) gives $\max_{(x,y) \in \Delta} (w(x + y) - w(x) - w(y)) = 0$. Repeatedly merging pairs of remaining items by subadditivity shows that their total price is at least $w(4/5) = 1$, hence $w(C) \ge 2 + 1 = 3$.
+\end{proof}
+
+\section{Exact sharpness of \texorpdfstring{$19/5$}{19/5} for additive size pricing}\label{sec:sharpness}
+
+We now prove Theorem~\ref{thm:sharpness} by an elementary finite chain contradiction requiring no regularity or continuity assumption on $P$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
+Suppose for contradiction that a function $P \colon (0, 1) \to \RR$ satisfies~(i) and~(ii) at some $\alpha < 19/5$ and $g \ge 1$. Choose an integer $k \ge 1$ large enough that with $d := 1/(30k)$ we have $19/5 - 5d \ge \alpha$. Set $r := 1 - d$.
+
+Two $1$-minimal pairs $\{r, r\}$ sharing one item satisfy condition~(i), giving $3 P(r) \le 3$ and hence $P(r) \le 1$. Next, for any thin sizes $x, y \in (0, 1)$ with $x + y \ge 4/5 - 2d$, consider the five-item thin column $\{r, r, r, x, y\}$ with active singleton $A = \{r\}$. Its total value is $3(1 - d) + x + y \ge 19/5 - 5d \ge \alpha$ and $v(A) = 1 - d < 1 \le g$, so condition~(ii) gives $2 P(r) + P(x) + P(y) \ge 3$, and thus
+\begin{equation}\label{eq:sharp-col}
+  P(x) + P(y) \ge 1 \qquad (\forall x, y \in (0, 1) \text{ with } x + y \ge 4/5 - 2d).
+\end{equation}
+Second, whenever $x, y \in (0, 1)$ and an integer $n \ge 2$ satisfy $(n - 1)x + y = 1 - d$ with $d < x < y$, the multiset consisting of $n$ copies of $x$ and one copy of $y$ has total value $1 - d + x > 1$ while removing its smallest item $x$ leaves $1 - d < 1$, so it is $1$-minimal. Two copies sharing one item of size $x$ satisfy condition~(i), yielding
+\begin{equation}\label{eq:sharp-edge}
+  (2n - 1) P(x) + 2 P(y) \le 3.
+\end{equation}
+
+Define $b_j := 2/5 - 2jd - d$ for $j = 0, 1, \dots, k$. Since $2 b_0 = 4/5 - 2d$,~\eqref{eq:sharp-col} with $x = y = b_0$ gives $P(b_0) \ge 1/2$. We prove by induction on $j$ that $P(b_j) \ge 1/2$ for all $0 \le j \le k$. Suppose $0 \le j < k$ and $P(b_j) \ge 1/2$. Put $u := jd \in [0, 1/30 - d]$ and define five sizes in $(0, 1)$:
+\[
+  a := \frac{3}{10} + u, \quad
+  c := \frac{1}{2} - u - d, \quad
+  h := \frac{1}{2} + u, \quad
+  t := \frac{3}{10} - u - d, \quad
+  z := \frac{2}{5} + 2u + d.
+\]
+Check all hypotheses for $0 \le j < k$ ($0 \le u \le 1/30 - d$, $d = 1/(30k) \le 1/30$):
+\begin{itemize}
+  \item $2a + b_j = 1 - d$, $a \ge 3/10 > d$, and $b_j - a = 1/10 - 3u - d \ge 2d > 0$, so~\eqref{eq:sharp-edge} at $(a, b_j, n = 3)$ gives $5 P(a) + 2 P(b_j) \le 3$, hence $P(a) \le 2/5$.
+  \item $a + c = 4/5 - d > 4/5 - 2d$, so~\eqref{eq:sharp-col} gives $P(c) \ge 1 - P(a) \ge 3/5$.
+  \item $c + h = 1 - d$, $c \ge 7/15 > d$, and $h - c = 2u + d > 0$, so~\eqref{eq:sharp-edge} at $(c, h, n = 2)$ gives $3 P(c) + 2 P(h) \le 3$, hence $P(h) \le 3/5$.
+  \item $h + t = 4/5 - d > 4/5 - 2d$, so~\eqref{eq:sharp-col} gives $P(t) \ge 1 - P(h) \ge 2/5$.
+  \item $2t + z = 1 - d$, $t \ge 4/15 > d$, and $z - t = 1/10 + 3u + 2d > 0$, so~\eqref{eq:sharp-edge} at $(t, z, n = 3)$ gives $5 P(t) + 2 P(z) \le 3$, hence $P(z) \le 1/2$.
+  \item $z + b_{j+1} = 4/5 - 2d$, so~\eqref{eq:sharp-col} gives $P(b_{j+1}) \ge 1 - P(z) \ge 1/2$.
+\end{itemize}
+This completes the induction, giving $P(b_k) \ge 1/2$. On the other hand, at round $j = k - 1$ we had $u = (k - 1)d = 1/30 - d$, so
+\[
+  a_{k-1} = \frac{3}{10} + \frac{1}{30} - d = \frac{1}{3} - d = \frac{2}{5} - 2kd - d = b_k.
+\]
+Hence $1/2 \le P(b_k) = P(a_{k-1}) \le 2/5$, a contradiction.
+\end{proof}
+
+\section{The sparse-stack algorithm and proof of Theorem~\ref{thm:main}}\label{sec:algorithm}
+
+Fix a rational parameter $0 < \gamma \le 1/10$, and set $g := 1 + \gamma$, $\beta := \gamma/8$, and $\alpha := 19/5 + \gamma$. We maintain a partial solution $(M, E)$ as in Section~\ref{sec:prelim}, starting with a maximum fat matching $M$ and $E = \emptyset$. While some player $p_0$ is uncovered, we run an augmentation phase for root $p_0$.
+
+\subsection{Stack structure and build operation}\label{sec:stack-build}
+
+During an augmentation phase we maintain a stack of layers $(A_1, B_1), \dots, (A_\ell, B_\ell)$ above the root $p_0$ (indexed as layer $0$). Each element of $A_i$ is a \emph{proposal} $(p, D)$ consisting of a player $p$ and a desired thin set $D \subseteq D_p$, stored in construction order; $B_i \subseteq P$ is the set of owners of \emph{all} installed thin bundles in $E$ that intersect at least one proposal in $A_i$. We identify a blocking owner $b \in B_i$ with its installed bundle when writing item unions. The stack maintains four invariants:
+\begin{enumerate}[label=\textup{(I\arabic*)}]
+  \item Proposals within each layer are pairwise item-disjoint, and the layer item unions $U_i := (\bigcup_{(p,D) \in A_i} D) \cup (\bigcup_{b \in B_i} b)$ are pairwise disjoint across distinct layers $1 \le i \le \ell$.
+  \item Every proposal $(p, D) \in A_i$ has $p \in R(S_{i-1})$, where $S_0 := \{p_0\}$ and $S_i := \{p_0\} \cup \bigcup_{r=1}^i B_r$. (Multiple proposals for the same player are permitted.)
+  \item Every layer $(A_i, B_i)$ has one of two stable types. For a proposal $(p, D)$ with free part $F := D \setminus \bigcup E$, when $v(F) < 1$ we call a blocker $b \in B_i$ \emph{pivotal} for $(p, D)$ if $v(F \cup (D \cap b)) \ge 1$.
+  \begin{itemize}
+    \item A \emph{single} layer has $|A_i| = 1$, $|B_i| = 1$, and its sole proposal is $1$-minimal.
+    \item A \emph{branching} layer consists of $g$-minimal proposals, each with $v(F) < 1$ and no pivotal blocker.
+  \end{itemize}
+  \item For every branching layer $i$ and every blocker $b \in B_i$, the total value of the intersections of $b$ with all proposals of $A_i$ preceding its \emph{last} incident proposal in construction order is at most $\beta$.
+\end{enumerate}
+
+Write $S := S_\ell$, $R := R(S)$, and $U := \bigcup_{i=1}^\ell U_i$. Each step of the augmentation phase performs either a free exchange or a build:
+
+\medskip
+\noindent\textbf{Free check.} Test whether any player $p \in R$ desires a free thin subset outside $U$ of value at least $1$. If so, trim it greedily (deleting items one by one while value stays at least $1$; positivity of values makes one pass sufficient) to a $1$-minimal free subset $D$, and execute \emph{Exchange}$(p, D)$ below.
+
+\medskip
+\noindent\textbf{Build.} If no free set of value at least $1$ exists outside $U$ for any player in $R$, initialize the active item set as all thin items outside $U$, keeping $R$ fixed. While some player $p \in R$ desires active items of total value at least $g$, select any such player, trim its active desired set to a $g$-minimal proposal $(p, D)$, append $(p, D)$ to a temporary layer $A'$, and deactivate all items of $D$. Whenever an installed bundle $b \in E$ has cumulative hit value strictly exceeding $\beta$ across proposals built so far in $A'$, deactivate all remaining items of $b$ (at exact equality $\beta$, another hit is allowed). Record in $B'$ all installed bundles hit by $A'$, including those whose hit value stayed at most $\beta$.
+
+At exhaustion, let $U'$ denote the set of all currently inactive thin items (including $U$). If $w(U') < 3|S|$, terminate and return \emph{infeasible}. Otherwise:
+\begin{itemize}
+  \item If any proposal $(p, D) \in A'$ has a pivotal blocker $b \in B'$, trim $F \cup (D \cap b)$ to a $1$-minimal subset $D^*$, discard all other temporary proposals and temporary deactivations, push the single layer $(\{(p, D^*)\}, \{b\})$, and recompute $U$.
+  \item If no proposal in $A'$ has a pivotal blocker, push the full branching layer $(A', B')$ and recompute $U$.
+\end{itemize}
+Because all old blockers already lie in $U$, every new blocker in $B'$ is disjoint from $U$. The initial free check ensures $v(F) < 1$ for every proposal in $A'$, so any trimmed pivotal proposal $D^*$ must intersect $b$ (hence $|B_{\ell+1}| = 1$). Every proposal in $A'$ hitting only one blocker is automatically pivotal since $v(D) \ge g > 1$.
+
+\subsection{Exchange, conversion, and cascade}\label{sec:exchange}
+
+Given a $1$-minimal free set $D$ outside $U_1 \cup \dots \cup U_t$ for a player $p \in R(S)$:
+\begin{enumerate}
+  \item Choose the \emph{smallest} index $t \in \{0, \dots, \ell\}$ such that some source $s \in S_t$ can reach $p$ by a directed alternating fat path, and pick a simple such path $\pi$ from $s$ to $p$.
+  \item Discard all layers above $t$. Flip the fat matching $M$ along $\pi$. If $t > 0$, remove the old installed thin bundle of $s$ from $E$ (releasing $s$). Install $D$ at $p$ in $E$.
+  \item If $t = 0$, then $s = p_0$ has been covered and the augmentation phase terminates.
+  \item If $t > 0$, delete $s$ from $B_t$ and inspect layer $t$:
+  \begin{itemize}
+    \item If layer $t$ was a single layer, its unique proposal $(p', D')$ is now completely free and $1$-minimal; remove layer $t$ and recursively invoke \emph{Exchange}$(p', D')$.
+    \item Otherwise layer $t$ was a branching layer. For every proposal $(p', D') \in A_t$, its new free part is $F_{\mathrm{new}} = F_{\mathrm{old}} \cup (D' \cap s)$, which satisfies $v(F_{\mathrm{new}}) < 1$ because $s$ was not pivotal before the release. Thus no proposal in a branching layer can become free upon a single blocker release.
+    \begin{itemize}
+      \item If some proposal $(p', D') \in A_t$ now has a pivotal blocker $b \in B_t$, pick the first such witness, trim $F_{\mathrm{new}} \cup (D' \cap b)$ to a $1$-minimal set $D^*$, and replace layer $t$ by the single layer $(\{(p', D^*)\}, \{b\})$.
+      \item Otherwise retain all proposals $A_t$ and remaining blockers $B_t$. (Necessarily $|B_t| \ge 2$, since $|B_t| \le 1$ would make every proposal free or pivotal.)
+    \end{itemize}
+  \end{itemize}
+\end{enumerate}
+
+\begin{lemma}[Preservation of invariants and matching cardinality]\label{lem:invariants}
+Every build, exchange, conversion, and cascade preserves invariants \textup{(I1)}--\textup{(I4)}, keeps $M$ a maximum-cardinality fat matching, maintains pairwise disjoint installed bundles $E$, and (when an exchange reaches $t = 0$) increases the number of covered players by exactly one.
+\end{lemma}
+
+\begin{proof}
+Consider an exchange at minimal index $t$ using a simple path $\pi$ from $s \in S_t$ to $p$. For every layer $r \le t$ and every proposal $(p', D') \in A_r$, there is a directed path $\pi'$ from some source $s' \in S_{r-1} \subseteq S_{t-1}$ to $p'$. Path $\pi'$ must be vertex-disjoint from $\pi$: if they met at some vertex $v$, concatenating the prefix of $\pi'$ from $s'$ to $v$ with the suffix of $\pi$ from $v$ to $p$ would yield a walk (hence a simple path) from $S_{t-1}$ to $p$, contradicting the minimality of $t$. This holds also when $\pi$ has length $0$ ($s = p$). Consequently, flipping $\pi$ leaves every path needed by layers $1, \dots, t$ intact (including the path needed by any cascade out of a single layer $t$).
+
+The newly installed bundle $D$ comes from outside $U$ or from a discarded higher layer, so by~\textup{(I1)} it is disjoint from $U_1 \cup \dots \cup U_t$ and introduces no new blocker into layers $1, \dots, t$. Items of the released bundle $s$ lying inside surviving proposals of $A_t$ remain inside $U_t$ and cannot be reoccupied while layer $t$ persists. Flipping a positive-length path $\pi$ covers $s$ by a fat item and unmatches $p$ from its fat item before installing $D$ at $p$; a length-$0$ flip merely replaces the thin bundle at $s = p$. In both cases $|M|$ is unchanged, $E$ remains disjoint, and reaching $t = 0$ covers $p_0$ without uncovering any previously covered player. Finally, invariant~\textup{(I4)} holds for a newly pushed branching layer by the strict $> \beta$ closure rule, and persists under arbitrary blocker deletions from $B_t$ because proposals in $A_t$ are never removed while layer $t$ remains branching.
+\end{proof}
+
+\subsection{Surplus after releases and geometric growth}\label{sec:growth}
+
+\begin{lemma}[Surplus and geometric branching growth]\label{lem:growth}
+At every stable state of the stack, define the branching weight $H := 1 + \sum_{i \text{ branching}} |B_i|$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every surviving branching layer $i$ with $z = |A_i|$ and $b = |B_i|$ satisfies $z \le \frac{5}{8} b$ and $w(U_i) \le \frac{47}{16} b$.
+  \item Every single layer $i$ satisfies $w(U_i) \le 3$, and the full stack satisfies
+  \begin{equation}\label{eq:surplus}
+    3|S| - w(U) \ge 3 + \frac{H - 1}{16} \ge \frac{H}{16}.
+  \end{equation}
+  \item If $\mathrm{CLP}(\alpha)$ is feasible, then every temporary build satisfies $w(U') \ge 3|S|$.
+  \item Every successful temporary build produces $z = |A'| \ge H / (16K) > 0$ proposals, where $K := (g + 1)(3/2 + 2/\beta)$. In particular, every surviving branching layer $i$ satisfies $|B_i| \ge H_{<i} / (16K)$, multiplying the prefix branching weight by at least $1 + 1/(16K)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} In a surviving branching layer $i$, assign each surviving blocker $b \in B_i$ to the \emph{last} proposal in $A_i$ (in construction order) that intersects $b$. By~\textup{(I4)}, the total value of all hits of $b$ on proposals other than its assigned proposal is at most $\beta$. Let $z_0$ and $z_1$ be the numbers of proposals assigned $0$ and $1$ blockers, respectively, and let $z_{\ge 2} := z - z_0 - z_1 \le |B_i|/2$. For every proposal $(p, D) \in A_i$ assigned at most one blocker, its occupied value outside its assigned blocker must strictly exceed $\gamma$: otherwise its free part together with its assigned blocker intersection (if any) would have value at least $g - \gamma = 1$, contradicting~\textup{(I3)} (no free or pivotal proposal). Summing these outside occupied hits over all $z_0 + z_1$ such proposals gives
+\[
+  \gamma (z_0 + z_1) < \beta |B_i| \implies z = (z_0 + z_1) + z_{\ge 2} \le \Bigl(\frac{\beta}{\gamma} + \frac{1}{2}\Bigr) |B_i| = \frac{5}{8} |B_i|.
+\]
+Each blocker is $1$-minimal and hence has price at most $2$ by Lemma~\ref{lem:edge}; each proposal's free part has value strictly less than $1$ and hence price at most $3/2$ (since $w(x) \le 3x/2$). Thus
+\[
+  w(U_i) \le 2 |B_i| + \frac{3}{2} z \le \Bigl(2 + \frac{15}{16}\Bigr) |B_i| = \frac{47}{16} |B_i|.
+\]
+
+\emph{(b)} For a single layer $i$, the unique proposal and unique blocker are intersecting $1$-minimal thin sets, so $w(U_i) \le 3$ by Lemma~\ref{lem:edge}. Summing $3|B_i| - w(U_i)$ over all layers (and adding $3$ for the root $p_0 \in S$ which contributes no items to $U$) gives
+\[
+  3|S| - w(U) = 3 + \sum_{i=1}^\ell (3|B_i| - w(U_i)) \ge 3 + \sum_{i \text{ branching}} \frac{|B_i|}{16} = 3 + \frac{H - 1}{16} \ge \frac{H}{16}.
+\]
+
+\emph{(c)} Suppose $\mathrm{CLP}(\alpha)$ is feasible. By Lemma~\ref{lem:fat-reach}, at least $|S|$ units of configuration mass on $R$ lie on thin-only configurations. At temporary exhaustion, every player $p \in R$ has active desired value strictly less than $g$, so every thin-only configuration $C$ of $p$ has inactive value $v(C \cap U') > \alpha - g = 14/5$. By Lemma~\ref{lem:column}, $w(C \cap U') \ge 3$. Summing over all thin-only mass on $R$ and applying the CLP item capacity constraints yields $w(U') \ge 3|S|$.
+
+\emph{(d)} Every $g$-minimal thin proposal $D \in A'$ satisfies $v(D) < g + 1$ (since every thin item has value $< 1$). Hence the total value of all proposals in $A'$ is strictly less than $(g + 1)z$, so strictly fewer than $(g + 1)z/\beta$ installed bundles crossed the $\beta$ deactivation threshold. Counting the proposed items (at density at most $3/2$) and the closed blockers (at price at most $2$ each) gives
+\[
+  w(U' \setminus U) \le \frac{3}{2}(g + 1)z + 2 \cdot \frac{(g + 1)z}{\beta} = K z.
+\]
+On a successful build, $w(U') \ge 3|S|$, so~\eqref{eq:surplus} gives $K z \ge w(U' \setminus U) \ge 3|S| - w(U) \ge H/16$, i.e., $z \ge H/(16K) > 0$. If the layer remains branching after arbitrary later releases, its prefix below it is unchanged, all $z$ proposals remain in $A_i$, and by~(a) its current blocker count satisfies $|B_i| \ge \frac{8}{5} z \ge z \ge H_{<i}/(16K)$, so $H_{\le i} \ge (1 + 1/(16K)) H_{<i}$.
+\end{proof}
+
+\subsection{Quasi-polynomial running time and removal of the promise}\label{sec:time}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix an augmentation phase for root $p_0$. Represent each stable stack state of length $\ell$ by the word
+\[
+  \sigma := (|B_1|, |B_2|, \dots, |B_\ell|, n + 1).
+\]
+Between consecutive stable states of the phase, $\sigma$ strictly decreases lexicographically: pushing a new layer replaces the terminator $n + 1$ by $|B_{\ell+1}| \le n$, while a nonterminal exchange cascades past any single layers and stops at some branching layer $t$ whose blocker count $|B_t|$ strictly decreases (possibly converting to $1$). Thus erasing a suffix is never the sole change in a nonterminal exchange, so no word $\sigma$ can repeat.
+
+Because blockers in distinct layers are pairwise disjoint, $\ell \le n$, and by Lemma~\ref{lem:growth}(d) the number $r$ of branching layers (entries strictly greater than $1$, other than the terminator) satisfies
+\[
+  \Bigl(1 + \frac{1}{16K}\Bigr)^r \le H \le n + 1 \implies r \le \log_{1 + 1/(16K)}(n + 1).
+\]
+Every stable word $\sigma$ is uniquely encoded by its length $\ell \in \{0, \dots, n\}$, the $r$ positions of its branching layers in $\{1, \dots, \ell\}$, and their $r$ values in $\{2, \dots, n\}$. The total number of reachable stable states per augmentation phase is therefore at most
+\[
+  (n + 1) \sum_{r = 0}^{\floor{\log_{1 + 1/(16K)}(n + 1)}} \binom{n}{r} n^r \le (n + 1)^2 n^{2 \log_{1 + 1/(16K)}(n + 1)} = n^{O_\gamma(\log n)}.
+\]
+Each transition (maximum bipartite matching, directed reachability, free check, greedy build with disjoint proposals, rational price evaluation, and cascade of length at most $n$) takes polynomial time in the number of players, items, and bit lengths. There are at most $n$ augmentation phases.
+
+To handle arbitrary rational inputs without solving the CLP, delete zero-value items and multiply all item values by the least common multiple $L$ of their denominators. Since $\log_2 L$ is at most the sum of the bit lengths of the input denominators, the resulting integer values $V_j$ and their sum $V_{\max} := \sum_j V_j$ have bit length polynomial in the binary input length $N$. Note that the integral optimum $T^*$ is an integer in $[0, V_{\max}]$. Perform binary search over integer promises $T$ with endpoints $\mathrm{lo} = 0$ (storing the empty allocation) and $\mathrm{hi} = V_{\max} + 1$. On each midpoint $T = \floor{(\mathrm{lo} + \mathrm{hi})/2} \ge 1$, scale the integer values from scratch to $v_j := \alpha V_j / T$ and run the decision algorithm. If it returns an allocation, retain it and set $\mathrm{lo} \leftarrow T$; if it certifies infeasibility of $\mathrm{CLP}(\alpha)$ at scaling $\alpha / T$, then no integral allocation achieves value $T$, so $T > T^*$ and we set $\mathrm{hi} \leftarrow T$. Because $\mathrm{hi} > T^*$ holds inductively even if some infeasible promises $T > T^*$ succeed, termination at $\mathrm{hi} = \mathrm{lo} + 1$ guarantees $\mathrm{lo} \ge T^*$, and the retained allocation achieves value at least $\mathrm{lo}/\alpha \ge T^*/\alpha$ for every player. Each trial runs fresh arithmetic on polynomial-bit-length rationals (with no bit-length accumulation across transitions), and there are $O(\log V_{\max}) = O(N)$ trials. Choosing $\gamma \le \min(1/10, \eps)$ completes the proof.
+\end{proof}
+
+\begin{remark}\label{rem:step1-99-26}
+Replacing Table~\ref{tab:knots} by Cheng and Mao's three-piece smooth price $w_{\mathrm{CM}}(x) = 3x/(2 + x)$ on $(0, 1/2)$, $3x/(3 - x)$ on $[1/2, 3/4)$, and $1$ on $[3/4, 1)$ satisfies the same edge inequality $w_{\mathrm{CM}}(e) \le 3/2 + w_{\mathrm{CM}}(v_j)/2$ and column threshold $v(C) \ge 73/26 \implies w_{\mathrm{CM}}(C) \ge 3$, yielding an analytic $(99/26 + \eps)$-approximation in $N^{O_\eps(\log N)}$ time via the exact same sparse-stack proof without any finite vertex check. The $13$-knot price of Section~\ref{sec:price} strictly sharpens this constant by $1/130$ to the exact additive-pricing optimum $19/5 + \eps$.
+\end{remark}
+
+\section{A gated pivotal-priority reset tower: proof of Theorem~\ref{thm:lower}}\label{sec:tower}
+
+We prove Theorem~\ref{thm:lower} by constructing an explicit family of integrally feasible instances on which legal executions of the sequential sparse-stack search perform $N^{\Omega(\log N)}$ transitions even when free moves have priority, pivotal singles are forced before any branching build, and newly pivotal stored proposals convert immediately.
+
+\subsection{Construction}\label{sec:tower-constr}
+
+Fix $\gamma = 1/100$ (the same trace holds at $\gamma = 1/1000$), thin item value $13/50$, and fat item value $4$. Both $1$-minimal and $g$-minimal thin sets have cardinality exactly $4$, any single hit exceeds $\beta = \gamma/8$ and closes the hit blocker, and a nonfree quartet is pivotal if and only if it hits exactly one installed bundle. Fix depth $d \ge 1$ and width $m$ divisible by $3$. Start with an uncovered root at depth $0$.
+
+An \emph{option} of an owner $p$ is a fresh player initially matched to a private fat item also desired by $p$, whose only other desires are a specified thin set. Thus exposing $p$ exposes each option separately without pooling their thin items. A \emph{bank} of $k$ anchors means $k$ distinct owners holding separate installed quartets, contributing one designated token each.
+
+For each level $i = 1, \dots, d$ and each index $j = 1, \dots, m$, create the following local owners and quartets (suppressing $i$):
+\begin{itemize}
+  \item $u_j$ starts on quartet $A_j$ and also desires quartet $G_j$;
+  \item $h_j$ starts on quartet $J_j$ (intersecting $G_j$ in a single key token) and also desires a disjoint quartet $C_j$ plus $15$ private free tokens;
+  \item if $i < d$, a \emph{gate} owner $d_j$ starts on quartet $P_j$ (intersecting $G_j$ in a second, distinct key token) and also desires a disjoint quartet $Q_j$ plus $15$ private free tokens.
+\end{itemize}
+Mark one non-key token of each $A_j, G_j, C_j, P_j, Q_j$ (when present). The \emph{router} of level $1$ is the root; the common anchor of the final control at level $i$ is the router of level $i + 1$. Attach the following options to the level-$i$ router (except for the three final options placed on their selectors):
+\begin{enumerate}
+  \item \emph{Mode selectors (depth $i - 1$):} For each mode $\mathsf{F}, \mathsf{R}, \mathsf{H}$, create one selector owner at depth $i - 1$ holding an installed quartet, offered to the router as a quartet consisting of its designated token plus three free tokens shared across all three selectors (so at most one selector can be active).
+  \item \emph{Index controls (depth $i$):} For $1 \le j \le m - 3$, offer three alternatives sharing one bank of three anchors: the bank plus the mark of $A_j$ (mode $\mathsf{F}$), $G_j$ (mode $\mathsf{R}$), or $C_j$ (mode $\mathsf{H}$). For the last three indices $m - 2, m - 1, m$, create one common anchor (the next router) and place the mode-$\mathsf{F}$, $\mathsf{R}$, $\mathsf{H}$ four-hit final control options (the common anchor plus the three corresponding marks) \emph{on their respective selector owners}.
+  \item \emph{Gate restoration (nonbottom levels):} For each $j$, offer a bank of three anchors plus either the mark of $Q_j$ (used in mode $\mathsf{H}$) or a fresh free token (used in $\mathsf{F}, \mathsf{R}$).
+  \item \emph{Parent command and masks ($i > 1$):} Offer one bank of three anchors with alternatives for each parent mark $P_j$ (commanding gate $d_j$ to open), and for each parent index $k$ a separate bank of three anchors with alternatives for the parent mark $G_k$ (used if parent $u_k$ is still a source) or a fresh free token (otherwise).
+\end{enumerate}
+
+To certify an integral allocation at target $39/10 > \alpha$, attach to the root, every $u_j$, every selector, and every anchor an additional fat option whose thin set consists of $16$ tokens, two each from eight new quartet owners at depth $+1$, repeating recursively until depth $d + 1$ where each terminal owner receives $15$ private free tokens. An integral witness assigns each such owner its option's fat, its option mate the $16$ tokens, all unused option players their initial fats, and all remaining owners ($h_j$, gates, depth-$(d+1)$ terminals) their $15$ private free tokens ($15 \cdot 13/50 = 39/10$). All initial installed quartets are free and disjoint, so the starting partial solution is legally reachable from $E = \emptyset$.
+
+\subsection{Execution, pivotal priority, and recurrence}\label{sec:tower-exec}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+A level-$i$ call in mode $\mathsf{F}, \mathsf{R}, \mathsf{H}$ begins by pushing its mode selector as a pivotal single (its three shared free tokens immediately exclude the other two selectors). It then pushes one full branching layer using the prescribed mode controls, gate-restoration controls, parent command/masks, and partitioning every active exposed $16$-token promise option into four quartets of two tokens from two fresh child owners. At a nonroot call, it immediately installs the free quartet $Q_j$ at the commanded parent gate $d_j$ (retaining three anchors in the command control; parent $G_j$ remains masked by its mark reservation). In mode $\mathsf{H}$ it also restores every local gate from $Q_j$ to $P_j$.
+
+The three modes operate from starting states $(A, J, P)$ in $\mathsf{F}$, $(G, C, Q)$ in $\mathsf{R}$, and $(A, C, Q)$ in $\mathsf{H}$ (omitting absent bottom gates), processing $j = 1, \dots, m$ in order:
+\begin{itemize}
+  \item \emph{Mode $\mathsf{F}$:} If $i < d$, invoke a level-$(i+1)$ child on parent index $j$, cycling its mode through $\mathsf{F}, \mathsf{R}, \mathsf{H}$ starting with $\mathsf{F}$. Upon return, the child's selector single and converted final single remain while its masks vanish, and parent gate $d_j$ has moved to $Q_j$, so $G_j$ now hits only the key at $h_j$. Push the pivotal single $G_j$ for $u_j$, then take the free $C_j$ for $h_j$; releasing $h_j$ frees $G_j$, which installs at $u_j$ via cascade, releasing $A_j$ and discarding the entire child suffix.
+  \item \emph{Mode $\mathsf{R}$:} Take the now-free $A_j$ for $u_j$ on $G_j$ in order, freeing the $J_j$ keys.
+  \item \emph{Mode $\mathsf{H}$:} Take the now-free $J_j$ for $h_j$ on $C_j$ in order, restoring the starting state for $\mathsf{F}$.
+\end{itemize}
+Each nonfinal control retains its three anchors; the final control retains its anchor and at least one other blocker until index $m$, when it becomes pivotal and converts immediately into a single, clearing all other layer reservations. Because $3 \mid m$, every completed $\mathsf{F}$ call executes an integer number of complete $(\mathsf{F}, \mathsf{R}, \mathsf{H})$ cycles below it, restoring all deeper levels.
+
+We verify legality and strict pivotal priority inductively:
+\begin{enumerate}
+  \item Before each normal branching push, no free quartet exists and no pivotal quartet exists: unused selectors are hidden by the three shared free tokens; the active selector exposes only its four-hit final control and its $16$-token promise option (partitioned as $2 + 2$ quartets); unprocessed ancestor $u_k$ either have their $G_k$ masked by an active child's mark reservation or still have both keys of $G_k$ occupied by $h_k$ and $d_k$ (since the direct parent's gate $d_j$ opens only \emph{after} the child's normal push); and all exposed promise options have depth at most $i$, so no terminal private free items are reached.
+  \item During the normal branching push, every chosen quartet hits at least two fresh blockers, all competing controls lose their shared banks or selector tokens, and every exposed promise option is exhausted, establishing maximality.
+  \item Every installation occurs via a length-$0$ path at an unmatched owner unreachable from any earlier source, so the earliest-index rule performs the exact truncations stated.
+\end{enumerate}
+
+Summing the $8$-ary promise subtrees geometrically across depths $0, \dots, d$ shows that the entire instance has $O((m + 1) 8^{d+1})$ players and items with polynomial-bit-length descriptions, while the recurrence produces $(m/3)^{d-1}$ bottom-level $\mathsf{F}$ calls. Setting $m = 3 \cdot 2^d$ yields binary input size $N = 2^{O(d)}$ and at least $2^{d(d-1)} = N^{\Omega(\log N)}$ transitions.
+\end{proof}
+
+\section{Conditional polynomial \texorpdfstring{$3.9$}{3.9}-approximation and batching barriers}\label{sec:poly-barriers}
+
+We now prove parts~(a) and~(b) of Theorem~\ref{thm:barriers}.
+
+\subsection{Conditional polynomial \texorpdfstring{$3.9$}{3.9}-approximation}\label{sec:cond-39}
+
+\begin{proof}[Proof of Theorem~\ref{thm:barriers}(a)]
+Run Cheng and Mao's disjoint-path batching algorithm~\cite{ChengMao2019} with $\alpha = 39/10$, $\gamma = 10^{-3}$, $g = 1 + \gamma$, $\beta = 10^{-6}$, $\mu = 10^{-11}$, and linear-capped price $w_0(x) := \min(1, 23x/20)$. Recall from~\cite{ChengMao2019} that for a source prefix $S_i$, the maximum number $r_{S_i}(D)$ of vertex-disjoint directed fat paths to endpoints $D$ defines a matroid rank (via vertex-splitting flow). Pending free proposals $I$ are partitioned into prefix rank increments of total size $r_{S_i}(I)$; whenever a layer's pending part exceeds $\mu$ times its blocker count, the earliest such part collapses by simultaneous disjoint path flipping and installation, discarding higher layers and adding rank-increasing unblocked proposals to the retained pending pool. By matroid exchange and avoidance of later canonical pending paths, every surviving layer above $S_i$ with original proposal count $z$ maintains $r_{S_i}(A \cup I) \ge z$, hence retains at least $z - \mu |S_i|$ proposals in any stable state.
+
+First verify the column bound: any thin multiset of value at least $\alpha - g = 2899/1000$ with $j < 3$ capped items satisfies
+\[
+  w_0(C) \ge j + \frac{23}{20}\Bigl(\frac{2899}{1000} - j\Bigr) = \frac{66677 - 3000 j}{20000} \ge \frac{60677}{20000} > 3.
+\]
+Assign each old real blocker $b$ (total count $B$, so $|S| = B + 1$) to its last surviving incident proposal, and select one assigned blocker per proposal having any. Charge each selected blocker its own bundle plus the free part of its proposal. A bad selected blocker costs at most $3$. Every good blocker costs at most $591/200$:
+\begin{itemize}
+  \item a blocker of cardinality $\ge 3$ has value $< 3/2$ and free part $< 1$, costing $< (23/20)(5/2) = 23/8 < 591/200$;
+  \item a pair blocker with an item $\le 7/10$ costs at most $1 + (23/20)(7/10 + 1) = 591/200$;
+  \item a pair blocker with both items $> 7/10$ hit on $x > 7/10$ by a proposal with $\ge 2$ other items has remaining proposal value $< 2(g - 7/10)$ (removing a smallest remaining item), costing at most $2 + (23/20) \cdot 2(g - 7/10) = 26923/10000 < 591/200$; if the proposal has only one other item and is not bad, that item is either occupied or $\le 7/10$, costing at most $2 + (23/20)(7/10) = 561/200 < 591/200$;
+  \item an unselected blocker costs at most $2$.
+\end{itemize}
+By the $\beta$-cutoff, proposals with no assigned blocker have occupied value $> \gamma$ coming strictly from pre-last hits (totaling at most $\beta B$), contributing at most $(23/20)(\beta/\gamma) B$ in extra free charges. Under the hypothesis that at least $B/10$ real blockers are good, the aggregate saving per real blocker is at least
+\[
+  \sigma := \frac{3 - 591/200}{10} - \frac{23}{20}\frac{\beta}{\gamma} = \frac{67}{20000},
+\]
+so the total old price (including the root) satisfies $w_0(U) \le (3 - \sigma)|S|$.
+
+In a noncollapsible build with $|I| \le \mu |S|$ and $z$ new proposals, virtually flipping a maximum linkage to $I$ and the $z$ new endpoints leaves at least $|S| - |I| - z$ unused sources whose reachable players can still increase rank and therefore have active value $< g$, forcing inactive price at least $3(|S| - |I| - z)$. Pending edges cost at most $2|I|$, and new proposals plus newly closed blockers cost at most $K_0 z$ where $K_0 := (g + 1)(23/20 + 2/\beta)$. If $z < 2\mu |S|$, then
+\[
+  3(|S| - |I| - z) \le (3 - \sigma)|S| + 2|I| + K_0 z \implies \sigma \le (11 + 2K_0)\mu = \frac{80040156023}{10^{15}} < \frac{67}{20000} = \sigma,
+\]
+a contradiction. Thus $z \ge 2\mu |S|$. Retention and the last-hit assignment bound give stable width $b_{\mathrm{new}} \ge h |S|$ with $h := \mu/(1 + \beta/\gamma)$, limiting stack depth to $O_h(\log n)$. Encoding stable width sequences by the nondecreasing coordinates $\floor{\log_{1/(1-\mu)}(b_i / h^i)}$ followed by $+\infty$ (length and range both $O_{\mu, h}(\log n)$) bounds the number of stable states polynomially by binomial multiset counting. Finally, if no thin item lies in $(7/10, 1)$, then no bad blocker can exist, so the hypothesis holds unconditionally.
+\end{proof}
+
+\subsection{Explicit obstructions to polynomial \texorpdfstring{$< 4$}{< 4} extensions}\label{sec:poly-obstructions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:barriers}(b)]
+\emph{(i) Four-strand crossed-branch family.} For any fixed $\alpha < 4$ (concrete parameters: thin value $v = 99/100$, fat value $4$, $\alpha = 39/10$), choose $v < 1$ with $4v \ge \alpha$ and $2v \ge g$. Take four strands $s \in \{0, 1, 2, 3\}$ paired by $\bar{0} = 1$, $\bar{2} = 3$, and indices $j = 0, \dots, L$. Each $(s, j)$ has players $p_{sj}, q_{sj}$ sharing a private fat item held by $q_{sj}$; $p_{sj}$ holds installed pair $\{x_{sj}, y_{sj}\}$ and has no other thin desires. The uncovered root desires $\{x_{s0} : 0 \le s \le 3\}$. For $1 \le j \le L$, $q_{s, j-1}$ desires exactly $\{x_{sj}, y_{\bar{s}, j}, f_{sj}, h_{sj}\}$, while $q_{sL}$ has a private quadruple. Each $h_{sj}$ is paired with a spare at a private auxiliary having a private quadruple. In the direct version $f_{sj}$ is free; in the contraction version $f_{sj}$ is paired with a spare at its own auxiliary having a private quadruple. Assigning the root its four items, every $p_{sj}$ its fat, every $q_{s, j-1}$ its quadruple (since $s \mapsto \bar{s}$ is a permutation), and every auxiliary its private quadruple certifies an integral allocation at target $4v \ge \alpha$.
+
+In round $0$, propose $\{x_{00}, x_{10}\}$ at the root; in round $1$, propose $\{x_{20}, x_{30}\}$ at the root and advance strands $0, 1$; in round $t \ge 2$ ($t \le L - 2$), advance all four strands via $\{x_{sj}, f_{sj}\}$ (or on either strand pair via $\{y_{\bar{s}, j}, f_{sj}\}$). In the contraction version, each subsequent build first installs the free private pairs at the newly exposed $f$-auxiliaries, releasing $2/6$ blockers in round $1$ and $4/8$ thereafter; this triggers mandatory contraction, discards the tentative layer, and leaves every advance pivotal with zero proposal loss. After $t \ge 1$ rounds there are $D = 4t - 2$ advance blockers, $4$ seed blockers, and the root, so $S = 5 + D$, $w_0(U) = 8 + 3D$, $3S - w_0(U) = 7$, and $z_{\mathrm{next}} = 4$ (ratio $4/259$ at $t = 64$). No player at an exposed frontier desires both items of any single installed bundle, no $p_{sj}$ has an own-component top-up, every interior $x, y, f$ appears in the integral witness on reached players (with the unused partner $y_{\bar{s}, j}$ lying in the opposite fat component's column), and independent orientation choices across $t$ rounds yield $2^t$ reachable stable states with identical width words.
+
+\emph{(ii) Non-submodularity, three-part matching, and lazy-subset infeasibility.} Let $x, y$ be occupied items of distinct releasing pairs and $f, g$ be free items, and give three independent endpoints selectable pairs $\{x, f\}$, $\{x, g\}$, $\{y, g\}$. Feasibility requires distinct occupied and distinct free items, giving ranks $r(\{1,2\}) = r(\{2,3\}) = r(\{2\}) = 1$ and $r(\{1,2,3\}) = 2$, violating submodularity ($1 + 1 < 1 + 2$). Grouping options via private matched fat option players immediately encodes exact three-part matching selection (choosing one triple per group without repeating second or third coordinates). Separately, for lazy subsets: let $b_1, b_2$ hold $\{x_i, y_i\}$ with reserved predecessors $\{x_i, f_i\}$ and replacement top-ups $\{y_i, z_i\}$ at $q_i$ ($i = 1, 2$); let fat $t$ be matched to $q_1$ and fat $u$ to $q_2$, where $b_1$ desires $\{t, u\}$ and $b_2$ desires only $\{t\}$. When both $z_1, z_2$ are released, matching $(b_1, u), (b_2, t)$ realizes both replacements; when only $z_2$ is released, keeping $b_1$ on $\{x_1, y_1\}$ and $q_1$ on $t$ leaves $b_2$ and $q_1$ competing for $t$, so the lazy subset cannot be executed.
+
+\emph{(iii) Fixed disjoint triple compression rank collapse.} Replacing disjoint triples $(x, y, f)$ of an installed pair $\{x, y\}$ and free item $f$ by a virtual matched item with two endpoints (owner $\{x, y\}$ and requester $\{x, f\}$) yields sound path decoding. However, exhausting reachable pivotal pairs into fixed triples before a branching build can collapse rank to $1$ from $m$ real sources even on an all-good prefix: grow a rooted tree of $m$ nodes for $d$ rounds where every reached node with fewer than $4$ children creates two children via two distinct occupied tokens (each child holding its token plus a private spare, so all $m - 1$ blockers are good). Pick one newly created leaf $a$, and complete every other tree node's desire list to four items using $L = 3(m - 1)$ distinct tokens $x_1, \dots, x_L$ from fresh pairs $\{x_i, y_i\}$ owned by $p_i$. Link $q_0 := a$ through a chain $q_{i-1} \to \{x_i, f_i\} \to p_i \xrightarrow{\text{fat}} q_i$ ($1 \le i \le L$), giving each $q_i$ four guarded occupied tokens (with private guard quadruples for the integral promise). Exhausting pivotal pairs from $a$ reserves all $x_1, \dots, x_L$, leaving no non-$a$ tree node with an active offer; every path to a fresh proposal must pass through $a$, so the compressed build rank is exactly $1$ from $m$ real sources (verified through $d = 7$, $m = 1413$, $L = 4236$).
+\end{proof}
+
+\section{All-phase \texorpdfstring{$13/4$}{13/4} schedule barrier and spectral limits}\label{sec:topo-barrier}
+
+We complete the proof of Theorem~\ref{thm:barriers}(c), addressing the multi-phase generalization of the topological gap framework in~\cite{Correia2026SantaClaus}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:barriers}(c)]
+\emph{All-phase $13/4$ schedule optimality.} Normalize prices from~\cite{Correia2026SantaClaus} by dividing by $5/4$, so the explosion budget is $2$ per explosion, the final linear rate is $1$, and the terminal five-item constraint $5c \le 4$ for the final near-unit cap $c = 1 - f$ forces $f \ge 1/5$. Let $t := \alpha - 3$ be the target excess over $3$, and consider an arbitrary schedule of phases with nondecreasing cap deficits $0 \le d_1 \le \dots \le d_k = f$ (near-unit price $1 - d_i$) and companion prices $s_i \ge 0$. After subtracting a free part of limiting value $1$, consider two counted near-unit items and a companion item of limiting size $t$. In phase $i$, a stop of type $r \in \{1, 2\}$ forbids $r$ or more surviving near-unit items with the companion after phase $i$ and imposes the explosion budget $2r(1 - d_i) + s_i \le 2r$, i.e., $s_i \le 2r d_i$. The adversary may charge the companion in any phase prior to termination (paying $s_i$) or retain it to termination (paying $t$), while each near-unit item pays $1 - d_j$ when charged, requiring total payment at least $2$:
+\begin{enumerate}
+  \item Until the first effective stop, the adversary can charge the companion at phase $i$ while leaving both near-unit items to the final cap, forcing $s_i \ge 2f$. Thus the first two-item stop ($r = 2$) satisfies $4 d_i \ge s_i \ge 2f$, i.e., $d_i \ge f/2$. (If the first effective stop already has $r = 1$, then $2 d_i \ge 2f$, giving $d_i \ge f$ and allowing total deficit $2f$, forcing $t \ge 2f > 5f/4$.)
+  \item Let $a \ge f/2$ be the deficit at the first $r = 2$ stop. The adversary may charge one near-unit item there (deficit $a$) and, in any phase $j$ up to the first subsequent $r = 1$ stop, charge the companion while leaving the second near-unit item to the final cap, forcing $s_j \ge a + f$. Hence the first $r = 1$ stop deficit $b$ satisfies $2b \ge s_j \ge a + f$, i.e., $b \ge (a + f)/2 \ge 3f/4$. Keeping the companion until termination while paying the two near-unit items at deficits $a$ and $b$ forces
+  \[
+    t \ge a + b \ge \frac{f}{2} + \frac{3f}{4} = \frac{5}{4} f \ge \frac{1}{4}.
+  \]
+\end{enumerate}
+The same argument holds for continuous schedules on a compact interval by taking the infimal times where $s \le 4d$ and $s \le 2d$. In the compressed six-row LP over $(f, a, b, s_1, s_2, t)$ enforcing $5f \ge 1$, $s_1 \ge 2f$, $4a \ge s_1$, $s_2 \ge a + f$, $2b \ge s_2$, and $t \ge a + b$, the nonnegative dual multipliers $(1/4, 3/8, 3/8, 1/2, 1/2, 1)$ directly certify $t \ge 1/4$, i.e., $\alpha = 3 + t \ge 13/4$.
+
+\emph{Optimal incidence price $h(x) = 2x/(1 + x)$.} For any $1$-minimal thin bundle $e$ with minimum item $m$, we have $v(e) < 1 + m$. Since $h(x)/x = 2/(1 + x)$ is decreasing on $(0, 1)$,
+\[
+  \sum_{j \in e} h(v_j) \le \frac{2}{1 + m} v(e) < 2.
+\]
+For any thin set $Y$ with $v(Y) \ge 1$, removing a subset of value $1$ shows $h(Y) \ge h(v(Y) - 1)$ by monotonicity and subadditivity. Within the one-parameter family $h_\kappa(x) = (1 + \kappa)x / (1 + \kappa x)$ satisfying $\sum_{j \in e} h_\kappa(v_j) < 2$ on all $1$-minimal bundles, testing $n$ copies of $1/n + \delta$ forces $n(1 + \kappa)/(n + \kappa) \le 2$, i.e., $\kappa \le n/(n - 2) \to 1$, establishing optimality of $\kappa = 1$. Moreover, any separable bound charging two residual items by $h(x) + h(y)$ faces the universal obstruction at $x \to 1/8$, $y \to 1/72$ ($x + y = 5/36$), where $h(1/8) + h(1/72) = 2/9 + 2/73 = 164/657 < 1/4$.
+
+\emph{Weighted conjugate Laplacian upper bound $W/\Lambda \le 9/5$.} On the $15$-vertex, $54$-edge conflict graph $G$ formed by all $\binom{6}{2} = 15$ pairs on $\{0,1,2,3,4,5\}$ split into $6$ internal pairs on $\{0,1,2\}$ and $\{3,4,5\}$ plus $9$ cross pairs, exact homology over $\FF_2$ gives first Betti number $b_1 = 12$ and homological connectivity $\eta = 2$ (with $478/512$ subsets of cross pairs keeping $\eta = 2$). For any positive vertex weight vector $w > 0$ with total weight $W = W_{\mathrm{cross}} + W_{\mathrm{int}}$, let $d_v := \sum_{u \sim v} w_u$ and let $\Lambda$ be the largest eigenvalue of the weighted conjugate Laplacian $L$ (diagonal $d_v$, off-diagonal $-\sqrt{w_u w_v}$ on edges), where the pre-majorization energy ratio is $W/\Lambda$. Testing the star vector $g_v = 1$, $g_u = -w_v/d_v$ ($u \sim v$), and $g_x = 0$ elsewhere gives Rayleigh quotient
+\[
+  \frac{\sum_{ab \in E} w_a w_b (g_a - g_b)^2}{\sum_a w_a g_a^2}
+  \ge \frac{\sum_{u \sim v} w_v w_u (1 + w_v/d_v)^2}{w_v + \sum_{u \sim v} w_u (w_v/d_v)^2}
+  = d_v + w_v,
+\]
+so $\Lambda \ge d_v + w_v$ for every vertex $v$ (equivalently from the diagonal of $L^2 \preceq \Lambda L$). Summing $\Lambda \ge d_v + w_v$ over the $9$ cross vertices counts every cross vertex $5$ times and every internal vertex $6$ times in the closed neighborhoods, yielding
+\[
+  9 \Lambda \ge 5 W_{\mathrm{cross}} + 6 W_{\mathrm{int}} \ge 5 W \implies \frac{W}{\Lambda} \le \frac{9}{5} < 2 = \eta.
+\]
+Hence any disjoint union of $q$ copies has global real-valued spectral certificate at most $9q/5$, demonstrating that a single global ceiling cannot recover $\eta = 2q$ without component-wise rounding or structural reductions.
+\end{proof}
+
+\section{Standalone exact-rational verification}\label{sec:repro}
+
+Every finite vertex calculation, exact sharpness chain, search invariant, gated reset tower, batching obstruction, and schedule/homology computation in this paper is independently reproduced by the standalone Python~3.9+ standard-library suite \texttt{verify/replay.sh}, using exact integer and \texttt{fractions.Fraction} arithmetic with zero floating-point operations and zero external solvers. Executing \texttt{bash verify/replay.sh} runs four verification modules:
+\begin{itemize}
+  \item \emph{Zero-float AST gate:} Parses all $13$ Python modules and verifies zero float literals, zero \texttt{float} references, and strict portability.
+  \item \emph{Core $19/5$ certificate, search, gated tower, and batching obstructions:} Checks all $12$ slopes and densities of Table~\ref{tab:knots}, all $94$ continuous edge vertices ($12, 34, 39, 9$ for $k = 1, 2, 3, 4$, exact max $3$), all $160$ subadditivity vertices (exact max $0$), Theorem~\ref{thm:sharpness} up to $k = 1000$, the $4/259$ crossed-branch traces, $[1,1,1,2]$ non-submodularity, lazy-subset infeasibility, fixed-triple cut up to $1413$ sources, $500$ planted starts, $2{,}463$ exact brute-force optimum comparisons at $3801/1000 < 99/26$, $5{,}120$ non-monotone binary-search patterns, and the gated pivotal-priority towers $(3,2)$, $(6,2)$, and $(3,3)$ ($34{,}111$ players, $522{,}735$ items).
+  \item \emph{Smooth $99/26$ search, conditional $3.9$, and all-phase $13/4$ barrier:} Verifies Remark~\ref{rem:step1-99-26}, Theorem~\ref{thm:barriers}(a) constants, multi-phase stop-word enumeration up to $8$ early phases, $h(x) = 2x/(1 + x)$, and exact homology of the $15$-vertex triangle-pair graph ($b_1 = 12 \to 10 \to 8 \to 6$, $478/512$ subsets).
+  \item \emph{Clean-room independent verification:} Runs an independently written cell-by-cell Gaussian-elimination LP vertex solver across all $127$ sorted continuous cells ($23, 371, 1139, 755$ vertices for $k = 1, 2, 3, 4$), symbolic linear-form verification of Theorem~\ref{thm:sharpness} for all $k \ge 1$, adversarial edge-case tests on the decision search (including exact $\beta$-equality reuse, zero-value items, and Mersenne-prime denominators), and independent $\FF_2$ homology verification.
+\end{itemize}
+
+\begin{thebibliography}{10}
+
+\bibitem{Annamalai2018}
+C.~Annamalai,
+\emph{Finding perfect matchings in bipartite hypergraphs},
+Combinatorica \textbf{38} (2018), no.~6, 1285--1307 (preliminary version in SODA 2016).
+
+\bibitem{AsadpourFeigeSaberi2012}
+A.~Asadpour, U.~Feige, and A.~Saberi,
+\emph{Santa Claus meets hypergraph matchings},
+ACM Trans.\ Algorithms \textbf{8} (2012), no.~3, Art.~24, 9~pp.
+
+\bibitem{BansalSviridenko2006}
+N.~Bansal and M.~Sviridenko,
+\emph{The Santa Claus problem},
+in \emph{Proc.\ 38th Annual ACM Symposium on Theory of Computing (STOC 2006)}, ACM, New York, 2006, pp.~31--40.
+
+\bibitem{BezakovaDani2005}
+I.~Bez\'akov\'a and V.~Dani,
+\emph{Allocating indivisible goods},
+ACM SIGecom Exchanges \textbf{5} (2005), no.~3, 11--18.
+
+\bibitem{BoehmerHuang2026}
+K.~Boehmer and C.-C.~Huang,
+\emph{Integrality gap of $3.4$ for Santa Claus: a topology-based analysis},
+arXiv:2611.15392 (2026).
+
+\bibitem{ChengMao2019}
+S.-W.~Cheng and Y.~Mao,
+\emph{Restricted max-min allocation: approximation and integrality gap},
+in \emph{Proc.\ 46th International Colloquium on Automata, Languages, and Programming (ICALP 2019)}, LIPIcs \textbf{132}, Schloss Dagstuhl, 2019, Art.~38, 13~pp.; full version arXiv:1905.06084.
+
+\bibitem{Correia2026SantaClaus}
+T.~Correia,
+\emph{A $13/4$ integrality gap bound for the restricted Santa Claus problem via two-phase topological pricing},
+Zenodo v2.0 (Lean~4 verified), \url{https://doi.org/10.5281/zenodo.25384559} (2026).
+
+\bibitem{DRZ2020}
+S.~Davies, T.~Rothvoss, and Y.~Zhang,
+\emph{A tale of Santa Claus, hypergraphs and matroids},
+in \emph{Proc.\ 31st Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2020)}, SIAM, Philadelphia, 2020, pp.~2748--2757; revised version arXiv:1807.07189v4.
+
+\bibitem{HaxellSzabo2025}
+P.~Haxell and T.~Szab\'o,
+\emph{Improved integrality gap in max-min allocation: or topology at the North Pole},
+Combinatorica \textbf{45} (2025), Art.~16 (preliminary version in FOCS 2023).
+
+\bibitem{JansenRohwedder2018}
+K.~Jansen and L.~Rohwedder,
+\emph{Compact LP relaxations for allocation problems},
+arXiv:1807.03626 (2018).
+
+\bibitem{PolacekSvensson2016}
+L.~Pol\'a\v{c}ek and O.~Svensson,
+\emph{Quasi-polynomial local search for restricted max-min fair allocation},
+ACM Trans.\ Algorithms \textbf{12} (2016), no.~2, Art.~13, 13~pp. (preliminary version in ICALP 2012).
+
+\end{thebibliography}
+
+\end{document}
