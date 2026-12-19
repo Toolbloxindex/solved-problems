@@ -1,0 +1,398 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Area}{\operatorname{Area}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\rot}{\mathcal{R}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+\hypersetup{
+  pdftitle={Two Irregular Pentagon Tests and a 0.8382 Lower Bound for Lebesgue's Universal Covering Problem},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Lebesgue universal covering problem, convex cover, constant width, Reuleaux polygon, branch and bound, exact integer arithmetic}
+}
+
+\title[A 0.8382 Lower Bound for Lebesgue's Universal Covering Problem]{Two Irregular Pentagon Tests and a $0.8382$ Lower Bound for Lebesgue's Universal Covering Problem}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 52C15, 52A40; Secondary 52A38, 52B10}
+\keywords{Lebesgue universal covering problem, convex cover, constant width, Reuleaux polygon, branch and bound, exact integer arithmetic}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and verification scripting. Every geometric, combinatorial, and error-bounding step required for Theorem~\ref{thm:main} and Proposition~\ref{prop:placements} is proved self-containedly in this manuscript; the finite subdivision tree and placement enclosures are checked entirely in integer arithmetic without floating-point operations or external solvers by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, comprising \texttt{verify/certificate/} and the independent clean-room verifier \texttt{verify/verify\_lebesgue\_blind.py}). Independent human specialist peer review and proof-assistant formalization remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Let $a_E$ be the infimum of the areas of all compact convex planar sets that contain a congruent copy (allowing translations, rotations, and reflections in $\mathrm{E}(2)$) of every planar set of Euclidean diameter at most $1$, and let $a_S \ge a_E$ be the corresponding infimum under proper motions $\mathrm{SE}(2)$ alone. We prove the strict lower bound $4191/5000 = 0.8382 < a_E \le a_S$, improving the strongest prior public lower bound of $0.8372$ (Blanco G\'omez, December 2026) by $0.0010$, Tomar's $0.8366$ bound by $0.0016$, and Brass and Sharifi's $0.832$ bound by $0.0062$, and removing more than $14.5\%$ of the reported gap $[0.8372, 0.844081119339]$. Our proof uses eight unit-diameter test bodies: the disk $D$, the regular Reuleaux polygons $R_3, R_5, R_7, R_9, R_{11}$, and two mirror-symmetric $320$-vertex polygons $P_{770}, P_{850}$ derived from irregular Reuleaux pentagons (with an exact extension to completely asymmetric diameter-$1$ bodies). Key ingredients include retaining signed mixed bilinear terms across all $14$ local pose parameters inside weighted inscribed-polygon fan bounds, exact sign-elimination recursion, and acyclic reuse of six shared $8$-parameter auxiliary trees across $4{,}430$ link leaves. Separately, an explicit integer-certified placement shows that all nine regular bodies $D, R_3, R_5, R_7, R_9, R_{11}, R_{13}, R_{15}, R_{17}$ fit inside area strictly less than $0.838086$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Posing his universal covering problem in a 1914 letter to P\'al~\cite{Pal1920}, Henri Lebesgue asked for the smallest area of a compact convex planar set $U \subset \RR^2$ containing a congruent copy of every set $S \subset \RR^2$ of Euclidean diameter at most $1$. Write $a_E$ for the infimum when full Euclidean isometries $\mathrm{E}(2)$ (translations, rotations, and reflections) are permitted, and $a_S$ for the infimum when only proper rigid motions $\mathrm{SE}(2)$ (translations and rotations) are permitted. Because every nontrivial compact convex set of diameter $< 1$ dilates about any of its points to diameter $1$ while remaining contained inside the dilation, the same infima arise if only compact convex sets of diameter exactly $1$ are tested.
+
+\begin{theorem}[Lower bound under full isometries]\label{thm:main}
+The Lebesgue universal covering constants satisfy
+\begin{equation}\label{eq:main}
+  0.8382 \;=\; \frac{4191}{5000} \;<\; a_E \;\le\; a_S.
+\end{equation}
+Specifically, there exists a uniform positive excess $\eta > 0$ such that for every choice of independent full isometries in $\mathrm{E}(2)$, the convex hull of the placed copies of the disk $D$ of diameter $1$, the regular Reuleaux polygons $R_3, R_5, R_7, R_9, R_{11}$ of width $1$, and the two mirror-symmetric unit-diameter polygons $P_{770}, P_{850}$ defined in Section~\ref{sec:geometry} has area at least $4191/5000 + \eta$. The same bound holds with $P_{770}, P_{850}$ replaced by the completely asymmetric diameter-$1$ convex polygons $\widehat{P}_{770}, \widehat{P}_{850}$ of Section~\ref{sec:placements}.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Selected historical and December 2026 bounds for Lebesgue's universal covering problem.}
+\label{tab:history}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source & Lower endpoint & Upper endpoint ($\mathrm{E}(2)$) \\
+\midrule
+P\'al (1920)~\cite{Pal1920} & $\pi/8 + \sqrt{3}/4$ & $2 - 2/\sqrt{3}$ \\
+Brass and Sharifi (2005)~\cite{BrassSharifi2005} & $0.832$ & \\
+Baez, Bagdasaryan, and Gibbs (2015)~\cite{BBG2015} & & $0.8441153$ \\
+Gibbs (2018)~\cite{Gibbs2018} & & $0.8440935944$ \\
+Xie (June 2026)~\cite{Xie2026} & $0.833$ & \\
+Zeng (September 2026)~\cite{Zeng2026} & $0.834$ & \\
+Mishra (August 2026)~\cite{Mishra2026} & $0.8344$ & \\
+Tomar (November 2026)~\cite{Tomar2026} & $0.8366$ & \\
+Pinho (December 2026)~\cite{Pinho2026} & $0.83670$ & \\
+Blanco G\'omez (11 December 2026)~\cite{Blanco2026} & $0.8372$ & \\
+Tiruviluamala (18 December 2026)~\cite{Tiruviluamala2026} & & $0.844081119339$ \\
+\textbf{This work} & $\mathbf{0.8382}$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:history} summarizes the progression of reported bounds (starred entries in online registries are unrefereed, and we do not independently replay other authors' certificates; we make no new upper-bound claim and do not transfer reflection-based upper bounds to $a_S$). Against the strongest prior public endpoints $0.8372$ and $0.844081119339$, Theorem~\ref{thm:main} raises the lower bound by $0.0010$ and removes more than $14.5\%$ of the gap, since $0.145(0.844081119339 - 0.8372) < 0.001$.
+
+The key geometric obstruction explaining why we leave the family of regular Reuleaux polygons is captured by a separate exact placement audit (Section~\ref{sec:placements}).
+
+\begin{proposition}[Explicit placements and necessity of both irregular tests]\label{prop:placements}
+Let $\mathcal{R}_{\mathrm{reg}} = \{D, R_3, R_5, R_7, R_9, R_{11}\}$. There exist explicit rigid placements certifying the following strict upper bounds on the minimum convex-hull areas:
+\begin{enumerate}
+\item $\mathcal{R}_{\mathrm{reg}}$ alone fits in area $< 0.8379289334$;
+\item all nine regular tests $\mathcal{R}_{\mathrm{reg}} \cup \{R_{13}, R_{15}, R_{17}\}$ fit simultaneously in area $< 0.8380850747 < 0.838086$;
+\item $\mathcal{R}_{\mathrm{reg}} \cup \{P_{770}\}$ fits in area $< 0.8379868820$, and $\mathcal{R}_{\mathrm{reg}} \cup \{P_{850}\}$ fits in area $< 0.8379289363$ (both remain strictly below $0.8380$ even with the asymmetric replacements $\widehat{P}_{770}, \widehat{P}_{850}$);
+\item the eight-test minimum $A_8$ for $\mathcal{R}_{\mathrm{reg}} \cup \{P_{770}, P_{850}\}$ satisfies $0.8382 < A_8 < 0.8391811188$ (and $< 0.839185$ for $\widehat{P}_{770}, \widehat{P}_{850}$).
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:placements} shows that no subset of the nine regular bodies $D, R_3, \dots, R_{17}$ can reach $0.8382$ (or even $0.8381$), and neither irregular test alone suffices to reach $0.8380$ when added to $\mathcal{R}_{\mathrm{reg}}$. On the algorithmic side, our proof advances the test-family and inscribed-polygon framework of~\cite{BrassSharifi2005,Tomar2026} through three ideas: (i) introducing two irregular Reuleaux-pentagon tests $P_{770}, P_{850}$ tailored to complementary regimes of the regular pentagon's orientation; (ii) retaining \emph{signed} mixed bilinear terms in all $14$ pose variables of each local box and certifying positivity over the entire cube $[-1, 1]^{14}$ via exact sign-elimination recursion instead of separate absolute-value bounds; and (iii) factoring six $8$-parameter auxiliary trees shared across $4{,}430$ primary link leaves so every local proof uses at most $14$ variables even though normalizing all eight bodies requires $20$.
+
+\section{Geometry of the eight tests and full-isometry reduction}\label{sec:geometry}
+
+Write $e(t) = (\cos t, \sin t)$, $J(x, y) = (-y, x)$, $\rot_t = I\cos t + J\sin t$, and $[p, q] = p_x q_y - p_y q_x = Jp \cdot q$. Rotations preserve brackets. For any nonempty compact set $C \subset \RR^2$, its support function $h_C(u) = \max_{x \in C} u \cdot x$ ($u \in S^1$) is unchanged by taking convex hulls, and the convex hull of any compact planar set is compact by Carath\'eodory's theorem (iteratively eliminating affine dependencies among four points). Under translation $t$ and rotation $\rot_\theta$, $h_{t + \rot_\theta C}(u) = u \cdot t + h_C(\rot_{-\theta} u)$, and the support of the hull of a union is the pointwise maximum of the individual supports.
+
+\subsection{The disk and regular Reuleaux polygons}\label{subsec:regular}
+
+Let $D$ be the closed disk of radius $1/2$ centered at $0$ ($h_D \equiv 1/2$). For each odd integer $n \ge 3$, put $\alpha = \pi/(2n)$, $r = 1/(2\cos\alpha)$, and $\phi_i = (2i + 1)\pi/n$ ($0 \le i < n$). Define $R_n$ (denoted $B_n$ internally in formulas) as the convex hull of the $n$ circular arcs
+\[
+  e(\phi_i + s) - r e(\phi_i), \qquad -\alpha \le s \le \alpha, \quad 0 \le i < n.
+\]
+By double-angle identities, arc $i$ joins corners $r e(2i\pi/n)$ and $r e(2(i+1)\pi/n)$, and every point has squared norm $1 + r^2 - 2r\cos s \le r^2$. Along arc $i$ the tangent is $J e(\phi_i + s)$, so the outward normal angle increases continuously through $[\phi_i - \alpha, \phi_i + \alpha]$ and jumps by $2\alpha$ at each corner. Thus for every direction $e(t)$ (modulo $2\pi$),
+\[
+  h_{R_n}(e(t)) \;=\;
+  \begin{cases}
+    1 - r\cos(t - \phi_i), & |t - \phi_i| \le \alpha, \\
+    r\cos(t - 2i\pi/n), & |t - 2i\pi/n| \le \alpha.
+  \end{cases}
+\]
+Because $n$ is odd, opposite an arc normal $\phi_i + s$ lies the corner $-r e(\phi_i)$, at displacement $-e(\phi_i + s)$, so $h_{R_n}(u) + h_{R_n}(-u) = 1$ for all $u \in S^1$. Hence $\diam(R_n) = 1$ (projecting any pair onto the direction between them), and $h_{R_n}(u) \ge 1 - r$ everywhere, so $R_n$ contains the closed disk of radius $1 - r$ centered at $0$ (by nearest-point hyperplane separation).
+
+\subsection{Two integer-defined irregular pentagon tests}\label{subsec:irregular}
+
+Set $S = 2^{64}$ and $T = 2^{160}$. For each $m \in \{770, 850\}$, define exact integers
+\[
+  c = \floor{mT/1000}, \quad d = c - T/2, \quad
+  h = \floor{\sqrt{T^2 - c^2}}, \quad g = \floor{\sqrt{T^2 - d^2}}, \quad
+  p = \floor{(2h - 4g)/5},
+\]
+and integer tuples (zero-indexed)
+\[
+  U = \bigl((d, -g), (c, -h), (T, 0), (c, h), (d, g), (-d, g)\bigr), \qquad
+  V = \bigl((-d, p + g), (-T/2, p + g - h), (0, p)\bigr).
+\]
+For $j = 64i + k$ ($0 \le k < 64$, $0 \le j \le 160$), set $Z = (64 - k) U_{2i} + k U_{2i+1}$ and define componentwise
+\[
+  X_j \;=\; \left\lfloor \frac{S - 4096}{T}\left(V_i + \left\lfloor \frac{T Z}{\floor{|Z|}} \right\rfloor\right)\right\rfloor,
+\]
+with $X_{0x} = X_{160x} = 0$ and reflection completion $X_{320-j} = (-X_{jx}, X_{jy})$ for $1 \le j < 160$. Define $P_m = \conv\{X_j / S : 0 \le j < 320\}$.
+
+By construction, $P_m$ is symmetric across the vertical axis. The verifier routine \texttt{pentagon} checks in exact integer arithmetic that every pair of defining vertices has Euclidean distance at most $1$ (hence $\diam(P_m) \le 1$ by convexity), every vertex has norm below $0.5399$, and every consecutive pair $u, v$ in unscaled units obeys
+\[
+  [u, v] > 10^{-4}, \qquad [u, v]^2 > 0.46^2 |v - u|^2,
+\]
+making exactly one positive turn around $0$ (Section~\ref{sec:area}). Therefore $0 \in P_m$ (otherwise nearest-point separation places all vertices in an open half-plane through $0$, contradicting positive brackets and one turn), and the triangles $\conv\{0, u, v\}$ cover the closed disk of radius $0.46$ centered at $0$ (since each edge line sits at distance $[u, v]/|v - u| > 0.46$ from $0$).
+
+\subsection{Full-isometry reduction and parameter boxes}\label{subsec:reduction}
+
+Every isometry in $\mathrm{E}(2)$ factors as a translation composed with an orthogonal map, which is either a rotation or a rotation composed with reflection across the horizontal axis. Horizontal reflection preserves $D$ and every $R_n$, while vertical reflection (differing by a half-turn rotation) preserves $P_{770}$ and $P_{850}$. Composing any orientation-reversing isometry with the test's own mirror symmetry converts it into a proper rotation, so reflections are absorbed \emph{independently for every test body} with zero symmetry assumption on the universal cover.
+
+Translate $D$ to $0$ and rotate globally so $R_3$ lies at angle $0$. Index the primary six bodies $0, 1, 2, 3, 4, 5$ as $D, R_3, R_5, R_7, R_9, R_{11}$, with poses $t_i + \rot_{\theta_i} B_{n_i}$ ($t_0 = 0$, $\theta_0 = \theta_1 = 0$). Rotational symmetries $2\pi/3$ of $R_3$ and $2\pi/5$ of $R_5$ generate $2\pi/15$ (since $2 \cdot 3 - 5 = 1$), reducing $\theta_2$ to $[-\pi/15, \pi/15]$; one global horizontal reflection then forces $\theta_2 \in [0, \pi/15]$, while all other angles reduce independently by their periods. Thus the primary $14$-dimensional parameter domain uses
+\begin{equation}\label{eq:primary-domain}
+  0 \le \theta_2 \le \frac{\pi}{15}, \qquad
+  0 \le \theta_i \le \frac{2\pi}{2i + 1} \quad (3 \le i \le 5),
+\end{equation}
+in coordinate order $(t_{1x}, t_{1y}, \theta_2, t_{2x}, t_{2y}, \dots, \theta_5, t_{5x}, t_{5y})$, with translation squares $[-L_i, L_i]^2$ of half-sides $(L_1, \dots, L_5) = (7, 15, 10, 9, 9)/100$. In the six auxiliary subproblems (Section~\ref{sec:exhaustion}), slots $4$ and $5$ are replaced by $P_m$ and $R_9$ with $\theta_4 \in [0, 2\pi]$, $\theta_5 \in [0, 2\pi/9]$, $L_4 = 20/100$, and $L_5 = 9/100$, leaving the first eight coordinates identical.
+
+\section{Area bounds and exclusion of large translations}\label{sec:area}
+
+For compact convex sets, slicing perpendicular to an axis yields area as the integral of continuous chord lengths (concave upper and convex lower boundaries), giving inclusion monotonicity, rigid-motion invariance, quadratic scaling under dilation, triangle area $|[p, q]|/2$, and disk area $\pi s^2$.
+
+\begin{lemma}[Fan test and turn count]\label{lem:fan}
+Let $v_0, \dots, v_{k-1} \in \RR^2 \setminus \{0\}$ (indices modulo $k$) satisfy $[v_r, v_{r+1}] > 0$ for every $r$. Then the positive angular increments lie in $(0, \pi)$ and sum to $2\pi m$ for a positive integer $m$, equal to the number of transitions with $v_{r,y} < 0 \le v_{r+1,y}$. If $m = 1$, then any compact convex set containing $0$ and all $v_r$ has area at least $\frac{1}{2}\sum_{r=0}^{k-1} [v_r, v_{r+1}]$. Under any continuous deformation keeping all $[v_r, v_{r+1}] > 0$, the turn count $m$ is constant.
+\end{lemma}
+
+\begin{proof}
+Because $[v_r, v_{r+1}] > 0$, each step rotates strictly counterclockwise by an angle in $(0, \pi)$, so crossing the positive horizontal ray from $[\pi, 2\pi)$ into $[0, \pi)$ coincides with $v_{r,y} < 0 \le v_{r+1,y}$ and counts full turns $m$. Continuity of angle increments preserves $m$. When $m = 1$, the triangles $\conv\{0, v_r, v_{r+1}\}$ have pairwise disjoint interiors inside the convex hull, giving the exact fan area bound.
+\end{proof}
+
+\begin{lemma}[Exclusion of large translations]\label{lem:cutoffs}
+If any body satisfies $|t_i| \ge L_i$ (using $L_i$ from Section~\ref{subsec:reduction} for $i \in \{1, \dots, 5\}$ and $L_4 = 20/100$ for $P_{770}, P_{850}$), then the convex hull with $D$ already has area strictly exceeding $b = 4191/5000$ by a uniform positive margin.
+\end{lemma}
+
+\begin{proof}
+For $R_n$ ($n = 5, 7, 9, 11$), the routine \texttt{prelim} checks $2(1 - s)\cos(\pi/(2n)) \ge 1$ at radii $s = 0.474, 0.487, 0.492, 0.494$, confirming that the disk of radius $s$ lies inside $R_n$ (and inside $D$, since $s < 1/2$). By convexity, the hull contains the stadium formed by translating the disk of radius $s$ along the segment from $0$ to $t_i$, of area $\pi s^2 + 2s |t_i|$; \texttt{prelim} checks $3.1415 s^2 + 2 s L_i > b$. The identical stadium check handles $P_{770}, P_{850}$ with $s = 0.46$ and $L_4 = 0.20$.
+
+For $R_3$, let $F(t) = \Area(\conv(D \cup (R_3 + t)))$. Along any line $t = t_* + s v$ ($v \neq 0$), sections parallel to $v$ have fixed transverse span, convex upper endpoint, and concave lower endpoint, so integrating chord length shows $F$ is convex. By $2\pi/3$ rotational symmetry and convexity, $F(0) \le F(t)$, so $F$ is nondecreasing along every ray from $0$. For $|t| = 7/100$, symmetry reduces the direction to $[0, \pi/3]$; snapping to the nearest grid direction $k\pi/6144$ ($0 \le k \le 2048$) introduces translation error at most $7\pi/(100 \cdot 12288)$. Using $384$ disk points and $64$ points per arc of $R_3$ (rounded as in Section~\ref{sec:arithmetic}), every point used lies within $1/50000$ of the true hull $H$, hence inside $(25001/25000)H$ since $D \subset H$. For all $2049$ grid directions, \texttt{prelim} certifies a valid one-turn positive-bracket fan of doubled area strictly exceeding $2b(25001/25000)^2$.
+\end{proof}
+
+\section{Inscribed polygon runs and signed mixed quadratic bounds}\label{sec:signed}
+
+Sample each regular arc of $R_n$ at $s = -\alpha + 2\alpha j/64$ ($0 \le j < 64$) in increasing order (each corner appears once), sample $D$ at $e(2\pi j/1536)/2$ ($0 \le j < 1536$), and use the $320$ defining vertices of $P_m$ in order. Every polygon certificate is a cyclic list of runs on distinct consecutive bodies, each run stepping forward inclusively between two sample indices (wrapping through $0$ if needed). All sampled points belong to the \emph{actual} continuous test bodies.
+
+Fix a closed parameter box with center translation $t_i$, translation change $d_i$ bounded by half-widths $(h_i, k_i)$, and angle change $\delta_i$ bounded by half-width $w_i$ (zero for fixed-angle bodies). Put $C_i(v) = h_i |v_x| + k_i |v_y|$, so $|d_i \cdot v| \le C_i(v)$ and $|[d_i, v]| \le C_i(Jv)$. Let $p$ denote a center-rotated sample vector on body $i$, so its moving point is $T_i + \rot_{\delta_i} p$ with $T_i = t_i + d_i$.
+
+\subsection{Validity of angle ordering throughout a box}\label{subsec:order}
+
+Inside any regular-body box, $|t_i + d_i| < 0.22$. Along a unit-radius arc of $R_n$, the polar angular speed about $0$ is $[x, x']/|x|^2$; since the projection onto the moving outer normal exceeds $1 - r - 0.22 > 0.20$ and $|x| \in (0.20, 0.80)$, the speed lies in $(0.30, 5)$. Adjacent samples (separated by arc angle $\pi/(64n)$, $3 \le n \le 11$) have angular increments in $(0.001, 0.09)$, so every internal bracket exceeds $10^{-5}$ (using $\sin z \ge z - z^3/6$). The same holds for $D$. For $P_m$, $|t_i + d_i| \le \sqrt{2}/5 < 0.29$, so every translated internal bracket is at least $(1 - 0.29/0.46)[u, v] > 10^{-5}$, and all norms remain below $1$. Continuous deformation from $0$ preserves the full turn count of $1$ for every body, so each run spans strictly less than one full turn and its crossing count at the nominal center is exact.
+
+For a join from $p$ on body $i$ to $q$ on body $j$, write $P = t_i + p$, $Q = t_j + q$, and $m_i(p) = \sqrt{h_i^2 + k_i^2} + w_i |p|$. Integrating the first and second derivatives of $\rot_s p$ gives
+\begin{equation}\label{eq:rot-err}
+  |\rot_s p - p| \;\le\; |s||p|, \qquad
+  |\rot_s p - p - sJp| \;\le\; \frac{s^2 |p|}{2}.
+\end{equation}
+Every variable-angle body satisfies $|p| < 0.54$ (under $0.527$ for regular bodies, under $0.5399$ for $P_m$), so $|p|/2 < 0.27$. Expanding $[T_i + \rot_{\delta_i} p,\, T_j + \rot_{\delta_j} q]$ bounds its deviation from $[P, Q]$ by
+\[
+  L \;=\; C_i(JQ) + C_j(JP) + w_i |p \cdot Q| + w_j |q \cdot P|
+  + 0.27\bigl(w_i^2 |Q| + w_j^2 |P|\bigr) + m_i(p) m_j(q).
+\]
+Requiring $[P, Q] > L + 2^{-42}$ (covering rounding errors, Section~\ref{sec:arithmetic}) and total crossing count $1$ ensures Lemma~\ref{lem:fan} holds at every point in the box.
+
+\subsection{Signed mixed quadratic area polynomial and exact sign recursion}\label{subsec:poly}
+
+For a run on body $i$ from $l$ to $p$ followed by a run on body $j$ starting at $q$, put $v = p - l$ and let $I$ be the sum of consecutive untranslated brackets along the run. Expanding internal edges and telescoping translation terms gives the exact contribution to twice the polygon area:
+\begin{equation}\label{eq:run-contrib}
+  I + [T_i, \rot_{\delta_i} v] + [T_i + \rot_{\delta_i} p,\, T_j + \rot_{\delta_j} q].
+\end{equation}
+Summing over all runs in a polygon, we retain:
+\begin{itemize}
+\item the constant center term $I + [t_i, v] + [P, Q]$ and translation terms $[d_i, v + Q] + [P, d_j] + [d_i, d_j]$;
+\item the pure-angle linear terms $\sum_i g_i \delta_i$, where each run adds $t_i \cdot v - p \cdot Q$ to $g_i$, $P \cdot q$ to $g_j$, $[t_i, v] + [p, Q]$ to $c_i$, and $[P, q]$ to $c_j$, minus the debit
+\[
+  \sum_i \left(\tfrac{1}{2}\max(c_i, 0) w_i^2 + \tfrac{1}{6}|g_i| w_i^3\right)
+\]
+justified by $0 \le 1 - \cos s \le s^2/2$ and $|\sin s - s| \le |s|^3/6$;
+\item the \emph{signed mixed bilinear terms}
+\[
+  \delta_i d_i \cdot v - \delta_i d_j \cdot p + \delta_j d_i \cdot q + \delta_i \delta_j [p, q],
+\]
+minus the remainder debit per run
+\[
+  0.51 w_i^2 C_i(Jv) + \tfrac{1}{6} w_i^3 C_i(v)
+  + 0.27\bigl\{w_i^2(h_j + k_j) + w_j^2(h_i + k_i)\bigr\}
+  + 0.15 w_i w_j(w_i + w_j),
+\]
+where the last term bounds $|p||q| w_i w_j(w_i + w_j)/2 < 0.15 w_i w_j(w_i + w_j)$ when both angles vary (and vanishes otherwise).
+\end{itemize}
+Rescaling each parameter change by its half-width into $z_a \in [-1, 1]$ and subtracting the rounding allowance (Section~\ref{sec:arithmetic}) produces a multilinear polynomial
+\[
+  f_r(z) \;=\; f_{r,0} + \sum_a f_{r,a} z_a + \sum_{a > a'} f_{r,aa'} z_a z_{a'}
+\]
+bounded above by twice the true hull area everywhere on $[-1, 1]^{14}$. At each polygon leaf supplying polygons with positive integer weights $\lambda_r$, the verifier certifies
+\begin{equation}\label{eq:leaf-pos}
+  \sum_r \lambda_r\bigl(f_r(z) - 2b\bigr) \;>\; 0 \qquad \text{for all } z \in [-1, 1]^{14}.
+\end{equation}
+
+\begin{lemma}[Exact sign-elimination recursion]\label{lem:sign-rec}
+For a multilinear polynomial $c + \sum_a g_a z_a + \sum_{a > a'} H_{aa'} z_a z_{a'}$ on $[-1, 1]^k$, let $r_a = \sum_{a' \neq a} |H_{aa'}|$ (with $H$ symmetric). If $c > \sum_a |g_a| + \frac{1}{2}\sum_a r_a$, the polynomial is strictly positive on $[-1, 1]^k$; if $c \le 0$, it fails at the center. If some variable satisfies $|g_a| \ge r_a$, then fixing $z_a = -\sgn(g_a)$ (either sign if $g_a = 0$) preserves the global minimum over $[-1, 1]^k$; otherwise branching on both $z_a = \pm 1$ for any variable preserves the minimum.
+\end{lemma}
+
+\begin{proof}
+A separately affine polynomial attains its minimum on a box at a vertex. Whenever $|g_a| \ge r_a$, the partial slope $g_a + \sum_{a' \neq a} H_{aa'} z_{a'}$ has constant weak sign across all $z \in [-1, 1]^k$ matching $g_a$, so setting $z_a = -\sgn(g_a)$ attains the minimum over $z_a$ uniformly. When no index dominates its row sum, branching on both endpoints $z_a = \pm 1$ checks every vertex exhaustively.
+\end{proof}
+
+\section{Exact integer arithmetic and rounding bounds}\label{sec:arithmetic}
+
+All arithmetic in \texttt{verify.py} uses arbitrary-precision integers with mathematical floor division (no floats, no \texttt{Fraction}, no true division \texttt{/}), at trigonometric scale $T = 2^{160}$ and geometric scale $S = 2^{64}$.
+
+\begin{itemize}
+\item \emph{Machin formula for $\pi$ and unit vectors.} From $\tan(4\arctan(1/5) - \arctan(1/239)) = 1$, $40$ terms of the alternating arctangent series (remainder $\le 1/(81 d^{81})$, $5^{81} > T$) give an integer $\mathtt{PI}$ satisfying $|\mathtt{PI} - T\pi| < 20(40 + 1) < 1024$, certifying $3.1415 < \pi < 22/7$. The routine \texttt{unit} reduces any multiple of $\pi$ modulo $2\pi$ to $[-\pi, \pi)$ and sums the degree-$95$ sine and cosine Taylor series with floored recurrence steps ($E_0 = 0$, $E_j \le 1 + 4 E_{j-1}/j < 100$ through $j = 95$, tail $< 4^{96}/96! < 1/T$), yielding error strictly below $2^{16}/T$ per coordinate.
+\item \emph{Sample points and true-vs.-nominal drift.} Since $\cos(\pi/(2n)) > 4/5$ for all odd $n \ge 3$, dividing by $2\cos\alpha$ in \texttt{grid} incurs error below $2^{20}/T$, so scaling to $S$ yields error at most $2/S$ per coordinate (irregular grids are exact by definition). Rotating rounded grid vectors by rounded center rotations and flooring yields vector error at most $12/S$. Pairing each true pose with its nominal counterpart at the same normalized vector $z \in [-1, 1]^{14}$ yields point distance below $32/S$ and bracket perturbation below $64/S$ (all point norms $< 1$).
+\item \emph{Ordering guard and area debit.} In the join test, \texttt{isqrt}$ + 1$ overestimates norms, so total underestimation of $L$ is below $8/S$; adding $64/S$ for true-point drift lies strictly below the guard $2^{-42}$. In area accumulation, cubic debits divided by $6S$ and the final division by $100$ lose under $100/S^4$ per polygon ($\le 64$ runs). Each internal prefix-sum bracket differs from the nominal unrotated bracket by at most $64/S$ plus $64/S$ drift to true points; across at most $64 \cdot 1536$ brackets per polygon,
+\[
+  (64 \cdot 1536)\frac{128}{S} + \frac{100}{S^4} \;<\; 2^{-39}.
+\]
+The verifier subtracts $2^{-39}$ per polygon before weighting, then subtracts $\ceil{2b S^4 \sum_r \lambda_r}$. Thus a strictly positive integer outcome in Lemma~\ref{lem:sign-rec} proves~\eqref{eq:leaf-pos} with excess at least $1/(W S^4)$ on twice the true area, where $W = \sum_r \lambda_r \le 64(2^{32} - 1)$.
+\end{itemize}
+
+\section{Tree exhaustion with six shared auxiliary blocks}\label{sec:exhaustion}
+
+Normalize every coordinate linearly onto $[0, 1]$. Blocks $0$--$3$ partition the $14$-dimensional primary domain~\eqref{eq:primary-domain} by halving $(t_{1x}, t_{1y})$ at the midpoint. Writing $[l, r]_{32} = [l/32, r/32]$ in normalized coordinates with $C = [8, 24]_{32}$, $E = [12, 20]_{32}$, $Q = [20, 28]_{32}$, and $H = [12, 16]_{32}$, blocks $4$--$9$ are six independent $14$-dimensional auxiliary trees replacing slots $(4, 5)$ by $(P_m, R_9)$ over the unrestricted final six ranges and the shared first eight ranges in Table~\ref{tab:blocks}.
+
+\begin{table}[t]
+\centering
+\caption{Shared first eight normalized coordinate ranges (denominator $32$) and certificate statistics.}
+\label{tab:blocks}
+\begin{tabular}{@{}ccccccccccc@{}}
+\toprule
+Block & $m$ & $t_{1x}, t_{1y}$ & $\theta_2$ & $t_{2x}$ & $t_{2y}$ & $\theta_3$ & $t_{3x}$ & $t_{3y}$ & Poly.\ leaves & Links \\
+\midrule
+0--3 & prim. & quadrants & $[0,32]$ & $[0,32]$ & $[0,32]$ & $[0,32]$ & $[0,32]$ & $[0,32]$ & $222{,}779$ & $4{,}430$ \\
+4 & $770$ & $C, C$ & $[0,16]$ & $[18,20]$ & $E$ & $Q$ & $E$ & $E$ & $62{,}202$ & $0$ \\
+5 & $850$ & $E, E$ & $[16,32]$ & $[16,20]$ & $H$ & $Q$ & $E$ & $H$ & $30{,}525$ & $0$ \\
+6 & $770$ & $C, C$ & $[0,16]$ & $[18,20]$ & $E$ & $[4,12]$ & $E$ & $E$ & $17{,}225$ & $0$ \\
+7 & $770$ & $E, E$ & $[0,16]$ & $[17,18]$ & $[14,16]$ & $Q$ & $[16,18]$ & $H$ & $15{,}774$ & $0$ \\
+8 & $850$ & $E, [8,12]$ & $[16,32]$ & $[16,20]$ & $H$ & $Q$ & $E$ & $H$ & $3{,}753$ & $0$ \\
+9 & $850$ & $E, E$ & $[16,32]$ & $[16,20]$ & $H$ & $[28,32]$ & $E$ & $H$ & $7{,}467$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\emph{Acyclic projection rule.}}
+Whenever a primary leaf emits a link byte targeting auxiliary block $k \in \{4, \dots, 9\}$, \texttt{verify.py} checks exact integer interval containment ($ld \le 32k'$ and $32(k' + 1) \le rd$) in all eight shared coordinates. For any full $8$-body placement whose first eight coordinates lie inside that primary box, keeping those eight parameters together with the actual placements of $P_m$ and $R_9$ yields a point inside auxiliary block $k$ (whose last six ranges cover all non-excluded placements), and the $8$-body hull contains the $6$-body hull. Because only primary blocks may emit links, the implication is strictly acyclic.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Concatenated XZ decompression of \texttt{tree.xz} ($18{,}700{,}788$ bytes compressed; $82{,}606{,}324$ bytes decompressed) produces ten preorder byte streams preceded by their ten $32$-bit lengths. Every split byte $0$--$13$ bisects its coordinate and pushes both children; every link byte validates exact containment in block $k \in \{4, \dots, 9\}$; every polygon leaf byte $32 + n$ ($1 \le n \le 64$) validates sample indices, run distinctness, ordering, one-turn fan validity, and~\eqref{eq:leaf-pos}. Each block passes only when its stack empties at exact end-of-stream. Induction over the six auxiliary trees followed by the four primary trees proves that every admissible placement of the eight tests yields doubled area at least $2b + 1/(W S^4)$ with $W \le 64(2^{32} - 1)$ (while Lemma~\ref{lem:cutoffs} handles all excluded translations with uniform positive excess). Taking the minimum of these finitely many positive excesses gives $\eta > 0$ independent of placement. Since any compact convex full-isometry universal cover contains congruent copies of all eight tests, area monotonicity yields $a_E \ge b + \eta > b$, and $a_S \ge a_E$ immediately. The asymmetric extension follows from Section~\ref{sec:placements}.
+\end{proof}
+
+\section{Explicit placements, asymmetric tests, and verification record}\label{sec:placements}
+
+To establish Proposition~\ref{prop:placements}, the routine \texttt{diagnostic} certifies exact continuous hull-area enclosures at eight explicit poses (stored as integer tuples in \texttt{POSES}, translations in units of $10^{-12}$, angles in units of $\pi \cdot 10^{-12}$), using $F = 4096$ subintervals per regular arc, $24F$ disk samples, and all $320$ vertices per irregular test. Sample errors lie below $4/S$ via the complex-step recurrence bound $e < 2^{37}/T$. For the rounded hull $K$, \texttt{diagnostic} checks positive brackets and one turn for both vertices around $0$ and edge vectors in direction space (proving convexity), verifies every rounded sample lies inside a positively oriented triangle from the first vertex to a consecutive edge, and verifies every edge sits at distance $> 0.49$ from $0$ (so $0.49 D_1 \subset K$). By circular-arc chord sagitta bounds, $\frac{1}{8}(\frac{22}{21F})^2 + 4/S < 0.49 \cdot 18 \cdot 10^{-9}$, enclosing the true continuous hull $H$ via $K \subset (1 + 10^{-15})H$ and $H \subset (1 + 18 \cdot 10^{-9})K$. Table~\ref{tab:placements} reports the certified enclosures.
+
+\begin{table}[t]
+\centering
+\caption{Exact certified area enclosures at explicit placements containing $\mathcal{R}_{\mathrm{reg}} = \{D, R_3, R_5, R_7, R_9, R_{11}\}$.}
+\label{tab:placements}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Additional tests & Lower endpoint & Upper endpoint \\
+\midrule
+None & $0.8379289032$ & $0.8379289334$ \\
+$R_{13}$ & $0.8379628795$ & $0.8379629098$ \\
+$R_{15}$ & $0.8380203915$ & $0.8380204217$ \\
+$R_{17}$ & $0.8379519447$ & $0.8379519750$ \\
+$R_{13}, R_{15}, R_{17}$ & $0.8380850444$ & $0.8380850747$ \\
+$P_{770}$ & $0.8379868517$ & $0.8379868820$ \\
+$P_{850}$ & $0.8379289061$ & $0.8379289363$ \\
+$P_{770}, P_{850}$ & $0.8391810885$ & $0.8391811188$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\emph{Completely asymmetric unit-diameter tests.}}
+For each $m \in \{770, 850\}$, insert between $a = X_0$ and $b' = X_1$ the vertex $z = (\floor{(a_x + b'_x)/2},\, \floor{(a_y + b'_y)/2} - 2^{44})$, form $Q_m = \conv(\{X_j/S\} \cup \{z/S\})$, let $d_m = \diam(Q_m)$, and define $\widehat{P}_m = Q_m / d_m$. The routine \texttt{asymmetric\_extension} checks that all $321$ points are distinct, every point lies strictly to the left of every directed edge (so all $321$ edges are true boundary facets), and the first edge is strictly shorter than the second, which is strictly shorter than every remaining edge. Any isometry preserving $Q_m$ must therefore fix those two edges individually and hence fix three noncollinear vertices, forcing the identity. Pairwise checks certify $1 - 10^{-14} < d_m \le 1$, so $\widehat{P}_m$ has diameter exactly $1$, trivial symmetry group, and satisfies $P_m \subset Q_m \subset \widehat{P}_m$ under every isometry (including reflections). Thus Theorem~\ref{thm:main} holds verbatim for $\widehat{P}_{770}, \widehat{P}_{850}$. Because each point of $\widehat{P}_m$ moves by less than $10^{-6}$ relative to $P_m$, keeping the poses of Table~\ref{tab:placements} dilates hulls by at most $1 + 2 \cdot 10^{-6}$: $0.8379868820(1 + 2 \cdot 10^{-6})^2 < 0.8380$ and $0.8391811188(1 + 2 \cdot 10^{-6})^2 < 0.839185$, completing Proposition~\ref{prop:placements}.
+
+\paragraph{\emph{Verification record.}}
+The bundled directory \texttt{verify/} is self-contained under Python~3.10+ (standard library only, zero floating-point operations, zero external solvers) and runs via \texttt{bash verify/replay.sh} under \texttt{ulimit -v 1600000}. It executes the primary integer verifier \texttt{verify/certificate/verify.py} on \texttt{verify/certificate/tree.xz} ($18.7\text{ MB}$ total; $359{,}725$ polygon leaves, $1{,}208{,}424$ fans, $4{,}430$ links, maximum depth $71$; wall time $\approx 94\text{ s}$ across $4$ workers, peak RSS $\approx 207\text{ MiB}$) together with the independent clean-room verifier \texttt{verify/verify\_lebesgue\_blind.py}. Complete SHA-256 digests and verbatim outputs appear in \texttt{REPLAY.md}. No improvement to the upper bound on $a_E$ or $a_S$ is claimed.
+
+\begin{thebibliography}{99}
+
+\bibitem{BBG2015}
+J.~C.~Baez, K.~Bagdasaryan, and P.~Gibbs,
+\emph{The Lebesgue universal covering problem},
+J.\ Comput.\ Geom.\ \textbf{6} (2015), 288--299.
+
+\bibitem{Blanco2026}
+R.~Blanco G\'omez,
+\emph{Lower bound $0.8372$ for Lebesgue's universal covering problem (entry 13b)},
+certificate repository, \url{https://github.com/RobertoBlanco-lab/lebesgue-c13b-lower} (December 2026).
+
+\bibitem{BrassSharifi2005}
+P.~Brass and M.~Sharifi,
+\emph{A lower bound for Lebesgue's universal cover problem},
+Int.\ J.\ Comput.\ Geom.\ Appl.\ \textbf{15} (2005), 537--544.
+
+\bibitem{Gibbs2018}
+P.~Gibbs,
+\emph{An upper bound for Lebesgue's covering problem},
+preprint, arXiv:1810.10089 (2018).
+
+\bibitem{Mishra2026}
+U.~Mishra,
+\emph{Curves of constant width and a lower bound for Lebesgue's universal covering problem},
+preprint, arXiv:2608.30538 (2026).
+
+\bibitem{Pal1920}
+J.~P\'al,
+\emph{\"Uber ein elementares Variationsproblem},
+Danske Mat.-Fys.\ Medd.\ \textbf{3} (1920), no.~2, 1--35.
+
+\bibitem{Pinho2026}
+R.~Pinho,
+\emph{Lower bound $0.83670$ for Lebesgue's universal covering problem (entry 13b)},
+certificate repository, \url{https://github.com/rpinho/math-certificates} (December 2026).
+
+\bibitem{Tiruviluamala2026}
+S.~Tiruviluamala,
+\emph{Upper bound $0.844081119339$ for Lebesgue's universal covering problem (PR 1219)},
+Optimization Constants Database, \url{https://github.com/teorth/optimizationproblems/pull/1219} (December 2026).
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{A lower bound of $0.8366$ for Lebesgue's universal covering problem},
+preprint, Hexagon:2611.00382v2 (November 2026).
+
+\bibitem{Xie2026}
+J.~Xie,
+\emph{A certified lower bound for Lebesgue's universal cover problem},
+preprint, arXiv:2606.04458 (June 2026).
+
+\bibitem{Zeng2026}
+S.~Zeng,
+\emph{An exact hierarchy for Lebesgue's universal covering constant and a certified $0.834$ lower bound},
+preprint, arXiv:2609.01284 (September 2026).
+
+\end{thebibliography}
+
+\end{document}

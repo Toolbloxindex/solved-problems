@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "[1/2] Running primary exact integer certificate suite (verify/certificate/verify.py)..."
+(
+  cd "${ROOT}/certificate"
+  ulimit -v 1600000
+  python3 -I -B verify.py
+)
+
+echo "[2/2] Running independent clean-room zero-float verifier (verify/verify_lebesgue_blind.py)..."
+(
+  cd "${ROOT}"
+  ulimit -v 1600000
+  python3 -I -B verify_lebesgue_blind.py "${ROOT}/certificate"
+)
+
+echo "ALL VERIFICATION STAGES PASSED"
