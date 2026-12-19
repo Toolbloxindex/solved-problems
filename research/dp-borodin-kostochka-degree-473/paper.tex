@@ -1,0 +1,563 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\Pr}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+\hypersetup{
+  pdftitle={The Borodin-Kostochka Inequality for Correspondence Coloring from Maximum Degree 473},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Borodin-Kostochka conjecture, correspondence coloring, DP-coloring, list coloring, Brooks theorem, Lovasz local lemma, permanent}
+}
+
+\title[Correspondence Borodin--Kostochka from Degree 473]{The Borodin--Kostochka Inequality for Correspondence Coloring from Maximum Degree 473}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 05C15; Secondary 05C35, 05C69, 05D40}
+\keywords{Borodin--Kostochka conjecture, correspondence coloring, DP-coloring, list coloring, Lov\'asz local lemma, permanent}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and exact-arithmetic verification scripting. Every structural, probabilistic, and analytic lemma required for Theorem~\ref{thm:main} is proved completely and self-containedly in this manuscript without relying on unrefereed external preprints; all finite rational inequalities (covering every integer degree $\Delta \ge 473$ uniformly without degree-lifting induction) are checked without floating-point arithmetic, external solvers, or precomputed tables by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, comprising both the primary certificate and a zero-shared-code clean-room verifier). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Borodin and Kostochka conjectured in 1977 that every finite simple graph with maximum degree $\Delta \ge 9$ and clique number $\omega$ satisfies $\chi \le \max\{\omega, \Delta - 1\}$. Extending this bound to list coloring ($\chi_\ell$) and correspondence coloring ($\chi_{\mathrm{DP}}$, also called DP-coloring) requires substantially harder local arguments because independent sets cannot be assigned a single global color. Choi, Kierstead, and Rabern (2023) established the list-coloring version for $\Delta \ge 10^{20}$, and Dvo\v{r}\'ak, Kang, and Mik\v{s}an\'{\i}k (March 2026) proved the correspondence-coloring version for $\Delta \ge 3 \cdot 10^9$. We prove unconditionally and self-containedly that
+\[
+  \chi \;\le\; \chi_\ell \;\le\; \chi_{\mathrm{DP}} \;\le\; \max\{\omega,\; \Delta - 1\}
+\]
+holds uniformly for every finite simple graph with $\Delta \ge 473$, lowering the correspondence-coloring threshold by a factor exceeding $6.34 \times 10^6$ (and improving even the prior December 2026 ordinary-coloring threshold of $750$ for the strictly stronger correspondence parameter). The proof combines DP-valid local reductions (a six-universal-vertex obstruction, a two-outsider restriction for cliques of order $m \ge 10$, multiplicity at most $8$ at a $(\Delta - 1)$-clique, and a two-root neighborhood density bound), exterior-first disjoint endpoint scanning with known-prohibition probes on dense cliques, a sample-only greedy-obstruction eligibility criterion that bounds both sides of every neighborhood cut by a common maximum sampled degree, and an entropy permanent versus random-order greedy completion comparison certified uniformly for all $q = \Delta - 1 \ge 472$ by exact rational arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main result}\label{sec:intro}
+
+In 1977, Borodin and Kostochka~\cite{BK1977} conjectured that every finite simple graph $G$ with maximum degree $\Delta(G) \ge 9$ and clique number $\omega(G)$ satisfies $\chi(G) \le \max\{\omega(G), \Delta(G) - 1\}$. A major line of research extends Brooks-type and Borodin--Kostochka-type theorems beyond ordinary coloring $\chi(G)$ to list coloring (choosability) $\chi_\ell(G)$ and to \emph{correspondence coloring} (\emph{DP-coloring}) $\chi_{\mathrm{DP}}(G)$, introduced by Dvo\v{r}\'ak and Postle~\cite{DP2018} (see also Bernshteyn, Kostochka, and Pron~\cite{BKP2017}). Always $\chi(G) \le \chi_\ell(G) \le \chi_{\mathrm{DP}}(G)$, and the inequalities can be strict.
+
+For ordinary coloring, Reed~\cite{Reed1999} proved the Borodin--Kostochka inequality for $\Delta \ge 10^{14}$, Liu, Sun, Wang, and Zeng~\cite{LSWZ2026} reduced the threshold to $5.3 \times 10^6$, Chen~\cite{Chen2026v5} brought it to $750$, and our companion paper~\cite{Correia2026bk279} established $\Delta \ge 279$ using an inductive independent-set lifting step. In list coloring and correspondence coloring, naive independent-set degree lifting fails because different vertices cannot share a global color: coloring a maximal independent set $I$ can strip multiple colors from a vertex outside $I$ without lowering its deficit. Consequently, explicit thresholds for $\chi_\ell$ and $\chi_{\mathrm{DP}}$ have remained orders of magnitude higher: Choi, Kierstead, and Rabern~\cite{CKR2023} proved the list-coloring version for $\Delta \ge 10^{20}$, and Dvo\v{r}\'ak, Kang, and Mik\v{s}an\'{\i}k~\cite{DKM2026} proved the correspondence-coloring version for $\Delta \ge 3 \cdot 10^9$.
+
+Our main theorem establishes the correspondence-coloring (and hence list-coloring) Borodin--Kostochka inequality uniformly for every $\Delta \ge 473$, improving the $3 \cdot 10^9$ threshold by a factor of $6{,}342{,}494$.
+
+\begin{theorem}[Correspondence Borodin--Kostochka from degree $473$]\label{thm:main}
+For every integer $D \ge 473$, every finite simple graph $G$ of maximum degree at most $D$ containing no $K_D$ satisfies $\chi_{\mathrm{DP}}(G) \le D - 1$. Consequently, for every finite simple graph $G$ with maximum degree $\Delta(G) \ge 473$ and clique number $\omega(G)$,
+\[
+  \chi(G) \;\le\; \chi_\ell(G) \;\le\; \chi_{\mathrm{DP}}(G) \;\le\; \max\{\omega(G),\; \Delta(G) - 1\}.
+\]
+\end{theorem}
+
+Table~\ref{tab:history} summarizes the progression across all three coloring parameters. No theorem or lemma from~\cite{DKM2026,Chen2026v5,CKR2023,Correia2026bk279} is assumed; every structural, probabilistic, and analytic step is proved completely and self-containedly below directly for every $q = D - 1 \ge 472$.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit maximum-degree thresholds for Borodin--Kostochka across coloring parameters.}\label{tab:history}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Reference & Coloring model & Threshold $\Delta_0$ & Improvement factor \\
+\midrule
+Reed~\cite{Reed1999} & Ordinary $\chi$ & $10^{14}$ & baseline \\
+Liu, Sun, Wang, and Zeng~\cite{LSWZ2026} & Ordinary $\chi$ & $5.3 \times 10^6$ & $1.89 \times 10^7$ \\
+Chen (December 2026, v5)~\cite{Chen2026v5} & Ordinary $\chi$ & $750$ & $7{,}067$ \\
+Correia (December 2026)~\cite{Correia2026bk279} & Ordinary $\chi$ & $279$ & $2.69$ \\
+\midrule
+Choi, Kierstead, and Rabern~\cite{CKR2023} & List $\chi_\ell$ & $10^{20}$ & baseline ($\chi_\ell$) \\
+Dvo\v{r}\'ak, Kang, and Mik\v{s}an\'{\i}k~\cite{DKM2026} & Correspondence $\chi_{\mathrm{DP}}$ & $3 \cdot 10^9$ & $3.33 \times 10^{10}$ \\
+\textbf{Theorem~\ref{thm:main} (this work)} & \textbf{Correspondence $\chi_{\mathrm{DP}}$ \& list $\chi_\ell$} & \textbf{473} & $\mathbf{6.34 \times 10^6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Constants and organization}
+Throughout Sections~\ref{sec:covers}--\ref{sec:cert}, fix an arbitrary integer $D \ge 473$ and put
+\[
+  q = D - 1, \quad Q = 472, \quad s = \frac{620}{1000}, \quad A = \frac{26094}{100000}, \quad H = \frac{6872}{10000}, \quad \tau = \frac{85}{1000}.
+\]
+All terminating decimals denote exact rationals, and $\log$ denotes the natural logarithm. We follow the two-stage random framework of~\cite{DKM2026}: first sample a random subset $S \subseteq V(G)$ independently at rate $s$, then draw a uniformly random proper correspondence coloring of $G[S]$. Sections~\ref{sec:covers}--\ref{sec:density} establish all DP-valid structural reductions (six universal vertices, two outsiders, multiplicity at most $8$ at a $q$-clique, two-root neighborhood density, and unified clique representatives). Sections~\ref{sec:prob}--\ref{sec:dense} prove the probabilistic tools, the selection local lemma, exterior-first disjoint endpoint scanning, and dense-clique probe completion across all $q \ge Q$. Sections~\ref{sec:sparse}--\ref{sec:finish} introduce sample-only greedy-obstruction eligibility, the entropy permanent versus random-order completion count, the common sampled-degree bound across two neighborhood clique groups, and the reverse-marking greedy extension. Section~\ref{sec:cert} summarizes the exact zero-float verification suite.
+
+\section{Correspondence covers and local reductions}\label{sec:covers}
+
+A \emph{correspondence cover} (or \emph{DP-cover}) of a graph $G$ assigns to each vertex $v \in V(G)$ a finite list $L(v)$ of entries and to each edge $uv \in E(G)$ a matching $M_{uv}$ between $L(u)$ and $L(v)$. A \emph{proper cover coloring} chooses one entry $c(v) \in L(v)$ per vertex such that $c(u)$ and $c(v)$ are not matched in $M_{uv}$ for any edge $uv \in E(G)$; an entry $x \in L(u)$ \emph{blocks} its matched entry in $L(v)$ across $uv$ (if any). The \emph{correspondence chromatic number} $\chi_{\mathrm{DP}}(G)$ is the smallest integer $k$ such that every cover with $|L(v)| \ge k$ for all $v$ admits a proper coloring. Shortening larger lists and completing matchings to bijections only makes coloring harder, so to prove Theorem~\ref{thm:main} we assume every list has size $q$ and every edge matching $M_{uv}$ is a bijection (called \emph{transport} from $L(u)$ to $L(v)$). List coloring is the special case matching identical color names, and ordinary coloring further assumes identical lists.
+
+Fix $D \ge 473$ and suppose toward a contradiction that a counterexample exists; choose a counterexample $(G, M)$ of minimum vertex order $|V(G)|$. Every smaller $K_D$-free graph with maximum degree at most $D$ is colorable from every $q$-fold cover. Every vertex of $G$ has degree $q$ or $q + 1 = D$ (deleting a vertex of smaller degree and coloring greedily extends). After any partial coloring, delete all blocked entries from uncolored lists and consider the induced subgraph on the uncolored vertices. Call the remaining list size minus the remaining degree at $v$ its \emph{excess}; excess never decreases under further coloring, and initially every vertex has excess at least $-1$. Write $N(K) = \bigcup_{u \in K} N(u)$. For every nonempty induced subgraph $H \subseteq G$, coloring $G - V(H)$ by minimality and shortening lists leaves an uncolorable cover of $H$ with list sizes $d_H(v) - 1$ whenever these are nonnegative (in local arguments matchings need not remain perfect).
+
+We use three elementary extension rules repeatedly:
+\begin{itemize}
+\item \emph{(Greedy rule.)} A vertex of current excess $e$ having at least $1 - e$ later neighbors in a coloring order can always be colored when its turn arrives. In particular, a clique can be completed greedily if we place a vertex of excess at least $0$ second last and a vertex of positive excess last.
+\item \emph{(Saving rule.)} If $v$ has excess at least $b$, and $I \subseteq N(v)$ is an independent set whose nonempty lists satisfy $\sum_{u \in I} |L(u)| > d(v) + b$ (in the current graph), then $I$ can be colored to raise the excess guarantee at $v$ to $b + 1$: either $|L(v)| > d(v) + b$ already, or some entry in $\bigcup_{u \in I} L(u)$ blocks nothing at $v$, or two entries from distinct vertices of $I$ block the same entry at $v$; use those choices and color the rest of $I$ arbitrarily.
+\item \emph{(Positive-root rule.)} In any connected graph where every vertex has nonnegative excess and one root has positive excess, ordering vertices by nonincreasing distance from the root colors the graph greedily.
+\end{itemize}
+
+\begin{lemma}[Six universal vertices]\label{lem:six-univ}
+In any induced subgraph of $G$ containing at least six universal vertices, all missing edges are incident with a single vertex (possibly there are no missing edges).
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that the complement (missing-edge graph) has no universal vertex covering all its edges; then it contains either a triangle or two disjoint edges. Taking the induced subgraph on six universal vertices $U_6$ together with either an independent triple $\{a, b, c\}$ (missing triangle) or the four endpoints of two disjoint missing edges (whose induced subgraph is $2K_2$, $P_4$, or $C_4$ if no missing triangle exists), we color it from degree-minus-one lists.
+
+\emph{Independent triple $\{a, b, c\}$.} Universal lists have size $7$ and $\{a, b, c\}$ lists have size $5$. Each universal vertex has at least $2$ entries blocking nothing at $a$; color two universals compatibly with such entries, raising $a$'s excess to $+1$. Now $b, c$ each retain at least $5 - 2 = 3$ entries and $2 \cdot 3 > 5$, so the saving rule at a third universal $w$ raises $w$'s excess to $0$. Finish the remaining three universals, then $w$, then $a$.
+
+\emph{Induced $P_4$ or $2K_2$.} Pick a vertex $a$ of degree at most $1$ in the $4$-vertex graph together with two nonadjacent vertices $b, c$ among the remaining three (say the fourth vertex is $d$). Universal lists have size $8$ and $a, b, c$ have lists at least $6$. Color two universals compatibly blocking nothing at $a$ (excess $+1$ at $a$), use $b, c$ (lists $\ge 4$, $2 \cdot 4 > 6$) for a saving at a third universal $w$, color $d$ (which sees the remaining universals and $w$), then the remaining universals, $w$, and $a$.
+
+\emph{Induced $C_4 = (a, b, c, d)$.} Universal lists have size $8$ and cycle lists have size $7$. Each universal has at least one entry blocking nothing at each cycle vertex. If two universals can make compatible choices blocking nothing at the same cycle vertex $a$, color them (excess $+1$ at $a$), use the nonadjacent cycle neighbors $b, d$ of $a$ (lists $\ge 5$, $2 \cdot 5 > 6$) to save at a third universal $w$, color $c$, the remaining universals, $w$, and $a$. Otherwise, for each $v \in \{a, b, c, d\}$, pick one entry at each universal blocking nothing at $v$; by assumption these six entries are pairwise matched across $U_6$. Relabel universal lists consistently by transport along the star from one universal $u_1 \in U_6$ (completing $u_1$'s matchings arbitrarily). Then for each $v \in \{a, b, c, d\}$, its six entries share a constant label $\ell(v)$, matched to itself across every edge of $U_6$. Let $S = \{\ell(a), \ell(b), \ell(c), \ell(d)\}$ ($1 \le |S| \le 4$ distinct labels). Assign each distinct label of $S$ once to $|S|$ distinct universals (pairwise compatible since each label in $S$ matches itself across every universal edge), and color $5 - |S|$ additional universals greedily, leaving one universal $u^*$ and the $4$-cycle. Now $u^*$ retains at least $8 - 5 = 3$ entries, and every cycle vertex $v$ retains at least $7 - 4 = 3$ entries (since $\ell(v) \in S$ was used on one of the five colored universals and blocked nothing at $v$).
+
+Finally, this wheel $W_4$ is always colorable from lists of size $3$: shorten lists to $3$, complete matchings, label the path $abcd$ along the rim so path edges match identical names $\{1, 2, 3\}$, and permute names so $1$ at $a$ is compatible with $2$ at $d$. Choose a color at the hub $u^*$ leaving $\{1, 2\}$ available at $a$. If any rim edge now has an unmatched available entry, assign it and finish the remaining path by the positive-root rule; otherwise all rim matchings on the remaining $2$-lists are perfect, so $a, b, c, d$ all keep $\{1, 2\}$ and $1, 2, 1, 2$ properly colors the rim.
+\end{proof}
+
+\begin{lemma}[DP two-outsider clique restriction]\label{lem:two-outsiders}
+Let $C$ be a clique of order $m \ge 10$ in $G$. Suppose distinct vertices $x, y \in V(G) \setminus C$ each have at least four neighbors in $C$, neither is complete to $C$, and $N_C(x) \cap N_C(y) \ne \emptyset$. Then $xy \in E(G)$ and $x, y$ miss the exact same single vertex of $C$. In particular, $C \cup \{x, y\}$ contains a clique of order $m + 1$ containing $N_C(x) \cap N_C(y)$.
+\end{lemma}
+
+\begin{proof}
+Take degree-minus-one lists on $C \cup \{x, y\}$, and fix a common neighbor $c \in N_C(x) \cap N_C(y)$. If each of $x, y$ misses at most two vertices of $C$, then $C \cup \{x, y\}$ has at least $m - 4 \ge 6$ universal vertices, so Lemma~\ref{lem:six-univ} forces all missing edges to share an endpoint, giving the asserted conclusion.
+
+Suppose otherwise that $x$ misses at least $3$ vertices and sees at least $5$ vertices of $C$. Pick $u \in C \setminus N_C(y)$ (list size $\ge m - 2$). Since $|L(y)| + |L(u)| \ge 3 + (m - 2) > m = d(c) - 1$, color $y, u$ by the saving rule to give $c$ excess at least $0$. Let $h$ be the number of remaining neighbors of $x$ in $C$; then $4 \le h \le m - 3$. Shorten $x$'s remaining list to $h - 1$. Every remaining neighbor of $x$ in $C$ has list size at least $m - 2 \ge h + 1$, so two neighbors of $x$ in $C \setminus \{c\}$ can make compatible choices blocking nothing at $x$, giving $x$ excess $+1$. Reserve one further neighbor $z$ of $x$ in $C \setminus \{c\}$ to precede $c, x$, color all other remaining vertices of $C$ greedily (each sees $z, c$), then color $z$ (sees $c, x$), $c$ (excess $\ge 0$, sees $x$), and $x$ (excess $+1$).
+
+If both $x$ and $y$ see exactly $4$ vertices of $C$, pick $u \in C \setminus (N_C(x) \cup N_C(y))$ (exists since $m \ge 10 > 8$); the exact same argument applies with $h = 4$. The remaining case (up to swapping $x, y$) has $|N_C(x)| = 4$ and $|C \setminus N_C(y)| \le 2$. If some $u \in C$ is missed by both, proceed as above. Otherwise pick $u \in N_C(x) \setminus N_C(y)$ (list size $m - 1$). Restrict $u$ to entries blocking nothing at $x$, leaving at least $(m - 1) - 4 = m - 5$ entries; since $|L(y)| \ge m - 3$ and $(m - 5) + (m - 3) > m$ ($m \ge 10$), color $y, u$ to save at $c$ (excess $\ge 0$ at $c$, excess $\ge 0$ at $x$, and $3$ remaining neighbors of $x$ in $C$). Shorten $x$'s list to $3$ if needed, color one neighbor of $x$ other than $c$ with an entry blocking nothing at $x$ (excess $+1$ at $x$), reserve the last neighbor of $x$ other than $c$ just before $c, x$, and finish greedily.
+\end{proof}
+
+\section{Multiplicity bound at a \texorpdfstring{$q$}{q}-clique}\label{sec:qclique}
+
+\begin{proposition}[Outsider multiplicity at a $q$-clique]\label{prop:mult8}
+Every outsider $x$ of a $q$-clique $C$ in $G$ satisfies $|N(x) \cap C| \le 8$.
+\end{proposition}
+
+\begin{proof}
+Call two vertices \emph{partners} if they share a common $(D - 2)$-clique (partners are nonadjacent since $G$ is $K_D$-free). Every vertex $v$ has at most one partner: if $u_1, u_2$ were distinct partners with $(D - 2)$-cliques $K_1, K_2 \subseteq N(v)$, then $|K_1 \cap K_2| \ge D - 4 \ge 6$ vertices would be universal in $K_1 \cup K_2 \cup \{v, u_1, u_2\}$, so Lemma~\ref{lem:six-univ} would force all missing edges to meet $v$ (as $v$ misses $u_1, u_2$), making $K_1 \cup \{u_1, u_2\}$ a $K_D$, impossible. Moreover, adding two disjoint nonedges between nonpartners (even after deleting vertices, using the original partner relation) creates no $K_D$: a newly created $K_D$ using both edges would contain $D - 4 \ge 6$ universal vertices and two disjoint missing edges in $G$, contradicting Lemma~\ref{lem:six-univ}.
+
+Now suppose toward a contradiction that an outsider $x$ sees $r \ge 9$ vertices $U = N(x) \cap C$ of a $q$-clique $C$, and pick $u \in C \setminus U$. Color $G - (C \cup \{x\})$ by minimality. Each $i \in U$ is either \emph{low} ($d_G(i) = q$, no other external neighbor) or has a unique other external neighbor $y_i$ blocking a color $b_i \in L(i)$. Call $i, j \in U$ of the second kind a \emph{discrepancy} if $b_i, b_j$ are not matched across $ij$ (so $j$ can choose the entry matched to $b_i$, saving at $i$, and vice versa).
+
+\emph{Claim 1: Neither two low vertices nor two disjoint discrepancies can occur in $U$.} If $i, j \in U$ are low, color $x, u$ by the saving rule (list sum $\ge (r - 1) + (q - 2) > q$) to give $i$ excess $+1$, and finish $C$ greedily with $j, i$ last. For two disjoint discrepancies $\{i_1, j_1\}$ and $\{i_2, j_2\}$, each orientation designates a witness choosing the entry saving at its partner. If witnesses can be colored compatibly across the two pairs, two vertices of $U$ get excess $\ge 0$; otherwise both witness choices of $\{i_1, j_1\}$ conflict with both witness choices of $\{i_2, j_2\}$, so coloring BOTH $i_1, j_1$ with their witness choices (compatible by the discrepancy) blocks the exact same entry at each of $i_2, j_2$, again leaving two vertices of excess $\ge 0$. In either case $x, u$ retain at least $r - 3$ and $q - 4$ choices ($(r - 3) + (q - 4) > q - 2$), saving at one of the two nonnegative-excess vertices to finish greedily.
+
+\emph{Claim 2 (Clique flexibility):} In any cover-colorable clique of order $k \ge 6$ with list sizes at least $k - 1$, there exist three distinct vertices such that two can be colored compatibly leaving the third vertex $w$ with at least $k - 2$ entries (enough to finish last). Indeed, if some vertex has list size $\ge k$, pick it as $w$ and color two others greedily; if some edge has an unmatched entry, use it and take the opposite endpoint as $w$; otherwise all lists have size $k - 1$ with perfect matchings, so transporting all lists to any $w$, any proper coloring must repeat a label on two vertices distinct from $w$, giving the two choices.
+
+\emph{Step 1: $r < 64$.} Suppose $r \ge 64$. By Lemma~\ref{lem:two-outsiders} on the $q$-clique $C$ ($K_D$-free), each $y_i$ sees at most $3$ vertices of $C$, so $Y = \{y_i : i \in U\}$ has at least $\floor{(64 - 1)/3} = 21$ distinct vertices (at most one low vertex). Pick one index $i(y) \in U$ per $y \in Y$. Form an auxiliary graph on $Y$ joining $y, y'$ if they are adjacent in $G$ or partners in $G$. Its complement cannot contain two disjoint edges: otherwise delete $C \cup \{x\}$, add both edges (legal since degrees drop and no $K_D$ is created), endow each added edge $y y'$ with the matching transported along the path $y - i(y) - i(y') - y'$, and color by minimality, forcing two disjoint discrepancies in $U$, contradicting Claim 1. Deleting the at most $2$ endpoints of a maximal matching in the complement leaves an auxiliary clique of size at least $19$. Since partnerships form a matching, $Y$ contains an actual clique $Y_6$ of size at least $\ceil{19/2} \ge 6$ in $G$. In any coloring of $G - (C \cup \{x\})$, uncolor $Y_6$ (lists $\ge 5$ since each sees $C$), apply Claim 2 to color two vertices of $Y_6$ leaving $w \in Y_6$ with $\ge 4$ entries, then color two of the remaining three vertices of $Y_6 \setminus \{w\}$ to force discrepancies against two fixed distinct vertices of $Y \setminus Y_6$ (each avoidance forbids at most $1$ entry, with $\ge 3$ and $\ge 2$ choices), and finish $Y_6$ with $w$ last, contradicting Claim 1. Thus $r < 64$, and in particular no vertex in $G$ has a partner (since a partner sees $D - 2 \ge 64$ vertices of a $q$-clique).
+
+\emph{Step 2: $r \le 8$.} Now $9 \le r < 64$, leaving $q - r \ge 409$ missed vertices in $C \setminus U$. We rule out even a single low vertex or a single discrepancy. Suppose $i \in U$ has excess $\ge 0$ (either low, or after coloring its discrepancy witness), and pick another remaining $j \in U$. Now $x$ has at least $r - 2 \ge 7$ entries, while each missed vertex $a \in C \setminus U$ lost at most $3$ entries (at most $2$ external neighbors plus possibly the witness). For each choice $\alpha \in L(x)$, transporting $\alpha$ to $a$ via $i$ and via $j$ fails to land in $L(a)$ for at most $6$ choices of $\alpha$, so at least one choice of $\alpha$ keeps both transports available at $a$. By averaging over the $q - r > 14$ missed vertices, some $\alpha \in L(x)$ keeps both transports available at two distinct missed vertices $a, b \in C \setminus U$. Assign $\alpha$ to $x$. If the two transports at $a$ coincide, color $a$ with that entry to save at both $i$ and $j$ (excess $+1$ at $i$, $\ge 0$ at $j$, finish greedily). Otherwise try coloring $a$ with the $i$-transport and $b$ with the $j$-transport; if they conflict across $ab$, then the $j$-transport at $a$ and $j$-transport at $b$ are compatible (matching is a bijection!) and give two savings at $j$ (excess $+1$ at $j$, $\ge 0$ at $i$, finish greedily).
+
+Hence every vertex of $U$ has a second external neighbor $y_i$, and no coloring of $G - (C \cup \{x\})$ has any discrepancy. Because no partners exist, any nonedge in $Y$ can be added with its transported matching to force a discrepancy, so $Y$ is a clique of size $|Y| \ge \ceil{9/3} = 3$. If some $y \in Y$ has multiplicity $3$ on $U$, uncoloring $y$ leaves at least $2$ entries, allowing it to force a discrepancy against another $y' \in Y$. If the maximum multiplicity is $2$, then $|Y| \ge 5$; fix $y_0 \in Y$ distinct from a multiplicity-$2$ vertex $w \in Y$, uncolor $Y \setminus \{y_0\}$ ($k \ge 4$ vertices with lists $\ge k - 1$ and $|L(w)| \ge k$), color a vertex other than $w$ to force a discrepancy with $y_0$, and finish greedily with $w$ last. Finally, if all multiplicities are $1$, then $|Y| = r \ge 9 \ge 6$; uncolor $Y$, apply Claim 2, force a discrepancy between another vertex of $Y \setminus \{w\}$ and the first colored vertex, and finish with $w$ last. This contradiction proves $r \le 8$.
+\end{proof}
+
+\section{Two-root local density and unified clique representatives}\label{sec:density}
+
+\subsection{Two-root neighborhood density}\label{subsec:tworoot}
+
+\begin{lemma}[Two-root neighborhood density]\label{lem:density}
+Let $v \in V(G)$ and let $B$ be an induced subgraph on $b$ vertices of $N(v)$ with clique number $a \le a_0$ ($a_0 > 0$). Then $2|E(B)| \le b \max(32, 2a + 12)$, and moreover
+\begin{equation}\label{eq:density}
+  2|E(B)| \;\le\; b\, C, \qquad C \;=\; \max\Bigl\{32,\; \sqrt{225 + 16b} - 3,\; a_0 - 3 + \frac{4b}{a_0}\Bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix an integer $a \ge \omega(B)$ and put $c = \max(16, a + 6)$. We first prove $|E(B)| \le c(b - 8)$ for all $b \ge 16$ (which implies $2|E(B)| \le 2cb = b\max(32, 2a + 12)$, trivial for $b < 16$). Suppose a smallest counterexample $B$ exists with $b \ge 16$ and $|E(B)| > c(b - 8)$. Then $b \ge 17$ (since $\binom{16}{2} = 120 \le 128 \le 8c$), and $\delta(B) \ge c + 1$ by deleting a minimum-degree vertex. Moreover, $B$ remains connected after deleting any set $S_0$ of at most $8$ vertices: if $B - S_0$ separated into $B_1', B_2'$, then each side $B_i = B_i' \cup S_0$ has order at least $\delta(B) + 1 \ge 18$ (as any vertex in $B_i'$ has all its $\ge c + 1 \ge 17$ neighbors inside $B_i$), so minimality on both sides yields $|E(B)| \le |E(B_1)| + |E(B_2)| \le c(|B_1| - 8) + c(|B_2| - 8) = c(b + |S_0| - 16) \le c(b - 8)$, a contradiction.
+
+Take degree-minus-one lists on $B \cup \{v\}$ (each $u \in V(B)$ has initial list size $d_B(u)$). Choose two vertices $r_1, r_2 \in V(B)$ of smallest degrees in $B$ ($d_B(r_1) \le d_B(r_2) \le d_B(u)$ for all $u \in V(B) \setminus \{r_1, r_2\}$). Give $r_1$ two savings, then $r_2$ two savings, each time coloring two nonadjacent neighbors in $B \setminus \{r_1, r_2\}$. At any of the four steps (target $r \in \{r_1, r_2\}$ of degree $d = d_B(r) \ge c + 1 \ge 17$), at most $6$ vertices have been colored and the other root is excluded, leaving at least $d - 7 \ge a$ available neighbors of $r$ in $B$; two must be nonadjacent (else they together with $r$ form a clique of order at least $a + 1$). Each of these two neighbors started with list size at least $d$ (by choice of $r_1, r_2$) and retains at least $d - 6$ entries, so their list sum is at least $2(d - 6) > d + 1$ ($d \ge 17$), strictly exceeding the current degree plus guarantee ($d_{\mathrm{curr}}(r) + b \le (d + 1) + 0 = d + 1$) for both saving applications (from $-1$ to $0$, then $0$ to $+1$). Thus both $r_1$ and $r_2$ reach excess at least $+1$. Since at most $8$ vertices were colored, the remaining uncolored subgraph of $B$ is connected; color its nonroot vertices in nonincreasing distance from $\{r_1, r_2\}$ (each sees a later neighbor in $B$ plus $v$, hence two later neighbors), then color $v$ (sees both $r_1, r_2$), then $r_1$ and $r_2$ (each has excess $\ge +1$, so even if $r_1 r_2 \in E(B)$ both color cleanly). This contradicts minimality and proves $2|E(B)| \le b\max(32, 2a + 12)$.
+
+For~\eqref{eq:density}, keep $C, b, a_0$ fixed and repeatedly peel a maximum clique of the remaining graph. As soon as the remaining clique number $h$ satisfies $2h + 12 \le C$, the first bound charges at most $C$ per remaining vertex. While $h > (C - 12)/2 \ge 10$, applying Lemma~\ref{lem:two-outsiders} to a maximum $h$-clique together with $v$ shows that at most one remaining vertex sees at least $3$ members of that clique, so at most $h + 2(b - h)$ edges join the clique to the remainder. Removing the clique removes twice-edge count at most $h(h - 1) + 2(h + 2(b - h)) = h(h - 3 + 4b/h)$. By convexity of $t - 3 + 4b/t$ on $[(C - 12)/2, a_0]$, its maximum is attained at the endpoints: at $t = a_0$ it is $\le C$ by definition, and at $t = (C - 12)/2$ we have $t - 3 + 4b/t \le 2t + 12 = C \iff t^2 + 15t \ge 4b \iff C \ge \sqrt{225 + 16b} - 3$. Summing over all removed cliques proves~\eqref{eq:density}.
+\end{proof}
+
+\subsection{Unified representatives and cut bound}\label{subsec:reps}
+
+Process all inclusion-maximal cliques of $G$ of order at least $\tau q$ in nonincreasing order of size (fixed arbitrary tie-breaking), retaining a clique unless it meets an earlier retained clique in at least $4$ vertices. Call retained cliques \emph{representatives}. By induction in processing order (using Lemma~\ref{lem:two-outsiders} and maximality, since $|K| - 2 \ge \tau q - 2 \ge 10 > 4$):
+\begin{enumerate}
+\item Every representative $K$ has no two outsiders each seeing at least $4$ members of $K$ and sharing a neighbor in $K$.
+\item Every skipped clique lies inside some representative plus at most one vertex.
+\end{enumerate}
+
+Call a representative $K$ \emph{dense} if $|K| \ge Hq$ and \emph{medium} otherwise. Any two intersecting dense cliques share at least $2Hq - (q + 2) \ge 4$ vertices, so dense cliques are pairwise vertex-disjoint. Every vertex $v \in V(G)$ belongs to at most $37$ representatives: $38$ representatives through $v$ would yield $38$ subsets of $N(v)$, trimmed to common size $l = \ceil{\tau q - 1}$, with pairwise intersections at most $2$; padding their incidence counts $b_i$ on $N(v)$ to $q + 1$ entries gives $(38l)^2/(q + 1) \le \sum b_i^2 \le 38(l + 74)$, contradicting $38(\tau - 1/Q)^2 > (1 + 1/Q)(\tau + 74/Q)$.
+
+For any representative $K$, call an outsider \emph{light} for $K$ if its multiplicity $|N(x) \cap K| \le 3$, and \emph{heavy} otherwise. Heavy outsiders have pairwise disjoint neighborhoods in $K$. Whenever an outsider $v$ satisfies $|N(v) \cap K| \ge \tau q$, call $N(v) \cap K$ a \emph{part} of $K$; the parts of a fixed $K$ are pairwise disjoint.
+
+\begin{lemma}[Neighborhood cut bound]\label{lem:cut}
+For any vertex $v$, representative $K$, subset $W \subseteq K \cap N(v)$ with $|W| \ge \tau q$, and $Z \subseteq N(v) \setminus K$,
+\begin{equation}\label{eq:cut}
+  |E(W, Z)| \;\le\; |W| + 2|Z|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $v \in K$, every light vertex in $Z$ sees at most $2$ vertices of $W$ (since it sees $v \in K \setminus W$), and at most one vertex in $Z$ is heavy (since all vertices of $Z$ share the neighbor $v \in K$). If $v \notin K$, every vertex $z \in Z$ meeting $W$ is light for $K$ (sharing a neighbor with the heavy vertex $v$) and thus not complete to $W$; two vertices of $Z$ seeing at least $3$ of $W$ would be outsiders seeing at least $4$ of the clique $W \cup \{v\}$ (order $> 12$) and sharing $v$, so Lemma~\ref{lem:two-outsiders} would force both to miss only one vertex of $W \cup \{v\}$, contradicting lightness. Hence at most one vertex of $Z$ sees $\ge 3$ of $W$, yielding~\eqref{eq:cut}.
+\end{proof}
+
+For every dense clique $K$ of order $m = q + 1 - p$ ($1 \le p \le 0.315q$), put $\ell_i = 1$ if $d_G(i) = q$ (low) and $\ell_i = 0$ if $d_G(i) = D$. For $p \ge 2$, fix $p - \ell_i$ light neighbors of $i$ outside $K$ (at most one external neighbor of $i$ is heavy). For $p = 1$, fix all $2 - \ell_i$ external neighbors of $i$ (multiplicity at most $8$ by Proposition~\ref{prop:mult8}, at most one heavy). Call these fixed external neighbors the \emph{endpoints} of $i$.
+
+\section{Probabilistic tools and exact tail bounds}\label{sec:prob}
+
+All experiments below live on finite probability spaces. We summarize four self-contained inequalities.
+
+\begin{lemma}[Conditional LLL, bounded differences, triple-use H\"older, and binomial tails]\label{lem:prob}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Conditional Lov\'asz local lemma~\cite{EL1975}.)} On a symmetric dependency graph of bad events $(E_i)$, if conditioning on the absence of any subset of non-neighbors leaves $\PP(E_i) \le p_i$ and weights $x_i \in (0, 1)$ satisfy $p_i \le x_i \prod_{j \sim i} (1 - x_j)$, then $\PP(\bigcap \overline{E_i}) > 0$. Joining events whose supports intersect works both for independent variables and for a uniform proper cover coloring of an induced graph provided each $p_i$ holds uniformly over every feasible coloring outside $\mathrm{supp}(E_i)$ (freezing additional variables inside $\mathrm{supp}(E_i)$ when uniform). If activities touching any single variable sum to at most $0.999 c / q$ and each $x_j \le 0.001$, then $\prod_{j \sim i}(1 - x_j) \ge \exp(-c |X_i| / q)$.
+\item \emph{(Bounded differences.)} For independent variables with coordinate-wise changes bounded by $c_i$, either one-sided tail at distance $t > 0$ from the mean is at most $\exp(-2t^2 / \sum c_i^2)$.
+\item \emph{(Triple-use product and adaptive point bounds.)} For nonnegative factors $f_i$ of independent variables, each variable appearing in at most three factors,
+\begin{equation}\label{eq:holder3}
+  \EE\prod_i f_i \;\le\; \prod_i (\EE[f_i^3])^{1/3}.
+\end{equation}
+If instead variables have dependent joint law whose every full conditional point probability is at most $1/(Aq)$, then~\eqref{eq:holder3} holds with each $\EE[f_i^3]$ replaced by the adaptive supremum over sequential draws with point probability at most $1/(Aq)$. In particular, requiring $j$ specified draws to hit distinct elements in a target set of size $b$ (under fixed bijections) has adaptive probability at most
+\begin{equation}\label{eq:adaptive}
+  \prod_{h = 0}^{j - 1} \min\Bigl\{1,\; \frac{(b - h)_+}{Aq}\Bigr\}.
+\end{equation}
+\item \emph{(Stirling trapezoid and tilted binomial tails.)} For every integer $b \ge 1$, $C_b := \log(b!) - (b + \tfrac{1}{2})\log b + b$ satisfies $\frac{5}{6} \le C_b \le 1$, and for $1 < a \le q$, $0 \le C_a - C_q \le \frac{1}{12(a - 1)}$. For $\Bin(m, s)$ and $I(x) = x\log(x/s) + (1 - x)\log((1 - x)/(1 - s))$, the outward tail from $mx$ ($x > s$ upper, $x < s$ lower) has probability at most
+\[
+  e^{-m I(x)} \min\!\left\{1,\; P_{\max} \cdot \begin{cases} x(1 - s)/(x - s), & x > s, \\ s(1 - x)/(s - x), & x < s, \end{cases}\right\}, \qquad P_{\max} \le \frac{0.514}{\sqrt{m z(1 - z)}},
+\]
+where $z = \floor{(m + 1) x}/m$ (valid on any interior interval $[x_1, x_2]$ using $\min z(1 - z)$ on $[x_1 - 1/m_0, x_2 + 1/m_0]$ and $m \ge m_0$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Standard induction on the size of a conditioning set of absent events; integrating $(1 - t)^{-1} \le (1 - 0.001)^{-1}$ gives $\prod(1 - x_j) \ge \exp(-c |X_i|/q)$. (2) Martingale exponential moment bound $\EE[e^{\lambda \Delta_i} \mid \mathcal{F}_{i - 1}] \le e^{\lambda^2 c_i^2 / 8}$ optimized at $\lambda = 4t/\sum c_i^2$. (3) Eliminate variables one by one via AM--GM on cubes (appending ones if fewer than three factors touch the variable); for dependent variables, integrate the last variable conditionally using the supremum over laws with point mass $\le 1/(Aq)$ and induct backwards on the finite coordinate list. (4) Trapezoid approximation to $\int_1^b \log t\,dt$ has per-interval error in $[0, 1/(12j^2)]$, summing to $\le 1/6$; exponential tilting by $\left(\frac{s(1 - x)}{x(1 - s)}\right)^{j - mx}$ yields the geometric-series prefactor with $e^{-2/3} < 0.514$ for $P_{\max}$ at the mode $mz$.
+\end{proof}
+
+\section{The random vertex sample \texorpdfstring{$S$}{S}}\label{sec:sample}
+
+Include each vertex of $G$ in $S$ independently with probability $s = 0.620$, and write $k_i = |S \cap N(i)|$. Put $V = 0.500$, $U = 0.738$, $r_{\mathrm{d}} = 0.105$, $r_{\mathrm{m}} = 0.113$, and $E = 43.5$. We require $S$ to satisfy:
+\begin{enumerate}
+\item At every vertex $i \in V(G)$,
+\begin{equation}\label{eq:deg-sample}
+  V q \;\le\; k_i \;\le\; U q.
+\end{equation}
+\item On every representative $K$ with $x = |K|/q$ and $y = |S \cap K|/q$,
+\begin{equation}\label{eq:clique-sample}
+  y \;\le\; s x + r \sqrt{x}, \qquad r = \begin{cases} r_{\mathrm{d}} = 0.105 & (K\text{ dense}), \\ r_{\mathrm{m}} = 0.113 & (K\text{ medium}). \end{cases}
+\end{equation}
+\item Every part of every representative contains at least $2$ vertices outside $S$.
+\item \emph{(Medium-clique comparison tests.)} For each medium clique $K$, write $u = x - y$ and $d = 1 - x + 2/q$. For $i \in K$, let $L_i$ count its light neighbors outside $K$, $X_i$ count those in $S$, and $D_i^* = (X_i - s L_i)/q$. Note that
+\[
+  k_i / q \;\le\; y + s(1 - x) + s/q + D_i^* \quad (i \in S \cap K), \qquad
+  k_i / q \;\ge\; y + s(1 - x) + D_i^* \quad (i \in K \setminus S)
+\]
+(for $i \in S \cap K$, internal sampled count is $yq - 1$, and adding either $1$ nonlight neighbor with $L_i \le q + 1 - |K|$ or $0$ nonlight with $L_i \le q + 2 - |K|$ yields additive error $\le \max(1 - s, 2s - 1) \le s$; for $i \in K \setminus S$, at least $q - |K|$ light neighbors exist). Conditional on $S \cap K$, whenever $uq \ge 2$, let $J$ range over all $(|K \setminus S| - 1)$-subsets of $K \setminus S$ and put $B_J = -\frac{1}{|J|}\sum_{j \in J} D_j^*$; require
+\begin{equation}\label{eq:BJ}
+  B_J \;\le\; r_0(x, u, q) \;:=\; \sqrt{\frac{3 E d}{2 Q^2 (u - 1/q)}}.
+\end{equation}
+Furthermore, for $W_0$ equal to $S \cap K$ or the sampled vertices of any single part of $K$ ($b = |W_0|/q$), and for every $h \in \{0, 1, 2, 3\}$ with $w = b - h/q \ge \tau$, require
+\begin{equation}\label{eq:med-comp}
+  \frac{\sum_{i \in W_0} (D_i^*)_+}{w q} + (B_J)_+ \;\le\; \frac{b}{4w}\sqrt{\frac{d}{q}} + \sqrt{\frac{3 E d}{2 Q^2}\left(\frac{b}{w^2} + \frac{1}{u - 1/q}\right)}.
+\end{equation}
+\item The dense-clique endpoint requirements of Section~\ref{subsec:dense-sel}.
+\end{enumerate}
+
+Let us verify the selection local lemma. Conditional on $S \cap K$, $\EE[(D_i^*)_+] \le \frac{1}{4}\sqrt{d/q}$ (half the mean absolute value bounded by variance, $L_i \le dq$), and each light exterior variable appears in at most $3$ terms so its squared change is at most $3$ times the sum of individual squared bounds, giving total squared change at most $\frac{3d}{q^2}\left(\frac{b}{w^2} + \frac{1}{u - 1/q}\right)$. Testing~\eqref{eq:med-comp} with $B_J$ and with $0$ separately yields at most $(1 + 2 \cdot 4 \cdot 10) q = 81 q$ tests per medium clique (at most $1 + H/\tau < 10$ choices of $W_0$ and $\le q$ choices of $J$), each failing with probability at most $\exp(-E (q/Q)^2)$ by Lemma~\ref{lem:prob}(2).
+
+Assign selection LLL activities: $1/(22q^2)$ for~\eqref{eq:deg-sample} per vertex (support $N(v)$); $1/(300q)$ for~\eqref{eq:clique-sample} per dense clique (support $K$); $1/(8000q)$ for~\eqref{eq:clique-sample} per medium clique (support $K$); $1/(10000q)$ per part (support = part); $1/(5000q^2)$ for~\eqref{eq:BJ}--\eqref{eq:med-comp} per medium clique (support $K \cup N(K)$, size $\le 0.254 q^2$); and $1/(30q^2)$ per dense clique for Section~\ref{subsec:dense-sel} (support $K \cup \text{endpoints}$). Since every vertex belongs to at most $37$ representatives and dense cliques are disjoint, with $\kappa = 1 + 1/Q$ the activity load per variable times $q$ is at most
+\[
+  \frac{\kappa}{22} + \frac{1}{300} + \frac{37}{8000} + \frac{37}{10000} + \frac{37\kappa}{5000} + \frac{\kappa}{30} \;<\; 0.999\, c_s, \qquad c_s = 0.099.
+\]
+In \texttt{setup\_checks.py}, every row beats its activity times $\exp(-c_s |X|/q)$ at $Q = 472$, and every exponent scales monotonically for all $q \ge Q$ (for~\eqref{eq:clique-sample}, $x I(s + r/\sqrt{x}) = r^2 I(t)/(t - s)^2$ increases in $t \in (s, 1)$ because $I''(t) = 1/(t(1 - t))$ increases, checked across $1$ dense band and $152$ medium bands of width $0.004$; for parts, $s^j(1 + j(1 - s)/s)$ decreases for $j \ge \tau q$; for~\eqref{eq:BJ}--\eqref{eq:med-comp}, $E > \log(81 \cdot 5000 Q^3) + 0.254 c_s Q$). Together with Section~\ref{subsec:dense-sel}, Lemma~\ref{lem:prob}(1) yields a successful sample $S$, which we fix henceforth.
+
+\section{Dense-clique endpoint scanning and probe completion}\label{sec:dense}
+
+For a dense clique $K$ of order $m = q + 1 - p$, keep $K \setminus S$ (size $n_K$) uncolored until $K$ is processed. Call an unsampled vertex $i \in K \setminus S$ a \emph{center} when testing its endpoints and a \emph{probe} when using it to save at a center. The \emph{score} $r_i$ at $i$ is $\ell_i$ plus the number of its sampled endpoints used in the test (maximum $2$ at $p = 1$, $p$ for $p \ge 2$; scores may be shortened by dropping endpoints while retaining $\ell_i$).
+
+\subsection{Exterior-first disjoint endpoint selection}\label{subsec:dense-sel}
+
+\emph{Small deficits ($1 \le p \le 19$).} Put $r = \max(2, \floor{p/2})$ and take the center counts $k(p)$ from Section~\ref{subsec:dense-prob}:
+\[
+  (k(1), \dots, k(19)) \;=\; (6, 11, 14, 17, 20, 11, 13, 9, 10, 9, 9, 8, 9, 8, 8, 8, 8, 8, 8).
+\]
+Require $k$ unsampled centers with scores shortened to $r$ whose chosen sets of sampled endpoints are \emph{pairwise disjoint}. At $p = 1$, also require at least $48$ unsampled members of $K$ that are either low ($\ell_i = 1$) or have a pre-designated light endpoint in $S$ (possible by Section~\ref{sec:density}). The selection budget is $L_s(p, q) = \log(30 q^2) + c_s(p + 2)$.
+
+To bound selection failure, expose $S \setminus K$ first. Let $B$ count members of $K$ reaching score $r$ before revealing $S \cap K$, fixing a shortening of size $r - \ell_i$ at each. Scan these $B$ members in fixed order, revealing $S \cap K$ sequentially: accept each unsampled member and skip all remaining members whose shortened endpoints intersect its own, stopping at $k$ acceptances. Each acceptance causes at most $b = 2r$ skips for $p \ge 2$ (each light endpoint has multiplicity $\le 3$) and at most $b = 9$ skips for $p = 1$ (multiplicities $\le 8$ and $\le 3$). On failure, at least $L = B - b(k - 1)$ independent trials with acceptance probability $1 - s$ occurred with at most $k - 1$ acceptances. Hence for any $t \in (0, 1)$ and $z = s + (1 - s) t$, Markov's inequality on $t^X$ ($X \sim \Bin(L, 1 - s)$) yields conditional failure probability at most
+\begin{equation}\label{eq:scan}
+  t^{-(k - 1)} z^{B - b(k - 1)}.
+\end{equation}
+For $p \ge 2$, each member qualifies before the scan with probability at least $\pi = \PP(\Bin(p, s) \ge r)$, so Lemma~\ref{lem:prob}(3) gives $\EE[z^B] \le (1 - \pi(1 - z^3))^{m/3}$ (using $t = 3/10$ at $p = 2$, $1/5$ for $p \ge 3$).
+
+At $p = 1$ ($k = 6$, $t = 2/5$), we tighten~\eqref{eq:scan} by a factor $1/3$: \texttt{dense.py} checks $3 t^5 \sum_{j = 0}^{\min(5, L)} \binom{L}{j} (1 - s)^j s^{L - j} \le z^L$ for $0 \le L \le 40$, after which increasing $L$ by $1$ multiplies each summand by at most $\frac{41}{36} s < z$ (and $3t^5 < 1$ handles $L < 0$). For $\EE[z^B]$, put $l = 1 - s + s z^3$; replacing any automatic unit by a fresh independent light trial only lowers $B$. Conditioning on all heavy endpoints (multiplicity $\ge 4$), applying Lemma~\ref{lem:prob}(3) to light endpoints, and averaging independent heavy endpoints shows that a group of $i \le 8$ centers sharing a heavy endpoint contributes at most $1 - s + s l^{i/3} \le (1 - s + s l^{8/3})^{i/8}$ (by Jensen's inequality on the concave function $a \mapsto a^{i/8}$), while a singleton without a heavy endpoint contributes $(1 - s + s l)^{1/3} \le (1 - s + s l^{8/3})^{1/8}$ (concavity of $a^{3/8}$ then cube root). Since group sizes sum to $m = q$,
+\begin{equation}\label{eq:p1-heavy}
+  \EE[z^B] \;\le\; \bigl(1 - s + s l^{8/3}\bigr)^{q/8}.
+\end{equation}
+For the $48$-member requirement at $p = 1$, conditioning on light trials and using $t = 1/2$ with Lemma~\ref{lem:prob}(3) bounds failure by $t^{-47}(1 - s + s z^3)^{q/3}$. Allocating $19/20$ and $1/20$ of $e^{-L_s(1, q)}$ to the center and $48$-member events verifies $p = 1$, and all negative log bounds divided by $q$ are nondecreasing in $q \ge Q$.
+
+\emph{Larger deficits ($p \ge 20$).} Use all $n_K$ centers and all their sampled endpoints. Partition $p/q \in [20/q, 0.315]$ into $273$ rational bands $[u, x]$: $[0, 0.043]$ plus $[j/1000, (j + 1)/1000]$ for $43 \le j \le 314$. Set $N_x(q) = ((1 - s)(1 - x) - r_{\mathrm{d}}(1 - x/2 - x^2/8)) q$ and $P = \max(20, u Q)$; by~\eqref{eq:clique-sample}, $n_K \ge N_x(q)$. Require $\sum_{i \in K \setminus S} r_i \ge h p n_K$, where $h \in \{0.619, 0.618, \dots, 0.001\}$ is the largest grid value satisfying
+\begin{equation}\label{eq:band-sel}
+  \frac{2(s - h)^2 N_x(Q) P}{3} \;>\; \log(30 Q^2) + c_s\left(1 - u + \frac{1}{Q}\right)(x Q + 1).
+\end{equation}
+Since total squared change conditional on $S \cap K$ is at most $3 p n_K$ and support size is at most $m(p + 1)$, Lemma~\ref{lem:prob}(2) closes every band uniformly for all $q \ge Q$.
+
+\subsection{Coloring experiment and probe completion}\label{subsec:probes}
+
+Draw a uniformly random proper cover coloring of $G[S]$ (exists greedily by~\eqref{eq:deg-sample}). By~\eqref{eq:deg-sample}, every vertex of $S$ has at least $(1 - U) q \ge Aq$ available colors conditional on any feasible coloring of all other vertices of $S$, so full conditional point probabilities are at most $1/(Aq)$. Fix all probe and center choices using $S$, $G$, and the cover alone.
+
+For small deficits ($1 \le p \le 19$), $n_K \ge 4k$ by~\eqref{eq:clique-sample}; for $p \ge 2$, take all $n_K - k \ge 3k$ probes outside the $k$ centers. At $p = 1$ ($k = 6$), choose $18 = 3k$ probes from the $48$-member set by excluding the $6$ centers and every member whose designated light endpoint coincides with any of the at most $12$ tested endpoints (at most $6 + 2 \cdot 12 = 30 = 5k$ excluded, since heavy endpoints cannot be designated and each light endpoint sees at most $2$ other members). For each nonlow probe, record the color at its designated light endpoint as a known exterior prohibition (which is disjoint from all tested center endpoints!).
+
+For large deficits ($p \ge 20$), use all $n_K$ centers and all $n_K$ probes. Let $t = |K \cap S|$, let $T_i$ be the set of entries blocked at $i \in K \setminus S$ by $K \cap S$, and let $B_i$ be the union of $T_i$ and the entries blocked at $i$ by its $r_i - \ell_i$ tested endpoints. For a probe $a \ne i$ and a set $F \subseteq L(a)$ of size $|F| \le p + 1$, define a \emph{first success} at $i$ by
+\begin{equation}\label{eq:probe}
+  t + r_i - |B_i \cap M_{ai}(T_a \cup F)| \;\ge\; 2,
+\end{equation}
+and a \emph{second success} by right-hand side $\ge 1$ with $|F| \le p + 3$. At $p = 1$, require $F$ to include the known prohibition for nonlow probes, and reduce both size limits by $1$ for low probes. In large tests, count $a$ itself as a success by convention. Declare failure if:
+\begin{itemize}
+\item \emph{(Small tests)} at least $2/3$ of probes admit an allowed $F$ with no first success, or at least $5/6$ admit an allowed $F$ with at most one second success;
+\item \emph{(Large tests)} any probe $a$ with $|T_a| \ge t - 1$ admits an allowed $F$ with at most $2$ first successes, or at most $4$ second successes.
+\end{itemize}
+
+\begin{lemma}[Deterministic clique completion]\label{lem:clique-finish}
+If the probe test succeeds on $K$, then any extension of the partial coloring to $G - (K \setminus S)$ extends to a proper coloring of $K \setminus S$.
+\end{lemma}
+
+\begin{proof}
+In the large case, if two probes had $|T_a| \le t - 2$, both already have excess $\ge +1$ and finish $K \setminus S$ last. Otherwise at most one probe is unchecked. Setting $F$ at each probe to its actual exterior prohibitions (size $\le p + 1$), more than $1/3$ of $\ge 3k$ probes (small case) or all $\ge n_K - 1$ checked probes with $\ge 2$ nonself successes each (large case, $2(n_K - 1) > n_K$) yield by pigeonhole two distinct probes $a, b$ having first successes at the same center $i \notin \{a, b\}$. Writing $\sigma_i = t + r_i - |B_i|$, the excess at $i$ is at least $-1 + \sigma_i$, and by~\eqref{eq:probe} each of $a, b$ has at least $2 - \sigma_i$ available entries blocking entries in $B_i$ at $i$. Using compatible entries on $a, b$ (if $2$ savings needed), one probe (if $1$ needed), or none (if $0$ needed) raises $i$'s excess to at least $+1$. Adding the at most $2$ new colors blocked by $\{a, b\}$ to $F$ (size $\le p + 3$), at least one remaining checked probe $c \notin \{a, b, i\}$ has a second success at some center $j \notin \{i, a, b, c\}$ (in the small case $> 2$ probes outside the centers have $\ge 2$ second successes; in the large case every checked probe has $\ge 5$ successes including itself). Using $c$ if needed raises $j$'s excess to at least $0$, and greedy completion finishes $K \setminus S$ with $j, i$ last.
+\end{proof}
+
+\subsection{Dense-clique color failure bounds}\label{subsec:dense-prob}
+
+Let $X$ consist of $K \cap S$, all tested endpoints, and (for $p = 1$) the $18$ designated probe endpoints. We require conditional failure probability at most $\exp(-L_c(X))$ off $X$, where $L_c(X) = 2\log q + c_c |X|/q$ with $c_c = 1.01$. Freeze $K \cap S$ and the $18$ special probe prohibitions (disjoint from all tested endpoints). For fixed probe $a$ and fixed $F$, put $P_i = M_{ai}(T_a \cup F)$ and $b = t - |T_i \cap P_i| \ge 0$ (fixed once $K \cap S, a, F$ are fixed). Failing the first test at $i$ forces $|B_i \cap P_i| \ge t + r_i - 1$, hence at least $r_i - 1 + b$ distinct endpoint hits inside $P_i \setminus T_i$ (size $\le p + 1 + b$), so $b \le 1$: if $b = 1$, dropping the first factor in~\eqref{eq:adaptive} leaves at most the product for $r_i - 1$ distinct hits in $p + 1$ positions; if $b = 0$, allowing one omitted draw gives a union over $\le r_i$ omissions. Failing the second test requires $b = 0$, $\ell_i = 0$, and all $r_i$ draws hitting distinct positions in $\le p + 3$ places.
+
+\emph{Small tests ($1 \le p \le 19$).} Put $a_0 = p + 1 - \mathbf{1}_{p = 1}$, $f = (r - 1)\log(Aq/(p + 1)) - \log r$, and $g = r\log(Aq/(p + 3))$. Because the $k$ centers have \emph{pairwise disjoint} endpoint sets, the variable-elimination proof of Lemma~\ref{lem:prob}(3) applies with exponent $1$ (no cube-root loss!), bounding per-probe failure by
+\begin{equation}\label{eq:small-col}
+  \binom{q}{a_0} e^{-k f}, \qquad \binom{q}{a_0 + 2} k e^{-(k - 1) g}.
+\end{equation}
+Markov on the bad-probe fractions $2/3$ and $5/6$ costs $3/2 + 6/5 = 2.7$. \texttt{dense.py} verifies~\eqref{eq:small-col} against $\frac{1}{2.7}\exp(-L_c(X))$ at $Q = 472$ (obtaining the $k(p)$ table above) and checks the $\log q$ slopes $k(r - 1) \ge a_0 + 2$, $(k - 1)r \ge a_0 + 4$ for all $q \ge Q$.
+
+\emph{Large tests ($p \ge 20$).} For the first test at score $r_i \ge 2$, coupling the hit count to an adaptive process with transition probabilities $P_j = \min(1, (p + 1 - j)/(Aq))$ yields failure probability at most $\bigl(1 + \sum_{j = 0}^{r_i - 2}(1 - P_j)\bigr)\prod_{j = 0}^{r_i - 2} P_j$, where the prefix sum is at most $1 + Aq/2$ (and likewise when $b = 1$ after dropping the first factor). For the two tests, discard $b_0 \in \{2, 4\}$ exception centers (including the probe itself); probe and exception choices number at most $q^{b_0}$, and since $|T_a| \ge t - 1$, subsets $F$ off $T_a$ number at most $2^{q - t + 1} \le 2^{n_K + p + 1}$. Applying Lemma~\ref{lem:prob}(3) divides the total negative log cost by $3$. Putting $N = N_x(Q) > 75$ and $\rho = (h - b_0/N) P$, \texttt{dense.py} checks that $N/3$ times the per-slot cost exceeds
+\begin{equation}\label{eq:band-col}
+  C \;=\; 2\log Q + c_c(1 + Nx) + (N + x Q + 1)\log 2 + \log 2 + 4\log Q:
+\end{equation}
+\begin{itemize}
+\item On bands with $u < 1/6$: use $L = \log(A/(x + 3/Q))$ and per-slot lower bound $(\rho - 1) L - \log(x Q)$. Because $(h - b_0/N) P L > 1$, the function $((h - b_0/N)p - 1)L - \log p$ increases for $p \ge P$; on the initial band ($u = 0$) its minimum is at $p = 20 \le x Q$, and on subsequent bands at $q = \lambda Q$ ($\lambda \ge 1$) we have $p \ge \lambda P$ with $((h - b_0/N)\lambda P - 1)L - \log(\lambda P)$ nondecreasing in $\lambda$.
+\item On bands with $u \ge 1/6$: using $-\log(1 - z) \ge z + z^2/2 + z^3/3$ on $[0, 1)$ and comparing sums to right-endpoint integrals yields the convex nondecreasing lower bounds $J_q(y + r_i - 2) - J_q(y) - \log(1 + Aq/2)$ ($y = Aq - p - 1$) and $J_q(y + r_i - 1) - J_q(y)$ ($y = Aq - p - 3$), where
+\[
+  J_q(y) \;=\; \frac{(y_+)^2}{2Aq}\left(1 + \frac{y_+}{3Aq} + \frac{y_+^2}{6 A^2 q^2}\right).
+\]
+Evaluated at the mean score $\ge \lambda \rho$ by convexity, homogeneity $J_q(\lambda z) = \lambda J_Q(z)$ and concavity of $\log(1 + \lambda A Q/2)$ keep the per-slot bound valid for all $q = \lambda Q \ge Q$, while $n_K \ge \lambda N$ and the required cost is at most $(n_K/N) C$.
+\end{itemize}
+
+\section{Eligible vertices, permanent counting, and the common degree bound}\label{sec:sparse}
+
+\subsection{Greedy-obstruction eligibility}\label{subsec:elig}
+
+Call an unsampled vertex $v \notin S$ outside all dense cliques \emph{eligible} if for every representative $K$ with $|S \cap N(v) \cap K| \ge \tau q$:
+\begin{enumerate}
+\item $K$ is medium, and
+\item all but at most one vertex $i \in K \setminus S$ satisfy $k_i \le k_v$.
+\end{enumerate}
+Eligibility depends solely on the fixed sample $S$.
+
+\begin{lemma}[Eligibility on any greedy obstruction]\label{lem:elig}
+Let $R$ be any nonempty set of unsampled vertices outside all dense cliques such that every vertex of $R$ has at most one unsampled neighbor outside $R$. Then any vertex $v \in R$ maximizing $k_v$ is eligible.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be any representative with $|S \cap N(v) \cap K| \ge \tau q$. If $v \in K$, every vertex of $K \setminus (S \cup \{v\})$ is an unsampled neighbor of $v$, so at most one lies outside $R$; hence $K$ cannot be dense (all unsampled vertices of dense cliques lie outside $R$, and every dense clique has $n_K \ge 75 \ge 2$). If $v \notin K$, then $N(v) \cap K$ is a part of $K$, containing at least two unsampled vertices by Section~\ref{sec:sample}(3); at least one of them, say $u$, must lie in $R$ (so $K$ is medium), and applying the obstruction property to $u \in R$ puts all but at most one vertex of $K \setminus S$ inside $R$. Since $k_i \le k_v$ for all $i \in R$, $v$ is eligible.
+\end{proof}
+
+For each eligible $v$, take support $Y = S \cap N(v)$ of size $nq = k_v$, and declare failure if $Y$ blocks at least $|Y| - 1$ distinct entries at $v$. Conditioning on any feasible coloring of $S \setminus Y$ and transporting all residual lists on $Y$ to $L(v)$, each $i \in Y$ has residual list size $a_i \ge q - k_i + d_i$, normalized degree $D_i = (d_i + 1)/q$, and $b_i = 1 - k_i/q - 1/(2q) \ge A$. In this transported labeling, repetitions at $v$ are counted exactly regardless of twists on internal triangles.
+
+\subsection{Entropy permanent upper bound versus random-order greedy lower bound}\label{subsec:perm}
+
+\begin{lemma}[Rectangular permanent and completion ratio]\label{lem:perm}
+For $m'$ lists of sizes $a_1, \dots, a_{m'}$ on $q$ symbols, the number of injective assignments is at most
+\begin{equation}\label{eq:bregman}
+  \frac{(q!)^{(q - m')/q}}{(q - m')!} \prod_{i = 1}^{m'} (a_i!)^{1/a_i}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Append $q - m'$ full lists of size $q$; each injection extends to $(q - m')!$ permutations of the resulting $q \times q$ $(0, 1)$-matrix. Choosing a permutation uniformly (if any exist) and revealing rows in an independent uniform random order (Radhakrishnan's entropy proof~\cite{Radhakrishnan1997}), the chain rule and Jensen's inequality bound $\log(\text{\# permutations})$ by the expected sum of $\log(\text{available symbols in row } i) = \frac{1}{a_i} \log(a_i!)$ (as a row's rank among rows using its allowed symbols is uniform on $\{1, \dots, a_i\}$). Dividing by $(q - m')!$ gives~\eqref{eq:bregman}.
+\end{proof}
+
+Set $B_q(a) = \frac{1 + \frac{1}{2}\log(aq)}{a} - 0.997 - \frac{1}{2}\log q$ ($a \in [A, 1]$), which is positive, decreasing, and convex. By Lemma~\ref{lem:prob}(4), for $a_i \ge \alpha_i q$ ($\alpha_i \in [A, 1]$),~\eqref{eq:bregman} is at most $(\prod a_i)(q)_{m'} q^{-m'} \exp(\sum B_q(\alpha_i)/q)$. Allowing one repetition (choose a pair and delete one member, choosing a member from a first group of size $wq$ with $a_i \ge a_* q$ whenever possible) inflates~\eqref{eq:bregman} by at most
+\[
+  R_q(n, w, a_*) \;=\; 1 + \frac{q}{2(1 - n)}\left(\frac{(n - w)^2}{A} + \frac{n^2 - (n - w)^2}{a_*}\right),
+\]
+while trapezoid concavity of $\log(1 - x)$ gives $\log((q)_{nq} q^{-nq}) \le -q F(n) - \frac{1}{2}\log(1 - n)$ where $F(n) = n + (1 - n)\log(1 - n)$.
+
+For the denominator (valid proper completions of $Y$), averaging $\sum \log(a_i - j_i)$ over a uniform random vertex ordering of $Y$ ($j_i \sim \mathrm{Unif}\{0, \dots, d_i\}$) and using concavity of $\log$ over unit intervals centered at $a_i - d_i, \dots, a_i$ bounds the log completion count below by $\sum (\log(a_i + \tfrac{1}{2}) - g(D_i, b_i))$, where
+\begin{equation}\label{eq:g}
+  g(D, b) \;=\; \int_0^1 \frac{D u}{b + D u}\, du \;=\; 1 - \frac{b}{D}\log\!\left(1 + \frac{D}{b}\right), \qquad g(0, b) = 0.
+\end{equation}
+Using $\log(a_i + \frac{1}{2}) - \log a_i \ge \frac{1}{2q + 1} \ge \frac{0.499}{q}$, conditional failure probability at most $e^{-0.053}/q^2$ follows once
+\begin{equation}\label{eq:sparse-goal}
+  \frac{1}{q}\sum_{i \in Y} \left(g(D_i, b_i) + \frac{B_q(\alpha_i) - 0.499}{q}\right) \;<\; F(n) - \frac{\log R_q(n, w, a_*) + 2\log q + 0.053 - \frac{1}{2}\log(1 - n)}{q}.
+\end{equation}
+Moving all $1/q$ correction terms to one side, the numerator exceeds $2\log q - 0.499$ while $q$ times its derivative is at most $3 + (1/A - 1)/2 < 2\log Q - 0.499$, so the combined $1/q$ correction decreases with $q \ge Q$; thus evaluating all $1/q$ terms at $Q = 472$ (writing $B = B_Q$) is valid uniformly for every $q \ge Q$.
+
+\subsection{Groups, sharper cut derivatives, and the common sampled-degree bound}\label{subsec:groups}
+
+Inside $Y = S \cap N(v)$, choose a representative $K$ maximizing $|Y \cap K|$ and set $W = Y \cap K$ if $w = |W|/q \ge \tau$ (otherwise use no groups). Put $Z = Y \setminus W$ ($z = n - w$), and similarly pick a second group $W' = Z \cap K'$ maximizing $|Z \cap K'|$ if $w' = |W'|/q \ge \tau$ (then $w' \le w$). Deleting edges across the first cut (and optionally the second) leaves each separated group with reduced $D_i = w$ (or $w'$). By Lemma~\ref{lem:cut}, the cuts have at most $(w + 2z)q$ and $(w' + 2(z - w'))q$ edges.
+
+From~\eqref{eq:g}, $g$ is increasing and concave in $D$, and decreasing and convex in $b$. On any separated group of size $\ge a q$ with $4a \ge A$, restoring an edge incidence increases $g$ by at most $d(a)/q$, where
+\[
+  d(a) \;=\; \frac{1}{4a} - \frac{A}{32 a^2},
+\]
+since $\frac{\partial g}{\partial D} = \int_0^1 \frac{u b}{(b + Du)^2}\, du \le \int_0^1 \min\bigl(\frac{u}{A}, \frac{1}{4a}\bigr)\, du = d(a)$ (by $(b + Du)^2 \ge 4 b D u$). Elsewhere an incidence costs at most $\frac{1}{2Aq}$. On any ungrouped remainder of size $z q$ whose largest intersection with a representative is at most $a q$ ($a \ge \tau$, hence clique number $\le aq + 1$), Lemma~\ref{lem:density} bounds its mean reduced $D_i$ by
+\begin{equation}\label{eq:Dza}
+  D(z, a) \;=\; \min\!\left\{z,\; \max\!\left(\frac{33}{Q},\; \sqrt{\frac{16 z}{Q} + \frac{225}{Q^2}} - \frac{2}{Q},\; a - \frac{1}{Q} + \frac{4 z}{a Q + 1}\right)\right\},
+\end{equation}
+which increases in $1/q$ on $z \ge a$ and equals $z$ on $z < a$.
+
+Now let $W$ be either separated group (from medium representative $K$, with parameters $x, y, u, d$ from Section~\ref{sec:sample}). Because representatives overlap in at most $3$ vertices, $W$ is obtained from a valid set $W_0$ in~\eqref{eq:med-comp} by deleting at most $3$ vertices, so $b = |W_0|/q \le w + 3/q$. Whenever $u q \ge 2$, eligibility of $v$ yields a $(|K \setminus S| - 1)$-subset $J \subseteq K \setminus S$ on which every $k_j \le nq$. Therefore the lower line of Section~\ref{sec:sample}(4) and~\eqref{eq:BJ} give the \emph{common sampled-degree bound} (sharing the exact same $n$ across both groups!)
+\begin{equation}\label{eq:common-n}
+  n \;\ge\; y + s(1 - x) - B_J \;\ge\; y + s(1 - x) - r_0(x, u, q),
+\end{equation}
+and writing $\epsilon_i = (k_i/q - n)_+$, the upper line and~\eqref{eq:med-comp} give
+\begin{equation}\label{eq:eps-avg}
+  \frac{1}{|W|}\sum_{i \in W} \epsilon_i \;\le\; \frac{s}{q} + \frac{b}{4w}\sqrt{\frac{d}{q}} + \sqrt{\frac{3 E d}{2 Q^2}\left(\frac{b}{w^2} + \frac{1}{u - 1/q}\right)}.
+\end{equation}
+Given lower/upper bounds $w_0 \le w \le w_1$ and $n \le t$, set $\beta(l) = A + (l - 1/(2Q))_+$ and $c = 1 - t - 1/(2Q) - A$. Since $a_i/q \ge b_i + w - 1/(2q)$, we may take $a_* = \beta(w_0)$ for the first group and $\alpha_i = \beta(w_0) + (c - \epsilon_i)_+$, $b_i \ge A + (c - \epsilon_i)_+$. Putting $G(l) = g(w_1, A + l) + (B(\beta(w_0) + l) - 0.499)/Q$ (convex and decreasing in $l$), whenever~\eqref{eq:eps-avg} is bounded by $e < c$, the chord inequality with weights $\min(\epsilon_i, c)/c$ bounds the mean group charge in~\eqref{eq:sparse-goal} by
+\begin{equation}\label{eq:chord}
+  \left(1 - \frac{e}{c}\right) G(c) + \frac{e}{c} G(0)
+\end{equation}
+(otherwise use $G(0)$).
+
+\subsection{Exact sparse grid certification}\label{subsec:grid}
+
+In \texttt{sparse.py}, take grid resolution $M = 1000$, scale $P = 10^8$, and $l = M\tau = 85$. Cover $n \in [V, U] = [0.500, 0.738]$ by intervals $[i/M, (i + 1)/M]$ ($500 \le i \le 737$, $t = (i + 1)/M$). For each possible group index $j = \ceil{Mw} \in [l, i + 1]$ ($w_0 = (j - 1)/M$, $w_1 = j/M$):
+\begin{enumerate}
+\item Iterate $u_0 \leftarrow \max(u_0, (1 - s) x_0 - r_{\mathrm{m}}\sqrt{x_0})$ six times from $u_0 = 0$ with $x_0 = w_0 + u_0$ (valid by~\eqref{eq:clique-sample}).
+\item If $u_0 \le 1/Q$, use $G(0)$. Otherwise, because $uq = |K \setminus S|$ is an integer and $u \ge u_0 > 1/Q \ge 1/q$, we automatically have $uq > 1$ and hence $uq \ge 2$, enabling~\eqref{eq:BJ},~\eqref{eq:med-comp},~\eqref{eq:common-n}, and~\eqref{eq:eps-avg}! Run up to six further refinements via~\eqref{eq:common-n}: stop the group table before $j$ whenever $x_0 = w_0 + u_0 > H$ (impossible for a medium clique); otherwise update $u_0 \leftarrow \max(u_0, (s - t + (1 - s)w_0 - r_*)/s)$, where $r_*$ upper-bounds $r_0(x_0, u_0, Q)$, and evaluate~\eqref{eq:chord} at $q = Q$ to obtain the rounded-up group fee $f_j$ (in units of $1/P$).
+\end{enumerate}
+With remainder charge $L(k, j) = k\bigl(g(D(k/M, j/M), A) + (B(A) - 0.499)/Q\bigr)P$ and cut charge $C(j, k) = (j + 2k)\ceil{\frac{P}{Q}(d((j - 1)/M) + \frac{1}{2A})}$ (in integer units of $1/(MP) = 10^{-11}$), the verifier checks $L(i + 1, l)$ for no group and, for every first group $j$ ($k = i + 2 - j$), adds $j f_j + C(j, k)$ plus the smaller of $L(k, j)$ and
+\[
+  \max\!\Bigl(\{L(k, l)\} \cup \bigl\{a f_a + C(a, b) + L(b, a) : l \le a \le \min(k, j),\; b = k + 1 - a\bigr\}\Bigr),
+\]
+minus the conservatively rounded-down first-group repetition credit $\frac{MP}{Q}\log(R_Q(t, 0, A)/R_Q(t, w_0, \beta(w_0)))$. Every grid cell passes strictly below the right-hand side of~\eqref{eq:sparse-goal}, completing the proof of~\eqref{eq:sparse-goal} uniformly for all $q \ge Q$.
+
+\section{Simultaneous avoidance and proof of Theorem~\ref{thm:main}}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+In the uniform proper cover coloring of $G[S]$, assign activity $2/q^2$ to each eligible-vertex event (support $S \cap N(v)$) and $1/q^2$ to each dense-clique event (support $X$ from Section~\ref{subsec:dense-prob}). Each vertex $w \in S$ enters an eligible support only through an unsampled neighbor outside dense cliques, and enters a dense support as an endpoint only through an unsampled member of that dense clique (including the $p = 1$ probe endpoints). Because these neighbor classes are disjoint, dense cliques are disjoint, and $w$ has at most $q + 1 - Vq = (\kappa - V) q$ unsampled neighbors (counting also at most one membership of $w$ in a sampled dense clique), the activity load per variable times $q$ is at most
+\[
+  2(\kappa - V) + \frac{1}{Q} \;<\; 0.999\, c_c, \qquad c_c = 1.01.
+\]
+Since $c_c U - \log 2 < 0.053$, the eligible conditional bound $e^{-0.053}/q^2$ beats $2 q^{-2} \exp(-c_c U)$, while Section~\ref{subsec:dense-prob} verifies every dense clique against $q^{-2} \exp(-c_c |X|/q)$. By Lemma~\ref{lem:prob}(1), there exists a proper cover coloring of $G[S]$ avoiding all bad events.
+
+Now among the uncolored vertices $V(G) \setminus S$, initially \emph{mark} all members of dense cliques and all eligible vertices, then repeatedly mark any unmarked vertex having at least $2$ marked neighbors until no such vertex exists. If the unmarked set $R$ were nonempty, every vertex of $R$ would have at most $1$ unsampled neighbor outside $R$, so Lemma~\ref{lem:elig} would produce an eligible vertex inside $R$, a contradiction. Thus every vertex of $V(G) \setminus S$ gets marked. Extend the partial coloring of $G[S]$ in three phases:
+\begin{enumerate}
+\item Color the iteratively marked vertices in reverse marking order (each has at least $2$ later neighbors and excess $\ge -1$).
+\item Complete each dense clique $K \setminus S$ in any order via Lemma~\ref{lem:clique-finish} (dense cliques are disjoint, so processing one never touches $K' \setminus S$ of another).
+\item Greedily color all remaining eligible vertices (each received at least $2$ savings from $S$, hence has excess $\ge +1$).
+\end{enumerate}
+This proper cover coloring of $G$ contradicts minimality, proving $\chi_{\mathrm{DP}}(G) \le D - 1$ for every $K_D$-free graph of maximum degree at most $D \ge 473$.
+
+Finally, for any graph $G$ with maximum degree $\Delta \ge 473$: if $\omega(G) < \Delta$, apply the result with $D = \Delta$; if $\omega(G) = \Delta$, apply it with $D = \Delta + 1$ (since $G$ is $K_{\Delta + 1}$-free); if $\omega(G) = \Delta + 1$, greedy coloring gives $\chi_{\mathrm{DP}}(G) \le \Delta + 1 = \omega(G)$. Since $\chi(G) \le \chi_\ell(G) \le \chi_{\mathrm{DP}}(G)$, Theorem~\ref{thm:main} follows.
+\end{proof}
+
+\section{Exact rational verification summary}\label{sec:cert}
+
+The bundled verification suite (\texttt{bash verify/replay.sh}) runs three isolated stages in Python~3.10+ with assertions enabled, virtual memory capped at $1{,}600{,}000$~KiB, zero floating-point operations (using only integers, \texttt{fractions.Fraction}, \texttt{math.isqrt}, and \texttt{math.comb}), zero external solvers, and zero precomputed tables:
+\begin{enumerate}
+\item A static AST hygiene gate verifying zero \texttt{float} literals or references across all five Python modules.
+\item The primary exact rational certificate (\texttt{bounds.py}, \texttt{setup\_checks.py}, \texttt{dense.py}, and \texttt{sparse.py} inside \texttt{verify/certificate/}), using directed natural logarithms on $[2^{-80}, 2^{80}]$ via the degree-$31$ series $2\sum_{j = 1, 3, \dots, 31} y^j/j$ with $y = (x - 1)/(x + 1)$ (remainder $< 10^{-16}$, cumulative error $< 10^{-11}$) and $e^{-t} \le (1 + t/4096)^{-4096}$.
+\item An independent zero-shared-code clean-room verifier (\texttt{verify\_dp\_bk473\_blind.py}) written directly from Sections~\ref{sec:covers}--\ref{sec:finish}, confirming every inequality in Table~\ref{tab:margins} together with $500$ random twisted $W_4$ covers, $500$ two-root density stress tests, and direct scaling checks across all $273$ dense bands at $q \in \{472, 473, 1000, 10^5\}$.
+\end{enumerate}
+
+Table~\ref{tab:margins} lists the certified lower bounds on every margin at $Q = 472$. In the final row, \texttt{sparse.py} computes the worst integer margin $2{,}650{,}239$ in units of $1/(MP) = 10^{-11}$, reported at scale $P = 10^8$ as $\floor{2{,}650{,}239 / 1000} = 2{,}650$ at neighborhood index $i = 500$, first group index $324$, second group index $178$, and table top index $324$.
+
+\begin{table}[ht]
+\centering
+\caption{Certified lower bounds on proof margins at $Q = 472$ (all strictly positive, uniform for all $q \ge 472$).}\label{tab:margins}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Certified inequality & Scale & Scaled lower bound \\
+\midrule
+Vertex log budget in~\eqref{eq:deg-sample} & $10^5$ & $1{,}171$ \\
+Selection load headroom (after $/0.999$) & $10^5$ & $87$ \\
+Small-deficit ($1 \le p \le 19$) selection log budget & $10^3$ & $26$ \\
+Small-deficit ($1 \le p \le 19$) color log budget & $10^3$ & $24$ \\
+All $273$ dense ratio bands: selection exponent over~\eqref{eq:band-sel} & $10^6$ & $5{,}931$ \\
+All $273$ dense ratio bands: color exponent over~\eqref{eq:band-col} & $10^6$ & $2{,}098{,}630$ \\
+Sparse grid right side minus left side in~\eqref{eq:sparse-goal} & $10^8$ & $2{,}650$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}
+
+\bibitem{BKP2017}
+A.~Bernshteyn, A.~V.~Kostochka, and S.~Pron,
+\emph{On DP-coloring of graphs and multigraphs},
+Siberian Math. J. \textbf{58} (2017), no.~1, 28--36.
+
+\bibitem{BK1977}
+O.~V.~Borodin and A.~V.~Kostochka,
+\emph{On an upper bound of a graph's chromatic number, depending on the graph's degree and density},
+J. Combin. Theory Ser. B \textbf{23} (1977), no.~2--3, 247--250.
+
+\bibitem{Chen2026v5}
+L.~Chen,
+\emph{The Borodin--Kostochka inequality from degree $750$},
+preprint, \href{https://arxiv.org/abs/2611.05423}{arXiv:2611.05423v5} (December 2026).
+
+\bibitem{CKR2023}
+I.~Choi, H.~A.~Kierstead, and L.~Rabern,
+\emph{The list version of the Borodin--Kostochka conjecture for graphs with large maximum degree},
+Discrete Math. \textbf{346} (2023), no.~11, Paper No.~113300.
+
+\bibitem{Correia2026bk279}
+T.~Correia,
+\emph{The Borodin--Kostochka inequality from maximum degree $279$},
+Zenodo preprint (December 2026), \href{https://doi.org/10.5281/zenodo.25409837}{doi:10.5281/zenodo.25409837}.
+
+\bibitem{DKM2026}
+Z.~Dvo\v{r}\'ak, R.~J.~Kang, and D.~Mik\v{s}an\'{\i}k,
+\emph{On Borodin--Kostochka conjecture for correspondence coloring},
+preprint, \href{https://arxiv.org/abs/2603.14427}{arXiv:2603.14427} (March 2026).
+
+\bibitem{DP2018}
+Z.~Dvo\v{r}\'ak and L.~Postle,
+\emph{Correspondence coloring and its application to list-coloring planar graphs without cycles of lengths $4$ to $8$},
+J. Combin. Theory Ser. B \textbf{129} (2018), 38--54.
+
+\bibitem{EL1975}
+P.~Erd\H{o}s and L.~Lov\'asz,
+\emph{Problems and results on $3$-chromatic hypergraphs and some related questions},
+in \emph{Infinite and Finite Sets} (Colloq. Math. Soc. J\'anos Bolyai, Vol.~10),
+North-Holland, Amsterdam, 1975, pp.~609--627.
+
+\bibitem{LSWZ2026}
+F.~Liu, S.~Sun, Y.~Wang, and J.~Zeng,
+\emph{On the Borodin--Kostochka conjecture for graphs with large maximum degree},
+preprint, \href{https://arxiv.org/abs/2603.16670}{arXiv:2603.16670v3} (2026).
+
+\bibitem{Radhakrishnan1997}
+J.~Radhakrishnan,
+\emph{An entropy proof of Br\'egman's theorem},
+J. Combin. Theory Ser. A \textbf{77} (1997), no.~1, 161--164.
+
+\bibitem{Reed1999}
+B.~Reed,
+\emph{A strengthening of Brooks' theorem},
+J. Combin. Theory Ser. B \textbf{76} (1999), no.~2, 136--149.
+
+\end{thebibliography}
+
+\end{document}
