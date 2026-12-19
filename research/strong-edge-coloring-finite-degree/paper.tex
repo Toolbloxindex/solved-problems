@@ -1,0 +1,571 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\Pr}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\dist}{\operatorname{dist}}
+
+\hypersetup{
+  pdftitle={Explicit Finite-Degree Bounds for the Strong Chromatic Index of General and Bipartite Graphs},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={strong chromatic index, strong edge-coloring, Erdos-Nesetril conjecture, Brualdi-Quinn conjecture, bipartite graphs, Lovasz local lemma}
+}
+
+\title[Explicit Finite-Degree Strong Edge-Coloring Bounds]{Explicit Finite-Degree Bounds for the Strong Chromatic Index of General and Bipartite Graphs}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 05C15; Secondary 05C35, 05C70, 05D40}
+\keywords{strong chromatic index, strong edge-coloring, Erd\H{o}s--Ne\v{s}et\v{r}il conjecture, Brualdi--Quinn conjecture, bipartite graphs, Lov\'asz local lemma}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and exact-arithmetic verification scripting. All theorems are proved completely and self-containedly without relying on unrefereed external preprints; the finite parameter censuses in Section~\ref{sec:stars} ($6{,}154$ cases) and the $195$ exact rational interval bounds in Section~\ref{sec:prob} are checked without floating-point arithmetic or external solvers by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, including an independent clean-room verifier). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+The strong chromatic index $\chi'_s$ of a finite simple graph is the minimum number of induced matchings partitioning its edges. While asymptotic results on the Erd\H{o}s--Ne\v{s}et\v{r}il and Brualdi--Quinn conjectures require unspecified huge degrees, unrestricted explicit bounds at finite maximum degree $\Delta$ remain weaker ($21$ at $\Delta = 4$, $37$ at $\Delta = 5$, $57$ at $\Delta = 6$, and $2\Delta(\Delta - 1)$ for $\Delta \ge 7$). We prove two completely explicit, threshold-free upper bounds. First, every graph with maximum degree at most $d \ge 5$ satisfies
+\[
+  \chi'_s \le \min\bigl\{2d^2 - 3d + \mathbf{1}_{d \le 16},\; \floor{191 d^2 / 100}\bigr\},
+\]
+giving $36, 55, 78$ at $d = 5, 6, 7$, removing the girth-$5$ restriction from Zang's $2d^2 - 3d + 2$, reaching $2d^2 - 3d$ on $17 \le d \le 33$ via simultaneous reserved stars, four-resource rounding, and two-round precoloring, and achieving $\floor{1.91 d^2}$ for all $d \ge 34$ via a minimum-degree $4$-cycle density count and a direct log-derivative bin-occupancy lower-tail bound. Second, every bipartite graph with part degrees at most $a, b \ge 2$ satisfies $\chi'_s \le 2ab - 2a - 2b + 4$ by middle-column degeneracy, and symmetric bipartite maximum degree $d \ge 4$ satisfies $\chi'_s \le \min\{2d^2 - 4d + 4, \floor{19 d^2 / 10}\}$, yielding $20, 26, 34, 52, 74$ for $(4, 4), (4, 5), (5, 5), (6, 6), (7, 7)$ and $\floor{1.90 d^2}$ from $d = 39$. We also prove vertex-minimal reductions at $2d^2 - 3d$ ($4 \le d \le 7$) and an exact $2(d - 1)$ exterior Kempe-transfer bound.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In a finite simple graph $G = (V, E)$, two distinct edges \emph{conflict} if they share an endpoint or have adjacent endpoints. Writing $Q = L(G)^2$ for the conflict graph (the square of the line graph), a \emph{strong edge-coloring} of $G$ is a proper vertex coloring of $Q$, equivalently a partition of $E(G)$ into induced matchings, and the \emph{strong chromatic index} is $\chi'_s(G) = \chi(Q)$.
+
+Erd\H{o}s and Ne\v{s}et\v{r}il (1985; see~\cite{FGST1989}) conjectured that every graph of maximum degree $\Delta$ satisfies $\chi'_s(G) \le \frac{5}{4}\Delta^2$ for even $\Delta$ and $\chi'_s(G) \le \frac{5}{4}\Delta^2 - \frac{1}{2}\Delta + \frac{1}{4}$ for odd $\Delta$, attained by blown-up $5$-cycles. For bipartite graphs with maximum degrees $a, b$ in the two parts, Faudree, Gy\'arf\'as, Schelp, and Tuza~\cite{FGST1989} and Brualdi and Quinn~\cite{BrualdiQuinn1993} conjectured $\chi'_s(G) \le ab$, attained by $K_{a, b}$.
+
+Asymptotic methods have advanced dramatically for sufficiently large $\Delta$: Molloy and Reed~\cite{MR1997} broke the greedy bound $2\Delta(\Delta - 1)$ at $1.998\Delta^2$, followed by Bruhn and Joos~\cite{BJ2018} ($1.93\Delta^2$), Hurley, de Joannis de Verclos, and Kang~\cite{HJK2022} ($1.772\Delta^2$), Davey et al.~\cite{DHJKV2026} ($1.73\Delta^2$ general, $1.6255\Delta^2$ bipartite via local flag algebras), Luo, Yu, and Zhou~\cite{LYZ2026} (fractional and asymptotic Brualdi--Quinn), and the recent large-$\Delta$ announcement of Garcia, Lidick\'y, and Methuku~\cite{GLM2026}. None of these asymptotic results yields an explicit small- or moderate-degree threshold.
+
+For unrestricted \emph{finite} maximum degrees, exact progress has been much slower. After $\Delta = 3$ ($\chi'_s \le 10$~\cite{Andersen1992,HQT1993}), general $\Delta = 4$ dropped from $23$~\cite{Horak1990} and $22$~\cite{Cranston2006} to $21$ by Huang, Santana, and Yu~\cite{HSY2018} (one color above the conjectured $20$). For unrestricted $\Delta = 5$, Zang~\cite{Zang2015} proved $\chi'_s(G) \le 37$ (while obtaining $2\Delta^2 - 3\Delta + 2$ only under girth at least $5$). For unrestricted $\Delta = 6$, Runze Wang~\cite{Wang2026} recently improved $60$ to $57$, while for unrestricted $\Delta \ge 7$ the general explicit baseline has remained the classical $2\Delta(\Delta - 1)$ of Fouquet and Jolivet~\cite{FJ1983} ($84$ at $\Delta = 7$). For unrestricted bipartite graphs with both part degrees at least $4$, no general finite bound strictly improving the inherited general-graph bounds ($21$ at $(4, 4)$, $37$ at $(5, 5)$) or the Ore-degree-$9$ bound ($28$ at $(4, 5)$~\cite{HKX2026}) had been established (though one side of degree at most $3$ was settled in~\cite{HYZ2018}).
+
+We establish two completely explicit, self-contained theorems (using zero unrefereed external preprints as proof steps) advancing the unrestricted finite-degree frontier for every $d \ge 5$ (general) and every $a, b \ge 2$ (bipartite), together with structural reductions and sharp transfer barriers at the next color threshold.
+
+\begin{theorem}[Explicit all-degree strong chromatic index for general graphs]\label{thm:general}
+For every integer $d \ge 5$ and every finite simple graph $G$ with $\Delta(G) \le d$,
+\[
+  \chi'_s(G) \;\le\; \min\bigl\{2d^2 - 3d + \mathbf{1}_{d \le 16},\;\; \floor{191 d^2 / 100}\bigr\}.
+\]
+In particular, $\chi'_s(G) \le 36, 55, 78$ for $d = 5, 6, 7$, $\chi'_s(G) \le 2d^2 - 3d$ for $17 \le d \le 33$, and $\chi'_s(G) \le \floor{191 d^2 / 100}$ uniformly for every $d \ge 34$.
+\end{theorem}
+
+\begin{theorem}[Explicit all-degree strong chromatic index for bipartite graphs]\label{thm:bipartite}
+Let $G$ be a finite simple bipartite graph whose two parts have maximum degrees at most $a, b \ge 2$. Then
+\[
+  \chi'_s(G) \;\le\; 2ab - 2a - 2b + 4.
+\]
+In particular, for every integer $d \ge 4$ and every bipartite graph $G$ with $\Delta(G) \le d$,
+\[
+  \chi'_s(G) \;\le\; \min\bigl\{2d^2 - 4d + 4,\;\; \floor{19 d^2 / 10}\bigr\},
+\]
+giving $\chi'_s(G) \le 20, 26, 34, 52, 74$ for $(a, b) = (4, 4), (4, 5), (5, 5), (6, 6), (7, 7)$, and $\chi'_s(G) \le \floor{19 d^2 / 10}$ uniformly for every $d \ge 39$.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Selected unrestricted finite-degree upper bounds on $\chi'_s(G)$ compared with prior explicit baselines (and $28$ for bipartite $(4, 5)$ from Ore-degree $9$~\cite{HKX2026} vs.\ $26$ from Theorem~\ref{thm:bipartite}).}\label{tab:benchmarks}
+\small
+\begin{tabular}{@{}rcccc|rcccc@{}}
+\toprule
+$d$ & Prior & Thm.~\ref{thm:general} & Thm.~\ref{thm:bipartite} & Conjectured & $d$ & Prior & Thm.~\ref{thm:general} & Thm.~\ref{thm:bipartite} & Conjectured \\
+\midrule
+$4$  & $21$ & $21$ & $\mathbf{20}$ & $20 / 16$ & $18$ & $612$ & $\mathbf{594}$ & $\mathbf{580}$ & $405 / 324$ \\
+$5$  & $37$ & $\mathbf{36}$ & $\mathbf{34}$ & $29 / 25$ & $25$ & $1200$ & $\mathbf{1175}$ & $\mathbf{1154}$ & $769 / 625$ \\
+$6$  & $57$ & $\mathbf{55}$ & $\mathbf{52}$ & $45 / 36$ & $33$ & $2112$ & $\mathbf{2079}$ & $\mathbf{2050}$ & $1345 / 1089$ \\
+$7$  & $84$ & $\mathbf{78}$ & $\mathbf{74}$ & $58 / 49$ & $34$ & $2244$ & $\mathbf{2207}$ & $\mathbf{2180}$ & $1445 / 1156$ \\
+$8$  & $112$ & $\mathbf{105}$ & $\mathbf{100}$ & $80 / 64$ & $39$ & $2964$ & $\mathbf{2905}$ & $\mathbf{2889}$ & $1882 / 1521$ \\
+$10$ & $180$ & $\mathbf{171}$ & $\mathbf{164}$ & $125 / 100$ & $100$ & $19800$ & $\mathbf{19100}$ & $\mathbf{19000}$ & $12500 / 10000$ \\
+$17$ & $544$ & $\mathbf{527}$ & $\mathbf{514}$ & $353 / 289$ & $240$ & $114720$ & $\mathbf{110016}$ & $\mathbf{109440}$ & $72000 / 57600$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Small-degree reductions and exact exterior transfer barrier]\label{thm:barriers}
+Let $4 \le d \le 7$ and $K = 2d^2 - 3d$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every vertex-minimal graph $G$ with $\Delta(G) \le d$ and $\chi'_s(G) > K$ has minimum degree at least $d - 1$ \textup{(}with every $(d - 1)$-vertex having only $d$-neighbors and lying on no triangle or $4$-cycle\textup{)}, no nontrivial edge cut of size at most $d - 1$, no $K_4$, and \textup{(}for $d \in \{4, 5\}$\textup{)} no two triangles sharing a vertex. Moreover, every graph \textup{(}not necessarily bipartite\textup{)} whose vertex set partitions into closed neighborhoods of an independent center set satisfies $\chi'_s(G) \le 2d^2 - 4d + 4$.
+  \item For every integer $d \ge 4$, there exists a depth-$4$ bipartite tree $T$ with maximum degree $d$ and a strong partial $K$-coloring of $T$ outside the radius-$2$ line-graph ball around its central edge $uv$ such that the minimum number of single-component Kempe two-color interchanges on the colored exterior required before the partial coloring extends to $T$ is \emph{exactly} $2(d - 1)$ \textup{(}specifically $6, 8, 10, 12$ for $d = 4, 5, 6, 7$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+The paper is organized as follows. Section~\ref{sec:pairs} proves $\chi'_s(G) \le 2d^2 - 3d + 1$ for all $d \ge 5$ by precoloring nonconflicting pairs around a root minimizing exterior removal. Section~\ref{sec:bipartite} proves the bipartite bound $2ab - 2a - 2b + 4$ via an elementary middle-column degeneracy lemma. Section~\ref{sec:stars} proves $\chi'_s(G) \le 2d^2 - 3d$ for $17 \le d \le 33$ via simultaneous reserved stars, four-resource iterative rounding, and two-round deterministic precoloring. Sections~\ref{sec:density} and~\ref{sec:prob} prove the uniform quadratic bounds $\floor{191 d^2 / 100}$ ($d \ge 34$) and $\floor{19 d^2 / 10}$ (bipartite $d \ge 39$) using a minimum-degree $4$-cycle conflict count, a direct log-derivative bin-occupancy lower-tail bound under negative association, and $195$ exact rational intervals covering $[34, \infty)$ and $[39, \infty)$. Section~\ref{sec:barriers} proves Theorem~\ref{thm:barriers} and documents structural limits of local approaches, and Section~\ref{sec:repro} summarizes the standalone zero-float verification suite.
+
+\section{Precoloring pairs: \texorpdfstring{$\chi'_s(G) \le 2d^2 - 3d + 1$ for all $d \ge 5$}{strong chromatic index at most 2d2 - 3d + 1 for all d at least 5}}\label{sec:pairs}
+
+In this section we prove the elementary bound $\chi'_s(G) \le 2d^2 - 3d + 1$ for every integer $d \ge 5$ and every graph $G$ with $\Delta(G) \le d$. By repeatedly taking two disjoint copies of $G$ and joining each vertex of degree less than $d$ to its counterpart, we embed $G$ as a subgraph of a simple $d$-regular graph; working component by component, it suffices to prove the bound for a connected $d$-regular graph $G$.
+
+Write $[k] := \{1, \dots, k\}$, $m := d - 1$, $D := 2dm = 2d(d - 1)$, and $K := D - d + 1 = 2d^2 - 3d + 1$. For any edge $ab \in E(G)$, form $2m$ \emph{slot blocks} of size $d$ consisting of the $d$ incident edges at each neighbor of $a$ other than $b$ and each neighbor of $b$ other than $a$. Since $ab$ itself is not incident to any of these centers, these $D$ slots cover $N_Q(ab)$ with multiplicities; define the \emph{deficit} $q(ab) := D - \deg_Q(ab) \ge 0$.
+
+\subsection{Root choice, distance observation, and required repetitions}
+
+Let $B_2(v)$ denote the closed ball of radius $2$ around $v$ in $G$. Choose $v \in V(G)$ and a connected component $C$ of $G - B_2(v)$ maximizing $|C|$ over all such pairs (taking any $v$ and $C = \varnothing$ if $G = B_2(v)$ for every $v$). Set $W := N(v)$, $X := B_2(v) \setminus (W \cup \{v\})$, and $T := X \cap N(C)$, where $N(C)$ is the external neighborhood of $C$. When $C \ne \varnothing$, we have $T = N(C) \ne \varnothing$.
+
+\begin{lemma}[Distance observation]\label{lem:dist}
+If $C \ne \varnothing$ and $\dist(a, C) \ge 3$, then $\dist(a, t) \le 2$ for every $t \in T$.
+\end{lemma}
+
+\begin{proof}
+If $\dist(a, t) \ge 3$ for some $t \in T$, then $C \cup \{t\}$ is a connected subgraph of $G - B_2(a)$ strictly larger than $C$, contradicting the maximality of $|C|$.
+\end{proof}
+
+Order $W = \{w_1, \dots, w_d\}$ so that $q_1 \le q_2 \le \dots \le q_d$, where $q_i := q(vw_i)$, and set
+\[
+  s := \max\bigl(\{0\} \cup \{i - q_i : 1 \le i \le d\}\bigr) \le d.
+\]
+We seek $s$ pairwise edge-disjoint pairs of nonconflicting edges between $W$ and $X$ (vertices may recur in different pairs). Assign a distinct color in $[s]$ to each pair and let $P$ be the resulting set of $2s$ precolored edges. Call a vertex \emph{clean} if no edge of $P$ is incident to it. When $C \ne \varnothing$, we additionally require a clean path from $v$ to some vertex $t \in T$ (automatic if $s = 0$).
+
+\subsection{Greedy completion from a clean path}\label{sec:greedy-pairs}
+
+\begin{lemma}\label{lem:pairs-complete}
+Suppose $P$ consists of $s$ precolored nonconflicting pairs between $W$ and $X$, and when $C \ne \varnothing$ there exists a clean path from $v$ to some $t \in T$. Then $P$ extends to a strong $K$-coloring of $G$.
+\end{lemma}
+
+\begin{proof}
+Build a reverse greedy ordering $S$ starting with the $d$ root edges $\{vw_1, \dots, vw_d\}$ (to be colored last). Outside $S \cup P$, append an edge $e$ to $S$ whenever $|N_Q(e) \setminus S| \le D - d$; when coloring in reverse order, at most $D - d = K - 1$ conflicts of $e$ are already colored, leaving a free color.
+
+First append all unprecolored edges touching $W$: each conflicts with all $d$ root edges in $S$. Call a vertex \emph{complete} if all its incident edges belong to $S \cup P$. If $u$ is clean and complete, all $d$ edges at $u$ lie in $S$, so every unappended edge at every neighbor of $u$ sees those $d$ edges in $S$ and may be appended, making every neighbor of $u$ complete. Thus $W$ is complete, and when $C \ne \varnothing$ completeness propagates along the clean path to $t \in T$, across all of $C$ (which is clean), and to every vertex of $T$ (each adjacent to $C$) as well as every neighbor of the clean complete vertex $t$.
+
+At this stage every vertex is either complete or adjacent to a complete vertex: $W$ dominates $X$; exterior vertices at distance $2$ from $C$ have a neighbor in $T$; and exterior vertices at distance at least $3$ from $C$ lie within distance $2$ of $t$ by Lemma~\ref{lem:dist}, hence are adjacent to a neighbor of $t$ (all complete). For $C = \varnothing$, $W$ already dominates $V(G)$.
+
+Now let $ab$ be any remaining unappended edge. Neither $a$ nor $b$ is complete, so each has a complete neighbor (possibly the same vertex). In the $2m$ slot blocks of $ab$, the two blocks centered at these complete neighbors lie wholly in $S \cup P$, and each of the remaining $2d - 4$ blocks contains at least one edge of $S \cup P$ (its center is complete or has an edge to a complete vertex, distinct from $ab$). Since every edge in $N_Q(ab) \setminus (S \cup P)$ occupies at least one of the remaining slots, at least $2d + (2d - 4) = 4d - 4$ slots lie in $S \cup P$, so
+\[
+  |N_Q(ab) \setminus S| \le |N_Q(ab) \setminus (S \cup P)| + |P| \le D - (4d - 4) + 2s \le D - 2d + 4 \le D - d
+\]
+as $s \le d$ and $d \ge 4$. Hence all remaining edges append to $S$. Color $S \setminus \{vw_1, \dots, vw_d\}$ in reverse order greedily while retaining $P$. Finally, every root edge $vw_i$ conflicts with all $2s$ edges of $P$ (which touch $W = N(v)$) and with the $d - 1$ other root edges. Because $P$ uses only $s$ colors, before coloring any root edge the list of available colors for $vw_i$ has size at least
+\[
+  K - \bigl((D - q_i) - (d - 1) - s\bigr) = q_i + s \ge i.
+\]
+Coloring $vw_1, \dots, vw_d$ in increasing order of $i$ completes the strong $K$-coloring.
+\end{proof}
+
+\subsection{Constructing the \texorpdfstring{$s$}{s} pairs and protecting a clean path}\label{sec:pairs-build}
+
+Assume $s > 0$ and fix $j \in [d]$ with $q_j = j - s$. Call $w_1, \dots, w_j$ the \emph{low rows}. Put $c := |E(G[W])|$ and $\rho(x) := |N(x) \cap W|$ for $x \in X$. If $w_i$ has a neighbor in $W$, an entire $d$-edge slot block for $vw_i$ is duplicated, forcing $q_i \ge d$ and contradicting $q_i \le q_j < d$. Hence every low row is isolated in $G[W]$, so $A_i := N(w_i) \setminus \{v\}$ is an $m$-subset of $X$. The $2m$ slot blocks of $vw_i$ are centered at the distinct vertices of $(W \setminus \{w_i\}) \cup A_i$, and the edges internal to this union are exactly those counted twice, yielding
+\begin{equation}\label{eq:qi}
+  q_i = c + |E(G[A_i])| + \sum_{x \in A_i} (\rho(x) - 1), \qquad \sum_{x \in A_i} (\rho(x) - 1) \le b := j - s - c.
+\end{equation}
+Call $x \in X$ \emph{private} if $\rho(x) = 1$; each low row $w_i$ has at least $m - b$ private entries in $A_i$.
+
+\emph{Path protection.} Choose one row $h \in W$ to leave untouched by $P$: if $j = d$ and $C \ne \varnothing$, choose $h$ adjacent to some $t \in T$ (if $C = \varnothing$, pick any $h \in W$); if $j < d$, choose $h \in W \setminus \{w_1, \dots, w_j\}$, taking $h$ isolated in $G[W]$ whenever $j \le 2$ (possible since $c \le j - s \le 1$ and $d \ge 5$). When $C = \varnothing$, forbid no vertex of $X$. When $C \ne \varnothing$: if $h$ has a neighbor $t \in T$, forbid $t$; otherwise $\dist(h, C) \ge 3$, so by Lemma~\ref{lem:dist} any $t \in T$ admits a length-$2$ path $h, z, t$ ($z \ne v$ since $t \in X$), and we forbid $t$ together with $z$ if $z \in X$ (if $z \in W$, then $z$ is non-low since $zh \in E(G)$, and this case occurs only when $j \ge 3$). Allow only low rows distinct from $h$ when $j \ge 3$, and all rows distinct from $h$ when $j \le 2$. This keeps the path $v, h, t$ (or $v, h, z, t$) clean and removes at most one private entry of the allowed low rows (zero when $j = d$, since $t$ touches $h$).
+
+Form the auxiliary graph $\Gamma$ whose vertices are eligible edges from permitted rows to unforbidden vertices of $X$, joining two edges if they do not conflict in $G$. We need a matching of size $s$ in $\Gamma$. By a standard augmenting-path observation, if $\Gamma$ has $2s$ vertices each of degree at least $s$, then $\Gamma$ contains a matching of size $s$: otherwise a maximum matching of size at most $s - 1$ leaves two such vertices unmatched, all their neighbors are matched, and each matching edge meets at most two of their combined incident edges (three would yield an augmenting path), contradicting the degree sum $2s$.
+
+\begin{lemma}\label{lem:pairs-exist}
+For every $d \ge 5$ and $s > 0$, the auxiliary graph $\Gamma$ contains a matching of size $s$.
+\end{lemma}
+
+\begin{proof}
+We split into four cases on $j$ and $m = d - 1 \ge 4$.
+
+\emph{Case 1: $j \ge 3$, excluding $(j, m, s) \in \{(3, 4, 1), (3, 4, 2)\}$ and $(j, s) = (d, 1)$.}
+Let $R$ be the set of allowed low rows, $r := |R| = \min(j, m)$, $n$ the number of distinct eligible vertices in $X$ reached by $R$, and $p$ the number of eligible private entries in $R$. For a private entry $w_i x$, discarding at most $m$ vertices of $A_i$ and at most $m$ neighbors of $x$ in $X$ leaves at least $n - 2m$ vertices of $X$ reached by $R$; since $w_i$ is isolated in $W$ and $x$ is private, any incident edge from $R$ to such a vertex is a nonconflicting partner, so $\deg_\Gamma(w_i x) \ge n - 2m$. Giving each vertex $x \in X$ incident to $\ell$ rows of $R$ the weight $\ell(1 - (\rho(x) - 1)/2) \le 1$ (and at most $1/2$ if $x$ also touches $h$) and summing over $R$ using~\eqref{eq:qi} gives total weight at least $r(m - b/2)$ before exclusions. Removing the forbidden vertices ($t$, and $z$ if $z \in X$ touches $h$, losing weight at most $3/2$ when $j < d$ and $1/2$ when $j = d$) yields
+\begin{align*}
+  j < d &: \quad p \ge r(m - b) - 1, \qquad 2n \ge r(2m - b) - 3, \\
+  j = d &: \quad p \ge r(m - b),     \qquad 2n \ge r(2m - b) - 1.
+\end{align*}
+Using $b \le j - s$:
+\begin{itemize}
+  \item If $3 \le j < d$, then $p - 2s \ge j(m - j) + (j - 2)s - 1 \ge 0$, and integrality of $n$ gives $n \ge 2m + s$ whenever $(j - 2)(2m + s) \ge j^2 + 2$. For $j \ge 4$ the excess is at least $(j - 4)(j + 1) \ge 0$; for $j = 3$ it fails only at $m = 4, s \in \{1, 2\}$.
+  \item If $j = d$ and $s \ge 2$, then $p \ge m(s - 1) \ge 2s$, and $m(m - 1 + s) \ge 4m + 2s$ has excess $(m - 4)(m + 1) + (m - 2)(s - 2) \ge 0$, so $n \ge 2m + s$.
+\end{itemize}
+In all these cases $p \ge 2s$ private entries have degree at least $s$ in $\Gamma$, giving the matching.
+
+\emph{Case 2: $j = 3$, $m = 4$, $s \in \{1, 2\}$.}
+If $s = 1$, then $b \le 2$, so each row has at least $2$ private entries before exclusions (hence at least one eligible private entry) and $2n \ge 3(8 - 2) - 3 = 15$, i.e., $n \ge 8$. If no pair exists, every eligible private point $x$ must be adjacent in $X$ to all at least $n - 4 \ge 4$ eligible points outside its row; since $\deg_X(x) \le 4$, we need $n = 8$ and all $4$ entries of that row must be eligible (no forbidden point hits its row). Since this holds for every row with a surviving private entry, no forbidden point can lie in the union of the three rows, giving $2n \ge 18$, contradicting $n = 8$. If $s = 2$, then $b \le 1$, so each row starts with at least $3$ private entries and at most one private entry overall is lost; pick a row with fewest surviving private entries ($\ge 2$). The other two rows contain at least $6$ eligible private points; each of the two chosen private points has at most $4$ neighbors in $X$, hence at least $2$ partners among those $6$, yielding two disjoint pairs.
+
+\emph{Case 3: $j = d$, $s = 1$.}
+Here $r = m$, $b = m$, and $2n \ge m^2 - 1$, so $n \ge \floor{m^2/2}$. Label each eligible $x \in X$ by $L(x) := N(x) \cap R \ne \varnothing$. If two eligible vertices $x, y$ have incomparable labels and $xy \notin E(G)$, picking $w \in L(x) \setminus L(y)$ and $w' \in L(y) \setminus L(x)$ gives a nonconflicting pair $wx, w'y$. Assume no pair exists.
+
+For $m \ge 5$, we have $n > 2m$, so no singleton label exists (a singleton is adjacent to at most $m$ vertices in $X$ and shares its row with at most $m - 1$ others, leaving $n - 2m \ge 1$ partners). Since $\sum_x |L(x)| \le m^2$ and $n \ge \floor{m^2/2}$, at most one vertex has $|L(x)| \ge 3$. Any doubleton label appears at most $m$ times; its vertex has at least $n - 1 - m > m - 1$ other doubleton vertices with incomparable labels, exceeding its at most $m - 1$ neighbors in $X$, a contradiction.
+
+For $m = 4$, if $n > 8$ then $\sum_x |L(x)| \le 16$ forces a singleton label and hence a pair as above. Let $n = 8$ and let $l := |N(t) \cap R|$ (with $l = 0$ if $C = \varnothing$). Setting $a_x := |L(x)|$ for the $8$ eligible vertices gives $\sum_x a_x = 16 - l$. Because $t$ also touches $h$ when $C \ne \varnothing$, summing~\eqref{eq:qi} over $R$ (counting $\rho(t) - 1 \ge l$ on $t$ across its $l$ rows in $R$) yields
+\[
+  16 = mb \ge l^2 + \sum_x a_x(a_x - 1) = 16 + l(l - 2) + \sum_x (a_x - 1)(a_x - 2).
+\]
+Hence $l \le 2$; moreover, because $(a_x - 1)(a_x - 2)$ is always an even nonnegative integer (so even at $l = 1$, where $l(l - 2) = -1$, the sum cannot equal $1$), we must have $a_x \in \{1, 2\}$ for all $x$ and hence exactly $l$ singletons. A vertex with a doubleton label has at most $3$ neighbors in $X$, so it requires at least $5$ comparable vertices (including itself). If its doubleton label occurs $k$ times, row capacities allow at most $\min(2, 2(4 - k))$ singletons in its two rows, giving at most $k + \min(2, 2(4 - k))$ comparable vertices. This forces $k = 3$ and both singletons inside those two rows, filling both rows completely; the remaining $3$ eligible vertices must all carry the complementary doubleton label on the other two rows, leaving each only $3$ comparable vertices, a contradiction.
+
+\emph{Case 4: $j \in \{1, 2\}$.}
+Here all rows except the isolated row $h$ are permitted. If $j = 2$ and a maximum matching in $\Gamma$ has size at most $s - 1$, deleting its at most $2(s - 1)$ edges leaves at least $2(m - b) - 1 - 2(s - 1) \ge 2m - 3 > m$ surviving eligible private entries in the two low rows (since $b + s \le 2$). Among the $m - 2$ other permitted rows, internal edges of $W$ cost at most $2c$ slots, forbidden vertices cost at most $2$ slots per row, intersections with $A_1 \cup A_2$ cost at most $2b$ slots, and matched edges cost at most $2(s - 1)$ slots, leaving at least
+\[
+  (m - 2)^2 - 2c - 2b - 2(s - 1) \ge (m - 2)^2 - 2 > 0
+\]
+surviving edges to eligible points outside $A_1 \cup A_2$. The $X$-endpoint of any such edge would have to be adjacent to every surviving private point ($> m$), impossible.
+
+If $j = 1$, then $s = 1$ and $c = b = 0$. Let $p \in \{m - 1, m\}$ be the number of surviving (all private) entries of $w_1$. Without a pair, every eligible vertex $x$ reached by the $m - 1$ other permitted rows must be adjacent to all $p$ points in $A_1$, so at most $m$ such vertices exist, each incident to at most $d - p$ rows. If $p = m$, the other $m - 1$ rows supply at least $(m - 1)(m - 2) > m = m(d - p)$ incidences. If $p = m - 1$, the single forbidden vertex in $A_1$ is private, so at most one forbidden vertex affects the other rows, which supply at least $(m - 1)^2 > 2m = m(d - p)$ incidences, a contradiction.
+\end{proof}
+
+Combining Lemmas~\ref{lem:pairs-complete} and~\ref{lem:pairs-exist} proves $\chi'_s(G) \le 2d^2 - 3d + 1$ for every $d \ge 5$.
+
+\section{Bipartite graphs: middle-column degeneracy and Theorem~\ref{thm:bipartite}}\label{sec:bipartite}
+
+We now give a self-contained deterministic proof of the finite part of Theorem~\ref{thm:bipartite}, strengthening the first-neighbor column decomposition of~\cite[Lemma~2.3]{LYZ2026} by a sharp degeneracy bound on every middle column.
+
+\begin{proof}[Proof of the finite bound in Theorem~\ref{thm:bipartite}]
+Swap parts if needed so that $a \ge b \ge 2$, with parts $A$ (maximum degree at most $a$) and $B$ (maximum degree at most $b$). Fix an arbitrary linear ordering $<$ on $A$. For each nonisolated vertex $y \in B$:
+\begin{itemize}
+  \item place the edge from $y$ to its $<$-minimum neighbor in $A$ into \emph{column~$1$};
+  \item if $\deg(y) \ge 2$, place the edge from $y$ to its $<$-maximum neighbor in $A$ into \emph{column~$b$};
+  \item assign the remaining $\max(0, \deg(y) - 2)$ edges incident to $y$ injectively to \emph{middle columns} $2, \dots, b - 1$.
+\end{itemize}
+Each column contains at most one edge incident to any given vertex of $B$.
+
+In column~$1$, color edges $xy$ ($x \in A, y \in B$) in increasing order of $x$. An earlier edge $x'y'$ ($x' \le x$) cannot satisfy $x' < x$ and $x'y \in E(G)$ (since $x$ is the first neighbor of $y$). Hence $x'y'$ conflicts with $xy$ only if $y' \in N(x)$ (including $x' = x$), which occurs for at most $a - 1$ earlier edges (at most one per neighbor of $x$ other than $y$). Thus $a$ colors suffice for column~$1$, and symmetrically (processing in decreasing order of $x$) $a$ colors suffice for column~$b$.
+
+For each middle column $M_k$ ($2 \le k \le b - 1$), we claim that every nonempty subset $U \subseteq M_k$ contains an edge with at most $2a - 3$ conflicts inside $U$. Form an auxiliary digraph on $U$ by drawing a directed arc $xy \to x'y'$ whenever $xy' \in E(G)$ (for distinct $xy, x'y' \in U$). Every conflict in $U$ produces at least one arc (and two opposite arcs if $x = x'$ or if $xy', x'y \in E(G)$). Because each $y' \in B$ has at most one edge in $U$, every vertex $xy \in U$ has outdegree at most $a - 1$ (at most one outgoing arc to each neighbor of $x$ other than $y$). Suppose for contradiction that every edge in $U$ has at least $2a - 2$ conflicts in $U$. Then the sum of conflict degrees in $U$ is at least $(2a - 2)|U|$, whereas the sum of outdegrees plus indegrees is at most $2(a - 1)|U|$. Equality must hold everywhere: there are no opposite arcs, every outdegree and indegree equals $a - 1$, and all $A$-endpoints of edges in $U$ are distinct (two edges sharing $x \in A$ would form opposite arcs). Let $x \in A$ be the $<$-minimum $A$-endpoint occurring in $U$, with edge $xy \in U$. Its $a - 1$ incoming arcs come from $a - 1$ distinct edges $x_1 y_1, \dots, x_{a-1} y_{a-1} \in U$ with $x_i y \in E(G)$ and $x_i > x$ for all $i$. Since $\deg(y) \le b \le a$, these $a - 1$ vertices exhaust all neighbors of $y$ other than $x$, making $x$ the $<$-minimum neighbor of $y$, contradicting that $xy$ lies in a middle column.
+
+Deleting a vertex of conflict degree at most $2a - 3$ repeatedly and coloring in reverse uses at most $2a - 2$ colors per middle column. Using disjoint palettes across the $b$ columns yields
+\[
+  \chi'_s(G) \le 2a + (b - 2)(2a - 2) = 2ab - 2a - 2b + 4. \qedhere
+\]
+\end{proof}
+
+\section{Simultaneous reserved stars: \texorpdfstring{$\chi'_s(G) \le 2d^2 - 3d$ for $17 \le d \le 33$}{strong chromatic index at most 2d2 - 3d for d from 17 to 33}}\label{sec:stars}
+
+We now prove $\chi'_s(G) \le K := D - d = 2d^2 - 3d$ for every integer $17 \le d \le 33$ and every connected $d$-regular graph $G$. Set $m := d - 1$ and $p := t := \floor{m/2}$.
+
+\subsection{Four-resource rounding and balanced candidate orientation}
+
+\begin{lemma}[Four-resource rounding]\label{lem:round4}
+Let objects be partitioned into groups with integer quotas, each object using at most $4$ distinct resources once each. If fractional weights $x_i \in [0, 1]$ satisfy all group quotas exactly and load every resource to at most $L_0$, then there is an integral selection meeting every group quota with every resource load strictly less than $L_0 + 4$.
+\end{lemma}
+
+\begin{proof}
+Fix integral variables permanently. Among the $n > 0$ remaining fractional variables, retain all nonempty group equations and maintain every active resource equation at its current fractional value, permanently dropping any resource equation whose remaining fractional sum $\sum (1 - x_i)$ is strictly less than $4$ (dropping can raise its final load by strictly less than $4$). Let $g$ be the number of active group equations and $s = \sum x_i$ the total fractional weight; integrality of quotas forces $s \ge g$. Because each fractional variable contributes $1 - x_i$ to at most $4$ resource equations, the number of surviving resource equations is at most $(4(n - s))/4 = n - s$, so the total number of linear equations is at most $g + (n - s) \le n$. If equality $g + (n - s) = n$ holds, then every remaining variable belongs to exactly $4$ surviving resource equations, whose sum equals $4$ times the sum of the active group equations. In every case the system has rank strictly less than $n$; move along a nonzero homogeneous vector inside $[0, 1]^n$ until some variable hits $\{0, 1\}$, and repeat.
+\end{proof}
+
+Choose an inclusion-maximal set $R \subseteq V(G)$ of \emph{centers} at pairwise distance at least $3$. Their open neighborhoods $W_r := N(r)$ ($r \in R$) are pairwise disjoint; set $W := \bigcup_{r \in R} W_r$ and $X := V(G) \setminus (R \cup W)$. By maximality, every $x \in X$ has at least one neighbor in $W$, and every $w \in W$ has a unique neighbor in $R$. Reserve all edges between $R$ and $W$ for last.
+
+\begin{lemma}[Balanced orientation]\label{lem:orient}
+The subgraph $G_W$ of all nonreserved edges touching $W$ admits an orientation such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item every $w \in W$ has outdegree at least $t = \floor{m/2}$;
+  \item for every $y \in V(G) \setminus R$ and every $r \in R$, at most $\ceil{|N(y) \cap W_r|/2}$ edges from $W_r$ enter $y$;
+  \item every $x \in X$ with $|N(x) \cap W| \ge 2$ has at least one edge directed out to $W$;
+  \item for $d \in \{17, 18, 20\}$, setting $a_* = 15, 15, 17$ respectively, at each $r \in R$ at most $\ceil{\floor{dm/a_*}/2}$ vertices $x \in X$ with $|N(x) \cap W_r| = a_*$ receive $(a_* + 1)/2$ edges from $W_r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+At every vertex $y$ of $G_W$, pair incident half-edges inside each nonempty group $N(y) \cap W_r$, leaving at most one unpaired half-edge per group. For~(iv), before pairing leftovers across groups, at any $x \in X$ having a group of size $a_*$ (at most one such group exists since $2a_* > d$), pair its lone leftover half-edge from that group with a new dummy edge to a center-specific dummy vertex $\delta_r$, and pair the at most $\floor{dm/a_*}$ half-edges at $\delta_r$ arbitrarily. Pair all remaining unpaired half-edges at each vertex arbitrarily (leaving at most one). Decomposing into edge-disjoint trails and cycles and orienting each consistently gives one incoming and one outgoing half-edge per pair. Each $w \in W$ has degree $m$ in $G_W$, giving~(i); group pairing gives~(ii); any $x \in X$ with $|N(x) \cap W| \ge 2$ either has a group of size at least $2$ (already yielding an outgoing edge, including at least $7$ in any $a_*$-group) or two singleton groups paired together, giving~(iii); and at $\delta_r$ at most $\ceil{\floor{dm/a_*}/2}$ dummy edges enter $\delta_r$, giving~(iv) upon deleting dummy edges.
+\end{proof}
+
+At each $w \in W_r$, choose $t$ outgoing edges in this orientation as \emph{candidates} for $r$. Different centers have edge-disjoint candidate sets (even across $W$-to-$W$ edges), and every vertex of $W \cup X$ is incident to at most $m$ candidates globally (by degree $m$ in $G_W$ on $W$ and property~(iii) on $X$).
+
+\subsection{Center pair pools, the degree-\texorpdfstring{$18$}{18} exceptional case, and rounding}\label{sec:pools}
+
+At each center $r \in R$, order $W_r = \{w_1, \dots, w_d\}$ by increasing $q_i := q(rw_i)$ and define
+\[
+  s(r) := \max\bigl(\{0\} \cup \{i + 1 - q_i : 1 \le i \le d\}\bigr).
+\]
+If $s(r) > 0$, choose the largest index $j$ attaining $s = s(r)$ and set $b := j + 1 - s = q_j \le d$. Define the pool target $L := \ceil{sm/(p - 3)}$. We construct a matching of $L$ edge-disjoint nonconflicting pairs of candidates for $r$ (except at $d = 18$ in one configuration where $6$ pairs suffice).
+
+Using $A_i, \rho, c$ locally for $W_r$: if $b < d$, the first $j$ rows are isolated in $G[W_r]$ and satisfy $c \le b$ and $\sum_{x \in A_i} (\rho(x) - 1) \le b$ by~\eqref{eq:qi}. If $b = d$, then $j = d$ and $s = 1$; a row with $k$ neighbors inside $W_r$ duplicates $k$ star blocks ($q_i \ge kd$), and for $k = 1$ edges in $W_r$ disjoint from that row supply at least $c - 1$ extra duplicates, forcing $c \le 1$; we discard the at most $2$ non-isolated rows and work with $(J, B) = (d - 2, d)$. For $b < d$, set $(J, B) = (j, b)$.
+
+\emph{Test~1 (low-row auxiliary degrees).} For $1 \le a < J$, at least $N_a := Jt - \floor{JB/a}$ low candidates end at targets of local multiplicity $\rho(x) \le a$. Fixing such a candidate $w_i x$ of actual multiplicity $a' \le a$, discarding the $a'$ candidate rows touching $x$ and all extra candidates into $A_i$ removes at most $a't + B$ candidates. Let $z_y$ count all low candidates ending at target $y$. By Lemma~\ref{lem:orient}(ii), $z_y \le \ceil{\rho(y)/2}$, hence $\sum_y z_y(z_y - 1) \le Z := \floor{JB/2}$. Since $x$ has at most $w := d - a'$ neighbors outside $W_r$, Cauchy--Schwarz bounds the sum of $z_y$ over any $w$ targets by $U(w, Z) := \floor{(w + \sqrt{w^2 + 4wZ})/2}$. Defining
+\[
+  g_a := Jt - B - \max_{1 \le a' \le a} \bigl\{a't + U(d - a', Z)\bigr\}
+\]
+and letting $G_i$ be $g_a$ at the least $a \in [1, J]$ with $N_a \ge i$, the $i$-th largest auxiliary degree among the $Jt$ low candidates is at least $G_i$. If $G_{2L - 1} + G_{2L} \ge 2L$, then the augmenting-path argument of Section~\ref{sec:pairs-build} guarantees $L$ nonconflicting pairs.
+
+\emph{Test~2 (private low vs.\ high candidates).} For $b < d$, form the bipartite nonconflict graph between private low candidates and high candidates ending outside $W_r \cup \bigcup_{i=1}^j A_i$. If a maximum matching has size at most $L - 1$, removing it leaves at least $P_0 := j(t - b) - (L - 1)$ private low candidates and at least $H_0 := (d - j)t - (j + 2)b - (L - 1)$ high candidates (internal edges of $W_r$ cost at most $2b$ slots and overlaps with low rows cost at most $jb$). Every surviving high target must be adjacent to all $P_0$ surviving private vertices, so there are at most $m$ such targets, each with at most $d - P_0$ neighbors in $W_r$. By Lemma~\ref{lem:orient}(ii), $H_0 > m\ceil{(d - P_0)/2}$ (or $P_0 > d$) guarantees $L$ pairs.
+
+An exact integer census (\texttt{verify/step2/packing.py}) over all $6{,}154$ triples $(d, j, s)$ with $17 \le d \le 33$, $1 \le j \le d$, $1 \le s \le j + 1$ verifies that Test~1 ($5{,}924$ cases) and Test~2 ($227$ cases) cover every triple except $(j, s) = (1, 2)$ at $d \in \{17, 18, 20\}$.
+\begin{itemize}
+  \item At $d = 17$ and $d = 20$, we have $(L, P_0, H_0, a_*) = (7, 2, 122, 15)$ and $(7, 3, 165, 17)$ respectively. Every high target in $W$ has its own center neighbor (so at most $a_* - 1$ neighbors in $W_r$), while by Lemma~\ref{lem:orient}(iv) at most $\ceil{\floor{dm/a_*}/2}$ targets in $X$ receive $(a_* + 1)/2$ candidates from $W_r$, bounding total surviving high candidates by $m(a_* - 1)/2 + \ceil{\floor{dm/a_*}/2} < H_0$, a contradiction.
+  \item At $d = 18$, we have $m = 17$, $t = p = 8$, $L = 7$, $b = c = 0$, $8$ private low candidates, and $17 \cdot 8 = 136$ high candidates. Call $r$ \emph{exceptional} if this bipartite graph lacks a matching of size $7$. By K\H{o}nig's theorem (proved by alternating reachability from unmatched left vertices), a minimum vertex cover has size at most $6$. If at most $5$ low candidates lie in the cover, then at least $3$ private points and $130$ high candidates survive; each high target meets all $3$ private points (hence has at most $14$ neighbors in $W_r$ if in $W$, or $15$ if in $X$), giving by Lemma~\ref{lem:orient}(iv) at most $17 \cdot 7 + \ceil{\floor{306/15}/2} = 129$ high candidates, impossible. Thus the cover is $6$ low candidates, yielding a matching of $6$ pairs and forcing the remaining $2$ private points to meet all $17$ high targets, each of which receives exactly $8$ candidates from $r$.
+\end{itemize}
+
+For each exceptional center $r$ at $d = 18$, call its unique low row $w_1$ \emph{special} and fix its $6$-pair matching. Notice that by choice of largest $j = 1$, all other rows $i \ge 2$ at $r$ satisfy $q_i \ge i$, so only $w_1$ needs a second repetition. When coloring reserved stars at the end, we color the reserved edges of all special rows \emph{first}. If a special row $w_1$ has a non-special neighbor in $W$, its reserved edge sees a later reserved edge in a different star (as $c = 0$), so we reduce $r$'s pair quota from $2$ to $1$; otherwise its quota stays $2$.
+
+\emph{Rounding.} Assign fractional weight $s(r)/L \le (p - 3)/m$ to each pair in an ordinary center's pool, and $1/6$ or $1/3$ (matching quota $1$ or $2$) to each of the $6$ pairs at an exceptional center at $d = 18$. Each pair uses its $4$ endpoints as resources, and every vertex is incident to at most $m$ candidates globally, giving fractional load at most $m(p - 3)/m = p - 3$ whenever all incident pair weights are at most $(p - 3)/m$. At $d = 18$, the only weight exceeding $5/17$ is $1/3$, and we check the fractional load bound $p - 3 = 5$ across all vertex types:
+\begin{itemize}
+  \item An $X$-vertex receives at most $9$ candidates under ordinary balancing, or at most $8 + 2 = 10$ if a dummy edge is present (with a group of $15$ and at most $3$ remaining edges), giving load at most $10/3 < 5$.
+  \item A special row uses at most $6$ outgoing candidates and receives at most $9$ incoming candidates, giving load at most $15/3 = 5$.
+  \item A non-special row receives no low candidate of weight $1/3$ (because any special row adjacent to it had its quota reduced to $1$, weight $1/6 < 5/17$). If it receives a high candidate of weight $1/3$ from an exceptional center $r_0$, then all $8$ incoming candidates from $r_0$ enter it (at most $6$ of which appear in $r_0$'s matching), leaving at most $1$ further incoming candidate, hence at most $7$ incoming candidates total. On the outgoing side, if this row belongs to an ordinary center (or an exceptional center of quota $1$), its $8$ outgoing candidates have weight at most $5/17$, giving total load at most $7/3 + 8 \cdot 5/17 = 239/51 < 5$. If instead this row is a high row of an exceptional center $r'$ whose quota stayed $2$, then because $r'$'s matching contains only $6$ pairs total, at most $6$ of its outgoing candidates carry weight $1/3$ (outgoing load at most $6/3 = 2$): combined with incoming weight-$1/3$ candidates ($7$ incoming max), its load is at most $7/3 + 6/3 = 13/3 < 5$; without incoming weight-$1/3$ candidates ($9$ incoming max at $\le 5/17$), its load is at most $9 \cdot 5/17 + 6/3 = 79/17 < 5$.
+\end{itemize}
+By Lemma~\ref{lem:round4}, an integral selection $P$ meets every center's exact pair quota with every vertex incident to at most $p$ edges of $P$. Each edge of a selected pair sees at most $2mp$ slots occupied by $P$, and $4mp < K$ for $17 \le d \le 33$, so all pairs in $P$ receive common colors greedily (reusing colors when nonconflicting).
+
+\subsection{Releasing frozen rows via second-round precoloring}\label{sec:frozen}
+
+Initialize $S$ with all reserved stars $\{rw : r \in R, w \in W_r\}$. An unprecolored edge $e \notin S \cup P$ may be appended to $S$ whenever it sees at most $K - 1$ distinct colors outside $S$ (in particular, $d + 1$ slots in $S$, or $d$ distinct neighbors in $S$ with $q(e) \ge 1$). First append all unprecolored edges inside $W$ (two centers give $2d$ reserved slots; a shared center duplicates a full block) and all unprecolored edges from $W$ to vertices with at least $2$ neighbors in $W$ (they see their own center's star plus another reserved edge, giving either an $(d + 1)$-st conflict in $S$ or a $4$-cycle and $q(e) \ge 1$). Repeat until no further edge touching $W$ qualifies.
+
+Call a row $w \in W_r$ \emph{frozen} if some edge $wx$ remains outside $S \cup P$. Such an edge sees the $d$ reserved edges at $r$, so $q(wx) = 0$ and no other conflict lies in $S$. Consequently:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $w$ has no neighbor in $W$, and no edge at $w$ other than $wr$ lies in $S$;
+  \item all $m$ neighbors of $w$ in $X$ are globally private ($w$ is their sole neighbor in $W$), since any shared neighbor has an unprecolored edge to $W$ by Lemma~\ref{lem:orient}(iii), already in $S$; at least $m - p$ edges $wx$ are still missing;
+  \item for every missing $wx$, all $m$ neighbors of $x$ other than $w$ lie in $X$ and are globally private; moreover, across distinct missing children $x$ of $w$, these $m$-sets are pairwise disjoint and no edge joins two missing children (otherwise $wx$ lies in a triangle or $4$-cycle, contradicting $q(wx) = 0$).
+\end{enumerate}
+
+Orient $G[X]$ by half-edge pairing so each vertex has outdegree at least $\floor{\deg_{G[X]}/2}$, and at each missing child $x$ of a frozen row take $t$ outgoing edges in $G[X]$ as candidates. These candidate sets are edge-disjoint across frozen rows (children are globally private and each directed edge has a unique tail). Within one frozen row, candidates from different missing children conflict only via adjacency of their far endpoints by~(3), so each conflicts with at most $m$ candidates from other children. Because $(m - p)t - 2(m - 1) > t + m$ for $17 \le d \le 33$, greedily selecting pairs yields $m$ disjoint nonconflicting pairs per frozen row.
+
+Give each pair weight $1/m$; since every vertex of $X$ touches at most $m$ edges of $G[X]$, the fractional load is at most $1$. Lemma~\ref{lem:round4} rounds this to one pair per frozen row, forming $P'$, with load at most $4$ at every vertex of $X$. Every edge $xy \in P'$ has two slot blocks in $W$ (at most $p$ edges of $P$ each), $m - 1$ blocks on the $x$-side (each globally private, hence at most $1$ edge of $P$ and $4$ edges of $P'$), and $m - 1$ blocks on the $y$-side (each having at most $\max(p, 1 + 4) = p$ total precolored edges). Since $2\{2p + (m - 1)(p + 5)\} < K$ for $17 \le d \le 33$, every pair in $P'$ receives a common color greedily compatible with $P$.
+
+Now every missing edge $wx$ at a frozen row sees both its center's $d$ reserved edges and the pair of $P'$ attached to two of its children, gaining one repeated color and appending to $S$. Finally, every remaining edge in $X$ has at least one neighbor in $W$ at each end, giving at least $2(d - p) \ge d + 1$ slots in $S$, so all remaining edges append to $S$.
+
+Color $S$ outside the reserved stars in reverse order greedily. Then color the reserved stars: at $d = 18$, first color the reserved edges of all special rows (counting all non-reserved conflicts at full cost; note that even if two special rows are adjacent, an unreduced special row retains quota $2$ and a reduced one sees a later non-special reserved edge, leaving at least $K - (D - 0 - (d - 1) - 2) = 1$ or $K - (D - 0 - d - 1) = 1$ color), then finish each star in increasing order of $q_i$. At every ordinary star (and at every $i \ge 2$ of a reduced exceptional star, where $q_i \ge i$), each reserved edge $rw_i$ sees its $s(r)$ repeated pairs and at least $d - i$ later reserved edges at $r$, leaving list size at least $K - (D - q_i - (d - 1) - s(r)) - (i - 1) = q_i + s(r) - i \ge 1$. This proves $\chi'_s(G) \le 2d^2 - 3d$ for $17 \le d \le 33$.
+
+\section{Minimum-degree \texorpdfstring{$4$}{4}-cycle conflict count}\label{sec:density}
+
+To prove the uniform quadratic bounds $\floor{191 d^2 / 100}$ ($d \ge 34$, general) and $\floor{19 d^2 / 10}$ ($d \ge 39$, bipartite) without any external neighborhood sparsity theorem, set $k := \floor{\beta d^2}$ with $\beta = 191/100$ (general) or $\beta = 19/10$ (bipartite). Regularize $G$ (reversing parts on the second copy if bipartite). Repeatedly delete vertices of $Q = L(G)^2$ of current degree strictly less than $k$ (restorable greedily in reverse), and let $H$ be the remaining induced subgraph, assumed nonempty. Every vertex $uv \in V(H)$ satisfies $\deg_H(uv) \ge k$, hence has deficit $D - \deg_Q(uv) \le D - k$.
+
+Fix $uv \in V(H)$, set $N := N_H(uv)$, $n := |N| \ge k$, $X := (N_G(u) \cup N_G(v)) \setminus \{u, v\}$, $Y := V(G) \setminus X$ (note $u, v \in Y$), $I := |E(G[X])|$, and $M := |N_Q(uv)| - n$. Since $N_Q(uv)$ is the union of the $G$-stars at $X$, we have $|N_Q(uv)| = d|X| - I$, hence $I + M \le D - n$. Let $F$ count edges of $N$ crossing between $X$ and $Y$, so $n - I \le F \le n$. For $y \in Y$, let $p_y := |N_G(y) \cap X|$ and let $t_y$ count edges of $N$ joining $y$ to $X$. Put
+\[
+  B := \sum_{y \in Y} t_y(p_y - 1), \qquad B_0 := \sum_{y \in Y} t_y(t_y - 1), \qquad
+  A := \begin{cases} 4 & \text{general,} \\ 2 & \text{bipartite.} \end{cases}
+\]
+Because $\sum_y (p_y - t_y) \le M$ and $t_y \le d$, we have $B - Md \le B_0 \le B$.
+
+\begin{lemma}[Four-cycle and neighborhood conflict bounds]\label{lem:density}
+With $F > 0$ and notation as above,
+\begin{align}
+  \frac{B^2}{A d^2} - B &\le F(D - k), \label{eq:c4} \\
+  e(H[N]) &\le I d^2 + \frac{3}{2} d(F + B) - \frac{(F + B)^2}{2F} - \frac{B_0^2}{2A d^2} - \frac{F^2}{4m}. \label{eq:eHN}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For ordered distinct $x, x' \in X$, let $r_{xx'}$ count $y \in Y$ with $xy \in N$ and $x'y \in E(G)$. Then $\sum_{x \ne x'} r_{xx'} = B$, and at most $Ad^2$ ordered pairs can have $r_{xx'} > 0$ (in the bipartite case, $x$ and $x'$ must lie on the same part, with at most $m$ vertices of $X$ per part, so at most $2m(m - 1) < 2d^2$ pairs). Each $xy \in N$ lies in at most $D - k$ four-cycles of $G$, because each $4$-cycle containing $xy$ duplicates its opposite edge in the $D$ slots of $xy$. Counting triples $(xy, x', y')$ forming $4$-cycles by fixing $xy \in N$ first yields $\sum_{x \ne x'} r_{xx'}(r_{xx'} - 1) \le F(D - k)$, and Cauchy--Schwarz gives~\eqref{eq:c4}.
+
+For~\eqref{eq:eHN}, partition pairs of conflicting edges in $N$ by a joining edge in $G$:
+\begin{itemize}
+  \item Pairs joined by an edge inside $X$ (including pairs of internal edges sharing a vertex in $X$) number at most $I d^2$.
+  \item Pairs joined by a crossing edge $xy$ ($x \in X, y \in Y$; this includes pairs sharing an endpoint when at least one crosses) are counted by picking one edge of $N$ at $x$ (at most $d$) and one at $y$ ($t_y$), totaling at most $d \sum_y p_y t_y = d(F + B)$.
+  \item Pairs joined by an edge $yy'$ inside $Y$ contribute $\sum_{yy' \in E(G[Y])} t_y t_{y'} \le \frac{1}{2} \sum_y t_y^2 (d - p_y) \le \frac{1}{2} \sum_y t_y p_y (d - p_y) \le \frac{1}{2}(d(F + B) - (F + B)^2/F)$ by Cauchy--Schwarz with weights $t_y$.
+\end{itemize}
+Now subtract disjoint overcounts from the crossing-join term $d(F + B)$: remove the $F$ self-pairs; pairs of crossing edges sharing an $X$-endpoint were counted twice, saving at least $\frac{1}{2} \sum_{x \in X} \deg_N(x)(\deg_N(x) - 1) \ge F^2/(4m) - F/2$ since $|X| \le 2m$; pairs sharing a $Y$-endpoint were counted twice, saving $B_0/2$; and letting $s_{xx'}$ count common $Y$-neighbors with both edges in $N$ ($\sum_{x \ne x'} s_{xx'} = B_0$), every pair of such $Y$-neighbors forms a $4$-cycle whose two opposite pairs of disjoint edges are each counted in both directions, saving at least $\frac{1}{2} \sum_{x \ne x'} s_{xx'}(s_{xx'} - 1) \ge B_0^2/(2Ad^2) - B_0/2$. Dropping the remaining $F/2$ yields~\eqref{eq:eHN}.
+\end{proof}
+
+Over a degree band $l \le d \le u$ (allowing $1/u = 0$), set $n_0 := \beta - 1/l^2$, $d_0 := 2 - 2/u$, $h := d_0 - n_0$, and $r := d_0 / (n_0 - 1/l^2) \le 106/100$. Then $n_0 \le n/d^2 \le d_0$, $D - k \le h d^2$, $D/(k - 1) \le r$, and $F/d^2 \ge n_0 - h > 0$. From~\eqref{eq:c4}, $z := B/(nd)$ satisfies $z \le b := \frac{A}{2n_0 l} + \sqrt{\frac{Ah}{n_0} + (\frac{A}{2n_0 l})^2}$. Replacing $B_0^2$ by $B^2$ in~\eqref{eq:eHN} costs at most $BM/(Ad)$, absorbed by replacing $I$ by $I + M \le h d^2$ whenever $b d_0 \le A$; replacing $F$ by $n$ in $\frac{3}{2} d(F + B) - (F + B)^2/(2F)$ increases the expression since $F + B \le nd$ (as $z + 1/l \le x \le 1$); and using $F \ge n - I$ in $-F^2/(4m)$ shows that when $3 - 2x \ge 2b d_0 / A$, the nonedge fraction $\theta := 1 - e(H[N])/\binom{n}{2}$ satisfies
+\begin{equation}\label{eq:rho}
+  \theta \ge \rho := 1 - \frac{2E}{n_0(n_0 - 1/l^2)}, \qquad E := h + \frac{n_0(3x - x^2)}{2} - \frac{(b n_0)^2}{2A} - \frac{(n_0 - h)^2}{4u}.
+\end{equation}
+
+\section{Direct bin-occupancy lower-tail bound and Lov\'asz local lemma}\label{sec:prob}
+
+Independently assign each vertex of $H$ a uniform color in $[k]$ and a uniform priority in $[0, 1]$, retaining its color if its priority is strictly smaller than that of every same-colored neighbor in $H$. Ties have probability $0$, so the retained partial coloring is proper.
+
+Fix $uv \in V(H)$ with neighborhood $N$ ($|N| = n$). Expose only the colors of vertices in $N$; for each color, call its set $S \subseteq N$ of occupants a \emph{bin}. Record a \emph{success} for a bin $S$ if $|S| \ge 2$ and its two lowest-priority vertices are nonadjacent in $H$ and both retain their color. Let $Y_*$ be the number of successes; each yields a distinct permanently repeated color in $N$.
+
+\subsection{Occupancy weights and conditional negative association}
+
+Let $a_i := \deg_{H[N]}(i)$ and $\delta_{ij} := (a_i + a_j)/k \le 212/100$. Conditional on nonadjacent $i, j$ being the first two vertices in a bin of size $t \ge 2$ with priorities $P, Q$, each external competitor independently avoids blocking both with probability at least $(1 - P/k)(1 - Q/k)$ (since $1 - \max(P, Q)/k \ge (1 - P/k)(1 - Q/k)$). Using $\log(1 - u) \ge -u/(1 - u)$ and $D/(k - 1) \le 106/100$, the conditional survival probability is at least
+\[
+  (1 - P/k)^{D - a_i}(1 - Q/k)^{D - a_j} \ge \exp\bigl(-\tfrac{106}{100}(P + Q) + (a_i P + a_j Q)/k\bigr).
+\]
+By $e^u \ge 1 + u$ and symmetry, its expectation over $(P, Q)$ is at least $c_t + b_t \delta_{ij}$, where $(1000 c_t, 1000 b_t) = (380, 150)$ for $t = 2$, $(480, 145)$ for $t = 3$, and $(550, 135)$ for $t \ge 4$. Indeed, for $t \in \{2, 3, 4\}$, the first two order statistics $(X, Y)$ on $0 < X < Y < 1$ have joint density $t(t - 1)(1 - y)^{t - 2}$, so $T = P + Q$ has exact moments $\EE[T^i] = t!(i + 1)!(2^{i+1} - 1)/((i + t)!(i + 1))$, and the degree-$17$ Taylor lower bound certifies all six constants in exact rational arithmetic. For $t > 4$, coupling the two smallest priorities with those of the first four draws only decreases $(P, Q)$, which increases the exponential lower bound since $a_i/k, a_j/k \le 106/100$.
+
+Let $m_i := n - 1 - a_i$ and $M_* := \theta \binom{n}{2}$. Setting $u_i := m_i - 2M_*/n$ (so $\sum u_i = 0$), Cauchy--Schwarz on $\sum_{i < j} (\mathbf{1}_{ij \notin E} - \theta)(u_i + u_j) = \sum u_i^2$ yields
+\[
+  \Bigl(\sum_i u_i^2\Bigr)^2 \le M_*(1 - \theta)(n - 2)\sum_i u_i^2, \qquad \sum_i m_i^2 \le M_*(n - 2) + \frac{2M_*^2}{n - 1},
+\]
+so the average of $\delta_{ij}$ over nonedges is at least $n(1 - \theta)/k \ge 1 - \theta$. Scale $\delta_{ij}$ down uniformly to $\delta'_{ij}$ having nonedge mean $\frac{99}{100}(1 - \theta)$, set $F_t(y) := y(c_t + \frac{99}{100} b_t (1 - y))$, and define on nonedges
+\[
+  w_t(i, j) := \frac{F_2(\rho)}{F_2(\theta)}\bigl(c_t + b_t \delta'_{ij}\bigr)
+\]
+(and $0$ on edges). Because each $F_t$ is increasing on $[0, 1]$ and $F_t(y)/F_2(y)$ increases for $t \in \{3, 4\}$ (as $b_t c_2 \le b_2 c_t$), the average $f(S)$ of $w_{|S|}$ over unordered pairs in $S$ (zero for $|S| \le 1$) lower-bounds the bin success probability, while the pair averages over $N$ equal $F_2(\rho)$ ($t = 2$) and are at least $F_t(\rho)$ ($t \ge 3$). Moreover, testing affine endpoints gives $w_2 \le H_0 := 7/10$, $w_t \le H_3 := 84/100$ ($t \ge 3$), and $L_i := \sum_{j \ne i} w_2(i, j) \le J_0 n$ with $J_0 := 54/100$.
+
+\begin{lemma}[Conditional negative association]\label{lem:na}
+Conditional on the bin assignment of $N$, for every $z \in [0, 3/5]$,
+\begin{equation}\label{eq:na}
+  \EE\bigl[(1 - z)^{Y_*} \mid \text{bins}\bigr] \le \prod_S \bigl(1 - z f(S)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each vertex outside $N$, define a vector indexed by colors $[k]$ having $1 - \text{priority}$ in its chosen color coordinate and $0$ elsewhere. Any two increasing functions on disjoint coordinate sets of this vector satisfy $(g - g(0))(h - h(0)) \equiv 0$, hence $\operatorname{Cov}(g, h) \le 0$. Independent concatenation preserves negative association by conditioning on one vector at a time. Given all outside choices, the internal bin events are independent across bins, and for each bin $S$, the conditional expectation of $1 - z \mathbf{1}_{\text{success}(S)}$ is nonnegative and depends only on the outside coordinates for that color, increasing in those coordinates (a higher $1 - \text{priority}$ means a smaller outside priority, reducing survival and raising $1 - z \mathbf{1}_{\text{success}(S)}$). Iterative negative association yields~\eqref{eq:na}.
+\end{proof}
+
+\subsection{Log-derivative averaging and exact interval certification}
+
+For $U \subseteq N$, let $Z_b(U)$ sum $\prod_S (1 - z f(S))$ over all assignments of $U$ to $b$ labeled bins (keeping weights $w_t$ from $N$), so the unconditional right-hand side of~\eqref{eq:na} is $Z_k(N)/k^n$. Set $b := k - 1$ and $T_z := \bigl(1 + \frac{z H_0 r}{3(1 - z H_0)}\bigr)^{-1}$.
+
+\begin{lemma}[Insertion bounds and logarithmic derivative]\label{lem:insert}
+For every $i \notin U \subseteq N$ and $z \in [0, 3/5]$,
+\begin{equation}\label{eq:insert}
+  b - z L_i \le \frac{Z_b(U \cup \{i\})}{Z_b(U)} \le \frac{b}{T_z}.
+\end{equation}
+Furthermore, writing $A_z := \sum_{S \subseteq N} Z_b(N \setminus S)/Z_b(N)$ and $B_z := \sum_{S \subseteq N} f(S) Z_b(N \setminus S)/Z_b(N)$,
+\begin{equation}\label{eq:logderiv}
+  -\frac{d}{dz} \log Z_k(N) = k \frac{B_z}{A_z - z B_z},
+\end{equation}
+with $A_z \le \exp\bigl(r + \frac{z r^2 F_2(\rho)}{1 - z J_0 r}\bigr)$ and $B_z \ge \sum_{t = 2}^7 \binom{n}{t} (T_z / b)^t F_{\min(t, 4)}(\rho)$.
+\end{lemma}
+
+\begin{proof}
+Inserting $i$ into a bin $S$ of size $t$ multiplies its factor by $1 + \frac{z(f(S) - f(S \cup \{i\}))}{1 - z f(S)}$. For the upper bound, bins with $t \le 1$ give ratio at most $1$; for $t \ge 2$, old pairs retain at least $(t - 1)/(t + 1)$ of their mean (since $w_{t+1} \ge w_t$), giving excess at most $\frac{2 z H_t}{(t + 1)(1 - z H_t)} \le \frac{z H_0}{3(1 - z H_0)} t$ (worst case $t = 3$, checked on $z \in [0, 3/5]$); summing over bins using $|U|/b \le r$ yields $b/T_z$. For the lower bound, a singleton loses $z w_2(i, j)$, while for $t \ge 2$ old pairs contribute at most $f(S)$ (since $(t - 1) w_{t+1} \le (t + 1) w_t$) and new pairs lose at most $\frac{2z}{t(t + 1)(1 - z H_t)} \sum_{j \in S} w_{t+1}(i, j) \le z \sum_{j \in S} w_2(i, j)$ (since $w_{t+1} \le \frac{3}{2} w_2$ and $3/[t(t + 1)(1 - z H_t)] \le 1$); summing over bins gives $b - z L_i$.
+
+Identity~\eqref{eq:logderiv} follows by symmetry of the $k$ bins, expanding $Z_k(N) = \sum_{S \subseteq N} (1 - z f(S)) Z_b(N \setminus S)$ and differentiating in $z$ across all $k$ bins. Iterating the lower bound of~\eqref{eq:insert} gives $A_z \le \prod_{i \in N} (1 + (b - z L_i)^{-1}) \le \exp\bigl(r + \frac{z r^2 F_2(\rho)}{1 - z J_0 r}\bigr)$ using $\sum_i L_i = n(n - 1) F_2(\rho)$ and $L_i \le J_0 n$. Iterating the upper bound of~\eqref{eq:insert} and averaging $f(S)$ over all $t$-subsets of $N$ ($2 \le t \le 7$) gives the lower bound on $B_z$.
+\end{proof}
+
+Partition $[0, 3/5]$ into $60$ steps $z_i = i/100$. On each interval $[z_{i-1}, z_i]$ over a degree band $l \le d \le u$, evaluating the exponent of $A_z$ at $z_i$, applying the degree-$9$ Taylor lower bound for $e^{-a}$, and using $(n - q)/b \ge 1 - 3/l^2$ ($0 \le q \le 6$) gives an explicit rational lower bound $V_i \le B_z/(A_z - z B_z)$ (with the denominator taken at the left endpoint $z_{i-1}$). Integrating~\eqref{eq:logderiv} from $z = 0$ (where $Z_k(N) = k^n$) and using Markov's inequality on $(1 - z_i)^{Y_*}$ with the $16$-term rational upper bound $U_i \ge -\log(1 - z_i)$ gives
+\[
+  \PP(Y_* \le D - k) \le \exp(-\gamma d^2), \qquad \gamma := \max_{1 \le i \le 60} \Bigl\lfloor \frac{n_0}{100} \sum_{q = 1}^i V_q - h U_i \Bigr\rfloor_{10^{-6}}.
+\]
+An exact-rational script (\texttt{verify/step2/bound.py}) partitions $[34, \infty)$ into $100$ bands (general, $\beta = 191/100$) and $[39, \infty)$ into $95$ bands (bipartite, $\beta = 19/10$), both terminating in $[1216, \infty)$, and verifies on every band that $s = \gamma l^2 > 4$ and $(2718/1000)^{\min(\floor{s}, 120)}(1 + s - \floor{s}) > 9 l^8$, certifying $\exp(\gamma d^2) > 9 d^8$ throughout $[l, u]$ (since $e > 2718/1000$, $e < 3$, and $e^{\gamma d^2}/d^8$ increases for $\gamma d^2 > 4$).
+
+Each bad event $\{Y_* \le D - k\}$ depends only on trials within distance $2$ in $H$, hence is independent of all events beyond distance $4$ in $H$. Within distance $4$ in $Q$ (at most $8$ steps in $L(G)$), there are at most $1 + 2\sum_{i=1}^8 (d - 1)^i \le 3 d^8 =: L$ vertices. Since $\PP(\text{bad}) < 1/(9 d^8) < 1/(e L)$, the symmetric Lov\'asz local lemma (whose induction with $x = 1/L$ needs only $1/(eL) \le x(1 - x)^{L - 1}$) guarantees a partial coloring in which every vertex of $H$ sees at least $D - k + 1$ permanently repeated colors in $N$. Greedily coloring the remaining unretained vertices of $H$ (each seeing at most $D - (D - k + 1) = k - 1$ colors) and restoring deleted vertices completes the $k$-coloring. Checking the crossover inequalities ($2d^2 - 3d + \mathbf{1}_{d \le 16} \le \floor{191 d^2/100}$ on $5 \le d \le 33$ and reversed for $d \ge 34$; $2d^2 - 4d + 4 \le \floor{19 d^2 / 10}$ on $4 \le d \le 38$ and reversed for $d \ge 39$) completes the proofs of Theorems~\ref{thm:general} and~\ref{thm:bipartite}.
+
+\section{Small-degree reductions and exact transfer barriers}\label{sec:barriers}
+
+\begin{proof}[Proof of Theorem~\ref{thm:barriers}]
+\emph{Part~(a).} Fix $4 \le d \le 7$, $K = 2d^2 - 3d$, and a vertex-minimal counterexample $G$ with $\Delta(G) \le d$ and $\chi'_s(G) > K$. Deleting a vertex set preserves all mutual conflicts among surviving edges.
+\begin{itemize}
+  \item \emph{Minimum degree.} An edge at a vertex of degree $r$ has at most $(r - 1)d + (d - 1)d$ conflicts, so deleting a vertex of degree at most $d - 2$ extends greedily. At a vertex of degree $d - 1$, each incident edge has at most $K$ conflicts, leaving lists of size at least $d - 2$ for the $d - 1$ edges; if any incident edge has fewer than $K$ conflicts (guaranteed if any neighbor has degree less than $d$, or if the vertex lies on a triangle or $4$-cycle), placing that edge last extends the coloring.
+  \item \emph{Small cuts.} Suppose $G$ has an edge cut $F$ of size $1 \le t \le d - 1$ separating two shores of at least $2$ vertices each. On each shore, add one new vertex joined to all distinct endpoints of $F$ on that shore, strong-$K$-color the smaller graph, and assign the new edges' colors to one representative edge of $F$ per endpoint. At any repeated endpoint, greedily color its remaining cut edges avoiding its internal neighbors' stars, its own incident edges, other terminals, and already chosen cut colors, forbidding at most $(d - 2)d + (t - 2)(d - 1) + t - 1 < K$ colors. Align the two cut colorings along $F$; remaining cross-conflicts pair internal edges at corresponding terminals, forbidding at most $t(d - 1)^2$ pairs (at most $t(d - 1)$ per row or column) in a permutation of the $K - t$ remaining colors. By K\H{o}nig's theorem, failure yields an all-forbidden rectangle whose sides sum to at least $K - t + 1$; for $t < d - 1$ this exceeds $2t(d - 1)$, and at $t = d - 1$ both sides must equal $(d - 1)^2$, requiring $(d - 1)^4 > (d - 1)^3$ forbidden pairs, impossible.
+  \item \emph{Triangles and $K_4$.} Delete a triangle $T$; its $3$ edges and $3(d - 2)$ outward edges form a conflict clique. Each outward edge has deficit at least $1$ (list size $\ge 2d - 3$), and an outward edge itself in a triangle has deficit at least $d$ (list size $\ge 3d - 4$). If at least $d - 3$ outward edges lie in triangles, color the other outward edges first and these last; then each triangle edge has list size at least $2$, and at least one has list size at least $3$ (an outward triangle either shares an edge with $T$, giving $2$ duplicated blocks, or meets $T$ at one vertex, supplying an extra duplicate on an incident edge of $T$), extending the coloring. At $d \in \{4, 5\}$, any second triangle meeting $T$ provides at least $2 \ge d - 3$ such outward edges. Deleting a $K_4$ leaves $4(d - 3)$ outward edges of deficit at least $3$ (list size $\ge 3d - 4 \ge 4(d - 3)$), colored first, followed by the $6$ internal edges (deficit $\ge 2d$, list size $\ge d + 5 \ge 6$).
+  \item \emph{Closed-neighborhood partition.} If $V(G)$ is partitioned into closed neighborhoods $N[c]$ of centers $c \in C$, deleting $C$ leaves maximum degree at most $d - 1$, strong-colorable with $2(d - 1)(d - 2) + 1$ colors. Each remaining star edge sees at most $d - 1$ edges at its own center and $d - 1$ edges at other centers (one per non-center neighbor of its outer endpoint), requiring at most $2d - 1$ fresh colors, totaling $2d^2 - 4d + 4$.
+\end{itemize}
+
+\emph{Part~(b).} Fix $d \ge 4$, $m = d - 1$, and $K = 2m^2 + m - 1 = 2d^2 - 3d$. Build a tree $T$ rooted at central edge $uv$ (level~$0$) by attaching $m$ children at each end and $m$ children at every subsequent vertex through level~$4$. Leave levels $0, 1, 2$ blank; call the $m$ level-$2$ edges under a single level-$1$ edge a \emph{row} ($2m$ rows total). Partition $[K]$ into disjoint sets $A, B, R$ of sizes $m^2, m^2, m - 1$. Set $C = A$ on the $u$-side and $C = B$ on the $v$-side, partitioning each $C$ into $m$ sets $T_\ell$ of size $m$ (one per row on that side) with a distinguished color $z_\ell \in T_\ell$.
+
+On the $m^2$ level-$3$ edges of row $\ell$, place each color of $(C \setminus T_\ell) \cup \{z_\ell\} \cup R$ once. Below each level-$2$ edge of row $\ell$, place every color of the opposite block ($B$ on the $u$-side, $A$ on the $v$-side) once on its $m^2$ level-$4$ descendants. By tree distances and alternating blocks, this partial coloring is strong. Every level-$2$ edge in row $\ell$ sees all $m^2$ level-$3$ edges of its row and its own $m^2$ level-$4$ descendants, leaving list $T_\ell \setminus \{z_\ell\}$ of size $m - 1$ for an $m$-clique. Because colored exterior edges in different rows have no conflict edges between them in $Q$, any single-component two-color Kempe interchange on the colored exterior affects at most one row, proving the lower bound $2m = 2(d - 1)$.
+
+Conversely, in each row $\ell$, recolor the unique level-$3$ edge of color $z_\ell$ to the color of a level-$3$ edge under a different level-$2$ parent in the same row; these two edges do not conflict and the first is isolated in that two-color exterior subgraph, costing exactly one single-component transfer per row ($2m$ total). Now every row $\ell$ has full list $T_\ell$ and fills cleanly; color the $m$ level-$1$ spokes at $u$ with $m$ distinct colors from $B$, those at $v$ with $m$ distinct colors from $A$, and $uv$ with a color from $R$.
+\end{proof}
+
+\begin{remark}[Structural limits of the local and single-round templates]
+For $d \in \{4, 5, 6\}$, Section~\ref{sec:stars}'s vertex-load budget $d\floor{(d - 1)/2}$ cannot supply the $2(d + 1)$ pair incidences needed at a zero-deficit root (and at $d = 7$ the rounding margin $p - 3$ vanishes), although larger induced-matching classes (e.g., sizes $3, 3, 2$ at $d = 4$, or an $m$-transversal plus a $4$-transversal for $d \ge 5$) succeed on structured balls tested in \texttt{verify/step2/construct.py}. Likewise, in Section~\ref{sec:prob}, a naive second random round on unretained vertices cannot be treated as independent: on $P_3$ with two disjoint $k$-color palettes, exact enumeration gives total repetition probability $(k - 1)(1 + 1/k^2)/k^2$.
+\end{remark}
+
+\section{Standalone exact-integer verification suite}\label{sec:repro}
+
+Every universal theorem above is proved analytically, with exact finite-case and interval certificates replayed by the bundled zero-float, zero-solver Python~3.10+ suite (\texttt{bash verify/replay.sh}, $8$ modules, under $40$\,s, under $30$\,MiB RSS):
+\begin{itemize}
+  \item \emph{Zero-float AST gate:} Confirms zero float literals, zero \texttt{float} references, and strict portability across all $8$ Python modules.
+  \item \emph{Finite parameter, LLL, and constructive suites (\texttt{verify/step2/} \& \texttt{verify/step1/}):} Certifies all $6{,}154$ triples of Section~\ref{sec:stars} (including all five $d = 18$ load inequalities), all $100$ general ($d \ge 34$) and $95$ bipartite ($d \ge 39$) exact rational LLL bands through $[1216, \infty)$, the degree-moment inequality on all $32{,}768$ labeled $6$-vertex graphs, exact exterior transfer counts $6, 8, 10, 12$, $319{,}770$ four-row label multisets, and $597{,}309$ constructively strong-colored edges across $65{,}579$ bipartite graphs (all $65{,}536$ labeled $4 + 4$ bipartite graphs plus $43$ larger instances) and $134$ regular graphs.
+  \item \emph{Independent clean-room verifier (\texttt{verify/verify\_strong\_edge\_blind.py}):} Re-implements from scratch the exact rational order-statistic integrals, all $195$ LLL bands and crossovers, all $6{,}154$ star-packing checks, constructive algorithms and independent conflict oracles for Sections~\ref{sec:pairs} and~\ref{sec:bipartite} ($51$ general graphs and $55$ adversarial bipartite graphs), and the exact $2(d - 1)$ Kempe-transfer lower and upper bounds.
+\end{itemize}
+
+\begin{thebibliography}{18}
+
+\bibitem{Andersen1992}
+L.~D.~Andersen,
+\emph{The strong chromatic index of a cubic graph is at most $10$},
+Discrete Math.\ \textbf{108} (1992), no.~1--3, 231--252.
+
+\bibitem{BrualdiQuinn1993}
+R.~A.~Brualdi and J.~J.~Quinn~Massey,
+\emph{Incidence and strong edge colorings of graphs},
+Discrete Math.\ \textbf{122} (1993), no.~1--3, 51--58.
+
+\bibitem{BJ2018}
+H.~Bruhn and F.~Joos,
+\emph{A stronger bound for the strong chromatic index},
+Combin.\ Probab.\ Comput.\ \textbf{27} (2018), no.~1, 21--43.
+
+\bibitem{Cranston2006}
+D.~W.~Cranston,
+\emph{Strong edge-coloring of graphs with maximum degree $4$ using $22$ colors},
+Discrete Math.\ \textbf{306} (2006), no.~21, 2772--2778.
+
+\bibitem{DHJKV2026}
+E.~Davey, E.~Hurley, R.~de~Joannis~de~Verclos, R.~J.~Kang, and J.~Volec,
+\emph{Strong edge-colouring via local flag algebras},
+arXiv:2607.17421 (2026).
+
+\bibitem{FGST1989}
+R.~J.~Faudree, A.~Gy\'arf\'as, R.~H.~Schelp, and Z.~Tuza,
+\emph{Induced matchings in bipartite graphs},
+Discrete Math.\ \textbf{78} (1989), no.~1--2, 83--87.
+
+\bibitem{FJ1983}
+J.-L.~Fouquet and J.-L.~Jolivet,
+\emph{Strong edge-colorings of graphs and applications to multi-$k$-gons},
+Ars Combin.\ \textbf{16A} (1983), 141--150.
+
+\bibitem{GLM2026}
+F.~Garcia, B.~Lidick\'y, and A.~Methuku,
+\emph{A proof of the Erd\H{o}s--Ne\v{s}et\v{r}il conjecture for large $\Delta$},
+preprint, Hexagon \texttt{2612.03776v1} (18 December 2026).
+
+\bibitem{Horak1990}
+P.~Hor\'ak,
+\emph{The strong chromatic index of graphs with maximum degree four},
+in \emph{Contemporary Methods in Graph Theory}, BI-Wiss.-Verl., Mannheim, 1990, pp.~399--403.
+
+\bibitem{HQT1993}
+P.~Hor\'ak, H.~Qing, and W.~T.~Trotter,
+\emph{Induced matchings in cubic graphs},
+J.\ Graph Theory \textbf{17} (1993), no.~2, 151--160.
+
+\bibitem{HKX2026}
+X.~Hu, J.~Kong, and Y.~Xue,
+\emph{Strong chromatic index of graphs with Ore-degree at most nine},
+arXiv:2611.25381 (2026).
+
+\bibitem{HSY2018}
+M.~Huang, M.~Santana, and G.~Yu,
+\emph{Strong chromatic index of graphs with maximum degree four},
+Electron.\ J.\ Combin.\ \textbf{25} (2018), no.~3, Paper~3.31, 24~pp.
+
+\bibitem{HYZ2018}
+M.~Huang, G.~Yu, and X.~Zhou,
+\emph{The strong chromatic index of $(3, \Delta)$-bipartite graphs},
+Discrete Math.\ \textbf{340} (2017), no.~5, 1143--1149.
+
+\bibitem{HJK2022}
+E.~Hurley, R.~de~Joannis~de~Verclos, and R.~J.~Kang,
+\emph{An improved procedure for colouring graphs of bounded local density},
+Adv.\ Comb.\ (2022), Paper~7, 33~pp.
+
+\bibitem{LYZ2026}
+R.~Luo, G.~Yu, and X.~Zhou,
+\emph{The Brualdi--Quinn conjecture on strong edge-coloring holds fractionally and asymptotically},
+arXiv:2611.10883 (2026).
+
+\bibitem{MR1997}
+M.~Molloy and B.~Reed,
+\emph{A bound on the strong chromatic index of a graph},
+J.\ Combin.\ Theory Ser.\ B \textbf{69} (1997), no.~2, 103--109.
+
+\bibitem{Wang2026}
+R.~Wang,
+\emph{Strong edge coloring of graphs with maximum degree $6$},
+arXiv:2609.33945 (2026).
+
+\bibitem{Zang2015}
+C.~Zang,
+\emph{The strong chromatic index of graphs with maximum degree $\Delta$},
+arXiv:1510.00785 (2015).
+
+\end{thebibliography}
+
+\end{document}
