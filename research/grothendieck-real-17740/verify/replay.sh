@@ -1,8 +1,9 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 export TMPDIR=/var/tmp
-HERE="$(cd "$(dirname "$0")" && pwd)"
-echo "=== Stage 1: Primary zero-float replay (codex_step3/replay.sh, 440,933 pivots) ==="
-bash "$HERE/certificate/replay.sh"
-echo "=== Stage 2: Clean-room blind referee full replay (verify_kg17745_blind.py, S=2^320) ==="
-python3 -I -B "$HERE/verify_kg17745_blind.py" "$HERE/certificate"
+ulimit -v 1600000
+DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "=== Stage 1: Primary exact dyadic-interval verifier (codex_step4, H=2^288) ==="
+bash "$DIR/certificate/replay.sh"
+echo "=== Stage 2: Independent clean-room blind verifier (verify_kg177457_blind.py, S=2^352) ==="
+python3 -E -s -B "$DIR/verify_kg177457_blind.py" "$DIR/certificate"

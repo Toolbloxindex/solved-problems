@@ -4,7 +4,7 @@ from math import comb, factorial
 from exact import F, I, S, num, exp, gauss, SIG
 
 D = 1 << 64
-ROOTS = [num(factorial(k)).root() for k in range(26)]
+ROOTS = [num(factorial(k)).root() for k in range(28)]
 NODES = [0,5,19,39,61,81,95,100]
 
 
@@ -30,8 +30,8 @@ def integers(rows):
 
 DEN, INV = integers(lagrange())
 BC, BERN = integers([[F(comb(j,k),comb(7,k)) for k in range(8)] for j in range(8)])
-HIL = factorial(51)
-GRAM = [[HIL//(i+j+1) for i in range(26)] for j in range(26)]
+HIL = factorial(55)
+GRAM = [[HIL//(i+j+1) for i in range(28)] for j in range(28)]
 
 
 @lru_cache(None)
@@ -60,7 +60,7 @@ def panel(a,b):
     err = []
     height = endpoint(max(a,0) if b>0 else b)[1]
     prev, he = [], [1]
-    for j in range(26):
+    for j in range(28):
         den = 256**j
         values = [sum(t*n**k*100**(j-k) for k,t in enumerate(he)) for n in NODES]
         common = DEN*100**j
@@ -68,7 +68,7 @@ def panel(a,b):
         for col,row,mass in zip(res,BERN,w):
             c = sum(x*y for x,y in zip(row,poly))
             col.append((mass*c/(BC*common)/den/ROOTS[j]).scaled(D))
-        dif = [x*common-y for x,y in zip(he+[0]*26,poly+[0]*26)][:j+1]
+        dif = [x*common-y for x,y in zip(he+[0]*28,poly+[0]*28)][:j+1]
         sq = sum(x*sum(y*t for y,t in zip(dif,row)) for x,row in zip(dif,GRAM))
         assert sq >= 0
         err.append((num(sq,HIL).root()/common/den/ROOTS[j]*height*(b-a)/256).h)
@@ -81,7 +81,7 @@ def panel(a,b):
 
 def mesh(pts,panels):
     assert pts[0] == -2304 and pts[-1] == 2304
-    cols,err = [],[0]*26
+    cols,err = [],[0]*28
     for a,b in zip(pts,pts[1:]):
         assert a < b
         res,e = panels[(a,b)]
