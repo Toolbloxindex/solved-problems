@@ -1,9 +1,9 @@
 # A Strict Quarter Bound for Packing Dijoins and Tree-Peeling Strengthenings
 
 - **Author:** Tomás Correia (ORCID [0009-0002-4052-0142](https://orcid.org/0009-0002-4052-0142))
-- **Edition:** v1.0 (19 December 2026)
-- **Zenodo DOI:** [10.5281/zenodo.25402610](https://doi.org/10.5281/zenodo.25402610) (Concept DOI: [10.5281/zenodo.25402609](https://doi.org/10.5281/zenodo.25402609))
-- **Verification Tier:** Cross-Family Checked (100% computer-free, self-contained analytic proofs + dual independent hostile audits (`PASS` and `ACCEPT`) + standalone 3-stage zero-float Python verification suite `verify/replay.sh` including an independent zero-shared-code clean-room stress audit)
+- **Edition:** v2.0 (19 December 2026, Lean 4 Machine-Checked)
+- **Zenodo DOI:** [10.5281/zenodo.25404975](https://doi.org/10.5281/zenodo.25404975) (Concept DOI: [10.5281/zenodo.25402609](https://doi.org/10.5281/zenodo.25402609), superseding v1.0 [10.5281/zenodo.25402610](https://doi.org/10.5281/zenodo.25402610))
+- **Verification Tier:** Lean 4 Machine-Checked (`verify/lean4/`, `18,488` lines across `13` files under `leanprover/lean4:v4.37.0-rc1` + Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, `6,673` Lake jobs, `-DwarningAsError=true`, `0` `sorry`, `0` `native_decide`, `62/62` audited declarations on `[propext, Classical.choice, Quot.sound]` only) + Cross-Family Audited + Standalone 3-Stage Zero-Float Python Suite (`verify/replay.sh`)
 
 ## Main Results
 
@@ -19,11 +19,12 @@
 
 ## Files
 
-- `paper.pdf`: 17-page AMS journal (`amsart`) preprint PDF (SHA-256 `99c71d174df5a640dce0da5e22ee39704953fa07dc1a0142310f96f5855ebf7a`).
-- `paper.tex`: Complete LaTeX source (SHA-256 `04edfec3bf84acbc2553f2cdd8cd7757dbd295fb7e47ac7df6fe4fe767a38f12`).
+- `paper.pdf`: 18-page AMS journal (`amsart`) preprint PDF (v2.0, SHA-256 `e9da747549a90661c57ed0a1f0024f25ab7f3ce1fabbe851aaa10ff3f5f2e9d4`).
+- `paper.tex`: Complete LaTeX source (v2.0).
+- `verify/lean4/`: Complete end-to-end pure-kernel Lean 4 formalization (`18,488` lines across `13` files, `62/62` standard-axiom declarations in `WoodallStrictQuarter/Audit.lean`).
 - `verify/`: Self-contained zero-float Python verification suite (`replay.sh`, `core/`, `stress_audit.py`, `verify_ds_family.py`).
-- `REPLAY.md`: Complete replay instructions and cryptographic receipts.
+- `REPLAY.md`: Complete Lean 4 and Python replay instructions and cryptographic receipts.
 
 ## Disclosure
 
-AI mathematical reasoning tools across multiple model families assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every theorem is proved completely and analytically without computer assistance, while every auxiliary test and barrier check is replayed from scratch without floats or external solvers by `bash verify/replay.sh`. Independent human specialist peer review and proof-assistant formalization remain pending.
+AI mathematical reasoning tools across multiple model families assisted with proof development, independent adversarial auditing, Lean 4 formalization, exposition, and verification scripting. Every theorem, corollary, proposition, and barrier construction is proved completely and analytically without computer assistance and is formally machine-checked end-to-end in Lean 4 (`verify/lean4/`, `0` `sorry`, `0` `native_decide`, standard axioms only), while every auxiliary test and barrier check is independently replayed without floats or external solvers by `bash verify/replay.sh`. Independent human specialist peer review remains pending.

@@ -1,8 +1,22 @@
-# Standalone Zero-Float Verification Replay (`woodall-strict-quarter-bound` v1.0)
+# Lean 4 and Zero-Float Verification Replay (`woodall-strict-quarter-bound` v2.0)
 
-- **Zenodo Record:** `10.5281/zenodo.25402610` (Concept `10.5281/zenodo.25402609`)
-- **PDF SHA-256:** `99c71d174df5a640dce0da5e22ee39704953fa07dc1a0142310f96f5855ebf7a`
-- **TeX SHA-256:** `04edfec3bf84acbc2553f2cdd8cd7757dbd295fb7e47ac7df6fe4fe767a38f12`
+- **Zenodo Record:** `10.5281/zenodo.25404975` (Concept `10.5281/zenodo.25402609`, superseding v1.0 `10.5281/zenodo.25402610`)
+- **PDF SHA-256:** `e9da747549a90661c57ed0a1f0024f25ab7f3ce1fabbe851aaa10ff3f5f2e9d4`
+
+## 1. Complete End-to-End Lean 4 Formal Verification (`verify/lean4/`)
+
+- **Toolchain:** `leanprover/lean4:v4.37.0-rc1`
+- **Mathlib Revision:** `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
+- **Build & Axiom Audit:**
+  ```bash
+  cd verify/lean4
+  lake build
+  lake env lean WoodallStrictQuarter/Audit.lean
+  ```
+- **Verified Receipts:** `18,488` lines across `13` Lean 4 files, `6,673` Lake jobs (`-DwarningAsError=true`, `autoImplicit = false`), `0` errors, `0` warnings, `0` `sorry`, `0` `admit`, `0` custom axioms, `0` `native_decide`, and `62/62` audited theorems/corollaries/lemmas (`thm_strict_quarter`, `cor_tau8_nu3`, `cor_tau12_nu4`, `cor_tau16_nu5`, `thm_tree_peeling`, `thm_local_w2`, `thm_mixed_is_w2plus`, `thm_Ds_family`, `thm_strength_bound`, `thm_d_edge_connected_bound`, `thm_vertex_parity_realization`, `thm_circular_flow_barrier`, `thm_tau7_barrier_D234`, and all supporting lemmas) depending exclusively on `[propext, Classical.choice, Quot.sound]`.
+
+## 2. Standalone Zero-Float Python Replay
+
 - **Replay Command:** `bash verify/replay.sh` (requires POSIX `sh` and Python 3.10+; executed with `python3 -B -S` site packages disabled and `PYTHONHASHSEED=0`; zero external packages, zero SAT/LP solvers, zero floating-point literals, zero `/` true-division operators across all `12` Python modules)
 
 ## Verified Three-Stage Replay (Exit Code `0`, `22.36s` wall clock, `18.5 MiB` peak RSS)
