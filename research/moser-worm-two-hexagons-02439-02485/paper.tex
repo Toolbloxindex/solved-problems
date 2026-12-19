@@ -1,0 +1,369 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Area}{\operatorname{Area}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+
+\hypersetup{
+  pdftitle={Two Rational Hexagons for Moser's Worm Problem: Upper Bounds 0.243900 and 0.24849},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Moser worm problem, convex cover, planar isometries, proper motions, branch and bound, exact integer arithmetic}
+}
+
+\title[Two Rational Hexagons for Moser's Worm Problem]{Two Rational Hexagons for Moser's Worm Problem:\\ Upper Bounds $0.243900$ and $0.24849$}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 52A40; Secondary 52A10, 52C15, 68R05}
+\keywords{Moser's worm problem, convex universal cover, Euclidean isometries, proper motions, branch and bound, exact integer arithmetic}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with candidate shape search, certificate tree construction, proof drafting, independent cross-family adversarial auditing, and exact verification scripting. Every geometric inequality, polygon area, orientation placement, order split, signed support-obstruction test, and tree exhaustion check is verified from scratch in exact integer and rational arithmetic by the bundled standard-library Python verifier \texttt{verify/replay.sh} (zero floating-point arithmetic, zero external solvers, $0$ failures). No computer-assisted result from external preprints is assumed. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Let $M_E$ denote the infimum of areas of compact convex sets in $\RR^2$ containing a congruent copy of every rectifiable planar curve of length at most $1$ under full Euclidean isometries $E(2)$ (rotations, translations, and reflections), and let $M_S$ denote the analogous infimum under proper motions $SE(2)$ alone (rotations and translations, without reflections). We construct two explicit rational convex hexagons proving
+\[
+  M_E < \frac{2439}{10000} = 0.243900 \qquad\text{and}\qquad M_S < \frac{24849}{100000} = 0.24849.
+\]
+Compared with the strongest previously recorded upper bounds, $M_E \le 0.246332237201\ldots$ (Keller, September 2026) and $M_S \le 0.256700468785\ldots$ (Blanco G\'omez, December 2026), these hexagons remove more than $33\%$ of the open gap $[0.239, 0.246332237201]$ for $M_E$ and more than $53\%$ of the open gap $[0.2414, 0.256700468785]$ for $M_S$. The certificates introduce a six-way signed support-obstruction test at each placement node: selecting the largest normalized obstruction among the six positive triples of the hexagon permits subtracting competing obstructions at the same orientation while preserving a strict lower bound by the shortest visiting path length. The entire proof is verified in exact integer and rational arithmetic with zero floating-point operations across $723{,}328$ leaves ($132{,}423$ placements, $61{,}212$ splits) for $K_E$ and $142{,}785$ leaves ($25{,}973$ placements, $12{,}919$ splits, zero reflections) for $K_S$, replaying in approximately one minute under a $1.6$\,GB virtual-memory cap and $32$\,MiB peak RSS.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+A \emph{worm} is the image of a continuous curve $\gamma : [0,1] \to \RR^2$ of length at most $1$, where length is the supremum of $\sum_{k=1}^m |\gamma(t_k) - \gamma(t_{k-1})|$ over all finite partitions $0 = t_0 < t_1 < \dots < t_m = 1$. Repeated points and self-intersections are permitted. A compact convex set $K \subset \RR^2$ is a \emph{cover} for a group $G$ of planar isometries if for every worm $\Gamma$ there exists $g \in G$ with $g(\Gamma) \subseteq K$; the motion $g$ may depend on $\Gamma$. Write $M_E$ for the infimum of $\Area(K)$ over covers for the full isometry group $E(2) = \{x \mapsto Rx + t : R^\top R = I,\, t \in \RR^2\}$, and write $M_S$ for the infimum over covers for the proper-motion group $SE(2) = \{x \mapsto Rx + t : R^\top R = I,\, \det R = 1,\, t \in \RR^2\}$.
+
+Every distance-preserving map $f : \RR^2 \to \RR^2$ belongs to $E(2)$: subtracting $f(0)$ yields a map preserving norms and inner products by expanding squared distances, so the images of the standard basis form an orthonormal basis in which the coordinates of $f(x) - f(0)$ equal those of $x$. Conversely every orthogonal matrix preserves distances, and $SE(2) \subseteq E(2)$ implies $M_E \le M_S$. Requiring length at most $1$ is equivalent to requiring length exactly $1$: any shorter curve can be extended by a straight segment of the missing length and reparametrized, since inserting the join into a partition can only increase its sum by the triangle inequality while joining partitions gives the reverse inequality.
+
+\begin{theorem}[Two rational hexagons for Moser's worm problem]\label{thm:main}
+The explicit rational convex hexagons $K_E$ and $K_S$ defined in Section~\ref{sec:covers} cover every planar worm of length at most $1$ under $E(2)$ and $SE(2)$, respectively. Consequently,
+\[
+  M_E < \frac{2439}{10000} = 0.243900
+  \qquad\text{and}\qquad
+  M_S < \frac{24849}{100000} = 0.24849.
+\]
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison with the strongest public bounds for Moser's worm problem as of 19 December 2026. Lower bounds are non-strict; our upper bounds are strict.}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Allowed motion group & Public lower & Public upper & This work & Gap closed \\
+\midrule
+Full isometries $E(2)$ & $239/1000 = 0.239$ & $A_K \approx 0.246332237201$ & $2439/10000 = 0.243900$ & $> 33\%$ \\
+Proper motions $SE(2)$ & $1207/5000 = 0.2414$ & $A_B \approx 0.256700468785$ & $24849/100000 = 0.24849$ & $> 53\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} compares Theorem~\ref{thm:main} with the strongest previously recorded public endpoints:
+\begin{align*}
+  A_K &= \frac{7170601298323360123534337}{29109471743520000000000000} = 0.246332237201\ldots, \\
+  A_B &= \frac{317782408562042256759696368212683994370699}{1237950246312769767926301266911000000000000} = 0.256700468785\ldots.
+\end{align*}
+The full-isometry endpoints $239/1000 \le M_E \le A_K$ are due to Keller~\cite{Keller26} (whose upper-bound quadrilateral permits reflections; Tanaka observed an obstruction to using it under $SE(2)$~\cite{OptConst13a}). The stronger proper-motion lower bound $1207/5000 = 0.2414 \le M_S$ is due to Tomar~\cite{Tomar26}, and the prior proper-motion upper bound $M_S \le A_B$ is due to Blanco G\'omez~\cite{BlancoGomez26} (18 December 2026). The exact test $100(A - u) > p(A - L)$ confirms gap reductions strictly exceeding $33\%$ for $M_E$ and $53\%$ for $M_S$; no lower bound is improved here, and no prior proof is assumed as an input to Theorem~\ref{thm:main}.
+
+Our geometric normalization develops Keller's framework~\cite{Keller26} together with the reversal and chain calculation of Gu~\cite{Gu26} and integer verification methodology in the spirit of Tiruviluamala~\cite{Tiruviluamala26}. The decisive new ingredient is a \emph{six-way signed support-obstruction test} at each orientation placement: because the chosen triple maximizes the normalized obstruction $\rho_T(M)$ over all six positive triples at that placement, any nonnegative difference $a\rho_T - b\rho_J$ with $a - b > 0$ remains strictly greater than $a - b$. This allows negative weights on competing support values at the same orientation, substantially tightening leaf budgets and shrinking both certificate trees while keeping every leaf check purely integer and self-contained.
+
+\section{The two hexagons and their exact areas}\label{sec:covers}
+
+Each row $(u, v, h) \in \ZZ^3$ specifies the closed half-plane $ux + vy \le h$, indexed from $0$ to $5$. The full-isometry hexagon $K_E$ is defined by
+\[
+\begin{array}{rrr}
+  -9863871084 & -1644398750 & 0 \\
+  -677858970 & -9976998908 & -149980980 \\
+  0 & -10000000000 & 0 \\
+  7527631592 & 6582914447 & 5593803954 \\
+  6801810519 & 7330441573 & 5166013110 \\
+  4431730526 & 8964360799 & 4550885018
+\end{array}
+\]
+and the proper-motion hexagon $K_S$ is defined by
+\[
+\begin{array}{rrr}
+  -9877594695 & -1559847120 & 0 \\
+  -8917819243 & -4524654677 & -465320774 \\
+  0 & -10000000000 & 0 \\
+  7494113298 & 6621047188 & 5064821967 \\
+  6690947811 & 7431770811 & 4772743583 \\
+  5198858039 & 8542357701 & 5061238490
+\end{array}
+\]
+
+Write $n_i = (u_i, v_i)$, $[a, b] = a_x b_y - a_y b_x$, and $d_i = [n_i, n_{i+1}]$ with indices modulo $6$. For each hexagon, the verifier confirms $d_i > 0$ and that
+\[
+  V_i = \frac{(h_i v_{i+1} - v_i h_{i+1},\; u_i h_{i+1} - h_i u_{i+1})}{d_i}
+\]
+satisfies the two incident equalities and all four remaining inequalities strictly. Indeed, eliminating $y$ (respectively $x$) between $n_i \cdot V_i = h_i$ and $n_{i+1} \cdot V_i = h_{i+1}$ produces $V_i$ uniquely. Each segment $V_{i-1}V_i$ is therefore a nonzero exposed edge of $\conv\{V_0, \dots, V_5\}$ oriented along a positive multiple of $(-v_i, u_i)$ (as $n_{i+1}$ increases along it), with all other vertices strictly to its left. Every $V_i$ is extreme, and the vertex average $o = \frac{1}{6}\sum_i V_i$ lies strictly inside all six half-planes. Any ray from $o$ beyond the convex hull crosses an edge or vertex and thereafter violates an incident inequality, so the half-plane intersection equals $\conv\{V_0, \dots, V_5\}$, a compact convex hexagon.
+
+Triangulating from $o$ gives six interior-disjoint triangles of positively oriented areas $\frac{1}{2}[V_{i-1} - o, V_i - o]$. Expanding cancels all terms involving $o$ around the cycle, giving $\Area(K) = \frac{1}{2}\sum_{i=0}^5 [V_{i-1}, V_i]$. Exact rational evaluation yields
+\begin{align*}
+  \Area(K_E) &= \frac{\scriptstyle 9028393016125707493131003321005521163102965505774969674409076590579869365240301415142740115}{\scriptstyle 37016811958721852939941637132785835308457014677595272002211007357953062452804002371555102047}, \\
+  \Area(K_S) &= \frac{\scriptstyle 716921331698141064879362691319300805119073537309508001982176012257547237539753170689121697491}{\scriptstyle 2885111405398478519465414945027063647202968308369200731296927696083979675964775062584939811560},
+\end{align*}
+which satisfy the exact decimal enclosures
+\[
+  0.243899799534 < \Area(K_E) < 0.243899799535,
+  \qquad
+  0.248489999504 < \Area(K_S) < 0.248489999505,
+\]
+giving slacks of approximately $2.005 \times 10^{-7}$ below $2439/10000$ and $4.954 \times 10^{-10}$ below $24849/100000$. In each body, the verifier also exhibits a vertex pair at squared distance at least $1$. By convexity, each hexagon contains their connecting segment and hence every segment of length at most $1$ under $SE(2)$ (aligning directions via a rotation and translating an endpoint; single points need only translation).
+
+\section{Reduction to a shortest visiting path}\label{sec:path}
+
+Fix either hexagon $K \in \{K_E, K_S\}$ and its associated motion group $G \in \{E(2), SE(2)\}$. We use the following standard compactness and convex-hull facts for finite point sets in $\RR^2$: a finite convex hull is compact (by taking convergent subsequences of nonnegative weights summing to $1$); deleting redundant points yields the extreme points; if noncollinear, a triangle gives an interior disk so each ray from its center meets the boundary exactly once; every boundary point has a supporting line (via unit vectors $(z - w)/|z - w|$ from approaching exterior points $z$ to nearest hull points $w$); and the supporting faces are vertices and exposed edges covering the boundary in cyclic order without interior overlap.
+
+\begin{lemma}[Finite non-coverable polygon]\label{lem:finite}
+If a worm $\Gamma = \gamma([0,1])$ has no $G$-placement in $K$, then some finite subset $S \subset \Gamma$ has no $G$-placement in $K$. Moreover, $Q = \conv(S)$ is noncollinear and admits a shortest polygonal visiting path $W_1, \dots, W_N$ over all permutations of its vertices (with no closing edge) satisfying
+\[
+  \ell = \sum_{i=1}^{N-1} |W_{i+1} - W_i| \le 1.
+\]
+\end{lemma}
+
+\begin{proof}
+Sample $\gamma$ at the dyadic points $\{k 2^{-m} : 0 \le k \le 2^m\}$. If every sample $S_m$ had a placement $R_m S_m + t_m \subseteq K$, then the matrices $R_m$ would be bounded (orthogonal) and the translations $t_m$ would be bounded (since $\gamma(0) \in S_m$ and $K$ is bounded). A convergent subsequence yields a limit $(R, t)$ preserving $R^\top R = I$ and (when required) $\det R = 1$. Since $K$ is closed, $R\gamma(s) + t \in K$ for all dyadic $s$, and by continuity and density for all $s \in [0,1]$, contradicting failure.
+
+Let $S$ be a failing finite sample and $Q = \conv(S)$. By convexity, $Q$ fails to fit in $K$ under $G$, so $Q$ is noncollinear because $K$ contains a unit segment. Any two sample points lie at distance at most $1$ by inserting their parameters into a partition. Ordering the vertices of $Q$ by a choice of visit times on $[0,1]$ yields a polygonal visiting path of length at most $1$; taking a minimum over all finitely many vertex permutations gives $W_1, \dots, W_N$ with $\ell \le 1$.
+\end{proof}
+
+Write $\tau(W_i) = i$ for the visit rank along the shortest path $W_1, \dots, W_N$.
+
+\begin{lemma}[Interval property and three distinguished contacts]\label{lem:contacts}
+Every initial block $\{W_1, \dots, W_r\}$ is a cyclic interval in the boundary order of $Q$. After a proper motion (rotation and translation) and possibly reversing the visit list $W_i \mapsto W_{N+1-i}$, $Q$ lies in the upper half-plane $y \ge 0$, its bottom edge is a horizontal segment $P_- P_+$ on $y = 0$ with $P_-$ left of $P_+$, and there is a top vertex $P_0$ maximizing $y$ such that
+\begin{equation}\label{eq:tau-order}
+  \tau(P_-) < \tau(P_0) < \tau(P_+).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+No two nonadjacent path edges $AB$ and $CD$ cross at an interior point $X$: reversing the subpath from $B$ through $C$ replaces them with $AC$ and $BD$, whose combined length is strictly smaller than $|AX| + |XC| + |BX| + |XD|$ by the strict triangle inequality (since $|a|^2|b|^2 - (a \cdot b)^2 = [a,b]^2 > 0$ for nonparallel vectors). Collinear overlaps and edges passing through a third vertex are ruled out by extremality.
+
+A diagonal between two nonadjacent vertices splits the remaining vertices strictly between the two open boundary arcs, so the first two vertices of every suffix $\{W_r, \dots, W_N\}$ must be adjacent on $\conv\{W_r, \dots, W_N\}$ (otherwise a later edge would cross the first edge to reach the other side). Since deleting vertices preserves cyclic order on survivors, removing $W_1$ leaves a single interval with $W_2$ as an endpoint, and induction shows each prefix is a cyclic interval (and hence each suffix is a cyclic interval by complementation).
+
+Now rotate a labeled pair of opposite parallel supporting lines of $Q$ through a half-turn, starting at single-vertex contacts. The two contact vertices exchange roles, so their visit-rank comparison reverses at some exceptional direction perpendicular to a side of $Q$. Since $Q$ has nonempty interior, opposite contact sets are disjoint. At a switch, the rank intervals $[a, b]$ and $[c, d]$ spanned by the two opposite contact sets must overlap; assuming $a < c$, we have $a < c < b$, so one line supports an exposed edge whose endpoint ranks bracket the rank $c$ of a vertex $P_0$ on the opposite line. Rotate the outward normal of that edge to $(0, -1)$ (determinant $+1$) and translate it to $y = 0$. Labeling the left and right endpoints $P_-, P_+$ and reversing the path ($W'_i = W_{N+1-i}$, which preserves $\ell$, shortest-path optimality, the interval property, and every support value) if necessary yields~\eqref{eq:tau-order}.
+\end{proof}
+
+Note that no geometric reflection is required in Lemma~\ref{lem:contacts}; all preliminary normalizations lie in $SE(2)$, preserving the determinant sign of every subsequent placement.
+
+\section{Positive triples and the signed obstruction test}\label{sec:triples}
+
+Let $H(v) = \max_{P \in Q} v \cdot P$ denote the support function of $Q$, attained at a vertex. For an orthogonal matrix $M$ allowed in $G$, the inclusion $M^\top Q + t \subseteq K$ holds if and only if
+\[
+  n_i \cdot t \le h_i - H(M n_i) \qquad (0 \le i \le 5).
+\]
+For each triple $i < j < k$, set $(\lambda_i, \lambda_j, \lambda_k) = ([n_j, n_k], [n_k, n_i], [n_i, n_j])$, so $\lambda_i n_i + \lambda_j n_j + \lambda_k n_k = 0$. All pairs of normals are nonparallel. Retaining only triples whose three determinants share a sign and replacing by absolute values gives a positive dependence unique up to scale. Put $h_T = \sum_{i \in T} \lambda_i h_i$. The verifier checks $h_T > 0$ and obtains the exhaustive ordered lists of six positive triples:
+\[
+\begin{aligned}
+  K_E &: \quad (0,1,3),\; (0,1,4),\; (0,1,5),\; (0,2,3),\; (0,2,4),\; (0,2,5), \\
+  K_S &: \quad (0,2,3),\; (0,2,4),\; (0,2,5),\; (1,2,3),\; (1,2,4),\; (1,2,5).
+\end{aligned}
+\]
+
+\begin{lemma}[Six-way signed obstruction test]\label{lem:signed}
+At any orthogonal matrix $M$ for which no translation $t \in \RR^2$ satisfies $M^\top Q + t \subseteq K$, define the normalized obstruction of each positive triple $T$ by
+\[
+  \rho_T(M) = \frac{\sum_{i \in T} H(\lambda_i M n_i)}{h_T}.
+\]
+Then some positive triple $T$ maximizes $\rho_T(M)$ over all six triples and satisfies $\rho_T(M) > 1$. Moreover, for any competing triple $J$ at the same matrix $M$ and any scalars $a, b \ge 0$ with $a - b > 0$,
+\begin{equation}\label{eq:signed-cmp}
+  a \rho_T(M) - b \rho_J(M) = (a - b)\rho_T(M) + b\bigl(\rho_T(M) - \rho_J(M)\bigr) > a - b.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Minimize $F(t) = \max_{0 \le i \le 5} (n_i \cdot t + H(M n_i) - h_i)$. For every unit vector $e$, some $n_i \cdot e > 0$ (otherwise a positive triple would force all three inner products to vanish, contradicting independence). By compactness of the unit circle, $\max_i (n_i \cdot e)$ has a positive minimum, so $F(t) \to \infty$ as $|t| \to \infty$ and $F$ attains a global minimum $d > 0$ at some $t_*$.
+
+Zero must lie in the convex hull of the active normals attaining $F(t_*)$; otherwise their nearest convex combination $w$ to $0$ satisfies $w \cdot n_i \ge |w|^2 > 0$ for every active $n_i$, and moving slightly along $-w$ strictly lowers $F$. Choosing a representation of $0$ with the fewest positive weights leaves at most three active normals (any four augmented vectors $(n_i, 1) \in \RR^3$ are linearly dependent with coefficients summing to $0$, allowing elimination of at least one positive weight) and at least three (pairwise nonparallel). Thus the support is one of our six positive triples $T$. Summing the active equalities weighted by $\lambda_i$ cancels $t_*$ and yields $\sum_{i \in T} H(\lambda_i M n_i) - h_T = d \sum_{i \in T} \lambda_i > 0$, so $\rho_T(M) > 1$. Choosing $T$ to maximize $\rho_T(M)$ gives $\rho_T(M) \ge \rho_J(M)$ for every triple $J$, and~\eqref{eq:signed-cmp} follows immediately.
+\end{proof}
+
+Crucially, in any subtracted term $-b H(v)$ arising from~\eqref{eq:signed-cmp}, the contact point remains the maximizer of $v \cdot P$ (not of $-v \cdot P$), transformed by the same matrix $M$ as the winning triple $T$.
+
+\section{Chains, visit-order splits, and leaf inequalities}\label{sec:leaf}
+
+Fix a consistent tie-breaking rule assigning to every direction $v \in \RR^2$ a maximizing vertex of $Q$ (for example, the first maximizer encountered ascending the corresponding side). Vertical directions assign $P_0$ upward and $P_+$ downward regardless of sign. Every nonvertical normal $(u, v)$ is assigned to the right chain $R$ if $u > 0$ and the left chain $L$ if $u < 0$. In local orthonormal coordinates ($(x, y)$ on $R$, $(-x, y)$ on $L$), the direction is positively proportional to $(1, \mu)$ with slope $\mu = v/|u|$.
+
+Listing the distinct slopes on side $s \in \{R, L\}$ in strictly increasing order yields contacts $A_{s,1}, \dots, A_{s,n_s}$; set $A_{R,0} = P_+$, $A_{L,0} = P_-$, and $A_{s,n_s+1} = P_0$. For $\mu < \nu$, adding the two maximizing inequalities against each other's contacts gives $(\nu - \mu)(y_\nu - y_\mu) \ge 0$, so each list ascends weakly along its boundary chain. Thus the weak cyclic order around $Q$ is $P_-$, $P_+$, right list ascending, $P_0$, left list descending.
+
+By Lemma~\ref{lem:contacts}, just before $P_0$ is visited the prefix contains $P_-$ and excludes $P_+, P_0$, hence excludes every right contact; at the visit of $P_0$ it excludes $P_+$, hence contains every left contact. Define the \emph{outer} predicate on a contact $A$ by
+\[
+  R : \ \tau(A) \ge \tau(P_+), \qquad L : \ \tau(A) \le \tau(P_-).
+\]
+By the interval property, the true contacts form an initial block on each ascending chain (using the unvisited interval before $P_+$ on $R$ and the visited interval after $P_-$ on $L$). Let $a_s \in \{0, \dots, n_s\}$ denote the number of true intermediate labels. An order split at slope $\sigma$ branches into a false child (tightening the smallest known false slope) and a true child (tightening the largest known true slope). At a leaf containing both finite separator slopes (if present, even with zero force), let $k$ be the index of the lower endpoint ($0$ if absent) and $m$ be one less than the index of the upper endpoint ($n_s$ if absent), so
+\[
+  0 \le k \le a_s \le m \le n_s, \qquad I = \{k, \dots, n_s\}, \qquad O = \{0, \dots, m\}.
+\]
+
+\begin{proposition}[Sufficient leaf test via adjusted cumulative forces]\label{prop:leaf}
+Consider a nonempty integer-weighted sum of strict inequalities of type~\eqref{eq:signed-cmp} along a root-to-leaf path, with total right-hand side $B > 0$ and left-hand side $\sum_i f_i \cdot A_i$ (vertical terms placed at $P_+$ downward and $P_0$ upward, so $\sum_i f_i = 0$). On each chain $s \in \{R, L\}$ in local coordinates, form the cumulative sums $G_s(j) = \sum_{i=0}^j f_{s,i} = (U_{s,j}, V_{s,j})$ for $0 \le j \le n_s$. Then
+\begin{equation}\label{eq:phi}
+  \Phi(G) := \sum_i f_i \cdot A_i = \sum_{s \in \{R,L\}} \sum_{j=0}^{n_s} G_s(j) \cdot (A_{s,j} - A_{s,j+1}).
+\end{equation}
+Given integer proposals $x_{s,j}$ and depths $d_{s,j}$, put $\delta = x_{s,j} - U_{s,j}$ and define
+\begin{equation}\label{eq:y-adjust}
+  y_{s,j} = V_{s,j} +
+  \begin{cases}
+    \floor{\mu_{s,j} \delta}, & \delta > 0, \\
+    0, & \delta = 0, \\
+    \floor{\mu_{s,j+1} \delta}, & \delta < 0,
+  \end{cases}
+  \qquad b_s = \min_{0 \le j \le n_s} (y_{s,j} + d_{s,j}).
+\end{equation}
+If $G'_s(j) = (x_{s,j}, -d_{s,j})$ satisfies
+\begin{equation}\label{eq:norm-check}
+  |G'_s(j)|^2 \le B^2 \quad (j \in I),
+  \qquad
+  |G'_s(j) - G'_s(i)|^2 \le B^2 \quad (i, j \in O),
+\end{equation}
+for both $s \in \{R, L\}$ and
+\begin{equation}\label{eq:balance}
+  b_R + b_L \ge 0,
+\end{equation}
+then the leaf is impossible (no normalized failing polygon satisfies its inherited decisions).
+\end{proposition}
+
+\begin{proof}
+Equation~\eqref{eq:phi} follows by summation by parts; zero total force determines the coefficient at $P_0$. For each index $j$, replacing $G_s(j)$ by $(x_{s,j}, y_{s,j})$ does not decrease~\eqref{eq:phi}: if $\delta > 0$, maximality at $A_{s,j}$ gives $\delta(1, \mu_{s,j}) \cdot (A_{s,j} - A_{s,j+1}) \ge 0$; if $\delta < 0$, maximality at $A_{s,j+1}$ gives the same sign with $\mu_{s,j+1}$; and because $A_{s,j}^y - A_{s,j+1}^y \le 0$, flooring the ordinate can only increase the term.
+
+Next, shift all right ordinates $y_{R,j}$ by $\lambda = -b_R$ and all left ordinates $y_{L,j}$ by $-\lambda$. This leaves~\eqref{eq:phi} unchanged because the coefficient of $\lambda$ telescopes to $(P_+^y - P_0^y) - (P_-^y - P_0^y) = 0$. By~\eqref{eq:balance}, every shifted ordinate is at least $-d_{s,j}$ ($y_{R,j} - b_R \ge -d_{R,j}$ and $y_{L,j} + b_R \ge y_{L,j} - b_L \ge -d_{L,j}$), so lowering each shifted ordinate to $-d_{s,j}$ again only increases~\eqref{eq:phi}, proving $\Phi(G) \le \Phi(G')$.
+
+Finally, let $Z_r$ be the global sum of the forces corresponding to $G'$ over the visited contacts through vertex $W_r$ ($Z_0 = Z_N = 0$). By summation by parts and $|Z_r| \le B$,
+\[
+  \Phi(G') = \sum_{r=1}^{N-1} Z_r \cdot (W_r - W_{r+1}) \le B \sum_{r=1}^{N-1} |W_r - W_{r+1}| = B\ell \le B.
+\]
+The bound $|Z_r| \le B$ holds in all four visit-order regimes (replacing the visited sum by the negative of the unvisited sum whenever convenient, since local coordinates preserve Euclidean norms):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Before $P_-$: visited labels form a block inside the first $a_L$ left labels, sum $G'_L(j) - G'_L(i)$ with $0 \le i \le j \le a_L \le m$.
+  \item From $P_-$ to before $P_0$: visited labels form $P_-$ plus an initial left block of size $\ge a_L$, sum $G'_L(j)$ with $j \ge a_L \ge k$.
+  \item From $P_0$ to before $P_+$: unvisited labels form $P_+$ plus an initial right block of size $\ge a_R$, sum $G'_R(j)$ with $j \ge a_R \ge k$.
+  \item After $P_+$: unvisited labels form a block inside the first $a_R$ right labels, sum $G'_R(j) - G'_R(i)$ with $0 \le i \le j \le a_R \le m$.
+\end{enumerate}
+Condition~\eqref{eq:norm-check} covers all four regimes, yielding $B < \Phi(G) \le \Phi(G') \le B$, a contradiction.
+\end{proof}
+
+\section{Exact certificate semantics and tree exhaustion}\label{sec:cert}
+
+The verification script \texttt{verify/certificate/check.py} operates exclusively with arbitrary-precision integers, exact \texttt{Fraction} rationals (for the hexagons), \texttt{math.isqrt}, and streaming \texttt{lzma} decompression. It contains zero floating-point literals, zero floating-point conversions, and zero external dependencies. Set $g = 10^{10}$ and $P = 10^{60}$. Each certificate stores one newline-terminated record per tree node in preorder:
+
+\begin{itemize}
+  \item \textbf{Placement node \texttt{A a b sign}:} Write $\epsilon = \text{sign} \in \{-1, +1\}$ ($\epsilon = +1$ is enforced everywhere in \texttt{S.xz}). Put $D_0 = b^2 + a^2 > 0$, $p = b^2 - a^2$, $q = 2ab$, and
+  \[
+    M = \frac{1}{D_0}\begin{pmatrix} \epsilon p & -\epsilon q \\ q & p \end{pmatrix}.
+  \]
+  Checking $p^2 + q^2 = D_0^2$ and $\det(D_0 M) = \epsilon D_0^2$ certifies orthogonality and orientation sign. For each of the six positive triples $T$ in order, integer vectors $v_{T,i} = D_0 M(\lambda_i n_i)$ and right-hand side $h = D_0 h_T > 0$ are stored, and six subtrees follow (child $T$ assumes $\rho_T(M) > 1$ and $\rho_T(M) \ge \rho_J(M)$ for all $J$).
+
+  \item \textbf{Order split \texttt{S side num}:} Side $0$ denotes $R$, side $1$ denotes $L$, and the split slope $\sigma = \mathrm{num}/g$ is verified strictly between the current lower and upper separators by cross multiplication. Two subtrees follow (false child, then true child).
+
+  \item \textbf{Leaf node \texttt{L e r l i w ...}:} Integer exponent $3 \le e \le 10$ sets $P_e = P \cdot 10^{10-e}$; nonnegative $r, l$ propose chain widths. Each pair $(i, w)$ with $w > 0$ decomposes $i = 16j + t$ ($0 \le t < 16$), selecting placement $j$ along the root-to-leaf path (winning triple $T$, right side $h$). For $t = 0$, we use $c = 0$ and $m = \floor{w P_e / h} > 0$, $n = 0$, $b = mh > 0$. For $1 \le t \le 6$, $t$ selects competing triple $J$ (one-based, right side $k$) with $c = 10$ in \texttt{E.xz} and $c = 8$ in \texttt{S.xz}, putting
+  \[
+    m = \floor{(1 + c) w P_e / h} > 0, \qquad n = \floor{c w P_e / k}, \qquad b = mh - nk > 0.
+  \]
+  Separate flooring preserves validity because the exact integer pair $(mh, nk)$ is tested directly in~\eqref{eq:signed-cmp} with $a = mh$ and $b_{\text{neg}} = nk$, requiring $b = mh - nk > 0$. Summing over all pairs gives $B = \sum b > 0$.
+\end{itemize}
+
+Nonvertical vectors $(u, v)$ contribute increments $m(|u|, v)$ (or $-n(|u|, v)$) to chain $R$ ($u > 0$) or $L$ ($u < 0$) at reduced slope $v/|u|$; downward vertical terms contribute signed ordinates to $P_+$ (and upward terms reside at $P_0$, determined by zero total force). Equal reduced slopes are summed, finite separator slopes are inserted with zero increment, and strict slope ordering is verified by cross multiplication. On each chain, with trial radius $T = B - 8$ and integer square-root proposals $x_j, d_j$ satisfying $|x_j| \le T$ (and $0 \le x_j \le D$ on $O$), the checker computes exact floored ordinates $y_j$ via~\eqref{eq:y-adjust} (using Python's exact floor division \texttt{//} for signed numerators) and verifies~\eqref{eq:norm-check} and~\eqref{eq:balance} directly in integer arithmetic.
+
+\begin{table}[ht]
+\centering
+\caption{Verified preorder certificate tree statistics and checksums.}
+\label{tab:stats}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+File & Bytes & Placement nodes & Reflected & Order splits & Leaves & Signed leaves \\
+\midrule
+\texttt{E.xz} & $9{,}249{,}392$ & $132{,}423$ & $74{,}544$ & $61{,}212$ & $723{,}328$ & $627{,}088$ \\
+\texttt{S.xz} & $1{,}222{,}602$ & $25{,}973$ & $0$ & $12{,}919$ & $142{,}785$ & $113{,}233$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Structural induction on each completed subtree rules out any normalized failing polygon satisfying its inherited path decisions. At termination, the checker explicitly confirms the empty path, restored root separator bounds, the exact tree-degree identity $L = 1 + 5A + S$ (Table~\ref{tab:stats}), the XZ end-of-stream marker, zero pending fragments, zero trailing bytes, and physical EOF. For \texttt{E.xz}, three forked workers traverse the entire tree identically and partition leaf arithmetic by residue modulo $3$ (parent handling residue $0$), verifying every leaf and requiring exit status $0$ from all workers. In addition, the verifier confirms $53{,}414$ distinct orthogonal matrices in \texttt{E.xz} and $12{,}020$ distinct proper rotations in \texttt{S.xz}.
+
+\section{Reproducibility and independent verification}\label{sec:replay}
+
+The bundled verification suite resides in \texttt{verify/} with SHA-256 digests (Table~\ref{tab:hashes}).
+\begin{table}[ht]
+\centering
+\caption{SHA-256 checksums for the exact zero-float verification bundle.}
+\label{tab:hashes}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & SHA-256 digest \\
+\midrule
+\texttt{verify/certificate/E.xz} & \texttt{b9c8f11893281c9fadb5e24a9e4d2e8f686940ef15a12ae46a25f5351b9e8104} \\
+\texttt{verify/certificate/S.xz} & \texttt{c4f9155e7dbca00dd2a8dc3344aae669160c561c13d7c5590a8947333d413fb6} \\
+\texttt{verify/certificate/check.py} & \texttt{95a5b63af4e4a2fb5191586da05100a948643e6ac1b133b56909f6ec823134fe} \\
+\texttt{verify/certificate/replay.sh} & \texttt{ff3b1dfcb8b91f845a6f45f8bae8612354d160bba7bec791ffb120566794f5b0} \\
+\texttt{verify/verify\_moser\_blind.py} & \texttt{8033731d0e0bc34aff84af641650e7a8bff2bf37cb156e582984645c6b660e0e} \\
+\texttt{verify/replay.sh} & \texttt{5729d4811e2145b310aba3c608bc146b297911b17bdeb38493ec9b8f5e65a58c} \\
+\bottomrule
+\end{tabular}
+\end{table}
+Running \texttt{ulimit -v 1600000; bash verify/replay.sh} on standard-library Python~3.10+ executes both \texttt{check.py} ($61.85$\,s, $32{,}120$\,KiB peak RSS) and the independent clean-room verifier \texttt{verify\_moser\_blind.py} ($125.85$\,s, $50{,}204$\,KiB self RSS, $0$ shared code, $129/129$ exact adversarial unit worms), printing \texttt{Verified M\_E < 2439/10000 = 0.243900} and \texttt{Verified M\_S < 24849/100000 = 0.248490}, and exiting with status~$0$. As a concrete worked example, the first four records of \texttt{S.xz} are \texttt{A 3849898472 10000000000 1}, \texttt{A 10000000000 -3967619365 1}, \texttt{S 0 11491938029}, and \texttt{L 3 0 977 0 59 2 62 16 906}, where the pair $(2, 62)$ subtracts competing triple $(0, 2, 4)$ with $c = 8$ at the first rotation; the chain minima satisfy $\floor{10^9 b_R / B} = 999{,}999{,}999$ and $\floor{10^9 b_L / B} = -945{,}645{,}944$ ($b_R + b_L > 0$), while reducing weight $62$ to $13$ passes~\eqref{eq:norm-check} but fails~\eqref{eq:balance}. Negative tests reject reflected direct placements, zero denominators, missing children, non-interior splits, invalid indices, zero weights, invalid exponents, balance failures, truncated streams, trailing garbage, concatenated streams, and unterminated records.
+
+\begin{thebibliography}{9}
+
+\bibitem{BlancoGomez26}
+R.~Blanco G\'omez, \emph{Upper bound $0.256700468785$ for Moser's worm problem under proper motions}, Zenodo release (18 December 2026), \href{https://doi.org/10.5281/zenodo.25376725}{doi:10.5281/zenodo.25376725}.
+
+\bibitem{Gu26}
+A.~Gu, \emph{Moser's worm cover proof notes}, GitHub repository (2026), \href{https://github.com/FireflySentinel/optimization-constants-llm-experiment/blob/a7dcaf1d16d13f4e0deb49af73783658c23d49c4/moser-worm-cover/PROOF.md}{optimization-constants-llm-experiment}.
+
+\bibitem{Keller26}
+E.~Keller, \emph{On Moser's worm problem}, arXiv preprint (2026), \href{https://arxiv.org/pdf/2609.21968}{arXiv:2609.21968}.
+
+\bibitem{OptConst13a}
+T.~Tao et al., \emph{Optimization Constants table 13a: Moser's worm problem}, \url{https://teorth.github.io/optimizationproblems/constants/13a.html} (consulted 19 December 2026).
+
+\bibitem{Tiruviluamala26}
+N.~Tiruviluamala, \emph{Exact integer checker for Moser's worm cover}, GitHub repository (2026), \href{https://github.com/theslyprofessor/moser-worm-cover-c13a/tree/cc0304a0b82fa62f1f5808bb513d09ff4758cdea}{moser-worm-cover-c13a}.
+
+\bibitem{Tomar26}
+T.~S.~Tomar, \emph{A $0.2414$ lower bound for Moser's worm problem under proper motions}, Hexagon preprint (2026), \href{https://hexagonmath.org/2611.00475v2}{2611.00475v2}.
+
+\end{thebibliography}
+
+\end{document}
