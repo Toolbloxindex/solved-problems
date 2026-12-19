@@ -1,0 +1,907 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\DeclareMathOperator{\diag}{diag}
+
+\hypersetup{
+  pdftitle={A Strict Quarter Bound for Packing Dijoins and Tree-Peeling Strengthenings},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Woodall's conjecture, dijoin packing, directed cuts, spanning trees, laminar uncrossing, unimodular transshipment}
+}
+
+\title[A Strict Quarter Bound for Packing Dijoins]{A Strict Quarter Bound for Packing Dijoins and Tree-Peeling Strengthenings}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-0142}{0009-0002-4052-0142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 05C20; Secondary 05C70, 05C40, 90C27}
+\keywords{Woodall's conjecture, dijoin packing, directed cuts, spanning trees, laminar uncrossing, unimodular transshipment}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and verification scripting. Every theorem in this paper is proved completely and analytically without computer assistance. An accompanying zero-float, zero-solver Python test suite (\texttt{bash verify/replay.sh}, together with an independent clean-room stress audit) stress-tests every intermediate step, degenerate terminal coincidence, and the explicit $234$-vertex barrier construction. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+A dijoin in a finite digraph is a set of arcs meeting every nonempty directed cut. Woodall's conjecture asserts that the maximum number $\nu$ of pairwise arc-disjoint dijoins equals the minimum directed cut size $\tau$. We prove that every finite unweighted digraph with $\tau \ge 4$ satisfies $\nu \ge \lfloor \tau/4 \rfloor + 1$. In particular, minimum directed cut sizes $8, 12, 16$ suffice for $3, 4, 5$ disjoint dijoins, strictly improving the universal bound $\lceil \tau/4 \rceil$ at every multiple of four and lowering the universal three-dijoin threshold from nine to eight. The proof is self-contained and computer-free: in a minimum-order counterexample we isolate an inclusion-minimal nontrivial three-edge shore, orient its two exits after coloring the contracted digraph via a fill-and-empty lifting lemma, encode the asymmetric local demands by multi-root-set branchings with zero-cost low patterns, and charge cubic vertices and degree-two terminals against a laminar Kruskal tree cost. We also establish three companion results: an elementary unimodular tree-peeling theorem ($k - 1$ disjoint spanning trees and $k$ hits per dicut yield $k$ dijoins, plus a mixed independent-set extension at density $\frac{5}{3}(n - 1) + 1$); linear connectivity and strength bounds yielding $\lfloor 3\tau/10 \rfloor + 1$ for $5$-edge-connected digraphs and $\lfloor \tau/3 \rfloor + 1$ for $6$-edge-connected digraphs; and an exact vertex-parity characterization with an explicit $234$-vertex, $459$-edge barrier digraph of $\tau = \nu = 7$ having no nontrivial three-edge cut and universal single-root fractional reserve at most $47/24 < 2$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $D = (V, A)$ be a finite digraph in which parallel arcs are permitted and loops are discarded, as loops belong to no cut. Write $G = (V, E)$ for the underlying undirected multigraph, identifying the arc set $A$ with the edge set $E$. A \emph{shore} is a nonempty proper subset $S \subsetneq V$. Write $C(S)$ for the undirected boundary of $S$ (counting parallel copies), $d(S) := |C(S)|$, and $d^+(S), d^-(S)$ for the numbers of arcs leaving and entering $S$, respectively. A shore $I$ is an \emph{ideal} if $d^-(I) = 0$, and a shore $F$ is a \emph{filter} if $d^+(F) = 0$; equivalently, $F = V \setminus I$ is a filter precisely when $I$ is an ideal. A \emph{dicut} (directed cut) is a nonempty boundary $C(I)$ of an ideal $I$, and a \emph{dijoin} is a set of arcs meeting every dicut of $D$. When $D$ has a dicut, let $\tau(D)$ denote the minimum size of a dicut and $\nu(D)$ denote the maximum number of pairwise arc-disjoint dijoins.
+
+Woodall~\cite{Woodall1978} conjectured that $\nu(D) = \tau(D)$ for every finite digraph $D$ having a dicut, dual to the Lucchesi--Younger theorem~\cite{LucchesiYounger1978} equating the minimum size of a dijoin with the maximum number of pairwise disjoint dicuts. While the weighted generalization of Edmonds and Giles fails already at minimum weight two~\cite{Schrijver1980}, unweighted Woodall's conjecture remains open even at $\tau(D) = 3$. Known positive regimes include source-sink connected digraphs~\cite{Schrijver1982,FeofiloffYounger1987}, series-parallel and $K_5 - e$-minor-free planar digraphs~\cite{LeeWakabayashi2001,LeeWilliams2006}, $(3,4)$-bipartite binary and paving reductions~\cite{Correia2026WoodallTau3}, and weighted two-dijoin packings under weak bridge-connectivity~\cite{ADN2025,ADN2026}.
+
+On the universal linear-packing frontier for arbitrary finite digraphs, Cornu\'ejols, Liu, and Ravi~\cite{CLR2025} established linear bounds conditioned on nowhere-zero flows (yielding $\nu(D) \ge \ceil{\tau(D)/6}$ unconditionally via Seymour's $6$-flow theorem~\cite{Seymour1981} and $\ceil{\tau(D)/3}$ for $6$-edge-connected digraphs via the Lov\'asz--Thomassen--Wu--Zhang $3$-flow theorem~\cite{LTWZ2013}), and Abdi, Cornu\'ejols, and Zlatin~\cite{ACZ2023} analyzed fractional and binary relaxations. In a major recent breakthrough, Peng and Wu~\cite{PengWu2026} introduced a spanning-tree fractional reserve and divergence-rounding framework to prove the unconditional universal quarter bound
+\[
+  \nu(D) \ge \ceil{\tau(D)/4}
+\]
+for every finite digraph $D$ with a dicut, establishing in particular that $\tau(D) \ge 9$ suffices for three disjoint dijoins. They also showed (Theorem~C of~\cite{PengWu2026}) that any obstruction to improving $\tau = 8$ via the global single-root reserve requires at least five pairwise disjoint three-edge shores, and constructed acyclic Eulerian digraphs (Proposition~9 of~\cite{PengWu2026}) whose single-root spanning-tree reserve approaches $\tau/4$ for every choice of root simultaneously.
+
+Our primary theorem strictly improves the universal quarter bound at every multiple of four and lowers the universal three-dijoin threshold from $\tau \ge 9$ to $\tau \ge 8$.
+
+\begin{theorem}[Universal strict quarter bound]\label{thm:main}
+Let $D$ be a finite unweighted digraph having a dicut, with parallel arcs allowed. If $\tau(D) \ge 4$, then
+\begin{equation}\label{eq:strict-quarter}
+  \nu(D) \ge \floor{\tau(D)/4} + 1.
+\end{equation}
+In particular, $\tau(D) \ge 8$ implies $\nu(D) \ge 3$, $\tau(D) \ge 12$ implies $\nu(D) \ge 4$, and $\tau(D) \ge 16$ implies $\nu(D) \ge 5$.
+\end{theorem}
+
+The proof of Theorem~\ref{thm:main} (Sections~\ref{sec:interface}--\ref{sec:charging}) is entirely self-contained and computer-free. Its decisive departure from the global single-root analysis of~\cite{PengWu2026} is a local cut-and-extend induction at $t = 4(k-1) \ge 8$. In a minimum-order counterexample, mixed two-edge cuts are eliminated first, leaving a $3$-edge-connected graph. If a nontrivial three-edge cut exists, we select an inclusion-minimal nontrivial three-edge shore $Q$ with one entering arc $bh$ and two leaving arcs $xu, yv$, and color the contracted digraph $D/Q$ by minimality. The key observation (Lemma~\ref{lem:asymmetric}) is that when a global ideal $U$ contains $h$ and omits both exit tails $x, y$, one may \emph{both fill and empty} $Q$ in $D/Q$, forcing any missing color to appear simultaneously on $bh$ and on an exit. Naming the two exits \emph{after} observing the outside coloring so that any color match with $bh$ occurs on $yv$ (color~$1$) drops all head-containing low patterns to demand at most one. Multi-root-set branchings with $A_1 = B_1 = \{x\}$, $A_2 = \{h, y\}$, $B_2 = \{y\}$, and $A_i = \{h\}$, $B_i = \{h, x, y\}$ ($3 \le i \le k$) then guarantee $d_L(I) \ge 4(j-1)$ on every positive-cost ($j \ge 2$) row with zero terminal deficit, while every nonterminal component off the terminals is a singleton cubic vertex whose charge is absorbed directly via simultaneous removals and a disjoint degree-two terminal budget. When no nontrivial three-edge cut exists (Section~\ref{sec:global-completion}), the global single-root calculation closes directly with remainder $3a + 2b$, without invoking Theorem~C of~\cite{PengWu2026}.
+
+Alongside Theorem~\ref{thm:main}, we establish three complementary theorems clarifying the role of spanning-tree packings, higher edge-connectivity, and vertex-parity obstructions.
+
+\begin{theorem}[Spanning-tree peeling and mixed independent sets]\label{thm:tree-peeling}
+Let $D = (V, A)$ be a finite digraph with parallel arcs allowed.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{(Spanning-tree packing $+1$).} Let $H_0 \subseteq A$ and $k \ge 2$ be an integer. If $|C \cap H_0| \ge k$ for every dicut $C$ of $D$ and $(V, H_0)$ contains $k - 1$ pairwise arc-disjoint spanning trees of $V$, then $H_0$ contains $k$ pairwise arc-disjoint dijoins of $D$.
+  \item \emph{(Local two-tree shortcut at $t \ge 5$).} Let $L = D[Q]$ be a local shore satisfying~\eqref{eq:local-conn} and~\eqref{eq:local-dicut} below with minimum parameter $t \ge 5$. If $L$ contains two edge-disjoint spanning trees, then $L$ admits a $3$-coloring in which two colors are full local dijoins and the third meets every high ideal ($H = 0$ or $H = X = Y = 1$), even when $L$ has two-edge low dicuts.
+  \item \emph{(Mixed independent-set extension below $2n - 2$ edges).} Suppose $\tau(D) \ge 3$ and $I \subseteq V$ is an independent set in $G$ consisting exclusively of mixed vertices ($d^+(v), d^-(v) \ge 1$ for all $v \in I$). If $G$ has a spanning tree $T_1$ containing every edge incident to $I$ such that $A \setminus T_1$ is weakly connected on $V \setminus I$, then $\nu(D) \ge 3$. For every $s \ge 2$, there exists a $3$-edge-connected digraph on $n = 3s + 1$ vertices with $m = 5s + 1 = \frac{5}{3}(n - 1) + 1 < 2n - 2$ arcs and $\tau(D) = 3$ satisfying this hypothesis.
+\end{enumerate}
+\end{theorem}
+
+All three parts of Theorem~\ref{thm:tree-peeling} are proved self-containedly in Section~\ref{sec:w2} via an elementary unimodular vertex lemma for intersecting crossing-modular systems, requiring neither an external box-TDI theorem nor an external $k = 2$ base theorem. Theorem~\ref{thm:tree-peeling}(a) yields three immediate corollaries via the Tutte--Nash-Williams spanning-tree packing theorem~\cite{Tutte1961,NashWilliams1961}:
+
+\begin{corollary}\label{cor:w2-corollaries}
+Let $D = (V, A)$ be a finite digraph with underlying multigraph $G$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $\tau(D) \ge 3$ and $G$ contains two edge-disjoint spanning trees, then $\nu(D) \ge 3$.
+  \item If $G$ is $2s$-edge-connected ($s \ge 1$) and $D$ has a dicut, then $\nu(D) \ge s + 1$. In particular, every $4$-edge-connected digraph has $\nu(D) \ge 3$ already at $\tau(D) = 4$, and every $6$-edge-connected digraph has $\nu(D) \ge 4$ already at $\tau(D) = 6$.
+  \item If $G$ is $3$-edge-connected, $\tau(D) \ge 3$, and $G$ has at most five pairwise disjoint $3$-edge shores (including singleton degree-$3$ vertices), then $G$ packs two disjoint spanning trees and hence $\nu(D) \ge 3$.
+\end{enumerate}
+\end{corollary}
+
+Our third theorem shows that the spanning-tree Kruskal estimate immediately accelerates with the Tutte--Nash-Williams strength $\sigma(G)$ and edge-connectivity $d$, interpolating continuously from $\tau/4$ to $\tau/2$. Recall that the \emph{strength} of a connected multigraph $G$ with $|V| \ge 2$ is
+\[
+  \sigma(G) := \min \left\{ \frac{e_G(P)}{p - 1} : P = \{V_1, \dots, V_p\} \text{ partition of } V,\; p \ge 2 \right\},
+\]
+where $e_G(P)$ counts edges joining distinct parts of $P$.
+
+\begin{theorem}[Strength and $d$-edge-connected linear bounds]\label{thm:w3}
+Let $D = (V, A)$ be a weakly connected finite digraph having a dicut, with underlying multigraph $G$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $\sigma(G) > 1$, then
+  \begin{equation}\label{eq:w3-strength}
+    \nu(D) \ge \left\lceil \left(\frac{1}{2} - \frac{1}{2\sigma(G)}\right)\tau(D) \right\rceil.
+  \end{equation}
+  \item If $G$ is $d$-edge-connected with $d \ge 4$, then
+  \begin{equation}\label{eq:w3-dconn}
+    \nu(D) \ge \left\lfloor \left(\frac{1}{2} - \frac{1}{d}\right)\tau(D) \right\rfloor + 1.
+  \end{equation}
+  In particular, every $5$-edge-connected digraph satisfies $\nu(D) \ge \floor{3\tau(D)/10} + 1$ (yielding $\nu \ge 3$ at $\tau = 7$ and $\nu \ge 4$ at $\tau = 10$ without Tutte's $3$-flow conjecture), and every $6$-edge-connected digraph satisfies $\nu(D) \ge \floor{\tau(D)/3} + 1$ (improving the $3$-flow bound $\ceil{\tau(D)/3}$ at every multiple of three).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Comparison of universal and connectivity-conditioned linear dijoin packing bounds.}
+\label{tab:comparison}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Prior universal bound & This paper & First new gain \\
+\midrule
+General ($\tau \ge 4$) & $\ceil{\tau/4}$~\cite{PengWu2026} & $\floor{\tau/4} + 1$ (Thm.~\ref{thm:main}) & $\tau = 8 \implies \nu \ge 3$ \\
+$4$-edge-connected & $\ceil{\tau/4}$~\cite{PengWu2026} & $\max(3, \floor{\tau/4} + 1)$ (Cor.~\ref{cor:w2-corollaries}, Thm.~\ref{thm:w3}) & $\tau = 4 \implies \nu \ge 3$ \\
+$5$-edge-connected & $\ceil{\tau/4}$~\cite{PengWu2026,Jaeger1979} & $\floor{3\tau/10} + 1$ (Thm.~\ref{thm:w3}) & $\tau = 7 \implies 3$, $\tau = 10 \implies 4$ \\
+$6$-edge-connected & $\ceil{\tau/3}$~\cite{CLR2025,LTWZ2013} & $\max(4, \floor{\tau/3} + 1)$ (Cor.~\ref{cor:w2-corollaries}, Thm.~\ref{thm:w3}) & $\tau = 6 \implies \nu \ge 4$ \\
+$d$-EC ($d \ge 4$) & $\ceil{\tau/3}$ ($d \ge 6$) & $\floor{(\frac{1}{2} - \frac{1}{d})\tau} + 1$ (Thm.~\ref{thm:w3}) & approaches $\tau/2$ as $d \to \infty$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, we characterize all red-blue balanced splits in exact vertex-parity terms, establish a circular-flow barrier for cut-oblivious parity rounding, and construct an explicit barrier digraph demonstrating why the proof of Theorem~\ref{thm:main} is sharp at $\tau = 8$ relative to both the global single-root reserve and whole-graph two-tree shortcuts.
+
+\begin{theorem}[Vertex-parity characterization and the $\tau = 7$ barrier]\label{thm:barriers}
+Let $D = (V, A)$ be a weakly connected finite digraph with underlying multigraph $G$, odd-degree set $T := \{v \in V : d(v) \equiv 1 \pmod 2\}$, and parity lattice $L_T := \{b \in \ZZ^V : b(V) = 0,\; b_v \equiv \one_T(v) \pmod 2\}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{(Exact vertex-parity realization).} For any prescribed nonnegative integer lower bounds $j_R(I)$ and $j_B(V \setminus I)$ on ideals $I$ of $D$, there exists a red-blue bipartition $y \in \{0, 1\}^A$ with $y(C(I)) \ge j_R(I)$ and $(\one - y)(C(I)) \ge j_B(V \setminus I)$ for every ideal $I$ if and only if there exists $b \in L_T$ satisfying $|b(Z)| \le d(Z)$ for all $Z \subseteq V$ and
+  \[
+    2 j_R(I) - d(I) \le b(I) \le d(I) - 2 j_B(V \setminus I)
+  \]
+  for every ideal $I$.
+  \item \emph{(Circular-flow barrier).} For every $2$-edge-connected multigraph $G$, the minimum undirected parity discrepancy satisfies
+  \[
+    \alpha(G) := \min_{b \in L_T} \max_{\varnothing \neq Z \subsetneq V} \frac{|b(Z)|}{d(Z)} = 1 - \frac{2}{\phi_c(G)},
+  \]
+  where $\phi_c(G)$ is the circular flow number of $G$. Consequently, any cut-oblivious parity bound hits $\tau/5$ on the Petersen graph ($\phi_c = 5$) and cannot reach $\tau/3$ on $4$-edge-connected graphs without resolving Tutte's $3$-flow conjecture ($\phi_c \le 3$).
+  \item \emph{(Explicit $\tau = 7$ quantitative barrier).} There exists an explicit $3$-edge-connected digraph $D_{234}$ on $234$ vertices with $459 < 2 \cdot 234 - 2$ arcs and $\tau(D_{234}) = \nu(D_{234}) = 7$ that contains no nontrivial three-edge cut, packs no two edge-disjoint spanning trees, and satisfies an exact single-root dual ratio $B/L = 282/144 = 47/24 < 2$ for every one of its $234$ roots simultaneously.
+\end{enumerate}
+\end{theorem}
+
+The remainder of the paper is organized as follows. Sections~\ref{sec:interface}--\ref{sec:charging} prove Theorem~\ref{thm:main} completely. Section~\ref{sec:w2} proves Theorem~\ref{thm:tree-peeling} and Corollary~\ref{cor:w2-corollaries}. Section~\ref{sec:w3} proves Theorem~\ref{thm:w3}. Section~\ref{sec:barriers} proves Theorem~\ref{thm:barriers}. Section~\ref{sec:verify} documents the accompanying zero-float verification suite.
+
+\section{Cuts, reductions, and the asymmetric local interface}\label{sec:interface}
+
+A packing of $k$ pairwise arc-disjoint dijoins in $D$ is equivalent to a $k$-coloring of $A$ in which every dicut contains all $k$ colors, since any uncolored arcs may be colored arbitrarily. When $D$ has no dicut, the coloring condition is vacuous. We begin with the base range $4 \le \tau(D) < 8$ (in fact, $\tau(D) \ge 2$).
+
+\begin{lemma}[Base case $k = 2$]\label{lem:base-two}
+Every finite digraph $D$ with $\tau(D) \ge 2$ satisfies $\nu(D) \ge 2$.
+\end{lemma}
+
+\begin{proof}
+Each weak component of $D$ has a bridgeless underlying multigraph, since a bridge in $G$ is itself a dicut of size $1$. In each weak component, choose a depth-first search spanning tree rooted at an arbitrary vertex; orient every tree edge away from the root and every nontree edge (including parallel copies of tree edges) from descendant to ancestor. Because every nontree edge joins comparable vertices and no bridge exists, every nonroot subtree has a nontree edge to a strict ancestor of its root; hence its root reaches that edge along tree edges and returns to strictly smaller depth. By induction on depth, this orientation $O$ is strong. Color each arc of $D$ red if its orientation agrees with $O$ and blue otherwise. Every dicut $C(I)$ of $D$ has both an $O$-leaving and an $O$-entering arc, so both colors occur on $C(I)$.
+\end{proof}
+
+For the main induction of Theorem~\ref{thm:main}, fix an integer
+\begin{equation}\label{eq:kt-choice}
+  k \ge 3, \qquad t := 4(k - 1) \ge 8.
+\end{equation}
+We prove that every finite digraph $D$ with all dicuts of size at least $t$ admits a $k$-coloring in which every dicut sees all $k$ colors. Suppose for contradiction that a counterexample exists, and choose $D = (V, A)$ to minimize $|V|$. Then $D$ is weakly connected, since every dicut contains a dicut of some weak component and colorings on components combine by color. Furthermore, contracting any edge or vertex subset (and deleting resulting loops) preserves the lower bound $t$ on dicut sizes, because every dicut of a contraction expands to a dicut of $D$ with the same boundary arcs.
+
+\subsection{Mixed two-edge cuts}\label{subsec:mixed2}
+
+We first record the mixed two-edge-cut lifting argument (following Lemma~7 of~\cite{PengWu2026}), as we will also invoke it locally inside a minimal three-edge shore.
+
+\begin{lemma}[Mixed two-edge-cut contraction]\label{lem:mixed2}
+Let $S \subsetneq V$ be a shore of a digraph $D$ whose boundary consists of one entering arc $e$ and one leaving arc $f$. Form $D' = D/e$ by contracting $e$ and deleting loops, and suppose $D'$ has an arc coloring. Extend it to $D$ by coloring $e$ with the color of $f$ if $f$ survives in $D'$, and giving all deleted loops (including $e$ if $f$ disappears) arbitrary colors. Then for every ideal shore $I$ of $D$, there exists a nonempty finite collection of ideal shores $L_1, \dots, L_r$ of $D'$ such that for every color $c$,
+\[
+  |\{a \in C_D(I) : \operatorname{col}(a) = c\}| = \sum_{s=1}^r |\{a \in C_{D'}(L_s) : \operatorname{col}(a) = c\}|.
+\]
+In particular, if every dicut of $D'$ sees all $k$ colors, then so does every dicut of $D$.
+\end{lemma}
+
+\begin{proof}
+For an ideal shore $I$ of $D$, set $z := \one_I : V \to \{0, 1\}$ and write $\Delta z(ab) := z(a) - z(b) \ge 0$ on every arc $ab$. Let
+\[
+  q := \Delta z(e) \in \{0, 1\}, \qquad z' := z + q \one_S.
+\]
+For every arc $a \in A$, we have $\Delta z'(e) = \Delta z(e) - q = 0$, $\Delta z'(f) = \Delta z(f) + q \ge 0$, and $\Delta z'(a) = \Delta z(a) \ge 0$ for all $a \notin \{e, f\}$. Because $\Delta z'(e) = 0$, the function $z'$ descends to a function on $V(D')$ with nonnegative arc differences. Since $C(S) = \{e, f\}$, the only arc other than $e$ that can become a loop upon contracting $e$ is $f$ itself (when $e$ and $f$ are antiparallel); in that case $\Delta z(f) + \Delta z(e) = 0$ with both terms nonnegative, so $\Delta z(e) = \Delta z(f) = 0$ and neither arc crosses $I$. On any parallel copy of $e$ (none can exist here as $d^-(S) = 1$) or any other deleted loop, the old difference was also zero.
+
+Hence the total boundary sum is preserved: $\sum_{a \in A(D')} \Delta z'(a) = \sum_{a \in A} \Delta z(a) = d(I) > 0$, so $z'$ is nonconstant on $V(D')$. For each integer $m$ with $\min z' < m \le \max z'$, the upper level $L_m := \{v \in V(D') : z'(v) \ge m\}$ is a nonempty proper ideal shore of $D'$, and $\sum_m \one_{C_{D'}(L_m)}(a) = \Delta z'(a)$ for every $a \in A(D')$. Since $\Delta z'(f) = \Delta z(f) + \Delta z(e)$ whenever $f$ survives and $\operatorname{col}(e) = \operatorname{col}(f)$, summing over all arcs of color $c$ yields the stated identity.
+\end{proof}
+
+Applying Lemma~\ref{lem:mixed2} to our minimum-order counterexample $D$ eliminates all mixed two-edge cuts. Because $t \ge 8 > 2$, $D$ has neither bridges nor directed two-edge cuts. Therefore the underlying multigraph $G$ of $D$ is $3$-edge-connected.
+
+\subsection{Minimal three-edge shore and inherited inequalities}\label{subsec:minimal-shore}
+
+Call a cut $C(S)$ \emph{nontrivial} if $|S| \ge 2$ and $|V \setminus S| \ge 2$. Assume until Section~\ref{sec:global-completion} that $D$ admits at least one nontrivial three-edge cut. Choose an inclusion-minimal shore $Q$ among all nontrivial shores with $d(Q) = 3$. Since $t \ge 8 > 3$, the cut $C(Q)$ is mixed (either one entering and two leaving arcs, or vice versa). Reversing every arc of $D$ if necessary (which preserves the family of dicuts as arc sets), we may assume that $C(Q)$ has one entering arc and two leaving arcs: writing $P := V \setminus Q$, the three boundary arcs are
+\[
+  bh, \quad xu, \quad yv, \qquad h, x, y \in Q, \quad b, u, v \in P,
+\]
+where $bh$ enters $Q$ and $xu, yv$ leave $Q$. Neither triple $(h, x, y)$ nor $(b, u, v)$ is assumed to consist of distinct vertices.
+
+Let $L := D[Q]$ be the induced subdigraph on $Q$. For $Z \subseteq Q$, define the external-incidence multiplicity
+\[
+  a(Z) := \one_Z(h) + \one_Z(x) + \one_Z(y),
+\]
+counting coincidences with multiplicity (so $a(Q) = 3$). For every shore $Z$ of $L$ (nonempty proper subset of $Q$),
+\begin{equation}\label{eq:local-conn}
+  d_L(Z) \ge 2, \qquad d_L(Z) + a(Z) \ge 3 + \one_{\{|Z| > 1\}}.
+\end{equation}
+Indeed, $a(Z) + a(Q \setminus Z) = 3$, so one of $Z$ or $Q \setminus Z$ has at most one external incidence, and $3$-edge-connectivity of $D$ gives $d_L(Z) \ge 3 - 1 = 2$. For the second inequality, $d_D(Z) = d_L(Z) + a(Z) \ge 3$ by $3$-edge-connectivity, and when $|Z| > 1$ the shore $Z$ is nontrivial in $D$ (since $|V \setminus Z| \ge |P| \ge 2$) and strictly contained in $Q$, so minimality of $Q$ forces $d_D(Z) \ge 4$.
+
+For every ideal shore $I$ of $L$, set the terminal indicator bits
+\[
+  H := \one_I(h), \qquad X := \one_I(x), \qquad Y := \one_I(y).
+\]
+Then $I$ satisfies the inherited dicut lower bounds
+\begin{equation}\label{eq:local-dicut}
+  \begin{aligned}
+    H = 0 &\implies d_L(I) \ge t - \one_{\{X + Y > 0\}}, \\
+    H = X = Y = 1 &\implies d_L(I) \ge t.
+  \end{aligned}
+\end{equation}
+Indeed, when $H = 0$ no arc enters $I$ from $P$, so $I$ is a global ideal of $D$ with $d_D(I) = d_L(I) + X + Y \ge t$; this yields $d_L(I) \ge t$ when $X = Y = 0$ and $d_L(I) \ge t - 1$ when $X + Y = 1$. When $H = 0$ and $X = Y = 1$, the complement $Q \setminus I$ is a nonempty local filter containing $h$ and avoiding $x, y$, so no arc leaves $Q \setminus I$ to $P$; thus $Q \setminus I$ is a global filter of $D$ with only one external boundary arc ($bh$), giving $d_L(I) + 1 = d_D(Q \setminus I) \ge t$. Finally, when $H = X = Y = 1$, the global filter $Q \setminus I$ has no external incidences at all, so $d_L(I) = d_D(Q \setminus I) \ge t$.
+
+\subsection{Asymmetric extension via filling and emptying}\label{subsec:asymmetric}
+
+Contract $Q$ to a single vertex to form $D/Q$. Because $|Q| \ge 2$, minimality of $|V(D)|$ supplies a valid $k$-coloring of $D/Q$. We now orient the naming of the two exits \emph{after} observing the outside coloring:
+\begin{quote}
+If $\operatorname{col}(xu) \neq \operatorname{col}(yv)$ and $\operatorname{col}(bh) \in \{\operatorname{col}(xu), \operatorname{col}(yv)\}$, swap the labels of $xu$ and $yv$ if needed so that $\operatorname{col}(bh) = \operatorname{col}(yv)$.
+\end{quote}
+Permute color names $\{1, \dots, k\}$ so that $\operatorname{col}(yv) = 1$, and $\operatorname{col}(xu) = 2$ if $\operatorname{col}(xu) \neq \operatorname{col}(yv)$ (while $\operatorname{col}(xu) = 1$ if they agree).
+
+\begin{lemma}[Asymmetric local extension]\label{lem:asymmetric}
+Under the exit naming and color numbering above, if $L = D[Q]$ admits a $k$-coloring satisfying the following requirements on every ideal shore $I$ of $L$, then combining it with the coloring of $D/Q$ produces a valid $k$-coloring of $D$:
+\begin{equation}\label{eq:asym-req}
+  \begin{array}{c|c}
+    \text{terminal pattern of } I & \text{colors required on } C_L(I) \\ \hline
+    H = 0 \text{ or } H = X = Y = 1 & 1, \dots, k \\
+    H = 1,\; Y = 0 & 1 \\
+    H = 1,\; Y = 1,\; X = 0 & 1, 2
+  \end{array}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that some global ideal shore $U \subsetneq V$ of $D$ misses a color $i \in \{1, \dots, k\}$. If $U \cap Q = \varnothing$ or $Q \subseteq U$, then $U$ descends to a proper ideal shore of $D/Q$ with the same boundary arcs, contradicting the coloring of $D/Q$. Thus $I := U \cap Q$ is a nonempty proper ideal shore of $L$ with $C_L(I) \subseteq C_D(U)$.
+
+By~\eqref{eq:asym-req}, if $H = 0$ or $H = X = Y = 1$, then $C_L(I)$ already contains color $i$. Hence $H = 1$ (so $h \in U$) and at least one exit tail lies outside $U$. Because $U$ is a global ideal and $bh$ enters $h \in U$, we must have $b \in U$. Likewise, for any exit whose tail is outside $U$, its head must also lie outside $U$ (specifically, $x \notin U \implies u \notin U$ and $y \notin U \implies v \notin U$).
+
+First, \emph{fill} $Q$: set $U_{\mathrm{fill}} := U \cup Q$. Since at least one of $u, v$ lies in $P \setminus U$, the set $U_{\mathrm{fill}}$ is proper. No arc enters $U_{\mathrm{fill}}$ from $V \setminus U_{\mathrm{fill}} = P \setminus U$, because $U$ is a global ideal and the unique arc $bh$ from $P$ to $Q$ has its tail $b \in U$. Thus $U_{\mathrm{fill}}$ descends to a proper ideal shore of $D/Q$, whose boundary must contain color $i$. Every arc in $C_D(U_{\mathrm{fill}}) \setminus C_D(U)$ leaves $Q \setminus U$ into $P \setminus U$, so it is an exit whose tail is omitted by $I$.
+\begin{itemize}
+  \item If $X = 0$ and $Y = 1$, the only possible new boundary arc is $xu$, so $i = \operatorname{col}(xu) \in \{1, 2\}$, contradicting~\eqref{eq:asym-req}.
+  \item If $X = 1$ and $Y = 0$, the only possible new boundary arc is $yv$, so $i = \operatorname{col}(yv) = 1$, contradicting~\eqref{eq:asym-req}.
+  \item If $X = Y = 0$, then $i \in \{\operatorname{col}(xu), \operatorname{col}(yv)\}$ and both $u, v \notin U$. Now \emph{empty} $Q$: set $U_{\mathrm{emp}} := U \setminus Q = U \cap P$. This set is nonempty (since $b \in U \cap P$) and proper (since $Q \subseteq V \setminus U_{\mathrm{emp}}$). No arc enters $U_{\mathrm{emp}}$ from $P \setminus U$ (as $U$ is a global ideal), and no arc enters $U_{\mathrm{emp}}$ from $Q$ (the only arcs from $Q$ to $P$ are $xu, yv$, whose heads $u, v$ lie outside $U$). Hence $U_{\mathrm{emp}}$ is a proper ideal shore of $D/Q$, so its boundary contains color $i$. Every arc in $C_D(U_{\mathrm{emp}}) \setminus C_D(U)$ enters $Q$ from $P$, which can only be $bh$. Thus $i = \operatorname{col}(bh)$ as well as $i \in \{\operatorname{col}(xu), \operatorname{col}(yv)\}$. By our exit-naming convention, this forces $i = 1$, contradicting~\eqref{eq:asym-req}. \qedhere
+\end{itemize}
+\end{proof}
+
+Notice that the proof holds identically under all coincidences among $h, x, y$ or among $b, u, v$ (in the case $H = 1, X = Y = 0$, the conditions $b \in U$ and $u, v \notin U$ automatically force $b \notin \{u, v\}$).
+
+\subsection{Local mixed two-edge-cut contractions}\label{subsec:local-contract}
+
+Inside $L$, repeatedly apply Lemma~\ref{lem:mixed2} to any mixed two-edge cut $S \subsetneq V(L)$, always choosing the side $S$ of the cut so that $h \notin S$ (in particular, if $h$ itself is a mixed vertex of degree~$2$, choose $S := V(L) \setminus \{h\}$ and contract the arc leaving $h$). Track the three terminal labels $h, x, y$ along their quotient images.
+
+\begin{lemma}[Persistence and lifting under local contractions]\label{lem:local-contract}
+Each local mixed two-edge-cut contraction avoiding $h$ preserves~\eqref{eq:local-conn} and~\eqref{eq:local-dicut}. Moreover, any $k$-coloring of the quotient satisfying~\eqref{eq:asym-req} lifts via Lemma~\ref{lem:mixed2} to a $k$-coloring of $L$ satisfying~\eqref{eq:asym-req}. When no mixed two-edge cut remains, either the quotient has one vertex (in which case $L$ has no ideal shore and~\eqref{eq:asym-req} holds vacuously), or it has at least two vertices, is bridgeless, and every degree-$2$ vertex is a source or a sink with external incidence $a(v) \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Expanding any shore $Z$ of the quotient to its preimage $\widetilde{Z} \subseteq Q$ preserves $d_L$, preserves the three terminal incidence bits, and satisfies $|\widetilde{Z}| \ge |Z|$; ideals and filters expand to ideals and filters. Hence~\eqref{eq:local-conn} and~\eqref{eq:local-dicut} persist at every step.
+
+To check that~\eqref{eq:asym-req} lifts across a contraction of $S \not\ni h$, let $I$ be an ideal shore of $L$ with potential $z = \one_I$, $q = \Delta z(e) \in \{0, 1\}$, and $z' = z + q \one_S$. Because $h \notin S$, we have $z'(h) = z(h) = H$.
+\begin{itemize}
+  \item If $H = 0$, then $z'(h) = 0$, so every upper level $L_m = \{z' \ge m\}$ ($m \ge 1$) avoids $h$ and therefore requires all $k$ colors by~\eqref{eq:asym-req}. Since at least one upper level exists, $C_L(I)$ receives all $k$ colors.
+  \item If $H = 1$ and $\max z' = 2$, the upper level $L_2 = \{z' \ge 2\}$ avoids $h$ (as $z'(h) = 1 < 2$) and thus supplies all $k$ colors to $C_L(I)$.
+  \item If $H = 1$ and $\max z' = 1$, then $\min z' = 0$ and the unique nontrivial upper level $L_1 = \{z' \ge 1\}$ contains the image of $I$, so $H(L_1) = 1$, $X(L_1) \ge X(I)$, and $Y(L_1) \ge Y(I)$. Inspecting~\eqref{eq:asym-req} at $H = 1$, the required color set is monotone nondecreasing in $(X, Y)$ ($\{1\}$ at $(0, 0)$ and $(1, 0)$, $\{1, 2\}$ at $(0, 1)$, and $\{1, \dots, k\}$ at $(1, 1)$), so $L_1$ supplies every color required for $I$.
+\end{itemize}
+A one-vertex quotient has no edges, contradicting $\sum \Delta z' = d_L(I) > 0$ for any ideal shore $I$ of $L$, so $L$ has no ideal shore in that case. Finally, in a reduced graph with $|V(L)| \ge 2$,~\eqref{eq:local-conn} rules out bridges and shows that any $2$-edge cut $C_L(Z)$ satisfies $2 + a(Z) \ge 3 + \one_{\{|Z| > 1\}}$ on both sides; since $a(Z) + a(Q \setminus Z) = 3$, one side has $a \le 1$, forcing that side to be a singleton of degree~$2$ with $a = 1$. Since all mixed $2$-edge cuts were contracted, every degree-$2$ vertex is a source or a sink.
+\end{proof}
+
+From Section~\ref{sec:branchings} through Section~\ref{subsec:kruskal}, we denote this reduced local digraph again by $L = (V(L), E(L))$ and assume $|V(L)| \ge 2$.
+
+\section{Multi-root-set branchings and the asymmetric demand table}\label{sec:branchings}
+
+We require a multi-root-set generalization of Edmonds' branching theorem~\cite{Edmonds1973} (extending Lemma~5 of~\cite{PengWu2026}).
+
+\begin{lemma}[Arc-disjoint spanning forests with prescribed root sets]\label{lem:forests}
+Let $H = (V, A)$ be a finite digraph and let $A_1, \dots, A_k \subseteq V$ be nonempty vertex subsets (not necessarily distinct). There exist pairwise arc-disjoint spanning outward forests $F_1, \dots, F_k$ of $H$, where each $F_i$ is rooted at $A_i$ (every vertex of $V$ is reachable in $F_i$ from $A_i$), if and only if every nonempty subset $Z \subseteq V$ satisfies
+\begin{equation}\label{eq:edmonds-cond}
+  d^-_H(Z) \ge \#\{i \in \{1, \dots, k\} : A_i \cap Z = \varnothing\}.
+\end{equation}
+Reversing all arcs yields the symmetric statement for inward spanning forests directed into nonempty destination sets $B_1, \dots, B_k$.
+\end{lemma}
+
+\begin{proof}
+Necessity is immediate because each $F_i$ with $A_i \cap Z = \varnothing$ must enter $Z$. For sufficiency, initialize each $F_i$ as the empty arc set on $V$, with reached set $R_i := A_i$. Maintain the invariant
+\[
+  d^-_{\mathrm{unused}}(Z) \ge p(Z) := \#\{i : R_i \cap Z = \varnothing\} \qquad (\varnothing \neq Z \subseteq V),
+\]
+which holds initially by~\eqref{eq:edmonds-cond}. Call $Z \neq \varnothing$ \emph{tight} if $d^-_{\mathrm{unused}}(Z) = p(Z)$. For any two intersecting tight sets $Z_1, Z_2$, submodularity of $d^-_{\mathrm{unused}}$ and supermodularity of each indicator $\one_{\{R_i \cap Z = \varnothing\}}$ yield
+\begin{align*}
+  p(Z_1) + p(Z_2) &= d^-_{\mathrm{unused}}(Z_1) + d^-_{\mathrm{unused}}(Z_2) \\
+  &\ge d^-_{\mathrm{unused}}(Z_1 \cap Z_2) + d^-_{\mathrm{unused}}(Z_1 \cup Z_2) \\
+  &\ge p(Z_1 \cap Z_2) + p(Z_1 \cup Z_2) \ge p(Z_1) + p(Z_2).
+\end{align*}
+Hence $Z_1 \cap Z_2$ and $Z_1 \cup Z_2$ are both tight, and equality holds in every indicator inequality; in particular, any $R_i$ meeting both $Z_1$ and $Z_2$ must meet $Z_1 \cap Z_2$.
+
+Suppose some forest $F_i$ is unfinished ($R_i \subsetneq V$). Note that $Z = V$ is tight ($d^-_{\mathrm{unused}}(V) = 0 = p(V)$ because every $A_j$ is nonempty) and satisfies $R_i \cap V \neq \varnothing$ and $V \setminus R_i \neq \varnothing$. Choose an inclusion-minimal tight set $Z$ meeting $R_i$ with $Y' := Z \setminus R_i \neq \varnothing$. Since $R_i \cap Y' = \varnothing$ while $R_i \cap Z \neq \varnothing$, we have $p(Y') \ge p(Z) + 1$, so
+\[
+  d^-_{\mathrm{unused}}(Y') \ge p(Y') \ge p(Z) + 1 = d^-_{\mathrm{unused}}(Z) + 1.
+\]
+Hence there exists an unused arc $uv$ with $u \in Z \cap R_i$ and $v \in Y'$. Add $uv$ to $F_i$ (growing $R_i$ to $R_i \cup \{v\}$). Could any nonempty $W \subseteq V$ violate the invariant afterward? Only if $W$ was tight before the update, lost the entering arc $uv$ ($v \in W$, $u \notin W$), and did not lose demand ($R_i \cap W \neq \varnothing$). Then $W$ and $Z$ are intersecting tight sets ($v \in W \cap Z$) both meeting $R_i$, so $W \cap Z$ is tight, meets $R_i$, contains $v \notin R_i$, and omits $u \in Z$, contradicting minimality of $Z$. Repeating until every $R_i = V$ constructs $F_1, \dots, F_k$.
+\end{proof}
+
+On the reduced local digraph $L$ with terminals $h, x, y$, define the outward root sets $A_1, \dots, A_k$ and inward destination sets $B_1, \dots, B_k$ by
+\begin{equation}\label{eq:root-sets}
+  \begin{array}{c|cc}
+    i & A_i & B_i \\ \hline
+    1 & \{x\} & \{x\} \\
+    2 & \{h, y\} & \{y\} \\
+    3, \dots, k & \{h\} & \{h, x, y\}
+  \end{array}
+\end{equation}
+For each ideal shore $I$ of $L$ and complementary filter $F = V(L) \setminus I$, define the red and blue demands
+\[
+  j_R(I) := \#\{i : I \cap A_i = \varnothing\}, \qquad j_B(F) := \#\{i : F \cap B_i = \varnothing\}.
+\]
+In terms of the terminal bits $H, X, Y$ of $I$,
+\[
+  j_R(I) = (1 - X) + (1 - H)(1 - Y) + (k - 2)(1 - H), \qquad j_B(V(L) \setminus I) = X + Y + (k - 2)HXY.
+\]
+Writing $E_* := \{3, \dots, k\}$, Table~\eqref{eq:demand-table} lists all eight terminal patterns (rows incompatible with terminal coincidences such as $x = y$ or $h = x$ simply do not arise):
+\begin{equation}\label{eq:demand-table}
+  \begin{array}{c|cc|cc|c}
+    HXY & j_R(I) & j_B(F) & \text{outward indices} & \text{inward indices} & \text{lower bound on } d_L(I) \\ \hline
+    000 & k & 0 & \{1, 2\} \cup E_* & \varnothing & t = 4(k - 1) \\
+    001 & k - 1 & 1 & \{1\} \cup E_* & \{2\} & t - 1 = 4k - 5 \\
+    010 & k - 1 & 1 & \{2\} \cup E_* & \{1\} & t - 1 = 4k - 5 \\
+    011 & k - 2 & 2 & E_* & \{1, 2\} & t - 1 = 4k - 5 \\
+    100 & 1 & 0 & \{1\} & \varnothing & \ge 2 \\
+    101 & 1 & 1 & \{1\} & \{2\} & \ge 2 \\
+    110 & 0 & 1 & \varnothing & \{1\} & \ge 2 \\
+    111 & 0 & k & \varnothing & \{1, 2\} \cup E_* & t = 4(k - 1)
+  \end{array}
+\end{equation}
+
+\begin{lemma}[Reduction to a red-blue bipartition]\label{lem:split-to-coloring}
+Suppose $E(L)$ can be partitioned into red arcs $R$ and blue arcs $B$ such that every ideal shore $I$ of $L$ satisfies $|C_L(I) \cap R| \ge j_R(I)$ and every filter $F$ of $L$ satisfies $|C_L(F) \cap B| \ge j_B(F)$. Then $L$ admits a $k$-coloring satisfying~\eqref{eq:asym-req}.
+\end{lemma}
+
+\begin{proof}
+Construct an auxiliary digraph $H_{\mathrm{out}}$ on $V(L)$ containing $k$ forward copies of every arc of $L$ together with one reversed copy of each red arc in $R$. For any nonempty $Z \subseteq V(L)$, if $d^-_L(Z) \ge 1$ then $d^-_{H_{\mathrm{out}}}(Z) \ge k \ge \#\{i : A_i \cap Z = \varnothing\}$. If $d^-_L(Z) = 0$ and $Z \neq V(L)$, then $Z$ is an ideal shore of $L$, so $d^-_{H_{\mathrm{out}}}(Z) = |C_L(Z) \cap R| \ge j_R(Z) = \#\{i : A_i \cap Z = \varnothing\}$. (For $Z = V(L)$ the right-hand side is $0$.) By Lemma~\ref{lem:forests}, $H_{\mathrm{out}}$ packs arc-disjoint spanning outward forests $F_1^{\mathrm{out}}, \dots, F_k^{\mathrm{out}}$ rooted at $A_1, \dots, A_k$.
+
+Symmetrically, form $H_{\mathrm{in}}$ with $k$ forward copies of every arc of $L$ and one reversed copy of each blue arc in $B$; Lemma~\ref{lem:forests} (inward version) yields arc-disjoint spanning inward forests $F_1^{\mathrm{in}}, \dots, F_k^{\mathrm{in}}$ directed into $B_1, \dots, B_k$. For each $i \in \{1, \dots, k\}$, assign color $i$ to the original arcs of $L$ whose reversed red copies belong to $F_i^{\mathrm{out}}$ or whose reversed blue copies belong to $F_i^{\mathrm{in}}$. Because $R$ and $B$ are disjoint and each reversed copy is used at most once, these $k$ color classes are pairwise disjoint (color remaining arcs arbitrarily). For any ideal shore $I$ and complementary filter $F = V(L) \setminus I$, every outward index $i$ with $I \cap A_i = \varnothing$ forces $F_i^{\mathrm{out}}$ to enter $I$ via a reversed red copy (an arc of $C_L(I)$ of color $i$), and every inward index $i$ with $F \cap B_i = \varnothing$ forces $F_i^{\mathrm{in}}$ to leave $F$ via a reversed blue copy (an arc of $C_L(I)$ of color $i$). Inspecting Table~\eqref{eq:demand-table}, the union of the outward and inward indices in every row contains the color set required by~\eqref{eq:asym-req}.
+\end{proof}
+
+Two structural facts read directly off Table~\eqref{eq:demand-table} govern the entire charging proof in Section~\ref{sec:charging}:
+
+\begin{proposition}[Positive-cost row bounds and degree-$2$ terminals]\label{prop:row-facts}
+Let $k \ge 3$ and $t = 4(k - 1) \ge 8$. On the reduced local digraph $L$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every positive-cost red ideal $I$ (meaning $j_R(I) \ge 2$) and every positive-cost blue filter $F = V(L) \setminus I$ (meaning $j_B(F) \ge 2$) satisfies
+  \begin{equation}\label{eq:four-j-minus-one}
+    d_L(I) \ge 4\bigl(j_R(I) - 1\bigr) \quad (\text{if } j_R(I) \ge 2), \qquad d_L(F) \ge 4\bigl(j_B(F) - 1\bigr) \quad (\text{if } j_B(F) \ge 2).
+  \end{equation}
+  Moreover,~\eqref{eq:four-j-minus-one} holds for any shore of the same kind (ideal or filter) sharing the same terminal bits $(H, X, Y)$.
+  \item Every positive-cost red ideal avoids $h$ ($H = 0$), and every positive-cost blue filter avoids both $x$ and $y$ ($X = Y = 1$ in $I$).
+  \item Every degree-$2$ vertex of $L$ is either a source equal to $h$ or a sink belonging to $\{x, y\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), check each row of Table~\eqref{eq:demand-table} with $j \ge 2$:
+\begin{itemize}
+  \item $000$ ($j_R = k$) and $111$ ($j_B = k$): $d_L \ge t = 4(k - 1) = 4(j - 1)$.
+  \item $001$ and $010$ ($j_R = k - 1$, $j_B = 1$): $d_L \ge t - 1 = 4k - 5 \ge 4(k - 2) = 4(j_R - 1)$.
+  \item $011$ ($j_R = k - 2$, $j_B = 2$): $d_L \ge t - 1 = 4k - 5 \ge \max(4(k - 3), 4)$ since $k \ge 3$ gives $4k - 5 \ge 7 > 4$.
+  \item $100, 101, 110$: both $j_R \le 1$ and $j_B \le 1$, so neither has positive cost.
+\end{itemize}
+Because~\eqref{eq:local-dicut} depends only on the ideal/filter property and the bits $(H, X, Y)$, so does~\eqref{eq:four-j-minus-one}. Statement (ii) is immediate from the table. For (iii), by Lemma~\ref{lem:local-contract} every degree-$2$ vertex $v$ is a source or a sink. If $v$ is a degree-$2$ source, then $I = \{v\}$ is an ideal shore with $d_L(I) = 2 < t - 1$; by~\eqref{eq:local-dicut}, this forces $H(I) = 1$, i.e., $v = h$ (and precludes $v = h = x = y$). If $v$ is a degree-$2$ sink, then $I = V(L) \setminus \{v\}$ is an ideal shore with $d_L(I) = 2 < t - 1$; if $v \notin \{x, y\}$, then $X(I) = Y(I) = 1$, forcing $d_L(I) \ge t - 1 \ge 7$ by~\eqref{eq:local-dicut} regardless of $H(I)$, a contradiction. Hence $v \in \{x, y\}$.
+\end{proof}
+
+\section{Fractional duality, truncated uncrossing, and divergence rounding}\label{sec:rounding}
+
+In this section we work in any weakly connected, bridgeless finite digraph $L = (V, E)$ with $|V| \ge 2$ equipped with nonempty root sets $A_1, \dots, A_k$ and destination sets $B_1, \dots, B_k$ (either~\eqref{eq:root-sets} for the local proof, or $A_i = B_i = \{o\}$ for all $i$ in Section~\ref{sec:global-completion} and Section~\ref{sec:w3}). Discard all demand-zero rows ($j = 0$). If no rows remain, any partition into $(R, B)$ succeeds vacuously.
+
+\subsection{Spanning-tree reserve duality}\label{subsec:duality}
+
+Let $\cT(G) \subseteq [0, 1]^E$ denote the spanning-tree polytope (the convex hull of incidence vectors of spanning trees of the underlying multigraph $G$). We seek $p \in \cT(G)$ and nonnegative reserve vectors $a, b \in \RR_{\ge 0}^E$ satisfying $a + b = \one - p$ such that
+\begin{equation}\label{eq:strict-reserve}
+  a(C(I)) > j_R(I) - 1 \quad (\forall \text{ red row } I), \qquad b(C(F)) > j_B(F) - 1 \quad (\forall \text{ blue row } F).
+\end{equation}
+Assign each retained row $U$ a nonnegative mass $m_U \ge 0$ (using separate indices for red ideals and blue filters). Define
+\begin{equation}\label{eq:dual-defs}
+\begin{aligned}
+  C_* &:= \sum_U (j(U) - 1)\,m_U, \\
+  r_e &:= \sum_{U \text{ red},\; e \in C(U)} m_U, \qquad s_e := \sum_{U \text{ blue},\; e \in C(U)} m_U, \\
+  w_e &:= \max(r_e, s_e), \qquad W := \sum_{e \in E} w_e, \qquad M := \max_{e \in E} w_e, \\
+  B &:= W - \min_{T \text{ spanning tree}} w(T), \qquad D_0 := \sum_{e \in E} |r_e - s_e| = 2W - \sum_{e \in E}(r_e + s_e).
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Strict separation criterion]\label{lem:duality}
+If every nonzero nonnegative mass vector $m$ satisfies
+\begin{equation}\label{eq:B-gt-C}
+  B > C_*,
+\end{equation}
+then there exist $p \in \cT(G)$ and $a, b \in \RR_{\ge 0}^E$ with $a + b = \one - p$ satisfying~\eqref{eq:strict-reserve}.
+\end{lemma}
+
+\begin{proof}
+Consider the compact convex set $K \subseteq \RR^N$ of row-value vectors $\bigl((a(C(I)))_I, (b(C(F)))_F\bigr)$ as $(p, a, b)$ ranges over $p \in \cT(G)$ and $a, b \ge 0$ with $a + b = \one - p$. For any nonnegative mass vector $m \in \RR_{\ge 0}^N$, maximizing $\sum_I m_I a(C(I)) + \sum_F m_F b(C(F)) = \sum_e (r_e a_e + s_e b_e)$ over $a + b = \one - p$ puts the full residual $1 - p_e$ onto whichever of $r_e, s_e$ is larger, giving $\max_{p \in \cT(G)} \sum_e w_e(1 - p_e) = W - \min_T w(T) = B$.
+
+By continuity of $B - C_*$ on the compact unit simplex $\{m \ge 0 : \sum_U m_U = 1\}$, condition~\eqref{eq:B-gt-C} implies a strictly positive minimum $\delta := \min_{\sum m_U = 1} (B - C_*) > 0$. Define the threshold vector $v \in \RR^N$ by $v_U := j(U) - 1 + \delta/2$, and let $Q_v := v + \RR_{\ge 0}^N$. If $K \cap Q_v = \varnothing$, strict hyperplane separation yields a nonzero vector $m$ such that $\sup_{x \in K} m \cdot x < \inf_{y \in Q_v} m \cdot y$. Since $Q_v$ is an upper orthant, $m \ge 0$, and normalizing $\sum_U m_U = 1$ gives $B < C_* + \delta/2$, contradicting $B - C_* \ge \delta$. Hence $K \cap Q_v \neq \varnothing$, yielding $(p, a, b)$ satisfying~\eqref{eq:strict-reserve}.
+\end{proof}
+
+\subsection{Truncated supermodular uncrossing}\label{subsec:uncrossing}
+
+\begin{lemma}[Laminar reduction of~\eqref{eq:B-gt-C}]\label{lem:uncrossing}
+To prove $B > C_*$ for all nonzero nonnegative mass vectors $m$, it suffices to prove $B > C_*$ for every nonzero nonnegative mass vector $m$ supported exclusively on positive-cost rows ($j(U) \ge 2$) whose red support and blue support are separately laminar (any two intersecting sets of the same color are nested).
+\end{lemma}
+
+\begin{proof}
+For any nonempty set $S \subseteq V$, the missing-set indicator $u_S(Z) := \one_{\{Z \cap S = \varnothing\}}$ is decreasing and supermodular on $2^V$: if both $Z_1, Z_2$ miss $S$ then both $Z_1 \cap Z_2$ and $Z_1 \cup Z_2$ miss $S$; if exactly one misses $S$ then $Z_1 \cap Z_2$ misses $S$; if neither misses $S$ the old sum is $0$. Therefore $j_R$ and $j_B$, being sums of such indicators, are decreasing and supermodular on $2^V$ (with $j(V) = 0$).
+
+Extend the truncated cost to $f(Z) := \max(j(Z) - 1, 0)$ for all nonempty $Z \subseteq V$ (including $f(V) = 0$). For any two sets with demands $p_1 \ge p_2$ and intersection/union demands $i, u$, we have $i \ge p_1$, $u \le p_2$, and $i + u \ge p_1 + p_2$. Check all four cases for $f(Z_1 \cap Z_2) + f(Z_1 \cup Z_2) \ge f(Z_1) + f(Z_2)$:
+\begin{enumerate}[label=\textup{\arabic*.}]
+  \item If $p_1 \le 1$, then $f(Z_1) = f(Z_2) = 0$.
+  \item If $p_1 \ge 2$ and $p_2 \le 1$, then $f(Z_1 \cap Z_2) = i - 1 \ge p_1 - 1 = f(Z_1) + f(Z_2)$.
+  \item If $p_2 \ge 2$ and $u \ge 1$, then $f(Z_1 \cap Z_2) + f(Z_1 \cup Z_2) = i + u - 2 \ge p_1 + p_2 - 2 = f(Z_1) + f(Z_2)$.
+  \item If $p_2 \ge 2$ and $u = 0$, then $i \ge p_1 + p_2$, so $f(Z_1 \cap Z_2) = i - 1 \ge p_1 + p_2 - 1 > f(Z_1) + f(Z_2)$.
+\end{enumerate}
+
+Given a nonzero nonnegative mass vector $m$, first handle the case $C_* = 0$: every retained row has $j(U) = 1$, and some row $U$ with $m_U > 0$ has a boundary edge $e \in C(U)$ (as $U$ is a shore of a connected graph), so $w_e \ge m_U > 0$. Because $G$ is bridgeless, $G - e$ contains a spanning tree $T$; hence $B \ge w_e > 0 = C_*$.
+
+Now assume $C_* > 0$. Temporarily allow nonnegative masses on all nonempty ideals (for red) and all nonempty filters (for blue), including zero-demand sets and the full set $V$ (whose boundary is empty). For any two intersecting incomparable ideals $U, U'$, transferring mass $\alpha > 0$ from both $U, U'$ to $U \cap U'$ and $U \cup U'$ preserves the red load $r_e$ on every arc $e = ab$ because
+\[
+  \bigl(\one_U(a) - \one_U(b)\bigr) + \bigl(\one_{U'}(a) - \one_{U'}(b)\bigr) = \bigl(\one_{U \cap U'}(a) - \one_{U \cap U'}(b)\bigr) + \bigl(\one_{U \cup U'}(a) - \one_{U \cup U'}(b)\bigr),
+\]
+including when $U \cup U' = V$ (where $\one_V(a) - \one_V(b) = 0$). Symmetrically, uncrossing two intersecting incomparable filters preserves $s_e$ on every arc. By the four-case check above, uncrossing never decreases $\sum_U f(U)\,m_U$.
+
+Over the nonempty compact polytope of nonnegative mass vectors having the same edge loads $(r_e, s_e)$ and same color mass totals as $m$, first maximize $\sum_U f(U)\,m_U$, and among maximizers maximize $\sum_U m_U |U|^2$. At an optimum $m^*$, no two intersecting incomparable sets of the same color can both carry positive mass $\alpha > 0$, because uncrossing them by $\alpha$ preserves loads, does not decrease cost, and strictly increases $\sum m_U |U|^2$ by $2\alpha |U \setminus U'|\,|U' \setminus U| > 0$. Hence the red and blue supports of $m^*$ are separately laminar (no connectedness assumption on the sets is required).
+
+Finally, delete from $m^*$ all rows with $j(U) \le 1$ (including $V$). This preserves $\sum_U f(U)\,m^*_U \ge C_* > 0$, leaves a nonzero system on positive-cost rows with separately laminar supports, and can only decrease $w_e$ and hence $B = \max_T \sum_{e \notin T} w_e$. Proving $B > C_*$ for this reduced system therefore proves it for $m$.
+\end{proof}
+
+\subsection{Integral divergence approximation and cycle rounding}\label{subsec:rounding}
+
+For completeness, we include the short self-contained proof of the spanning-tree divergence approximation and cycle rounding (Lemmas~3 and~4 of~\cite{PengWu2026}). Let $N \in \{-1, 0, +1\}^{V \times E}$ be the signed vertex-arc incidence matrix with $+1$ at the tail and $-1$ at the head of each arc.
+
+\begin{lemma}[Integral divergence and cycle rounding]\label{lem:rounding}
+Given $p \in \cT(G)$ and $a, b \in \RR_{\ge 0}^E$ with $a + b = \one - p$ satisfying~\eqref{eq:strict-reserve}, there exists a bipartition $y \in \{0, 1\}^E$ such that $y(C(I)) \ge j_R(I)$ for every red row $I$ and $(\one - y)(C(F)) \ge j_B(F)$ for every blue row $F$.
+\end{lemma}
+
+\begin{proof}
+Set $c := a + p/2 \in [0, 1]^E$. We first construct $X \in \RR^E$ such that $NX \in \ZZ^V$ and $2|X_e - c_e| \le p_e$ for every $e \in E$. Delete one row of $N$ to obtain a full-row-rank matrix $A$ with columns $u_e$ ($e \in E$). For $z \in \RR_{\ge 0}^E$, let $D_z := \diag(\exp(-z_e))$ and $L_z := A D_z A^\top$. By connectivity of $G$, $L_z$ is positive definite. By leaf elimination and cycle dependence, every $(|V|-1) \times (|V|-1)$ minor of $A$ has absolute value $1$ on spanning trees and $0$ otherwise; Cauchy--Binet therefore gives
+\[
+  \det L_z = \sum_{T \text{ tree}} \exp(-z(T)) \ge \exp(-p \cdot z),
+\]
+where the inequality follows from convexity of $\exp$ since $p \in \cT(G)$. Fix $\varepsilon > 0$ and minimize $\Phi_\varepsilon(z) := \log \det L_z + (p + \varepsilon \one) \cdot z$ over $z \in \RR_{\ge 0}^E$. Because $\Phi_\varepsilon(z) \ge \varepsilon \sum_e z_e$, the minimum is attained at some $z \ge 0$. Write $D := D_z$, $L := L_z$, and $d_e := D_{ee} = \exp(-z_e)$. By Jacobi's formula, $\partial (\log \det L_z)/\partial z_e = -d_e u_e^\top L^{-1} u_e$, so nonnegative right derivatives at the minimizer give
+\[
+  d_e u_e^\top L^{-1} u_e \le p_e + \varepsilon \qquad (\forall e \in E).
+\]
+
+Now minimize the coercive quadratic $\|X - c\|_{D^{-1}}^2 := \sum_e (X_e - c_e)^2 / d_e$ over the nonempty closed set $\{X \in \RR^E : AX \in \ZZ^{|V|-1}\}$. At a minimizer $X$, first-order optimality implies $\langle X - c, w \rangle_{D^{-1}} = 0$ for all $w \in \ker A$. For each $e \in E$, set $v := D A^\top L^{-1} u_e$; then $Av = u_e = A \mathbf{e}_e$, so $v - \mathbf{e}_e \in \ker A$, and $A(X \pm v) = AX \pm u_e$ remains integral. Comparing $\|X \pm v - c\|_{D^{-1}}^2 \ge \|X - c\|_{D^{-1}}^2$ yields
+\[
+  \frac{2 |X_e - c_e|}{d_e} = 2\bigl|\langle X - c, \mathbf{e}_e \rangle_{D^{-1}}\bigr| = 2\bigl|\langle X - c, v \rangle_{D^{-1}}\bigr| \le \|v\|_{D^{-1}}^2 = u_e^\top L^{-1} u_e \le \frac{p_e + \varepsilon}{d_e},
+\]
+whence $2|X_e - c_e| \le p_e + \varepsilon$ for every $e \in E$. Letting $\varepsilon \downarrow 0$ along a convergent subsequence produces $X$ with $2|X_e - c_e| \le p_e$ and $AX$ integral; because the rows of $N$ sum to $0$, $NX \in \ZZ^V$ as well.
+
+By choice of $c = a + p/2$ and $a + b + p = \one$, we have $a_e \le X_e \le 1 - b_e$ for every $e \in E$. As long as $X$ has fractional coordinates, no vertex can be incident to only one fractional arc (since $NX \in \ZZ^V$), so the fractional arcs contain an undirected simple cycle (possibly a parallel pair). Adding a constant multiple of the signed incidence vector of this cycle to $X$ until some coordinate hits $0$ or $1$ preserves $NX$ and strictly reduces the number of fractional entries. Iterating yields $y \in \{0, 1\}^E$ with $Ny = NX$. On every ideal $I$, $y(C(I)) = \sum_{v \in I} (Ny)_v = \sum_{v \in I} (NX)_v = X(C(I)) \ge a(C(I)) > j_R(I) - 1$; since $y(C(I))$ is an integer, $y(C(I)) \ge j_R(I)$. Symmetrically, $(\one - y)(C(F)) = (\one - X)(C(F)) \ge b(C(F)) > j_B(F) - 1$ forces $(\one - y)(C(F)) \ge j_B(F)$ on every filter $F$.
+\end{proof}
+
+\section{Simultaneous cubic removals, laminar charging, and completion of Theorem~\ref{thm:main}}\label{sec:charging}
+
+We now prove~\eqref{eq:B-gt-C} on the reduced local digraph $L$, and then complete the global case without nontrivial three-edge cuts. Throughout Sections~\ref{subsec:removals} and~\ref{subsec:kruskal}, let $m$ be a nonzero nonnegative mass vector supported on positive-cost rows ($j \ge 2$) of $L$ with separately laminar red and blue supports (Lemma~\ref{lem:uncrossing}). Assume initially that every mass $m_U$ is a nonnegative integer. Write $\cT := \{h, x, y\}$ as a vertex subset (while retaining external-incidence multiplicity $a(Z)$ in~\eqref{eq:local-conn}).
+
+\subsection{Simultaneous cubic removals and disjoint load budgets}\label{subsec:removals}
+
+Every nonterminal vertex $v \in V(L) \setminus \cT$ has degree $d_L(v) \ge 3$ by~\eqref{eq:local-conn}. If $d_L(v) = 3$, then $v$ cannot be a source or a sink (otherwise $\{v\}$ or $V(L) \setminus \{v\}$ would contradict~\eqref{eq:local-dicut} since $3 < t - 1$). Thus every nonterminal cubic vertex has type $(d^-(v), d^+(v)) \in \{(1, 2), (2, 1)\}$:
+\begin{itemize}
+  \item Assign type $(1, 2)$ to \emph{red}, and call its two outgoing arcs its \emph{pair}.
+  \item Assign type $(2, 1)$ to \emph{blue}, and call its two incoming arcs its \emph{pair}.
+\end{itemize}
+
+For each retained red ideal $U$, let $K(U)$ be the set of red nonterminal cubic vertices $v \in U$ whose pair of outgoing arcs both cross $C_L(U)$ (i.e., both heads lie outside $U$).
+
+\begin{lemma}[Simultaneous cubic removals]\label{lem:removals}
+For every retained red ideal $U$, the remainder $U' := U \setminus K(U)$ is a nonempty ideal shore of $L$ with the same terminal bits as $U$ and boundary size $d_L(U') = d_L(U) - |K(U)|$. Symmetrically, for every retained blue filter $F$, removing all blue nonterminal cubic vertices $v \in F$ whose pair of incoming arcs both cross $C_L(F)$ leaves a nonempty filter $F'$ with unchanged terminal bits and $d_L(F') = d_L(F) - |K(F)|$.
+\end{lemma}
+
+\begin{proof}
+No two vertices of $K(U)$ are adjacent, because neither outgoing arc of any $v \in K(U)$ has its head in $U$. Every $v \in K(U)$ has a unique incoming arc $p_v v$ in $L$; because $U$ is an ideal and $v \in U$, its predecessor $p_v$ belongs to $U$. Moreover, $p_v$ has an outgoing arc whose head $v$ lies in $U$, so $p_v \notin K(U)$. Hence $U' = U \setminus K(U)$ is nonempty (even if $U$ is disconnected), contains all terminals of $U$ (since $K(U) \cap \cT = \varnothing$), and has no entering arcs (no arc enters $U$ from outside $U$, and no arc leaves $K(U)$ into $U$). Removing each $v \in K(U)$ removes its two outgoing arcs from the boundary and adds its single entering arc $p_v v$ from $U'$ into $K(U)$, decreasing boundary size by exactly $1$ per removed vertex (independently of whether several vertices of $K(U)$ share a predecessor $p_v$, or whether the two outgoing arcs of $v$ are parallel). The blue statement follows by reversing all arcs.
+\end{proof}
+
+For each nonterminal cubic vertex $v$, let $P_v$ denote the total mass of retained rows selecting $v$ into $K(\cdot)$, and set $P_* := \sum_{v \notin \cT,\; d_L(v) = 3} P_v$. Applying Proposition~\ref{prop:row-facts}(i) to each reduced remainder $U'$ (or $F'$) gives $d_L(U) - |K(U)| = d_L(U') \ge 4(j(U) - 1)$. Summing against $m_U$ over all retained red and blue rows yields
+\begin{equation}\label{eq:charge-row}
+  4 C_* + P_* \le \sum_{e \in E(L)} (r_e + s_e).
+\end{equation}
+
+\begin{lemma}[Chain identity and disjoint load budget]\label{lem:budget}
+Define
+\[
+  h_v := \min_{e \ni v} w_e, \qquad H_* := \sum_{v \notin \cT,\; d_L(v) = 3} h_v, \qquad P_{\mathrm{priv}} := \sum_{v \notin \cT,\; d_L(v) = 3} (h_v - P_v)_+, \qquad F_* := \sum_{v :\, d_L(v) = 2} \sum_{e \ni v} w_e.
+\]
+Then every red nonterminal cubic vertex $v$ with outgoing pair $\{e, f\}$ satisfies $P_v = \min(r_e, r_f)$, every blue nonterminal cubic vertex $v$ with incoming pair $\{e, f\}$ satisfies $P_v = \min(s_e, s_f)$, and
+\begin{equation}\label{eq:budget}
+  H_* \le P_* + P_{\mathrm{priv}}, \qquad P_{\mathrm{priv}} + F_* \le D_0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $v$ be a red nonterminal cubic vertex with outgoing pair $e = vu_1$ and $f = vu_2$ (possibly $u_1 = u_2$). Because the red support is laminar, all retained red ideals containing $v$ form a chain $U_1 \subsetneq U_2 \subsetneq \dots \subsetneq U_q$. Along this chain, $e \in C_L(U_i)$ holds iff $u_1 \notin U_i$, which is an initial segment of the chain; likewise $f \in C_L(U_i)$ holds on an initial segment of the chain. A row $U_i$ selects $v$ into $K(U_i)$ iff $U_i$ lies in the intersection of these two initial segments, which is the shorter of the two. Hence $P_v = \min(r_e, r_f)$. The blue case $P_v = \min(s_e, s_f)$ is identical.
+
+The first inequality in~\eqref{eq:budget} holds termwise because $h_v \le P_v + (h_v - P_v)_+$. For the second inequality, note that $D_0 = \sum_{e \in E(L)} \bigl((w_e - r_e) + (w_e - s_e)\bigr)$ provides two nonnegative \emph{slots} per arc $e$: a red slot $w_e - r_e$ assigned to the tail of $e$, and a blue slot $w_e - s_e$ assigned to the head of $e$. We claim that every term in $P_{\mathrm{priv}}$ and $F_*$ charges pairwise disjoint slots:
+\begin{itemize}
+  \item Each red nonterminal cubic vertex $v$ chooses one arc $e$ of its outgoing pair achieving $r_e = P_v$. Then $(h_v - P_v)_+ \le w_e - r_e$, which claims only the red slot at the tail $v$ of $e$.
+  \item Each blue nonterminal cubic vertex $v$ chooses one arc $e$ of its incoming pair achieving $s_e = P_v$. Then $(h_v - P_v)_+ \le w_e - s_e$, which claims only the blue slot at the head $v$ of $e$.
+  \item By Proposition~\ref{prop:row-facts}(iii), every degree-$2$ vertex $v$ is either a source $v = h$ or a sink $v \in \{x, y\}$. If $v = h$ is a degree-$2$ source, Proposition~\ref{prop:row-facts}(ii) implies that no retained red ideal contains $v$, so every incident arc $e$ leaving $v$ has $r_e = 0$ and hence $w_e = w_e - r_e$, claiming only the red slot at the tail $v$. If $v \in \{x, y\}$ is a degree-$2$ sink, Proposition~\ref{prop:row-facts}(ii) implies that no retained blue filter contains $v$, so every incident arc $e$ entering $v$ has $s_e = 0$ and hence $w_e = w_e - s_e$, claiming only the blue slot at the head $v$.
+\end{itemize}
+Because degree-$2$ vertices and nonterminal cubic vertices are disjoint, no red slot (tail) and no blue slot (head) is claimed twice. Note also that if an arc $e$ joins a degree-$2$ source to a degree-$2$ sink, then $r_e = s_e = 0$, so $w_e = 0$ and its contribution to $F_*$ is zero. Summing over all slots yields $P_{\mathrm{priv}} + F_* \le D_0$.
+\end{proof}
+
+\subsection{Kruskal layer decomposition and the local charging inequality}\label{subsec:kruskal}
+
+For each integer level $1 \le l \le M$, let $n_l$ denote the number of connected components of the subgraph of light edges $\{e \in E(L) : w_e < l\}$ (including isolated vertices), and let $m_l := |\{e \in E(L) : w_e \ge l\}|$. By Kruskal's algorithm, a minimum-weight spanning tree spans each light component before adding edges of weight $\ge l$, so it uses exactly $n_l - 1$ edges of weight $\ge l$. Summing over $1 \le l \le M$ gives
+\[
+  W = \sum_{l=1}^M m_l, \qquad B = W - \min_{T \text{ tree}} w(T) = \sum_{l=1}^M (m_l - n_l + 1).
+\]
+
+Let $a$ count levels with $n_l > 1$ and $b$ count levels with $n_l = 1$, so $a + b = M$. For a disconnected level ($n_l > 1$), let $h_l$ be the number of singleton components $\{v\}$ with $v \notin \cT$ and $d_L(v) = 3$, let $q_l$ be the number of singleton components $\{v\}$ with $d_L(v) = 2$, and set
+\[
+  T_l := \sum_{\substack{Z \text{ component at level } l \\ Z \cap \cT \neq \varnothing}} \bigl(4 - d_L(Z)\bigr)_+.
+\]
+
+\begin{lemma}[Component accounting at level $l$]\label{lem:level-bound}
+For every level $l$ with $n_l > 1$,
+\begin{equation}\label{eq:level-bound}
+  2 m_l \ge 4 n_l - h_l - T_l, \qquad T_l \le 3 + q_l.
+\end{equation}
+Moreover, summing over all levels with $n_l > 1$ gives $\sum h_l = H_*$ and $2 \sum q_l \le F_*$.
+\end{lemma}
+
+\begin{proof}
+At a disconnected level ($n_l > 1$), every edge in the boundary $C_L(Z)$ of a light component $Z$ has weight at least $l$, so summing $d_L(Z)$ over all $n_l$ components counts at most $2 m_l$ boundary endpoints (heavy edges internal to a component only add to $2 m_l$). Every nonterminal component $Z$ ($Z \cap \cT = \varnothing$) satisfies $d_L(Z) \ge 4$ by~\eqref{eq:local-conn} unless $Z$ is a singleton cubic vertex (counted by $h_l$, with deficit $4 - 3 = 1$). Every component meeting $\cT$ has deficit at most $(4 - d_L(Z))_+$, whose sum is $T_l$. Thus $2 m_l \ge \sum_Z d_L(Z) \ge 4 n_l - h_l - T_l$.
+
+To bound $T_l$, examine each component $Z$ with $Z \cap \cT \neq \varnothing$ (so $a(Z) \ge 1$):
+\begin{itemize}
+  \item If $|Z| > 1$, then~\eqref{eq:local-conn} gives $d_L(Z) + a(Z) \ge 4$, so $(4 - d_L(Z))_+ \le a(Z)$.
+  \item If $|Z| = 1$ and $d_L(Z) \ge 3$, then $(4 - d_L(Z))_+ \le 1 \le a(Z)$.
+  \item If $|Z| = 1$ and $d_L(Z) = 2$, then $Z$ is counted in $q_l$, and $(4 - d_L(Z))_+ = 2 \le a(Z) + 1$.
+\end{itemize}
+Because the components $Z$ are pairwise disjoint, summing over all $Z$ meeting $\cT$ gives $T_l \le \sum_Z a(Z) + q_l = 3 + q_l$.
+
+Finally, since $|V(L)| \ge 2$, any level $l$ at which a vertex $v$ forms a singleton component has $n_l \ge 2 > 1$, and this occurs precisely for $1 \le l \le h_v = \min_{e \ni v} w_e$. Hence $\sum_{n_l > 1} h_l = H_*$. For each degree-$2$ vertex $v$ with incident arcs $e_1, e_2$, the number of levels where $\{v\}$ is a singleton is $\min(w_{e_1}, w_{e_2}) \le \frac{1}{2}(w_{e_1} + w_{e_2})$; summing over all degree-$2$ vertices gives $2 \sum_{n_l > 1} q_l \le F_*$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:budget} and~\ref{lem:level-bound} with~\eqref{eq:charge-row} closes the local inequality cleanly. For each level $l$ with $n_l > 1$, write $4(m_l - n_l + 1) = 2 m_l + (2 m_l - 4 n_l + 4) \ge 2 m_l + 4 - h_l - T_l$. For each level $l$ with $n_l = 1$, we have $m_l \ge 1$ (as $l \le M$), so $4(m_l - n_l + 1) = 4 m_l \ge 2 m_l + 2$. Summing over $1 \le l \le M$ yields
+\begin{equation}\label{eq:local-4B}
+\begin{aligned}
+  4 B &\ge 2 W - H_* - \sum_{n_l > 1} T_l + 4a + 2b \\
+      &\ge 2 W - H_* - \sum_{n_l > 1} q_l + a + 2b \\
+      &\ge 2 W - P_* - D_0 + a + 2b \\
+      &= \sum_{e \in E(L)} (r_e + s_e) - P_* + a + 2b \\
+      &\ge 4 C_* + a + 2b \ge 4 C_* + M,
+\end{aligned}
+\end{equation}
+where the third line uses $H_* + \sum q_l \le P_* + P_{\mathrm{priv}} + \frac{1}{2} F_* \le P_* + D_0$ from~\eqref{eq:budget}, and the last line uses~\eqref{eq:charge-row}.
+
+By homogeneity, $4 B \ge 4 C_* + M$ holds for all rational nonnegative mass vectors on the same laminar support. Approximating an arbitrary real nonnegative mass vector $m$ on the same laminar support by rational vectors and using continuity of $B, C_*, M$ establishes $4 B \ge 4 C_* + M$ for all real nonnegative masses. Whenever the reduced positive-cost system is nonzero, some positive-cost row $U$ has $m_U > 0$ and a nonempty boundary, so $M > 0$ and thus $B > C_*$. By Lemmas~\ref{lem:uncrossing}, \ref{lem:duality}, \ref{lem:rounding}, \ref{lem:split-to-coloring}, \ref{lem:local-contract}, and~\ref{lem:asymmetric}, we obtain a valid $k$-coloring of $D$, contradicting our choice of $D$ whenever $D$ has a nontrivial three-edge cut.
+
+\subsection{Completing the induction without nontrivial three-edge cuts}\label{sec:global-completion}
+
+We now handle the remaining case in which the minimum-order $3$-edge-connected counterexample $D$ has \emph{no} nontrivial three-edge cut.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:base-two}, the theorem holds for $4 \le \tau(D) < 8$. Fix $k \ge 3$ and $t = 4(k - 1) \ge 8$, and let $D$ be a minimum-order counterexample; by Section~\ref{sec:interface}--\ref{subsec:kruskal}, $D$ is weakly connected, $3$-edge-connected, has $|V(D)| \ge 2$, and admits no nontrivial three-edge cut.
+
+Fix an arbitrary root vertex $o \in V(D)$ and set $A_i = B_i := \{o\}$ for all $i = 1, \dots, k$ in Section~\ref{sec:branchings}--\ref{sec:rounding}. Every ideal shore $I$ avoiding $o$ has red demand $j_R(I) = k$ (and $j_B(V \setminus I) = 0$), while every filter $F$ avoiding $o$ has blue demand $j_B(F) = k$ (and $j_R(V \setminus F) = 0$). Since every dicut of $D$ has size at least $t = 4(k - 1)$ and every ideal shore either avoids $o$ or has complementary filter avoiding $o$, a red-blue bipartition satisfying Lemma~\ref{lem:split-to-coloring} produces $k$ pairwise arc-disjoint dijoins of $D$.
+
+Apply Lemma~\ref{lem:uncrossing} to reduce to a nonzero integer mass vector supported on red ideals avoiding $o$ and blue filters avoiding $o$, with separately laminar supports. Treat $\cT := \varnothing$ (no vertex has terminal status, so $F_* = 0$). Every cubic vertex of $D$ is mixed since $t \ge 8 > 3$. Because every retained row avoids $o$, the root $o$ is never selected into $K(\cdot)$ and every reduced remainder $U'$ still avoids $o$ and has boundary size at least $t = 4(k - 1)$, so~\eqref{eq:charge-row} holds verbatim. Even if $d(o) = 3$, the vertex $o$ belongs to no retained red ideal or blue filter, so $P_o = 0$ and its incident pair has zero load of its assigned color ($r_e = 0$ if $o$ is red cubic, $s_e = 0$ if $o$ is blue cubic), so $(h_o - P_o)_+ = h_o \le w_e - r_e$ (or $w_e - s_e$) still claims only its own disjoint slot. Thus~\eqref{eq:budget} holds with $F_* = 0$.
+
+At any disconnected Kruskal level ($n_l > 1$), let $Z$ be a component of $\{e : w_e < l\}$. If $|Z| = 1$, either $d(Z) \ge 4$ or $Z$ is a cubic singleton counted in $h_l$. If $|Z| \ge 2$, because $D$ has no nontrivial three-edge cut, we have $d(Z) \ge 4$ unless $|V(D) \setminus Z| = 1$ (in which case $d(Z) = 3$, deficit $1$). At most one component $Z$ at level $l$ can have $|V(D) \setminus Z| = 1$ (since any second disjoint component would have size at most $1$). Therefore $2 m_l \ge 4 n_l - h_l - 1$ at every disconnected level, whence $4(m_l - n_l + 1) \ge 2 m_l + 3 - h_l$. Summing over $1 \le l \le M$ yields
+\[
+  4 B \ge 2 W - H_* + 3a + 2b \ge 2 W - P_* - D_0 + 3a + 2b \ge 4 C_* + 3a + 2b \ge 4 C_* + 2M.
+\]
+Homogeneity and continuity extend this to all real nonnegative masses, yielding $B > C_*$ for every nonzero system. By Lemmas~\ref{lem:uncrossing}, \ref{lem:duality}, \ref{lem:rounding}, and~\ref{lem:split-to-coloring}, $D$ packs $k$ disjoint dijoins, a contradiction. Setting $k = \floor{\tau(D)/4} + 1$ completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Self-contained spanning-tree peeling (Theorem~\ref{thm:tree-peeling})}\label{sec:w2}
+
+In this section we prove Theorem~\ref{thm:tree-peeling} and Corollary~\ref{cor:w2-corollaries} completely from first principles, without relying on any external box-TDI theorem or external two-dijoin base theorem.
+
+\subsection{An elementary unimodular vertex lemma}\label{subsec:unimodular}
+
+Two subsets $A, B \subseteq V$ \emph{cross} if all four sets $A \cap B$, $A \setminus B$, $B \setminus A$, and $V \setminus (A \cup B)$ are nonempty; otherwise they are \emph{compatible}. A family $\cC$ of shores of $V$ is a \emph{crossing family} if $A, B \in \cC$ crossing implies $A \cap B, A \cup B \in \cC$. A function $f : \cC \to \ZZ$ is \emph{crossing-modular} if $f(A) + f(B) = f(A \cap B) + f(A \cup B)$ for all crossing $A, B \in \cC$.
+
+\begin{lemma}[Unimodular vertex integrality]\label{lem:unimodular}
+Let $\cC_1, \cC_2$ be two crossing families of shores on a finite set $V$, and let $f_1 : \cC_1 \to \ZZ$ and $f_2 : \cC_2 \to \ZZ$ be integer-valued crossing-modular functions. If the linear system
+\begin{equation}\label{eq:crossing-system}
+  x(V) = 0, \qquad x(U) \le f_1(U) \;\; (\forall U \in \cC_1), \qquad x(W) \le f_2(W) \;\; (\forall W \in \cC_2)
+\end{equation}
+admits a real solution $x' \in \RR^V$, then it admits an integral solution $x \in \ZZ^V$.
+\end{lemma}
+
+\begin{proof}
+Choose an integer $M \ge \max_{v \in V} |x'_v|$ and impose the integral box constraints $-M \le x_v \le M$ for all $v \in V$. The resulting polytope is nonempty and bounded, so it has a vertex $x \in \RR^V$. Call a set $A \in \cC_i$ \emph{tight} if $x(A) = f_i(A)$. For any two crossing tight sets $A, B \in \cC_i$, crossing-modularity of $f_i$ gives
+\[
+  f_i(A) + f_i(B) = x(A) + x(B) = x(A \cap B) + x(A \cup B) \le f_i(A \cap B) + f_i(A \cup B) = f_i(A) + f_i(B),
+\]
+so $A \cap B$ and $A \cup B$ are also tight.
+
+For each $i \in \{1, 2\}$, choose a maximal pairwise-compatible subfamily $\mathcal{L}_i$ of tight sets in $\cC_i$. We claim that $\{\one_B : B \in \mathcal{L}_i\}$ spans $\{\one_A : A \in \cC_i \text{ tight}\}$. Otherwise, choose a tight $A \in \cC_i$ outside $\operatorname{span}(\mathcal{L}_i)$ crossing the fewest members of $\mathcal{L}_i$, and pick $B \in \mathcal{L}_i$ crossing $A$. Both $A \cap B$ and $A \cup B$ are tight in $\cC_i$ and do not cross $B$. Moreover, any $C \in \mathcal{L}_i$ compatible with both $A$ and $B$ is compatible with both $A \cap B$ and $A \cup B$: up to replacing $C$ by $V \setminus C$, we have $C \subseteq B$ or $C \cap B = \varnothing$. If $C \subseteq B$, then $C$ cannot contain $A$ or satisfy $C \cup A = V$ (since $A, B$ cross), so $C \subseteq A$ or $C \cap A = \varnothing$; in either case $C$ lies in a single Boolean region of $(A, B)$ and hence crosses neither $A \cap B$ nor $A \cup B$. The case $C \cap B = \varnothing$ is symmetric upon replacing $B$ by $V \setminus B$. Thus $A \cap B$ and $A \cup B$ each cross strictly fewer members of $\mathcal{L}_i$ than $A$, so both lie in $\operatorname{span}(\mathcal{L}_i)$; then $\one_A = \one_{A \cap B} + \one_{A \cup B} - \one_B \in \operatorname{span}(\mathcal{L}_i)$, a contradiction.
+
+Now fix a root $r \in V$, set $V' := V \setminus \{r\}$, and eliminate $x_r = -x(V')$. In each $\mathcal{L}_i$, replace every member $A$ containing $r$ by $V \setminus A \subseteq V'$ (negating its equation $x(A) = f_i(A)$ to $x(V \setminus A) = -f_i(A)$). Because any two sets in $\mathcal{L}_i$ were compatible on $V$, the resulting families $\mathcal{L}'_1, \mathcal{L}'_2$ on $V'$ are \emph{laminar} (any two intersecting sets are nested). Every tight box equation $x_v = \pm M$ becomes $x(\{v\}) = \pm M$ (for $v \in V'$) or $x(V') = \mp M$ (for $v = r$). Every singleton $\{v\}$ and the full set $V'$ are compatible with every subset of $V'$, so inserting all tight box sets into $\mathcal{L}'_1$ (discarding any duplicate sets) preserves laminarity of $\mathcal{L}'_1$ and spans all tight equations on $V'$ together with $\mathcal{L}'_2$.
+
+Since $x$ is a vertex, we can select $|V'|$ linearly independent rows from $\mathcal{L}'_1 \cup \mathcal{L}'_2$ forming an invertible square system $Q x|_{V'} = d$ with $d \in \ZZ^{V'}$. Within each selected laminar subfamily $\mathcal{S}_1 \subseteq \mathcal{L}'_1$ and $\mathcal{S}_2 \subseteq \mathcal{L}'_2$, subtract from each row $A \in \mathcal{S}_i$ the sum of all inclusion-maximal proper subsets $B \subsetneq A$ belonging to $\mathcal{S}_i$ (processing from largest to smallest using the original rows). This unitriangular row operation preserves $|\det Q|$ and replaces each $\mathcal{S}_i$ by a family of pairwise disjoint supports on $V'$. Negating the rows from $\mathcal{S}_2$ produces a $\{0, +1, -1\}$-matrix $Q'$ in which every column has at most one $+1$ and at most one $-1$. By induction on matrix size (expanding along any column with at most one nonzero entry, while a matrix with both a $+1$ and a $-1$ in every column has rows summing to $0$ and determinant $0$), $\det Q' \in \{0, 1, -1\}$. Nonsingularity of $Q$ forces $|\det Q| = 1$, so $x|_{V'} = Q^{-1} d \in \ZZ^{V'}$ and hence $x_r = -x(V') \in \ZZ$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:tree-peeling} and Corollary~\ref{cor:w2-corollaries}}\label{subsec:proof-w2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree-peeling}]
+\emph{Part (a).} Let $\cC_1$ be the family of all ideal shores of $D$, and let $\cC_2 := \{V \setminus U : U \in \cC_1\}$ be the family of all filter shores of $D$. Both are crossing families. Set $d_0(U) := |C(U) \cap H_0|$ for $U \in \cC_1$. Since $\delta^-_{H_0}(U) = \varnothing$ on ideals, $d_0(U) = (N_{H_0}\one)(U)$ is modular on crossing pairs in $\cC_1$. Consider system~\eqref{eq:crossing-system} with
+\[
+  f_1(U) := d_0(U) - (k - 1) \;\; (U \in \cC_1), \qquad f_2(W) := -1 \;\; (W \in \cC_2).
+\]
+Equivalently, $x(V) = 0$ and $1 \le x(U) \le d_0(U) - (k - 1)$ for every ideal shore $U \in \cC_1$. The vector $x' := (N_{H_0} \one)/k$ satisfies $x'(V) = 0$ and $x'(U) = d_0(U)/k$; because $d_0(U) \ge k \ge 2$, we have $1 \le d_0(U)/k \le d_0(U) - (k - 1)$, so $x'$ is feasible. By Lemma~\ref{lem:unimodular}, there exists an integral solution $x \in \ZZ^V$.
+
+Let $T_1, \dots, T_{k-1} \subseteq H_0$ be the $k - 1$ arc-disjoint spanning trees. Because $T_1$ is a spanning tree and $x(V) = 0$, bottom-up subtree summation on $T_1$ yields a unique integral transshipment $z \in \ZZ^{T_1}$ with $N_{T_1} z = x$. Define
+\[
+  J_1 := \{e \in T_1 : z_e \ge 1\} \subseteq T_1, \qquad H_1 := H_0 \setminus J_1.
+\]
+For every ideal shore $U \in \cC_1$, every arc of $T_1$ crossing $U$ leaves $U$, so $\sum_{e \in C(U) \cap T_1} z_e = x(U) \ge 1$. Integrality of $z$ forces at least one arc $e \in C(U) \cap T_1$ with $z_e \ge 1$, so $J_1$ is a dijoin of $D$. On the residual set $H_1$, let $q(U) := |C(U) \cap (H_0 \setminus T_1)|$. Each of the $k - 2$ spanning trees $T_2, \dots, T_{k-1} \subseteq H_0 \setminus T_1$ crosses $C(U)$ at least once, so $q(U) \ge k - 2$. If $q(U) \ge k - 1$, then $|C(U) \cap H_1| \ge k - 1$ immediately. If $q(U) = k - 2$, then $x(U) \le d_0(U) - (k - 1) = |C(U) \cap T_1| - 1$, so $\sum_{e \in C(U) \cap T_1} (1 - z_e) \ge 1$, forcing some $e \in C(U) \cap T_1$ with $z_e \le 0$ (hence $e \in H_1$) and again giving $|C(U) \cap H_1| \ge k - 1$.
+
+When $k = 2$, $H_1$ already meets every dicut at least once, so $J_1$ and $H_1$ are two disjoint dijoins. For $k \ge 3$, $H_1$ contains the $k - 2$ disjoint spanning trees $T_2, \dots, T_{k-1}$ and meets every dicut at least $k - 1$ times; induction on $k$ yields $k - 1$ additional disjoint dijoins in $H_1$, proving Part~(a).
+
+\emph{Part (b).} Let $L$ satisfy~\eqref{eq:local-conn} and~\eqref{eq:local-dicut} with $t \ge 5$, and suppose $L$ contains two edge-disjoint spanning trees $T_1, T_2$. Let $\cC_1$ be the family of all ideal shores of $L$, and let $\cC_2^{\mathrm{hi}}$ be the family of complements $V(L) \setminus I$ of \emph{high} ideal shores (those with $H = 0$ or $H = X = Y = 1$). Note that high ideals are closed under crossing intersection and union: if $I_1$ has $H = 0$ and $I_2$ has $H = X = Y = 1$, then $I_1 \cap I_2$ has $H = 0$ and $I_1 \cup I_2$ has $H = X = Y = 1$. Hence $\cC_2^{\mathrm{hi}}$ is a crossing family. Set $f_1(I) := d_L(I) - 2$ ($I \in \cC_1$) and $f_2(W) := -1$ ($W \in \cC_2^{\mathrm{hi}}$). Define the fractional vector
+\begin{equation}\label{eq:local-w2-witness}
+  g := \frac{1}{4}\bigl(N_L \one + 2\mathbf{e}_x + 2\mathbf{e}_y - 4\mathbf{e}_h\bigr).
+\end{equation}
+Then $g(V(L)) = 0$, and for every ideal shore $I$ of $L$, $g(I) = \frac{1}{4}(d_L(I) + 2X + 2Y - 4H)$.
+\begin{itemize}
+  \item If $I$ is a high ideal, then $d := d_L(I) \ge t - 1 \ge 4$ by~\eqref{eq:local-dicut} and $2X + 2Y - 4H \in \{0, 2, 4\}$, so $1 \le g(I) \le (d + 4)/4 \le d - 2$.
+  \item If $I$ is a low ideal ($H = 1$ and $X + Y \le 1$), then $d = d_L(I) \ge 2$ by~\eqref{eq:local-conn} and $2X + 2Y - 4H \le -2$, so $g(I) \le (d - 2)/4 \le d - 2$, and no lower bound is imposed.
+\end{itemize}
+By Lemma~\ref{lem:unimodular}, there is an integral solution $x \in \ZZ^{V(L)}$. Routing $x$ on $T_1$ as in Part~(a) yields $J_1 \subseteq T_1$ hitting every high ideal and leaving $H_1 = E(L) \setminus J_1 \supseteq T_2$ with $|C_L(I) \cap H_1| \ge 2$ for every ideal shore $I$ of $L$ (high or low). Applying Part~(a) at $k = 2$ to $(L, H_1)$ with spanning tree $T_2$ splits $H_1$ into two full local dijoins $J_2, J_3$, proving Part~(b).
+
+\emph{Part (c).} Let $S := A \setminus T_1$. For any ideal shore $U$ of $D$, if $U \cap (V \setminus I) = \varnothing$ then $U \subseteq I$; since $I$ is an independent set, every vertex in $U$ has no entering arc from $U$ or from $V \setminus U$ and is therefore a source, contradicting that every $v \in I$ is mixed. Symmetrically, $V \setminus U \subseteq I$ is impossible because no vertex of $I$ is a sink. Hence $\varnothing \neq U \cap (V \setminus I) \subsetneq V \setminus I$. Since $S$ is weakly connected on $V \setminus I$, we have $|C(U) \cap S| \ge 1$ for every ideal shore $U$. Executing the $k = 3$ peeling step of Part~(a) with $H_0 = A$ and $q(U) = |C(U) \cap S| \ge 1$ produces a dijoin $J_1 \subseteq T_1$ such that $H_1 := A \setminus J_1 = S \cup (T_1 \setminus J_1)$ satisfies $|C(U) \cap H_1| \ge 2$ for every ideal shore $U$.
+
+Now let $V_0 \subseteq V$ be the vertex set of the connected component of $(V, H_1)$ containing $V \setminus I$. Because $T_1$ contains all arcs incident to $I$ and $I$ is an independent set, every vertex $v \in V \setminus V_0$ lies in $I$ and is isolated in $(V, H_1)$. Thus every arc of $H_1$ has both endpoints in $V_0$, and $(V_0, H_1)$ contains a spanning tree $T_0$ of $V_0$. (One may also invoke Theorem~2 of~\cite{ADN2025} directly because $(V, H_1)$ is weakly bridge-connected; here we finish self-containedly.) Define $\cC_1^0 := \{U \cap V_0 : U \text{ ideal shore of } D\}$. Every $U_0 = U \cap V_0 \in \cC_1^0$ is a nonempty proper subset of $V_0$ (as it splits $V \setminus I \subseteq V_0$), has no entering arc of $H_1$, and satisfies $|C_{H_1}(U_0)| = |C(U) \cap H_1| \ge 2$. Moreover, $\cC_1^0$ is a crossing family on $V_0$ (ideals are closed under intersection and union) and $U_0 \mapsto |C_{H_1}(U_0)|$ is crossing-modular on $\cC_1^0$. Applying Lemma~\ref{lem:unimodular} on $V_0$ with $k = 2$ and routing the integral solution on $T_0$ splits $H_1$ into two disjoint dijoins $J_2, J_3$ of $D$, giving $\nu(D) \ge 3$.
+
+For the explicit family at density $\frac{5}{3}(n - 1) + 1$, let $s \ge 2$ and construct $D_s$ on $n = 3s + 1$ vertices partitioned into a core $V \setminus I = \{x_0, x_1, \dots, x_{2s}\}$ ($2s + 1$ vertices) and an independent set $I = \{v_0, \dots, v_{s-1}\}$ ($s$ vertices). Define $T_1$ to consist of the $3s$ arcs $x_{2i} \to v_i$, $x_{2i+1} \to v_i$, and $v_i \to x_{2i+2}$ for $0 \le i < s$, and define $S$ on $V \setminus I$ to consist of the $2s + 1$ arcs $x_0 \to x_1 \to \dots \to x_{2s}$ together with $x_0 \to x_{2s}$. Then:
+\begin{itemize}
+  \item $T_1$ is a spanning tree of $V$ ($3s = n - 1$ arcs linking each triple $\{x_{2i}, x_{2i+1}, x_{2i+2}\}$ through $v_i$) containing all arcs incident to the independent set $I$, and every $v_i \in I$ is mixed ($d^-(v_i) = 2$, $d^+(v_i) = 1$).
+  \item $S$ is edge-disjoint from $T_1$ and forms a $(2s+1)$-cycle on $V \setminus I$ (weakly connected and $2$-edge-connected). The total arc count is $m = 3s + (2s + 1) = 5s + 1 = \frac{5}{3}(n - 1) + 1$.
+  \item Every arc goes forward in the ordering $x_0, x_1, v_0, x_2, x_3, v_1, \dots, v_{s-1}, x_{2s}$, so $D_s$ is acyclic and $\{x_0\}$ is an ideal shore with $d^+(\{x_0\}) = 3$, giving $\tau(D_s) \le 3$.
+  \item Every shore $Z$ of $D_s$ has $d(Z) \ge 3$: if $Z$ splits $V \setminus I$, then $C(Z)$ meets the cycle $S$ in at least $2$ arcs and the spanning tree $T_1$ in at least $1$ arc; otherwise $Z \subseteq I$ or $V \setminus Z \subseteq I$, giving $d(Z) \ge 3$. Hence $G$ is $3$-edge-connected and $\tau(D_s) = 3$.
+\end{itemize}
+Thus $D_s$ satisfies every hypothesis of Part~(c), has $m = 5s + 1 < 6s = 2n - 2$ for every $s \ge 2$ (so $D_s$ cannot pack two spanning trees), and yet $\nu(D_s) = 3$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:w2-corollaries}]
+Part~(i) is Theorem~\ref{thm:tree-peeling}(a) with $H_0 = A$ and $k = 3$. For~(ii), if $G$ is $2s$-edge-connected ($s \ge 1$), then $\tau(D) \ge 2s \ge s + 1$, and for every partition $P = \{V_1, \dots, V_p\}$ ($p \ge 2$) we have $2 e_G(P) = \sum_i d(V_i) \ge 2sp > 2s(p - 1)$, so $e_G(P) \ge s(p - 1)$. By the Tutte--Nash-Williams theorem~\cite{Tutte1961,NashWilliams1961}, $G$ packs $s$ edge-disjoint spanning trees, so Theorem~\ref{thm:tree-peeling}(a) with $k = s + 1$ gives $\nu(D) \ge s + 1$. For~(iii), let $P = \{V_1, \dots, V_p\}$ ($p \ge 2$) be any partition of $V$. Since at most five parts have boundary $3$ and every other part has boundary at least $4$, we have $2 e_G(P) = \sum_{i=1}^p d(V_i) \ge 4p - 5$ (for $p \le 5$, $3p \ge 4p - 5$ as well). Because $2 e_G(P)$ is even, $2 e_G(P) \ge 4p - 4$, i.e., $e_G(P) \ge 2(p - 1)$. By Tutte--Nash-Williams, $G$ packs two edge-disjoint spanning trees, and Part~(i) yields $\nu(D) \ge 3$.
+\end{proof}
+
+\section{Strength and \texorpdfstring{$d$}{d}-edge-connected linear bounds (Theorem~\ref{thm:w3})}\label{sec:w3}
+
+\begin{proof}[Proof of Theorem~\ref{thm:w3}]
+Note that $\sigma(G) > 1$ implies $G$ is bridgeless (a bridge gives a $2$-part partition with $e_G(P)/(2 - 1) = 1$). Fix an arbitrary root $o \in V$ and consider the ordinary rooted rows $A_i = B_i = \{o\}$: red ideals avoiding $o$ and blue filters avoiding $o$. Let $m$ be any nonzero integer mass vector on these rows, with total mass $L_0 := \sum_U m_U \ge 1$. Since every dicut has size at least $\tau := \tau(D)$ and $2 w_e \ge r_e + s_e$, we have
+\[
+  2 W \ge \sum_{e \in E} (r_e + s_e) \ge \tau L_0, \qquad\text{so } W \ge \frac{\tau}{2} L_0.
+\]
+Use the Kruskal layer decomposition $W = \sum_{l=1}^M m_l$ and $B = \sum_{l=1}^M (m_l - n_l + 1)$ of Section~\ref{subsec:kruskal}.
+
+\emph{Part (a).} At every level $1 \le l \le M$ with $n_l \ge 2$, the $n_l$ light components form a partition $P_l$ of $V$ whose crossing edges all have weight at least $l$, so $m_l \ge e_G(P_l) \ge \sigma(G)(n_l - 1)$. Hence
+\[
+  m_l - n_l + 1 \ge \left(1 - \frac{1}{\sigma(G)}\right) m_l,
+\]
+which holds trivially when $n_l = 1$ as well. Summing over $1 \le l \le M$ yields
+\[
+  B \ge \left(1 - \frac{1}{\sigma(G)}\right) W \ge \left(\frac{1}{2} - \frac{1}{2\sigma(G)}\right)\tau L_0.
+\]
+By homogeneity and continuity, every real nonnegative mass vector with $L_0 = 1$ satisfies $B \ge h := (\frac{1}{2} - \frac{1}{2\sigma(G)})\tau$. By the non-strict separation theorem (the compact convex row-value set $K$ meets the closed upper orthant $h \one + \RR_{\ge 0}^N$, as otherwise a separating hyperplane would yield $m \ge 0$ with $L_0 = 1$ and $B < h$), there exist $p \in \cT(G)$ and $a, b \ge 0$ with $a + b = \one - p$ giving $a(C(I)) \ge h$ and $b(C(F)) \ge h$ on all rooted rows. Applying the divergence approximation and cycle rounding of Lemma~\ref{lem:rounding} produces $y \in \{0, 1\}^E$ with integer boundary counts $y(C(I)) \ge h$ and $(\one - y)(C(F)) \ge h$, hence at least $\ceil{h}$. By Lemma~\ref{lem:split-to-coloring}, $\nu(D) \ge \ceil{h}$.
+
+\emph{Part (b).} Assume $G$ is $d$-edge-connected with $d \ge 4$. At every level $1 \le l \le M$:
+\begin{itemize}
+  \item If $n_l \ge 2$, every light component has boundary at least $d$, so $2 m_l \ge d n_l$, giving $n_l \le \frac{2}{d} m_l$ and
+  \[
+    m_l - n_l + 1 \ge \left(1 - \frac{2}{d}\right) m_l + 1 \ge \left(1 - \frac{2}{d}\right) m_l + \frac{2}{d}.
+  \]
+  \item If $n_l = 1$, then $m_l \ge 1$ (since $l \le M$), so $m_l - n_l + 1 = m_l = (1 - \frac{2}{d}) m_l + \frac{2}{d} m_l \ge (1 - \frac{2}{d}) m_l + \frac{2}{d}$.
+\end{itemize}
+Summing over $1 \le l \le M$ yields
+\[
+  B \ge \left(1 - \frac{2}{d}\right) W + \frac{2}{d} M \ge \left(\frac{1}{2} - \frac{1}{d}\right)\tau L_0 + \frac{2}{d} M.
+\]
+Passing to real masses on the unit simplex $L_0 = 1$, we have $W \ge \tau/2$ and hence $M \ge \tau/(2|E|) > 0$. Setting $k := \floor{(\frac{1}{2} - \frac{1}{d})\tau} + 1$, we have $k - 1 \le (\frac{1}{2} - \frac{1}{d})\tau$, so $B > (k - 1) L_0 = C_*$ for every nonzero nonnegative mass vector. Lemmas~\ref{lem:duality}, \ref{lem:rounding}, and~\ref{lem:split-to-coloring} yield $\nu(D) \ge k = \floor{(\frac{1}{2} - \frac{1}{d})\tau} + 1$.
+\end{proof}
+
+\section{Vertex-parity characterization and the exact \texorpdfstring{$\tau = 7$}{tau = 7} barrier (Theorem~\ref{thm:barriers})}\label{sec:barriers}
+
+\begin{proof}[Proof of Theorem~\ref{thm:barriers}]
+\emph{Part (a).} Given $y \in \{0, 1\}^A$, set $b := N(2y - \one) \in \ZZ^V$. Then $b(V) = 0$, $b_v \equiv d(v) \pmod 2$ (so $b \in L_T$), $|b(Z)| = |(2y - \one)(\delta^+(Z)) - (2y - \one)(\delta^-(Z))| \le d(Z)$ for all $Z \subseteq V$, and on every ideal $I$ we have $b(I) = 2 y(C(I)) - d(I)$, so $y(C(I)) \ge j_R(I)$ and $(\one - y)(C(I)) \ge j_B(V \setminus I)$ are equivalent to $2 j_R(I) - d(I) \le b(I) \le d(I) - 2 j_B(V \setminus I)$.
+
+Conversely, let $b \in L_T$ satisfy these inequalities. We give an elementary path-reversal proof requiring neither Hoffman's circulation theorem nor cycle rounding. Orient $G$ arbitrarily as an auxiliary digraph $D_0$, and let $b' := N_{D_0} \one$ be its divergence. Since $b'(v) \equiv d(v) \equiv b(v) \pmod 2$ for every $v$ and $b'(V) = b(V) = 0$, while $b' \neq b$ there exists $v$ with $b'_v > b_v$. Let $Z$ be the set of vertices reachable from $v$ by directed paths in $D_0$. If no vertex $w \in Z$ had $b'_w < b_w$, then $b'(Z) > b(Z)$ while $d^+_{D_0}(Z) = 0$ implies $b'(Z) = -d^-_{D_0}(Z) = -d(Z)$, contradicting $b(Z) \ge -d(Z)$. Thus there exists a simple directed path in $D_0$ from $v$ to some $w$ with $b'_w < b_w$. Reversing this path decreases $b'_v$ by $2$, increases $b'_w$ by $2$, leaves all other divergences unchanged, and strictly decreases $\sum_u |b'_u - b_u|$ by $4$ (since $b'_v - b_v \ge 2$ and $b_w - b'_w \ge 2$ are even). Iterating realizes $b' = b$. Setting $y_e := 1$ when $D_0$ agrees with $D$ on $e$ and $y_e := 0$ otherwise yields $N(2y - \one) = b$, establishing Part~(a).
+
+\emph{Part (b).} By the correspondence in Part~(a), a vector $b \in L_T$ satisfies $|b(Z)| \le \alpha d(Z)$ ($\alpha \in [0, 1)$) for every shore $Z$ if and only if $G$ admits an orientation $D_0$ with $|d^+_{D_0}(Z) - d^-_{D_0}(Z)| \le \alpha d(Z)$ for every shore $Z$, equivalently
+\[
+  \frac{d^+_{D_0}(Z)}{d^-_{D_0}(Z)} \le \frac{1 + \alpha}{1 - \alpha} = p - 1 \qquad \text{where } p := \frac{2}{1 - \alpha}.
+\]
+By the Goddyn--Tarsi--Zhang characterization of circular flow numbers~\cite{GTZ1998}, a $2$-edge-connected multigraph admits such an orientation if and only if $\phi_c(G) \le p = 2/(1 - \alpha)$, i.e., $\alpha \ge 1 - 2/\phi_c(G)$. Thus $\alpha(G) = 1 - 2/\phi_c(G)$. In particular, ignoring the distinction between dicuts and mixed cuts forces $|b(I)| \le \alpha(G) d(I)$, giving $(1 - \alpha(G))/2 = 1/\phi_c(G)$: for the Petersen graph $\phi_c = 5$ (bound $\tau/5$), while reaching $\tau/3$ on $4$-edge-connected graphs is equivalent to $\phi_c(G) \le 3$, Tutte's $3$-flow conjecture.
+
+\emph{Part (c).} Following the odd cyclic construction in Proposition~9 of~\cite{PengWu2026}, build the digraph $D_{234}$ from $9$ blocks indexed by $i \in \ZZ/9\ZZ$, each having $9$ stages. Block $i$ has a source $s_i$, a sink $t_i$, and $8$ intermediate layers $L_{i, 1}, \dots, L_{i, 8}$, each containing $3$ vertices labeled by positions $0, 1, 2 \in \ZZ/3\ZZ$. Identify all three positions of layer $0$ with $s_i$ and all three positions of layer $9$ with $t_i$. For each block $i \in \ZZ/9\ZZ$:
+\begin{itemize}
+  \item Add $2$ parallel link arcs from $s_i$ to $t_{i+1}$.
+  \item For each odd stage $r \in \{1, 3, 5, 7, 9\}$ (from layer $r - 1$ to layer $r$), add $1$ straight arc at position $0$ and $2$ parallel straight arcs at each of positions $1, 2$ ($5$ arcs per odd stage).
+  \item For each even stage $r \in \{2, 4, 6, 8\}$ (from layer $r - 1$ to layer $r$), for each position $p \in \ZZ/3\ZZ$ add $1$ straight arc to position $p$ and $1$ shifted arc to position $p + 1 \pmod 3$ ($6$ arcs per even stage).
+\end{itemize}
+The vertex and arc counts are
+\[
+  |V(D_{234})| = 9(2 + 24) = 234, \qquad |A(D_{234})| = 9(5 \cdot 5 + 4 \cdot 6 + 2) = 459 < 466 = 2|V(D_{234})| - 2,
+\]
+so $D_{234}$ cannot pack two edge-disjoint spanning trees.
+
+\emph{Exact values $\tau(D_{234}) = \nu(D_{234}) = 7$.} In every block $i$, omit the straight arc at position $0$ on each even stage; the remaining $5$ arcs per stage pair up at intermediate vertices into $5$ arc-disjoint directed paths from $s_i$ to $t_i$. Give these $5$ paths colors $1, \dots, 5$ in every block, and give the $2$ links $s_i \to t_{i+1}$ colors $6, 7$ in every block. Consider any ideal shore $U$ of $D_{234}$. If $U$ contained no $(s_i, t_i)$ separation (meaning $s_i \in U \implies t_i \in U$ for every $i$), then because every vertex of block $i$ is reachable from $s_i$ and reaches $t_i$, membership would be constant inside each block, and the links $s_i \to t_{i+1}$ would force constancy around the cycle, contradicting that $U$ is a shore. Thus $s_i \in U$ and $t_i \notin U$ for some block $i$, so $C(U)$ meets all $5$ disjoint $s_i$-$t_i$ paths (colors $1, \dots, 5$). Moreover, some link crosses $U$: if no link crossed $U$, then $s_j \in U \implies t_{j+1} \in U \implies s_{j+1} \in U$ (since $U$ is an ideal and $s_{j+1}$ reaches $t_{j+1}$), forcing $s_j \in U$ for all $j$ and hence $t_{j+1} \in U$ for all $j$, contradiction. Since the two links from $s_j$ to $t_{j+1}$ are parallel, $C(U)$ sees both colors $6$ and $7$. Thus $\nu(D_{234}) \ge 7$; the source star $d^+(s_0) = 5 + 2 = 7$ gives $\tau(D_{234}) \le 7$, whence $\tau(D_{234}) = \nu(D_{234}) = 7$.
+
+\emph{Absence of nontrivial three-edge cuts.} Let $Z$ be any nontrivial shore ($|Z| \ge 2$, $|V \setminus Z| \ge 2$). First, suppose $Z$ separates two vertices of the terminal set $\{s_i, t_i : i \in \ZZ/9\ZZ\}$. In the cyclic chain of $18$ terminals alternating blocks ($5$ disjoint paths between $s_i$ and $t_i$) and link pairs ($2$ parallel arcs between $s_i$ and $t_{i+1}$), any cut separating two terminals crosses at least two consecutive links of the $18$-cycle, contributing at least $2 + 2 = 4$ boundary edges.
+
+Now suppose no terminal is separated by $Z$; by complementation, assume $Z$ avoids all $18$ terminals. Every occupied block contributes independently to $d(Z)$. In any occupied block $i$, let $a$ and $b$ ($1 \le a \le b \le 8$) be the earliest and latest layers meeting $Z$.
+\begin{itemize}
+  \item If $a = b$: if $|Z \cap L_{i, a}| = 1$, this is a singleton (so another block must also be occupied, contributing at least $3 + 3 = 6$); if $|Z \cap L_{i, a}| \ge 2$, the vertices in layer $a$ are nonadjacent and have degree sum at least $3 + 4 = 7$ (only position $0$ has degree $3$).
+  \item If $a < b$: let $c_a \ge 1$ be the number of arcs in stage $a$ (entering layer $a$) incident to $Z \cap L_{i, a}$, and let $c_b \ge 1$ be the number of arcs in stage $b + 1$ (leaving layer $b$) incident to $Z \cap L_{i, b}$. All these $c_a + c_b$ arcs cross $C(Z)$. If $c_a \ge 2$ and $c_b \ge 2$, then $d(Z) \ge 4$. If $c_a = 1$, then stage $a$ must be odd (since every vertex has in-degree $2$ on an even stage) and $Z \cap L_{i, a}$ consists solely of position $0$; thus stage $a + 1$ is even, and position $0$ in layer $a$ sends two arcs in stage $a + 1$ to distinct vertices $u_0, u_1 \in L_{i, a+1}$. Each $u_p$ has another incoming arc in stage $a + 1$ from $L_{i, a} \setminus Z$; hence each $u_p$ contributes at least one boundary arc in stage $a + 1$ (either the arc from $(a, 0)$ if $u_p \notin Z$, or its other incoming arc in stage $a + 1$ if $u_p \in Z$). Because $a < a + 1 \le b < b + 1$, the stages $a$, $a + 1$, and $b + 1$ are strictly distinct, yielding at least $1 + 2 + 1 = 4$ pairwise disjoint boundary arcs. Symmetrically, if $c_b = 1$, then stage $b + 1$ is odd and stage $b$ is even, and the strictly distinct stages $a < b < b + 1$ again contribute at least $1 + 2 + 1 = 4$ pairwise disjoint boundary arcs.
+\end{itemize}
+Hence every nontrivial shore of $D_{234}$ has boundary at least $4$, so all three-edge cuts are trivial singletons (the $72$ position-$0$ intermediate vertices).
+
+\emph{Universal single-root dual ratio $47/24 < 2$.} Fix any root $o \in V(D_{234})$, and omit the unique block $i_0$ containing $o$. For each of the remaining $8$ blocks $i \neq i_0$ and each of its $9$ stages $r \in \{1, \dots, 9\}$, assign mass $1$ to the red ideal consisting of layers $0, \dots, r - 1$ of block $i$, and mass $1$ to the blue filter consisting of layers $r, \dots, 9$ of block $i$ (each excluding all other blocks). Every such set is a valid ideal or filter avoiding $o$. The total mass is $L_0 = 8 \cdot (9 + 9) = 144$. Let us compute the edge weights $w_e = \max(r_e, s_e)$:
+\begin{itemize}
+  \item Every arc internal to block $i_0$ crosses no selected row, so $w_e = 0$.
+  \item Every arc internal to a block $i \neq i_0$ belongs to stage $r$ for a unique $r$, so it crosses exactly one red ideal and one blue filter, giving $r_e = s_e = w_e = 1$ (there are $8 \cdot 49 = 392$ such arcs).
+  \item Every link arc $s_i \to t_{i+1}$ crosses all $9$ red ideals of block $i$ (when $i \neq i_0$, giving $r_e = 9$) and all $9$ blue filters of block $i + 1$ (when $i + 1 \neq i_0$, giving $s_e = 9$). Because $i$ and $i + 1$ cannot both equal $i_0$, every one of the $18$ link arcs has $w_e = 9$.
+\end{itemize}
+Therefore $W = 8 \cdot 49 + 18 \cdot 9 = 554$. A minimum-weight spanning tree spans block $i_0$ at cost $0$, spans each of the $8$ remaining blocks ($26$ vertices each) using $25$ weight-$1$ internal arcs, and joins the $9$ blocks using $8$ weight-$9$ links, for total tree weight $8 \cdot 25 + 8 \cdot 9 = 272$. Consequently,
+\[
+  B = W - 272 = 554 - 272 = 282, \qquad \frac{B}{L_0} = \frac{282}{144} = \frac{47}{24} < 2
+\]
+for every one of the $234$ roots $o \in V(D_{234})$.
+\end{proof}
+
+\begin{remark}[Sharpness of the barrier at $\tau = 7$]
+At $k = 3$ and $t = 7$, the single-root spanning-tree reserve requires $B/L_0 > 2$. The digraph $D_{234}$ simultaneously blocks the global single-root reserve at every root ($47/24 < 2$), the local three-edge-cut reduction (zero nontrivial three-edge cuts), and the global two-spanning-tree shortcut of Corollary~\ref{cor:w2-corollaries}(i) ($459 < 466$ arcs). In particular, lowering the universal three-dijoin threshold further from $\tau = 8$ to $\tau = 7$ (or breaking the $\tau/4$ slope universally) requires an approach genuinely outside the single-root spanning-tree reserve framework.
+\end{remark}
+
+\section{Independent exact verification suite}\label{sec:verify}
+
+Although every theorem in this paper is proved completely and analytically in Sections~\ref{sec:interface}--\ref{sec:barriers} without computer assistance, we bundle a self-contained, zero-float, zero-solver Python verification suite (\texttt{verify/replay.sh}, executing under \texttt{python3 -B -S} with site packages disabled and \texttt{PYTHONHASHSEED=0}) together with an independent zero-shared-code clean-room stress audit (\texttt{verify/stress\_audit.py}). Across exact integer and rational (\texttt{fractions.Fraction}) arithmetic with zero floating-point operations, the suite independently verifies:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item all $82{,}944$ root-set supermodularity comparisons, $4{,}845$ scalar truncation cases, $5{,}135$ interface patterns, $38{,}788$ multi-root-set forests, $89{,}460$ local color coverage checks, $24{,}656$ tight-set forest extensions, $7{,}272$ concrete uncrossings (including $96$ full-set unions), and $1{,}820$ complete lifts with outside colorings (plus clean-room lift checks across all $25$ coincidence modes of $(h, x, y) \times (b, u, v)$);
+  \item $2{,}846$ positive-cost laminar charging systems across $49{,}985$ Kruskal levels (including $165$ global Section~\ref{sec:global-completion} systems, $4{,}364$ three-vertex checks across five terminal equality patterns, and explicit adversarial instances with all three terminals of degree~$2$, parallel cubic pairs, and active $P_{\mathrm{priv}}$ and $F_*$ budgets), confirming~\eqref{eq:charge-row}, \eqref{eq:budget}, \eqref{eq:level-bound}, and~\eqref{eq:local-4B} throughout;
+  \item exact rational LP certificates, $240$ unimodular box enumerations, $210$ Theorem~\ref{thm:tree-peeling}(a) peels, $96$ local two-tree pairs, the infinite density-$\frac{5}{3}(n - 1) + 1$ family $D_s$ of Theorem~\ref{thm:tree-peeling}(c), $4{,}168$ Theorem~\ref{thm:w3} level inequalities, and $72$ Theorem~\ref{thm:barriers}(a) parity realizations;
+  \item exact construction of $D_{234}$ ($234$ vertices, $459$ arcs), direct verification of all $7$ disjoint dijoins, exact max-flow certification $\tau(D_{234}) = 7$, exact Gomory--Hu tree certification that all $3$-edge cuts are trivial singletons, and exact Kruskal verification $B/L_0 = 282/144 = 47/24$ for all $234$ roots.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{ACZ2023}
+A.~Abdi, G.~Cornu\'ejols, and M.~Zlatin,
+\emph{On packing dijoins in digraphs and weighted digraphs},
+SIAM J. Discrete Math. \textbf{37} (2023), no.~4, 2417--2461,
+\href{https://doi.org/10.1137/22M1506511}{doi:10.1137/22M1506511}.
+
+\bibitem{ADN2025}
+A.~Abdi, M.~Dalirrooyfard, and M.~Neuwohner,
+\emph{Strong orientation of a connected graph for a crossing family},
+Oper. Res. Lett. \textbf{62} (2025), 107333,
+\href{https://doi.org/10.1016/j.orl.2025.107333}{doi:10.1016/j.orl.2025.107333}.
+
+\bibitem{ADN2026}
+A.~Abdi, M.~Dalirrooyfard, and M.~Neuwohner,
+\emph{Cosigning crossing families and outer-planar gadgets},
+\href{https://arxiv.org/abs/2602.24124}{arXiv:2602.24124v2} (2026).
+
+\bibitem{CLR2025}
+G.~Cornu\'ejols, S.~Liu, and R.~Ravi,
+\emph{Approximately packing dijoins via nowhere-zero flows},
+Combinatorica \textbf{45} (2025), no.~3, Paper~32, 23~pp.,
+\href{https://doi.org/10.1007/s00493-025-00159-x}{doi:10.1007/s00493-025-00159-x}.
+
+\bibitem{Correia2026WoodallTau3}
+T.~Correia,
+\emph{Woodall's Conjecture at $\tau = 3$ for Binary, Paving, and Mixed-Class Reduced Digraphs},
+Zenodo preprint (18 December 2026),
+\href{https://doi.org/10.5281/zenodo.25398625}{doi:10.5281/zenodo.25398625}.
+
+\bibitem{Edmonds1973}
+J.~Edmonds,
+\emph{Edge-disjoint branchings},
+in \emph{Combinatorial Algorithms} (R.~Rustin, ed.), Algorithmics Press, 1973, pp.~91--96.
+
+\bibitem{FeofiloffYounger1987}
+P.~Feofiloff and D.~H.~Younger,
+\emph{Directed cut transversal packing for source-sink connected graphs},
+Combinatorica \textbf{7} (1987), no.~3, 255--263,
+\href{https://doi.org/10.1007/BF02579302}{doi:10.1007/BF02579302}.
+
+\bibitem{GTZ1998}
+L.~A.~Goddyn, M.~Tarsi, and C.-Q.~Zhang,
+\emph{On $(k, d)$-colorings and fractional nowhere-zero flows},
+J. Graph Theory \textbf{28} (1998), no.~3, 155--161,
+\href{https://doi.org/10.1002/(SICI)1097-0118(199807)28:3<155::AID-JGT5>3.0.CO;2-J}{doi:10.1002/(SICI)1097-0118(199807)28:3<155::AID-JGT5>3.0.CO;2-J}.
+
+\bibitem{Jaeger1979}
+F.~Jaeger,
+\emph{Flows and generalized coloring theorems in graphs},
+J. Combin. Theory Ser. B \textbf{26} (1979), no.~2, 205--216,
+\href{https://doi.org/10.1016/0095-8956(79)90057-1}{doi:10.1016/0095-8956(79)90057-1}.
+
+\bibitem{LeeWakabayashi2001}
+O.~Lee and Y.~Wakabayashi,
+\emph{Note on a min-max conjecture of Woodall},
+J. Graph Theory \textbf{38} (2001), no.~1, 36--41,
+\href{https://doi.org/10.1002/jgt.1022}{doi:10.1002/jgt.1022}.
+
+\bibitem{LeeWilliams2006}
+O.~Lee and A.~Williams,
+\emph{Packing dicycle covers in planar graphs with no $K_5 - e$ minor},
+in \emph{LATIN 2006: Theoretical Informatics}, Lecture Notes in Comput. Sci. \textbf{3887}, Springer, 2006, pp.~677--688,
+\href{https://doi.org/10.1007/11682462_62}{doi:10.1007/11682462\_62}.
+
+\bibitem{LTWZ2013}
+L.~M.~Lov\'asz, C.~Thomassen, Y.~Wu, and C.-Q.~Zhang,
+\emph{Nowhere-zero $3$-flows and modulo $k$-orientations},
+J. Combin. Theory Ser. B \textbf{103} (2013), no.~5, 587--598,
+\href{https://doi.org/10.1016/j.jctb.2013.06.003}{doi:10.1016/j.jctb.2013.06.003}.
+
+\bibitem{LucchesiYounger1978}
+C.~L.~Lucchesi and D.~H.~Younger,
+\emph{A minimax theorem for directed graphs},
+J. London Math. Soc. (2) \textbf{17} (1978), no.~3, 369--374,
+\href{https://doi.org/10.1112/jlms/s2-17.3.369}{doi:10.1112/jlms/s2-17.3.369}.
+
+\bibitem{NashWilliams1961}
+C.~St.~J.~A.~Nash-Williams,
+\emph{Edge-disjoint spanning trees of finite graphs},
+J. London Math. Soc. \textbf{36} (1961), 445--450,
+\href{https://doi.org/10.1112/jlms/s1-36.1.445}{doi:10.1112/jlms/s1-36.1.445}.
+
+\bibitem{PengWu2026}
+Q.~Peng and P.~Wu,
+\emph{A universal quarter bound for packing dijoins},
+preprint (14 December 2026), Hexagon \texttt{2612.01911v1},
+\href{https://doi.org/10.5281/zenodo.25174328}{doi:10.5281/zenodo.25174328}.
+
+\bibitem{Schrijver1980}
+A.~Schrijver,
+\emph{A counterexample to a conjecture of Edmonds and Giles},
+Discrete Math. \textbf{32} (1980), no.~2, 213--214,
+\href{https://doi.org/10.1016/0012-365X(80)90057-6}{doi:10.1016/0012-365X(80)90057-6}.
+
+\bibitem{Schrijver1982}
+A.~Schrijver,
+\emph{Min-max relations for directed graphs},
+Ann. Discrete Math. \textbf{16} (1982), 261--280,
+\href{https://doi.org/10.1016/S0304-0208(08)72456-3}{doi:10.1016/S0304-0208(08)72456-3}.
+
+\bibitem{Seymour1981}
+P.~D.~Seymour,
+\emph{Nowhere-zero $6$-flows},
+J. Combin. Theory Ser. B \textbf{30} (1981), no.~2, 130--135,
+\href{https://doi.org/10.1016/0095-8956(81)90058-7}{doi:10.1016/0095-8956(81)90058-7}.
+
+\bibitem{Tutte1961}
+W.~T.~Tutte,
+\emph{On the problem of decomposing a graph into $n$ connected factors},
+J. London Math. Soc. \textbf{36} (1961), 221--230,
+\href{https://doi.org/10.1112/jlms/s1-36.1.221}{doi:10.1112/jlms/s1-36.1.221}.
+
+\bibitem{Woodall1978}
+D.~R.~Woodall,
+\emph{Menger and K\"onig systems},
+in \emph{Theory and Applications of Graphs} (Y.~Alavi and D.~R.~Lick, eds.), Lecture Notes in Math. \textbf{642}, Springer, 1978, pp.~620--635,
+\href{https://doi.org/10.1007/BFb0070416}{doi:10.1007/BFb0070416}.
+
+\end{thebibliography}
+
+\end{document}
