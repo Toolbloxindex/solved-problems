@@ -1,0 +1,738 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\Pr}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+\hypersetup{
+  pdftitle={The Borodin-Kostochka Inequality from Maximum Degree 279},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Borodin-Kostochka conjecture, chromatic number, clique number, Brooks' theorem, Lovasz local lemma, randomized graph coloring}
+}
+
+\title[The Borodin--Kostochka Inequality from Degree 279]{The Borodin--Kostochka Inequality from Maximum Degree 279}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 05C15; Secondary 05C35, 05C69, 05D40}
+\keywords{Borodin--Kostochka conjecture, Brooks' theorem, chromatic number, clique number, Lov\'asz local lemma, generating functions}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof discovery, independent adversarial auditing, exposition, and exact-arithmetic verification scripting. Every lemma needed for the main theorem is proved completely and self-containedly in this manuscript without relying on unrefereed external preprints; the finite rational bounds at $D = 279$ (and the numerical boundary checks through $D = 278$) are checked without floating-point arithmetic, external solvers, or precomputed tables by the bundled standalone Python~3.10+ suite (\texttt{bash verify/replay.sh}, comprising both the primary certificate and a zero-shared-code clean-room verifier). Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Borodin and Kostochka conjectured in 1977 that every finite simple graph with maximum degree $\Delta \ge 9$ and clique number $\omega$ satisfies $\chi \le \max\{\omega, \Delta - 1\}$. Reed (1999) verified the conjecture for $\Delta \ge 10^{14}$, Liu, Sun, Wang, and Zeng (2026) lowered the threshold to $5.3 \times 10^6$, and Chen (December 2026) reduced it to $\Delta \ge 750$. We prove unconditionally and self-containedly that the Borodin--Kostochka inequality holds for every finite simple graph with $\Delta \ge 279$, cutting $471$ degrees ($62.8\%$) from the previous threshold. Three structural and probabilistic refinements drive the reduction: (i) a sharp two-outsider clique restriction for cliques of order $m \ge 10$, limiting every center of a selected clique to at most one external neighbor seeing four or more clique vertices and yielding a deficit-two mixture of private pairs and multiplicity-at-most-two triples with at most three omitted centers; (ii) a split-event dual-rate asymmetric Lov\'asz local lemma together with a convex increasing-differences external-blocking comparison and exact logarithmic-derivative potential counts; and (iii) a full generating-function leftover analysis combining order statistics of the first two arrivals in arbitrary-sized bins, a sharpened matching recursion up to $r_0 = \floor{305q/1000} = 84$, and a bivariate cut Fourier modulus bound for dense neighborhoods ($128 \le a \le 145$). An elementary local-lemma independent-set induction lifts the base result at $D = 279$ to all $\Delta \ge 279$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main result}\label{sec:intro}
+
+In 1977, Borodin and Kostochka~\cite{BK1977} conjectured the following sharpening of Brooks' theorem: every finite simple graph $G$ of maximum degree $\Delta(G) \ge 9$ and clique number $\omega(G)$ satisfies
+\[
+  \chi(G) \;\le\; \max\{\omega(G),\; \Delta(G) - 1\}.
+\]
+The threshold $\Delta \ge 9$ is sharp because of the strong product $C_5 \boxtimes K_3$ minus a vertex (and related constructions at $\Delta = 8$). Over nearly five decades, the conjecture has been confirmed asymptotically for large maximum degree via probabilistic coloring and clique decompositions. Reed~\cite{Reed1999} established the inequality for $\Delta \ge 10^{14}$. For correspondence (DP-)coloring, Dvo\v{r}\'ak, Kang, and Mik\v{s}an\'{\i}k~\cite{DKM2026} proved the stronger bound $\chi_{\mathrm{DP}}(G) \le \max\{\omega(G), \Delta(G) - 1\}$ for $\Delta \ge 3 \cdot 10^9$. For ordinary vertex coloring, Liu, Sun, Wang, and Zeng~\cite{LSWZ2026} lowered Reed's threshold to $\Delta \ge 5.3 \times 10^6$, and Chen~\cite{Chen2026oct,Chen2026v5} brought it down to $\Delta \ge 1{,}000$ in October 2026 and $\Delta \ge 750$ in December 2026.
+
+Our main result lowers the explicit maximum-degree threshold for the Borodin--Kostochka inequality by $471$ degrees (exactly $157/250 = 62.8\%$ of $750$) to $\Delta \ge 279$.
+
+\begin{theorem}[Borodin--Kostochka inequality from degree $279$]\label{thm:main}
+For every finite simple graph $G$ with maximum degree $\Delta(G) \ge 279$ and clique number $\omega(G)$,
+\[
+  \chi(G) \;\le\; \max\{\omega(G),\; \Delta(G) - 1\}.
+\]
+\end{theorem}
+
+Table~\ref{tab:history} summarizes the progression of explicit maximum-degree thresholds for ordinary vertex coloring. All external references are cited strictly for historical context; every structural, probabilistic, and arithmetic ingredient required for Theorem~\ref{thm:main} is proved completely and self-containedly in Sections~\ref{sec:prelim}--\ref{sec:lifting}.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit maximum-degree thresholds for the ordinary Borodin--Kostochka inequality.}\label{tab:history}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Reference & Threshold $\Delta_0$ & Reduction from prior bound \\
+\midrule
+Reed~\cite{Reed1999} & $10^{14}$ & baseline \\
+Liu, Sun, Wang, and Zeng~\cite{LSWZ2026} & $5.3 \times 10^6$ & $99{,}999{,}994{,}700{,}000$ \\
+Chen (October 2026)~\cite{Chen2026oct} & $1{,}000$ & $5{,}299{,}000$ \\
+Chen (December 2026, v5)~\cite{Chen2026v5} & $750$ & $250$ \\
+\textbf{Theorem~\ref{thm:main} (this work)} & \textbf{279} & \textbf{471} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the proof}
+We establish the base case at $D = 279$, $q = D - 1 = 278$, showing that every $K_D$-free graph with maximum degree at most $D$ is $q$-colorable, and then lift inductively to every $\Delta > 279$ in Section~\ref{sec:lifting}. The proof uses a random tentative coloring with uniform priorities, adaptive disjoint star packing on large cliques, Hall extension on cliques, and a dual-rate asymmetric Lov\'asz local lemma. Three new refinements account for the drop from $750$ to $279$:
+\begin{enumerate}
+\item \emph{Sharp local clique restrictions (Sections~\ref{sec:local}--\ref{sec:cliques}).} For any clique $K$ of order $m \ge 10$, two outsiders each seeing at least four vertices of $K$ and sharing a neighbor in $K$ must be adjacent and miss the exact same single vertex of $K$ (Lemma~\ref{lem:two-outsiders}). Consequently every center of a selected clique has at most one external neighbor of multiplicity at least four, and at deficit $p = 2$ omitting at most three centers leaves a clean mixture of private pairs and triples of multiplicity at most two (Proposition~\ref{prop:deficit2}), breaking the deficit-two bottleneck without requiring a universal disjointness rule.
+\item \emph{Split-event dual-rate LLL and exact potential counts (Sections~\ref{sec:partial} and~\ref{sec:small}--\ref{sec:large}).} Splitting each clique failure event by the actual non-representative set $A$, color count $o$, and winner set $W$ gives fixed deterministic support $X = B_1(K) \cup B_1(W)$ so that a center at distance two from $X$ pays only for failures using a star at that center (budget $\lambda = 1.48$ vs.\ family budget $\Lambda = 4.35$). A supermodular increasing-differences lemma (Lemma~\ref{lem:comparison}) justifies passing from dependent exterior blocks to independent nested exponential survival tests, evaluated via exact logarithmic differentiation and polynomial division at scale $2^{416}$.
+\item \emph{Full generating-function leftovers and bivariate cut Fourier bound (Section~\ref{sec:leftovers}).} Rather than capping matching credit at $q/4$ or using a separate insertion bound, we evaluate the entire bin-size generating function at $X = 113/100$, harness the first two order statistics in bins of sizes $2 \le l \le 11$, push the matching recursion to $r_0 = \floor{305q/1000} = 84$ via an exact elementary calculus inequality, control singletons by their maximum binomial coefficient, and handle dense neighborhoods ($128 \le a \le 145$) via a bivariate cut generating function bounded by a Fourier circle modulus product $D_N(t_x) D_N(t_y)$.
+\end{enumerate}
+An independent Appendix documents a direct uncapped single-bin logarithmic-derivative test at $D = 279$, explaining why that variant yields an upper estimate of $445{,}906$ and why the generating-function approach of Section~\ref{sec:leftovers} is needed. The verification suite also checks that $D = 279$ is the exact smallest integer passing the fixed scalar estimates of this proof; degrees $9 \le \Delta \le 278$ remain open.
+
+\section{Minimality and elementary list-coloring tools}\label{sec:prelim}
+
+Throughout Sections~\ref{sec:prelim}--\ref{sec:certificate}, set $D = 279$, $q = D - 1 = 278$, and $M = D^4 = 6{,}059{,}221{,}281$. To prove the base case at $D = 279$, suppose toward a contradiction that there exists a $K_D$-free graph of maximum degree at most $D$ that is not $q$-colorable, and let $G$ be a counterexample of minimum order $|V(G)|$. Then every graph of strictly smaller order that is $K_D$-free and has maximum degree at most $D$ is $q$-colorable, including graphs formed by deleting vertices and adding new edges without exceeding degree $D$ or creating a $K_D$.
+
+Every vertex of $G$ has degree $q$ or $D$: deleting any vertex of degree at most $D - 2$, $q$-coloring the remainder, and extending greedily would color $G$. For any nonempty induced subgraph $H \subseteq G$, any $q$-coloring of $G - V(H)$ leaves each vertex $v \in V(H)$ with a list of available colors of size at least
+\[
+  q - \bigl(d_G(v) - d_H(v)\bigr) \;\ge\; (D - 1) - \bigl(D - d_H(v)\bigr) \;=\; d_H(v) - 1.
+\]
+
+We record three elementary list-coloring facts used repeatedly in Sections~\ref{sec:local}--\ref{sec:partial}.
+
+\begin{lemma}[Hall's test, palette reduction, and greedy root extension]\label{lem:tools}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Hall's test.)} A finite family of lists $(L_v)_{v \in S}$ admits a system of distinct representatives if and only if $|\bigcup_{v \in T} L_v| \ge |T|$ for every $T \subseteq S$.
+\item \emph{(Palette reduction.)} On $n$ vertices with prescribed positive list sizes strictly below $n$, if an uncolorable list assignment exists for an induced graph $H$, then an uncolorable assignment with the same list sizes exists using at most $n - 1$ colors in total.
+\item \emph{(Greedy root extension.)} In any connected graph $H$ whose lists satisfy $|L(v)| \ge d_H(v)$ for all $v \in V(H)$ with strict inequality $|L(r)| > d_H(r)$ at some root $r \in V(H)$, $H$ is list-colorable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Induct on $|S|$; the cases $|S| \le 1$ are immediate. If a nonempty proper subset $T \subsetneq S$ satisfies $|\bigcup_{v \in T} L_v| = |T|$, match $T$ first by induction and delete $\bigcup_{v \in T} L_v$ from every $L_u$ ($u \in S \setminus T$); for any $T' \subseteq S \setminus T$, the Hall condition on $T \cup T'$ gives $|\bigcup_{u \in T'} (L_u \setminus \bigcup_{v \in T} L_v)| \ge |T'|$, so induction finishes $S \setminus T$. Otherwise every nonempty proper subset has strict slack; pick any color in one list, assign it to that vertex, delete it from all other lists, and apply induction.
+
+(2) Shorten any larger lists to match the prescribed positive sizes below $n$. Given an uncolorable list assignment $(L(v))_{v \in V(H)}$, let $T \subseteq V(H)$ be an inclusion-maximal subset violating Hall's test, i.e., $|\bigcup_{v \in T} L(v)| < |T|$. Such a subset $T$ exists because otherwise Hall's test would assign all vertices of $H$ pairwise distinct colors, yielding a proper coloring. By maximality of $T$, the complementary lists $\{L(v) \setminus \bigcup_{u \in T} L(u) : v \in V(H) \setminus T\}$ satisfy Hall's test, so $V(H) \setminus T$ can be colored with pairwise distinct colors disjoint from $\bigcup_{u \in T} L(u)$. Hence $H[T]$ is itself uncolorable from $(L(v))_{v \in T}$. Retaining $(L(v))_{v \in T}$ on $T$ (whose union has size at most $|T| - 1 \le n - 1$) and reassigning all lists on $V(H) \setminus T$ arbitrarily to subsets of the prescribed sizes inside a palette of size $n - 1$ containing $\bigcup_{u \in T} L(u)$ produces an uncolorable assignment on $H$ using at most $n - 1$ colors.
+
+(3) Order $V(H)$ in nonincreasing graph distance from $r$. Every nonroot vertex has at least one neighbor later in the ordering, so when colored greedily it has at most $d_H(v) - 1 < |L(v)|$ colored neighbors; the root $r$ is colored last using $|L(r)| \ge d_H(r) + 1$.
+\end{proof}
+
+In particular, whenever we show that a small induced subgraph $H$ of $G$ of order $n$ cannot be uncolorable from degree-minus-one lists whose sizes are positive and strictly less than $n$, Lemma~\ref{lem:tools}(2) allows us to assume the union of all lists on $H$ has size at most $n - 1$.
+
+\section{Local structure of a minimum counterexample}\label{sec:local}
+
+\subsection{Two outsiders of a clique}\label{subsec:two-outsiders}
+
+\begin{lemma}[Two-outsider clique restriction]\label{lem:two-outsiders}
+Let $K$ be a clique of order $m \ge 10$ in $G$. Suppose distinct vertices $x, y \in V(G) \setminus K$ each have at least four neighbors in $K$, neither is complete to $K$, and $N_K(x) \cap N_K(y) \ne \emptyset$. Then $x$ and $y$ miss the exact same single vertex of $K$ and $xy \in E(G)$. In particular, $K \cup \{x, y\}$ contains a clique of order $m + 1$ containing $N_K(x) \cap N_K(y)$.
+\end{lemma}
+
+\begin{proof}
+Consider $H = G[K \cup \{x, y\}]$ of order $n = m + 2$. In any $q$-coloring of $G - V(H)$, the residual lists have size at least $d_H(v) - 1$: on $x, y$ the list sizes are at least $|N_K(x)| - 1 \ge 3$ and $|N_K(y)| - 1 \ge 3$ (or at least $|N_K(x)| \ge 4$ and $|N_K(y)| \ge 4$ if $xy \in E(G)$), and on each $v \in K$ the list size is at least $m - 2$, $m - 1$, or $m$ according as $v$ sees zero, one, or both of $\{x, y\}$. Since $x, y$ are not complete to $K$, every vertex of $H$ has list size strictly below $m + 2$ (truncating any list of size $m + 2$ if needed) and positive (as $m \ge 10$). By Lemma~\ref{lem:tools}(2), assume the total palette $P$ has size at most $m + 1$. Let $U = \bigcup_{v \in K} L(v)$; since $N_K(x) \cap N_K(y) \ne \emptyset$, some vertex of $K$ has list size at least $m$, so $m \le |U| \le m + 1$.
+
+Observe first the following \emph{distinct-witness criterion}: if we can assign $x$ and $y$ distinct colors $c_x \in L(x)$ and $c_y \in L(y)$ such that there exist distinct vertices $w_x \in K \setminus N_K(x)$ and $w_y \in K \setminus N_K(y)$ with either $c_x \in L(w_x)$ or $c_x \notin U$, and likewise either $c_y \in L(w_y)$ or $c_y \notin U$, then Hall's test extends the coloring to $K$, contradicting minimality. Indeed, delete $c_x$ from lists in $N_K(x)$ and $c_y$ from lists in $N_K(y)$ to get residual lists $L'(v)$ on $K$:
+\begin{itemize}
+\item Every $v \in K$ still has $|L'(v)| \ge m - 2$, so every subset $T \subseteq K$ of size $|T| \le m - 2$ passes Hall's test automatically.
+\item Every subset $T \subseteq K$ of size $m - 1$ containing a common neighbor of $x, y$ starts with $|\bigcup_{v \in T} L(v)| \ge m$. Since $w_x \ne w_y$, at least one of $w_x, w_y$ lies in $T$, so at least one of $c_x, c_y$ is either outside $U$ or retained on $T$; hence $|\bigcup_{v \in T} L'(v)| \ge m - 1$.
+\item If $T = K \setminus \{z\}$ omits the \emph{sole} common neighbor $z$ of $x, y$, then $T$ contains both $w_x$ and $w_y$, so no color of $\bigcup_{v \in T} L(v)$ is lost from the union! Moreover, since $|N_K(x)| \ge 4$, $x$ has a private neighbor in $T$ of list size $m - 1$, giving $|\bigcup_{v \in T} L'(v)| = |\bigcup_{v \in T} L(v)| \ge m - 1$.
+\item Finally, $K$ itself contains both $w_x$ and $w_y$, so $|\bigcup_{v \in K} L'(v)| = |U| \ge m$.
+\end{itemize}
+We now analyze three exhaustive cases for the neighborhoods $N_K(x)$ and $N_K(y)$.
+
+\emph{Case 1: Both $x$ and $y$ have private neighbors in $K$.} Pick $w_x \in N_K(y) \setminus N_K(x)$ and $w_y \in N_K(x) \setminus N_K(y)$; both have list size at least $m - 1$. Within the palette $P$ of size at most $m + 1$, each of $L(x) \cap L(w_x)$ and $L(y) \cap L(w_y)$ has size at least $3 + (m - 1) - (m + 1) = 1$, and at least $2$ if $xy \in E(G)$. If the distinct-witness criterion fails, then $xy \notin E(G)$ and $L(x) \cap L(w_x) = L(y) \cap L(w_y) = \{c\}$ is a common singleton. If $|U| = m$, then either $x$ or $y$ has a color outside $U$ (which pairs with $c$ on the other outsider to satisfy the criterion), or $L(x), L(y) \subseteq U$ so $|L(x) \cap L(w_x)| \ge 3 + (m - 1) - m = 2$, contradiction. Thus $|U| = m + 1$. Color both $x$ and $y$ with the common color $c$. Every subset of $K$ loses at most one color from its list union; thus the full set $K$ retains at least $m$, every $(m - 1)$-subset containing a common neighbor retains at least $m - 1$, and every subset of size at most $m - 2$ passes. The only possible obstruction is $T = K \setminus \{z\}$ omitting a unique common neighbor $z$ when $|\bigcup_{v \in T} L(v)| = m - 1$. In that event every private neighbor's list equals that $(m - 1)$-set $W = \bigcup_{v \in T} L(v)$. Since $|L(x) \cap W| = |L(x) \cap L(w_x)| = 1$ and $|L(x)| \ge 3$, $L(x)$ contains both colors of $P \setminus W$, and similarly so does $L(y)$. Coloring both $x$ and $y$ with one of the two colors in $P \setminus W$ preserves $W$ completely and reduces $|U|$ by at most one to at least $m$, allowing Hall's test to finish $K$.
+
+\emph{Case 2: Strictly nested neighborhoods.} Without loss of generality $N_K(x) \subsetneq N_K(y)$. Pick $w_x \in N_K(y) \setminus N_K(x)$ (list size at least $m - 1$) and $w_y \in K \setminus N_K(y)$ (list size at least $m - 2$). Since $|N_K(y)| \ge |N_K(x)| + 1 \ge 5$, $|L(y)| \ge 4$ (or $\ge 5$ if $xy \in E(G)$), while $|L(x)| \ge 3$ (or $\ge 4$ if $xy \in E(G)$). Thus $|L(x) \cap L(w_x)| \ge 1$ and $|L(y) \cap L(w_y)| \ge 1$, both at least $2$ if $xy \in E(G)$. If the distinct-witness criterion fails, then $xy \notin E(G)$ and both intersections equal a single common color $c$. Note $|N_K(x) \cap N_K(y)| = |N_K(x)| \ge 4$, so every $(m - 1)$-subset of $K$ contains a common neighbor. If $|U| = m + 1$, coloring both $x$ and $y$ with $c$ drops any union by at most one, leaving at least $m$ on $K$ and $m - 1$ on every $(m - 1)$-subset, so Hall finishes. If $|U| = m$, either one outsider has a color outside $U$ (pairing with $c$ on the other), or both lists lie in $U$, forcing $|L(x) \cap L(w_x)| \ge 3 + (m - 1) - m = 2$, a contradiction.
+
+\emph{Case 3: Identical neighborhoods $N_K(x) = N_K(y)$ of size $s$ ($4 \le s \le m - 1$).} If $s = m - 1$ and $xy \in E(G)$, this is the asserted conclusion of the lemma. If $s = m - 1$ and $xy \notin E(G)$, then $x, y$ and the unique missed vertex $w \in K \setminus N_K(x)$ form an independent triple whose lists each have size at least $m - 2$ inside a palette of size at most $m + 1$. Since $3(m - 2) - 2(m + 1) = m - 8 \ge 2 > 0$, some color $c$ appears in all three lists; color $x, y, w$ with $c$ and color the remaining $m - 1$ vertices of $K$ greedily (each retains at least $m - 1$ colors).
+
+Finally suppose $4 \le s \le m - 2$, and fix two distinct missed vertices $w_1, w_2 \in K \setminus N_K(x)$, each with list size at least $m - 2$. Every $(m - 1)$-subset of $K$ contains at least $s - 1 \ge 3$ common neighbors.
+\begin{itemize}
+\item Suppose $|U| = m$. Notice $L(x)$ has size at least $s - 1 \ge 3$ (or $s \ge 4$ if $xy \in E(G)$), and each $L(w_i)$ misses at most $2$ colors of $U$. If $xy \in E(G)$, then each outsider has at least $s - 2 \ge 2$ valid choices in $(P \setminus U) \cup L(w_i)$: if it uses the color outside $U$, its remaining $\ge s - 1 \ge 3$ colors inside $U$ intersect $L(w_i)$ in at least $(s - 1) + (m - 2) - m = s - 3 \ge 1$ color, giving at least $2$ valid choices; if its list lies inside $U$, it intersects $L(w_i)$ in at least $s + (m - 2) - m = s - 2 \ge 2$ colors. Hence distinct choices always exist for $xy \in E(G)$. If $xy \notin E(G)$, each outsider has at least $1$ valid choice in $(P \setminus U) \cup L(w_i)$; distinct choices satisfy the distinct-witness criterion, while a forced common color $c \in L(x) \cap L(y)$ satisfies $c \in U$ (so $c \in L(w_1) \cap L(w_2)$) or $c \notin U$, and in either case coloring both $x$ and $y$ with $c$ preserves all colors of $U$ on $K$ and drops every $(m - 1)$-subset union by at most one (from $\ge m$ to $\ge m - 1$), so Hall finishes.
+\item Suppose $|U| = m + 1$. If $xy \notin E(G)$ and $L(x) \cap L(y) \ne \emptyset$, color both with a common color; every union loses at most one color, leaving $\ge m$ on $K$ and $\ge m - 1$ on every $(m - 1)$-subset. Otherwise either $xy \in E(G)$ or $L(x) \cap L(y) = \emptyset$. To finish by Hall, it suffices to find a color $c$ in one outsider's list that appears on \emph{two} distinct missed vertices in $K \setminus N_K(x)$ (and then give the other outsider any different color from its list): indeed, $c$ is never lost from $K$ or from any $(m - 1)$-subset of $K$, so every $(m - 1)$-subset loses at most one color (from $\ge m$ to $\ge m - 1$) and $K$ loses at most one color (from $m + 1$ to $\ge m$). There are $m - s$ missed vertices, each missing at most $3$ colors of the palette $P$ of size $m + 1$. If $xy \in E(G)$, take $L(x)$ of size $s$; its incidences on the missed vertices are at least $(m - s)(s - 3)$. By concavity in $s$ on $[4, m - 2]$, $(m - s)(s - 3) > s$ follows from checking the endpoints $s = 4$ (where $m - 4 > 4$ since $m \ge 10$) and $s = m - 2$ (where $2(m - 5) > m - 2$ since $m \ge 10$). If $xy \notin E(G)$ and $L(x) \cap L(y) = \emptyset$, then $L(x) \cup L(y)$ has size at least $2(s - 1)$ and at least $(m - s)(2(s - 1) - 3)$ incidences on the $m - s$ missed vertices; this exceeds $2(s - 1)$ for all $5 \le s \le m - 2$ (endpoints $s = 5$: $5(m - 5) > 8$; $s = m - 2$: $2(2m - 9) > 2(m - 3)$) and also at $s = 4$ (where $3(m - 4) \ge 18 > 6$ as $m \ge 10$). By the pigeonhole principle, some color in $L(x) \cup L(y)$ occurs on at least two missed vertices, completing the proof. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Common neighbors in a neighborhood}\label{subsec:common-nbrs}
+
+\begin{lemma}[Common-neighbor clique criterion]\label{lem:common-nbrs}
+Let $v \in V(G)$ and let $i, j \in N(v)$ be nonadjacent. If $i$ and $j$ have at least four common neighbors inside $N(v)$, then $N(v) \cap N(i) \cap N(j)$ is a clique.
+\end{lemma}
+
+\begin{proof}
+Suppose to the contrary that $N(v) \cap N(i) \cap N(j)$ contains a nonadjacent pair $a, b$ along with two other vertices $c, d$. Let $H = G[\{v, a, b, c, d\}]$ (connected of order $5$, with universal vertex $v$) and $J = G[V(H) \cup \{i, j\}]$ (order $7$). On $J$, residual lists from $G - V(J)$ have size at least $d_J(u) - 1$: both $i$ and $j$ have list size at least $4$, and every vertex of $H$ has list size at least $d_H(u) + 1$ (since each sees both $i$ and $j$). Note every vertex of $J$ has degree at most $6$, so all list sizes lie in $\{1, \dots, 6\}$. By Lemma~\ref{lem:tools}(2), take an uncolorable assignment on $J$ using a palette of size at most $6$.
+
+Since $|L(i)|, |L(j)| \ge 4$ inside at most $6$ colors, $|L(i) \cap L(j)| \ge 2$. Every color $\gamma \in L(i) \cap L(j)$ must lie in $L(u)$ for every $u \in V(H)$: otherwise coloring both $i$ and $j$ with $\gamma$ leaves every vertex $u \in V(H)$ with at least $d_H(u)$ colors and strict surplus at a vertex missing $\gamma$, contradicting Lemma~\ref{lem:tools}(3). Now pick two distinct colors $\gamma_1, \gamma_2 \in L(i) \cap L(j)$; assign $\gamma_1$ to $i, j$ and $\gamma_2$ to the nonadjacent pair $a, b$. In the remaining graph $H' = H - \{a, b\}$ (connected via $v$), each vertex $u \in \{v, c, d\}$ loses $\gamma_1$ once and loses $\gamma_2$ only if it has a neighbor in $\{a, b\}$, whereas its degree drops by $|N_H(u) \cap \{a, b\}|$. Hence every $u \in V(H')$ retains at least $d_{H'}(u)$ colors, and the universal vertex $v$ loses only $2$ colors while its degree in $J$ drops by $4$ (from $i, j, a, b$), leaving a strict surplus of at least $1$ color at $v$. Lemma~\ref{lem:tools}(3) finishes $H'$, contradicting minimality.
+\end{proof}
+
+\section{Almost complete graphs and selected cliques}\label{sec:cliques}
+
+\subsection{Safe edge additions and \texorpdfstring{$q$}{q}-cliques}\label{subsec:safe-add}
+
+\begin{lemma}[Exclusions and safe additions]\label{lem:safe-add}
+In the minimum counterexample $G$:
+\begin{enumerate}
+\item $G$ contains no $K_D$ minus an edge.
+\item No outsider sees exactly $D - 3$ vertices of a $q$-clique.
+\item Every outsider $z$ of a $q$-clique $K$ satisfies
+\begin{equation}\label{eq:q-clique-disjoint}
+  |N(z) \cap K| \;\le\; 1.
+\end{equation}
+\item After deleting any clique $K$ from $G$, one may add edges incident with at most two specified vertices of $G - K$, each gaining at most five new incident edges, provided all degrees remain at most $D$; no $K_D$ is created, so the resulting graph is $q$-colorable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first rule out three independent vertices $x, y, z$ all complete to a $(D - 2)$-clique $C$. Since every vertex of $C$ has degree at most $D$, $C$ has no other neighbors in $G$. Deleting $C$ and identifying $x, y, z$ into a single vertex $w$ yields a smaller graph with $d(w) \le 3 \cdot 2 = 6 < D$ and no new $K_D$ (as $w$ has degree at most $6$). By minimality, this graph has a $q$-coloring, giving $x, y, z$ the same color and leaving all $|C| = q - 1$ other colors available on $C$, which extends immediately.
+
+(1) Suppose $K_D - xy$ occurs in $G$, with common $(D - 2)$-clique $C$. Color $G - (C \cup \{x, y\})$ by minimality. Each of $x, y$ has at least $q - 2$ available colors, so $|L(x) \cap L(y)| \ge q - 4 \ge 274$. Every vertex of $C$ has at most one neighbor outside $C \cup \{x, y\}$, leaving at least $|C| - 1$ colors on $C$ after coloring $x, y$ with any common color. If some vertex of $C$ lacks such an external neighbor, or two such neighbors receive distinct colors, then choosing a common color for $x, y$ avoiding those (at most two) external colors makes $|\bigcup_{v \in C} L'(v)| \ge |C|$, so Hall's test finishes $C$. Thus every vertex of $C$ has an external neighbor, and the set $Z$ of these external neighbors is monochromatic in every $q$-coloring of $G - (C \cup \{x, y\})$. Notice $Z$ is an independent set (no two vertices of $Z$ are adjacent, since $Z$ is monochromatic), and $|Z| \ge 2$ (otherwise $Z = \{z\}$ is nonadjacent to $x, y$ by $K_D$-freeness, forming the forbidden independent triple with $C$). For any distinct $s, t \in Z$, adding the edge $st$ to $G - (C \cup \{x, y\})$ preserves the degree bound (each lost at least one neighbor in $C$) and cannot admit a $q$-coloring, so it must create a $K_D$, yielding a common $(D - 2)$-clique $C_{st}$ in $G - (C \cup \{x, y\})$. If $|Z| = 2$, each of $s, t$ has at most $2$ neighbors outside $C_{st}$, sending at most $4 < D - 2$ edges to $C$, impossible. Hence $|Z| \ge 3$; pick distinct $s, t, u \in Z$. Since $d(s) \le D$ and $s$ sees $C_{st}, C_{su}$, and at least one vertex of $C$, $C_{st}$ and $C_{su}$ intersect at some vertex $w$. Then $w$ already sees $D - 3$ other vertices of $C_{st}$ plus $\{s, t, u\}$ (three vertices outside $C_{st}$ since $Z$ is independent), saturating $d(w) = D$ and forcing $C_{st} = C_{su}$. Thus $s, t, u$ form the forbidden independent triple complete to $C_{st}$, a contradiction.
+
+(2) Suppose an outsider $z$ sees exactly $D - 3$ vertices $R$ of a $q$-clique $K$, missing $u_1, u_2 \in K$. Color $G - (K \cup \{z\})$. Then $|L(u_1)|, |L(u_2)| \ge q - 2$ and $|L(z)| \ge q - 3$, so $|L(z) \cap L(u_1)| \ge q - 5 \ge 273$. Give $z$ and $u_1$ a common color; then every $v \in R$ retains at least $q - 2$ colors and $u_2$ retains at least $q - 3$ colors, while the remaining $q - 2$ vertices of $K \setminus \{u_1\}$ have every $(q - 2)$-subset equal to the full set and every smaller subset of size at most $q - 3$ passing automatically. If any $v \in R$ lacks a further external neighbor outside $K \cup \{z\}$, or two such neighbors receive distinct colors, choosing the common color for $z, u_1$ to avoid those two colors yields $|\bigcup_{v \in K \setminus \{u_1\}} L'(v)| \ge q - 1 > q - 2$, finishing by Hall's test. Moreover, if two distinct further external neighbors exist, joining them in $G - (K \cup \{z\})$ preserves degree bounds and creates no $K_D$ (a new $K_D$ would give a $K_D - e$ in $G$, excluded by (1)), forcing them to get distinct colors. Thus a single further outsider $w$ sees all of $R$. Since $w$ cannot complete a $K_D$, applying Lemma~\ref{lem:two-outsiders} to $K$ and $\{z, w\}$ (as $|R| = D - 3 \ge 4$) yields a clique of order $q + 1 = D$, contradicting $K_D$-freeness.
+
+Next we verify the \emph{two-gain safe-addition rule}: after deleting a clique $K$, adding edges incident with at most two specified vertices, each gaining at most two edges while keeping degrees at most $D$, creates no $K_D$. Suppose a $K_D$ on vertex set $Q$ were created. If $Q$ contains only one specified vertex, then $G[Q]$ had at least $\binom{D}{2} - 2$ edges: one missing edge contradicts (1), and two missing edges incident with that single vertex give an outsider seeing $D - 3$ vertices of a $q$-clique, contradicting (2). If $Q$ contains both specified vertices $x, y$, then $Q \setminus \{x, y\}$ is a $(D - 2)$-clique in $G$ and each of $x, y$ saw at least $D - 4 \ge 4$ vertices of it in $G$. Either one of $x, y$ was already complete to $Q \setminus \{x, y\}$ (forming a $q$-clique in $G$, with the other vertex of $Q$ missing at most two edges to it, contradicting (1) or (2)), or Lemma~\ref{lem:two-outsiders} applied to $Q \setminus \{x, y\}$ and $\{x, y\}$ produces a $q$-clique inside $Q$ in $G$, whose unique omitted vertex gained at most two edges (even if unspecified, since at most two specified vertices exist), again contradicting (1) or (2).
+
+Now observe the general Hall extension criterion for any clique $K$ of order $m = D - p$. Write $S_c = N(c) \setminus K$ and let $F_c$ be the set of colors appearing on $S_c$ in a $q$-coloring of $G - K$. Since $p \le |S_c| \le p + 1$, every $c \in K$ has $|L(c)| \ge q - |S_c| \ge m - 2$, so Hall's test extends the coloring to $K$ whenever
+\begin{equation}\label{eq:hall-F}
+  \left|\bigcap_{c \in K} F_c\right| \;\le\; p - 1, \qquad
+  \left|\bigcap_{c \in X} F_c\right| \;\le\; p \quad \text{for every } X \subset K,\; |X| = |K| - 1.
+\end{equation}
+
+(3) Suppose toward a contradiction that some outsider $z$ sees $r \ge 2$ vertices $R$ of a $q$-clique $K$, choosing $z$ with $r$ maximal. By (1) and (2), $2 \le r \le D - 4$, so at least two vertices $u, v \in K$ miss $z$. In $G - K$, join $z$ to $S_u$ (note $|S_u| \le 2$ since $p = 1$, and $z$ lost $r \ge 2$ neighbors in $K$, while each vertex of $S_u$ lost $u$). This excludes the color of $z$ from $\bigcap_{c \in K} F_c$. If some $a \in R$ has no external neighbor other than $z$, then $F_a = \{c(z)\}$, so $\bigcap_{c \in K} F_c = \emptyset$, and for any $(q - 1)$-subset $X$: if $u \in X$ then $F_u \cap F_a = \emptyset$, while if $X = K \setminus \{u\}$ then $|F_a| = 1$, verifying~\eqref{eq:hall-F}. If two members of $R$ have distinct other external neighbors $w_1, w_2 \notin \{z\}$, also add the edge $w_1 w_2$ in $G - K$: this is covered by the two-gain safe-addition rule specifying $z$ and $w_1$ (if $w_1 \in S_u$ or $w_2 \in S_u$, that vertex lost both $u$ and a neighbor in $R$, so its degree stays at most $D$). Now $c(w_1) \ne c(w_2)$ ensures $\bigcap_{c \in K} F_c = \emptyset$ and $|\bigcap_{c \in K \setminus \{u\}} F_c| \le 1$, verifying~\eqref{eq:hall-F}. The only remaining case is a single other outsider $w$ seeing all of $R$; by maximality of $r$, $w$ sees no other vertices of $K$, and in particular misses both $u$ and $v$. Instead join $z$ to $S_u$ and $w$ to $S_v$ (legal by the two-gain rule specifying $z, w$; every vertex in $S_u \cap S_v$ lost both $u$ and $v$). Then both $c(z)$ and $c(w)$ are excluded from $\bigcap_{c \in K} F_c$ (even if $c(z) = c(w)$), and every $(q - 1)$-subset $X$ contains at least one member of $R$ (since $r \ge 2$) together with at least one of $u, v$, ensuring $|\bigcap_{c \in X} F_c| \le 1$. Thus~\eqref{eq:hall-F} holds, contradicting minimality and proving~\eqref{eq:q-clique-disjoint}.
+
+(4) Repeating the proof of the two-gain rule with up to five gains at each of the two specified vertices: in any newly created $K_D$ on $Q$, if only one specified vertex lies in $Q$, the remaining $q$ vertices form a $q$-clique in $G$ to which that vertex had at least $q - 5 \ge 2$ neighbors in $G$, contradicting~\eqref{eq:q-clique-disjoint}. If both specified vertices $x, y$ lie in $Q$, then $Q \setminus \{x, y\}$ is a $(D - 2)$-clique in $G$ and each of $x, y$ had at least $D - 7 \ge 4$ neighbors in it before addition; either one already completed a $q$-clique or Lemma~\ref{lem:two-outsiders} produces a $q$-clique in $Q$ before addition, and the vertex omitted from that $q$-clique had at least $q - 5 \ge 2$ neighbors in it (at least $q - 2$ if unspecified), again contradicting~\eqref{eq:q-clique-disjoint}.
+\end{proof}
+
+Throughout the remainder of this section, ``joining $x$ to a set $S$'' means adding only the missing edges between $x$ and $S$, checking the available degree budget separately.
+
+\subsection{Selected cliques and low-center reductions}\label{subsec:selected}
+
+Consider all maximal cliques of $G$ of order at least $147$, grouped into connected components of their intersection graph. In each component choose a clique $K$ of maximum order $m = |K| = D - p$ ($1 \le p \le 132$). Two intersecting cliques of order at least $147$ share at least $2 \cdot 147 - (D + 1) = 14$ vertices (counting inside the closed neighborhood of a shared vertex). Any clique $K'$ meeting $K$ adds at most one vertex outside $K$: two distinct vertices of $K' \setminus K$ would each see at least $14 \ge 4$ vertices of $K$, so Lemma~\ref{lem:two-outsiders} would yield a clique of order $m + 1$ in the same component, contradicting maximality of $K$. Similarly, two distinct cliques $K_1, K_2$ meeting $K$ with different external vertices $u_1 \ne u_2$ would each see at least $146$ vertices of $K$, sharing at least $2 \cdot 146 - q = 14$ neighbors in $K$, again contradicting Lemma~\ref{lem:two-outsiders} and maximality of $K$. Finally, any clique meeting a neighbor $K'$ of $K$ shares at least $14$ vertices with $K'$ and hence at least $13$ with $K$. Therefore each component has vertex union either $K$ alone or $K \cup \{u_K\}$ for a single extra vertex $u_K$ (having at least $146$ neighbors in $K$). These unions are pairwise vertex-disjoint. Every vertex outside all such unions is called a \emph{leftover}.
+
+For an outsider $x \in V(G) \setminus K$, put $R_x = N(x) \cap K$ and call $|R_x|$ its \emph{multiplicity} on $K$. By Lemma~\ref{lem:two-outsiders} and the maximality of $K$ in its component, at every center $c \in K$ at most one external neighbor $x \in S_c$ has $|R_x| \ge 4$. Call $c \in K$ \emph{low} if $|S_c| = p$ (i.e., $d_G(c) = q$) and \emph{high} if $|S_c| = p + 1$ (i.e., $d_G(c) = D$).
+
+\begin{lemma}[Admissible external neighborhoods for $p \ne 2$]\label{lem:selected-p}
+Let $K$ be a selected clique of order $m = D - p$ ($1 \le p \le 132$).
+\begin{enumerate}
+\item For $p = 1$, all sets $S_c$ are pairwise disjoint and at most one center is low. Omitting one center (the low center if present), every remaining center has $2$ private external neighbors (multiplicity $1$).
+\item For $p = 3$, every center has at least $3$ external neighbors of multiplicity at most $3$.
+\item For $p = 4$, after omitting $4$ suitable centers from star testing, every remaining center has at least $4$ external neighbors of multiplicity at most $3$.
+\item For $5 \le p \le 132$, every center has at least $p - 1$ external neighbors of multiplicity at most $3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First note a general low-center reduction for $2 \le p \le 4$: if $c \in K$ is low and $x \in S_c$ has $|R_x| \ge p + 1$, pick any $u \in K \setminus R_x$ (such $u$ exists since $K$ is maximal) and join $x$ to $S_u$ in $G - K$. Since $|S_u| \le p + 1 \le 5$ and $x$ lost $|R_x| \ge p + 1$ neighbors in $K$, Lemma~\ref{lem:safe-add}(4) applies. In the resulting $q$-coloring of $G - K$, $c(x) \notin F_u$, so $|\bigcap_{v \in K} F_v| \le |F_c \setminus \{c(x)\}| \le p - 1$; every $(m - 1)$-subset $X$ containing $c$ has $|\bigcap_{v \in X} F_v| \le |F_c| \le p$, while $X = K \setminus \{c\}$ contains $u$ and another neighbor of $x$ (as $|R_x| \ge p + 1 \ge 3$), giving $|\bigcap_{v \in X} F_v| \le (p + 1) - 1 = p$. Thus~\eqref{eq:hall-F} holds, a contradiction. The exact same proof works when $|R_x| = p$ provided there exists a \emph{low} target $u \in K \setminus R_x$ (so $|S_u| = p$ and $x$ pays for all $p$ new edges). Hence whenever $2 \le p \le 4$ and there are more than $p$ low centers, no low center has any neighbor of multiplicity at least $p$.
+
+Now check each case:
+(1) Disjointness follows from~\eqref{eq:q-clique-disjoint}. Two low centers would have distinct sole external neighbors $x, y$; adding the edge $xy$ in $G - K$ yields~\eqref{eq:hall-F}, contradiction.
+(2) Each high center has $4$ external neighbors, at most one of multiplicity $\ge 4$, leaving at least $3$ of multiplicity $\le 3$; each low center has $3$ external neighbors, none of multiplicity $\ge 4$ by the $p + 1$ reduction above.
+(3) If at most $4$ centers are low, omit them (padding with arbitrary centers to $4$ omissions); every remaining center is high with $5$ external neighbors, at most one of multiplicity $\ge 4$. If at least $5 > p$ centers are low, every low center has $4$ neighbors of multiplicity at most $3$ by the $|R_x| = p$ reduction above, and every high center also has at least $4$ neighbors of multiplicity at most $3$; omitting any $4$ centers leaves the asserted configuration.
+(4) Every center has at least $p$ external neighbors, at most one of multiplicity $\ge 4$, leaving at least $p - 1$ of multiplicity at most $3$.
+\end{proof}
+
+\subsection{Deficit two}\label{subsec:deficit2}
+
+\begin{proposition}[Deficit-two center classification]\label{prop:deficit2}
+Let $K$ be a selected clique of order $m = D - 2 = 277$. There is a set of at most $3$ omitted centers such that every remaining center of $K$ either has $2$ private external neighbors (multiplicity $1$) or has $3$ external neighbors of multiplicity at most $2$.
+\end{proposition}
+
+\begin{proof}
+By the low-center reduction in the proof of Lemma~\ref{lem:selected-p} ($p = 2$), a low center can have an external neighbor of multiplicity $\ge 2$ only if there are at most $2$ low centers in $K$; if a low center has all $2$ external neighbors private, it already satisfies the first type. Call an outsider $x$ \emph{heavy} if $|R_x| \ge 3$.
+
+\emph{Claim 1: No high center $c$ sees two heavy endpoints $x, y$.} Suppose $x, y \in S_c$ both have multiplicity at least $3$. By Lemma~\ref{lem:two-outsiders}, at most one of them has multiplicity at least $4$. Choose distinct targets $u \in K \setminus R_x$ and $v \in K \setminus R_y$ as follows: if $|R_x| = |R_y| = 3$, choose both $u, v$ outside $R_x \cup R_y$; if $|R_x| \ge 4$ and $|R_y| = 3$ (reversing names if needed), take $v \in R_x \setminus R_y$ and any $u \in K \setminus R_x$. Note $c \notin \{u, v\}$ because $c \in R_x \cap R_y$. In $G - K$, join $x$ to $S_u$ and $y$ to $S_v$. In the second subcase, $x \in S_v$ means the edge $xy$ is included at $y$ (at most $3$ gains at $y$), while $x$ receives at most $3$ edges from $S_u$ plus $xy$ (at most $4 \le |R_x|$ gains, strictly within Lemma~\ref{lem:safe-add}(4)'s cap of $5$). Any other vertex incident with a new edge pays by losing its neighbor in $\{u, v\}$ (if in $S_u \cap S_v$, it loses both distinct targets). In the resulting $q$-coloring of $G - K$, $c(x) \notin F_u$ and $c(y) \notin F_v$, so neither $c(x)$ nor $c(y)$ lies in $\bigcap_{w \in K} F_w$. Since $|S_c| = 3$, this leaves $|\bigcap_{w \in K} F_w| \le 1$ (if $c(x) = c(y)$, then $|F_c| \le 2$ and that common color still drops!). For every $(m - 1)$-subset $X$, omitting any single vertex leaves at least one of $(u, \text{a neighbor of } x)$ or $(v, \text{a neighbor of } y)$ intact, giving $|\bigcap_{w \in X} F_w| \le 2$. Thus~\eqref{eq:hall-F} holds, a contradiction.
+
+\emph{Claim 2: Characterization of high centers seeing a heavy $x$ and a multiplicity-$2$ neighbor $y$.} Suppose $c$ is high and $x, y \in S_c$ have $|R_x| \ge 3$ and $|R_y| = 2$. Pick $v \in R_x \setminus R_y$ (exists since $|R_x| \ge 3 > 2 = |R_y|$). Suppose there exists a vertex $u \in K \setminus (R_x \cup R_y)$. Join $x$ to $S_u$ (at most $3 \le |R_x|$ gains) and $y$ to $S_v \setminus \{x\}$ (at most $2 = |R_y|$ gains). The targets $u, v$ are distinct and neither equals $c$. By Lemma~\ref{lem:safe-add}(4), $G - K$ with these edges is $q$-colorable. Now $c(x) \notin F_u$, and if $c(y) \ne c(x)$ then $c(y) \notin F_v$ (since $y$ was joined to all of $S_v \setminus \{x\}$). Hence $|\bigcap_{w \in K} F_w| \le 1$ (if $c(y) = c(x)$, then $|F_c| \le 2$ and $c(x)$ drops). For $X = K \setminus \{u\}$, compare $v$ and $c$: if $c(y) \ne c(x)$ then $c(y) \in F_c \setminus F_v$, while if $c(y) = c(x)$ then $|F_c| \le 2$; for every other $(m - 1)$-subset $X$, $u \in X$ and at least one neighbor of $x$ lies in $X$, giving $|\bigcap_{w \in X} F_w| \le 2$. Again~\eqref{eq:hall-F} holds, a contradiction.
+
+Therefore, whenever a high center $c$ fails both admissible types, it must see a heavy vertex $x$ and a multiplicity-$2$ vertex $y$ with $R_x \cup R_y = K$, meaning $R_x = K \setminus \{u\}$ for a unique missed vertex $u \in K$, and $R_y = \{c, u\}$. Such a heavy vertex $x$ is unique (two such vertices would both have multiplicity $m - 1 \ge 4$ and share neighbors in $K$, impossible by Lemma~\ref{lem:two-outsiders} and maximality of $K$). Every troublesome high center $c$ uses a distinct neighbor $y \in S_u$. Since $x$ sees every vertex of $K \setminus \{u\}$, every vertex $w \in K \setminus \{u\}$ sees $x$ of multiplicity $m - 1 \ge 3$ and therefore cannot be low (by the $p + 1$ reduction in Lemma~\ref{lem:selected-p}). Thus:
+\begin{itemize}
+\item If $u$ is low ($|S_u| = 2$), there are at most $2$ troublesome high centers, and $u$ is the unique low center of $K$; omitting $u$ and those at most $2$ high centers omits at most $3$ centers in total.
+\item If $u$ is high ($|S_u| = 3$), there are no low centers in $K$ and at most $3$ troublesome high centers; omitting them omits at most $3$ centers in total.
+\item If no troublesome high center exists, omitting at most $2$ low centers with shared endpoints suffices.
+\end{itemize}
+Every remaining center either has at least $2$ private external neighbors (we classify it as a \emph{private} center and keep $2$ private neighbors) or has no heavy neighbor and at most $1$ private neighbor, hence $3$ external neighbors of multiplicity at most $2$ (a \emph{triple} center). No private neighbor is shared with any other center.
+\end{proof}
+
+\section{Random partial coloring and the dual-rate local lemma}\label{sec:partial}
+
+Independently at every vertex $v \in V(G)$, draw a uniform tentative color $\chi_0(v) \in [q]$ and an independent uniform priority $\pi(v) \in (0, 1)$. Retain $\chi_0(v)$ at $v$ if and only if $\pi(v) < \pi(u)$ for every neighbor $u \in N(v)$ with $\chi_0(u) = \chi_0(v)$ (ties have probability zero; even discarded vertices can block neighbors). The retained colors form a proper partial $q$-coloring of $G$. Define the \emph{savings} at a vertex $v$ as the number of colored neighbors of $v$ minus the number of distinct colors appearing on them; savings never decrease as a partial coloring extends.
+
+We define three families of bad events:
+\begin{enumerate}
+\item \emph{Leftover events.} For each leftover $v$, let $A_v$ be the event that $v$ is uncolored and has at most $1$ saving.
+\item \emph{Extra-vertex events.} For each selected clique $K$ whose component has an extra vertex $u_K$ (which has at least $146$ neighbors in $K$), fix $146$ neighbors of $u_K$ in $K$, and let $E_K^{\mathrm{ex}}$ be the event that fewer than $2$ of these $146$ vertices lie in $A$ (defined below). At least $145$ of them would be representatives receiving pairwise distinct tentative colors, so
+\begin{equation}\label{eq:eta}
+  \PP(E_K^{\mathrm{ex}}) \;\le\; \eta \;:=\; \frac{146\, q!}{(q - 145)!\, q^{145}}.
+\end{equation}
+\item \emph{Selected-clique events.} For each selected clique $K$ of order $m = D - p$, let $o$ be the number of distinct tentative colors appearing on $K$. For each such color, call its earliest vertex in $K$ its \emph{representative}, and let $A \subseteq K$ be the remaining $m - o$ vertices (all uncolored). Given $o$, $A$ is a uniform $(m - o)$-subset of $K$ by symmetry. Given the graph, $A$, and $o$, deterministically choose a vertex-disjoint collection of stars centered at eligible vertices of $A$ with leaves among their admissible external neighbors from Section~\ref{sec:cliques} (maximizing the available packing and selecting a subpacking minimizing our proved conditional failure bound, breaking all ties arbitrarily in advance). For each tentative color occurring among the chosen star leaves, designate only its earliest leaf as the \emph{winner}. Call a winner a \emph{success} if it retains its color. At each star center $i \in A$, let $r_i$ count its successes whose color is \emph{actually retained} on $K$, and let $f_i$ count its successes whose color is not retained on $K$ (hence all colors counted across all $f_i$ are pairwise distinct across stars). Call the star test \emph{successful} if at least two centers have $r_i \ge 1$ and
+\begin{equation}\label{eq:hall-cert}
+  \max_i r_i \;\ge\; 2 \qquad \text{or} \qquad J_K \;:=\; \sum_i (r_i + f_i - 1)_+ \;>\; p.
+\end{equation}
+\end{enumerate}
+
+\begin{lemma}[Extension from simultaneous avoidance]\label{lem:extension}
+If none of the bad events occurs, then the retained partial $q$-coloring extends to a proper $q$-coloring of $G$.
+\end{lemma}
+
+\begin{proof}
+First color every uncolored extra vertex $u_K$ arbitrarily from its available colors: since $E_K^{\mathrm{ex}}$ fails, $u_K$ has at least $2$ uncolored neighbors in $A \subseteq K$ (hence at most $D - 2 = q - 1$ colored neighbors), and the unions $K \cup \{u_K\}$ are pairwise disjoint, so coloring $u_K$ never removes a vertex of any other $K'$. Next extend each selected clique $K$ in turn using Hall's test: suppose $k$ vertices of $K$ remain uncolored (with no further vertices of $K$ colored since the random experiment). Deleting the $m - k$ colors retained on $K$ leaves a reduced palette of size $q - (m - k) = k + p - 1$. Every uncolored vertex of $K$ sees at most $p + 1$ external neighbors, so its residual list has size at least $(k + p - 1) - (p + 1) = k - 2$; each tested star center $i$ sees $r_i$ external neighbors bearing colors already retained on $K$ (which do not forbid any color in the reduced palette), so its residual list has size at least $k - 2 + r_i$ even if all external neighbors have since been colored. Since at least two centers have $r_i \ge 1$, every proper subset $X \subsetneq K_{\mathrm{unc}}$ of size $k - 1$ contains a center with $r_i \ge 1$, giving list union at least $k - 1$, while smaller subsets pass automatically. Suppose toward a contradiction that the full union on $K_{\mathrm{unc}}$ has size at most $k - 1$, so some set $B$ of at least $p$ colors from the reduced palette is forbidden at every vertex of $K_{\mathrm{unc}}$. If some center had $r_i \ge 2$, its list would have size at least $k$, impossible. Thus $r_i \le 1$ for all $i$. At each star center $i$, at most $p + 1 - r_i$ colors of the reduced palette are forbidden (at most one per external neighbor not among the $r_i$ represented successes), and the $f_i$ distinct fresh successes are among those forbidden colors; since $B$ is a subset of the forbidden colors at $i$ and $|B| \ge p$, at least $f_i - (p + 1 - r_i - p) = r_i + f_i - 1$ of the $f_i$ fresh colors must lie in $B$. Since these fresh colors are pairwise distinct across stars, $p \le |B| \ge \sum_i (r_i + f_i - 1)_+ = J_K$, contradicting~\eqref{eq:hall-cert}. Thus Hall's test colors $K$. Finally, greedily color all remaining leftovers: every uncolored leftover $v$ has at least $2$ savings (at most $D - 2 = q - 1$ distinct colors on $N(v)$), completing a proper $q$-coloring of $G$.
+\end{proof}
+
+\subsection{Supermodular comparison for external blocking}\label{subsec:comparison}
+
+\begin{lemma}[Independent exterior-blocking comparison]\label{lem:comparison}
+Expose all tentative colors and priorities on the local vertices under test, and partition the tested colors into disjoint groups. Let $\Phi$ be a nonnegative function of the indicator vector of exterior blocks that is nondecreasing in every block indicator and satisfies \emph{increasing differences} across distinct groups (adding a block in one group increases $\Phi$ at least as much when more blocks are present in other groups). Replacing each exterior vertex by independent copies for distinct groups can only increase $\EE[\Phi]$.
+
+Moreover:
+\begin{enumerate}
+\item Products of nonnegative nondecreasing group factors, convex nonincreasing functions of sums of nonnegative nonincreasing group scores, products of the two, and nonnegative linear combinations thereof all satisfy increasing differences.
+\item Within a group of at most $d$ colors, each exterior vertex blocks a color with probability $t/q$, where $t \in [0, 1]$ is the largest adjacent tested priority of that color ($0$ if none). Exposing colors in a group successively, conditional blocking probabilities are at most $t/(q - d + 1) \le 1 - e^{-t/(q - d)}$, so independent exponential survival tests at rate $1/(q - d)$ stochastically dominate the group's survival.
+\item For a color having both a star winner (adjacent exterior priority $x$) and a clique representative (adjacent exterior priority $y$), recording the nested outcomes (winner blocked; winner survives but representative blocked; both survive) at one exterior vertex yields conditional probabilities bounded by $x/(q - d + 1)$ and $(x + y)/(q - d + 1)$ even conditioned on earlier colors' full nested outcomes. Coupling via one uniform, independent exponential survival tests at rate $1/(q - d)$ for the winner (summed over its exterior neighbors) and for the representative (summed over its exterior neighbors) dominate the joint survival, with winner survival required before a represented success counts.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix the outcomes of all other exterior vertices and compare one exterior vertex $w$ against giving $w$ no blocking effect. Let $\Delta_g \ge 0$ be the increase in $\Phi$ when $w$ acts only on group $g$ (all other groups untouched by $w$). In the true experiment, $w$ draws a single color and can block at most one group $g$, so the expected increase is $\sum_g \EE[\Delta_g]$. With independent copies of $w$ across groups, iterating increasing differences shows that the realized increase when copies act on a set $S$ of groups is at least $\sum_{g \in S} \Delta_g$; taking expectations gives at least $\sum_g \EE[\Delta_g]$. Iterating over all exterior vertices proves the first assertion.
+
+(1) For a product $f_1 f_2$ of nonnegative nondecreasing group factors, adding blocks to groups $1$ and $2$ produces change $(f_1 + \delta_1)(f_2 + \delta_2) - f_1 f_2 = \delta_1 f_2 + f_1 \delta_2 + \delta_1 \delta_2 \ge \delta_1 f_2 + f_1 \delta_2$. For a convex nonincreasing $\psi(\sum_g S_g)$ with nonincreasing $S_g$, a decrement $\delta_1 \ge 0$ in $S_1$ yields a larger increase $\psi(S - \delta_1) - \psi(S)$ at a smaller starting sum $S$, by convexity. Multiplying a convex nonincreasing factor by a product of nonnegative nondecreasing group factors preserves increasing differences by expanding $(A + \Delta A)(B + \Delta B) - AB$.
+
+(2) Given earlier colors in the same group did not receive $w$'s color (otherwise $w$ cannot block the current color at all), at most $d - 1$ colors are excluded from $w$'s uniform choice in $[q]$, so the conditional probability that $w$ picks the current color and beats priority $t$ is at most $t/(q - d + 1) \le 1 - e^{-t/(q - d)}$ (since $e^{t/(q-d)} \ge 1 + t/(q-d) = (q - d + t)/(q - d) \ge (q - d + 1)/(q - d + 1 - t)$ for $0 \le t \le 1$).
+
+(3) An earlier nonzero nested outcome at $w$ already consumes $w$'s color and precludes any block on the current color; earlier zero outcomes exclude total probability at most $(d - 1)/q$. Thus the conditional probability that $w$ blocks the winner is at most $x/(q - d + 1) \le 1 - e^{-x/(q - d)}$, and the conditional probability that $w$ blocks either the winner or the representative is at most $\max(x, y)/(q - d + 1) \le 1 - e^{-\max(x, y)/(q - d)} \le 1 - e^{-(x + y)/(q - d)}$ (since $\max(x, y) \le 1$). Coupling the three ordered outcomes via one uniform and then sampling the independent exponential survival tests conditionally in their exact proportions gives the stated domination across all exterior vertices.
+\end{proof}
+
+Throughout Sections~\ref{sec:leftovers}--\ref{sec:large}, we lower-bound $\EE[e^{-x U}]$ for the minimum $U = \min(U_1, \dots, U_l)$ of $l$ independent $\mathrm{Unif}(0, 1)$ variables by the degree-$9$ alternating Taylor polynomial
+\begin{equation}\label{eq:Il}
+  I_l(x) \;:=\; \sum_{j = 0}^9 (-x)^j \frac{l!}{(l + j)!} \;\le\; \EE[e^{-x U}] \qquad (x \ge 0).
+\end{equation}
+The sign follows from Taylor's theorem with odd remainder, and integrating $l(1 - u)^{l - 1} u^j$ by parts gives $\EE[U^j] = j!\, l! / (l + j)!$.
+
+\subsection{Split-event dual-rate local lemma}\label{subsec:lll}
+
+We use the finite asymmetric Lov\'asz local lemma~\cite{EL1975}: join two events in a dependency graph whenever their supports share at least one vertex (independent variable). If weights $x_i \in (0, 1)$ satisfy $\PP(E_i) \le x_i \prod_{j \sim i} (1 - x_j)$ for every $i$, then simultaneous avoidance has positive probability (proved by induction on the number of events conditioned absent).
+
+Split each selected-clique failure event into finitely many disjoint pieces $E_{K, A, o, W}$ specifying the non-representative set $A \subseteq K$, the number of colors $o = m - |A|$, and the set $W$ of winner vertices among the deterministically selected star endpoints (taking $W = \emptyset$ if the test is vacuous). Because all chosen star endpoints lie in $B_1(K)$ (the closed distance-$1$ neighborhood), the determination of $A$, $o$, the star packing, the winner set $W$, and actual retention on $K$ and $W$ is completely measurable with respect to the independent variables on the fixed deterministic support
+\[
+  X \;=\; B_1(K) \cup B_1(W).
+\]
+The extra event $E_K^{\mathrm{ex}}$ has support $K \subseteq B_1(K)$, and each leftover event $A_v$ has support $B_2(v)$.
+
+Set the dual activity budgets (in units of $1/M$)
+\[
+  \lambda \;=\; \frac{148}{100}, \qquad \Lambda \;=\; \frac{435}{100}.
+\]
+We shall verify the following activity rate bounds (where each piece $E_i$ carries activity $x_i = \PP(E_i) T_i$, omitting null pieces):
+\begin{itemize}
+\item Every leftover $v$ has $M x_v \le \lambda$, and every selected clique $K$ with deficit $p \ge 7$ has total family activity (including $E_K^{\mathrm{ex}}$) at most $\lambda / M$.
+\item Every selected clique $K$ with deficit $1 \le p \le 6$ has total family activity (including $E_K^{\mathrm{ex}}$) at most $\Lambda / M$, and for \emph{each fixed center} $c \in K$, the sum of activities of all pieces of $K$ using a star at $c$ (plus $E_K^{\mathrm{ex}}$) is at most $\lambda / M$.
+\end{itemize}
+
+\begin{lemma}[Dual-rate charging and LLL price]\label{lem:lll-price}
+Under the rate bounds above, for any event with support $X$ and integers $F \ge |B_2(X)|$, $H \ge |B_1(X)|$, the sum of activities of all events sharing a vertex with $X$ is at most
+\begin{equation}\label{eq:L-bound}
+  L \;=\; \frac{\lambda F + (\Lambda - \lambda) H}{M}.
+\end{equation}
+If $0 < L < 5$, setting the price
+\begin{equation}\label{eq:price}
+  T(L) \;=\; \frac{1{,}000{,}001}{1{,}000{,}000}\left(1 - \frac{L}{2048}\right)^{-2048}
+\end{equation}
+satisfies $\prod_{j \sim i} (1 - x_j) \ge T(L)^{-1}$, so $x_i = \PP(E_i) T(L_i)$ satisfies the local lemma condition.
+\end{lemma}
+
+\begin{proof}
+Let $E_j$ be any event whose support meets $X$. If $E_j = A_v$ is a leftover event, then $B_2(v) \cap X \ne \emptyset$ gives $v \in B_2(X)$; charge its activity ($\le \lambda/M$) to $v$. If $E_j$ belongs to a selected clique $K'$ (either a piece $E_{K', A', o', W'}$ or $E_{K'}^{\mathrm{ex}}$) and $B_1(K') \cap X \ne \emptyset$, then $K' \cap B_1(X) \ne \emptyset$; pick one vertex of $K' \cap B_1(X)$ and charge the entire family of $K'$ ($\le \Lambda / M$, or $\le \lambda / M$ if $p(K') \ge 7$) to that vertex. Otherwise $B_1(K') \cap X = \emptyset$, so intersection requires $B_1(W') \cap X \ne \emptyset$, meaning some winner $w' \in W'$ lies in $B_1(X)$; its star center $c' \in K'$ then lies in $B_2(X) \setminus B_1(X)$, and this piece uses a star at $c'$. Charge this piece to $c'$ (summing over all such pieces at $c'$ contributes at most $\lambda / M$). Since leftovers and selected cliques $K'$ are pairwise vertex-disjoint, every vertex of $B_1(X)$ receives at most $\Lambda / M$ and every vertex of $B_2(X) \setminus B_1(X)$ receives at most $\lambda / M$, yielding~\eqref{eq:L-bound}.
+
+Finally, every single activity satisfies $x_j \le \Lambda / M$, so integrating $-\log(1 - t) = \int_0^t (1 - u)^{-1}\,du \le t / (1 - \Lambda / M)$ yields $\prod_{j \sim i}(1 - x_j) \ge \exp(-L / (1 - \Lambda / M))$. Since $0 < L < 5$ and $5\Lambda / (M - \Lambda) < 3.6 \times 10^{-9} < 1 / 1{,}000{,}001$, we have $\exp(L \Lambda / (M - \Lambda)) \le 1 + 10^{-6}$ (using $\log(1 + y) \ge y/(1 + y)$), while $-\log(1 - y) \ge y$ gives $(1 - L/2048)^{-2048} \ge e^L$. Multiplying proves~\eqref{eq:price}.
+\end{proof}
+
+Put $s = 1 + q + q^2$. Counting non-backtracking walks yields valid bounds $F \ge |B_2(X)|$ and $H \ge |B_1(X)|$:
+\begin{align*}
+  \text{Leftover } (X = B_2(v)): &\qquad F = 1 + D(s + q^3), \qquad H = 1 + Ds, \\
+  \text{Clique with } |W| \le w: &\qquad F = m\bigl(1 + (p + 1)s\bigr) + w(1 + Ds), \qquad H = m\bigl(1 + (p + 1)(1 + q)\bigr) + w(1 + D^2).
+\end{align*}
+Write $T(w, p)$ for the resulting price~\eqref{eq:price} at a clique of deficit $p$ with winner cap $w$, and $T_0$ for a leftover. For $1 \le p \le 6$, every test uses at most $214$ endpoints; we charge $T(183, p)$ when $|W| \le 183$ and $T(214, p)$ when $|W| > 183$. Given $(A, o)$, $|W|$ is stochastically dominated by the number of distinct colors appearing in $214$ independent draws from $[q]$. Letting $N_{i, j}$ count functions $[i] \to [q]$ with image size $j$,
+\begin{equation}\label{eq:occupancy}
+  N_{0, 0} = 1, \qquad N_{i + 1, j} = j N_{i, j} + (q + 1 - j) N_{i, j - 1}, \qquad
+  \tau \;:=\; q^{-214} \sum_{j > 183} N_{214, j}.
+\end{equation}
+If $P$ and $P_c$ bound the full clique failure probability and the probability of failure using a star at $c$, then the family rate and fixed-center rate for $1 \le p \le 6$ are bounded respectively by
+\begin{equation}\label{eq:split-rate}
+  M\bigl(T(183, p) P + T(214, p)(\eta + \tau)\bigr), \qquad
+  M\bigl(T(183, p) P_c + T(214, p)(\eta + \tau)\bigr),
+\end{equation}
+including $\eta$ even when $u_K$ is absent.
+
+\section{Leftover vertices}\label{sec:leftovers}
+
+Fix a leftover vertex $v$ and choose any $q$ neighbors $N \subseteq N(v)$. Let $Q$ be the complement of $G[N]$, $t_i = d_Q(i)$ for $i \in N$, and $a = \omega(G[N])$. Since $v$ is a leftover, $a \le 145$ (a $146$-clique in $N$ together with $v$ would form a $147$-clique). Let $Y$ denote the number of successful colors produced by the test below, each contributing at least one saving at $v$. With $z = 1/30$,
+\begin{equation}\label{eq:leftover-markov}
+  \PP(A_v) \;\le\; z^{-1} \EE\bigl[\mathbf{1}_{\{v\text{ uncolored}\}}\, z^Y\bigr].
+\end{equation}
+Condition on the tentative color $\chi_0(v)$ and distinguish its bin, ignoring savings in that bin. If we test $q - e$ vertices of $N$ ($e \in \{0, 1\}$), at most $1 + e$ neighbors of $v$ lie outside the tested set. When the distinguished bin receives $j$ tested vertices, the probability that $v$ is blocked by a tested neighbor in that bin or by one of the at most $1 + e$ untested neighbors is at most $j/(j + 1) + (1 + e)/q$. Assigning the distinguished color its own group in Lemma~\ref{lem:comparison} (the blocking indicator of $v$ is nondecreasing in exterior blocks, and $v$ cannot block any other color), the exponential generating function factor for the distinguished bin at argument $x > 0$ is at most
+\begin{equation}\label{eq:Ue}
+  U_e(x) \;:=\; \sum_{j = 0}^\infty \left(\frac{j}{j + 1} + \frac{1 + e}{q}\right) \frac{x^j}{j!} \;=\; e^x - \frac{e^x - 1}{x} + \frac{(1 + e) e^x}{q}.
+\end{equation}
+Note that for $x > 1$, $U_e(x)$ is increasing in the value replacing $e^x$ (since $1 - 1/x + (1 + e)/q > 0$).
+
+\subsection{First two arrivals in bins of arbitrary size}\label{subsec:first-two}
+
+Take $e = 0$ (all $q$ vertices of $N$). In each non-distinguished bin of size $l \ge 2$, test the two earliest arrivals $i, j$; they yield a success if $ij \in E(Q)$ and both retain their colors (no internal block exists when $ij \in E(Q)$). Apply Lemma~\ref{lem:comparison} with one color per group. Each $i \in N$ has at most $t_i + 1$ exterior neighbors besides $v$. Averaging over the uniform orientation of the first two priorities $P_1 < P_2$ and applying Jensen's inequality gives conditional survival at least
+\[
+  H_l(s_{ij}) \;=\; \EE\bigl[e^{-s_{ij}(P_1 + P_2)}\bigr], \qquad s_{ij} \;=\; \frac{t_i + t_j + 2}{2(q - 1)}.
+\]
+The joint density of $(P_1, P_2)$ on $0 < u < w < 1$ is $l(l - 1)(1 - w)^{l - 2}$, and integrating $(u + w)^i$ over $u \in (0, w)$ first yields
+\begin{equation}\label{eq:P1P2-moments}
+  \frac{\EE[(P_1 + P_2)^i]}{i!} \;=\; (2^{i + 1} - 1)\frac{l!}{(l + i)!}.
+\end{equation}
+Set $X = 113/100$ and $R = e^X - 1 - X$. To lower-bound the size-weighted average credit $\sum_{l \ge 2} \frac{X^l}{l! R} H_l(s_{ij})$ on edges $ij \in E(Q)$, define
+\[
+  h(x) \;:=\; \sum_{l = 2}^{11} X^l \sum_{i = 0}^9 \frac{(-x)^i (2^{i + 1} - 1)}{(l + i)!}, \qquad x_0 \;=\; \frac{7}{10}.
+\]
+By Taylor's theorem, $h(x) \le \sum_{l = 2}^{11} \frac{X^l}{l!} H_l(x)$ for all $x \ge 0$. Moreover, $h$ is convex on $[0, q/(q - 1)]$: its second derivative averages $(P_1 + P_2)^2$ times the degree-$7$ Taylor polynomial of $e^{-x(P_1 + P_2)}$, which is positive for every argument $t \in [0, 2q/(q - 1)] \subset [0, 21/10]$ since $e^{-t} - t^8/8! > 3^{-2.1} - 2.1^8/40320 > 0$. Replacing $e^x$ by the valid upper bound
+\[
+  E^+(x) \;:=\; \sum_{i = 0}^{23} \frac{x^i}{i!} + \frac{2^{25}}{24!} \qquad (0 \le x \le 2)
+\]
+gives $R^+ = E^+(X) - 1 - X \ge R$, and the tangent at $x_0$ yields the affine lower credit $c - b(t_i + t_j)/2$ on every $ij \in E(Q)$ (and $0$ on non-edges of $Q$), where
+\[
+  b \;=\; \frac{-h'(x_0)}{(q - 1) R^+}, \qquad c \;=\; \frac{h(x_0) - x_0 h'(x_0)}{R^+} - b.
+\]
+The verifier checks $9/10 > c > qb > 0$. With $S = \sum_{i \in N} t_i$ and $V = \sum_{i \in N} t_i^2$, the mean credit over all $\binom{q}{2}$ unordered pairs of $N$ is
+\begin{equation}\label{eq:mean-credit}
+  \frac{c S - b V}{q(q - 1)}.
+\end{equation}
+Our sparse-test threshold is $\rho = 334/1000$.
+
+\subsection{Sharpened matching recursion and generating-function extraction}\label{subsec:matching}
+
+\begin{lemma}[Uniform matching bound up to $r_0 = 84$]\label{lem:matching}
+Assume~\eqref{eq:mean-credit} is at least $\rho = 334/1000$, and scale all pair credits by a common factor in $(0, 1]$ so their mean equals $\rho$. Set $w_{ij} = 1 - (1 - z)\,\mathrm{credit}_{ij} \in [1/10, 1]$ with mean $\mu = 1 - (1 - z)\rho$, and put $r_0 = \floor{305 q / 1000} = 84$. For any $0 \le r \le r_0$, the expected product of $w_{ij}$ over a uniformly random matching of $r$ edges on $N$ is at most $\mu^r e^{E_r}$, where
+\begin{equation}\label{eq:Er}
+  E_r \;=\; \sum_{j = 0}^{r - 1} \frac{2(r - 1 - j)(1 - u_j)}{u_j (n_j - 2)(n_j - 3)}, \quad n_j = q - 2j, \quad u_j = \max\!\left\{\frac{1}{10},\; 1 - \frac{(1 - \mu) q(q - 1)}{n_j(n_j - 1)}\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We induct on $r$, keeping track of the current vertex count $n = n_j$, remaining steps $k = r - 1 - j$, actual mean weight $u \ge u_j$ (since total missing weight $\sum (1 - w_{e})$ never increases upon vertex deletion), and vertex-incident means $x_i = \frac{1}{n - 1} \sum_{j \ne i} w_{ij} \in [0, 1]$. The base $r = 0$ is immediate. Deleting a uniformly random pair $ij$ leaves $L = (n - 2)(n - 3)$ ordered pairs and new mean
+\[
+  u_{-ij} - u \;=\; \frac{2(n - 1)(2u - x_i - x_j) + 2(w_{ij} - u)}{L}.
+\]
+Using $u_{-ij}^k / u^k \le \exp(k(u_{-ij} - u)/u)$ and $w_{ij} - u \le 1 - u$ contributes at most the $j$-th summand of~\eqref{eq:Er} in the exponent. Setting $\lambda' = 2k(n - 1)/(uL)$ and $A = 2\lambda' u$, the AM--GM inequality gives
+\[
+  \EE_{ij}\bigl[w_{ij} e^{\lambda'(2u - x_i - x_j)}\bigr] \;\le\; \frac{1}{n}\sum_{i = 1}^n x_i e^{2\lambda'(u - x_i)} \;=\; \frac{u}{n} \sum_{i = 1}^n y_i e^{A(1 - y_i)}, \qquad y_i = \frac{x_i}{u} \in [0, 1/u].
+\]
+The verifier checks $A \le 1 + u_j/2 \le 1 + u/2$ for every $0 \le j < r \le r_0$. We claim that for all $0 \le y \le 1/u$ and $0 \le A \le 1 + u/2$,
+\begin{equation}\label{eq:yeA}
+  y e^{A(1 - y)} \;\le\; y + A(1 - y).
+\end{equation}
+By convexity in $A$, it suffices to check $A = 0$ (equality) and $A = 1 + u/2$. At $A = 1 + u/2$, $\frac{d^2}{dy^2}(y e^{A(1 - y)}) = A(Ay - 2) e^{A(1 - y)}$, so the left side is concave on $[0, 2/A]$ (note $2/A > 1$) and convex on $[2/A, 1/u]$, while the right side is its tangent at $y = 1$. Hence~\eqref{eq:yeA} holds on $[0, 2/A]$ and, by convexity on $[2/A, 1/u]$, follows everywhere once verified at the right endpoint $y = 1/u \ge 1$ (where $A = 1 + \frac{1}{2y}$ and $y + A(1 - y) = \frac{1 + u}{2} = \frac{y + 1}{2y}$). Taking logarithms, the endpoint inequality is equivalent to $\phi(y) \ge 0$ for all $y \ge 1$, where
+\[
+  \phi(y) \;:=\; \left(1 + \frac{1}{2y}\right)(y - 1) - \log\!\left(\frac{2y^2}{y + 1}\right).
+\]
+Indeed $\phi(1) = 0$ and for every $y \ge 1$,
+\[
+  \phi'(y) \;=\; 1 + \frac{1}{2y^2} - \frac{2}{y} + \frac{1}{y + 1} \;=\; \frac{(y - 1)(2y^2 + 2y - 1)}{2y^2(y + 1)} \;\ge\; 0.
+\]
+Summing~\eqref{eq:yeA} over $y_i$ (whose average is $1$) gives $\frac{u}{n}\sum y_i e^{A(1 - y_i)} \le u$, completing the induction.
+\end{proof}
+
+We now apply Lemma~\ref{lem:matching} \emph{after} summing bin sizes. Suppose $r$ ordinary bins receive size at least $2$ ($\binom{q - 1}{r}$ choices). Conditional on the bin sizes, the first-two-arrival pairs in these $r$ bins form a uniform ordered matching of size $r$, and given those pairs the order statistics in distinct bins are independent. When $r > r_0$, credit only the first $r' = \min(r, r_0)$ multiple bins in label order (all bins remain in the size count). By multinomial counting, for a fixed matching the coefficient $[x^q]$ in the product of bin series counts labeled assignments with their conditional failure weights up to $q!$: the distinguished bin contributes at most $U_0(x)$, each credited multiple bin has factor $\le R w_{ij}$ at $x = X$, each uncredited multiple bin has factor $e^X - 1 - X = R$, and the $n = q - 1 - r$ empty or singleton bins contribute $(1 + x)^n$. Bounding every term $\binom{n}{k} X^k$ in $(1 + X)^n$ by the maximum term $\binom{n}{h} X^h$ at $h = \floor{(n + 1) X / (1 + X)}$ and averaging over the uniform matching via Lemma~\ref{lem:matching} gives
+\begin{equation}\label{eq:sparse-leftover}
+  M \PP(A_v) \;\le\; \frac{M q!\, U_0(X)}{z q^q X^q} \sum_{r = 0}^{\floor{q/2}} \binom{q - 1}{r} R^r \mu^{r'} e^{E_{r'}} \binom{n}{h} X^h, \qquad r' = \min(r, r_0).
+\end{equation}
+
+\subsection{Neighborhood degree control and choice of test}\label{subsec:deg-control}
+
+For any $n$-vertex graph ($n \ge 2$) with mean degree $r$, its mean squared degree satisfies $\frac{1}{n}\sum d_i^2 \le r^2 + r(n - 1 - r)/2$. Indeed, setting $y_i = d_i - r$ and centering edge indicators by $r/(n - 1)$, their inner product with $(y_i + y_j)$ over unordered pairs equals $\sum y_i^2$, while $\sum_{i < j} (y_i + y_j)^2 = (n - 2)\sum y_i^2$ and the squared norm of centered indicators is $nr(n - 1 - r)/(2(n - 1))$; Cauchy--Schwarz yields the inequality (including the zero-variance case).
+
+Define an upper bound $E_a(n)$ on twice the number of edges in any $n$-vertex induced subgraph of $N$ with clique number at most $a$:
+\begin{itemize}
+\item For $a = 9$, set $E_9(0) = 0$ and inductively $E_9(n) = E_9(n - 1) + 2\min\{n - 1, \floor{(n + 9\binom{k}{2})/k}\}$, where $k \le 11$ is the largest integer with $9(k - 1)k/2 < n$. Indeed, a maximum independent set $I$ of size $l$ partitions vertices having a unique closed-neighborhood cover in $I$ into $l$ cliques (two nonadjacent private neighbors of $w \in I$ would enlarge $I$), each of size at most $9$, while every remaining vertex sees at least two members of $I$ and each pair in $I$ has at most $9$ common neighbors by Lemma~\ref{lem:common-nbrs} and $a \le 9$. Hence $n \le 9l + 9\binom{l}{2} = 9l(l + 1)/2$, forcing $l \ge k$. Summing degrees across $k$ independent vertices counts each vertex once plus overlaps of at most $9\binom{k}{2}$, yielding a vertex of degree at most $\floor{(n + 9\binom{k}{2})/k}$ to delete.
+\item For $10 \le a \le 145$, inherit $E_a(n) = E_{a - 1}(n)$ for $n < a$, and for $n \ge a$ set
+\[
+  E_a(n) \;=\; \min\Bigl\{n(n - 1),\; \max\bigl\{E_{a - 1}(n),\; E_a(n - a) + a(a - 1) + 2\min\{a(n - a), 2(n - a) + a\}\bigr\}\Bigr\}.
+\]
+Indeed, if an $n$-subset contains an $a$-clique $T$, applying Lemma~\ref{lem:two-outsiders} to the $(a + 1)$-clique $T \cup \{v\}$ (every vertex of $N$ sees $v$) shows at most one outsider in the subset sees $3$ or more vertices of $T$, giving at most $2(n - a) + a$ cross edges.
+\end{itemize}
+
+If $a \le 9$, then $S \ge q(q - 1) - E_9(q)$ and $V \le S(q - 1 + S/q)/2$ on $Q$; checking the concave lower bound in~\eqref{eq:mean-credit} at its two endpoints yields floor $340{,}066 \times 10^{-6} \ge \rho$, so~\eqref{eq:sparse-leftover} applies.
+
+Otherwise $10 \le a \le 145$. Pick an $a$-clique $T \subseteq N$ and remove the at most one exceptional outsider $w \in N \setminus T$ seeing at least $3$ vertices of $T$ (removing an arbitrary vertex of $N \setminus T$ if none exists). Set $R_0 = N \setminus (T \cup \{w\})$, $f = q - a - 1$, and let $r$ be the mean degree of $G[R_0]$. Every vertex of $R_0$ has at most $2$ neighbors in $T$. Define
+\begin{align*}
+  S_* &= q(q - 1) - a(a - 1) - fr - 2(2f + q - 1), \\
+  V_* &= a(f + 1)^2 + f\bigl((q - 1 - r)^2 + r(f - 1 - r)/2\bigr) - (f + 1)(2f + a) - (2a - 1)3f.
+\end{align*}
+Then $cS - bV \ge cS_* - bV_*$: starting from only edges internal to $T$ and $R_0$ (using the squared-degree bound on $R_0$), deleting $j$ incidences from a vertex of initial complement degree $t$ decreases $t^2$ by $j(2t - j)$, saving per incidence at least $f + 1$ on $T$, $2a - 1$ on $R_0$ (where $t \ge a + 1$ and $j \le 3$), and $q - 1$ at $w$. Thus each cross edge costs at most $2c$ minus $b$ times its two saving bounds (positive since $c > qb$), and charging the upper cross-edge counts $2f$ ($T$ to $R_0$), $a$ ($T$ to $w$), and $f$ ($R_0$ to $w$) yields $cS_* - bV_*$. This expression is concave in $r$. Checking $r = 0$ and $r = E_a(f)/f$ shows~\eqref{eq:mean-credit} $\ge \rho$ for all $10 \le a \le 127$. For $128 \le a \le 145$, let $r_*$ be the largest integer up to $E_a(f)/f$ at which the bound still achieves $\rho$; for $r \le r_*$ use~\eqref{eq:sparse-leftover}, and for $r \ge r_*$ use the cut calculation below.
+
+\subsection{Bivariate cut calculation and Fourier modulus bound}\label{subsec:cut}
+
+For $128 \le a \le 145$ and $r \ge r_*$, exclude $w$ ($e = 1$ in~\eqref{eq:leftover-markov}--\eqref{eq:Ue}) and test $T$ and $R_0$ as separate position sets. In each ordinary bin having $i \ge 1$ vertices of $T$ and $j \ge 1$ vertices of $R_0$, test the earliest arrival on each side. In the absence of a cross edge blocking them, Lemma~\ref{lem:comparison} gives independent survival factors bounded below by $h_i = I_i(\alpha)$ and $\EE[e^{-\beta_u U_j}]$, where
+\[
+  \alpha = \frac{f + 2}{q - 1}, \qquad \beta_u = \frac{q - d_{G[R_0]}(u)}{q - 1}
+\]
+for the winner $u \in R_0$; put $g_j = I_j((q - r_*)/(q - 1))$ for $1 \le j \le 15$ and $h_i = g_j = 0$ outside $\{1, \dots, 15\}$. Define the bivariate series
+\[
+  W(x, y) = \sum_{i, j \ge 0} \bigl(1 - (1 - z) h_i g_j\bigr) \frac{x^i y^j}{i! j!}, \qquad
+  V(x, y) = \sum_{i, j \ge 1} 2(i + j - 1) \frac{x^i y^j}{i! j!}.
+\]
+
+\begin{lemma}[Bivariate cut bound and Fourier mode inequality]\label{lem:cut}
+For $128 \le a \le 145$ with $r \ge r_*$,
+\begin{equation}\label{eq:cut-gf}
+  M \PP(A_v) \;\le\; \frac{M a! f!}{z q^{a + f}}\, [x^a y^f]\, U_1(x + y) \sum_{l = 0}^{\min(a, f)} \frac{\binom{q - 1}{l}}{(a)_l} W(x, y)^{q - 1 - l} V(x, y)^l,
+\end{equation}
+where $(a)_l = a!/(a - l)!$. Furthermore, for any $X, Y > 0$ and nonnegative array $P_{ij} \ge (1 - (1 - z) h_i g_j) X^i Y^j / (i! j!)$ with total weight $w = \sum P_{ij}$, if $0 \le t_x \le \sum P_{ij} P_{i + 1, j}/w^2$ and $0 \le t_y \le \sum P_{ij} P_{i, j + 1}/w^2$ satisfy $4t_x, 4t_y \le 1$, then for every integer $m' \ge 1$ and $N = \floor{m'/2}$, every coefficient of $w^{-m'} (\sum P_{ij} x^i y^j)^{m'}$ is at most $D_N(t_x) D_N(t_y)$, where
+\begin{equation}\label{eq:DN}
+  D_N(t) \;:=\; \sum_{j = 0}^{\floor{N/2}} \binom{N}{2j} \binom{2j}{j} t^{2j} (1 - 2t)^{N - 2j}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on the bin sizes on $T$ and $R_0$, and assign vertex identities by uniform permutations of $T$ and $R_0$. In each bin with $i, j \ge 1$, upper-bound the conditional moment factor by the no-cross-block factor plus the indicator of a cross edge between either winner and any vertex on the opposite side (at most $i + j - 1$ pairs). Expanding the product over the $q - 1$ ordinary bins: for any $l$ bins where the correction indicator is selected, fix one candidate cross pair per bin; conditional on the $R_0$ identities and priorities, these $l$ pairs use distinct positions in $T$, each vertex of $R_0$ has at most $2$ neighbors in $T$, so the joint probability of all $l$ adjacencies is at most $2^l / (a)_l$. Since $\alpha$ does not depend on $T$ identities, summing over the candidate pairs produces $V(x, y)^l / (a)_l$. On the remaining $q - 1 - l$ bins, after averaging priorities each factor is a nonnegative nonincreasing function of $d_{G[R_0]}(u)$ for the bin's $R_0$-winner $u$. Sampling these winner identities without replacement has expected product at most the product of their marginal means: conditioning on the first sampled value in sorted order, coupling equal-rank samples on the remainder shows the conditional expectation of the remaining product is nondecreasing in the first value, giving nonpositive covariance by multiplying differences on two independent copies, and iterating. Finally, $\EE[e^{-\beta_u U_j}]$ is convex and decreasing in $\beta_u$, so Jensen's inequality with $r \ge r_*$ and~\eqref{eq:Il} yields $W(x, y)^{q - 1 - l}$, proving~\eqref{eq:cut-gf}.
+
+For the Fourier mode bound, let $f(s, t) = w^{-1} \sum_{i, j} P_{ij} e^{\mathrm{i}(is + jt)}$ on $[0, 2\pi]^2$. Then $|f(s, t)| \le 1$, and expanding $|f(s, t)|^2 = 1 - \sum P_{ij} P_{i'j'} w^{-2}(1 - \cos((i - i')s + (j - j')t))$ and retaining only the adjacent pairs $(i' = i + 1, j' = j)$ and $(i' = i, j' = j + 1)$ gives
+\[
+  |f(s, t)|^2 \;\le\; 1 - 2t_x(1 - \cos s) - 2t_y(1 - \cos t) \;\le\; \bigl(1 - 2t_x(1 - \cos s)\bigr)\bigl(1 - 2t_y(1 - \cos t)\bigr)
+\]
+(both factors are nonnegative since $4t_x, 4t_y \le 1$). By Cauchy's integral formula, every coefficient of $f^{m'}$ has magnitude at most $(2\pi)^{-2} \iint |f(s, t)|^{2N} \,ds\,dt$, which factors into the product of the constant terms of $(1 - 2t_x + t_x(e^{\mathrm{i}s} + e^{-\mathrm{i}s}))^N$ and its $t_y$ counterpart, yielding $D_N(t_x) D_N(t_y)$.
+\end{proof}
+
+In \texttt{leftovers.py},~\eqref{eq:cut-gf} is evaluated at positive rational $(X, Y)$ (chosen by three fixed-point updates starting at $(6a/(5q), 6f/(5q))$, giving $1 < X + Y \le 2$ and $\max(X, Y) < 9/10$) with scale $10^{-14}$ on the $16 \times 16$ grid $0 \le i, j \le 15$, applying Lemma~\ref{lem:cut} at $m' = q - 1 - 18$ for $0 \le l \le 18$ and the trivial normalized bound $1$ for $l > 18$. For $b = 9/10$ and $e^b < 3$, the omitted mass beyond $\max(i, j) \ge 16$ is at most $6 b^{16}/(16!(1 - b/17)) < 5.7 \times 10^{-14}$ for $W$ (padded by $100 \times 10^{-14}$) and at most $12 b^{16}(1/15! + 1/16!)/(1 - b/16) < 192 \times 10^{-14}$ for $V$ (padded by $1000 \times 10^{-14}$); assigning unused padding to $(0, 0)$ preserves valid upper weights and valid lower bounds $t_x, t_y$ (note $D_N(t)$ is decreasing in $t \in [0, 1/4]$ because $1 - 2t(1 - \cos s)$ is decreasing and nonnegative pointwise). In millionths, the resulting ceilings on $M\PP(A_v)$ are $298{,}944$ from~\eqref{eq:sparse-leftover} and $155{,}134$ from~\eqref{eq:cut-gf} (worst at $a = 145, r_* = 88$), giving total leftover activity rate at most $1{,}313{,}526 \times 10^{-6} < \lambda = 1.48$.
+
+\section{Small deficits \texorpdfstring{$1 \le p \le 6$}{1 <= p <= 6}}\label{sec:small}
+
+\subsection{Stochastic domination of star packing}\label{subsec:packing-chain}
+
+Suppose a selected clique $K$ of order $m = D - p$ has $m - e_0$ eligible centers, each with at least $a_0 \ge d$ admissible external neighbors of multiplicity at most $b_0$. Sample $m - o$ centers uniformly without replacement from $K$ to form $A$. After $j$ draws, if the maximum disjoint packing of $d$-stars among the drawn centers has size $t$, then every eligible drawn center not in the packing is unavailable, and any remaining eligible undrawn center unable to append a $d$-star must share at least $a_0 - d + 1$ neighbors with the $dt$ used leaves, which have at most $dt(b_0 - 1)$ other incidences in $K$. Hence the packing size stochastically dominates a Markov chain starting at $0$ that increments from state $t$ on draw $j + 1$ with probability
+\begin{equation}\label{eq:chain}
+  \frac{\min\!\Bigl\{m - j,\; \bigl(m - e_0 - t - \floor{dt(b_0 - 1)/(a_0 - d + 1)}\bigr)_+\Bigr\}}{m - j},
+\end{equation}
+absorbed at a target cap. Crucially, the \emph{exact same domination holds conditional on a prescribed eligible center $c$ belonging to $A$}: draw $c$ first (forcing the first increment with probability $1$) and draw the remaining $m - o - 1$ elements uniformly! Consequently, multiplying the conditional failure bound at sample size $m - o$ by $(m - o)/m$ upper-bounds the joint probability of failure \emph{and} using a star at $c$ (for omitted centers this probability is $0$).
+
+\subsection{Potential marks and internal conflict bounds}\label{subsec:potentials}
+
+For $1 \le p \le 6$, take star size $d = 3$ (except $d = 2$ at $p = 1$) and expose the clique tentative colors and representative identities, leaving the priorities of non-representatives random. Fix the deterministic star packing of $n \le 214$ leaf positions and expose its partition into tentative color classes, postponing the uniform injection of color labels. Let $R = \sum_i r_i$ and let $J'$ count stars with at least two successes. Since $J_K \ge J'$ and having at most one positive $r_i$ implies $R \le d$, the failure indicator of~\eqref{eq:hall-cert} is bounded by
+\begin{equation}\label{eq:small-obj}
+  (p + 1 - J')_+ \prod_i \mathbf{1}_{\{r_i \le 1\}} \;+\; (d + 1 - R)_+.
+\end{equation}
+Both summands satisfy the increasing-differences hypothesis of Lemma~\ref{lem:comparison} (grouping colors by their winner star). Applying Lemma~\ref{lem:comparison}(3) conditional on local priorities and labels yields independent exterior exponential survival tests at parameters
+\[
+  \alpha' = \frac{q}{q - d}, \qquad \kappa = \frac{p + 1}{q - d}, \qquad c_0 = I_1(\kappa)
+\]
+(each winner has at most $q$ exterior neighbors besides its center; each representative in $K$ has at most $p + 1$). Call a color class of size $l$ \emph{potential} by first running the winner's exponential test $e^{-\alpha' X'}$ and then thinning independently to exact marginal probability
+\[
+  b_l = 2^{-20}\floor{2^{20} I_l(\alpha')} \quad (1 \le l \le 5), \qquad b_l = 0 \quad (l > 5).
+\]
+Given the partition, potential indicators are independent across classes and winner positions are uniform within their classes. Conditional on being potential, the winning priority $X'$ is tilted by $e^{-\alpha' X'}$, hence stochastically dominated by $\mathrm{Unif}(0, 1)$, while the other priorities in the class remain independent uniforms above $X'$.
+
+Let $P$ bound the multiplicity $|R_w|$ of every tested leaf ($P = 1$ at $p = 1$, $P = 2$ at $p = 2$, $P = 3$ for $3 \le p \le 6$). Choose any label-revelation order of the potential classes determined solely by the partition and potential positions (before revealing priorities or labels). When revealing the $(j + 1)$-st potential class ($j$ labels already revealed, at least $o - j$ represented labels remaining):
+\begin{itemize}
+\item \emph{Internal endpoint failure:} only neighbors of the winner in $K$ can block it internally. One is its own star center (a non-representative of $K$); conditional on the representative identity, a non-representative has priority stochastically at least $\mathrm{Unif}(0, 1)$ (since the mixture of the minimum and non-minima is uniform), so its chance of beating the potential winner is at most $1/2$ if its label is drawn. Charging $1$ for each of the at most $P - 1$ other neighbors in $K$ gives internal failure probability at most $(P - 1/2)/(q - j)$.
+\item \emph{Represented success:} for any remaining represented label of multiplicity $s$ on $K$, its representative priority is $1 - (1 - V)^{1/s} \le V$ for a fresh $V \sim \mathrm{Unif}(0, 1)$ independent of the representative identity. Requiring the drawn label to avoid all neighbors in $K$ of the winner and of every other class member earlier than $V$ eliminates all internal blocks in either direction. Given $X' = x$ and $V = y$, another class member precedes $y$ with probability $(y - x)_+ / (1 - x) \le y$. Weighting by the representative survival factor $e^{-\kappa y}$ (under which $\EE[y e^{-\kappa y}]/\EE[e^{-\kappa y}] \le 1/2$ by pairing $y$ with $1 - y$), the tilted expected number of forbidden labels is at most $P(1 + (l - 1)/2) \le 3P$ (since $l \le 5$). Integrating yields represented-success probability at least
+\begin{equation}\label{eq:rep-succ}
+  c_0 \left(\frac{o - j - 3P}{q - j}\right)_+.
+\end{equation}
+\end{itemize}
+Previously inspected classes reveal clique priorities only for their assigned labels, so unseen labels keep independent priorities.
+
+\subsection{Recurrence bounds and exact polynomial division}\label{subsec:small-eval}
+
+For the first term of~\eqref{eq:small-obj}, select the first two potential marks at every star containing at least two, keeping at most $14$ such stars, and reveal their labels first in consecutive pairs. At pair $i \in \{1, \dots, 14\}$, put $n_i = q - 2i + 2$,
+\[
+  a_i = \frac{2P - 1}{n_i - 1}, \qquad b_i' = \left(c_0 \frac{(o - 2i + 1 - 3P)_+}{n_i}\right)^2.
+\]
+By a union bound and~\eqref{eq:rep-succ} twice, the pair fails to yield two successes with probability at most $a_i$ and yields two represented successes (forcing the first term to $0$) with probability at least $b_i'$. Starting from $h_s = s + 1$ ($0 \le s \le p$, $h_{-1} = 0$) and iterating
+\begin{equation}\label{eq:L-rec}
+  h_s \;\longleftarrow\; a_i h_s + (1 - a_i - b_i') h_{s - 1}
+\end{equation}
+produces upper bounds $L_0, L_1, \dots, L_{14}$ at index $p$ (verified nonnegative coefficients; the shift operators commute, so forward iteration matches backward dynamic programming). For the second term of~\eqref{eq:small-obj}, reveal all $b$ potential labels in any fixed order; total represented successes stochastically dominate a sum of $b$ independent Bernoulli variables with probabilities~\eqref{eq:rep-succ} ($0 \le j < b$), giving expected $(d + 1 - \text{sum})_+$ bounded by $G_b$.
+
+Now restrict to maximum endpoint class size at most $18$ (the complementary event $E_{\mathrm{big}}$ has probability at most $\binom{n}{19}/q^{18}$, on which we bound the failure indicator $\mathbf{1}_{\mathrm{fail}} \le 1 \le 10$ directly before invoking~\eqref{eq:small-obj}). Setting $F(x) = \sum_{l = 1}^{18} b_l x^l / l!$ and $A(x) = \sum_{l = 0}^{18} (1 - b_l) x^l / l!$ ($b_0 = 0$), the probability of exactly $b$ potentials on $E_{\mathrm{big}}^c$ is
+\begin{equation}\label{eq:pi-nb}
+  \pi_{n, b} \;=\; \binom{q}{b} \frac{n!}{q^n} [x^n]\, F(x)^b A(x)^{q - b}, \qquad v_{n, b} \;=\; \frac{\pi_{n, b}}{\binom{n}{b}}.
+\end{equation}
+Let $P_{jb}$ be the coefficient of $y^j x^b$ in $\prod_i \bigl(1 + d_i x + y(\binom{d_i}{2} x^2 + \mathbf{1}_{\{d_i = 3\}} x^3)\bigr)$ and set $p_j = \sum_b P_{jb} v_{n, b}$. By symmetry of potential positions given $b$, the conditional failure probability is at most
+\begin{equation}\label{eq:small-cond}
+  \min\!\left\{1,\; \sum_{j = 0}^{14} p_j L_j + L_{14} + \sum_{b = 0}^n \pi_{n, b} G_b + 10\frac{\binom{n}{19}}{q^{18}}\right\},
+\end{equation}
+where the spare $L_{14}$ covers all configurations with more than $14$ multi-potential stars.
+
+At deficit $p = 2$ (with both private pairs and triples), we tighten the first sum: on placements where \emph{no triple has two potentials}, only private pairs are inspected, so $P = 1$ applies instead of $P = 2$ (a choice depending solely on potential positions before label revelation). Computing $p_j^0 = \sum_b P_{jb}^0 v_{n, b}$ by suppressing the $y$ terms at triples replaces $p_j L_j$ with $p_j^0 L_j^{(1)} + (p_j - p_j^0) L_j^{(2)}$. Since $0 \le P_{jb}^0 \le P_{jb}$ and the verifier checks $L_j^{(1)} \le L_j^{(2)}$, substituting upper enclosures $v_{n, b}^{\mathrm{up}}$ into both sums and then rounding $p_j$ up and $p_j^0$ down preserves a valid upper bound.
+
+In \texttt{local.py}, $H_b = F^b A^{q - b}$ is computed exactly by logarithmic differentiation $A H_0' = q A' H_0$ ($H_0(0) = 1$) followed by exact polynomial division $A H_b = F H_{b - 1}$ in integer arithmetic scaled by $2^{20n}$; $v_{n, b}$ is rounded up at scale $2^{416}$, and all remaining probabilities are rounded conservatively at scale $2^{92}$. For speed, $o$ is rounded down to grid steps of $4$ starting at $\floor{q/3}$ (using actual $o$ for $L_j^{(1)}$ at $p = 2$), and each capacity takes the running minimum over subpackings with $n \le 214$.
+
+\subsection{Deficit-two mixtures and small-deficit averaging}\label{subsec:mixtures}
+
+At $p = 2$, let $L$ be the number of triple centers after the at most $3$ omissions of Proposition~\ref{prop:deficit2}, and partition into three regimes:
+\begin{itemize}
+\item $0 \le L \le 3$: retain all $L$ triple centers and drop private pairs if needed to make exactly $3$ omissions ($H = m - 3 - L$ private centers). Any nonempty sample from the $L$ triple centers gives at least $t = 1$ triple.
+\item $4 \le L \le 271$: retain $4l = 4\floor{L/4}$ triple centers and pad omissions to exactly $6$ ($H = m - 6 - 4l$ private centers). Among the $4l$ retained triple centers,~\eqref{eq:chain} with $a_0 = 3, b_0 = 2, d = 3$ has numerator $(4l - 4t)_+$, matching the exact distribution of groups hit in a partition into $l$ disjoint groups of $4$ (and likewise conditional on a prescribed triple center being drawn first). Writing $d_j = N_{m, m - j}/(q^m \binom{m}{j})$ and $\psi(h, t, j)$ for the minimum of~\eqref{eq:small-cond} at capacities $(h, t)$ and sample size $j = m - o$, the full failure bound sums
+\begin{equation}\label{eq:mix-sum}
+  \binom{H}{h}\binom{l}{t} \bigl([x^s]\, (1 + x)^6 ((1 + x)^4 - 1)^t\bigr)\, d_{h + s}\, \psi(h, t, h + s)
+\end{equation}
+over $h, t, s$; weighting by $h/H$ gives the private-center bound, and replacing $s[x^s]$ by $s[x^s] - 6[x^{s - 1}](1 + x)^5((1 + x)^4 - 1)^t$ divided by $4l$ gives the triple-center bound.
+\item $L \ge 272$: retain $265$ triple centers (omitting $12$) and apply~\eqref{eq:chain} with $a_0 = 3, b_0 = 2, d = 3$.
+\end{itemize}
+For $p \in \{1, 3, 4, 5, 6\}$, we average~\eqref{eq:small-cond} against the Markov chain~\eqref{eq:chain} and occupancy law $N_{m, o}/q^m$ using parameters $(d, a_0, b_0, e_0, P)$ equal to $(2, 2, 1, 1, 1)$ at $p = 1$, $(3, 3, 3, 0, 3)$ at $p = 3$, $(3, 4, 3, 4, 3)$ at $p = 4$, $(3, 4, 3, 0, 3)$ at $p = 5$, and $(3, 5, 3, 0, 3)$ at $p = 6$.
+
+\section{Larger deficits \texorpdfstring{$7 \le p \le 132$}{7 <= p <= 132}}\label{sec:large}
+
+For $7 \le p \le 132$, we apply~\eqref{eq:chain} with $a_0 = p - 1$, $b_0 = 3$, $e_0 = 0$, grouped into the seven bands in Table~\ref{tab:large}. On each band (upper deficit $p_*$, star size $d$, cap $K_*$, tilt $u$, and lower-endpoint grid with step $w$), represented successes alone suffice: for $k$ stars ($n = dk$ leaves),~\eqref{eq:hall-cert} fails only if
+\begin{equation}\label{eq:large-obj}
+  \prod_{i = 1}^k \mathbf{1}_{\{r_i \le 1\}} \;+\; \sum_{i = 1}^k \prod_{j \ne i} \mathbf{1}_{\{r_j = 0\}},
+\end{equation}
+which satisfies Lemma~\ref{lem:comparison}. Fix the first $O$ represented colors in $K$ by label order (ignoring all others). Given the endpoint color-class partition and designated/non-designated types, order the occupied designated classes uniformly. A designated class of size $l$ at rank $j$ has conditional represented-success probability at least
+\[
+  \gamma_{l j} \;=\; \phi_l\, I_1\!\left(\frac{p_* + 1}{q - d}\right) \left(1 - \frac{3(l + 1)}{2(O - j + 1)}\right)_+, \qquad \phi_l = \begin{cases} I_l(q/(q - d)), & 1 \le l \le 4, \\ 0, & l > 4, \end{cases}
+\]
+by the exact same argument as~\eqref{eq:rep-succ} with $O - j + 1$ remaining represented labels and mean $(l + 1)/2$ relevant positions (since $P \le 3$). Thresholding independent uniforms at $\gamma_{l j}$ produces lower marks whose positions, conditioned on their count $B$ and any permutation-invariant class-size restriction, are uniformly distributed among $B$-subsets of $[n]$.
+
+Restrict designated and ordinary non-neutral classes to size at most $20$ (complement probability at most $\binom{n}{21}/q^{20}$), treating $c = w - 1$ undesignated labels as unrestricted neutral labels (allowing a single exponential series across each block $O, \dots, O + w - 1$). Then
+\begin{equation}\label{eq:Ln}
+  L_n \;:=\; \frac{n!}{q^n} [x^n]\, e^{c x} \left(\sum_{l = 0}^{20} \frac{x^l}{l!}\right)^{q - O - c} \sum_{j = 0}^O \binom{O}{j} \prod_{i = 1}^j \left(\sum_{l = 1}^{20} \bigl(1 - (1 - u)\gamma_{l i}\bigr) \frac{x^l}{l!}\right)
+\end{equation}
+equals $\EE[u^B \mathbf{1}_{\{\max\text{size} \le 20\}}]$. Conditional on $B = b$ uniformly placed marks, the first term of~\eqref{eq:large-obj} allows at most one mark per star ($\binom{k}{b} d^b$ placements) and each summand of the second puts all marks in one star ($k\binom{d}{b}$ placements), so the conditional expectation of~\eqref{eq:large-obj} is at most $C_k u^b$ where
+\[
+  C_k \;=\; \max_{0 \le b \le \max(k, d)} \frac{\binom{k}{b} d^b + k\binom{d}{b}}{\binom{dk}{b} u^b}.
+\]
+Thus $C_k L_{dk} + \binom{dk}{21}/q^{20}$ bounds conditional failure at $k \ge 2$ (charging $1$ for $k \le 1$). Taking running minima in $k$, averaging via~\eqref{eq:chain}, and multiplying by the band's maximum price $T(d K_*, p)$ (adding $\eta$) bounds the entire clique family rate uniformly below $\lambda = 1.48$ in \texttt{large.py} (with series multiplications rounded up at scale $2^{96}$).
+
+\section{Exact rational certificate and numerical summary}\label{sec:certificate}
+
+The bundled verification suite (\texttt{bash verify/replay.sh}) executes three isolated Python~3.10+ checks with assertions enabled, virtual memory capped at $1{,}600{,}000$~KiB, zero floating-point arithmetic, zero external solvers, and zero precomputed tables:
+\begin{enumerate}
+\item A static AST hygiene gate verifying zero \texttt{float} literals or references across all seven Python modules.
+\item The primary certificate (\texttt{certificate/check.py} and \texttt{certificate/check.py boundary}), reproducing Tables~\ref{tab:small} and~\ref{tab:large} plus the lower boundary check for $9 \le D \le 278$ and the Appendix comparison.
+\item An independent, zero-shared-code clean-room verifier (\texttt{verify\_bk279\_blind.py}) written directly from the equations of Sections~\ref{sec:local}--\ref{sec:lifting}, matching every ceiling in Tables~\ref{tab:small}--\ref{tab:large} (and tightening the $p = 2$ family rate by $3$ millionths to $4{,}033{,}744$ via unrounded $d_j$).
+\end{enumerate}
+
+Tables~\ref{tab:small} and~\ref{tab:large} display the certified ceilings in millionths (probability columns list $M$ times failure probability excluding $\eta$; rate columns include all split-tail and extra-vertex charges). Every small-deficit row satisfies its two budgets $\Lambda = 4{,}350{,}000$ and $\lambda = 1{,}480{,}000$, and every large-deficit band and leftover case satisfies $\lambda = 1{,}480{,}000$. By Lemmas~\ref{lem:extension} and~\ref{lem:lll-price}, this contradicts the minimality of $G$ and proves the base case at $D = 279$.
+
+\begin{table}[ht]
+\centering
+\caption{Certified ceilings (in millionths) for leftovers and small deficits $1 \le p \le 6$ at $D = 279$. Budgets: family rate $\le 4{,}350{,}000$; leftover and fixed-center rate $\le 1{,}480{,}000$.}\label{tab:small}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Case & $M \cdot P$ & $M \cdot P_c$ & Family rate & Center / leftover rate \\
+\midrule
+Leftover (sparse / cut max) & $298{,}944$ & -- & -- & $1{,}313{,}526$ \\
+$p = 1$ & $99{,}827$ & $35{,}538$ & $270{,}042$ & $97{,}908$ \\
+$p = 2$ (mixture; bulk $11 / 4$) & $1{,}497{,}626$ & $532{,}245$ & $4{,}033{,}747$ & $1{,}435{,}350$ \\
+$p = 3$ & $1{,}036{,}576$ & $376{,}052$ & $2{,}807{,}384$ & $1{,}020{,}246$ \\
+$p = 4$ & $1{,}769$ & $629$ & $7{,}612$ & $4{,}511$ \\
+$p = 5$ & $12{,}916$ & $4{,}595$ & $38{,}122$ & $15{,}376$ \\
+$p = 6$ & $31{,}664$ & $11{,}552$ & $89{,}830$ & $34{,}570$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Band parameters and certified ceilings (in millionths) for large deficits $7 \le p \le 132$ at $D = 279$. Every band satisfies family rate $\le 1{,}480{,}000$.}\label{tab:large}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Deficit band & $d$ & $K_*$ & $100u$ & Grid $[O_{\min}, O_{\max})$ & Step $w$ & Worst $p$ & $M \cdot P$ & Family rate \\
+\midrule
+$7$ to $8$ & $5$ & $44$ & $36$ & $[115, 232)$ & $4$ & $7$ & $68{,}643$ & $232{,}009$ \\
+$9$ to $18$ & $6$ & $36$ & $34$ & $[112, 237)$ & $5$ & $18$ & $17{,}799$ & $61{,}794$ \\
+$19$ to $42$ & $10$ & $23$ & $24$ & $[90, 235)$ & $5$ & $42$ & $237$ & $977$ \\
+$43$ to $83$ & $18$ & $14$ & $17$ & $[85, 230)$ & $5$ & $83$ & $751$ & $3{,}930$ \\
+$84$ to $110$ & $30$ & $9$ & $13$ & $[70, 202)$ & $4$ & $110$ & $3{,}134$ & $18{,}874$ \\
+$111$ to $124$ & $37$ & $8$ & $11$ & $[65, 191)$ & $3$ & $124$ & $11{,}017$ & $77{,}124$ \\
+$125$ to $132$ & $43$ & $7$ & $10$ & $[65, 179)$ & $3$ & $132$ & $50{,}342$ & $363{,}170$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Numerical boundary of the fixed estimates]
+The \texttt{boundary} pass verifies that $D = 279$ is the exact smallest integer passing the fixed scalar estimates of Sections~\ref{sec:leftovers}--\ref{sec:small}: for $9 \le D \le 277$ with fixed $\rho, X, z$, the sparse leftover rate~\eqref{eq:sparse-leftover} has minimum floor $1{,}545{,}067 \times 10^{-6} > \lambda$ (attained at $D = 277$), and at $D = 278$ the deficit-two row with $3$ omitted centers and all remaining centers private already gives fixed-center ceiling $576{,}272 \times 10^{-6}$, which times $T(183, 2)$ exceeds $\lambda$ even before adding the tail charge. These checks do not lower-bound true event probabilities and do not rule out lower thresholds via sharper arguments.
+\end{remark}
+
+\section{Inductive lifting to all degrees \texorpdfstring{$\Delta \ge 279$}{Delta >= 279}}\label{sec:lifting}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We prove by induction on $k \ge 279$ that every $K_k$-free graph of maximum degree at most $k$ is $(k - 1)$-colorable. The base case $k = 279$ is proved in Sections~\ref{sec:prelim}--\ref{sec:certificate}. Suppose $k > 279$ and the statement holds at $k - 1$, and let $G$ be a $K_k$-free graph with $\Delta(G) \le k$. We construct an independent set $I$ hitting every $(k - 1)$-clique of $G$.
+
+Any two intersecting $(k - 1)$-cliques share at least $2(k - 1) - (k + 1) = k - 3$ vertices by the closed-neighborhood bound. Intersecting is therefore transitive on the family of $(k - 1)$-cliques (two intersections of size $\ge k - 3$ inside a middle $(k - 1)$-clique overlap in at least $k - 5 > 0$ vertices). Fix a clique $Q$ in one equivalence component. Every outsider appearing in another $(k - 1)$-clique of the same component sees at least $k - 3$ vertices of $Q$. Because $Q$ sends at most $2(k - 1)$ edges outside $Q$ and $3(k - 3) > 2(k - 1)$ for $k \ge 8$, there are at most $2$ such outsiders, each missing $1$ or $2$ vertices of $Q$. A $(k - 1)$-clique using one outsider omits only the single vertex it misses; one using both outsiders omits two vertices and must omit the union of their misses (which cannot have size $1$, since the two adjacent outsiders together with the remaining $k - 2$ vertices of $Q$ would form a $K_k$). Thus at most $4$ vertices of $Q$ are omitted by any clique in its component, so the common intersection $C_Q$ of all $(k - 1)$-cliques in the component has size $|C_Q| \ge k - 5$.
+
+Independently and uniformly select one vertex from each intersection $C_Q$. Each vertex of $C_Q$ has at most $2$ neighbors outside $Q$. For each edge between distinct choice sets $C_Q, C_{Q'}$, the bad event that both endpoints are selected has probability at most $(k - 5)^{-2}$ and shares variables with at most $2 \cdot 2(k - 1) = 4(k - 1)$ other such edge events. Applying the symmetric local lemma with $x = 1/(8k)$, Bernoulli's inequality gives $(1 - x)^{4(k - 1)} > 1/2$, and
+\[
+  (k - 5)^2 - 16k \;=\; (k - 1)(k - 25) \;>\; 0 \qquad \text{for all } k \ge 26.
+\]
+Hence $(k - 5)^{-2} < x(1 - x)^{4(k - 1)}$, so there exists an independent selection hitting every $(k - 1)$-clique. Enlarge it to a maximal independent set $I$ (also when no $(k - 1)$-clique exists). Deleting $I$ reduces the maximum degree to at most $k - 1$ and eliminates every $(k - 1)$-clique. By the induction hypothesis, $G - I$ is $(k - 2)$-colorable; giving $I$ one new color $(k - 1)$-colors $G$.
+
+Finally, for an arbitrary graph $G$ with $\Delta(G) \ge 279$: if $\omega(G) < \Delta(G)$, apply the proved assertion with $k = \Delta(G)$; if $\omega(G) = \Delta(G)$, apply it with $k = \Delta(G) + 1$ (since $G$ is $K_{\Delta + 1}$-free); if $\omega(G) = \Delta(G) + 1$, greedy coloring gives $\chi(G) \le \Delta(G) + 1 = \omega(G)$.
+\end{proof}
+
+\appendix
+\section{An independent uncapped logarithmic-derivative comparison}\label{app:uncapped}
+
+For methodological comparison (strictly independent of the proof of Theorem~\ref{thm:main}), \texttt{leftovers.py} also evaluates an uncapped single-bin logarithmic-derivative insertion method on sparse leftovers at $D = 279$.
+
+Using all $q$ bins symmetrically without conditioning on $v$'s color increases $s_{ij}$ in Section~\ref{subsec:first-two} by $1/(q - 1)$. Write $C(s) = (h(x_0) + h'(x_0)(s - x_0))/R^+$ before rescaling to mean $\rho$. On every edge of $Q$, Lemma~\ref{lem:common-nbrs} gives at most $145$ common neighbors inside $N$, so $s_{ij} \in [0.24, q/(q - 1)] \subset [0.24, 1.004]$. Set $(a_2, a_3, a_4) = (91/100, 107/100, 113/100)$ and $(H_2^*, H_3^*, H_4^*) = (70/100, 82/100, 86/100)$ (capping the index at $4$). Verifying on $764$ subintervals of width $1/1000$ shows that the rescaled weights $w_l(i, j)$ (zero off $Q$) satisfy $w_l(i, j) \le H_l^*$, lower-bound conditional survival credit, and have mean $a_l \rho$.
+
+Let $f(S)$ be the mean of $w_{|S|}$ over pairs in $S$ ($0$ for $|S| < 2$), and for $0 \le t \le 29/30$ set $Z_k(U) = \sum \prod_S (1 - t f(S))$ over maps $U \to [k]$. Put $r = q - 1$ and $L_i = \sum_{j \ne i} w_2(i, j) \le \frac{3}{5} r$. One-vertex insertion satisfies
+\[
+  r - t L_i \;\le\; \frac{Z_r(U \cup \{i\})}{Z_r(U)} \;\le\; r + q I(t), \qquad I(t) = \max_{l = 2, 3, 4} \frac{2 t H_l^*}{l(l + 1)(1 - t H_l^*)},
+\]
+verified by checking $(e_l - 1 + H_l^*) l H_2^* \le b_l H_l^*$ and $b_l > 0$ for $l = 2, 3, 4$ (and $e_l \le 1 - H_4^*$ for $l \ge 5$), where $e_l = 2 a_{\min(4, l + 1)}/(l(l + 1) a_2)$ and $b_l = 1 - \frac{l - 1}{l + 1} \frac{a_{\min(4, l + 1)}}{a_l}$. Differentiating one bin at a time gives $-\frac{d}{dt}\log Z_q(N) = q B_t / (A_t - t B_t)$, where successive insertions bound
+\[
+  A_t \;\le\; \exp\!\left(\frac{q}{r}\left(1 + \frac{t a_2 \rho}{1 - 3t/5}\right)\right), \qquad B_t \;\ge\; \sum_{j = 2}^8 \binom{q}{j} (r + q I(t))^{-j} a_{\min(j, 4)} \rho.
+\]
+Riemann-summing on $290$ steps of width $1/300$ gives integrated exponent floor $E \ge 12.926529$, yielding upper estimate $M z^{-1}(1 + E/10000)^{-10000}$ with ceiling $445{,}906$ in ordinary units (nearly half a million times too weak). The loss arises from bounding $A_t$ and $B_t$ separately rather than coupling them, confirming why the generating-function matching method of Section~\ref{sec:leftovers} is decisive.
+
+\begin{thebibliography}{9}
+
+\bibitem{BK1977}
+O.~V.~Borodin and A.~V.~Kostochka,
+\emph{On an upper bound of a graph's chromatic number, depending on the graph's degree and density},
+J. Combin. Theory Ser. B \textbf{23} (1977), no.~2--3, 247--250.
+
+\bibitem{Chen2026oct}
+L.~Chen,
+\emph{The Borodin--Kostochka inequality from degree $1000$},
+Zenodo preprint (October 2026), \href{https://doi.org/10.5281/zenodo.23653610}{doi:10.5281/zenodo.23653610}.
+
+\bibitem{Chen2026v5}
+L.~Chen,
+\emph{The Borodin--Kostochka inequality from degree $750$},
+preprint, \href{https://arxiv.org/abs/2611.05423}{arXiv:2611.05423v5} (December 2026).
+
+\bibitem{DKM2026}
+Z.~Dvo\v{r}\'ak, R.~J.~Kang, and D.~Mik\v{s}an\'{\i}k,
+\emph{On Borodin--Kostochka conjecture for correspondence coloring},
+preprint, \href{https://arxiv.org/abs/2603.14427}{arXiv:2603.14427} (March 2026).
+
+\bibitem{EL1975}
+P.~Erd\H{o}s and L.~Lov\'asz,
+\emph{Problems and results on $3$-chromatic hypergraphs and some related questions},
+in \emph{Infinite and Finite Sets} (Colloq. Math. Soc. J\'anos Bolyai, Vol.~10),
+North-Holland, Amsterdam, 1975, pp.~609--627.
+
+\bibitem{LSWZ2026}
+F.~Liu, S.~Sun, Y.~Wang, and J.~Zeng,
+\emph{On the Borodin--Kostochka conjecture for graphs with large maximum degree},
+preprint, \href{https://arxiv.org/abs/2603.16670}{arXiv:2603.16670v3} (2026).
+
+\bibitem{Reed1999}
+B.~Reed,
+\emph{A strengthening of Brooks' theorem},
+J. Combin. Theory Ser. B \textbf{76} (1999), no.~2, 136--149.
+
+\end{thebibliography}
+
+\end{document}
