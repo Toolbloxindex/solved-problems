@@ -1,97 +1,93 @@
-"""Integer bounds on the two one-variable functions."""
+"""One-dimensional conditional quadratic bounds."""
 import zlib
-from math import isqrt
+from functools import lru_cache
 from exact import S,num,SIG,exp,gauss
 from grid import D,panel,mesh
-from rows import ROWS
 
-U = 10**24
+U = 10**16
 L = 4*U
 W = 10**6
 T = 10**10
 R2 = num(2).root()
 
 
-def unpack(i):
-    data = ROWS[i]
-    t,h,k = data[0],data[1:12],data[12:23]
-    a = iter(data[23:])
-    blocks = []
-    for _ in range(4 if i<4 else 5):
-        m = [[0]*11 for j in range(11)]
-        for j in range(11):
+@lru_cache(None)
+def level(lo,h,z):
+    assert 0<=h<W and z>=0
+    if not h:
+        return
+    t = num(z,W)
+    r = (4*t*t-3).root()
+    a,b = 2*t-r,2*t+r
+    assert a.l>0
+    def g(x):
+        return SIG*(gauss(x)+(t-x/4)*exp(-x*x/2))
+    gb = g(b) if b.h<=9*S else 1-SIG*exp(num(-32))/8
+    if b.h>9*S:
+        assert b.l>=8*S
+    rhs = 1-t*SIG+g(a)-gb+t*SIG*h/W
+    assert rhs.h*W < lo*S
+
+
+@lru_cache(None)
+def data(key):
+    with open('f'+key+'.z','rb') as f:
+        return zlib.decompress(f.read()).splitlines()
+
+
+@lru_cache(None)
+def unpack(key):
+    a=iter(map(int,data(key)[0].split()))
+    lin=[next(a) for _ in range(13)]
+    blocks=[]
+    for n in (13,13,14,13,14):
+        m=[[0]*n for _ in range(n)]
+        for j in range(n):
             for r in range(j+1):
-                m[j][r] = m[r][j] = next(a)
+                m[j][r]=m[r][j]=next(a)
         blocks.append(m)
     assert next(a,None) is None
-    return t,h,k,blocks
+    return lin,blocks
 
 
-EDGES = [0,460,540,620,700,760,810,860,900,940,970,990,1000]
-LEVELS = [0,273,366,467,573,656,727,798,855,913,956,985]
-
-
-def check_levels():
-    multipliers = [114020,103045,96238,91992,89842,88546,
-                   87630,87121,86787,86649,86608]
-    assert len(EDGES)==len(LEVELS)+1==len(multipliers)+2
-    assert EDGES[0]==LEVELS[0]==0 and EDGES[-1]==1000
-    assert EDGES==sorted(set(EDGES)) and all(0<=t<=1000 for t in LEVELS)
-    for u,h,a in zip(EDGES[1:],LEVELS[1:],multipliers):
-        t = num(a,100000)
-        r = (4*t*t-3).root()
-        def g(x):
-            return SIG*(gauss(x)+(t-x/4)*exp(-x*x/2))
-        rhs = 1-t*SIG+g(2*t-r)-g(2*t+r)+t*SIG*h/1000
-        assert rhs.h*1000 < u*S
-
-
-def forms(i):
-    t,h,k,blocks = unpack(i)
-    if i>=4:
-        blocks[2] = [[x+y for x,y in zip(a,b)] for a,b in zip(blocks[2],blocks[4])]
-    # First function is -f(-s). Second is g(s). Denominator L.
+def forms(key):
+    lin,(H,A,B,K,N)=unpack(key)
     def mat(cross):
         def entry(m,n):
-            p = m%2
-            if n%2 != p:
+            p=m%2
+            if n%2!=p:
                 return 0
-            x = blocks[p][m//2][n//2]
-            y = blocks[p+2][m//2][n//2]
+            x=(A if p else H)[m//2][n//2]
+            y=(K if p else B)[m//2][n//2]
             return (x-y)*(2*p-1) if cross else x+y
-        return [[entry(m,n) for n in range(22)] for m in range(22)]
-    linear = [[0 if j%2==0 else (2*t if j==1 else 0)-4*h[j//2]+sg*4*k[j//2]
-               for j in range(22)] for sg in (-1,1)]
-    mats = [mat(False),mat(True)]
-    if i>=4:
-        mats.append([[blocks[4][m//2][n//2] if m%2==n%2==0 else 0
-                      for n in range(22)] for m in range(22)])
-    return mats,linear
+        return [[entry(m,n) for n in range(26)] for m in range(26)]
+    base=[-4*(lin[m//2] if m%2 else B[-1][m//2]) for m in range(26)]
+    extra=[0 if m%2 else -4*N[-1][m//2] for m in range(26)]
+    add=[[N[m//2][n//2] if m%2==n%2==0 else 0
+          for n in range(26)] for m in range(26)]
+    return [mat(False),mat(True),add],[base,extra],(4*B[-1][-1],4*N[-1][-1])
 
 
-def plans(i):
-    with open('w'+str(i)+'.z','rb') as f:
-        data = zlib.decompress(f.read())
-    for line in data.splitlines():
-        if i<4:
-            c,p,z,k,*a = map(int,line.split())
-            rect = None
-        else:
-            lo,hi,vl,vh,c,p,d,r,z,k,*a = map(int,line.split())
-            assert 0<=lo<hi<=W and -W<=vl<vh<=W
-            assert -W<=d<=W and 0<=r<=W and z==0
-            rect = (lo,hi,vl,vh,d,r)
-        assert k>=2 and z in (0,14)
-        n = (2 if i<4 else 1)*(7*(k-1)+1)
-        pts,s,t = a[:k],a[k:k+n],a[k+n:]
-        assert len(t)==len(s)==n and all(abs(x)==1 for x in s)
-        assert 0<=c<=W and 0<p<=4*W
-        yield c,p,z,pts,s,t,rect
+def plans(key):
+    stop=0
+    for line in data(key)[1:]:
+        lo,hi,c,p,h,z,m,*a=map(int,line.split())
+        assert stop==lo<hi<=W and 0<=c<=W and 0<p<=4*W
+        stop=hi
+        level(lo,h,z)
+        k=abs(m)
+        assert k>=2
+        n=7*(k-1)+1
+        pts=a[:k]
+        s,t=(a[k:k+n],a[k+n:]) if m>0 else (None,a[k:])
+        assert len(t)==n and (s is None or all(abs(x)==1 for x in s))
+        yield pts,lo,hi,c,p,h,s,t
+    assert stop==W
 
 
-def makepanels():
-    return {ab:panel(*ab) for ab in sorted({pair for i in ROWS
-            for _,_,_,pts,_,_,_ in plans(i) for pair in zip(pts,pts[1:])})}
+def makepanels(keys):
+    return {ab:panel(*ab) for ab in sorted({pair for key in keys
+            for pts,*_ in plans(key) for pair in zip(pts,pts[1:])})}
 
 
 def dot(x,y):
@@ -99,16 +95,13 @@ def dot(x,y):
 
 
 def error(forms,e):
-    mats,ell = forms
-    a,b = mats[:2]
-    # True moments have magnitude at most one.
-    total = sum(v.h*(abs(x)+abs(y)) for v,x,y in zip(e,*ell))
-    for j in range(22):
-        for k in range(22):
-            factor = abs(a[j][k])+abs(b[j][k])
-            if len(mats)==3:
-                factor += 2*abs(mats[2][j][k])
-            total += 2*factor*e[j].h*(2*S+e[k].h)//S+2
+    mats,ell,_=forms
+    a,b,extra=mats
+    total=2*sum(v.h*(abs(x)+abs(y)) for v,x,y in zip(e,*ell))
+    for j in range(26):
+        for k in range(26):
+            factor=abs(a[j][k])+abs(b[j][k])+2*abs(extra[j][k])
+            total+=2*factor*e[j].h*(2*S+e[k].h)//S+2
     return (total*D)//(L*S)+1
 
 
@@ -147,165 +140,108 @@ def matrices(forms,cols,active):
     linear = [[dot(b,v)//L for v in cols] for b in forms[1]]
     # u is the mean of k weighted by (3+s^2)/4.
     us = [(-4*v[0]-R2*v[2])/8 for v in cols]
-    return blocks,linear,[x.scaled(1) for x in us],[-v[0]//2 for v in cols]
+    return blocks,linear,[x.scaled(1) for x in us],forms[2]
 
 
-def bound(tables,idx,c,p,z,sign,prices):
-    # h denotes the base-10 charge denominator. K and the objective use D.
-    blocks,lin,weights,_ = tables
-    n = len(idx)
-    u = [weights[j] for j in idx]*2
-    v = [p*x for x in u]
-    val = -(D*p*c*c//(W**3))
-    h,half = T,T//2
-    shift = half-z*h
-    d = [0]*(2*n)
-    charge = 0
-    for i in range(2*n):
-        side = i//n
-        k = idx[i%n]
-        sg = sign[i]
-        t = prices[i]
-        ai = v[i]
-        b = (lin[side][k]+(2*c*ai)//(W*W))*sg
-        diagonal = blocks[0][k][k]-(ai*u[i]//(D*W))
-        val += b+diagonal
-        w = b+2*min(diagonal,0)
-        di = d[i]
-        for side2 in range(side+1):
-            row = blocks[side^side2][k]
-            first = side2*n
-            for j in range(first,min(i,first+n)):
-                a = row[idx[j-first]]-((ai*u[j]//W)>>64)
-                if sg!=sign[j]:
-                    a = -a
-                val += 2*a
-                # Add the two shares minus the linear budgets 2a.
-                if a>0:
-                    f = t-prices[j]
-                    x = 4*a*(half if f>=half else -half if f<=-half else f)
-                    di += x
-                    d[j] -= x
-                elif a<0:
-                    f = shift-t-prices[j] if z else 0
-                    paid = 4*a*(h if f>=h else f) if f>0 else 0
-                    x = paid-2*a*h
-                    di += x
-                    d[j] += x
-                    charge -= paid
-        d[i] = di-w*h
-    over = charge+sum(max(0,x) for x in d)
-    # One unit per rounding of each base and penalty entry.
-    return val+(2*over+h-1)//h+2*(2*n)**2+4*n+1
-
-
-def mirror(tables,idx,c,p,d,r,sign,prices,level):
-    # Both sides have the same prices and signs. Accumulate half the value.
-    blocks,lin,weights,plain = tables
-    assert lin[0]==lin[1]
-    n = len(idx)
-    u = [weights[j] for j in idx]
-    v = [plain[j] for j in idx]
-    val = 0
-    residual = [0]*n
-    half = T//2
+def mirror(tables,idx,c,p,level,sgns,prices):
+    # The two diagonal blocks match. Both halves have the same prices.
+    blocks,(lin,extra),weights,(const,plus)=tables
+    n=len(idx)
+    u=[weights[j] for j in idx]
+    den=20*W+level
+    val=0
+    residual=[0]*n
+    half=T//2
     for i,k in enumerate(idx):
-        sg = sign[i]
-        t = prices[i]
-        ai,bi = p*u[i],r*v[i]
-        b = (lin[0][k]+2*(c*ai+d*bi)//(W*W))*sg
-        row,col = blocks[0][k],blocks[1][k]
-        sub = (ai*u[i]+bi*v[i])//(W*D)
-        extra = blocks[2][k]
-        sub += (extra[k]*level)//(2000+level)
-        diag,cross = row[k]-sub,col[k]-sub
-        val += b+diag+cross
-        di = residual[i]-(b+2*min(diag,0)+2*min(cross,0))*T
+        sg=sgns[i]
+        t=prices[i]
+        ai=p*u[i]
+        b=(lin[k]+extra[k]*(20*W)//den+2*c*ai//(W*W))*sg
+        row,col,more=blocks[0][k],blocks[1][k],blocks[2][k]
+        inc=more[k]*(20*W)//den-(ai*u[i])//(W*D)
+        diag,cross=row[k]+inc,col[k]+inc
+        val+=b+diag+cross
+        di=residual[i]-(b+2*min(diag,0)+2*min(cross,0))*T
         for j in range(i):
-            m = idx[j]
-            sub = ((ai*u[j]+bi*v[j])//W)>>64
-            if level:
-                sub += (extra[m]*level)//(2000+level)
-            a,both = row[m]-sub,col[m]-sub
-            if sg!=sign[j]:
-                a,both = -a,-both
-            val += 2*(a+both)
-            gain = max(a,0)+max(both,0)
-            loss = 2*(gain-a-both)*T
-            f = t-prices[j]
-            x = 4*gain*(half if f>=half else -half if f<=-half else f)
-            di += loss+x
-            residual[j] += loss-x
-        residual[i] = di
-    over = sum(max(0,x) for x in residual)
-    constant = -(D*(p*c*c+r*d*d)//(W**3))
-    return 2*val+constant+(4*over+T-1)//T+4*(2*n)**2+4*n+1
+            m=idx[j]
+            inc=more[m]*(20*W)//den-((ai*u[j]//W)>>64)
+            a,both=row[m]+inc,col[m]+inc
+            if sg!=sgns[j]:
+                a,both=-a,-both
+            val+=2*(a+both)
+            gain=max(a,0)+max(both,0)
+            loss=2*(gain-a-both)*T
+            f=t-prices[j]
+            x=4*gain*(half if f>=half else -half if f<=-half else f)
+            di+=loss+x
+            residual[j]+=loss-x
+        residual[i]=di
+    over=sum(max(0,x) for x in residual)
+    constant=D*(const*den+plus*(20*W))//(L*den)-D*p*c*c//(W**3)
+    return 2*val+constant+(4*over+T-1)//T
 
 
-def rectangles(pieces):
-    for x,y in zip(EDGES,EDGES[1:]):
-        left,right = x*1000,y*1000
-        zones = [(-W,W)] if left<940000 else [(920000,970000),(970000,W)]
-        for a,b in zones:
-            stop = left
-            for lo,hi,vl,vh in pieces:
-                if left<=lo<=stop and hi<=right and vl<=a and b<=vh:
-                    stop = max(stop,hi)
-            assert stop==right
+def slopes(tables,idx,c,p,level,prices):
+    blocks,(lin,extra),weights,(const,plus)=tables
+    den=20*W+level
+    u=[weights[j] for j in idx]
+    val=0
+    d=[0]*len(idx)
+    for i,k in enumerate(idx):
+        ai=p*u[i]
+        t=prices[i]
+        b=lin[k]+extra[k]*(20*W)//den+2*c*ai//(W*W)
+        di=d[i]+T*b
+        row,col,more=blocks[0][k],blocks[1][k],blocks[2][k]
+        for j in range(i+1):
+            m=idx[j]
+            inc=more[m]*(20*W)//den-((ai*u[j]//W)>>64)
+            a,both=row[m]+inc,col[m]+inc
+            pos=max(a,0)+max(both,0)
+            neg=pos-a-both
+            if i==j:
+                val+=pos+neg
+                di-=2*neg*min(T,max(-T,2*t))
+            else:
+                val+=2*(pos+neg)
+                x=2*pos*min(T,max(-T,t-prices[j]))
+                y=2*neg*min(T,max(-T,t+prices[j]))
+                di-=x+y
+                d[j]+=x-y
+        d[i]=di
+    constant=D*(const*den+plus*(20*W))//(L*den)-D*p*c*c//(W**3)
+    return 2*val+constant+(2*sum(map(abs,d))+T-1)//T
 
 
-def fibre(i,panels):
-    data = list(plans(i))
-    forms_i = forms(i)
-    grids = [mesh(a[3],panels) for a in data]
-    masks = {}
+def rate(key):
+    return {"p":120, "v":60, "w":60, "z":70, "x":70, "h":45}.get(key[0],33)
+
+
+def fibre(key,panels):
+    data=list(plans(key))
+    f=forms(key)
+    grids=[mesh(a[0],panels) for a in data]
+    masks={}
     for j,(g,e) in enumerate(grids):
         for x in g:
-            masks[x] = masks.get(x,0) | (1<<j)
-    cols = sorted(masks,key=masks.get)
-    keys = {x:j for j,x in enumerate(cols)}
-    tables = matrices(forms_i,cols,[masks[x] for x in cols])
-    curves,pieces = [],[]
-    maximum = 0
-    for (g,e),(c,p,z,pts,s,t,rect) in zip(grids,data):
-        idx = [keys[x] for x in g]
-        cost = error(forms_i,e)
-        du = e[0].h+(e[2].h+1)//2+2*S*len(idx)//D+2
-        assert du < S
-        if rect is None:
-            raw = bound(tables,idx,c,p,z,s,t)
-            top = raw+cost+3*p*du*D//(W*S)+1
-            curves.append((c,p,top))
+            masks[x]=masks.get(x,0) | (1<<j)
+    cols=sorted(masks,key=masks.get)
+    keys={x:j for j,x in enumerate(cols)}
+    tables=matrices(f,cols,[masks[x] for x in cols])
+    maximum=0
+    for (g,e),(_,lo,hi,c,p,h,s,t) in zip(grids,data):
+        idx=[keys[x] for x in g]
+        cost=error(f,e)
+        h*=rate(key)
+        n=2*len(idx)
+        du=e[0].h+(e[2].h+1)//2+n*(S//D)+2
+        assert du<S
+        if s is None:
+            raw=slopes(tables,idx,c,p,h,t)
         else:
-            lo,hi,vl,vh,d,r = rect
-            level = next(h for x,y,h in zip(EDGES,EDGES[1:],LEVELS)
-                         if x*1000<=lo<hi<=y*1000)
-            raw = mirror(tables,idx,c,p,d,r,s,t,level)
-            top = raw+cost+(3*p+5*r)*du*D//(W*S)+1
-            debit = p*max(abs(lo-c),abs(hi-c))**2+r*max(abs(vl-d),abs(vh-d))**2
-            total = (top*W**3+D*debit)*10**12
-            cap = -(-total//(D*W**3))
-            maximum = max(maximum,cap)
-            pieces.append(rect[:4])
-    if i>=4:
-        rectangles(pieces)
-        return maximum
-    def covers(cap):
-        stop = 0
-        for c,p,v in curves:
-            gain = cap*D-v*10**12
-            if gain>=0:
-                radius = isqrt(gain*W**3//(p*10**12*D))
-                if c-radius <= stop:
-                    stop = max(stop,c+radius)
-        return stop>=W
-    l,r = 0,10**13
-    assert covers(r)
-    while r-l>1:
-        mid = (l+r)//2
-        if covers(mid):
-            r = mid
-        else:
-            l = mid
-    assert covers(r)
-    return r
+            raw=mirror(tables,idx,c,p,h,s,t)
+        top=raw+4*n*n+4*n+2+cost+3*p*du*D//(W*S)+1
+        debit=p*max(abs(lo-c),abs(hi-c))**2
+        total=(top*W**3+D*debit)*10**12
+        maximum=max(maximum,-(-total//(D*W**3)))
+    return maximum
