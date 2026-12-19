@@ -1,0 +1,553 @@
+\documentclass[10pt,a4paper,reqno]{amsart}
+
+\usepackage[top=18.5mm,bottom=18.5mm,left=20mm,right=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+\usepackage{amsaddr}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+
+\hypersetup{
+  pdftitle={Four Row Types in Rota's Basis Conjecture: Rank-Four-Multiple Cores, Odd-Rank Regimes, and Universal Two-Fold Decompositions},
+  pdfauthor={Tom\'as Correia},
+  pdfkeywords={Rota's basis conjecture, matroid theory, rainbow bases, matroid partition, symmetric basis exchange, four row types}
+}
+
+\title[Four Row Types in Rota's Basis Conjecture]{Four Row Types in Rota's Basis Conjecture: Rank-Four-Multiple Cores, Odd-Rank Regimes, and Universal Two-Fold Decompositions}
+
+\author{Tom\'as Correia}
+\address{Independent researcher, Delft, The Netherlands\enspace\textperiodcentered\enspace \href{https://www.tomdco.com}{www.tomdco.com}\enspace\textperiodcentered\enspace ORCID: \href{https://orcid.org/0009-0002-4052-4142}{0009-0002-4052-4142}}
+\email{research@tomdco.com}
+
+\date{19 December 2026}
+
+\subjclass[2020]{Primary 05B35; Secondary 05C70, 05A17}
+\keywords{Rota's basis conjecture, matroid theory, rainbow bases, matroid partition, symmetric basis exchange, four row types}
+
+\thanks{\textbf{AI-assistance and verification disclosure:} AI mathematical reasoning tools assisted with proof development, independent adversarial auditing, exposition, and exact verification scripting. Every theorem, lemma, and obstruction in this paper is proved completely and analytically without computer assistance for arbitrary finite matroids. An accompanying standalone zero-float, zero-solver Python~3.10+ suite (\texttt{bash verify/replay.sh}, including an independent clean-room matroid-oracle verifier across binary, graphic, parallel, $R_{10}$, and non-representable V\'amos extensions) tests all constructive branches, exact arithmetic censuses through rank~$60$, rank-$5$ exchanges, double-factorial probability bounds, and structural counterexamples. Independent human specialist peer review and formalization in a proof assistant remain pending, and the author takes full responsibility for the mathematical content.}
+
+\begin{document}
+
+\begin{abstract}
+Rota's 1989 basis conjecture asks whether $n$ bases of a rank-$n$ matroid can be arranged as the rows of an $n \times n$ matrix whose columns are all bases. Recent work settled arbitrary matroids with at most three row types (up to parallelism). We develop a self-contained, computer-free matroid-partition framework for four row types of multiplicities $p \ge q_0 \ge u \ge t > 0$ summing to $n$ in arbitrary finite matroids (allowing parallel elements and non-representability). Dominant profiles ($2p \ge n$) reduce recursively to smaller ranks; calling $2p < n$ a \emph{core}, we prove four theorems: (1) every core of rank $n = 4m \ge 8$ (all parities), every all-even profile, and every balanced $(m, m, m, m)$ ($m \ge 2$) satisfy Rota's conjecture; (2) at even rank $2r$, every core with $p \ge u + t$ succeeds except possibly odd-$r$ $(r - 1, r - 1, 1, 1)$ (reducing to width-$3$ rank-$6$, resolved whenever a proper tight set exists via a new rank-$5$ proof), while nested-group and three-group constructions close $98.0\%$ of even-rank cores through rank~$60$; (3) at odd rank $2r + 1$, integral-flow selection, grouping, and probabilistic circuit confinement resolve $p > u + t$ with $t + 1 + (r \bmod 2) \le u \le \floor{r/2}$, infinite $u = t$ families, and $(2k, 2k - 1, 1, 1)$ ($k \ge 2$); and (4) doubling every row decomposes every four-type profile into $2n$ rainbow bases, paired with a scaled three-type classification and exact obstructions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+Rota's basis conjecture (1989; see~\cite{HuangRota1994}) asserts that if $B_1, \dots, B_n$ are $n$ bases of a rank-$n$ matroid $M$ (where repeated elements across distinct rows are treated as distinct parallel occurrences), then their disjoint union can be arranged into an $n \times n$ matrix whose $i$-th row is $B_i$ and whose $n$ columns are all bases of $M$; equivalently, the multiset union partitions into $n$ pairwise disjoint \emph{rainbow} (transversal) bases.
+
+Despite three decades of study, the conjecture remains wide open in full generality. Known positive classes include strongly base-orderable matroids~\cite{Wild1994} (which cover all $M(K_4)$-minor-free binary matroids, including series-parallel and outerplanar graphs), paving matroids~\cite{GeelenHumphries2006}, characteristic-zero representable matroids of even rank $n = p \pm 1$ for odd primes $p$~\cite{HuangRota1994,Glynn2010} (recently extended to all regular matroids of rank up to $121$~\cite{Ercan2026}), and small fixed ranks $n \le 3$~\cite{Chan1995}, $n = 4$~\cite{Cheung2012,KSS2022}, and $n = 5$~\cite{Uyar2026}. On the universal packing frontier for arbitrary rank-$n$ matroids, progress moved from $\ceil{\sqrt{n - 1}}$~\cite{GeelenWebb2007} and $\floor{n/(6\ceil{\log n})}$~\cite{DongGeelen2019} to $(1/2 - o(1))n$~\cite{BKPS2020}, $n - o(n)$ near-bases~\cite{Pokrovskiy2020}, and $(1 - o(1))n$ full rainbow bases~\cite{MontgomerySauermann2025}.
+
+A natural structural axis classifies inputs by the number of distinct \emph{row types}, where a row type is a basis modulo replacing its entries by their parallel classes (ignoring order). Two row types follow classically from matroid partition and regular bipartite matching. Recently, Yan-cheng Lin~\cite{Lin2026Three} settled the conjecture completely for arbitrary matroids with at most three row types, introducing last-type contraction testing, nested column pairs, dominant-type reduction, and three- and six-column excess blocks. For four row types, no general one-copy theorem covering arbitrary matroids (or even all binary or graphic matroids across all ranks) was previously known, while general $k$-fold repetition thresholds stood at $k \ge 2n^5$ for arbitrary matroids~\cite{Lin2026Rep} and $k \ge \ceil{n/2}$ in characteristic zero~\cite{Ercan2026}.
+
+Throughout this paper, let $M$ be an arbitrary finite matroid (possibly non-representable and allowing parallel elements) of rank $n$, and let four basis types $A, B, C, D$ occur with positive integer multiplicities summing to $n$, sorted in descending order as $p \ge q_0 \ge u \ge t > 0$. Call a profile a \emph{core} if $2p < n$. As shown in Section~\ref{sec:prelim}, every dominant profile ($2p \ge n$) reduces inductively via symmetric exchange to two strictly smaller-rank instances (one with at most three types and one replacing $p$ by $2p - n$). Hence every theorem below extends automatically to all profiles whose dominant-reduction descent reaches a covered core or at most three types.
+
+\begin{theorem}[All cores of rank divisible by four, all even multiplicities, and balanced squares]\label{thm:div4}
+Let $M$ be an arbitrary finite matroid of rank $n$ with four basis types of positive multiplicities $p \ge q_0 \ge u \ge t > 0$ summing to $n$. Rota's basis conjecture holds in each of the following cases:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $n = 4m \ge 8$ and $2p < n$ \textup{(}every core of rank divisible by four, across all-even, mixed, and all-odd parities\textup{)};
+  \item $p, q_0, u, t$ are all even \textup{(}arbitrary ratios, dominant or core, in every even rank $n = 2N$\textup{)};
+  \item $p = q_0 = u = t = m \ge 2$ \textup{(}all balanced profiles, including every odd $m \ge 3$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Even rank $2N$: pure intersections, nested groups, and odd-$d$ three-group theorem]\label{thm:even}
+Let $M$ be an arbitrary finite matroid of even rank $n = 2N$ with a four-type core profile $p \ge q_0 \ge u \ge t > 0$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $p \ge u + t$, then Rota's basis conjecture holds except possibly when $N$ is odd and $(p, q_0, u, t) = (N - 1, N - 1, 1, 1)$. Moreover, this sole exception reduces to the width-$3$, rank-$6$ equal-quota problem on three bases, which succeeds whenever those three bases admit a proper tight set \textup{(}in particular, whenever they share a parallel class\textup{)}.
+  \item Rota's basis conjecture holds whenever some naming $(a, b, c, d)$ of the four multiplicities satisfies either of the two even-$d$ nested-group criteria of Section~\ref{sec:even-d} \textup{(}$2a \le N$, $a \ge b$, $0 < d < 2b$, $d$ even; or $3a \le 2N$, $a \ge b > d > 0$, $d$ even, with $2b \le N$ if $N \equiv 2 \pmod 3$ and $b = d + 1$\textup{)}, or the odd-$d$ three-group interval-rounding criterion~\eqref{eq:three-group-int} of Section~\ref{sec:three-group} \textup{(}which covers infinite all-odd families at $n \equiv 2 \pmod 4$, such as $(11j, 9j, 11j, 3j)$ for every odd $j \ge 1$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Odd rank $2N + 1$: singleton selection, grouping, and probabilistic $(2k, 2k - 1, 1, 1)$]\label{thm:odd}
+Let $M$ be an arbitrary finite matroid of odd rank $n = 2N + 1$ with a four-type core profile $p \ge q_0 \ge u \ge t > 0$. Rota's basis conjecture holds in each of the following cases:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $p > u + t$ and $t + 1 + (N \bmod 2) \le u \le \floor{N/2}$ \textup{(}covering both one-odd and three-odd parities\textup{)};
+  \item some naming $(a, t', c, u')$ with $t' \le u'$, $t' + u' < a \le N$, and $t' + u' \le N - t' - u' + 1$ satisfies the small-type grouping criterion~\eqref{eq:grouping} of Section~\ref{sec:odd-grouping} \textup{(}allowing $u' = t'$, e.g., $(5j - 3, 5j - 4, 3, 3)$ at $n = 10j - 1$ for all $j \ge 3$\textup{)};
+  \item $(p, q_0, u, t) = (2k, 2k - 1, 1, 1)$ for every integer $k \ge 2$ \textup{(}rank $n = 4k + 1 \ge 9$\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal two-fold decomposition, scaled three-type classification, and structural barriers]\label{thm:companion}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{(Universal two-fold four-type theorem.)} For every finite matroid $M$ of arbitrary rank $n \ge 1$ \textup{(}even or odd\textup{)} and every four-type multiplicity profile $(a, b, c, d)$ summing to $n$, doubling every row \textup{(}$2a, 2b, 2c, 2d$ rows of the four types\textup{)} always decomposes into $2n$ rainbow bases.
+  \item \emph{(Scaled three-type classification.)} For width $L$, integer scale $\lambda \ge 1$, rank $r = \lambda L$, and three basis types with positive degrees $u + v + w = L$, a decomposition into $L$ bases taking $\lambda u, \lambda v, \lambda w$ labels from the three types exists in every finite matroid except possibly when $\lambda > 1$ and $(u, v, w)$ is a permutation of $(1, 1, 2j + 1)$ \textup{(}$j \ge 0$\textup{)}. In particular, all equal odd degrees $(m, m, m)$ with $m \ge 2$ succeed at every integer scale $\lambda \ge 1$.
+  \item \emph{(Exact structural obstructions.)} Three explicit matroids isolate why naive local shortcuts fail: \textup{(i)} three rational bases in rank~$6$ where fixing one valid balanced column whose complement splits into two bases leaves $0/216$ balanced completions; \textup{(ii)} three binary bases in rank~$4$ forming four valid pair-union bases whose intersections fail the last-type contraction test ($4 < 6$); and \textup{(iii)} a rank-$9$ uniform-restriction matroid where every $9$-subset of $B + D$ is independent yet one balanced grouping fails the contraction test ($5 < 6$).
+\end{enumerate}
+\end{theorem}
+
+Through rank~$60$, Theorems~\ref{thm:div4}--\ref{thm:odd} resolve $6{,}309 / 6{,}440$ ($98.0\%$) of all even-rank non-dominant cores ($903/903$ all-even, $4{,}458/4{,}508$ mixed-parity, $948/1{,}029$ all-odd) and $3{,}966 / 6{,}360$ ($62.4\%$) of all odd-rank cores ($1{,}920/3{,}077$ one-odd, $2{,}046/3{,}283$ three-odd), with the first remaining core above rank~$5$ being $(2, 2, 1, 1)$ at rank~$6$ and zero misses at ranks~$8$ and~$12$.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:prelim} establishes the tagged-label model, Edmonds matroid partition, the Filling Lemma, and dominant-type reduction. Section~\ref{sec:scaled3} proves Theorem~\ref{thm:companion}(b). Section~\ref{sec:rank6} proves the self-contained rank-$5$ balanced three-basis theorem, the rank-$6$ tight-set lemma, and the rational obstruction of Theorem~\ref{thm:companion}(c)(i). Sections~\ref{sec:even-div4}, \ref{sec:even-d}, and~\ref{sec:three-group} prove Theorems~\ref{thm:div4}, \ref{thm:even}, and~\ref{thm:companion}(a). Sections~\ref{sec:odd-sel} and~\ref{sec:prob} prove Theorem~\ref{thm:odd}(a)--(b) and Theorem~\ref{thm:odd}(c), respectively. Section~\ref{sec:barriers} proves the remaining obstructions in Theorem~\ref{thm:companion}(c) and characterizes the exact arithmetic boundary, and Section~\ref{sec:repro} summarizes the standalone zero-float verification suite.
+
+\section{Preliminaries: tagged arrays, matroid partition, and reduction}\label{sec:prelim}
+
+Restrict $M$ to the union of its input bases. Tag each element by its row type so that distinct types have disjoint label sets; define the rank $r(S)$ of any set of tagged labels as the rank of its underlying element set in $M$. Thus distinct tags of parallel elements remain parallel in the tagged matroid, and no basis contains two tags of the same parallel class. Write $r$ for the total rank of $M$. For any test set $T$, write
+\[
+  q := r - r(T), \qquad \rho(S) := r(S \cup T) - r(T).
+\]
+We say that a family $\{S_i\}$ has \emph{bound $h$} if $\sum_i \rho(S_i) \ge h q$ for every test set $T$ (including $T$ outside the types already placed). By the matroid rank axioms, $\rho$ is nonnegative, monotone, submodular, and has unit increments $\rho(S \cup \{x\}) - \rho(S) \in \{0, 1\}$. Write $X + Y$ for the disjoint union of tagged sets $X$ and $Y$.
+
+\begin{lemma}[Regular bipartite decomposition]\label{lem:matching}
+Every $d$-regular bipartite multigraph ($d \ge 1$) has equally many vertices on each side and decomposes into $d$ perfect matchings. More generally, if every left vertex has degree $d$ and every right vertex has degree a multiple of $d$, then splitting each right vertex into clones of degree $d$ partitions the edges into $d$ rounds using each left vertex once and each right vertex its degree divided by $d$ times.
+\end{lemma}
+
+\begin{proof}
+Counting edges gives equal side sizes and $|N(U)| \ge |U|$ for every left subset $U$. A maximum matching missing a left vertex would reach fewer right vertices than left vertices along alternating paths unless an augmenting path existed, contradicting maximality. Removing a perfect matching reduces $d$ by $1$ and induction finishes.
+\end{proof}
+
+In a width-$W$ problem of rank $r = \lambda W$, a type of degree $a$ must supply each of its $r$ labels $a$ times overall, with exact quota $\widehat{a} := ra/W = \lambda a$ distinct labels per column, where degrees sum to $W$ and all quotas are integers. The ordinary Rota square has $W = r = n$ ($\lambda = 1$); the $k$-fold square has $r = n$, $W = kn$ ($\lambda = 1/k$), and degrees $k$ times the row multiplicities. Finding $W$ basis columns meeting these counts is equivalent to constructing the desired rainbow basis decomposition: for a type of degree $a$, the bipartite incidence graph between the $W$ columns (degree $\widehat{a}$) and the $r$ labels (degree $a = (W/r)\widehat{a}$) decomposes by Lemma~\ref{lem:matching} into $\widehat{a}$ rows (each using every label $W/r$ times, i.e., $k$ times in a $k$-fold square), after which parallel representatives are restored in each row.
+
+\begin{lemma}[Edmonds matroid partition and Filling Lemma]\label{lem:filling}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{(Partition.)} A finite set $F$ with matroid rank functions $r_1, \dots, r_L$ partitions into independent parts $I_i$ in the respective matroids if and only if $\sum_{i=1}^L r_i(Y) \ge |Y|$ for all $Y \subseteq F$.
+  \item \emph{(Filling.)} Independent prefixes $D_1, \dots, D_L$ disjoint in tags from a basis $X$, with total remaining space $\sum_{i=1}^L (r - |D_i|) = cr$, can be completed to $L$ bases using each label of $X$ exactly $c$ times if and only if
+  \begin{equation}\label{eq:filling}
+    \sum_{i=1}^L \rho(D_i) \ge (L - c) q \qquad (\forall T \subseteq X).
+  \end{equation}
+  Whenever $\sum_i |D_i| = (L - c)r$, bound $L - c$ automatically forces independence of every $D_i$ \textup{(}testing $T = \emptyset$\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Necessity is immediate by restriction. For sufficiency induct on $|F|$ (base $F = \emptyset$). If some nonempty proper $U \subsetneq F$ is tight ($\sum_i r_i(U) = |U|$), partition $U$ by induction (so each part spans $U$ in its matroid) and partition $F \setminus U$ in the contracted matroids $M_i / U$, where $\sum_i r_{M_i / U}(Y) = \sum_i (r_i(Y \cup U) - r_i(U)) \ge |Y \cup U| - |U| = |Y|$; combining corresponding parts yields independent sets by contraction. Otherwise every nonempty proper subset has slack at least $1$; pick $e \in F$, choose $i$ with $r_i(\{e\}) = 1$ (exists by testing $\{e\}$), contract $e$ in $M_i$ and delete $e$ elsewhere (dropping the rank sum on every nonempty subset of $F \setminus \{e\}$ by at most $1$), induct, and insert $e$ into part $i$.
+
+\emph{(b)} For $c = 0$ the claim is trivial. For $c > 0$, apply~(a) to $c$ parallel copies of $X$ under the contracted matroids $M_i / D_i$. A subset projecting onto $T \subseteq X$ has size at most $c |T|$ (attained by taking all $c$ copies of $T$) and rank sum $\sum_i (r(T \cup D_i) - |D_i|) = \sum_i (|T| + \rho(D_i) - |D_i|) = L|T| + \sum_i \rho(D_i) - (L - c)r$. Since $q = r - |T|$, this is at least $c|T|$ for all $T \subseteq X$ precisely when~\eqref{eq:filling} holds; total size forces every column to reach rank $r$.
+\end{proof}
+
+We collect four immediate consequences used throughout:
+\begin{itemize}
+  \item \emph{Basis usage and chains:} Subsets of a single basis $Q$ using each label $h$ times have bound $h$ (count the uses of a basis of $M / T$ selected from $Q$). Adding one extra use on each set of a nested chain $S_1 \subseteq \dots \subseteq S_m \subseteq Q$ raises the bound to $hq + \sum_j \rho(S_j)$ (extend a projected independent set greedily through the chain, smallest first). In particular, two row types always succeed at every integral quota by taking consecutive cyclic segments on one basis and applying~\eqref{eq:filling}.
+  \item \emph{Frequency layers:} For any family $\{S_i\}$, $\sum_i \rho(S_i) \ge \sum_{t \ge 1} \rho(L_t)$, where $L_t$ is the set of labels appearing at least $t$ times. Indeed, replacing any incomparable pair $(S_i, S_j)$ by $(S_i \cup S_j, S_i \cap S_j)$ preserves multiplicities, cannot increase $\sum \rho(S_i)$ by submodularity, and strictly increases $\sum |S_i|^2$, terminating at the nested frequency layers.
+  \item \emph{Multiple symmetric exchange:} For any partition $U + V$ of a basis and any other basis $P$, there is a partition $P = P_U + P_V$ such that $V + P_U$ and $U + P_V$ are bases: on $Y \subseteq P$, submodularity gives $r_{M/V}(Y) + r_{M/U}(Y) \ge r(Y) = |Y|$, so Lemma~\ref{lem:filling}(a) applies.
+  \item \emph{Dominant-type reduction:} If the largest degree $b$ satisfies $b \ge W/2$ and $s := W - b > 0$, split its basis into $U + V$ with $|U| = \lambda s$, $|V| = \lambda b$, and split every other basis $P = P_U + P_V$ by multiple symmetric exchange. Solve on the $P_U$ in $M/V$ at width $s$ (other degrees unchanged) and on the $P_V$ in $M/U$ at width $b$ (same other degrees plus degree $b - s$ on $V$, discarding zero degrees). Appending $V$ to every column of the first solution and $U$ to every column of the second gives a valid width-$W$ solution with strictly smaller recursive ranks and unchanged scale $\lambda = r/W$.
+\end{itemize}
+
+\section{Scaled three-type classification: proof of Theorem~\ref{thm:companion}(b)}\label{sec:scaled3}
+
+Following Lin~\cite[Sections~2, 3, and~5]{Lin2026Three}, we extend the three-type construction to arbitrary integer scale $\lambda \ge 1$ and classify all remaining triples.
+
+\begin{lemma}[Scaled paired three-type placement]\label{lem:scaled3}
+Let $L = u + v + w = 2k + e$ ($e \in \{0, 1\}$), $r = \lambda L$ with integer $\lambda \ge 1$ \textup{(}or $\lambda = 1/2$ when all quotas $\widehat{x} := \lambda x$ are integral\textup{)}, and let $P, Q, X$ be bases of degrees $u, v, w$. If $u \le w \le k$, with strict inequality $u < w$ when $e = 1$, then $P$ and $Q$ can be placed into $L$ prefixes of quotas $(\widehat{u}, \widehat{v})$ having bound $u + v$ \textup{(}for all test sets $T$\textup{)}, and hence $X$ completes the array via~\eqref{eq:filling}.
+\end{lemma}
+
+\begin{proof}
+If $e = 1$, reserve $V_0 = B_0 + S_0 \subseteq Q$ with $|B_0| = \widehat{v}$ and $|S_0| = \widehat{w}$; if $e = 0$, take $V_0 = B_0 = S_0 = \emptyset$ and omit the extra column. Form $k$ nested pairs $I_i \subseteq V_i \subseteq Q$ of sizes $r - 2\widehat{w}$ and $r - 2\widehat{u}$, giving each label $z \in Q$ frequencies
+\[
+  f_I(z) := k - w + 1_{S_0}(z), \qquad f_V(z) := k + e - u - 1_{V_0}(z).
+\]
+One checks $0 \le f_I(z) \le f_V(z) \le k$ everywhere (on $S_0$ when $e = 1$, $f_V - f_I = w - u - 1 \ge 0$). Assigning each label $k$ tickets across categories inner ($f_I$), outer-only ($f_V - f_I$), and neither ($k - f_V$) yields category totals divisible by $k$, so Lemma~\ref{lem:matching} distributes them across the $k$ pairs with the exact required sizes.
+
+Including $V_0$ when $e = 1$, the outer family uses each label of $Q$ uniformly $k + e - u$ times;~\eqref{eq:filling} completes it with $P$ (degree $u$) to bases $V_i + H_i$ (and $V_0 + H_0$ if $e = 1$). From each ordinary pair form two prefixes sharing $I_i$ and dividing $V_i \setminus I_i$ and $H_i$ into equal halves; the singleton prefix (if $e = 1$) is $B_0 + H_0$. Each $Q$-label occurs $f_I + f_V + 1_{B_0} = v$ times and quotas are $(\widehat{u}, \widehat{v})$. For any test set $T$, each ordinary pair contributes at least $q + \rho(I_i)$ by submodularity; summing over the $k$ pairs gives at least $kq + (k - w)q + \rho(S_0)$ (since $f_I = k - w + 1_{S_0}$), and when $e = 1$ the singleton contributes $\rho(B_0 + H_0) \ge q - \rho(S_0)$. Thus the prefix family has bound $2k + e - w = u + v$, and~\eqref{eq:filling} fills $X$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:companion}(b)]
+First consider equal degrees $u = v = w = m \ge 2$ at any integer scale $\lambda \ge 1$ ($r = 3\lambda m$). Partition $Q = Q_0 + Q_1 + Q_2$ into three equal sets of size $\lambda m$ (indices mod~$3$) and put $\Delta := \sum_i \rho(Q_i) - q \ge 0$. Complete the three complements $Q \setminus Q_i$ by a partition $P_0 + P_1 + P_2$ of $P$ via~\eqref{eq:filling}. The three prefixes $P_i + Q_{i+1}$ use each label of $P$ and $Q$ once and satisfy
+\[
+  \sum_{i=0}^2 \rho(P_i + Q_{i+1}) \ge \sum_{i=0}^2 (q - \rho(Q_{i+2})) = 2q - \Delta.
+\]
+Separately complete $Q_0, Q_1, Q_2$ with subsets $H_0, H_1, H_2 \subseteq P$ using each label of $P$ twice via~\eqref{eq:filling}, so the complements $P'_i := P \setminus H_i$ partition $P$. The six prefixes $Q_i + P'_j$ ($i \neq j$) use each label of $P$ and $Q$ twice; for each $i$, the two prefixes sharing $Q_i$ have union $Q_i + H_i$ (a basis), so submodularity gives
+\[
+  \sum_{i=0}^2 \sum_{j \neq i} \rho(Q_i + P'_j) \ge \sum_{i=0}^2 (q + \rho(Q_i)) = 4q + \Delta.
+\]
+Combining $\floor{m/2} \ge 1$ copies of the six-column block with one copy of the three-column block if $m$ is odd (always with the same $Q_i$) produces $3m$ prefixes of quotas $(\lambda m, \lambda m)$ and total projected rank at least $2mq$ (even at $m = 3$, since $(4q + \Delta) + (2q - \Delta) = 6q$). Filling $X$ via~\eqref{eq:filling} resolves every $m \ge 2$.
+
+Now classify arbitrary positive triples $(u, v, w)$ summing to $L$. If $L$ is even, put the largest degree in the middle and order the other two increasingly, applying Lemma~\ref{lem:scaled3}. If $L = 2k + 1$ is odd and $\max(u, v, w) \le k$, Lemma~\ref{lem:scaled3} applies whenever the three degrees are not all equal; equality with $m \ge 2$ is handled above. If $\max(u, v, w) > k$ and the two smaller degrees differ, put the maximum in the middle and apply Lemma~\ref{lem:scaled3}. If the two smaller degrees are equal to $j$, dominant-type reduction produces a two-type subproblem and reduces the largest degree by $2j$ while keeping the other two equal to $j$; iterating terminates either at unequal degrees (handled by Lemma~\ref{lem:scaled3}), at $(j, j, j)$ (handled for $j \ge 2$), or at $(1, 1, 1)$ when $j = 1$ and the largest degree was initially odd. For $\lambda = 1$, $(1, 1, 1)$ is Chan's rank-$3$ theorem~\cite{Chan1995} (self-contained proof: split $P + Q$ into $(2, 1)$ and $(1, 2)$ bases $H + p, H' + z$ and test prefixes $H, H', \{p, z\}$; failure forces $p, z$ projected parallel so they exchange; repeated two-swap transitivity forces every mixed triple independent, whence $|T| = 2$ succeeds immediately and at $|T| = 1$ each singleton forbids at most one of the six matchings between $P$ and $Q$). Hence only permutations of $(1, 1, 2j + 1)$ with $\lambda > 1$ can fail.
+\end{proof}
+
+\section{Rank-five balanced three-basis theorem and rank-six tight sets}\label{sec:rank6}
+
+We now prove the tight-set lemma for width~$3$ and rank~$6$ needed in Theorem~\ref{thm:even}(a), together with a self-contained proof of the rank-$5$ balanced three-basis partition and the rational obstruction of Theorem~\ref{thm:companion}(c)(i). Call a subset $Y$ \emph{tight} for three labelled bases $A, B, C$ if $0 < r(Y) < r$ and each basis contains exactly $r(Y)$ labels in $Y$ (equivalently, its closure is a proper flat spanned by a subset of each basis).
+
+\begin{lemma}[Balanced three-basis partition in ranks $1 \le s \le 5$ and rank-$6$ tight-set lemma]\label{lem:rank6-tight}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every rank $1 \le s \le 5$ and every three bases $A, B, C$ of a rank-$s$ matroid, $A + B + C$ partitions into three bases each containing $\floor{s/3}$ or $\ceil{s/3}$ labels from each of $A, B, C$.
+  \item If three bases $A, B, C$ of a rank-$6$ matroid admit a proper tight set $Y$, then $A + B + C$ partitions into three bases taking exactly two labels from each of $A, B, C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Rank~$1$ keeps the input bases. For rank~$2$, split $A + B$ into two $(1, 1)$ bases and exchange one element of $C$ into one of them, yielding three distinct pairs. Rank~$3$ is proved in Section~\ref{sec:scaled3}. For rank~$4$, split $A + B$ into two $(2, 2, 0)$ bases, exchange one element of each colour from the first with two elements of $C$ to obtain counts $(1, 1, 2), (1, 1, 2), (2, 2, 0)$, and exchange a $C$-element from one $(1, 1, 2)$ basis into the $(2, 2, 0)$ basis to yield $(1, 1, 2), (2, 1, 1), (1, 2, 1)$ up to permuting $A, B$.
+
+For rank~$5$, split $A + B$ by symmetric exchange into $(3, 2, 0)$ and $(2, 3, 0)$ bases, then exchange one $A$-element from $(3, 2, 0)$ with a $C$-element of $(0, 0, 5)$, keeping the resulting $(2, 2, 1)$ basis. The remaining two bases consist of two $A$-labels with three $B$-labels, and one $A$-label with four $C$-labels. Write $U, V, Z$ for the remaining sets of $A$-, $B$-, and $C$-labels ($|U| = 3$, $|V| = 3$, $|Z| = 4$). For any pair $K \subset Z$, apply symmetric exchange in the two remaining bases to swap $K$ out of $(1, 0, 4)$ for a pair $P$ from $(2, 3, 0)$. If $P$ contains at most one $A$-label, the resulting two bases have counts $(1, 2, 2)$ and $(2, 1, 2)$ in some order, finishing the proof. Otherwise $P$ consists of both $A$-labels of $(2, 3, 0)$, so the two resulting bases are $V + K$ and $U + (Z \setminus K)$. Because this holds for every $2$-subset $K \subset Z$, failure implies that
+\[
+  U + K \quad\text{and}\quad V + K \quad\text{are bases for every } 2\text{-subset } K \subset Z.
+\]
+We now obtain a balanced split directly from this property. For each $i \in U$ and $j \in V$, let $\cF_{ij}$ be the family of pairs $K \subset Z$ such that $(U \setminus \{i\}) + \{j\} + K$ is a basis, and $\cG_{ij}$ the family of pairs $K \subset Z$ such that $(V \setminus \{j\}) + \{i\} + K$ is a basis. In $M / K$, $U$ and $V$ are bases, so for every $i \in U$ there exists $j \in V$ such that $(U \setminus \{i\}) + \{j\}$ and $(V \setminus \{j\}) + \{i\}$ are both bases of $M / K$ (hence $K \in \cF_{ij} \cap \cG_{ij}$); by symmetry, for every $j \in V$ and $K \subset Z$ there exists $i \in U$ with $K \in \cF_{ij} \cap \cG_{ij}$.
+
+Suppose no complementary pair exists, i.e., for all $i \in U, j \in V$ and all $K \in \cF_{ij}$, we have $Z \setminus K \notin \cG_{ij}$. First, if some $j \in V$ lay in $\cl(U)$, then any mutual exchange pair $(i, j)$ would make $(U \setminus \{i\}) + \{j\}$ independent of size $3$, hence spanning $U$, forcing $\cF_{ij}$ to contain all six pairs of $Z$ and contradicting complementarity since $\cG_{ij} \neq \emptyset$. Thus $j \notin \cl(U)$ for all $j \in V$, and symmetrically $i \notin \cl(V)$ for all $i \in U$. Next, in $M / (U \setminus \{i\})$, the rank of $Z$ is $3$: it is at least $2$ (since every pair $K$ extends $U$), and if it were $2$ then every pair of $Z$ would span $Z$ modulo $U \setminus \{i\}$, again forcing any nonempty $\cF_{ij}$ to equal all six pairs. Symmetrically $r_{M / (V \setminus \{j\})}(Z) = 3$.
+
+Therefore, the restrictions $N_1 := (M / ((U \setminus \{i\}) + \{j\}))|_Z$ and $N_2 := (M / ((V \setminus \{j\}) + \{i\}))|_Z$ both have rank $2$: since $r(U \setminus \{i\} + Z) = 5$ and $j \notin \cl(U)$, contracting $j$ from $M / (U \setminus \{i\})$ yields a rank-$2$ matroid spanned by $Z$, and symmetrically for $N_2$. Moreover, each $N_1, N_2$ has at most one loop (every pair of $Z$ was independent in $M / (U \setminus \{i\})$, so contracting $j$ can create at most one loop in $Z$). The bases of $N_1$ and $N_2$ are precisely $\cF_{ij}$ and $\cG_{ij}$. By Lemma~\ref{lem:filling}(a), $Z$ fails to partition into a basis of $N_1$ and a basis of $N_2$ if and only if some subset $Y \subseteq Z$ satisfies $r_{N_1}(Y) + r_{N_2}(Y) < |Y|$. Since $|Z| = 4$ and $r_{N_1}(Z) = r_{N_2}(Z) = 2$, while every pair and triple has rank at least $1$ in each $N_t$, the only possible failure witnesses are:
+\begin{itemize}
+  \item a singleton $z \in Z$ that is a loop in both $N_1$ and $N_2$ (forcing all $K \in \cF_{ij} \cup \cG_{ij}$ to avoid $z$); or
+  \item a triple $Z \setminus \{z\}$ having rank $1$ in both $N_1$ and $N_2$ (forcing all $K \in \cF_{ij} \cup \cG_{ij}$ to contain $z$).
+\end{itemize}
+For fixed $i \in U$, any singleton witness $z$ is a loop in $N_2$, meaning $z \in \cl(V + \{i\})$, so $z$ is parallel to $i$ in $M / V$; because all pairs of $Z$ are independent in $M / V$, at most one $z \in Z$ can be parallel to $i$ in $M / V$, so the singleton witness is independent of $j$. Similarly, any triple witness $Z \setminus \{z\}$ has rank $1$ in $N_1$, hence rank $2$ in $M / (U \setminus \{i\})$; two distinct triples of rank $2$ in $M / (U \setminus \{i\})$ would intersect in an independent pair spanning both triples, contradicting $r_{M / (U \setminus \{i\})}(Z) = 3$, so the triple witness is also independent of $j$. By symmetry, both witnesses are independent of $i$ for fixed $j$.
+
+Now fix $i \in U$ and assign each $j \in V$ a witness. Because every one of the six pairs $K \subset Z$ appears in $\cF_{ij} \cap \cG_{ij}$ for some $j \in V$, both witness types must occur as $j$ varies, and their distinguished labels must coincide (otherwise a pair containing the singleton label and avoiding the triple's omitted label would be forbidden for every $j$). The same holds for every fixed $j \in V$, forcing a single label $z \in Z$ to serve as the distinguished label across all $(i, j) \in U \times V$. Consequently $H := Z \setminus \{z\}$ has rank $2$ in $M / (U \setminus \{i\})$ for every $i \in U$. Pick any pair $K \subset H$ and let $w$ be the third element of $H$. Then $w \in \cl(K + (U \setminus \{i\}))$ for every $i \in U$. Inside the basis $K + U$, submodularity implies $\bigcap_{i \in U} \cl(K + (U \setminus \{i\})) = \cl(K)$, so $w \in \cl(K)$, contradicting independence of $Z$. This completes the rank-$5$ proof.
+
+\emph{(b)} Split $M$ at the tight set $Y$ (of rank $s \in \{1, 2, 3, 4, 5\}$) into the restriction $M|_Y$ (rank $s$) and contraction $M/Y$ (rank $6 - s$). Applying~(a) to the induced triples of bases on both sides: for $s = 3$, the $(1, 1, 1)$ bases combine directly into three $(2, 2, 2)$ bases; for $(s, 6 - s) \in \{(1, 5), (5, 1), (2, 4), (4, 2)\}$, each side's three bases have counts that are the three cyclic permutations of one exceptional colour occurring once more (or once less) than the other two, so matching columns by that exceptional colour gives combined counts $(2, 2, 2)$ in every column. Since each restricted basis spans $Y$, the unions are bases of $M$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:companion}(c)(i)]
+Over $\QQ^6$ with standard basis $e_1, e_2, e_3, e_4, h, z$ and $w := e_1 + e_2 + e_3 + e_4 + 2h$, take the three bases
+\[
+  A = (e_1, e_2, e_3, e_4, h, z), \quad
+  B = (h, w, z, z + e_1, e_3, e_4), \quad
+  C = (e_1 + h, e_2 + h, e_3 + h, e_4 + h, h + 2e_1, z + e_2).
+\]
+Choosing the last two elements of each basis forms a valid balanced basis $(h, z, e_3, e_4, h + 2e_1, z + e_2)$, and the remaining $12$ elements decompose into two bases $\{e_1, e_2, e_3, e_4, w, z\}$ and $\{e_1 + h, e_2 + h, e_3 + h, e_4 + h, h, z + e_1\}$. However, in any balanced split of the remaining $12$ elements into two $(2, 2, 2)$ bases, the $z$-coordinate appears only in $\{z, z + e_1\}$, so one of $\{z, z + e_1\}$ must go to each column; hence $h$ and $w$ must also go to opposite columns (as $B$ has only $\{h, w, z, z + e_1\}$ remaining). In the column containing $h$, spanning all four $e_i$-coordinates modulo $h, z$ requires selecting one of $\{e_i, e_i + h\}$ for each $i \in \{1, 2, 3, 4\}$ (two from $A$, two from $C$). Its complement then contains the opposite four vectors (two from $A$, two from $C$), whose sum equals $e_1 + e_2 + e_3 + e_4 + 2h = w$, making the column containing $w$ linearly dependent. Thus all $216$ ordered balanced splits fail, even though the full $18$-element input admits a balanced $(2, 2, 2)$ partition.
+\end{proof}
+
+\section{Even rank, half-width groups, and proofs of Theorems~\ref{thm:div4} and~\ref{thm:companion}(a)}\label{sec:even-div4}
+
+Let $W = 2N$ with degrees $a, b, c, d$ on bases $A, B, C, D$ (in a chosen naming) and rank $r \in \{N, 2N\}$ (so $r = 2N$ is the ordinary even-rank square and $r = N$ is the universal two-fold problem of Theorem~\ref{thm:companion}(a)). Write hats for quotas $\widehat{x} := r x / (2N)$.
+
+\emph{Pair construction template:} Construct $N$ bases $F_1, \dots, F_N$ on $B, C, D$ and nested subsets $I_i \subseteq F_i$ ($1 \le i \le N$) such that, counting $F_i$ and $I_i$ together, each label of $B, C, D$ occurs its degree many times overall, each pair $(I_i, F_i)$ has combined counts $(2\widehat{b}, 2\widehat{c}, 2\widehat{d})$, and
+\begin{equation}\label{eq:pair-inner}
+  |I_i| = r - 2\widehat{a}, \qquad \sum_{i=1}^N \rho(I_i) \ge (N - a) q \quad (\forall T).
+\end{equation}
+Splitting each $F_i \setminus I_i$ into equal halves by colour (possible by parity) and giving both halves $I_i$ produces $2N$ prefixes of quotas $(\widehat{b}, \widehat{c}, \widehat{d})$ whose projected rank sum is at least $\sum_{i=1}^N (q + \rho(I_i)) \ge (2N - a)q$ by submodularity. Lemma~\ref{lem:filling}(b) then fills $A$ to complete the $2N$ bases.
+
+A direct way to build $(I_i, F_i)$ is to build $N$ nested pairs $I_i \subseteq V_i$ on $C, D$ alone with $|I_i| = r - 2\widehat{a}$ (bound $N - a$), $|V_i| = r - 2\widehat{b}$ (bound $N - b$), and combined counts $(2\widehat{c}, 2\widehat{d})$ per position, then complete $V_i$ to bases $F_i$ using $B$ via~\eqref{eq:filling}. Given nonnegative integers $\gamma, \delta$ with $\gamma + \delta = a - b$ and matching parities ($\gamma \equiv c$, $\delta \equiv d \pmod 2$), define
+\begin{equation}\label{eq:param-split}
+  x := \frac{c - \gamma}{2}, \qquad y := \frac{c + \gamma}{2}, \qquad
+  i_0 := \frac{d - \delta}{2}, \qquad v_0 := \frac{d + \delta}{2},
+\end{equation}
+noting $x + i_0 = N - a$ and $y + v_0 = N - b$. When $r = 2N$, we aim for $(2x, 2i_0)$ in each $I_i$ and $(2y, 2v_0)$ in each $V_i$ (and $(x, i_0)$, $(y, v_0)$ when $r = N$).
+
+\begin{lemma}[Pure intersections and half-width groups]\label{lem:even-core-tools}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{(Pure intersections.)} Suppose $r \in \{N, 2N\}$ and $N > a \ge b + d$. If the scaled three-type problem at width $N$, rank $r$, and degrees $(b, d, N - b - d)$ on $(B, D, C)$ has a solution \textup{(}guaranteed by Theorem~\ref{thm:companion}(b) unless $r = 2N$, $N$ is odd, and $(b, d, N - b - d)$ is a permutation of $(1, 1, \text{odd})$\textup{)}, then the four-type array exists.
+  \item \emph{(Half-width groups at $N = 2k$.)} Suppose $N = 2k$ is even, $r \in \{N, 2N\}$, and~\eqref{eq:param-split} yields nonnegative integers with $y \le k$ and $v_0 \le k$. Then the four-type array exists.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Solve the scaled three-type problem on $(B, D, C)$ at width $N$ to obtain $N$ bases $F_1, \dots, F_N$ (zero degrees handled by the two-type construction). Each $F_i$ contains $(r/N)(N - b - d)$ labels of $C$, and each $C$-label appears $N - b - d$ times. Applying Lemma~\ref{lem:matching} to the incidence graph between $C$ and $\{1, \dots, N\}$ selects $N - a$ rounds, yielding $I_i \subseteq F_i \cap C$ of size $(r/N)(N - a) = r - 2\widehat{a}$ using each $C$-label $N - a$ times. Thus~\eqref{eq:pair-inner} holds and the combined degree of $C$ is $(N - b - d) + (N - a) = 2N - a - b - d = c$.
+
+\emph{(b)} By multiple symmetric exchange, split $C + D$ into two complementary bases $E, E'$, each containing $r/2$ labels of $C$ and $r/2$ labels of $D$. Assign $k$ positions to $E$ and $k$ positions to $E'$. Within each group of $k$ positions, give every supported $C$-label inner frequency $x$ and outer frequency $y$ ($0 \le x \le y \le k$), and every supported $D$-label inner frequency $i_0$ and outer frequency $v_0$ ($0 \le i_0 \le v_0 \le k$). Applying Lemma~\ref{lem:matching} to the three categories (inner, outer-only, neither) separately by colour achieves exact per-position counts $(r/N)x, (r/N)i_0$ (inner) and $(r/N)y, (r/N)v_0$ (outer), because $r/(2k) = r/N$. For the inner family, the first $\min(x, i_0)$ frequency layers in each of the two groups are full bases ($E$ and $E'$), while the remaining $|x - i_0|$ layers across both groups partition $|x - i_0|$ copies of the more frequent basis ($C$ or $D$). By the frequency-layers inequality, the inner projected rank sum is at least $(2\min(x, i_0) + |x - i_0|)q = (x + i_0)q = (N - a)q$. The identical calculation with $(y, v_0)$ gives outer bound $(N - b)q$. Completing $V_i$ with $B$ via~\eqref{eq:filling} finishes the pair construction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:div4}(a) and~(c)]
+\emph{(a)} Let $n = 4m \ge 8$ ($N = 2m$, $k = m$) and $p \ge q_0 \ge u \ge t > 0$ with $p < N$. If $p \ge u + t$, Lemma~\ref{lem:even-core-tools}(a) succeeds immediately since $N$ is even. Suppose $p < u + t$. If $p = t$, then all four multiplicities equal $m$; even $m$ uses Lemma~\ref{lem:even-core-tools}(b) with $\gamma = \delta = 0$, while odd $m \ge 3$ is proved in~(c) below. Otherwise $g := p - t > 0$. Set $(a, b, c, d) := (p, t, q_0, u)$ so $g < u \le q_0 = c$. We claim there exist nonnegative integers $\gamma, \delta$ with $\gamma + \delta = g$, $\gamma \equiv c \pmod 2$, $\delta \equiv d \pmod 2$, $\gamma \le M_c := \min(c, N - c)$, and $\delta \le M_d := \min(d, N - d)$ (ensuring $0 \le x \le y \le k$ and $0 \le i_0 \le v_0 \le k$). Note $M_c \equiv c$ and $M_d \equiv d \pmod 2$ because $N$ is even, and $g \equiv c + d \pmod 2$ because $p + q_0 + u + t = 2N$. Check the capacity sum $M_c + M_d$:
+\begin{itemize}
+  \item if $c, d \le N/2$, then $M_c + M_d = c + d > g$;
+  \item if $c, d > N/2$, then $M_c + M_d = 2N - c - d = p + t > g$;
+  \item if $c > N/2 \ge d$, then $M_c + M_d = N - c + d \ge d = u > g$.
+\end{itemize}
+The minimum allowed sum $(c \bmod 2) + (d \bmod 2)$ is at most $2$, hence at most $g$ since $g \ge 1$ and $g \equiv c + d \pmod 2$. Stepping up by twos realizes $\gamma + \delta = g$, so Lemma~\ref{lem:even-core-tools}(b) finishes.
+
+\emph{(c)} For $(m, m, m, m)$ with $m$ even, part~(a) applies. For odd $m \ge 3$ ($N = 2m$, $a = m$), reserve $A$ for last. Define a \emph{block} from a mixed basis $E$ (containing $2m$ labels each from two of $B, C, D$) and the full third basis $P$: divide $E$ into two inner sets $I_1, I_2$ each taking $m$ labels from each of $E$'s two types, and complete both to bases $F_1, F_2$ by partitioning $P$ via multiple symmetric exchange. Each block supplies two pairs $(I_1, F_1), (I_2, F_2)$ with $\rho(I_1) + \rho(I_2) \ge \rho(E) = q$, using each label of $E$ twice and each label of $P$ once.
+
+Split $B + C$ by multiple symmetric exchange into complementary balanced mixed bases $E, E'$. Two blocks using $(E, D)$ and $(E', D)$ use every label of $B, C, D$ uniformly twice. To build a \emph{three-block} using every label uniformly three times, take $(E, D)$ as block~$1$; then split $E'$ into its $B$-part ($2m$ labels) and $C$-part ($2m$ labels) and apply multiple symmetric exchange with $D$ to form balanced mixed bases $E_{BD}$ (on $B, D$) and $E_{CD}$ (on $C, D$), using $(E_{BD}, C)$ and $(E_{CD}, B)$ as blocks~$2$ and~$3$. Across the three blocks, every label of $B, C, D$ appears in exactly one mixed basis (two uses) and once as a full third basis (one use), totaling three uses. Combining one three-block with $(m - 3)/2$ double blocks produces $m$ blocks ($2m = N$ pairs) with inner projected rank sum at least $m q = (N - a)q$, finishing via~\eqref{eq:pair-inner}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:even}(a)]
+In Lemma~\ref{lem:even-core-tools}(a) with $r = 2N$ and $(a, b, c, d) = (p, u, q_0, t)$, failure requires $N$ odd and two ones among $\{u, t, N - u - t\}$. If $u = t = 1$, the core condition $p < N$ and $p + q_0 = 2N - 2$ force $p = q_0 = N - 1$. Otherwise $t = 1$ and $N - u - t = 1$, forcing $u = N - 2$, $p = N - 1$, and $q_0 = 2$, which implies $N - 2 = u \le q_0 = 2$, i.e., $N \le 4$; for odd $N$ this is $N = 3$, again $(2, 2, 1, 1)$. For $(N - 1, N - 1, 1, 1)$ with odd $N$, the width-$N$ scale-$2$ subproblem on $(B, D, C)$ has degrees $(1, 1, N - 2)$; repeatedly applying dominant-type reduction reduces $N - 2$ by twos (spawning two-type subproblems) down to the single width-$3$, rank-$6$ equal-quota problem $(1, 1, 1)$ on three bases, which is solved whenever a proper tight set exists by Lemma~\ref{lem:rank6-tight}(b).
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:div4}(b) and~\ref{thm:companion}(a)]
+Let $r \in \{N, 2N\}$ with all four degrees even, summing to $W = 2N$ ($r = 2N$ is Theorem~\ref{thm:div4}(b); $r = N$ is Theorem~\ref{thm:companion}(a), where degrees are $2x, 2y, 2z, 2w$ for arbitrary positive integers summing to $N$). Induct on $N$ (with $\le 3$ positive types handled by Lemma~\ref{lem:scaled3} at even width $2N$). Sort degrees $p \ge q_0 \ge u \ge t > 0$:
+\begin{itemize}
+  \item If $p \ge N$, dominant-type reduction preserves evenness of all degrees and the scale $r/(2N)$; apply induction.
+  \item If $p < N$ and $p \ge u + t$, Lemma~\ref{lem:even-core-tools}(a) applies since $u, t$ are even (so no permutation of $(1, 1, \text{odd})$ can occur).
+  \item If $p < u + t$ and $u > t$, then $q_0 < 2N/3$ (since $2N = p + q_0 + u + t > 2p + q_0 \ge 3q_0$) and $u - t \ge 2$; setting $(a, b, c, d) = (q_0, u, p, t)$ satisfies Test~2 of Section~\ref{sec:even-d} below (which holds for both $r = N$ and $r = 2N$).
+  \item If $p < u + t$ and $u = t$, then $2u \le N$ and $q_0 \le p < 2u$; setting $(a, b, c, d) = (u, t, p, q_0)$ satisfies Test~1 of Section~\ref{sec:even-d} below (also valid for both $r = N$ and $r = 2N$; equivalently, at $r = N$ or $2N$, Lemma~\ref{lem:scaled3} at width $N$ with degrees $p/2, q_0/2, u$ places $C, D$ with bound $N - u$ and fills $B$ last). \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Even \texorpdfstring{$d$}{d} nested-group criteria}\label{sec:even-d}
+
+Let $W = 2N$, $r \in \{N, 2N\}$ ($\widehat{x} := r x / (2N)$), and let $(a, b, c, d)$ be any naming of the four degrees with $d > 0$ even. We prove the pair construction under either of two criteria:
+\begin{enumerate}[label=\textup{(Test~\arabic*)}]
+  \item $2a \le N$, $a \ge b$, and $0 < d < 2b$ (at $N$ odd, or with $s = 0$ at $N$ even);
+  \item $3a \le 2N$, $a \ge b > d > 0$, and if $N \equiv 2 \pmod 3$ and $b = d + 1$, also $2b \le N$.
+\end{enumerate}
+
+\begin{proof}[Proof of the even-$d$ part of Theorem~\ref{thm:even}(b)]
+Place $D$ identically in both $I_i$ and $V_i$, with $\widehat{d}$ labels per position and total $D$-frequency $d/2$. Set $j := r - 2\widehat{a}$, $v := r - 2\widehat{b}$, $J := N - a - d/2$, and $V := N - b - d/2$; we need $N$ nested sets on $C$ with sizes $j - \widehat{d} \le v - \widehat{d}$ and frequencies $J \le V$ (note $J + V = c$).
+
+Write $N = hH + s$ with $0 \le s < h$, taking $h = 2$ in Test~1 and $h = 3$ in Test~2. Form $H$ long groups of length $h$ and, if $s > 0$, one short group of length $s$; set $g := H + 1_{s > 0}$ and $R := g - d/2$. Each group of length $k$ supports $r - k\widehat{d}$ labels of $C$, with each $C$-label supported in $R$ groups and used at least once in both families inside every long group supporting it.
+
+\emph{Short group ($s > 0$).} Choose an arbitrary support of $m := r - s\widehat{d}$ labels of $C$. Allocate $s$ tickets per supported label across categories inner, outer-only, and neither with totals
+\begin{equation}\label{eq:short-totals}
+  s(j - \widehat{d}), \qquad 2s(\widehat{a} - \widehat{b}), \qquad 2s\widehat{b} - s(s - 1)\widehat{d},
+\end{equation}
+which are nonnegative and sum to $sm$. Listing the tickets consecutively by category and assigning them cyclically to the $m$ supported labels gives every supported label $s$ tickets with each category count equal to the floor or ceiling of its average. Let $i_z, w_z$ denote the inner and total outer uses of label $z$ in the short group ($0$ off the support), and put $r_z := R - 1_{\text{short}}(z)$, $p_z := J - i_z$, $t_z := V - w_z$. We verify
+\begin{equation}\label{eq:long-bounds}
+  0 \le r_z \le H, \qquad r_z \le p_z \le t_z \le h r_z.
+\end{equation}
+In Test~1, if $s = 0$ then $r_z = R \le H$ and $R \le J \le V \le 2R$ directly; if $s = 1$, then $H = (N - 1)/2$, $1 \le R \le H$ (since $2 \le d < 2b \le 2H$), $J - R = H - a \ge 0$, and $2R - V = 1 + b - d/2 \ge 2$, while $s = 1$ forces $i_z \le 1$, $w_z - i_z = 0$ when $a = b$, and $1 - w_z \le 1$, verifying~\eqref{eq:long-bounds}. In Test~2, $1 \le R \le H$ (since $2 \le d < 2N/3$), $J - R = N - a - g \ge 0$, and off the short support $3R - V = b - d + 3 \cdot 1_{s>0} - s \ge 1$. On the short support,~\eqref{eq:long-bounds} reduces to the integer inequalities
+\[
+  i_z \le J - R + 1, \qquad w_z - i_z \le a - b, \qquad s - w_z \le b - d.
+\]
+Check averages against these integer upper bounds (making ceilings safe): the first is automatic unless $s = 2$ and $J = R$, when $N = 3H + 2$, $a = 2H + 1$, so $2j \le r$ and $2(j - \widehat{d}) \le m$; the middle asks $2s(\widehat{a} - \widehat{b}) \le m(a - b)$, i.e., $2s \le 2N - sd$ (since $a \ge b > d \ge 2$ and $3a \le 2N$ force $a \ge 3$, $N \ge 7$ for $s = 1$ and $N \ge 6$ for $s = 2$); the third is automatic unless $s = 2$ and $b = d + 1$, where $4\widehat{b} - 2\widehat{d} \le m$ reduces directly to $2b \le N$. Thus~\eqref{eq:long-bounds} holds in all cases.
+
+\emph{Long groups.} Subtracting short-group totals from $rR$, $rJ$, $rV$ (using $N\widehat{d} = rd/2$) gives long-group support total $H(r - h\widehat{d})$ and inner/outer totals $hH(j - \widehat{d})$, $hH(v - \widehat{d})$. Giving every supported label one compulsory inner ticket in each of its $r_z$ long groups leaves free ticket demands $(p_z - r_z,\; t_z - p_z,\; h r_z - t_z)$ per label $z$. For $h = 2$, add $H - r_z$ absence tickets to give every label $H$ tickets; category totals are divisible by $H$, so Lemma~\ref{lem:matching} distributes them across the $H$ long groups. For $h = 3$, build an undirected multigraph joining each label $z$ to three category vertices by $(p_z - r_z, t_z - p_z, 3r_z - t_z)$ edges and adding $H - r_z$ loops at $z$ (counting $2$ to degree). Every label has degree $2H$, and the three category degrees are $H(2r - 6\widehat{a})$, $6H(\widehat{a} - \widehat{b})$, $6H(\widehat{b} - \widehat{d})$, all divisible by $2H$. Split each category vertex into clones of degree $2H$. Since every vertex has even degree, each connected component decomposes into a closed Euler tour; orienting along these tours gives every vertex indegree $H$ and outdegree $H$. Splitting each vertex into a tail copy and head copy produces an $H$-regular bipartite multigraph, which decomposes by Lemma~\ref{lem:matching} into $H$ perfect matchings. In each matching (one long group), each label either traverses a loop (absent) or two category edges (supported with two free tickets plus its compulsory inner ticket), and every category clone receives two edges, realizing the exact required support size and ticket totals.
+
+\emph{Assembly and projected rank bounds.} Within each group of length $k$, Lemma~\ref{lem:matching} distributes the $k$ tickets per supported $C$-label across the $k$ positions. Because every $C$-label is supported $R = g - d/2$ times across the $g$ groups,~\eqref{eq:filling} completes all $g$ group supports to bases using $D$ (each $D$-label $d/2$ times); partition each group's $k\widehat{d}$ added $D$-labels into $k$ equal pieces placed in both $I_i$ and $V_i$. Fix either family ($P = J$ or $V$). In every long group, the first frequency layer is a basis; in the short group (if any), it misses some supported subset $S \subseteq C$ and contributes at least $q - \rho(S)$ (take $S = \emptyset$ if no short group). All higher layers consist purely of $C$-labels with frequency $P - R + 1_S$, contributing at least $(P - R)q + \rho(S)$. Summing gives $(g + P - R)q = (P + d/2)q$, establishing both bounds $N - a$ and $N - b$ and completing the pair construction.
+\end{proof}
+
+\section{Odd \texorpdfstring{$d$}{d} three-group construction}\label{sec:three-group}
+
+To handle all-odd and odd-$d$ profiles at $n = 2N$ with $N$ odd, we build three groups of lengths $k, k, l$ ($2k + l = N$, $k, l \ge 1$) using~\eqref{eq:param-split} ($a \ge b$, $x, y, i_0, v_0 \ge 0$ integers). Put $m := 2k$, and require $v_0 \le \min(k, l)$, $2i_0 \le x$, $2v_0 \le y \le 2k$, and that the three rational averages
+\begin{equation}\label{eq:three-group-int}
+  \frac{lx}{m} \in [\max(i_0, x - k),\, x - i_0], \quad
+  \frac{l(y - x)}{m} \in [0,\, y - x], \quad
+  \frac{l(m - y)}{m} \in [\max(0, l - y + v_0),\, \min(l - v_0, l - y + k)].
+\end{equation}
+
+\begin{proof}[Proof of the odd-$d$ part of Theorem~\ref{thm:even}(b)]
+Partition $C = C_1 + C_2 + C_3$ into parts of sizes $2k, 2k, 2l$. Take the supports of the three groups (lengths $k, k, l$) to be $C \setminus C_1$, $C \setminus C_2$, and $C \setminus C_3$, so every $C$-label is supported twice. Complete these three supports to bases by a partition of $D$ via~\eqref{eq:filling}. In each group of length $h \in \{k, l\}$, give every supported $D$-label inner frequency $i_0$ and outer frequency $v_0$ ($0 \le i_0 \le v_0 \le h$), distributed across the $h$ positions by Lemma~\ref{lem:matching} (giving $2i_0, 2v_0$ per position).
+
+On each of $C_1$ and $C_2$ independently (size $m = 2k$), distribute $l$ tickets per label across categories inner, outer-only, and neither with totals $lx$, $l(y - x)$, $l(m - y)$ by cyclic assignment, yielding inner count $z$ and outer count $w$ in the special group of length $l$, and assign complementary counts $x - z$ and $y - w$ in that label's unique regular group of length $k$. Because the endpoints of~\eqref{eq:three-group-int} are integers, floor/ceiling rounding preserves all bounds:
+\[
+  i_0 \le z \le w \le l, \quad w \ge v_0, \qquad
+  i_0 \le x - z \le y - w \le k, \quad y - w \ge v_0.
+\]
+On $C_3$ (size $2l$, supported in both regular groups), give $l$ labels $(\floor{x/2}, \floor{y/2})$ in regular group~$1$ and $(\ceil{x/2}, \ceil{y/2})$ in regular group~$2$, and reverse the assignment on the other $l$ labels (all bounds hold since $2i_0 \le x$, $2v_0 \le y \le 2k$). The special group has $C$-totals $2lx, 2ly$; each regular group has inner total $mx - lx + lx = 2kx$ and outer total $2ky$. Lemma~\ref{lem:matching} yields exact per-position counts $(2x, 2i_0)$ and $(2y, 2v_0)$.
+
+In the inner family, the first $i_0$ frequency layers in each of the three groups are full bases, while the remaining layers contain purely $C$-labels of total frequency $x - 2i_0$, yielding projected rank sum at least $(3i_0 + x - 2i_0)q = (x + i_0)q = (N - a)q$. The identical calculation with $(v_0, y)$ yields outer bound $(N - b)q$, completing the pair construction. For example, for any odd $j \ge 1$, the all-odd rank-$(34j)$ profile $(a, b, c, d) = (11j, 9j, 11j, 3j)$ ($N = 17j$ odd, $p < u + t$) satisfies~\eqref{eq:three-group-int} with $\delta = \gamma = j$, $k = 6j$, $l = 5j$ ($i_0 = j$, $v_0 = 2j$, $x = 5j$, $y = 6j$; averages $25j/12, 5j/12, 5j/2$ inside $[j, 4j], [0, j], [j, 3j]$).
+\end{proof}
+
+\section{Odd rank: singleton selection and small-type grouping}\label{sec:odd-sel}
+
+Write $n = 2N + 1$ and name the four degrees $a, t, c, u$ on $A, B, C, D$ (in a chosen order) satisfying $t + u < a \le N$. Put $h := N - t - u$ and $\ell := N - a$, so $0 \le \ell < h$.
+
+\begin{lemma}[Odd-rank singleton and integral-flow inner selection]\label{lem:odd-select}
+Suppose there exist $N + 1$ bases $F_0, F_1, \dots, F_N$ on $B, C, D$ with colour counts $(t, n - t - u, u)$ in $F_0$ and $(2t, 2h + 1, 2u)$ in each $F_i$ ($1 \le i \le N$), using each label of $B, C, D$ exactly $t, h + 1, u$ times overall. Let $X := F_0 \cap C$, and suppose every ordinary column $1 \le i \le N$ satisfies
+\begin{equation}\label{eq:outside-cap}
+  o_i := |(F_i \cap C) \setminus X| \le h + 1.
+\end{equation}
+Then there exist subsets $I_i \subseteq F_i \cap C$ ($1 \le i \le N$) of size $2\ell + 1$ each and a subset $S \subseteq X$ of size $a$ such that every $C$-label occurs $\ell + 1_S$ times across $I_1, \dots, I_N$, and hence the four-type square exists.
+\end{lemma}
+
+\begin{proof}
+In the incidence graph between $\{1, \dots, N\}$ and $C$ across $F_1, \dots, F_N$, each label outside $X$ has degree $h + 1$ and each label inside $X$ has degree $h$. Build a flow network: give each column $i \in \{1, \dots, N\}$ supply $2\ell + 1$, give each incidence $(i, z)$ capacity $1$, give each label $z \in C$ a direct arc of capacity $\ell$ to the sink, and give each inside label $z \in X$ an additional capacity-$1$ arc to a shared collector node with exit capacity $a$ to the sink. Total supply equals $N(2\ell + 1) = (2N + 1)\ell + (N - \ell) = n\ell + a$, matching total sink capacity.
+
+Exhibit a fractional saturating flow: put weight $\ell/(h + 1) \in [0, 1]$ on every outside incidence, and in each column $i$ put equal weight $w_i$ on each of its $2h + 1 - o_i \ge h > 0$ inside incidences so that column $i$'s total flow equals $2\ell + 1$. Check $\ell/h \le w_i \le (\ell + 1)/h \le 1$: at weight $\ell/h$, the column total is $o_i \ell/(h + 1) + (2h + 1 - o_i)\ell/h \le (2h + 1)\ell/h \le 2\ell + 1$; at weight $(\ell + 1)/h$, the excess over $2\ell + 1$ is
+\[
+  o_i \frac{\ell}{h + 1} + (2h + 1 - o_i)\frac{\ell + 1}{h} - (2\ell + 1)
+  = \frac{(h + \ell + 1)(h + 1 - o_i)}{h(h + 1)} \ge 0
+\]
+by~\eqref{eq:outside-cap}. Every outside label receives total weight $(h + 1) \cdot \ell/(h + 1) = \ell$, and every inside label receives weight in $[\ell, \ell + 1]$ with total over $X$ equal to $n\ell + a - |C \setminus X|\ell = |X|\ell + a$, saturating all capacities. By integral augmenting-path max-flow, an integral saturating flow exists, selecting $I_i \subseteq F_i \cap C$ of size $2\ell + 1$ and $S \subseteq X$ of size $a$ with inner frequencies $\ell + 1_S$.
+
+Now form $2N$ prefixes by sharing $I_i$ and splitting $F_i \setminus I_i$ into equal halves by colour (counts $2t, 2(h - \ell), 2u$ are all even), and take $F_0 \setminus S$ as the $(2N + 1)$-st prefix. Every prefix has quotas $(t, c, u)$ (since $h + 1 + \ell = c$), every label of $B, C, D$ occurs its degree many times (the extra use on $S$ in $I_1, \dots, I_N$ cancels its deletion from $F_0$), and for every test set $T$,
+\[
+  \sum_{i=1}^N (q + \rho(I_i)) + \rho(F_0 \setminus S)
+  \ge Nq + (\ell q + \rho(S)) + (q - \rho(S))
+  = (N + \ell + 1)q = (n - a)q.
+\]
+Lemma~\ref{lem:filling}(b) fills $A$ to complete the square.
+\end{proof}
+
+\subsection{Unequal small degrees: proof of Theorem~\ref{thm:odd}(a)}\label{sec:odd-unequal}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}(a)]
+Write $N = 2k + e$ ($e \in \{0, 1\}$), and set $(a, t, c, u) := (p, t, q_0, u)$ (keeping $p > u + t$ and $t + 1 + e \le u \le k$). Put $z := e \min(t, h + 1)$. We first verify
+\begin{equation}\label{eq:odd-outside}
+  (t + u)(h + 1) - z \le k(2h + 1).
+\end{equation}
+Since $p \ge t + u + 1$, we have $u \le q_0 = n - p - t - u = 2h + 1 + t + u - p \le 2h$, so $t + u \le 4h - 1$ (if $e = 0$) and $N = h + t + u \le 5h - 1$. If $e = 0$, then $t + u = N - h$ and $2k = N$, so~\eqref{eq:odd-outside} is $2(N - h)(h + 1) \le N(2h + 1)$, i.e., $N \le 2h(h + 1)$, which holds since $2h(h + 1) - (5h - 1) = (2h - 1)(h - 1) \ge 0$ (as $h = N - t - u \ge 1$). If $e = 1$, then $t + u \le 2u - 2 \le 4h - 2$, $N \le 5h - 2$, $u \ge 3$, $h \ge 2$ (if $h = 1$ then $u \le 2h = 2$, impossible), and $z \ge 1$; here~\eqref{eq:odd-outside} is $2(N - h)(h + 1) - 2z \le (N - 1)(2h + 1)$, i.e., $N - 1 \le 2(h^2 - 1 + z)$, which holds since $2h^2 - 5h + 3 = (2h - 3)(h - 1) \ge 0$.
+
+Now construct the $N + 1$ bases $F_0, \dots, F_N$ satisfying~\eqref{eq:outside-cap}. Partition $C = X + S_0 + U$ of sizes $n - t - u$, $u$, $t$. At position~$0$ set $V_0 := X + S_0$ and retain $X$. If $e = 1$, pick $Y \subset X$ of size $u$, set $S_1 := S_0 + Y$, let $X_1$ consist of $z$ labels from $U$ and $2h + 1 - z$ labels from $X \setminus Y$ (valid since $|X \setminus Y| = n - t - 2u = 2h + 1 + t \ge 2h + 1 - z$), and set $V_1 := X_1 + S_1$; note $X_1$ already satisfies~\eqref{eq:outside-cap}. For the remaining $k$ pairs of ordinary positions, build nested sets $I_i \subseteq V_i \subseteq C$ of sizes $n - 4u$ and $n - 4t$ with label frequencies
+\[
+  f_I := k - u + \sum_j 1_{S_j}, \qquad f_V := k + 1 + e - t - \sum_j 1_{V_j},
+\]
+summing over singles $j \in \{0\}$ ($e = 0$) or $j \in \{0, 1\}$ ($e = 1$). One checks $0 \le f_I \le f_V \le k$ everywhere (noting $f_I \le k$ since $u \ge 1 + e$, $f_V - f_I \ge u - t - 1 - e \ge 0$, and when $e = t = 1$, $z = 1$ puts $U \subseteq V_1$, so $V_0 \cup V_1 = C$ and $f_V \le k$). Summing gives exact totals $k(n - 4u)$ and $k(n - 4t)$.
+
+To enforce~\eqref{eq:outside-cap}, assign the $k$ tickets per label across categories (inner, outer-only, neither) \emph{separately} on $X$ and on $C \setminus X$ so that every category count in every pair is a floor or ceiling of its average (split category vertices into full degree-$k$ clones plus at most one partial clone per category, pad missing edges with dummy degree-$k$ label vertices since the total deficit is divisible by $k$, decompose via Lemma~\ref{lem:matching}, and delete the dummies). For three categories with prescribed total sum per round and prescribed category totals, the multiset of rounded vectors is uniquely determined (subtracting floors leaves $0, 1$, or $2$ ones per round, uniquely fixing the coordinates of the $1$s or $0$s and their multiplicities); therefore the complements of the rounded $X$-vectors inside the target totals $(n - 4u, 4(u - t), 4t)$ are valid rounded $(C \setminus X)$-vectors and pair bijectively with them.
+
+Inside each pair $(I, V)$, the two retained $C$-sets each take $I$ and split $V \setminus I$ into equal halves, dividing the outer-only labels of $C \setminus X$ as evenly as possible between the two halves. Because $f_I + f_V$ equals $h + 1$ minus the number of retained singles containing a label, the combined average of outside inner plus outside outer labels per pair is $((t + u)(h + 1) - z)/k \le 2h + 1$ by~\eqref{eq:odd-outside}. Since the sum of two ceilings is at most the ceiling of their sum plus $1$, each pair has at most $2h + 2$ total outside uses (and even outer-only parity), so each retained half has at most $h + 1$ outside labels, proving~\eqref{eq:outside-cap}.
+
+Finally, every $C$-label has uniform outer frequency $k + 1 + e - t$ across the $k$ pairs and $1 + e$ singles, so~\eqref{eq:filling} completes the outer sets with $B$ (splitting each pair's $4t$ added $B$-labels evenly). Because the omitted sets $S_0 \subseteq S_1$ are nested, the resulting $N + 1$ prefixes on $(B, C)$ have total projected rank at least
+\[
+  kq + (k - u)q + \sum_j \rho(S_j) + (1 + e)q - \sum_j \rho(S_j) = (N + 1 - u)q,
+\]
+so~\eqref{eq:filling} fills $D$ to produce $F_0, \dots, F_N$, and Lemma~\ref{lem:odd-select} completes the square.
+\end{proof}
+
+\subsection{Small-type grouping: proof of Theorem~\ref{thm:odd}(b)}\label{sec:odd-grouping}
+
+Assume $t \le u$, $t + u < a \le N$, and $t + u \le h + 1$ (making~\eqref{eq:outside-cap} automatic). Require an integer $g$ with $t < g < t + u$ ($R := g - t$, $f := \floor{u/R}$) and a partition $n = \sum_{r=1}^g w_r$ into $g$ integers $w_r > 1$, exactly one odd, such that each $m_r := n - w_r t$ satisfies
+\begin{equation}\label{eq:grouping}
+  m_r \ge 2u, \qquad 0 \le w_r u - f m_r \le m_r, \qquad w_r u \le m_r \ceil{w_r/2}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}(b)]
+Assign group $r$ exactly $\floor{w_r/2}$ ordinary positions plus position~$0$ if $w_r$ is odd (totaling $N + 1$ positions). Group $r$ supports $m_r$ labels of $D$, with $w_r u - f m_r$ labels used $f + 1$ times and the rest used $f$ times. Since $\sum_r m_r = nR$ and $\sum_r w_r u = nu$, Lemma~\ref{lem:matching} assigns each $D$-label to $R$ groups with $u - fR$ high-frequency uses. Inside group $r$, assign the supported $D$-labels to its positions (quota $2u$ per ordinary position, $u$ at position~$0$): by max-flow integrality, feasibility requires for every $j$ positions that their demand is at most $\sum_{z} \min(j, \mathrm{freq}(z))$, which holds for $j \le f$ since $m_r \ge 2u$ and for $j > f$ since total supply equals total demand $w_r u$ (with the third inequality of~\eqref{eq:grouping} ensuring no frequency exceeds the number of positions in group $r$).
+
+Complete the $g$ group supports of $D$ to bases using $B$ via~\eqref{eq:filling} (each $D$-label supported $R = g - t$ times), dividing each group's $w_r t$ added $B$-labels disjointly across its positions according to quota ($2t$ ordinary, $t$ at zero). Because $f \ge 1$, the first frequency layer of each group's $(B, D)$ prefixes is a basis, and all higher layers consist of $D$-labels of total frequency $u - R$, giving projected rank sum at least $(g + u - R)q = (t + u)q$. Lemma~\ref{lem:filling}(b) fills $C$ to produce $F_0, \dots, F_N$ (automatically satisfying~\eqref{eq:outside-cap}), and Lemma~\ref{lem:odd-select} finishes. For $u = t = 3$, $n = 10j - 1$ ($j \ge 3$), taking $g = 5$ with weights $(2j, 2j, 2j, 2j, 2j - 1)$ ($R = 2$, $f = 1$) satisfies~\eqref{eq:grouping} and $t + u \le h + 1$, giving $(5j - 3, 5j - 4, 3, 3)$.
+\end{proof}
+
+\section{Probabilistic proof of \texorpdfstring{$(2k, 2k - 1, 1, 1)$}{(2k, 2k - 1, 1, 1)}: proof of Theorem~\ref{thm:odd}(c)}\label{sec:prob}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}(c)]
+Let $n = 4k + 1$ ($k \ge 2$), $a = 2k$, $c = 2k - 1$, $t = u = 1$ (so $h = 2k - 2$, $h + 1 = 2k - 1 \ge 2 = t + u$, making~\eqref{eq:outside-cap} automatic). By Lemma~\ref{lem:odd-select}, it suffices to partition $B + D$ into $2k$ balanced four-element prefixes (two labels of $B$, two of $D$) and one pair $\{p, z\}$ ($p \in B$, $z \in D$) having bound $2$ for all test sets $T \subseteq C$, so~\eqref{eq:filling} fills $C$.
+
+Split $B + D$ by multiple symmetric exchange into two bases $E, F$ with colour counts $(2k + 1, 2k)$ and $(2k, 2k + 1)$. Pick any majority-colour element $p \in E \cap B$ and $z \in F \cap D$, form the pair $\{p, z\}$, and partition $E \setminus \{p\}$ and $F \setminus \{z\}$ into $k$ balanced fours each. If bound~$2$ fails at some $T$, then by submodularity $\rho(E \setminus \{p\}) + \rho(F \setminus \{z\}) + \rho(\{p, z\}) < 2q$. Since $E, F$ are bases, each remainder has projected rank at least $q - 1$, forcing $\rho(E \setminus \{p\}) = \rho(F \setminus \{z\}) = q - 1$ and $\rho(\{p\}) = \rho(\{z\}) = \rho(\{p, z\}) = 1$. Hence $E \setminus \{p\}$ and $F \setminus \{z\}$ both span $T$ before contraction (rank $n - 1$), and projected parallelism of $p, z$ means $(E \setminus \{p\}) + \{z\}$ and $(F \setminus \{z\}) + \{p\}$ are bases. Thus if no such split succeeds, every majority-colour swap in every $(2k + 1, 2k) / (2k, 2k + 1)$ split succeeds; as in Section~\ref{sec:scaled3}, two-swap transitivity shows that \emph{every} subset of $B + D$ with colour counts $(2k + 1, 2k)$ or $(2k, 2k + 1)$ is a basis of $M$.
+
+Assuming this uniformity property, permute $B$ and $D$ independently and uniformly at random into the $2k$ four-slots and one pair-slot. Fix $T \subseteq C$ and call an arrangement \emph{bad} for $T$ if its projected rank sum is strictly less than $2q$. In any bad arrangement, the union of \emph{any} $k$ fours plus any single remaining label has colour counts $(2k + 1, 2k)$ or $(2k, 2k + 1)$, hence is a basis of $M$. Therefore, for every split of the $2k$ fours into two halves of $k$ fours each, both halves have projected rank at least $q - 1$. If the pair has projected rank $0$, both halves have rank $q$; if it has rank $2$, total rank is at least $2q$. Hence the pair has projected rank $1$ (both elements projected nonloops), every half has projected rank $q - 1$ equal to the sum of its $k$ individual four-ranks, and swapping one four between halves shows all $2k$ fours have the same projected rank $b$, with $q = kb + 1$. Note $b = 0$ would leave a half unable to extend by a label from the other half, and $b = 4$ forces $T = \emptyset$ where all blocks are independent; hence $b \in \{1, 2, 3\}$ and $|T| = 4k + 1 - q \in \{3k, 2k, k\}$.
+
+\emph{Circuit confinement:} In a bad arrangement, every projected circuit $K$ of $M / T$ of size $|K| \le k + 1$ lies entirely inside a single block (counting the pair as a block). Indeed, if $K$ meets at most $k$ fours and misses the pair, those fours have additive ranks (so bases of the individual fours combine to an independent set, making cross-block sets independent); if $K$ meets the pair (at most one element, since the pair has rank $1$ and $K$ is minimal) and other fours, that one element extends any half covering the rest of $K$; if $K$ meets $k + 1$ fours, it takes one element from each, and the last element extends the half containing the others.
+
+\emph{Case $k \ge 3$ (and $k = 2, b \le 2$):} Fix one bad arrangement for $T$ (if any exists). Because every block is dependent in $M / T$ and has no projected loops (every label extends a disjoint half), each of the $2k + 1$ blocks contains a projected circuit of size at most $b + 1$ (at most $4$ when $k \ge 3$, and at most $3$ when $k = 2, b \le 2$), hence $\le k + 1$. Select one pair of distinct elements from a circuit in each block; by circuit confinement, in \emph{every} bad arrangement for $T$, all $2k + 1$ designated pairs must remain within their blocks. Let $r_1 \ge r_2$ be the numbers of same-colour pairs of the two colours (swapping colours if needed) and $m \ge 1$ the number of mixed pairs (the small pair supplies at least one), so $r_1 + r_2 + m = 2k + 1$. Set $D(s) := \prod_{j=0}^{s-1} (n - 2j)$ and $(a)_m := a(a - 1)\cdots(a - m + 1)$.
+
+In a uniform permutation of one colour, the probability that $s$ disjoint pairs occupy paired four-slots is $1/D(s)$ (with $t$ labels left and one singleton slot, the first label avoids the singleton with probability $(t - 1)/t$ and its mate hits its partner slot with probability $1/(t - 1)$, giving $1/t$; induct). After conditioning on both same-colour events and revealing the remaining elements of the first colour, each of the $m$ mixed pairs has at most $2$ valid slots for its mate in the remaining $n - 2r_2$ uniform slots of the second colour. Hence the probability that a random arrangement is bad for $T$ is at most
+\begin{equation}\label{eq:double-fact}
+  \frac{2^m}{D(r_1)\, D(r_2)\, (n - 2r_2)_m} \le \frac{2}{n!!},
+\end{equation}
+where $n!! = 1 \cdot 3 \cdot 5 \cdots n$: indeed $n!! / D(r_1) = (2(r_2 + m) - 1)!!$, dividing by $D(r_2) = \prod_{j=0}^{r_2 - 1} (2(r_1 + r_2 + m - j) - 1) \ge \prod_{j=0}^{r_2 - 1} (2(r_2 + m - j) - 1)$ leaves at most $(2m - 1)!!$, and $(n - 2r_2)_m \ge (2m - 1)_m = 2^{m - 1} (2m - 1)!!$. For $k \ge 3$, summing~\eqref{eq:double-fact} over all $2^n$ subsets $T \subseteq C$ gives $2^{n+1}/n!! < 1$ (at $k = 3$, $n = 13$, $2^{14} = 16{,}384 < 135{,}135 = 13!!$, and incrementing $k$ multiplies numerator by $16$ and denominator by $(n + 2)(n + 4) > 16$).
+
+\emph{Case $k = 2$ ($n = 9$):} Tests with $b \in \{1, 2\}$ ($|T| \in \{6, 4\}$) contribute at most $(\binom{9}{6} + \binom{9}{4}) \cdot \frac{2}{9!!} = 210 \cdot \frac{2}{945} = \frac{4}{9}$. For $b = 3$ ($|T| = 2$, $\binom{9}{2} = 36$ tests), every four-block has projected rank $3$ and thus contains at most one projected parallel pair (two distinct parallel pairs, disjoint or sharing a label to form a parallel triple, would reduce rank to $\le 2$). By circuit confinement (size $2 \le k + 1 = 3$), all projected parallel pairs are pairwise disjoint and stay confined to blocks in every bad arrangement. If any bad arrangement exists, there are $1 \le s \le 5$ fixed disjoint parallel pairs, and one of them must occupy the small pair ($s$ choices, each with probability $1/81$). Conditional on one parallel pair occupying the small pair, a second disjoint parallel pair occupies the same four-block with probability $1/7$ (same colour) or $2/8 = 1/4$ (mixed), hence $\le 1/4$; conditional on both, a third disjoint parallel pair occupies one four-block with probability at most $1/3$ (at least $5$ same-colour or $6$ mixed slots remain, giving at most $1/5$ or $2/6 = 1/3$). Thus the badness probability for each $|T| = 2$ test is at most $\frac{1}{81}$ for $s = 1$, $\frac{s}{4 \cdot 81} \le \frac{1}{81}$ for $2 \le s \le 4$, and $\frac{5}{12 \cdot 81} < \frac{1}{81}$ for $s = 5$. Summing over all $36$ tests adds at most $36/81 = 4/9$, giving total failure probability at most $4/9 + 4/9 = 8/9 < 1$. Hence a good arrangement exists, completing the proof.
+\end{proof}
+
+\section{Remaining obstructions and exact arithmetic boundary}\label{sec:barriers}
+
+\begin{proof}[Proof of Theorem~\ref{thm:companion}(c)(ii)--(iii)]
+\emph{(ii) Binary rank-$4$ pair-union obstruction.} Over $\FF_2^4$ (encoding vectors as $4$-bit integers, LSB first), take bases $C = (1, 2, 4, 8)$, $D = (9, 10, 12, 1)$, and $B = (2, 4, 1, 14)$. Setting $I_i := \{C_i, D_i\}$ and $F_i := I_i \cup \{B_i, B_{i+1}\}$ (indices mod~$4$) produces four bases meeting all $(1, 1, 2)$ counts, yet every $I_i$ spans $8$, so at $T = \{8\}$ we get $\sum_i \rho(I_i) = 4 < 2q = 6$. Taking a direct sum of two copies gives a rank-$8$ ordinary obstruction where all eight prefixes span the first copy of $8$, proving that an arbitrary valid three-type solution for the pair unions $F_i$ cannot guarantee~\eqref{eq:pair-inner}.
+
+\emph{(iii) Rank-$9$ uniform-restriction grouping obstruction.} Partition $B + D$ ($18$ labels) into four balanced fours and one balanced pair, giving these five blocks distinct classes $1, \dots, 5$. Add a basis $C$ of $9$ labels, leaving $C_1, \dots, C_6$ unclassified and placing $C_7, C_8, C_9$ into three distinct classes. Define
+\[
+  r(S) := \min\bigl\{|S|,\; 6 + \min(3, \text{number of classes met by } S)\bigr\}.
+\]
+Writing $r_0(S) := \min(3, \text{number of classes met by } S)$ (a matroid rank by diminishing increments), the increments of $r(S)$ equal $1$ until $|S| - r_0(S)$ reaches $6$ and follow $r_0$ thereafter; since $|S| - r_0(S)$ is nondecreasing, $r$ is a matroid rank function of rank~$9$. Every $9$-subset of $B + D$ meets at least $3$ classes and is therefore a basis, and $C$ is a basis. Yet contracting $T := \{C_1, \dots, C_6\}$ ($q = 3$) drops every one of the five chosen blocks to projected rank $1$, yielding sum $5 < 2q = 6$, even though regrouping across classes fills cleanly.
+\end{proof}
+
+\begin{remark}[Exact arithmetic boundary of Theorems~\ref{thm:div4}--\ref{thm:odd}]
+Iteratively reducing dominant multiplicities ($p \mapsto 2p - n$, discarding zeros) terminates either at $\le 3$ types (solved by~\cite{Lin2026Three} / Section~\ref{sec:scaled3}) or at a four-type core. Our self-contained tests accept: (i) every core with $n \equiv 0 \pmod 4$, $n \ge 8$; (ii) at $n \equiv 2 \pmod 4$, any permutation satisfying Lemma~\ref{lem:even-core-tools}(a), Section~\ref{sec:even-d} Test~1 or Test~2, or Section~\ref{sec:three-group}~\eqref{eq:three-group-int}; and (iii) at odd $n$, Theorem~\ref{thm:odd}(c) or any permutation satisfying Lemma~\ref{lem:odd-select} together with~\eqref{eq:odd-outside} or~\eqref{eq:grouping}. (The known rank-$4$ and rank-$5$ cores $(1,1,1,1)$ and $(2,1,1,1)$ are handled by~\cite{KSS2022,Uyar2026} and are not needed by any proof here.) Above rank~$5$, the smallest surviving cores are $(2, 2, 1, 1)$ at rank~$6$, $(2, 2, 2, 1)$ and $(3, 2, 1, 1)$ at rank~$7$, \emph{none} at rank~$8$, $(3, 2, 2, 2)$ and $(3, 3, 2, 1)$ at rank~$9$, $(3, 3, 2, 2)$, $(3, 3, 3, 1)$, and $(4, 4, 1, 1)$ at rank~$10$, and \emph{none} at rank~$12$. Infinite surviving boundaries include $(N - 1, N - 1, 1, 1)$ for odd $N \ge 3$ and $(m + 1, m, m, m)$ for $m \ge 2$.
+\end{remark}
+
+\section{Standalone exact-integer verification suite}\label{sec:repro}
+
+Although every theorem is proved completely analytically in Sections~\ref{sec:prelim}--\ref{sec:barriers}, we bundle a standalone Python~3.10+ standard-library suite (\texttt{bash verify/replay.sh}, $10$ modules, zero floats, zero solvers) checking:
+\begin{itemize}
+  \item \emph{Zero-float AST gate:} Confirms zero float literals, zero \texttt{float} references, and portability across all $10$ modules.
+  \item \emph{Constructive certification and census:} Certifies $160$ one-copy and $105$ even/two-fold squares across binary, graphic, parallel, and two non-representable $V_8$ extensions, $192$ width-$3$ rank-$6$ lifts (including $F_7 \oplus F_7$, $M(K_4) \oplus M(K_4)$, $R_{10}$ plus coloop), $75$ tight-set splits ($1 \le s \le 5$), $7{,}680$ subset contraction tests, the exact census through rank~$60$, and integer bounds for~\eqref{eq:double-fact} through $k = 100$.
+  \item \emph{Independent clean-room verifier:} Re-implements all matroid rank oracles (verifying all $256$ $V_8$ subset axioms and all $162$ $R_{10}$ bases), certifies $73$ one-copy and $36$ two-fold squares, verifies all $3{,}306$ tuples of~\eqref{eq:double-fact} ($k \le 20$) and exact slot enumeration ($k = 2, b = 3$), checks $2{,}450$ three-category alignments, runs the rank-$5$ balanced three-basis proof on $71$ instances, and certifies all three obstructions of Theorem~\ref{thm:companion}(c) ($216$ rational splits; $48{,}620$ rank-$9$ subsets).
+\end{itemize}
+
+\begin{thebibliography}{18}
+
+\bibitem{BKPS2020}
+M.~Buci\'c, M.~Kwan, A.~Pokrovskiy, and B.~Sudakov,
+\emph{Halfway to Rota's basis conjecture},
+Int.\ Math.\ Res.\ Not.\ IMRN (2020), no.~21, 8007--8026.
+
+\bibitem{Chan1995}
+W.~Chan,
+\emph{An exchange property of matroids},
+Discrete Math.\ \textbf{146} (1995), no.~1--3, 299--302.
+
+\bibitem{Cheung2012}
+M.~S.-Y.~Cheung,
+\emph{Computational proof of Rota's basis conjecture for matroids of rank $4$},
+preprint (2012).
+
+\bibitem{DongGeelen2019}
+S.~Dong and J.~Geelen,
+\emph{Improved bounds for Rota's basis conjecture},
+Combinatorica \textbf{39} (2019), no.~2, 265--272.
+
+\bibitem{Ercan2026}
+E.~Ercan,
+\emph{Linear saturation for Rota's basis conjecture in every rank, and two copies in almost every even rank},
+arXiv:2612.11180 (2026).
+
+\bibitem{GeelenHumphries2006}
+J.~Geelen and P.~J.~Humphries,
+\emph{Rota's basis conjecture for paving matroids},
+SIAM J.\ Discrete Math.\ \textbf{20} (2006), no.~4, 1042--1045.
+
+\bibitem{GeelenWebb2007}
+J.~Geelen and K.~Webb,
+\emph{On Rota's basis conjecture},
+SIAM J.\ Discrete Math.\ \textbf{21} (2007), no.~3, 802--804.
+
+\bibitem{Glynn2010}
+D.~G.~Glynn,
+\emph{The conjectures of Alon--Tarsi and Rota in dimension prime minus one},
+SIAM J.\ Discrete Math.\ \textbf{24} (2010), no.~2, 394--399.
+
+\bibitem{HuangRota1994}
+R.~Huang and G.-C.~Rota,
+\emph{On the relations of various conjectures on Latin squares and straightening coefficients},
+Discrete Math.\ \textbf{128} (1994), no.~1--3, 225--236.
+
+\bibitem{KSS2022}
+M.~Kirchweger, M.~Scheucher, and S.~Szeider,
+\emph{A SAT attack on Rota's basis conjecture},
+in \emph{25th International Conference on Theory and Applications of Satisfiability Testing (SAT 2022)}, LIPIcs \textbf{236}, Schloss Dagstuhl, 2022, Art.~4, 16~pp.
+
+\bibitem{Lin2026Rep}
+Y.-c.~Lin,
+\emph{The lattice of rainbow bases in a matroid and a polynomial bound for repeated decompositions},
+preprint, Hexagon \texttt{2612.01759v1} (2026).
+
+\bibitem{Lin2026Three}
+Y.-c.~Lin,
+\emph{Rota's basis conjecture for three repeated bases},
+preprint, Hexagon \texttt{2612.01862v1} (14 December 2026).
+
+\bibitem{MontgomerySauermann2025}
+R.~Montgomery and L.~Sauermann,
+\emph{Asymptotic Rota's basis conjecture},
+arXiv:2508.05601 (2025).
+
+\bibitem{Pokrovskiy2020}
+A.~Pokrovskiy,
+\emph{Rota's basis conjecture holds asymptotically},
+arXiv:2008.06045 (2020).
+
+\bibitem{Uyar2026}
+A.~Uyar,
+\emph{Rota's basis conjecture for rank $5$},
+preprint, version~2 (12 December 2026).
+
+\bibitem{Wild1994}
+M.~Wild,
+\emph{On Rota's problem about $n$ bases in a rank $n$ matroid},
+Adv.\ Math.\ \textbf{108} (1994), no.~2, 336--345.
+
+\end{thebibliography}
+
+\end{document}
