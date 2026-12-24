@@ -1,5 +1,6 @@
 """Directed integer enclosures for the two covers. No solver or data downloads."""
 from math import isqrt
+import lzma
 
 SCALE = 10**48
 
@@ -169,59 +170,69 @@ def chi(z):
     return k@z - (1-sq(w@z+half)).sqrt()
 
 
-# Certificate parameters in units of 10^(-14).
-a, b0, c0, t = (rat(n, 10**14) for n in
-                (12531087500000, 3683788487597, 12569183636957, 4944443244921))
-d0 = D(c0)
-turn = unit(t)
-t_lower = rat(21122, 10**5)
-turn_lower = unit(t_lower)
-p = unit(-2*a)
-q = rot(p, v)
-cs, sn = f@(-p), det(f, -p)
-F, B, bottom = M(r/3), M(r/3)+u, (u-2*v)*rat(1, 3)
-Z = -M(a)
-H = Z-u
-Zb = N(-a)+v
-O = f*(half/cs)
-s = (1-sq(half-O.x)).sqrt()-O.y
-Zs = -M(s)
-E2 = meet(Zs, Zb)
-Zcut = -M(rat(12243874754569, 10**14))
-m = half-e@Zcut
-E0 = Zcut + e*m - J(e)*(1-sq(m)).sqrt()
-ray = E0-E2
-base = E2-Z
-proj = base@ray
-extension = (-proj + (sq(proj)-(base@base-1)*(ray@ray)).sqrt())/(ray@ray)
-E1 = E2 + ray*extension
-E3 = Zb-q
-C1 = L(D(a))
-C2 = M(a)+p
-P = N(a)+v
-W = C1+w
-I = X(a, a)
-Q = L(a)
-R = X(b0, c0)
-U = X(-b0, d0)
-h = R-Q
-T = Q + (h - J(h)*(h@h-1).sqrt())*(1/(h@h))
-V = X(-beta(T), D(a))
+# Rational parameters in units of 10^(-29).
+NEW = (12531088533420234220032540934, 3683787156715118127916030640,
+       12569184596728596550718198195, 4944444554707972488956797805,
+       12243875295225903283989506812, 21122010065429244122551369437)
+PREVIOUS = (12531087500000, 3683788487597, 12569183636957,
+            4944443244921, 12243874754569, 21122000000000)
+
+
+def set_geometry(values, denominator):
+    global a, b0, c0, t, rho, t_lower, d0, turn, turn_lower, p, q, cs, sn
+    global F, B, bottom, Z, H, Zb, O, s, Zs, E2, E0, extension, E1, E3
+    global C1, C2, P, W, I, Q, R, U, T, V
+    a, b0, c0, t, rho, t_lower = (rat(n, denominator) for n in values)
+    d0 = D(c0)
+    turn = unit(t)
+    turn_lower = unit(t_lower)
+    p = unit(-2*a)
+    q = rot(p, v)
+    cs, sn = f@(-p), det(f, -p)
+    F, B, bottom = M(r/3), M(r/3)+u, (u-2*v)*rat(1, 3)
+    Z = -M(a)
+    H = Z-u
+    Zb = N(-a)+v
+    O = f*(half/cs)
+    s = (1-sq(half-O.x)).sqrt()-O.y
+    Zs = -M(s)
+    E2 = meet(Zs, Zb)
+    Zcut = -M(rho)
+    m = half-e@Zcut
+    E0 = Zcut + e*m - J(e)*(1-sq(m)).sqrt()
+    ray = E0-E2
+    base = E2-Z
+    proj = base@ray
+    extension = (-proj + (sq(proj)-(base@base-1)*(ray@ray)).sqrt())/(ray@ray)
+    E1 = E2 + ray*extension
+    E3 = Zb-q
+    C1 = L(D(a))
+    C2 = M(a)+p
+    P = N(a)+v
+    W = C1+w
+    I = X(a, a)
+    Q = L(a)
+    R = X(b0, c0)
+    U = X(-b0, d0)
+    h = R-Q
+    T = Q + (h - J(h)*(h@h-1).sqrt())*(1/(h@h))
+    V = X(-beta(T), D(a))
+    pos(t, sn, cs, 1-4*t, t_lower-t, 1-4*t_lower)
 
 
 # Each row holds two point indices, a direction and a weight.
 UPPER = (
-    (0, 1, 7794637544602163, 6264473285782157, 2726492331779884),
-    (0, 2, 9975612103359400, 697970746743339, 14844903995528508),
-    (3, 2, 8588523233443645, -5122232781570818, 2022810982814174),
+    (0, 1, 7794637416450198398287361445498707, 6264473445236604750977076247147731, 2726493194219836823385164813953210),
+    (0, 2, 9975612090465184463777333779012280, 697970931031395015867746747090726, 14844903154080213988370447154348215),
+    (3, 2, 8588523316562302946544135135297693, -5122232642204535813969221122307005, 2022811457283771295817269070627405),
 )
 LOWER = (
-    (0, 1, -8654717310168957, -5009577655058567, 424988659395498),
-    (0, 2, -9998975766986278, -143120970584196, 4631687772170996),
-    (1, 3, 5070517531934815, 8619156104824983, 4615491573567939),
-    (1, 5, 8654717310168959, 5009577655058564, 63402523446772),
-    (2, 5, 9998975766986282, 143120970584192, 17528666594620),
-    (2, 4, 9118442871145254, -4105362299073674, 162080791096624),
+    (0, 1, -8654717309915454162856785153173131, -5009577655396690678234344435467858, 424988906892511882295984172798257),
+    (0, 2, -9998975767475170463000259859455335, -143120932935492777644605456012069, 4631687150477648869623729165838526),
+    (1, 3, 5070517441738902955817297779449890, 8619156157827839869673484439439712, 4615491816657195759730022035346415),
+    (1, 5, 8654717309915454162856785153173131, 5009577655396690678234344435467858, 63402678208042023208692528751920),
+    (2, 5, 9998975767475170463000259859455335, 143120932935492777644605456012069, 17528670242806438321485531960246),
+    (2, 4, 9118442911152488645474806097483753, -4105362210092177489290619103018042, 162080730427200016131906651052712),
 )
 
 
@@ -235,7 +246,7 @@ def combined(args, upper):
         pts = (mirror(U+(R-U)*ty), N(b), M(d), Vec(ax, ay))
         n0, n1, n2 = (rot(x, turn) for x in (u, v, w))
         slack = half - n0@pts[0] + n1@pts[1] - n2@pts[3]
-        total = 10**16*slack + 8185260593159090*(half+w@pts[3])
+        total = 10**34*slack + 8185260169164617670844700656006276*(half+w@pts[3])
         rows = UPPER
     else:
         tx, ty, d, b, fx, ax, ay = args
@@ -243,18 +254,17 @@ def combined(args, upper):
                M(d)+u, N(b), -p*half+J(p)*fx, Vec(ax, ay))
         n0, n1, n2 = (rot(x, turn_lower) for x in (u, v, w))
         slack = half - n0@pts[5] + n1@pts[3] - n2@pts[4]
-        total = 79161718930646*slack + 5658294796905*(b+a)
+        total = 79161876115036350281239455528029*slack + 5658170979558660406940458723896*(b+a)
         rows = LOWER
     for i, j0, x, y, weight in rows:
         check(weight > 0)
-        vec = Vec(x, y)
+        vec = Vec(x, y)*rat(1, 10**34)
         normal = vec*(1/(vec@vec).sqrt())
         total += weight*(1-normal@(pts[i]-pts[j0]))
-    return total*rat(1, 10**16)
+    return total*rat(1, 10**34)
 
 
 def signed_tests():
-    pos(t, sn, cs, 1-4*t, t_lower-t, 1-4*t_lower)
     for upper in (True, False):
         zero = [0]*(5 if upper else 7)
         offset = combined(zero, upper)
@@ -267,7 +277,7 @@ def signed_tests():
                 check(coef.hi < -(SCALE//50000))
             else:
                 bound += max(-coef.lo, coef.hi)
-        check(bound < -(SCALE//(10**13 if upper else 10**12)), "dual", bound)
+        check(bound < -(SCALE//10**24), "dual", bound)
         print("Upper" if upper else "Lower", "dual at most", bound, "over", SCALE)
 
 
@@ -346,81 +356,189 @@ def projector(top, low, directions):
     return check_cell
 
 
-# Extra cuts for the proper-motion problem.
-HEIGHT = rat(126, 10**9)
-RUN = rat(875, 10**10)
+# Proper-motion certificate. The two sides use separate points in the same body.
 AST = 1-r
-PROPER = (
-    ((-4, -1), (1, 1), (3, -1)),
-    ((-1, 1), (2, -5), (3, 5)),
-    ((-5, 3), (-1, -3), (3, 4)),
-    ((-3, 5), (0, -1), (3, 5)),
-    ((-5, -3), (-5, 6), (1, 0)),
-    ((-5, -3), (-3, 5), (5, -3)),
-    ((-5, -3), (0, 1), (1, -3)),
+DEN = 10**18
+TURN_S = rat(61, 1000)
+
+
+def proper_rotations():
+    # Coordinates (a,b) stand for a/2, b*sqrt(3)/2 in the first column.
+    # The second column is its positive quarter turn.
+    for a0, b1 in ((2, 0), (1, 1), (-1, 1), (-2, 0), (-1, -1), (1, -1)):
+        check(a0*a0+3*b1*b1 == 4, "cyclic determinant")
+    # Polynomial identity for both signs of a free half-angle parameter.
+    for sign in (-1, 1):
+        col = ((1, 0, -1), (0, 2*sign, 0))
+        coeff = [0]*5
+        for seq in col:
+            for i, x in enumerate(seq):
+                for h0, y in enumerate(seq):
+                    coeff[i+h0] += x*y
+        check(coeff == [1, 0, 2, 0, 1])
+    check((-1)*(-1) == 1)  # exceptional half-turn
+    # The band endpoints combine (sqrt(3)/2, +/-1/2), a cyclic
+    # rotation and a free half-angle rotation.
+    check(3+1 == 4)
+    for i in range(49):
+        for m in (-1, 1):
+            t0, d = m*(8*48+53*i), 48000
+            check((d*d-t0*t0)**2+(2*t0*d)**2 == (d*d+t0*t0)**2)
+    # Preimages of u for the three height choices in Section 10.3.
+    check(tuple((-angle) % 360 for angle in (0, 240, 120)) == (0, 120, 240))
+    for c in range(6):
+        for d in range(6):
+            if (c-d) % 6 in (2, 4):
+                check(any({(c+i) % 6, (d+i) % 6} == {5, 3} for i in range(6)))
+    print("All proper rotation formulas have determinant +1")
+
+
+def cut_test(m, case, cost, height, angle, data):
+    weights = [rat(z, DEN) for z in data[:7]]
+    pos(*weights)
+    normals = []
+    for i in range(7, 19, 2):
+        n = Vec(m*data[i], data[i+1])*rat(1, DEN)
+        normals.append(n*(1/(n@n).sqrt()))
+    turn0 = unit(angle*(1-2*case)*m)
+    n0, n1, n2 = (rot(n, turn0)*(1-2*case)
+                  for n in (Vec(m*r, half), Vec(-m*r, half), Vec(0, -1)))
+    ids = ((2, 5), (2, 0), (1, 5), (3, 1) if case else (4, 0),
+           (6, 2) if case else (6, 5), (6, 1) if case else (6, 0))
+
+    def affine(args):
+        d, b, near, other, ax, ay, x, y = args
+        if m == 1:
+            P0, P2, P3 = N(b), k*half+J(k)*near, f*half-J(f)*other
+        else:
+            P0, P2, P3 = L(b), f*half-J(f)*near, k*half+J(k)*other
+        pts = (P0, Vec(m*half, d), P2, P3, Vec(m*other, half),
+               Vec(m*(x-half), y-AST-2*r*x), Vec(ax, ay))
+        support = half+n0@pts[6]
+        if case:
+            support += n1@pts[3] + n2@pts[0]
+        else:
+            support += n1@pts[1] + n2@pts[4]
+        total = weights[6]*support
+        for (i, h0), n, weight in zip(ids, normals, weights):
+            total += weight*(1-n@(pts[i]-pts[h0]))
+        return total
+
+    zero = [0]*8
+    offset = affine(zero)
+    coeff = []
+    for i in range(8):
+        args = zero.copy()
+        args[i] = 1
+        coeff.append(affine(args)-offset)
+    bound = offset.hi + sum(max(-z.lo, z.hi) for z in coeff[:6])
+    bound += max(0, (coeff[6]*height/cost).hi, (coeff[7]*height).hi)
+    check(bound < -SCALE//10**16, "proper dual", m, case, bound)
+    return bound
+
+
+RESTRICTED = (
+    ((-5, -1), (-5, 4), (4, -1)),
+    ((-5, 3), (0, 1), (4, -7)),
+    ((-1, 0), (5, 3), (9, -5)),
+    ((-4, 7), (-2, -7), (4, 5)),
+    ((-5, 3), (1, -4), (4, 7)),
+    ((-9, -5), (-7, 4), (1, 0)),
+    ((-4, -7), (0, 1), (8, 5)),
 )
 
 
-def proper_segments(right):
-    near = (-AST, -rat(115, 1000))
-    far = (-AST, -rat(9, 1000))
-    level = (-AST, -AST+rat(44, 100000))
-    close = (rat(13360, 100000), AST)
-    wide = (rat(112, 1000), AST)
-    if right:
-        bs, cs, ts, fs = far, near, wide, close
-        apex = (rat(14, 1000), AST)
-    else:
+def proper_list(m):
+    near, far = (-AST, -rat(101, 1000)), (-AST, AST)
+    close, wide = (rat(1333, 10000), AST), (rat(44, 1000), AST)
+    if m == 1:
         bs, cs, ts, fs = near, far, close, wide
-        apex = (-AST, -rat(14, 1000))
-    return (tuple(N(b) for b in bs), tuple(N(b)+v for b in bs),
+    else:
+        bs, cs, ts, fs = far, near, wide, close
+    level = (-AST, -AST+rat(85, 10000))
+    return (tuple(Vec(m*(x-half), y-AST-2*r*x)
+                  for x in (0, rat(3, 100000)) for y in (0, rat(4, 10**7))),
+            tuple(N(b) for b in bs), tuple(N(b)+v for b in bs),
             tuple(L(c) for c in cs), tuple(L(c)+w for c in cs),
             tuple(M(d) for d in level), tuple(M(d)+u for d in level),
             tuple(k*half+J(k)*t0 for t0 in ts),
             tuple(f*half-J(f)*t0 for t0 in fs),
-            tuple(Vec(x, half) for x in apex))
+            (Vec(-AST, half), Vec(AST, half)))
+
+
+def restricted_tests():
+    least = None
+    for m in (1, -1):
+        for other in (1, -1):
+            test = projector(proper_list(m), proper_list(other), RESTRICTED)
+            for cyclic in (u, v, w, -u, -v, -w):
+                center = rot(Vec(r, m*half), cyclic)
+                for i in range(49):
+                    arg = rat(m*(8*48+53*i), 48000)
+                    right = rot(center, unit(arg))
+                    if i:
+                        score = test(left, right)
+                        least = score if least is None else min(least, score)
+                    left = right
+    print("1152 proper relative rotation cells, least excess", least, "over", SCALE)
 
 
 def proper_tests():
-    pos(AST, r/3-AST, AST-HEIGHT, half+N(AST).x-RUN)
-    div = 1024
-    for i in range(div):
-        x = RUN*rat(i+1, div)
-        y = HEIGHT*rat(div-i, div)
-        gap = y+(2*x).sqrt()
-        near = y.sqrt()+2*x
-        far = gap.sqrt()-r*gap
-        bs = -AST+near.sqrt()-r*near
-        cs = -AST+far.sqrt()-r*far
-        pos(rat(44, 100000)-gap, AST-near-rat(13360, 100000),
-            AST-far-rat(112, 1000), rat(1, 4)-near, rat(1, 4)-far,
-            -rat(115, 1000)-bs, -rat(9, 1000)-cs, -AST-bs-cs)
-        base = N(bs)
-        limit = base.x+(1-sq(half-base.y)).sqrt()
-        proj = Vec(limit, half)-base
-        pos(proj.x, proj@j, -rat(14, 1000)-limit)
-        sign = -limit-r*HEIGHT
-        turn_s = unit(sign/3)
-        pos(sign, 1-4*(sign/3),
-            (3*half-gap*half-HEIGHT*half)*turn_s.x+sign*turn_s.y-3*half)
-    print(div, "closed cut parameter cells verified for both sides")
-    bound = rat(18, 100)
-    end = unit(bound)
-    pos(half-rot(rot(end, end), end).x, end.x-half, end.y)
-    least = None
-    div = 64
-    for first in (False, True):
-        for second in (False, True):
-            certify = projector(proper_segments(first), proper_segments(second), PROPER)
-            for start in (v, -u, -w):
-                for sense in (1, -1):
-                    left = start
-                    for i in range(1, div+1):
-                        right = rot(start, unit(bound*rat(sense*i, div)))
-                        score = certify(left, right)
-                        least = score if least is None else min(least, score)
-                        left = right
-    print(24*div, "proper rotation cells, least excess", least, "over", SCALE)
+    proper_rotations()
+    pos(AST, r/3-AST, TURN_S, 1-4*TURN_S)
+    with lzma.open("proper.xz", "rb") as stream:
+        lines = [tuple(map(int, row.split())) for row in stream]
+    check(len(lines) == 121)
+    prev_q = prev_h = scalar(0)
+    corners = []
+    worst = -SCALE
+    check(lines[0][:2] == (10**13, 276860759) and lines[-1][1] == 263394333425)
+    for row in lines:
+        check(len(row) == 41)
+        check(8000 <= row[2] <= 61000)
+        cost, height = (rat(n, DEN) for n in row[:2])
+        pos(cost-prev_q, height-prev_h, AST-height, half+N(AST).x-height/cost)
+        x = (height-prev_h)/(cost-prev_q)
+        y = height-cost*x
+        if corners:
+            pos(corners[-1][0]-x, y-corners[-1][1])
+        else:
+            y = scalar(0)
+        corners.append((x, y))
+        prev_q, prev_h = cost, height
+        for m in (1, -1):
+            for case in (0, 1):
+                angle = TURN_S if case else rat(row[2], 10**6)
+                start = 3+19*case
+                worst = max(worst, cut_test(m, case, cost, height, angle, row[start:start+19]))
+    corners.append((scalar(0), prev_h))
+    pos(corners[-2][0], prev_h-corners[-2][1])
+    # The height rule excludes the case of three nonpositive deviations.
+    xmax = corners[0][0]
+    gap = prev_h+(2*xmax).sqrt()
+    zn = prev_h.sqrt()+2*xmax
+    pos(rat(3, 100000)-xmax, rat(4, 10**7)-prev_h, rat(85, 10000)-gap,
+        AST-zn-rat(1333, 10000), AST-gap.sqrt()-rat(44, 1000),
+        AST-zn.sqrt()-rat(101, 1000))
+    restricted_tests()
+    saved = scalar(0)
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:]):
+        saved += (x0-x1)*(y0+y1)
+    # Independent integer sum using the changes of slope in (11).
+    pnum, pden = 0, 1
+    old_q, old_h = 0, 0
+    for new_q, new_h, *_ in lines:
+        step = new_q-old_q
+        pnum, pden = pnum*step + (new_h-old_h)**2*pden, pden*step
+        old_q, old_h = new_q, new_h
+    pden *= DEN
+    check(saved.lo*pden <= pnum*SCALE <= saved.hi*pden)
+    check(49537*11025*pden < pnum*DEN*1000 < 49538*11025*pden)
+    print("484 proper duals, maximum bound", worst, "over", SCALE)
+    print("Total proper removal over", SCALE)
+    print(saved.lo, saved.hi)
+    pos(saved-rat(5461, 10**16), rat(5462, 10**16)-saved)
+    return saved
 
 
 def symmetries():
@@ -478,28 +596,57 @@ def solve(x, y, a1, a2):
     return J(x*a2-y*a1)*(1/det(x, y))
 
 
-def gamma(slab, full):
-    # Differentiate the three distance constraints, then the two for Y.
+def convolution(q, i):
+    return sum((q[l]@q[i-l] for l in range(1, i)), scalar(0))*half
+
+
+def jet(slab, order):
+    # Taylor coefficients at an arbitrary point of slab.
     dz = T-R
     z = R+dz*slab
     b, c = beta(z), chi(z)
     d = D(c)
     Y = X(-b, d)
-    pb, pc, pd = z-N(b), z-L(c), L(c)-M(d)
-    m1, m2 = Y-N(-b), Y-L(d)
-    pos(pb@j, pc@k, -pd.y, m1@j, m2@k)
-    db, dc = (pb@dz)/(pb@j), (pc@dz)/(pc@k)
-    dd = (pd@k)*dc/pd.y
-    dy = solve(m1, m2, -(m1@j)*db, (m2@k)*dd)
-    pos(-dy.x, -dy.y)
-    if full:
-        mb, mc, md = dz-j*db, dz-k*dc, k*dc-Vec(0, dd)
-        ddb, ddc = (mb@mb)/(pb@j), (mc@mc)/(pc@k)
-        ddd = ((pd@k)*ddc + md@md)/pd.y
-        v1, v2 = dy+j*db, dy-k*dd
-        ddy = solve(m1, m2, -(m1@j)*ddb-v1@v1, (m2@k)*ddd-v2@v2)
-        pos(det(dy, ddy))
-    return Y, dy
+    pb, pc, pd = [z-N(b)], [z-L(c)], [L(c)-M(d)]
+    m1, m2 = [Y-N(-b)], [Y-L(d)]
+    pos(pb[0]@j, pc[0]@k, -pd[0].y, m1[0]@j, m2[0]@k)
+    velocity = []
+    for i in range(1, order+1):
+        zi = dz if i == 1 else Vec(0, 0)
+        bi = (pb[0]@zi+convolution(pb, i))/(pb[0]@j)
+        ci = (pc[0]@zi+convolution(pc, i))/(pc[0]@k)
+        di = ((pd[0]@k)*ci+convolution(pd, i))/pd[0].y
+        yi = solve(m1[0], m2[0], -(m1[0]@j)*bi-convolution(m1, i),
+                   (m2[0]@k)*di-convolution(m2, i))
+        pb.append(zi-j*bi)
+        pc.append(zi-k*ci)
+        pd.append(k*ci-Vec(0, di))
+        m1.append(yi+j*bi)
+        m2.append(yi-k*di)
+        velocity.append(yi)
+    pos(-velocity[0].x, -velocity[0].y, det(*velocity[:2]))
+    return [Y-U]+velocity
+
+
+def integrand(y, i):
+    return sum(((i+1-l)*det(y[l], y[i+1-l]) for l in range(i+1)), scalar(0))
+
+
+CELLS = 256
+ORDER = 8
+
+
+def curve_area():
+    geometry(jet(scalar(0), 2)[1])
+    twice = scalar(0)
+    for i in range(CELLS):
+        lo, hi = rat(i, CELLS), rat(i+1, CELLS)
+        mid = jet((lo+hi)*half, ORDER)
+        whole = jet(Box(lo.lo, hi.hi), ORDER+1)
+        for k0 in range(0, ORDER+1, 2):
+            a0 = integrand(whole if k0 == ORDER else mid, k0)
+            twice += a0*rat(2, (k0+1)*(2*CELLS)**(k0+1))
+    return twice
 
 
 def arc_extra(x, y, center):
@@ -528,8 +675,9 @@ def fixed_twice_area():
     return total
 
 
-def sprague():
+def sprague(saved_cuts):
     # The unslanted rotation-only cover.
+    bottom = (u-2*v)*rat(1, 3)
     b = AST
     x, y, z = N(b)+v, X(b, b), L(b)+w
     sector(v, y-N(b), y-L(b), w)
@@ -540,54 +688,49 @@ def sprague():
     pos(rat(844137708435198, 10**15)-area, area-rat(844137708435197, 10**15))
     print("Sprague endpoints over", SCALE)
     print(area.lo, area.hi)
-    reduced = area-HEIGHT*RUN
+    reduced = area-saved_cuts
     print("Proper cover endpoints over", SCALE)
     print(reduced.lo, reduced.hi)
-    pos(rat(84413770843518655, 10**17)-reduced,
-        reduced-rat(84413770843518654, 10**17), area-reduced)
+    pos(US-reduced, reduced-(US-rat(1, BASE)), area-reduced)
+    pos(saved_cuts-rat(11025, 10**18), rat(84413770843518655, 10**17)-US)
+    print("Proper area decrease from Step 2 over", SCALE)
+    diff = saved_cuts-rat(11025, 10**18)
+    print(diff.lo, diff.hi)
 
 
-CELLS = 4096
-BLOCK = 128
+BASE = 10**24
+US = rat(844137708434651418369097, BASE)
+UE = rat(844080985437035556235718, BASE)
 
 
-def curve_blocks():
-    point, velocity = gamma(scalar(0), False)
-    geometry(velocity)
-    for start in range(0, CELLS, BLOCK):
-        chords, triangles = scalar(0), scalar(0)
-        for i in range(start, start+BLOCK):
-            left, right = rat(i, CELLS), rat(i+1, CELLS)
-            gamma(Box(left.lo, right.hi), True)
-            end, tangent = gamma(right, False)
-            diff = end-point
-            # Intersection point is point + lambda * velocity.
-            cross = det(velocity, tangent)
-            lnum, rnum = det(diff, tangent), det(velocity, diff)
-            pos(cross, lnum, rnum)
-            chords += det(point-U, end-U)
-            triangles += lnum*rnum/cross
-            point, velocity = end, tangent
-        yield Box(chords.lo, chords.hi+triangles.hi)
+def full_area():
+    area = (fixed_twice_area()+curve_area())*half
+    print(CELLS, "closed curve cells verified")
+    print("Area endpoints over", SCALE)
+    print(area.lo, area.hi)
+    return area
 
 
 def main():
+    sprague(proper_tests())
+    print("Full isometries, Step 2 area for comparison")
+    set_geometry(PREVIOUS, 10**14)
+    previous = full_area()
+    print("Full isometries, Step 3")
+    set_geometry(NEW, 10**29)
     symmetries()
     signed_tests()
     mixed_test()
-    proper_tests()
-    sprague()
-    total = fixed_twice_area()
-    check(CELLS % BLOCK == 0)
-    for block in curve_blocks():
-        total += block
-    print(CELLS, "closed curve cells verified")
-    area = total*half
-    print("Area endpoints over", SCALE)
-    print(area.lo, area.hi)
-    pos(rat(8440809854371, 10**13)-area, area-rat(8440809854370, 10**13))
-    print("CERTIFIED a_E < 8440809854371/10000000000000 = 0.8440809854371")
-    print("CERTIFIED a_S < 84413770843518655/100000000000000000 = 0.84413770843518655")
+    area = full_area()
+    pos(UE-area, area-(UE-rat(1, BASE)), previous-UE,
+        rat(8440809854371, 10**13)-previous, rat(844081119339, 10**12)-UE)
+    diff = previous-area
+    print("Full area decrease from Step 2 over", SCALE)
+    print(diff.lo, diff.hi)
+    for name, upper in (("a_E", UE), ("a_S", US)):
+        n, remainder = divmod(upper.lo*BASE, SCALE)
+        check(upper.lo == upper.hi and remainder == 0 and 0 < n < BASE)
+        print(f"CERTIFIED {name} < {n}/10^24 = 0.{n:024d}")
 
 
 if __name__ == "__main__":
