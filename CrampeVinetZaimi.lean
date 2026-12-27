@@ -1,0 +1,12 @@
+module
+
+public import CrampeVinetZaimi.AlgebraCore
+public import CrampeVinetZaimi.SpinCombinatorics
+public import CrampeVinetZaimi.ClassicalRacah
+public import CrampeVinetZaimi.AskeyWilsonDef
+public import CrampeVinetZaimi.BlockStructure
+public import CrampeVinetZaimi.QuantumCounterexample
+public import CrampeVinetZaimi.GenericBlock
+public import CrampeVinetZaimi.GenericFull
+public import CrampeVinetZaimi.GenericTheorem
+public import CrampeVinetZaimi.MainTheorems
