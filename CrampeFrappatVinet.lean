@@ -1,0 +1,6 @@
+module
+
+public import CrampeFrappatVinet.AlgebraCore
+public import CrampeFrappatVinet.Spectra
+public import CrampeFrappatVinet.BlockPath
+public import CrampeFrappatVinet.MainTheorem
