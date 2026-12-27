@@ -1,0 +1,13 @@
+module
+
+public import BehrendGogMagog.Basic
+public import BehrendGogMagog.PolynomialCore
+public import BehrendGogMagog.ZeilbergerActV
+public import BehrendGogMagog.ZeilbergerActVPart2
+public import BehrendGogMagog.Theorem12
+public import BehrendGogMagog.AlgebraicResidue
+public import BehrendGogMagog.WeightedAveraging
+public import BehrendGogMagog.GogConstantTerm
+public import BehrendGogMagog.MagogPaths
+public import BehrendGogMagog.MagogConstantTerm
+public import BehrendGogMagog.MainTheorem
