@@ -1,0 +1,7 @@
+module
+
+public import HeningerRainsSloane.PowerSeriesRoot
+public import HeningerRainsSloane.ReedMuller
+public import HeningerRainsSloane.OrbitTheorem
+public import HeningerRainsSloane.BCHCode
+public import HeningerRainsSloane.MainTheorem
