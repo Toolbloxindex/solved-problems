@@ -188,9 +188,12 @@ open EGZBelow4 Filter Topology
 
 set_option warn.sorry false
 
-/-- Theorem 1 (`thm:main`): Sharp reduced-nilpotency EGZ, `g`, and `w` bounds below `4^n` for
-prime fields `F_p^n` and composite moduli `C_m^n`, explicit two-sided bounds on `Gamma_{p, p} < 4`,
-the exact asymptotic limit `b_p(n)^(1/n) -> Gamma_{p, p}`, and the Han-Zhang crossover at `n > P`. -/
+/-- Theorem 1 (`thm:main`): Sharp reduced-nilpotency EGZ, `g`, and `w` bounds with exponential
+base `Gamma_{P, P} < 4` for each fixed prime `p >= 2` and composite modulus `m >= 2`
+(`s(F_p^n) <= 1 + 2(p - 1) b_p(n) <= 1 + 2(p - 1) Gamma_{p, p}^n` and
+`s(C_m^n) <= 1 + 2(m - 1) b_P(n) <= 1 + 2(m - 1) Gamma_{P, P}^n` for `P = P^+(m)`),
+explicit two-sided bounds on `Gamma_{p, p} < 4`, exact asymptotic limit
+`b_p(n)^(1/n) -> Gamma_{p, p}`, and the Han-Zhang crossover at `n > P`. -/
 theorem egz_below_4_main :
     (∀ (p n : ℕ) [Fact p.Prime], 1 ≤ n →
       egzConst (Fin n → ZMod p) ≤ 1 + 2 * (p - 1) * bp p n ∧
@@ -247,9 +250,14 @@ theorem egz_product_code_hollow_bound :
      wConst (Fin 5 → ZMod 3) ≤ 70 ∧
      wConst (Fin 6 → ZMod 3) ≤ 191) := by sorry
 
-/-- Theorem 4 (`thm:lucas`): Exact Lucas cancellation iff criterion, unconditional prescribed-length
-`s_L(G)` upper bound and small-capacity exact equality for abelian `p`-groups, and composite
-length-allocation bounds `s_{k' * prod L_t}(G)`. -/
+/-- Theorem 4 (`thm:lucas`): (a) For prime `p`, `L >= 1`, and `g >= 0`, exact equivalence between
+`((L + g).choose L) != 0 (mod p)` together with `((L + g - j).choose (L - j)) = 0 (mod p)` for all
+`1 <= j < L`, and the Lucas conditions `L = p^{v_p(L)}`, `g = -1 (mod L)`, and
+`floor(g / L) + 1 != 0 (mod p)`; (b) for abelian `p`-groups with coordinate exponents `e_i <= k`,
+`L > 0`, and `p^k | L`, the prescribed-length bound `s_L(G) <= s_{Q_0}(G) + L - Q_0 <=
+1 + L - Q_0 + 2(Q_0 - 1) B(q, floor(S / Q_0))` (`Q_0 = p^{v_p(L)}`), plus exact equality
+`s_L(G) = L + S` when `S < p^{v_p(L)}`; and (c) composite length-allocation bounds
+`s_{k' * prod L_t}(G)`. -/
 theorem egz_lucas_prescribed_lengths :
     (∀ (p : ℕ) [Fact p.Prime] (L : ℕ), 1 ≤ L → ∀ g : ℕ,
       let M := L + g
