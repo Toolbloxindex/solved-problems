@@ -261,9 +261,12 @@ theorem woodall_tree_peeling
       (∀ i, J i ⊆ H₀ ∧ D.IsDijoin (J i)) ∧
       Pairwise (fun i j => Disjoint (J i) (J j)) := by sorry
 
-/-- Theorem 2(c) (Mixed independent-set extension below `2n - 2` edges): the general
-mixed independent-set criterion for packing 3 dijoins, together with the infinite
-3-edge-connected `τ = ν = 3` witness family on `3s + 1` vertices and `5s + 1` arcs. -/
+/-- Theorem 2(c) (Mixed independent-set criterion and sparse witness family): if every dicut
+of `D` has size at least `3`, `I` is an independent vertex set in which each vertex has positive
+out-degree and in-degree, and `T₁` is a spanning tree containing all arcs incident to `I` whose
+complement weakly connects `Iᶜ`, then `D` packs `3` pairwise arc-disjoint dijoins. Also proves
+the existence for every `s ≥ 2` of a 3-edge-connected witness digraph on `n = 3s + 1` vertices
+and `5s + 1 < 2n - 2` arcs having a dicut, `τ = ν = 3`, and no two disjoint spanning trees. -/
 theorem woodall_mixed_independent_set.{u, v} :
     (∀ {V : Type u} {E : Type v} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
       (D : Digraph V E),
@@ -288,9 +291,10 @@ theorem woodall_mixed_independent_set.{u, v} :
         (¬ ∃ T₁ T₂ : Finset E,
           D.IsSpanningTree T₁ ∧ D.IsSpanningTree T₂ ∧ Disjoint T₁ T₂)) := by sorry
 
-/-- Theorem 3 (Strength and `d`-edge-connected linear bounds): Tutte-Nash-Williams strength
-bound `⌈(1/2 - 1/(2σ(D))) τ(D)⌉ ≤ ν(D)` when `σ(D) > 1`, and `d`-edge-connected bound
-`⌊(1/2 - 1/d) τ(D)⌋ + 1 ≤ ν(D)` for every `d ≥ 4`. -/
+/-- Theorem 3 (Strength and `d`-edge-connected linear bounds): for a digraph `D` having a dicut,
+proves the strength bound `⌈(1/2 - 1/(2σ(D))) τ(D)⌉ ≤ ν(D)` when `D` is weakly connected with
+`σ(D) > 1`, and the `d`-edge-connected bound `⌊(1/2 - 1/d) τ(D)⌋ + 1 ≤ ν(D)` when `d ≥ 4` and
+`D` is `d`-edge-connected. -/
 theorem woodall_strength_and_connectivity_bounds
     {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     (D : Digraph V E) (hD : D.HasDicut) :
@@ -299,9 +303,13 @@ theorem woodall_strength_and_connectivity_bounds
     (∀ d : ℕ, 4 ≤ d → D.IsEdgeConnected d →
       Nat.floor ((1 / 2 - 1 / (d : ℝ)) * (D.tau : ℝ)) + 1 ≤ D.nu) := by sorry
 
-/-- Theorem 4(a)-(b) (Vertex-parity realization and circular-flow barrier): exact
-vertex-parity lattice characterization of red-blue splits, and equality
-`α(D) = 1 - 2 / φ_c(D)` for every 2-edge-connected multigraph. -/
+/-- Theorem 4(a)-(b) (Vertex-parity demand equivalence and circular-flow equality): for arbitrary
+nonnegative integer demands `jR, jB`, a single arc coloring `R` meets the red demand `jR I` on
+every ideal shore `I`'s outgoing cut and the blue demand `jB Iᶜ` on the complementary filter
+shore `Iᶜ`'s incoming cut if and only if a zero-sum integer vertex labeling `b` with `b v ≡ d(v)
+(mod 2)` satisfies the absolute cut bounds `|b(Z)| ≤ d(Z)` and both demand bounds
+`2 * jR I - d(I) ≤ b(I) ≤ d(I) - 2 * jB Iᶜ` on every ideal shore `I`; and for every
+2-edge-connected multigraph, `α(D) = 1 - 2 / φ_c(D)`. -/
 theorem woodall_vertex_parity_and_circular_flow
     {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     (D : Digraph V E) :
@@ -319,7 +327,10 @@ theorem woodall_vertex_parity_and_circular_flow
 
 /-- Theorem 4(c) (Explicit `τ = 7` quantitative barrier): existence of a 234-vertex,
 459-arc 3-edge-connected digraph with no nontrivial 3-edge cut, no two disjoint spanning
-trees, `τ = ν = 7`, and universal single-root fractional reserve ratio `47 / 24 < 2`. -/
+trees, a dicut, and `τ = ν = 7`, such that for every root `o` there exist nonnegative weights
+`mR` on ideal shores avoiding `o` and `mB` on filter shores avoiding `o` with combined shore
+weight `144`, total edge weight `554`, and maximum off-tree weight (spanning-tree reserve) `282`,
+giving reserve ratio `282 / 144 = 47 / 24`. -/
 theorem woodall_tau7_barrier_D234 :
     ∃ (V E : Type) (_ : Fintype V) (_ : DecidableEq V)
       (_ : Fintype E) (_ : DecidableEq E) (D : Digraph V E),
