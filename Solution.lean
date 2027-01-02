@@ -83,10 +83,11 @@ private lemma cConstNum_eq (r : ℕ) : cConstNum r = cConst r := by
       (@Nat.find_spec (crCond r) (fun c => Classical.propDecidable (crCond r c)) (exists_crCond r))
 
 /-- Theorem 1 (`thm:charp`): Iterated characteristic-`p` transfer
-`kappa_s(Q × H; F_p) ≤ kappa_{s + D(H) - 1}(Q; F_p)`, exact threshold
-`kappa_t(H; K) = D(H) + t` for `p`-groups over any field of characteristic `p`,
-universal lower bound `D(G) + t ≤ kappa_t(G; K)`, and non-homocyclic lower bound
-`m_r t + D^*(Q) ≤ kappa_t(Q; K)` whenever `char(K) ∤ m_r`. -/
+`kappa_s(Q × H; F_p) ≤ kappa_{s + D(H) - 1}(Q; F_p)` for a finite abelian `p`-group `H`
+(for the same prime `p` as the characteristic of `F_p`), exact threshold
+`kappa_t(H; K) = D(H) + t` for a finite abelian `p`-group `H` over any field `K` of
+characteristic `p`, universal lower bound `D(G) + t ≤ kappa_t(G; K)`, and non-homocyclic
+lower bound `m_last * t + D^*(Q) ≤ kappa_t(Q; K)` whenever `char(K) = 0` or `char(K) ∤ m_last`. -/
 theorem davenport_charp_exactness_and_transfer :
     (∀ (p s : ℕ) [Fact p.Prime] (Q H : Type) [AddCommGroup Q] [Fintype Q]
       [AddCommGroup H] [Fintype H],
@@ -144,9 +145,11 @@ theorem davenport_fourier_coding_criteria :
    fun U hinj hN => ⟨hyperplaneFourierIdentity U hinj hN, fun _ => rfl⟩⟩
 
 /-- Lemma 4.1 (`lem:det`) & Theorem 3 (`thm:hamming`): Exact `4t × 4t` simplex interpolation
-determinant `|det(M_{m, t})| = 2^{2t^2 + (m-3)t + 1}`, universal Hamming-simplex lower bound
-`kappa_t(C_2^r; K) ≥ 2t + r + m - 1` (`char(K) ≠ 2`), and exact degree-1 threshold
-`kappa_1(C_2^r; K) = min{N ≥ 1 : 2^r(N+1) < 2^N} = r + m(r) + 1` with `{+1, -1}` integral weights. -/
+determinant `|det(M_{m, t})| = 2^{2t^2 + (m-3)t + 1}` for `m ≥ 3` and `t ≥ 1`, universal
+Hamming-simplex lower bound `kappa_t(C_2^r; K) ≥ 2t + r + m - 1` for `char(K) ≠ 2`, `m ≥ 3`,
+`r ≥ 2^m - 1 - m`, and `t ≥ 1`, and for every `r ≥ 1` both integral `I_1`-identity existence
+at length `r + m(r) + 1` with `{+1, -1}` weights and the exact field threshold
+`kappa_1(C_2^r; K) = min{N ≥ 1 : 2^r(N+1) < 2^N} = r + m(r) + 1` when `char(K) ≠ 2`. -/
 theorem davenport_hamming_simplex_and_kappa1 :
     (∀ {m t : ℕ}, 3 ≤ m → 1 ≤ t →
       |(simplexMatrix m t).det| = (2 : ℤ) ^ (2 * t ^ 2 + (m - 3) * t + 1)) ∧
@@ -172,8 +175,10 @@ theorem davenport_hamming_simplex_and_kappa1 :
 
 /-- Theorem 4 (`thm:c24`) & Corollary 4.1 (`cor:c24`): Complete integral hierarchy and exact
 determination of `kappa_t(C_2^4; K)` for all fields `K` and `t ≥ 0`, transferred bound
-`D(C_2^4 × H) ≤ 2 D(H) + 4` for nontrivial odd `p`-groups `H`, sharp rank-4 bracket
-`D^*(G) ≤ D(G) ≤ D^*(G) + 1`, and concrete brackets for `C_6^4` and `C_{10}^4`. -/
+`D(C_2^4 × H) ≤ 2 D(H) + 4` for nontrivial finite abelian odd `p`-groups `H`, sharp rank-4
+bracket `D^*(G) ≤ D(G) ≤ D^*(G) + 1` for `G = C_2^4 × H` with `H` a nontrivial odd `p`-group
+presented as an ordered product of four cyclic `p`-power factors, and concrete brackets for
+`C_6^4` and `C_{10}^4`. -/
 theorem davenport_rank_four_hierarchy :
     (∀ (t : ℕ) (U : Fin (L4 t) → (Fin 4 → ZMod 2)), HasIncidenceIdentity ℤ U t) ∧
     (∀ (K : Type) [Field K] (t : ℕ),
@@ -211,8 +216,9 @@ theorem davenport_rank_four_hierarchy :
   exact ⟨hlo, by omega⟩
 
 /-- Theorem 5 (`thm:general-r`): General rank-`r` integral `I_t`-identity hierarchy for `C_2^r`
-at length `2t + c_r` (`r ≥ 2, t ≥ 1`), square-root bound `c_r ≤ ceil(sqrt((2 ln 2) r) 2^{r/2})`,
-transferred Davenport bound `D(C_2^r × H) ≤ 2(D(H) - 1) + c_r`, and exact small-rank constants
+at length `2t + c_r` (`r ≥ 2, t ≥ 1`), square-root bound `c_r ≤ ceil(sqrt((2 ln 2) r) 2^{r/2})`
+(`r ≥ 2`), transferred Davenport bound `D(C_2^r × H) ≤ 2(D(H) - 1) + c_r` for `r ≥ 2` and any
+nontrivial finite abelian `p`-group `H` for an odd prime `p`, and exact small-rank constants
 `c_2 = 3, c_3 = 4, c_4 = 6, c_5 = 10`. -/
 theorem davenport_general_rank_hierarchy :
     (∀ {r : ℕ}, 2 ≤ r → ∀ {t : ℕ}, 1 ≤ t →
